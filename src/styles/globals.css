@@ -5,6 +5,42 @@
 :root {
 	--background: #ffffff;
 	--foreground: #171717;
+
+	--csk-122-50: #eaf1fa;
+	--csk-122-500: #12284a;
+	--csk-122-950: #050b15;
+	--csk-122-100: #d6e2f5;
+	--csk-122-200: #adc6eb;
+	--csk-122-300: #84a9e1;
+	--csk-122-400: #5b8dd7;
+	--csk-122-600: #285aa4;
+	--csk-122-700: #1e437b;
+	--csk-122-800: #142d52;
+	--csk-122-900: #0a1629;
+
+  --csk-e26-500: #e26855;
+  --csk-e26-50: #ae311e;
+  --csk-e26-950: #160604;
+  --csk-e26-100:#f8d8d3;
+  --csk-e26-200:#f0b1a8;
+  --csk-e26-300:#e98b7c;
+  --csk-e26-400:#e16451;
+  --csk-e26-600:#ae311e;
+  --csk-e26-700:#832516;
+  --csk-e26-800:#57180f;
+  --csk-e26-900:#2c0c07;
+
+	--csk-7cb-500: #5e9ea6;
+	--csk-7cb-50: #eff5f6;
+	--csk-7cb-100: #091010;
+
+	--csk-7cb-200: #deebed;
+	--csk-7cb-300: #bed8da;
+	--csk-7cb-400: #9dc4c8;
+	--csk-7cb-600: #7cb0b6;
+	--csk-7cb-700: #497d83;
+	--csk-7cb-800: #253f41;
+	--csk-7cb-900: #121f21;
 }
 
 @media (prefers-color-scheme: dark) {
