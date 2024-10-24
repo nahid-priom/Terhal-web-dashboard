@@ -1,6 +1,4 @@
-Here’s the updated `README.md` to reflect the extended folder structure based on the new image:
 
----
 
 # Next 14 Folder Structure
 
@@ -136,5 +134,3 @@ Different environment files are provided to handle specific configurations for:
 - `.env.test`: Used during testing.
 
 ---
-
-This updated folder structure allows for a clear separation of concerns, ensuring that the project remains modular and maintainable as it scales.
