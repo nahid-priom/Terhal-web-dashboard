@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   i18n: {
-    locales: ['en', 'es', 'fr'], // supported locales
+    locales: ['en', 'es', 'fr', 'ar'], // supported locales
     defaultLocale: 'en', // default locale
   },
 };

@@ -16,7 +16,7 @@ const LoginForm = () => {
   });
 
   // Handle form submission
-  const onSubmit = (data) => {
+  const onSubmit = (data:any) => {
     console.log('Login successful:', data);
   };
 

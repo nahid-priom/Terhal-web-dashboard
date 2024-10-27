@@ -1,9 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
-import messages from '@/locales/en.json';
+import messages from "../../public/locales/en/common.json";
 
 import { BaseTemplate } from './BaseTemplate';
+import { expect } from '@playwright/test';
+import { describe } from 'node:test';
 
 describe('Base template', () => {
   describe('Render method', () => {
