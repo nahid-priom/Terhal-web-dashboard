@@ -1,0 +1,24 @@
+// lib/axiosInstance.js
+import { AppConfig } from "@/utils/AppConfig";
+import axios from "axios";
+
+const axiosInstance = axios.create({
+	baseURL: AppConfig.baseURL,
+	timeout: AppConfig.requestTimeOut,
+	headers: {
+		"Content-Type": "application/json",
+	},
+});
+
+axiosInstance.interceptors.request.use((config: any) => {
+	const accessToken = localStorage.getItem("accessToken");
+	// const refreshToken = localStorage.getItem("refreshToken");
+
+	if (accessToken) {
+		config.headers.Authorization = `Bearer ${accessToken}`;
+		// config.headers["refresh-token"] = refreshToken;
+	}
+	return config;
+});
+
+export default axiosInstance;

@@ -1,5 +1,3 @@
-
-
 # Next 14 Folder Structure
 
 This document describes the folder structure and organization of the **TERHAL-WEBSITE** project. The structure is designed to keep the project modular, scalable, and maintainable while ensuring ease of collaboration and development.

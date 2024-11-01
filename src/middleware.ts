@@ -1,37 +1,60 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
 
-const PUBLIC_FILE = /\.(.*)$/;
-const SUPPORTED_LOCALES = ['en', 'es', 'fr']; // Define supported locales here
-const DEFAULT_LOCALE = 'en'; // Set your default locale
+import { AppConfig } from "./utils/AppConfig";
 
-export function middleware(req: NextRequest) {
-  const { nextUrl: url, headers } = req;
-  const pathname = url.pathname;
+// Set up `next-intl` middleware for handling localization
+const intlMiddleware = createMiddleware({
+	locales: AppConfig.locales,
+	localePrefix: AppConfig.localePrefix,
+	defaultLocale: AppConfig.defaultLocale,
+});
 
-  // Skip middleware for public files and assets
-  if (PUBLIC_FILE.test(pathname)) {
-    return NextResponse.next();
-  }
+// Define protected routes (e.g., requiring authentication)
+const protectedRoutes = ["/panel(.*)", "/:locale/panel(.*)"];
 
-  // Extract the first part of the path as a potential locale
-  const pathParts = pathname.split('/');
-  const pathLocale = pathParts[1]; // Locale would be the first part of the path
+// Custom function to check if a route is protected
+const isProtectedRoute = (pathname: string) => {
+	return protectedRoutes.some((route) =>
+		new RegExp(`^${route}$`).test(pathname)
+	);
+};
 
-  // Check if the pathLocale is supported
-  if (!SUPPORTED_LOCALES.includes(pathLocale)) {
-    // If locale is not supported, determine a fallback locale
-    const detectedLocale = headers.get('accept-language')?.split(',')[0]?.split('-')[0] || DEFAULT_LOCALE;
-    const localeToUse = SUPPORTED_LOCALES.includes(detectedLocale) ? detectedLocale : DEFAULT_LOCALE;
+// Custom function to check if user is authenticated
+const isAuthenticated = (request: NextRequest) => {
+	// Replace with your own authentication logic
+	// Example: check for a valid auth token in cookies
+	const token = request.cookies.get("authToken")?.value;
+	return !!token;
+};
 
-    // Rewrite URL to include the fallback locale
-    const rewriteUrl = new URL(`/${localeToUse}${pathname}`, req.url);
-    return NextResponse.rewrite(rewriteUrl);
-  }
+export default function middleware(
+	request: NextRequest
+	// event: NextFetchEvent
+) {
+	if (request.nextUrl.pathname == "/") {
+		const locale = request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
+		const signInUrl = new URL(`${locale}/sign-in`, request.url);
 
-  // If the path already includes a supported locale, continue as usual
-  return NextResponse.next();
+		// Redirect to sign-in if the user is not authenticated
+		return Response.redirect(signInUrl.toString());
+	}
+	// Check if the request is for a protected route
+	if (isProtectedRoute(request.nextUrl.pathname)) {
+		if (!isAuthenticated(request)) {
+			const locale =
+				request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
+			const signInUrl = new URL(`${locale}/sign-in`, request.url);
+
+			// Redirect to sign-in if the user is not authenticated
+			return Response.redirect(signInUrl.toString());
+		}
+	}
+
+	// If the route does not require authentication, just run the intl middleware
+	return intlMiddleware(request);
 }
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|locale).*)'],
+	matcher: ["/((?!.+\\.[\\w]+$|_next|monitoring).*)", "/", "/(api|trpc)(.*)"], // Also exclude tunnelRoute used in Sentry from the matcher
 };
