@@ -9,6 +9,7 @@ export { default as Employee } from "./svgs/employee.svg";
 export { default as Request } from "./svgs/request.svg";
 export { default as Eye } from "./svgs/eye.svg";
 export { default as Picture } from "./svgs/picture.svg";
+export { default as Picture2 } from "./svgs/picture2.svg";
 export { default as PlusOutline } from "./svgs/plus-outline.svg";
 export { default as Plus } from "./svgs/plus.svg";
 export { default as Search } from "./svgs/search.svg";

@@ -16,11 +16,13 @@ export default function CreateAgenciesForm() {
 	const { loading, onCreateAgency } = useAgency();
 	const router = useRouter();
 	const { uploadSingle, getFile } = useFileUpload();
+	const [image, setImage] = useState("");
 	const [avatar, setAvatar] = useState("");
 
 	const uploadFile = async (e: any) => {
 		const formData = new FormData();
 		formData.append("file", e.target.files[0]);
+		setImage(URL.createObjectURL(e.target.files[0]));
 		const uploadResp = await uploadSingle(formData);
 		const filePathResp = await getFile(uploadResp.id);
 
@@ -50,11 +52,11 @@ export default function CreateAgenciesForm() {
 			>
 				<div className='relative w-[120px] h-[120px]'>
 					<Image
-						src='/images/upload.svg'
+						src={image ? image : "/images/upload.svg"}
 						alt='upload'
 						height={100}
 						width={100}
-						className='w-full h-full'
+						className='w-full h-full rounded-full'
 					/>
 					<input
 						onChange={(e) => uploadFile(e)}
@@ -63,6 +65,7 @@ export default function CreateAgenciesForm() {
 						hidden
 						id='image'
 						className='hidden'
+						accept='image/png, image/jpeg'
 					/>
 					<Label
 						className='absolute bg-7cb-500 py-1 px-1 rounded-full right-1 bottom-2 cursor-pointer'

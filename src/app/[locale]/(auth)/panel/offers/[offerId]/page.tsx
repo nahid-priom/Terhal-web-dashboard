@@ -3,7 +3,11 @@ import OfferDetails from "@/components/offers/OfferDetails";
 import Link from "next/link";
 import React from "react";
 
-export default function OfferDetailsPage() {
+export default function OfferDetailsPage({
+	params: { offerId },
+}: {
+	params: { offerId: string };
+}) {
 	return (
 		<div>
 			<div className='bg-[#F9FAFB] w-full px-3 h-[62px] flex justify-between items-center'>
@@ -17,7 +21,7 @@ export default function OfferDetailsPage() {
 				</div>
 			</div>
 			<div className='w-full'>
-				<OfferDetails />
+				<OfferDetails offerId={offerId} />
 			</div>
 		</div>
 	);

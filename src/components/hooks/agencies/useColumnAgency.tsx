@@ -1,3 +1,4 @@
+import { Switch } from "@/components/common/switch";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
 
@@ -20,6 +21,9 @@ export default function useAgencyColumns() {
 				{
 					accessorKey: "status",
 					header: "Visibilty",
+					cell: ({ row }) => (
+						<Switch checked={row.original.status == "active"} />
+					),
 				},
 
 				{
