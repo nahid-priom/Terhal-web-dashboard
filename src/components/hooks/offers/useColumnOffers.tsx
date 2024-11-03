@@ -1,12 +1,13 @@
 import { Switch } from "@/components/common/switch";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
-import { OfferSchema } from "./useOffers";
+import { OfferSchema, useOffers } from "./useOffers";
 import { dateFormatter } from "@/utils/date";
 import Link from "next/link";
 import { Eye } from "@/components/icons";
 
-export default function useOfferColumns() {
+export default function useOfferColumns(locale: string) {
+	const { updateOffer, getOffers } = useOffers();
 	const columns = useMemo(
 		() =>
 			[
@@ -42,7 +43,16 @@ export default function useOfferColumns() {
 					accessorKey: "status",
 					header: "Visibility",
 					cell: ({ row }) => (
-						<Switch checked={row.original.status == "active"} />
+						<Switch
+							checked={row.original.status == "active"}
+							onCheckedChange={async () => {
+								await updateOffer(row.original.id, {
+									status:
+										row.original.status == "active" ? "de-active" : "active",
+								});
+								await getOffers({});
+							}}
+						/>
 					),
 				},
 				{
@@ -50,7 +60,7 @@ export default function useOfferColumns() {
 					header: () => <div className='text-left'></div>,
 					cell: ({ row }) => (
 						<div>
-							<Link href={`/ar/panel/offers/${row.original.id}`}>
+							<Link href={`/${locale}/panel/offers/${row.original.id}`}>
 								<Eye />
 							</Link>
 						</div>

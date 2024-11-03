@@ -21,7 +21,13 @@ import {
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-export default function OfferDetails({ offerId }: { offerId: string }) {
+export default function OfferDetails({
+	offerId,
+	locale,
+}: {
+	offerId: string;
+	locale: string;
+}) {
 	const { offer, getOfferById, deleteOffer, loading, updateOffer } =
 		useOffers();
 	const { getFile } = useFileUpload();
@@ -55,7 +61,7 @@ export default function OfferDetails({ offerId }: { offerId: string }) {
 							{offer?.name ?? ""}
 						</p>
 						<div className='flex flex-row justify-center flex-wrap items-center gap-3'>
-							<Link href={`/ar/panel/offers/${offer?.id!}/edit`}>
+							<Link href={`/${locale}/panel/offers/${offerId}/edit`}>
 								<Button
 									variant='outline'
 									className='flex justify-between items-center gap-2 rounded-[12px]'
@@ -84,7 +90,6 @@ export default function OfferDetails({ offerId }: { offerId: string }) {
 									checked={offer?.status == "active"}
 									onCheckedChange={() =>
 										updateOffer(offer?.id!, {
-											...offer!,
 											status:
 												offer?.status == "active" ? "de-active" : "active",
 										})

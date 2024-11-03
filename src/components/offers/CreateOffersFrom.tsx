@@ -68,8 +68,8 @@ export default function CreateOfferForm() {
 							type='text'
 						/>
 					</div>
-					<div className='flex justify-between items-center gap-3'>
-						<div className=''>
+					<div className='flex justify-between flex-wrap sm:flex-nowrap w-full  items-center gap-3'>
+						<div className='w-full sm:w-1/3'>
 							<Label>Adult Price*</Label>
 							<Input
 								{...form.register("price.adult")}
@@ -78,7 +78,7 @@ export default function CreateOfferForm() {
 								type='text'
 							/>
 						</div>
-						<div className=''>
+						<div className='w-full sm:w-1/3'>
 							<Label>Children Price*</Label>
 							<Input
 								{...form.register("price.children")}
@@ -87,7 +87,7 @@ export default function CreateOfferForm() {
 								type='text'
 							/>
 						</div>
-						<div className=''>
+						<div className='w-full sm:w-1/3'>
 							<Label>Infant Price*</Label>
 							<Input
 								{...form.register("price.infant")}
@@ -126,8 +126,8 @@ export default function CreateOfferForm() {
 							)}
 						/>
 					</div>
-					<div className='flex justify-between items-center gap-3'>
-						<div className='flex flex-col gap-2'>
+					<div className='flex justify-between flex-wrap sm:flex-nowrap items-center w-full gap-3'>
+						<div className='flex flex-col gap-2 w-full sm:w-1/2'>
 							<Label>Start Date*</Label>
 							<DatePicker
 								date={form.getValues("startDate") as any}
@@ -135,7 +135,7 @@ export default function CreateOfferForm() {
 								setValue={form.setValue as any}
 							/>
 						</div>
-						<div className='flex flex-col gap-2'>
+						<div className='flex flex-col gap-2 w-full sm:w-1/2'>
 							<Label>End Date*</Label>
 							<DatePicker
 								date={form.getValues("endDate") as any}

@@ -20,7 +20,7 @@ export default function DatePicker({
 	name,
 }: Readonly<IDatePicker>) {
 	const [open, setOpen] = useState(false);
-	const [displayDate, setDisplayDate] = useState(new Date());
+	const [displayDate, setDisplayDate] = useState(date ?? new Date());
 
 	function onChange(date: Date) {
 		setValue(name, date);
@@ -31,11 +31,11 @@ export default function DatePicker({
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger asChild>
+			<PopoverTrigger asChild className='w-full'>
 				<Button
 					variant={"outline"}
 					className={cn(
-						"w-[240px] justify-start text-left font-normal",
+						"w-full justify-start text-left font-normal",
 						!date && "text-muted-foreground"
 					)}
 				>

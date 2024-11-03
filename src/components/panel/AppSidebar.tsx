@@ -27,26 +27,31 @@ import { usePathname, useRouter } from "next/navigation";
 // Menu items.
 const items = [
 	{
+		access: ["agency", "admin"],
 		title: "Home",
 		url: "/ar/panel",
 		icon: Home,
 	},
 	{
+		access: ["agency", "admin"],
 		title: "Offers",
 		url: "/ar/panel/offers",
 		icon: Offer,
 	},
 	{
+		access: ["agency", "admin"],
 		title: "Request",
 		url: "/ar/panel/request",
 		icon: Request,
 	},
 	{
+		access: ["agency", "admin"],
 		title: "Employee",
 		url: "/ar/panel/employee",
 		icon: Employee,
 	},
 	{
+		access: ["admin"],
 		title: "Agencies",
 		url: "/ar/panel/agencies",
 		icon: Agencies,
@@ -56,6 +61,7 @@ const items = [
 export function AppSidebar() {
 	const pathname = usePathname();
 	const router = useRouter();
+	const role = localStorage.getItem("role");
 	return (
 		<Sidebar>
 			<SidebarHeader>
@@ -71,22 +77,25 @@ export function AppSidebar() {
 				<SidebarGroup>
 					<SidebarGroupContent>
 						<SidebarMenu>
-							{items.map((item) => (
-								<SidebarMenuItem key={item.title}>
-									<SidebarMenuButton
-										asChild
-										className={`h-fit ${pathname == item.url ? "bg-7cb-50" : ""}`}
-									>
-										<a
-											href={item.url}
-											className='font-medium text-[16px] [&>svg]:w-6 [&>svg]:h-6 flex items-center'
-										>
-											<item.icon />
-											<p>{item.title}</p>
-										</a>
-									</SidebarMenuButton>
-								</SidebarMenuItem>
-							))}
+							{items.map(
+								(item) =>
+									item.access.includes(role!) && (
+										<SidebarMenuItem key={item.title}>
+											<SidebarMenuButton
+												asChild
+												className={`h-fit ${pathname == item.url ? "bg-7cb-50" : ""}`}
+											>
+												<a
+													href={item.url}
+													className='font-medium text-[16px] [&>svg]:w-6 [&>svg]:h-6 flex items-center'
+												>
+													<item.icon />
+													<p>{item.title}</p>
+												</a>
+											</SidebarMenuButton>
+										</SidebarMenuItem>
+									)
+							)}
 						</SidebarMenu>
 					</SidebarGroupContent>
 				</SidebarGroup>

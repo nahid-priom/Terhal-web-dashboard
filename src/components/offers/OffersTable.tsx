@@ -4,9 +4,9 @@ import BaseTable from "../panel/BaseTable";
 import useOfferColumns from "../hooks/offers/useColumnOffers";
 import { useOffers } from "../hooks/offers/useOffers";
 
-export default function OffersTable() {
+export default function OffersTable({ locale }: { locale: string }) {
 	const { offers, getOffers } = useOffers();
-	const column = useOfferColumns();
+	const column = useOfferColumns(locale);
 
 	useEffect(() => {
 		getOffers({});

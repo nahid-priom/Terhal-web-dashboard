@@ -19,6 +19,7 @@ export const useLogin = () => {
 			const resp = await axiosInstance.post("/auth/login", data);
 			localStorage.setItem("accessToken", resp.data.accessToken);
 			localStorage.setItem("refreshToken", resp.data.refreshToken);
+			localStorage.setItem("role", resp.data.role);
 			router.push("/ar/panel");
 			toast({
 				description: "Welcome to panel",

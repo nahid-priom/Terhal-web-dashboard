@@ -65,7 +65,7 @@ export const useOffers = () => {
 		}
 	};
 
-	const updateOffer = async (id: string, data: CreateOfferSchema) => {
+	const updateOffer = async (id: string, data: Partial<CreateOfferSchema>) => {
 		try {
 			setLoading(true);
 			await axiosInstance.patch(`/offers/${id}`, data);
@@ -130,7 +130,7 @@ export const useOffers = () => {
 	}) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get("/offers", {
+			const resp = await axiosInstance.get("/offers/agencies", {
 				params: { page, take },
 			});
 			// toast({

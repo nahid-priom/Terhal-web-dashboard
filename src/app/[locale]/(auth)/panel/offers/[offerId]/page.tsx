@@ -4,15 +4,15 @@ import Link from "next/link";
 import React from "react";
 
 export default function OfferDetailsPage({
-	params: { offerId },
+	params: { offerId, locale },
 }: {
-	params: { offerId: string };
+	params: { offerId: string; locale: string };
 }) {
 	return (
 		<div>
 			<div className='bg-[#F9FAFB] w-full px-3 h-[62px] flex justify-between items-center'>
 				<div className='cursor-pointer'>
-					<Link href={"/ar/panel/offers"} className=''>
+					<Link href={`/${locale}/panel/offers`} className=''>
 						<Back />
 					</Link>
 				</div>
@@ -21,7 +21,7 @@ export default function OfferDetailsPage({
 				</div>
 			</div>
 			<div className='w-full'>
-				<OfferDetails offerId={offerId} />
+				<OfferDetails offerId={offerId} locale={locale} />
 			</div>
 		</div>
 	);
