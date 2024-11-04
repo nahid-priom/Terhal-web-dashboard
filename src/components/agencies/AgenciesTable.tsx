@@ -9,7 +9,7 @@ export default function AgenciesTable() {
 	const column = useAgencyColumns();
 
 	useEffect(() => {
-		getAgencies();
+		getAgencies({});
 	}, []);
 
 	return (

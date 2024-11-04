@@ -2,7 +2,7 @@ import LoginForm from "@/components/auth/LoginForm";
 import Image from "next/image";
 
 // props: { params: { locale: string } }
-const SignInPage = () => (
+const SignInPage = ({ params: { locale } }: { params: { locale: string } }) => (
 	<div className='flex w-full h-screen flex-col items-start md:flex-row bg-[#deebed] md:bg-white'>
 		<div className='md:flex-[.66] w-full'>
 			<Image
@@ -21,7 +21,7 @@ const SignInPage = () => (
 			/>
 		</div>
 		<div className='md:flex-[.33] w-full md:h-screen flex justify-center items-center h-[60vh] bg-white rounded-[16px] md:rounded-none'>
-			<LoginForm />
+			<LoginForm locale={locale} />
 		</div>
 	</div>
 );

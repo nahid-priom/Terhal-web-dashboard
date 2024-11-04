@@ -23,6 +23,7 @@ import {
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { usePathname, useRouter } from "next/navigation";
+import { useGetMe } from "../hooks/auth/useMe";
 
 // Menu items.
 const items = [
@@ -61,6 +62,7 @@ const items = [
 export function AppSidebar() {
 	const pathname = usePathname();
 	const router = useRouter();
+	const { me } = useGetMe();
 	const role = localStorage.getItem("role");
 	return (
 		<Sidebar>
@@ -116,19 +118,19 @@ export function AppSidebar() {
 						<hr className='w-full my-3' />
 						<div className='flex justify-start items-center '>
 							<div className='flex-[4] flex justify-start items-center gap-2'>
-								<Avatar>
+								<Avatar className='w-10 h-10 flex justify-center items-center ring-1 rounded-full'>
 									<AvatarImage
 										className='rounded-full'
-										src='https://github.com/shadcn.png'
+										src={me?.data.avatar ?? ""}
 									/>
-									<AvatarFallback>CN</AvatarFallback>
+									<AvatarFallback>{me?.data.username[0]}</AvatarFallback>
 								</Avatar>
 								<div>
 									<p className='text-[16px] font-[600] text-[#344054]'>
-										Olivia Rhye
+										{me?.data.agencyName ?? me?.data.username}
 									</p>
 									<p className='text-[14px] font-[400] text-[#475467]'>
-										Olivia.Rhye@mail.com
+										{me?.data.email}
 									</p>
 								</div>
 							</div>

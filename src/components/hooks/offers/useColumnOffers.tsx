@@ -1,3 +1,4 @@
+"use client";
 import { Switch } from "@/components/common/switch";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -8,12 +9,18 @@ import { Eye } from "@/components/icons";
 
 export default function useOfferColumns(locale: string) {
 	const { updateOffer, getOffers } = useOffers();
+	const role = localStorage.getItem("role");
 	const columns = useMemo(
 		() =>
 			[
 				{
 					accessorKey: "name",
 					header: "Offer name",
+				},
+				{
+					accessorKey: "agencyName",
+					header: "Agency Name",
+					cell: ({ row }) => <p>{row.original.agency.username}</p>,
 				},
 				{
 					accessorKey: "to",
@@ -32,7 +39,11 @@ export default function useOfferColumns(locale: string) {
 				{
 					accessorKey: "createdAt",
 					header: " Created At",
-					cell: () => <div className=''></div>,
+					cell: ({ row }) => (
+						<div className=''>
+							{dateFormatter((row.original.createdAt ?? new Date()) as Date)}
+						</div>
+					),
 				},
 				{
 					accessorKey: "price",
@@ -42,18 +53,19 @@ export default function useOfferColumns(locale: string) {
 				{
 					accessorKey: "status",
 					header: "Visibility",
-					cell: ({ row }) => (
-						<Switch
-							checked={row.original.status == "active"}
-							onCheckedChange={async () => {
-								await updateOffer(row.original.id, {
-									status:
-										row.original.status == "active" ? "de-active" : "active",
-								});
-								await getOffers({});
-							}}
-						/>
-					),
+					cell: ({ row }) =>
+						role == "agency" && (
+							<Switch
+								checked={row.original.status == "active"}
+								onCheckedChange={async () => {
+									await updateOffer(row.original.id, {
+										status:
+											row.original.status == "active" ? "deactive" : "active",
+									});
+									await getOffers({});
+								}}
+							/>
+						),
 				},
 				{
 					id: "actions",

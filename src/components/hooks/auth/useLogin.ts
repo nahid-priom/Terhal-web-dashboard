@@ -8,7 +8,13 @@ interface ILoginProps {
 	password: string;
 }
 
-export const useLogin = () => {
+interface ILoginResp {
+	accessToken: string;
+	refreshToken: string;
+	role: string;
+}
+
+export const useLogin = (locale: string) => {
 	const router = useRouter();
 	const { toast } = useToast();
 	const [loading, setLoading] = useState(false);
@@ -16,11 +22,11 @@ export const useLogin = () => {
 	const onLoginSubmit = async (data: Readonly<ILoginProps>) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.post("/auth/login", data);
+			const resp = await axiosInstance.post<ILoginResp>("/auth/login", data);
 			localStorage.setItem("accessToken", resp.data.accessToken);
 			localStorage.setItem("refreshToken", resp.data.refreshToken);
 			localStorage.setItem("role", resp.data.role);
-			router.push("/ar/panel");
+			router.push(`/${locale}/panel`);
 			toast({
 				description: "Welcome to panel",
 			});

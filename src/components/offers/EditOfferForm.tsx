@@ -19,14 +19,13 @@ import {
 } from "../common/select";
 import { Form, FormControl, FormField, FormItem } from "../common/form";
 import DatePicker from "../common/DatePicker";
-import Image from "next/image";
 
 export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 	const { loading, updateOffer } = useOffers();
 	const router = useRouter();
 	const { uploadSingle } = useFileUpload();
-	const [avatars, setAvatars] = useState<string[]>([]);
-	const [images, setImages] = useState<string[]>([]);
+	const [avatars, setAvatars] = useState<string[]>(offer.imagesId || []);
+	const [images, setImages] = useState<string[]>(offer.images || []);
 	const [imageCounter, setImageCounter] = useState(4);
 
 	const uploadFile = async (e: any) => {
@@ -35,7 +34,7 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 
 		const uploadResp = await uploadSingle(formData);
 		setImages((pre) => [...pre, URL.createObjectURL(e.target.files[0])]);
-		setAvatars((pre) => [...pre, uploadResp.id]);
+		setAvatars((pre) => [...pre, uploadResp?.id ?? ""]);
 	};
 
 	const form = useForm({
@@ -181,12 +180,13 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 											htmlFor={`image--${i}`}
 										>
 											{images[i] ? (
-												<Image
+												<img
 													src={images[i]}
 													alt=''
-													width={20}
-													height={20}
-													className='w-full h-full overflow-hidden object-cover'
+													width={100}
+													height={100}
+													// unoptimized
+													className='w-full h-full overflow-hidden object-contain'
 												/>
 											) : (
 												<Picture2 />

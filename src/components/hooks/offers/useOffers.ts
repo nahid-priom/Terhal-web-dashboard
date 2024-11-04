@@ -14,7 +14,10 @@ interface CreateOfferSchema {
 	startDate: string;
 	endDate: string;
 	images: string[];
-	status: "active" | "de-active";
+	imagesId: string[];
+	status: "active" | "deactive";
+
+	createdAt?: string;
 }
 
 export interface OfferSchema {
@@ -31,6 +34,7 @@ export interface OfferSchema {
 	startDate: string;
 	endDate: string;
 	images: string[];
+	imagesId: string[];
 	agency: {
 		username: string;
 		email: string;
@@ -39,6 +43,7 @@ export interface OfferSchema {
 		createdAt: string;
 	};
 	status: string;
+	createdAt?: string;
 }
 
 export const useOffers = () => {
@@ -50,7 +55,7 @@ export const useOffers = () => {
 	const createOffer = async (data: CreateOfferSchema) => {
 		try {
 			setLoading(true);
-			await axiosInstance.post("/offers", data);
+			await axiosInstance.post<OfferSchema>("/offers", data);
 			toast({
 				description: "Offer is created.",
 			});
@@ -87,7 +92,7 @@ export const useOffers = () => {
 	const getOfferById = async (offerId: string) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get(`/offers/${offerId}`);
+			const resp = await axiosInstance.get<OfferSchema>(`/offers/${offerId}`);
 			// toast({
 			// 	description: "Agency is created.",
 			// });
@@ -130,9 +135,12 @@ export const useOffers = () => {
 	}) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get("/offers/agencies", {
-				params: { page, take },
-			});
+			const resp = await axiosInstance.get<{ data: OfferSchema[] }>(
+				"/offers/agencies",
+				{
+					params: { page, take },
+				}
+			);
 			// toast({
 			// 	description: "Agency is created.",
 			// });

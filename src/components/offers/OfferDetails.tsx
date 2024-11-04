@@ -1,14 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Button } from "../common/button";
 import { Edit, PlusOutline } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 import { Switch } from "../common/switch";
 import OfferInfoCard from "./OfferInfoCard";
-import Image from "next/image";
 import { useOffers } from "../hooks/offers/useOffers";
 import { dateWithMonthFormatter } from "@/utils/date";
-import { useFileUpload } from "../hooks/files/useUpload";
 import {
 	Dialog,
 	DialogDescription,
@@ -30,27 +28,11 @@ export default function OfferDetails({
 }) {
 	const { offer, getOfferById, deleteOffer, loading, updateOffer } =
 		useOffers();
-	const { getFile } = useFileUpload();
-	const [images, setImages] = useState<string[]>([]);
 	const router = useRouter();
 
 	useEffect(() => {
 		getOfferById(offerId);
 	}, []);
-
-	const getImageLinks = async () => {
-		if (offer) {
-			const resps = await Promise.all(
-				offer?.images.map(async (imgId) => await getFile(imgId))
-			);
-			setImages(resps);
-			console.log(resps);
-		}
-	};
-
-	useEffect(() => {
-		getImageLinks();
-	}, [offer]);
 
 	return (
 		<Dialog>
@@ -90,8 +72,7 @@ export default function OfferDetails({
 									checked={offer?.status == "active"}
 									onCheckedChange={() =>
 										updateOffer(offer?.id!, {
-											status:
-												offer?.status == "active" ? "de-active" : "active",
+											status: offer?.status == "active" ? "deactive" : "active",
 										})
 									}
 								/>
@@ -186,19 +167,21 @@ export default function OfferDetails({
 							<p className='text-[16px] font-medium'>Images</p>
 							<hr className='w-full bg-[#F2F4F7]' />
 							<div className='flex flex-row flex-wrap justify-start items-center gap-4 w-full'>
-								{images.map((image) => (
+								{offer?.images.map((image) => (
 									<div className='h-[88px] w-[88px] rounded-[10px] border-[1px] border-solid border-[#E4E7EC] '>
-										<Image
+										<img
 											src={image ? image : ""}
 											alt=''
-											width={20}
-											height={20}
+											width={100}
+											height={100}
+											// unoptimized
+											className='h-full w-full object-contain'
 										/>
 									</div>
 								))}
 
 								<div className='h-[88px] w-[88px] rounded-[10px] border-[1px] border-solid border-[#E4E7EC]  flex justify-center items-center'>
-									{images.length}
+									{offer?.images.length}
 								</div>
 								<div className='h-[88px] w-[88px] rounded-[10px] border-[1px] border-solid border-[#E4E7EC]  flex justify-center items-center'>
 									<PlusOutline />

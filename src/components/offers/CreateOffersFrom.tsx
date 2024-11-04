@@ -35,7 +35,7 @@ export default function CreateOfferForm() {
 
 		const uploadResp = await uploadSingle(formData);
 		setImages((pre) => [...pre, URL.createObjectURL(e.target.files[0])]);
-		setAvatars((pre) => [...pre, uploadResp.id]);
+		setAvatars((pre) => [...pre, uploadResp?.id ?? ""]);
 	};
 
 	const form = useForm({
@@ -174,7 +174,7 @@ export default function CreateOfferForm() {
 													alt=''
 													width={20}
 													height={20}
-													className='w-full h-full overflow-hidden object-cover'
+													className='w-full h-full overflow-hidden object-contain'
 												/>
 											) : (
 												<Picture2 />

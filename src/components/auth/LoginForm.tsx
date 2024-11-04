@@ -10,8 +10,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useLogin } from "../hooks/auth/useLogin";
 import LoginSchema from "@/validations/loginSchema";
 
-export default function LoginForm() {
-	const { onLoginSubmit, loading } = useLogin();
+export default function LoginForm({ locale }: { locale: string }) {
+	const { onLoginSubmit, loading } = useLogin(locale);
 	const {
 		register,
 		handleSubmit,

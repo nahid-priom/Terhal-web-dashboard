@@ -1,4 +1,5 @@
 "use client";
+
 import { useOffers } from "@/components/hooks/offers/useOffers";
 import { Back } from "@/components/icons";
 import EditOfferForm from "@/components/offers/EditOfferForm";
