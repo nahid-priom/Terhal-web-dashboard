@@ -1,5 +1,5 @@
 import Offers from "@/apis/offers";
-import OfferCard from "@/components/unauth/common/OfferCard";
+import OffersWrap from "@/components/unauth/common/OffersWrap";
 import { publicAxiosInstance } from "@/libs/axiosInstance";
 import { unstable_setRequestLocale } from "next-intl/server";
 
@@ -26,10 +26,8 @@ const Index = async (props: { params: { locale: string } }) => {
 	const data = resp.data.data;
 
 	return (
-		<div className='flex gap-4 mt-3 justify-center flex-wrap items-start'>
-			{data.map((itm) => (
-				<OfferCard offer={itm} />
-			))}
+		<div className=''>
+			<OffersWrap offerList={data} />
 		</div>
 	);
 };
