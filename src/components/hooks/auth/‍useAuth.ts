@@ -1,22 +1,19 @@
-import axiosInstance from "@/libs/axiosInstance";
 import { useRouter } from "next/navigation";
 import { useToast } from "../common/use-toast";
 import { useState } from "react";
+import Auth, { ILogin } from "@/apis/auth";
+import axiosInstance from "@/libs/axiosInstance";
 
-interface ILoginProps {
-	username: string;
-	password: string;
-}
-
-export const useLogin = () => {
+export const useAuth = () => {
 	const router = useRouter();
 	const { toast } = useToast();
 	const [loading, setLoading] = useState(false);
+	const auth = new Auth(axiosInstance);
 
-	const onLoginSubmit = async (data: Readonly<ILoginProps>) => {
+	const loginSubmit = async (data: Readonly<ILogin>) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.post("/auth/login", data);
+			const resp = await auth.login(data);
 			localStorage.setItem("accessToken", resp.data.accessToken);
 			localStorage.setItem("refreshToken", resp.data.refreshToken);
 			localStorage.setItem("role", resp.data.role);
@@ -35,5 +32,5 @@ export const useLogin = () => {
 		}
 	};
 
-	return { onLoginSubmit, loading };
+	return { loginSubmit, loading };
 };

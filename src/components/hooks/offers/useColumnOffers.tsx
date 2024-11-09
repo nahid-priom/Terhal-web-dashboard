@@ -1,10 +1,11 @@
 import { Switch } from "@/components/common/switch";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
-import { OfferSchema, useOffers } from "./useOffers";
+import { useOffers } from "./useOffers";
 import { dateFormatter } from "@/utils/date";
 import Link from "next/link";
 import { Eye } from "@/components/icons";
+import { IOfferDetail } from "@/apis/offers";
 
 export default function useOfferColumns(locale: string) {
 	const { updateOffer, getOffers } = useOffers();
@@ -48,7 +49,7 @@ export default function useOfferColumns(locale: string) {
 							onCheckedChange={async () => {
 								await updateOffer(row.original.id, {
 									status:
-										row.original.status == "active" ? "de-active" : "active",
+										row.original.status == "active" ? "deactive" : "active",
 								});
 								await getOffers({});
 							}}
@@ -66,7 +67,7 @@ export default function useOfferColumns(locale: string) {
 						</div>
 					),
 				},
-			] as ColumnDef<OfferSchema>[],
+			] as ColumnDef<IOfferDetail>[],
 		[]
 	);
 

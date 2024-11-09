@@ -15,7 +15,7 @@ import { useFileUpload } from "../hooks/files/useUpload";
 export default function CreateAgenciesForm() {
 	const { loading, onCreateAgency } = useAgency();
 	const router = useRouter();
-	const { uploadSingle, getFile } = useFileUpload();
+	const { uploadSingle } = useFileUpload();
 	const [image, setImage] = useState("");
 	const [avatar, setAvatar] = useState("");
 
@@ -24,9 +24,8 @@ export default function CreateAgenciesForm() {
 		formData.append("file", e.target.files[0]);
 		setImage(URL.createObjectURL(e.target.files[0]));
 		const uploadResp = await uploadSingle(formData);
-		const filePathResp = await getFile(uploadResp.id);
 
-		setAvatar(filePathResp.data);
+		setAvatar(uploadResp!.path);
 	};
 
 	const {
@@ -39,7 +38,7 @@ export default function CreateAgenciesForm() {
 
 	// Handle form submission
 	const onSubmit = async (data: any) => {
-		const _data = { ...data, avatar };
+		const _data = { ...data, avatar, firstName: "", lastName: "" };
 		await onCreateAgency(_data);
 	};
 
@@ -56,7 +55,7 @@ export default function CreateAgenciesForm() {
 						alt='upload'
 						height={100}
 						width={100}
-						className='w-full h-full rounded-full'
+						className='w-full h-full rounded-full object-contain'
 					/>
 					<input
 						onChange={(e) => uploadFile(e)}
@@ -65,6 +64,7 @@ export default function CreateAgenciesForm() {
 						hidden
 						id='image'
 						className='hidden'
+						size={500000}
 						accept='image/png, image/jpeg'
 					/>
 					<Label

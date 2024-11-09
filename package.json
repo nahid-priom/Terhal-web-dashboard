@@ -1,7 +1,7 @@
 {
 	"name": "terhal-website",
-	"version": "3.58.2",
-	"author": "Ixartz (https://github.com/ixartz)",
+	"version": "0.0.1",
+	"author": "mj khodadadi (https://github.com/mj9601)",
 	"scripts": {
 		"dev:spotlight": "spotlight-sidecar",
 		"dev:next": "next dev",
@@ -16,9 +16,6 @@
 		"test": "vitest run",
 		"test:e2e": "playwright test",
 		"commit": "cz",
-		"db:generate": "drizzle-kit generate",
-		"db:migrate": "dotenv -c production -- drizzle-kit migrate",
-		"db:studio": "dotenv -c production -- drizzle-kit studio",
 		"storybook": "storybook dev -p 6006",
 		"storybook:build": "storybook build",
 		"storybook:serve": "http-server storybook-static --port 6006 --silent",
@@ -27,9 +24,6 @@
 		"prepare": "husky"
 	},
 	"dependencies": {
-		"@clerk/localizations": "^3.2.1",
-		"@clerk/nextjs": "^5.7.3",
-		"@electric-sql/pglite": "^0.2.12",
 		"@hookform/resolvers": "^3.9.1",
 		"@logtail/pino": "^0.5.2",
 		"@radix-ui/react-avatar": "^1.1.1",
@@ -50,11 +44,10 @@
 		"class-variance-authority": "^0.7.0",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.1.0",
-		"drizzle-orm": "^0.35.1",
+		"embla-carousel-react": "^8.3.1",
 		"lucide-react": "^0.454.0",
 		"next": "^14.2.15",
 		"next-intl": "^3.21.1",
-		"pg": "^8.13.0",
 		"pino": "^9.5.0",
 		"pino-pretty": "^11.3.0",
 		"react": "^18.3.1",
@@ -66,7 +59,7 @@
 		"sharp": "^0.33.5",
 		"tailwind-merge": "^2.5.4",
 		"yup": "^1.4.0",
-		"zod": "^3.23.8"
+		"zustand": "^5.0.1"
 	},
 	"devDependencies": {
 		"@antfu/eslint-config": "^2.27.3",

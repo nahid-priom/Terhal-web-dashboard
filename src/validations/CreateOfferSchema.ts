@@ -11,6 +11,7 @@ const CreateOfferSchema = Yup.object().shape({
 	status: Yup.string().default("active"),
 	startDate: Yup.string().required(),
 	endDate: Yup.string().required("end date is required"),
+	agencyId: Yup.string().optional(),
 });
 
 export default CreateOfferSchema;
