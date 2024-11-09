@@ -2,14 +2,14 @@
 import { Switch } from "@/components/common/switch";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
-import { OfferSchema, useOffers } from "./useOffers";
+import { useOffers } from "./useOffers";
 import { dateFormatter } from "@/utils/date";
 import Link from "next/link";
 import { Eye } from "@/components/icons";
+import { IOfferDetail } from "@/apis/offers";
 
 export default function useOfferColumns(locale: string) {
 	const { updateOffer, getOffers } = useOffers();
-	const role = localStorage.getItem("role");
 	const columns = useMemo(
 		() =>
 			[
@@ -41,7 +41,9 @@ export default function useOfferColumns(locale: string) {
 					header: " Created At",
 					cell: ({ row }) => (
 						<div className=''>
-							{dateFormatter((row.original.createdAt ?? new Date()) as Date)}
+							{dateFormatter(
+								(row.original.createdAt ?? new Date()) as unknown as Date
+							)}
 						</div>
 					),
 				},
@@ -53,19 +55,18 @@ export default function useOfferColumns(locale: string) {
 				{
 					accessorKey: "status",
 					header: "Visibility",
-					cell: ({ row }) =>
-						role == "agency" && (
-							<Switch
-								checked={row.original.status == "active"}
-								onCheckedChange={async () => {
-									await updateOffer(row.original.id, {
-										status:
-											row.original.status == "active" ? "deactive" : "active",
-									});
-									await getOffers({});
-								}}
-							/>
-						),
+					cell: ({ row }) => (
+						<Switch
+							checked={row.original.status == "active"}
+							onCheckedChange={async () => {
+								await updateOffer(row.original.id, {
+									status:
+										row.original.status == "active" ? "deactive" : "active",
+								});
+								await getOffers({});
+							}}
+						/>
+					),
 				},
 				{
 					id: "actions",
@@ -78,7 +79,7 @@ export default function useOfferColumns(locale: string) {
 						</div>
 					),
 				},
-			] as ColumnDef<OfferSchema>[],
+			] as ColumnDef<IOfferDetail>[],
 		[]
 	);
 

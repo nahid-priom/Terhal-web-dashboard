@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Label } from "../common/label";
 import { Input } from "../common/input";
 import { Button } from "../common/button";
@@ -20,12 +20,15 @@ import {
 import { Form, FormControl, FormField, FormItem } from "../common/form";
 import DatePicker from "../common/DatePicker";
 import Image from "next/image";
+import { useAgency } from "../hooks/agencies/useAgency";
+import { Avatar, AvatarFallback, AvatarImage } from "../common/avatar";
 
 export default function CreateOfferForm() {
 	const { loading, createOffer } = useOffers();
 	const router = useRouter();
 	const { uploadSingle } = useFileUpload();
 	const [avatars, setAvatars] = useState<string[]>([]);
+	const { getAgencies, agencies } = useAgency();
 	const [images, setImages] = useState<string[]>([]);
 	const [imageCounter, setImageCounter] = useState(4);
 
@@ -35,12 +38,16 @@ export default function CreateOfferForm() {
 
 		const uploadResp = await uploadSingle(formData);
 		setImages((pre) => [...pre, URL.createObjectURL(e.target.files[0])]);
-		setAvatars((pre) => [...pre, uploadResp?.id ?? ""]);
+		setAvatars((pre) => [...pre, uploadResp!.id]);
 	};
 
 	const form = useForm({
 		resolver: yupResolver(CreateOfferSchema),
 	});
+
+	useEffect(() => {
+		getAgencies({});
+	}, []);
 
 	// Handle form submission
 	const onSubmit = async (data: any) => {
@@ -97,6 +104,56 @@ export default function CreateOfferForm() {
 							/>
 						</div>
 					</div>
+
+					{localStorage.getItem("role") == "admin" && (
+						<div className=''>
+							<Label>Agency</Label>
+							<FormField
+								control={form.control}
+								name='agencyId'
+								render={({ field }) => (
+									<FormItem>
+										<Select
+											onValueChange={field.onChange}
+											defaultValue={field.value}
+										>
+											<FormControl>
+												<SelectTrigger className='h-12'>
+													<SelectValue placeholder='Select Agency' />
+												</SelectTrigger>
+											</FormControl>
+											<SelectContent className='bg-white '>
+												{agencies.map((agency) => (
+													<SelectItem key={agency.id} value={agency.id}>
+														<div className='flex-[4] flex justify-start items-center gap-2'>
+															<Avatar className='h-8 w-8 rounded-full items-center justify-center ring-1 overflow-hidden '>
+																<AvatarImage
+																	className='rounded-full'
+																	src={agency.avatar ?? ""}
+																/>
+																<AvatarFallback>
+																	{agency.username.substring(0, 1)}
+																</AvatarFallback>
+															</Avatar>
+															<div>
+																<p className='text-[16px] text-start font-[600] text-[#344054]'>
+																	{agency?.username}
+																</p>
+																<p className='text-[14px] font-[400] text-[#475467]'>
+																	{agency?.email}
+																</p>
+															</div>
+														</div>
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</FormItem>
+								)}
+							/>
+						</div>
+					)}
+
 					<div className=''>
 						<Label>Destination</Label>
 						<FormField
@@ -174,6 +231,7 @@ export default function CreateOfferForm() {
 													alt=''
 													width={20}
 													height={20}
+													unoptimized
 													className='w-full h-full overflow-hidden object-contain'
 												/>
 											) : (
@@ -195,7 +253,7 @@ export default function CreateOfferForm() {
 					<div className='flex justify-end items-center gap-3'>
 						<Button
 							className='rounded-[12px] border-[1px] border-solid border-[#D0D5DD] font-[600] text-[16px] mt-[16px]'
-							onClick={() => router.push("/ar/panel/agencies")}
+							onClick={() => router.push("/ar/panel/offers")}
 						>
 							Cancel
 						</Button>

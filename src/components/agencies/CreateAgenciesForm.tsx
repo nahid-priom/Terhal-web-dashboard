@@ -24,7 +24,8 @@ export default function CreateAgenciesForm() {
 		formData.append("file", e.target.files[0]);
 		setImage(URL.createObjectURL(e.target.files[0]));
 		const uploadResp = await uploadSingle(formData);
-		setAvatar(uploadResp?.path ?? "");
+
+		setAvatar(uploadResp!.path);
 	};
 
 	const {
@@ -63,6 +64,7 @@ export default function CreateAgenciesForm() {
 						hidden
 						id='image'
 						className='hidden'
+						size={500000}
 						accept='image/png, image/jpeg'
 					/>
 					<Label

@@ -18,6 +18,7 @@ import {
 } from "../common/dialog";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function OfferDetails({
 	offerId,
@@ -168,14 +169,17 @@ export default function OfferDetails({
 							<hr className='w-full bg-[#F2F4F7]' />
 							<div className='flex flex-row flex-wrap justify-start items-center gap-4 w-full'>
 								{offer?.images.map((image) => (
-									<div className='h-[88px] w-[88px] rounded-[10px] border-[1px] border-solid border-[#E4E7EC] '>
-										<img
+									<div
+										key={image}
+										className='h-[88px] w-[88px] rounded-[10px] border-[1px] border-solid border-[#E4E7EC] '
+									>
+										<Image
 											src={image ? image : ""}
-											alt=''
+											alt={offer?.name}
 											width={100}
 											height={100}
-											// unoptimized
-											className='h-full w-full object-contain'
+											className='w-full h-full object-contain'
+											unoptimized
 										/>
 									</div>
 								))}

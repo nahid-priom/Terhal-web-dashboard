@@ -17,3 +17,4 @@ export { default as Settings } from "./svgs/settings.svg";
 export { default as Trash } from "./svgs/trash.svg";
 export { default as Logout } from "./svgs/sign-out.svg";
 export { default as Camera } from "./svgs/camera.svg";
+export { default as Share } from "./svgs/share.svg";

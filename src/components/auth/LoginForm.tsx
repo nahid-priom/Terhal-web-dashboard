@@ -7,11 +7,11 @@ import { Checkbox } from "../common/checkbox";
 import { Label } from "../common/label";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useLogin } from "../hooks/auth/useLogin";
 import LoginSchema from "@/validations/loginSchema";
+import { useAuth } from "../hooks/auth/‍useAuth";
 
-export default function LoginForm({ locale }: { locale: string }) {
-	const { onLoginSubmit, loading } = useLogin(locale);
+export default function LoginForm() {
+	const { loading, loginSubmit } = useAuth();
 	const {
 		register,
 		handleSubmit,
@@ -22,7 +22,7 @@ export default function LoginForm({ locale }: { locale: string }) {
 
 	// Handle form submission
 	const onSubmit = async (data: any) => {
-		await onLoginSubmit(data);
+		await loginSubmit(data);
 	};
 
 	return (

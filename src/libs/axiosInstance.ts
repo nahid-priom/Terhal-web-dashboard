@@ -21,4 +21,12 @@ axiosInstance.interceptors.request.use((config: any) => {
 	return config;
 });
 
+export const publicAxiosInstance = axios.create({
+	baseURL: AppConfig.baseURL,
+	timeout: AppConfig.requestTimeOut,
+	headers: {
+		"Content-Type": "application/json",
+	},
+});
+
 export default axiosInstance;

@@ -1,61 +1,20 @@
 import { useState } from "react";
 import { useToast } from "../common/use-toast";
+import Offers, { ICreateOffer, IOfferDetail } from "@/apis/offers";
 import axiosInstance from "@/libs/axiosInstance";
-
-interface CreateOfferSchema {
-	name: string;
-	price: {
-		adult: number;
-		children: number;
-		infant: number;
-	};
-	from: string;
-	to: string;
-	startDate: string;
-	endDate: string;
-	images: string[];
-	imagesId: string[];
-	status: "active" | "deactive";
-
-	createdAt?: string;
-}
-
-export interface OfferSchema {
-	id: string;
-	name: string;
-	price: {
-		adult: number;
-		children: number;
-		infant: number;
-		_id: string;
-	};
-	from: string;
-	to: string;
-	startDate: string;
-	endDate: string;
-	images: string[];
-	imagesId: string[];
-	agency: {
-		username: string;
-		email: string;
-		role: string;
-		status: string;
-		createdAt: string;
-	};
-	status: string;
-	createdAt?: string;
-}
 
 export const useOffers = () => {
 	const [loading, setLoading] = useState(false);
 	const { toast } = useToast();
-	const [offers, setOffers] = useState<OfferSchema[]>([]);
-	const [offer, setOffer] = useState<OfferSchema | null>(null);
+	const [offers, setOffers] = useState<IOfferDetail[]>([]);
+	const [offer, setOffer] = useState<IOfferDetail | null>(null);
 
-	const createOffer = async (data: CreateOfferSchema) => {
+	const offersService = new Offers(axiosInstance);
+
+	const createOffer = async (data: ICreateOffer) => {
 		try {
 			setLoading(true);
-			await axiosInstance.post<OfferSchema>("/offers", data);
+			await offersService.create(data);
 			toast({
 				description: "Offer is created.",
 			});
@@ -70,10 +29,10 @@ export const useOffers = () => {
 		}
 	};
 
-	const updateOffer = async (id: string, data: Partial<CreateOfferSchema>) => {
+	const updateOffer = async (id: string, data: Partial<ICreateOffer>) => {
 		try {
 			setLoading(true);
-			await axiosInstance.patch(`/offers/${id}`, data);
+			await offersService.update(id, data);
 			toast({
 				description: "Offer updated.",
 			});
@@ -92,7 +51,7 @@ export const useOffers = () => {
 	const getOfferById = async (offerId: string) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get<OfferSchema>(`/offers/${offerId}`);
+			const resp = await offersService.getDetail(offerId);
 			// toast({
 			// 	description: "Agency is created.",
 			// });
@@ -111,7 +70,7 @@ export const useOffers = () => {
 	const deleteOffer = async (offerId: string) => {
 		try {
 			setLoading(true);
-			await axiosInstance.delete(`/offers/${offerId}`);
+			await offersService.remove(offerId);
 			toast({
 				description: "Offer removed.",
 			});
@@ -135,12 +94,9 @@ export const useOffers = () => {
 	}) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get<{ data: OfferSchema[] }>(
-				"/offers/agencies",
-				{
-					params: { page, take },
-				}
-			);
+			const resp = await offersService.getList({
+				pagination: { page, take },
+			});
 			// toast({
 			// 	description: "Agency is created.",
 			// });

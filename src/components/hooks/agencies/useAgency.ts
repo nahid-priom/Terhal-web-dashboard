@@ -1,52 +1,11 @@
 import { useState } from "react";
 import { useToast } from "../common/use-toast";
+import Users, {
+	IAgencySchema,
+	ICreateUser,
+	IGetAgencySchema,
+} from "@/apis/users";
 import axiosInstance from "@/libs/axiosInstance";
-
-interface ICreateUserProps {
-	firstName?: string;
-	lastName?: string;
-	username: string;
-	email: string;
-	agencyName?: string;
-	role: "user" | "agency";
-	password: string;
-	status: "active" | "de-active";
-	avatar?: string;
-}
-
-interface ICreateUserResp {
-	messageKey: string;
-	data: {
-		id: string;
-		firstName: string;
-		lastName: string;
-		username: string;
-		email: string;
-		agencyName: string;
-		role: string;
-		password: string;
-		status: "active" | "de-active";
-		avatar: string;
-		isDeleted: boolean;
-		createdAt: string;
-		updatedAt: string;
-	};
-	message: string;
-}
-
-interface IGetUserByIdResp {
-	messageKey: string;
-	data: {
-		id: string;
-		username: string;
-		email: string;
-		agencyName: string;
-		role: "user" | "agency";
-		status: "active" | "de-active";
-		createdAt: string;
-	};
-	message: string;
-}
 
 export interface UserListDataSchema {
 	id: string;
@@ -67,13 +26,14 @@ export interface IGetUserListResp {
 export const useAgency = () => {
 	const [loading, setLoading] = useState(false);
 	const { toast } = useToast();
-	const [agencies, setAgencies] = useState<IGetUserListResp["data"]>([]);
-	const [agency, setAgency] = useState<IGetUserByIdResp | undefined>(undefined);
+	const [agencies, setAgencies] = useState<IGetAgencySchema["data"]>([]);
+	const [agency, setAgency] = useState<IAgencySchema | undefined>(undefined);
+	const users = new Users(axiosInstance);
 
-	const onCreateAgency = async (data: Readonly<ICreateUserProps>) => {
+	const onCreateAgency = async (data: ICreateUser) => {
 		try {
 			setLoading(true);
-			await axiosInstance.post<ICreateUserResp>("/users", data);
+			await users.createUser(data);
 			toast({
 				description: "Agency is created.",
 			});
@@ -89,20 +49,18 @@ export const useAgency = () => {
 	};
 
 	const getAgencies = async ({
-		take = 20,
 		page = 1,
+		take = 10,
 	}: {
-		take?: number;
 		page?: number;
+		take?: number;
 	}) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get<IGetUserListResp>(
-				"/users/agencies",
-				{
-					params: { page, take, sortBy: "createdAt", order: "DESC" },
-				}
-			);
+			const resp = await users.getUserList({
+				pagination: { page, take },
+				filters: [{ field: "role", operation: "equal", value: "agency" }],
+			});
 			// toast({
 			// 	description: "Agency is created.",
 			// });
@@ -118,14 +76,53 @@ export const useAgency = () => {
 		}
 	};
 
-	const getAgencyById = async (id: string) => {
+	const getAgency = async (id: string) => {
 		try {
 			setLoading(true);
-			const resp = await axiosInstance.get<IGetUserByIdResp>(`/users/${id}`);
+			const resp = await users.getUserList({
+				pagination: { page: 1, take: 10 },
+				filters: [{ field: "id", operation: "equal", value: id }],
+			});
 			// toast({
 			// 	description: "Agency is created.",
 			// });
-			setAgency(resp.data);
+			setAgency(resp.data.data[0]);
+		} catch (error: any) {
+			console.error(error);
+			toast({
+				type: "foreground",
+				description: error.message,
+			});
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const onUpdateAgency = async (id: string, data: Partial<ICreateUser>) => {
+		try {
+			setLoading(true);
+			await users.updateAgency(id, data);
+			toast({
+				description: "Agency is updated.",
+			});
+		} catch (error: any) {
+			console.error(error);
+			toast({
+				type: "foreground",
+				description: error.message,
+			});
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const removeAgency = async (id: string) => {
+		try {
+			setLoading(true);
+			await users.removeAgency(id);
+			toast({
+				description: "Agency is removed.",
+			});
 		} catch (error: any) {
 			console.error(error);
 			toast({
@@ -142,7 +139,9 @@ export const useAgency = () => {
 		loading,
 		getAgencies,
 		agencies,
+		removeAgency,
+		onUpdateAgency,
+		getAgency,
 		agency,
-		getAgencyById,
 	};
 };

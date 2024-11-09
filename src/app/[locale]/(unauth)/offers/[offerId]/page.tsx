@@ -1,0 +1,16 @@
+import Offers from "@/apis/offers";
+import OfferDetail from "@/components/unauth/common/OfferDetail";
+import { publicAxiosInstance } from "@/libs/axiosInstance";
+import React from "react";
+
+export default async function OfferDetailPage({
+	params: { offerId },
+}: {
+	params: { offerId: string };
+}) {
+	const offers = new Offers(publicAxiosInstance);
+
+	const resp = await offers.getDetail(offerId);
+	const data = resp.data;
+	return <OfferDetail offer={data} />;
+}

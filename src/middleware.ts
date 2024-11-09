@@ -32,13 +32,13 @@ export default function middleware(
 	request: NextRequest
 	// event: NextFetchEvent
 ) {
-	if (request.nextUrl.pathname == "/") {
-		const locale = request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
-		const signInUrl = new URL(`${locale}/sign-in`, request.url);
+	// if (request.nextUrl.pathname == "/") {
+	// 	const locale = request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
+	// 	const signInUrl = new URL(`${locale}/sign-in`, request.url);
 
-		// Redirect to sign-in if the user is not authenticated
-		return Response.redirect(signInUrl.toString());
-	}
+	// 	// Redirect to sign-in if the user is not authenticated
+	// 	return Response.redirect(signInUrl.toString());
+	// }
 	// Check if the request is for a protected route
 	if (isProtectedRoute(request.nextUrl.pathname)) {
 		if (!isAuthenticated(request)) {

@@ -1,5 +1,3 @@
-"use client";
-
 import { SidebarProvider, SidebarTrigger } from "@/components/panel/Sidebar";
 import { AppSidebar } from "@/components/panel/AppSidebar";
 import { Bell, Chat } from "@/components/icons";

@@ -23,7 +23,8 @@ import {
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { usePathname, useRouter } from "next/navigation";
-import { useGetMe } from "../hooks/auth/useMe";
+import { useRefreshToken } from "../hooks/auth/useRefresh";
+import { useMe } from "../hooks/auth/useMe";
 
 // Menu items.
 const items = [
@@ -62,8 +63,10 @@ const items = [
 export function AppSidebar() {
 	const pathname = usePathname();
 	const router = useRouter();
-	const { me } = useGetMe();
 	const role = localStorage.getItem("role");
+	useRefreshToken();
+	const me = useMe();
+
 	return (
 		<Sidebar>
 			<SidebarHeader>
@@ -118,19 +121,21 @@ export function AppSidebar() {
 						<hr className='w-full my-3' />
 						<div className='flex justify-start items-center '>
 							<div className='flex-[4] flex justify-start items-center gap-2'>
-								<Avatar className='w-10 h-10 flex justify-center items-center ring-1 rounded-full'>
+								<Avatar className='h-8 w-8 rounded-full items-center justify-center flex ring-1 overflow-hidden '>
 									<AvatarImage
 										className='rounded-full'
-										src={me?.data.avatar ?? ""}
+										src={me ? me.avatar : "https://github.com/shadcn.png"}
 									/>
-									<AvatarFallback>{me?.data.username[0]}</AvatarFallback>
+									<AvatarFallback>
+										{me?.username.substring(0, 1)}
+									</AvatarFallback>
 								</Avatar>
 								<div>
 									<p className='text-[16px] font-[600] text-[#344054]'>
-										{me?.data.agencyName ?? me?.data.username}
+										{me?.username}
 									</p>
 									<p className='text-[14px] font-[400] text-[#475467]'>
-										{me?.data.email}
+										{me?.email}
 									</p>
 								</div>
 							</div>
@@ -139,6 +144,7 @@ export function AppSidebar() {
 								className='flex-[1] cursor-pointer h-fit flex justify-center'
 								onClick={() => {
 									localStorage.removeItem("accessToken");
+									localStorage.removeItem("refreshToken");
 									router.push("/ar/sign-in");
 								}}
 							>

@@ -35,6 +35,7 @@ export default withSentryConfig(
 				],
 				domains: ["fra1.digitaloceanspaces.com"],
 			},
+
 			webpack(config) {
 				// Grab the existing rule that handles SVG imports
 				const fileLoaderRule = config.module.rules.find((rule) =>
@@ -65,7 +66,9 @@ export default withSentryConfig(
 				return config;
 			},
 
-			experimental: {},
+			experimental: {
+				serverComponentsExternalPackages: ["@electric-sql/pglite"],
+			},
 		})
 	),
 	{

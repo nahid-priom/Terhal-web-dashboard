@@ -1,36 +1,26 @@
-import axiosInstance from "@/libs/axiosInstance";
-import { useToast } from "../common/use-toast";
+import Users, { IGetMeResp } from "@/apis/users";
 import { useEffect, useState } from "react";
+import { useToast } from "../common/use-toast";
+import { useRouter } from "next/navigation";
+import axiosInstance from "@/libs/axiosInstance";
 
-interface IMeResp {
-	messageKey: string;
-	data: {
-		id: string;
-		username: string;
-		email: string;
-		agencyName: string;
-		role: string;
-		status: string;
-		avatar: string;
-		createdAt: string;
-	};
-	message: string;
-}
-
-export const useGetMe = () => {
-	const [me, setMe] = useState<IMeResp | undefined>(undefined);
+export const useMe = () => {
+	const router = useRouter();
 	const { toast } = useToast();
-
+	const [me, setMe] = useState<IGetMeResp["data"] | null>(null);
+	const users = new Users(axiosInstance);
 	const getMe = async () => {
 		try {
-			const resp = await axiosInstance.get<IMeResp>("/users/me");
-			setMe(resp.data);
+			const resp = await users.getMe();
+			setMe(resp.data.data);
 		} catch (error: any) {
 			console.error(error);
 			toast({
 				type: "foreground",
 				description: error.message,
 			});
+			router.push("/ar/sign-in");
+		} finally {
 		}
 	};
 
@@ -38,5 +28,5 @@ export const useGetMe = () => {
 		getMe();
 	}, []);
 
-	return { me };
+	return me;
 };

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Label } from "../common/label";
 import { Input } from "../common/input";
 import { Button } from "../common/button";
@@ -9,7 +9,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useFileUpload } from "../hooks/files/useUpload";
 import CreateOfferSchema from "@/validations/CreateOfferSchema";
-import { OfferSchema, useOffers } from "../hooks/offers/useOffers";
+import { useOffers } from "../hooks/offers/useOffers";
 import {
 	Select,
 	SelectContent,
@@ -19,13 +19,18 @@ import {
 } from "../common/select";
 import { Form, FormControl, FormField, FormItem } from "../common/form";
 import DatePicker from "../common/DatePicker";
+import Image from "next/image";
+import { useAgency } from "../hooks/agencies/useAgency";
+import { IOfferDetail } from "@/apis/offers";
+import { Avatar, AvatarFallback, AvatarImage } from "../common/avatar";
 
-export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
+export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
 	const { loading, updateOffer } = useOffers();
 	const router = useRouter();
 	const { uploadSingle } = useFileUpload();
-	const [avatars, setAvatars] = useState<string[]>(offer.imagesId || []);
-	const [images, setImages] = useState<string[]>(offer.images || []);
+	const { getAgencies, agencies } = useAgency();
+	const [avatars, setAvatars] = useState<string[]>([]);
+	const [images, setImages] = useState<string[]>(offer.images ?? []);
 	const [imageCounter, setImageCounter] = useState(4);
 
 	const uploadFile = async (e: any) => {
@@ -33,8 +38,8 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 		formData.append("file", e.target.files[0]);
 
 		const uploadResp = await uploadSingle(formData);
-		setImages((pre) => [...pre, URL.createObjectURL(e.target.files[0])]);
-		setAvatars((pre) => [...pre, uploadResp?.id ?? ""]);
+		setImages((pre) => [...pre, uploadResp!.path]);
+		setAvatars((pre) => [...pre, uploadResp!.id]);
 	};
 
 	const form = useForm({
@@ -50,6 +55,7 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 			status: offer?.status,
 			startDate: offer?.startDate,
 			destination: `${offer.from}/${offer.to}`,
+			agencyId: offer.agency.id,
 		},
 	});
 
@@ -61,6 +67,10 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 		console.log({ from, to, ...rest });
 		await updateOffer(offer.id, { from, to, ...rest });
 	};
+
+	useEffect(() => {
+		getAgencies({});
+	}, []);
 
 	return (
 		<div className='py-[40px] px-[26px]'>
@@ -108,6 +118,55 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 							/>
 						</div>
 					</div>
+					{localStorage.getItem("role") == "admin" && (
+						<div className=''>
+							<Label>Agency</Label>
+							<FormField
+								control={form.control}
+								name='agencyId'
+								render={({ field }) => (
+									<FormItem>
+										<Select
+											onValueChange={field.onChange}
+											defaultValue={field.value}
+										>
+											<FormControl>
+												<SelectTrigger className='h-12'>
+													<SelectValue placeholder='Select Agency' />
+												</SelectTrigger>
+											</FormControl>
+											<SelectContent className='bg-white '>
+												{agencies.map((agency) => (
+													<SelectItem key={agency.id} value={agency.id}>
+														<div className='flex-[4] flex justify-start items-center gap-2'>
+															<Avatar className='h-8 w-8 rounded-full items-center justify-center ring-1 overflow-hidden '>
+																<AvatarImage
+																	className='rounded-full'
+																	src={agency.avatar ?? ""}
+																/>
+																<AvatarFallback>
+																	{agency.username.substring(0, 1)}
+																</AvatarFallback>
+															</Avatar>
+															<div>
+																<p className='text-[16px] text-start font-[600] text-[#344054]'>
+																	{agency?.username}
+																</p>
+																<p className='text-[14px] font-[400] text-[#475467]'>
+																	{agency?.email}
+																</p>
+															</div>
+														</div>
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</FormItem>
+								)}
+							/>
+						</div>
+					)}
+
 					<div className=''>
 						<Label>Destination</Label>
 						<FormField
@@ -180,12 +239,12 @@ export default function EditOfferForm({ offer }: { offer: OfferSchema }) {
 											htmlFor={`image--${i}`}
 										>
 											{images[i] ? (
-												<img
+												<Image
 													src={images[i]}
 													alt=''
-													width={100}
-													height={100}
-													// unoptimized
+													width={20}
+													height={20}
+													unoptimized
 													className='w-full h-full overflow-hidden object-contain'
 												/>
 											) : (

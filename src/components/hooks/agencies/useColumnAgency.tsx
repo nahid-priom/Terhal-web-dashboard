@@ -1,9 +1,9 @@
-"use client";
-
+import { IAgencySchema } from "@/apis/users";
 import { Switch } from "@/components/common/switch";
+import { Eye } from "@/components/icons";
 import { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
 import { useMemo } from "react";
-import { UserListDataSchema } from "./useAgency";
 
 export default function useAgencyColumns() {
 	const columns = useMemo(
@@ -20,7 +20,7 @@ export default function useAgencyColumns() {
 				{
 					accessorKey: "numberOfOffers",
 					header: " Number of offers",
-					cell: ({ row }) => <p className='ml-4'>{row.original.offerCount}</p>,
+					cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
 				},
 				{
 					accessorKey: "status",
@@ -32,9 +32,16 @@ export default function useAgencyColumns() {
 
 				{
 					id: "actions",
-					// header: () => <div className='text-left'>Actions</div>,
+					header: () => <div className='text-left'></div>,
+					cell: ({ row }) => (
+						<div>
+							<Link href={`/ar/panel/agencies/${row.original.id}/edit`}>
+								<Eye />
+							</Link>
+						</div>
+					),
 				},
-			] as ColumnDef<UserListDataSchema>[],
+			] as ColumnDef<IAgencySchema>[],
 		[]
 	);
 
