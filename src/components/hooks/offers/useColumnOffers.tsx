@@ -1,3 +1,4 @@
+"use client";
 import { Switch } from "@/components/common/switch";
 import { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -17,6 +18,11 @@ export default function useOfferColumns(locale: string) {
 					header: "Offer name",
 				},
 				{
+					accessorKey: "agencyName",
+					header: "Agency Name",
+					cell: ({ row }) => <p>{row.original.agency.username}</p>,
+				},
+				{
 					accessorKey: "to",
 					header: "Location",
 				},
@@ -33,7 +39,13 @@ export default function useOfferColumns(locale: string) {
 				{
 					accessorKey: "createdAt",
 					header: " Created At",
-					cell: () => <div className=''></div>,
+					cell: ({ row }) => (
+						<div className=''>
+							{dateFormatter(
+								(row.original.createdAt ?? new Date()) as unknown as Date
+							)}
+						</div>
+					),
 				},
 				{
 					accessorKey: "price",

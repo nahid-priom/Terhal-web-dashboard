@@ -5,7 +5,6 @@ import { Edit, PlusOutline } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 import { Switch } from "../common/switch";
 import OfferInfoCard from "./OfferInfoCard";
-import Image from "next/image";
 import { useOffers } from "../hooks/offers/useOffers";
 import { dateWithMonthFormatter } from "@/utils/date";
 import {
@@ -19,6 +18,7 @@ import {
 } from "../common/dialog";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function OfferDetails({
 	offerId,

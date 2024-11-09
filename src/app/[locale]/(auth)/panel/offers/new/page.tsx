@@ -1,3 +1,5 @@
+"use client";
+
 import { Back } from "@/components/icons";
 import CreateOfferForm from "@/components/offers/CreateOffersFrom";
 import Link from "next/link";

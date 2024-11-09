@@ -1,4 +1,5 @@
 "use client";
+
 import { Button } from "@/components/common/button";
 import { Plus } from "@/components/icons";
 import OffersTable from "@/components/offers/OffersTable";

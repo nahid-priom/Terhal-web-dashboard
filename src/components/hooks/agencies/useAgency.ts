@@ -7,6 +7,22 @@ import Users, {
 } from "@/apis/users";
 import axiosInstance from "@/libs/axiosInstance";
 
+export interface UserListDataSchema {
+	id: string;
+	username: string;
+	email: string;
+	agencyName: string;
+	role: string;
+	status: string;
+	avatar: string;
+	createdAt: string;
+	offerCount: number;
+}
+
+export interface IGetUserListResp {
+	data: UserListDataSchema[];
+}
+
 export const useAgency = () => {
 	const [loading, setLoading] = useState(false);
 	const { toast } = useToast();

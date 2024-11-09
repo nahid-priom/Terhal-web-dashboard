@@ -77,7 +77,7 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
 													width={800}
 													height={500}
 													unoptimized
-													className='h-fit w-full object-contain'
+													className='h-fit max-h-[35vh] w-full object-contain'
 												/>
 											</CardContent>
 										</CarouselItem>
@@ -100,7 +100,7 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
 										</div>
 									</div>
 
-									<div className='flex gap-2 rounded-full bg-transparent p-1 absolute -bottom-[15%] w-full justify-center'>
+									<div className='flex gap-2 rounded-full bg-transparent p-1 absolute -bottom-[10%] w-full justify-center'>
 										<p className='bg-[#FFFFFFCC] border-[2px] px-3 py-2 rounded-full border-[#c7c7c7] border-solid text-[#353535] text-[14px] font-medium'>
 											20% Discount
 										</p>

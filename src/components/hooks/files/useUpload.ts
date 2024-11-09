@@ -3,12 +3,29 @@ import { useToast } from "../common/use-toast";
 import File from "@/apis/file";
 import axiosInstance from "@/libs/axiosInstance";
 
+interface IUploadResp {
+	id: string;
+	path: string;
+}
+
+interface IGetFileResp {
+	id: string;
+	originalName: string;
+	filePath: string;
+	mimeType: string;
+	size: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
 export const useFileUpload = () => {
 	const { toast } = useToast();
 
 	const file = new File(axiosInstance);
 	const [loading, setLoading] = useState(false);
-	const uploadSingle = async (formData: FormData) => {
+	const uploadSingle = async (
+		formData: FormData
+	): Promise<IUploadResp | null> => {
 		try {
 			setLoading(true);
 			const resp = await file.upload(formData);
@@ -28,7 +45,7 @@ export const useFileUpload = () => {
 		}
 	};
 
-	const getFile = async (id: string) => {
+	const getFile = async (id: string): Promise<IGetFileResp | null> => {
 		try {
 			setLoading(true);
 			const resp = await file.get(id);
