@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { dateWithMonthFormatter } from '@/utils/date';
 
@@ -31,8 +31,11 @@ export default function OfferDetails({
 }) {
   const { offer, getOfferById, deleteOffer, loading, updateOffer } = useOffers();
   const router = useRouter();
+  const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
+    const storedRole = localStorage.getItem('role');
+    setRole(storedRole || 'agency');
     getOfferById(offerId);
   }, []);
 
@@ -93,15 +96,20 @@ export default function OfferDetails({
               </div>
             </div>
           </div>
-          <div className="w-full p-[24px]">
-            <div className="w-full space-y-4">
-              <p className="text-[16px] font-medium">Agency</p>
-              <hr className="w-full bg-[#F2F4F7]" />
-              <div className="w-1/4 min-w-[100px]">
-                <OfferInfoCard title="Agency name" message={offer?.agency?.agencyName ?? ''} />
-              </div>
-            </div>
-          </div>
+          {role === 'admin'
+            ? (
+                <div className="w-full p-[24px]">
+                  <div className="w-full space-y-4">
+                    <p className="text-[16px] font-medium">Agency</p>
+                    <hr className="w-full bg-[#F2F4F7]" />
+                    <div className="w-1/4 min-w-[100px]">
+                      <OfferInfoCard title="Agency name" message={offer?.agency?.agencyName ?? ''} />
+                    </div>
+                  </div>
+                </div>
+              )
+            : null}
+
           <div className="w-full p-[24px]">
             <div className="w-full space-y-4">
               <p className="text-[16px] font-medium">Category</p>
