@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import type { ICategory } from '@/apis/categories';
+import { useCategories } from '@/components/hooks/categories/useCategories';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
@@ -30,6 +32,7 @@ export default function CreateOfferForm() {
   const router = useRouter();
   const { uploadSingle } = useFileUpload();
   const { getAgencies, agencies } = useAgency();
+  const { getCategories, categories } = useCategories();
 
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
@@ -46,6 +49,7 @@ export default function CreateOfferForm() {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency'); // Fallback role if `role` is not set
     getAgencies({});
+    getCategories();
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -94,6 +98,7 @@ export default function CreateOfferForm() {
           </div>
 
           {role === 'admin' && <AgencySelect form={form} agencies={agencies} />}
+          <CategorySelect form={form} categories={categories} />
 
           <DestinationSelect form={form} />
 
@@ -179,6 +184,45 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
                       <div>
                         <p className="text-[16px] font-[600] text-[#344054]">{agency.username}</p>
                         <p className="text-[14px] font-[400] text-[#475467]">{agency.email}</p>
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
+interface CategorySelectProps {
+  form: any;
+  categories: ICategory[];
+}
+
+function CategorySelect({ form, categories }: CategorySelectProps) {
+  return (
+    <div>
+      <Label>Category</Label>
+      <FormField
+        control={form.control}
+        name="category"
+        render={({ field }) => (
+          <FormItem>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger className="h-12">
+                  <SelectValue placeholder="Select Category" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                {categories.map(category => (
+                  <SelectItem key={category.id} value={category.id}>
+                    <div className="flex items-center gap-2">
+                      <div>
+                        <p className="text-[16px] font-[600] text-[#344054]">{category.nameEn}</p>
                       </div>
                     </div>
                   </SelectItem>

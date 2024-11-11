@@ -72,16 +72,22 @@ export const useAgency = () => {
   const getAgencies = async ({
     page = 1,
     take = 10,
+    searchTerm = '',
   }: {
     page?: number;
     take?: number;
+    searchTerm?: string;
   }) => {
     try {
       setLoading(true);
-      const resp = await users.getUserList({
+      const body: any = {
         pagination: { page, take },
         filters: [{ field: 'role', operation: 'equal', value: 'agency' }],
-      });
+      };
+      if (searchTerm) {
+        body.searchTerm = searchTerm;
+      }
+      const resp = await users.getUserList(body);
       setAgencies(resp.data.data);
       setMeta(resp.data.meta); // Store the `meta` data for pagination
     }

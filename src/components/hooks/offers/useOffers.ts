@@ -106,15 +106,21 @@ export const useOffers = () => {
   const getOffers = async ({
     page = 1,
     take = 10,
+    searchTerm = '',
   }: {
     page?: number;
     take?: number;
+    searchTerm?: string;
   }) => {
     try {
       setLoading(true);
-      const resp = await offersService.getList({
+      const body: any = {
         pagination: { page, take },
-      });
+      };
+      if (searchTerm) {
+        body.searchTerm = searchTerm;
+      }
+      const resp = await offersService.getList(body);
       setOffers(resp.data.data);
       setMeta(resp.data.meta);
     }

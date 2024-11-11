@@ -28,6 +28,7 @@ export interface IOfferSchema {
   from: string;
   to: string;
   category: string;
+  agency: string;
   startDate: string;
   endDate: string;
   images: string[];
@@ -40,7 +41,25 @@ export interface ICreateOfferResp extends IOfferSchema {
   agency: string;
 }
 
-export interface IOfferDetail extends IOfferSchema {
+export interface IOfferDetail {
+  id: string;
+  name: string;
+  price: {
+    id: string;
+    adult: number;
+    children: number;
+    infant: number;
+  };
+  from: string;
+  to: string;
+  startDate: string;
+  endDate: string;
+  images: string[];
+  imagesId: string[];
+  status: 'active' | 'deactive';
+  createdAt: string;
+
+  // agency and category can either be an object with detailed information or just a string (ID)
   agency: {
     id: string;
     username: string;
@@ -51,8 +70,16 @@ export interface IOfferDetail extends IOfferSchema {
     avatar: string;
     createdAt: string;
   };
-}
 
+  category: {
+    id: string;
+    nameAr: string;
+    nameEn: string;
+    icon: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
 interface IOfferListPayload {
   pagination?: {
     page: number;

@@ -33,7 +33,7 @@ export default function AgenciesTable() {
         meta={meta} // Pass meta to BaseTable
         onNextPage={handleNextPage} // Pass pagination functions to BaseTable
         onPreviousPage={handlePreviousPage}
-        SearchAction={() => getAgencies({ page: 1, take: meta.take })}
+        SearchAction={({ search }) => getAgencies({ page: 1, take: meta.take, searchTerm: search })}
       />
     </div>
   );

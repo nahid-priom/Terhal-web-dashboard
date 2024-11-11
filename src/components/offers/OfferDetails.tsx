@@ -29,8 +29,7 @@ export default function OfferDetails({
   offerId: string;
   locale: string;
 }) {
-  const { offer, getOfferById, deleteOffer, loading, updateOffer }
-		= useOffers();
+  const { offer, getOfferById, deleteOffer, loading, updateOffer } = useOffers();
   const router = useRouter();
 
   useEffect(() => {
@@ -72,11 +71,14 @@ export default function OfferDetails({
               >
                 <p>{offer?.status}</p>
                 <Switch
-                  checked={offer?.status == 'active'}
-                  onCheckedChange={() =>
-                    updateOffer(offer?.id!, {
-                      status: offer?.status == 'active' ? 'deactive' : 'active',
-                    })}
+                  checked={offer?.status === 'active'}
+                  onCheckedChange={async () => {
+                    await updateOffer(offerId, {
+                      status: offer?.status === 'active' ? 'deactive' : 'active',
+                    });
+
+                    await getOfferById(offerId);
+                  }}
                 />
               </Button>
             </div>
@@ -91,7 +93,24 @@ export default function OfferDetails({
               </div>
             </div>
           </div>
-
+          <div className="w-full p-[24px]">
+            <div className="w-full space-y-4">
+              <p className="text-[16px] font-medium">Agency</p>
+              <hr className="w-full bg-[#F2F4F7]" />
+              <div className="w-1/4 min-w-[100px]">
+                <OfferInfoCard title="Agency name" message={offer?.agency?.agencyName ?? ''} />
+              </div>
+            </div>
+          </div>
+          <div className="w-full p-[24px]">
+            <div className="w-full space-y-4">
+              <p className="text-[16px] font-medium">Category</p>
+              <hr className="w-full bg-[#F2F4F7]" />
+              <div className="w-1/4 min-w-[100px]">
+                <OfferInfoCard title="Category" message={offer?.category?.nameEn ?? ''} />
+              </div>
+            </div>
+          </div>
           <div className="w-full p-[24px]">
             <div className="w-full space-y-4">
               <p className="text-[16px] font-medium">Offer Price</p>
@@ -185,10 +204,14 @@ export default function OfferDetails({
                   </div>
                 ))}
 
-                <div className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]">
+                <div
+                  className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]"
+                >
                   {offer?.images.length}
                 </div>
-                <div className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]">
+                <div
+                  className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]"
+                >
                   <PlusOutline />
                 </div>
               </div>
@@ -210,7 +233,7 @@ export default function OfferDetails({
               <DialogClose className="w-full">
                 <Button
                   onClick={() => {
-                    deleteOffer(offer?.id!);
+                    deleteOffer(offerId);
                     router.push('/ar/panel/offers');
                   }}
                   variant="outline"

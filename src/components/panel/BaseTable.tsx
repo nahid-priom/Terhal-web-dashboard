@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Button } from '../common/button';
 import { Input } from '../common/input';
@@ -22,6 +22,18 @@ import {
 } from '../common/table';
 import { Search } from '../icons';
 
+// Custom hook for debounce
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
 interface Meta {
   page: number;
   pageCount: number;
@@ -35,7 +47,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   loading?: boolean;
   fetching?: boolean;
-  meta?: Meta; // Optional meta
+  meta?: Meta;
   onNextPage: () => void;
   onPreviousPage: () => void;
 }
@@ -46,37 +58,41 @@ export default function BaseTable<TData, TValue>({
   SearchAction,
   fetching,
   loading,
-  meta = { page: 1, pageCount: 1, hasPreviousPage: false, hasNextPage: false }, // Default values for meta
+  meta = { page: 1, pageCount: 1, hasPreviousPage: false, hasNextPage: false },
   onNextPage,
   onPreviousPage,
 }: Readonly<DataTableProps<TData, TValue>>) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300); // 300ms debounce delay
+  const lastSearchTerm = useRef(''); // To store the last search term
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
+  useEffect(() => {
+    // Only call SearchAction if debouncedSearchTerm changes and is different from the last search term
+    if (SearchAction && debouncedSearchTerm !== lastSearchTerm.current) {
+      SearchAction({ search: debouncedSearchTerm });
+      lastSearchTerm.current = debouncedSearchTerm;
+    }
+  }, [debouncedSearchTerm, SearchAction]);
+
   return (
     <div>
       {SearchAction && (
-        <form
-          action=""
-          className="mb-5 w-full min-w-[200px] lg:w-1/3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const formData = new FormData(e.currentTarget);
-            const search = formData.get('search')?.toString() || '';
-            SearchAction({ search });
-          }}
-        >
+        <form action="" className="mb-5 w-full min-w-[200px] lg:w-1/3">
           <Input
             name="search"
             placeholder="Search"
             Icon={Search}
             IconClassName="left-4 top-1/4"
             className="pl-10"
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
           />
-          <input type="submit" className="hidden" hidden />
         </form>
       )}
 

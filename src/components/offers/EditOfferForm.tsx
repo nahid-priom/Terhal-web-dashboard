@@ -2,9 +2,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import type { ICategory } from '@/apis/categories';
 import type { IOfferDetail } from '@/apis/offers';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -14,35 +15,25 @@ import DatePicker from '../common/DatePicker';
 import { Form, FormControl, FormField, FormItem } from '../common/form';
 import { Input } from '../common/input';
 import { Label } from '../common/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../common/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../common/select';
 import { useAgency } from '../hooks/agencies/useAgency';
+import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Picture2, PlusOutline } from '../icons';
+import { PlusOutline } from '../icons';
 
 export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
   const { loading, updateOffer } = useOffers();
   const router = useRouter();
-  const { uploadSingle } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { getAgencies, agencies } = useAgency();
-  const [avatars, setAvatars] = useState<string[]>([]);
+  const { getCategories, categories } = useCategories();
+
   const [images, setImages] = useState<string[]>(offer.images ?? []);
-  const [imageCounter, setImageCounter] = useState(4);
+  const [imagesId, setImagesId] = useState<string[]>(offer.imagesId ?? []);
+  const [role, setRole] = useState<string | null>(null);
 
-  const uploadFile = async (e: any) => {
-    const formData = new FormData();
-    formData.append('file', e.target.files[0]);
-
-    const uploadResp = await uploadSingle(formData);
-    setImages(pre => [...pre, uploadResp!.path]);
-    setAvatars(pre => [...pre, uploadResp!.id]);
-  };
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema),
@@ -57,232 +48,253 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
       status: offer?.status,
       startDate: offer?.startDate,
       destination: `${offer.from}/${offer.to}`,
-      agencyId: offer.agency.id,
+      agency: offer.agency.id,
+      category: offer.category.id,
     },
   });
 
-  // Handle form submission
-  const onSubmit = async (data: any) => {
-    const { destination, ...rest } = { ...data, images: avatars };
+  useEffect(() => {
+    const storedRole = localStorage.getItem('role');
+    setRole(storedRole || 'agency');
+    getAgencies({});
+    getCategories();
+  }, []);
 
-    const [from, to] = data.destination.split('/');
-    await updateOffer(offer.id, { from, to, ...rest });
+  const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const uploadResp = await uploadSingle(formData);
+      setImages(prev => [...prev, URL.createObjectURL(file)]);
+      setImagesId(prev => [...prev, uploadResp!.id]);
+    }
   };
 
-  useEffect(() => {
-    getAgencies({});
-  }, []);
+  const handleContainerClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const onSubmit = async (data: any) => {
+    const { destination, ...rest } = { ...data, images: imagesId };
+    const [from, to] = data.destination.split('/');
+    await updateOffer(offer.id, { from, to, ...rest });
+    router.push('/ar/panel/offers');
+  };
 
   return (
     <div className="px-[26px] py-[40px]">
       <Form {...form}>
-        <form
-          action=""
-          className="w-full space-y-8 lg:w-2/4 lg:min-w-[450px]"
-          onSubmit={form.handleSubmit(onSubmit)}
-        >
-          <div className="">
-            <Label>Offer name*</Label>
-            <Input
-              error={form.formState.errors.name}
-              {...form.register('name')}
-              placeholder="Offer name"
-              type="text"
-            />
-          </div>
+        <form className="w-full space-y-8 lg:w-2/4 lg:min-w-[450px]" onSubmit={form.handleSubmit(onSubmit)}>
+          <InputField label="Offer name*" placeholder="Offer name" form={form} name="name" />
+
           <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
-            <div className="w-full sm:w-1/3">
-              <Label>Adult Price*</Label>
-              <Input
-                {...form.register('price.adult')}
-                error={form.formState.errors.price?.adult}
-                placeholder="price of adult"
-                type="text"
-              />
-            </div>
-            <div className="w-full sm:w-1/3">
-              <Label>Children Price*</Label>
-              <Input
-                {...form.register('price.children')}
-                error={form.formState.errors.price?.children}
-                placeholder="price of children"
-                type="text"
-              />
-            </div>
-            <div className="w-full sm:w-1/3">
-              <Label>Infant Price*</Label>
-              <Input
-                {...form.register('price.infant')}
-                error={form.formState.errors.price?.infant}
-                placeholder="username"
-                type="text"
-              />
-            </div>
-          </div>
-          {localStorage.getItem('role') === 'admin' && (
-            <div className="">
-              <Label>Agency</Label>
-              <FormField
-                control={form.control}
-                name="agencyId"
-                render={({ field }) => (
-                  <FormItem>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="h-12">
-                          <SelectValue placeholder="Select Agency" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="bg-white ">
-                        {agencies.map(agency => (
-                          <SelectItem key={agency.id} value={agency.id}>
-                            <div className="flex flex-[4] items-center justify-start gap-2">
-                              <Avatar className="size-8 items-center justify-center overflow-hidden rounded-full ring-1 ">
-                                <AvatarImage
-                                  className="rounded-full"
-                                  src={agency.avatar ?? ''}
-                                />
-                                <AvatarFallback>
-                                  {agency.username.substring(0, 1)}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div>
-                                <p className="text-start text-[16px] font-[600] text-[#344054]">
-                                  {agency?.username}
-                                </p>
-                                <p className="text-[14px] font-[400] text-[#475467]">
-                                  {agency?.email}
-                                </p>
-                              </div>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormItem>
-                )}
-              />
-            </div>
-          )}
-
-          <div className="">
-            <Label>Destination</Label>
-            <FormField
-              control={form.control}
-              name="destination"
-              render={({ field }) => (
-                <FormItem>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select Destination" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent className="bg-white">
-                      <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                      <SelectItem value="UK/USA">UK-USA</SelectItem>
-                      <SelectItem value="LA/NY">LA-NY</SelectItem>
-                      <SelectItem value="dubai/abu-dhabi">
-                        Dubai Abu dhabi
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormItem>
-              )}
-            />
-          </div>
-          <div className="flex w-full flex-wrap items-center justify-between gap-3 space-y-3 sm:space-y-0 md:flex-nowrap">
-            <div className="flex w-full flex-col gap-2 sm:w-1/2">
-              <Label>Start Date*</Label>
-              <DatePicker
-                date={form.getValues('startDate') as any}
-                name="startDate"
-                setValue={form.setValue as any}
-              />
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:w-1/2">
-              <Label>End Date*</Label>
-              <DatePicker
-                date={form.getValues('endDate') as any}
-                name="endDate"
-                setValue={form.setValue as any}
-              />
-            </div>
+            <InputField label="Adult Price*" placeholder="price of adult" form={form} name="price.adult" />
+            <InputField label="Children Price*" placeholder="price of children" form={form} name="price.children" />
+            <InputField label="Infant Price*" placeholder="price of infant" form={form} name="price.infant" />
           </div>
 
-          <div className="">
-            <Label>Images*</Label>
-            <div className="flex w-full flex-row flex-wrap items-center justify-start gap-4">
-              {Array(imageCounter)
-                .fill('')
-                .map((_, i) => (
-                  <div
-                    key={i}
-                    className="text-dark flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB] "
-                  >
-                    <input
-                      onChange={e => uploadFile(e)}
-                      type="file"
-                      name="file-upload"
-                      hidden
-                      id={`image--${i}`}
-                      className="hidden"
-                      accept="image/png, image/jpeg"
-                    />
-                    <label
-                      className="flex size-full items-center justify-center"
-                      htmlFor={`image--${i}`}
-                    >
-                      {images[i]
-                        ? (
-                            <Image
-                              src={images[i]}
-                              alt=""
-                              width={20}
-                              height={20}
-                              unoptimized
-                              className="size-full overflow-hidden object-contain"
-                            />
-                          )
-                        : (
-                            <Picture2 />
-                          )}
-                    </label>
-                  </div>
-                ))}
+          {role === 'admin' && <AgencySelect form={form} agencies={agencies} />}
+          <CategorySelect form={form} categories={categories} />
 
-              <div
-                className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]"
-                onClick={() => setImageCounter(pre => pre + 1)}
-              >
-                <PlusOutline />
-              </div>
-            </div>
+          <DestinationSelect form={form} />
+
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
+            <DatePickerField label="Start Date*" name="startDate" form={form} />
+            <DatePickerField label="End Date*" name="endDate" form={form} />
           </div>
+
+          <ImageUploadSection images={images} loading={uploadLoading} onUpload={uploadFile} onContainerClick={handleContainerClick} fileInputRef={fileInputRef} />
 
           <div className="flex items-center justify-end gap-3">
-            <Button
-              className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-              onClick={() => router.push('/ar/panel/agencies')}
-            >
+            <Button className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]" onClick={() => router.push('/ar/panel/offers')}>
               Cancel
             </Button>
-            <Button
-              disabled={loading}
-              type="submit"
-              className="mt-[16px] rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
-            >
+            <Button disabled={loading} type="submit" className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white">
               Update
             </Button>
           </div>
         </form>
       </Form>
+    </div>
+  );
+}
+
+// Helper Components (Reused from CreateOfferForm)
+
+interface InputFieldProps {
+  label: string;
+  form: any;
+  name: string;
+  placeholder: string;
+}
+
+function InputField({ label, form, name, placeholder }: InputFieldProps) {
+  return (
+    <div className="w-full">
+      <Label>{label}</Label>
+      <Input {...form.register(name)} error={form.formState.errors[name]} placeholder={placeholder} type="text" />
+    </div>
+  );
+}
+
+interface AgencySelectProps {
+  form: any;
+  agencies: { id: string; username: string; avatar: string | null; email: string }[];
+}
+
+function AgencySelect({ form, agencies }: AgencySelectProps) {
+  return (
+    <div>
+      <Label>Agency</Label>
+      <FormField
+        control={form.control}
+        name="agency"
+        render={({ field }) => (
+          <FormItem>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger className="h-12">
+                  <SelectValue placeholder="Select Agency" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                {agencies.map(agency => (
+                  <SelectItem key={agency.id} value={agency.id}>
+                    <div className="flex items-center gap-2">
+                      <Avatar className="size-8 items-center justify-center overflow-hidden rounded-full ring-1">
+                        <AvatarImage className="rounded-full" src={agency.avatar ?? ''} />
+                        <AvatarFallback>{agency.username[0]}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-[16px] font-[600] text-[#344054]">{agency.username}</p>
+                        <p className="text-[14px] font-[400] text-[#475467]">{agency.email}</p>
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
+interface CategorySelectProps {
+  form: any;
+  categories: ICategory[];
+}
+
+function CategorySelect({ form, categories }: CategorySelectProps) {
+  return (
+    <div>
+      <Label>Category</Label>
+      <FormField
+        control={form.control}
+        name="category"
+        render={({ field }) => (
+          <FormItem>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger className="h-12">
+                  <SelectValue placeholder="Select Category" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                {categories.map(category => (
+                  <SelectItem key={category.id} value={category.id}>
+                    <div className="flex items-center gap-2">
+                      <div>
+                        <p className="text-[16px] font-[600] text-[#344054]">{category.nameEn}</p>
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
+interface DestinationSelectProps {
+  form: any;
+}
+
+function DestinationSelect({ form }: DestinationSelectProps) {
+  return (
+    <div>
+      <Label>Destination</Label>
+      <FormField
+        control={form.control}
+        name="destination"
+        render={({ field }) => (
+          <FormItem>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Destination" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
+                <SelectItem value="UK/USA">UK-USA</SelectItem>
+                <SelectItem value="LA/NY">LA-NY</SelectItem>
+                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
+interface DatePickerFieldProps {
+  label: string;
+  name: string;
+  form: any;
+}
+
+function DatePickerField({ label, name, form }: DatePickerFieldProps) {
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <Label>{label}</Label>
+      <DatePicker date={form.getValues(name) as Date} name={name} setValue={(name: string, date: Date) => form.setValue(name, date)} />
+    </div>
+  );
+}
+
+interface ImageUploadSectionProps {
+  loading: boolean;
+  images: string[];
+  onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onContainerClick: () => void;
+  fileInputRef: React.RefObject<HTMLInputElement>;
+}
+
+function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading }: ImageUploadSectionProps) {
+  return (
+    <div>
+      <Label>Images*</Label>
+      <div className="flex flex-wrap items-center gap-4">
+        {images.map((image, i) => (
+          <div key={i} className="text-dark flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]">
+            <Image src={image} alt="" width={20} height={20} unoptimized className="object-contain" />
+          </div>
+        ))}
+        <div className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC]" onClick={!loading ? onContainerClick : undefined}>
+          <input ref={fileInputRef} onChange={onUpload} type="file" hidden accept="image/png, image/jpeg" />
+          <PlusOutline />
+        </div>
+      </div>
     </div>
   );
 }
