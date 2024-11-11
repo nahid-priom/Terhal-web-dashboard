@@ -1,32 +1,41 @@
-import Users, { IGetMeResp } from "@/apis/users";
-import { useEffect, useState } from "react";
-import { useToast } from "../common/use-toast";
-import { useRouter } from "next/navigation";
-import axiosInstance from "@/libs/axiosInstance";
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+import type { IGetMeResp } from '@/apis/users';
+import Users from '@/apis/users';
+import axiosInstance from '@/libs/axiosInstance';
+
+import { useToast } from '../common/use-toast';
 
 export const useMe = () => {
-	const router = useRouter();
-	const { toast } = useToast();
-	const [me, setMe] = useState<IGetMeResp["data"] | null>(null);
-	const users = new Users(axiosInstance);
-	const getMe = async () => {
-		try {
-			const resp = await users.getMe();
-			setMe(resp.data.data);
-		} catch (error: any) {
-			console.error(error);
-			toast({
-				type: "foreground",
-				description: error.message,
-			});
-			router.push("/ar/sign-in");
-		} finally {
-		}
-	};
+  const router = useRouter();
+  const { toast } = useToast();
+  const [me, setMe] = useState<IGetMeResp['data'] | null>(null);
+  const users = new Users(axiosInstance);
 
-	useEffect(() => {
-		getMe();
-	}, []);
+  const getMe = async () => {
+    try {
+      const resp = await users.getMe();
+      setMe(resp.data.data);
+    }
+    catch (error: any) {
+      console.error('Failed to fetch user data:', error);
+      toast({
+        type: 'foreground',
+        description: error.message || 'Error fetching user data.',
+      });
+      router.push('/ar/sign-in');
+    }
+  };
 
-	return me;
+  useEffect(() => {
+    if (localStorage.getItem('accessToken')) {
+      getMe();
+    }
+    else {
+      router.push('/ar/sign-in');
+    }
+  }, []);
+
+  return me;
 };

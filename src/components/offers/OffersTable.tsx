@@ -1,20 +1,40 @@
-"use client";
-import React, { useEffect } from "react";
-import BaseTable from "../panel/BaseTable";
-import useOfferColumns from "../hooks/offers/useColumnOffers";
-import { useOffers } from "../hooks/offers/useOffers";
+'use client';
+import React, { useEffect } from 'react';
+
+import useOfferColumns from '../hooks/offers/useColumnOffers';
+import { useOffers } from '../hooks/offers/useOffers';
+import BaseTable from '../panel/BaseTable';
 
 export default function OffersTable({ locale }: { locale: string }) {
-	const { offers, getOffers } = useOffers();
-	const column = useOfferColumns(locale);
+  const { offers, getOffers, meta } = useOffers();
+  const columns = useOfferColumns(locale);
 
-	useEffect(() => {
-		getOffers({});
-	}, []);
+  useEffect(() => {
+    getOffers({ page: meta.page, take: meta.take });
+  }, []);
 
-	return (
-		<div className='py-[40px] px-[24px]'>
-			<BaseTable columns={column} data={offers} SearchAction={() => {}} />
-		</div>
-	);
+  const handleNextPage = () => {
+    if (meta.hasNextPage) {
+      getOffers({ page: meta.page + 1, take: meta.take });
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (meta.hasPreviousPage) {
+      getOffers({ page: meta.page - 1, take: meta.take });
+    }
+  };
+
+  return (
+    <div className="px-[24px] py-[40px]">
+      <BaseTable
+        columns={columns}
+        data={offers}
+        meta={meta}
+        onNextPage={handleNextPage}
+        onPreviousPage={handlePreviousPage}
+        SearchAction={() => getOffers({ page: 1, take: meta.take })}
+      />
+    </div>
+  );
 }

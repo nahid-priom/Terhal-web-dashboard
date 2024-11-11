@@ -1,116 +1,117 @@
-import { AxiosInstance } from "axios";
+import type { AxiosInstance } from 'axios';
 
 export interface IGetMeResp {
-	data: {
-		id: string;
-		username: string;
-		email: string;
-		agencyName: string;
-		role: string;
-		status: "active" | "deactive";
-		avatar: string;
-		createdAt: string;
-	};
-	message: string;
+  data: {
+    id: string;
+    username: string;
+    email: string;
+    agencyName: string;
+    role: string;
+    status: 'active' | 'deactive';
+    avatar: string;
+    createdAt: string;
+  };
+  message: string;
 }
 
 export interface ICreateUser {
-	firstName: string;
-	lastName: string;
-	username: string;
-	email: string;
-	agencyName: string;
-	role: string;
-	password: string;
-	status: "active" | "deactive";
-	avatar: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  agencyName: string;
+  role: string;
+  password: string;
+  status: 'active' | 'deactive';
+  avatar: string;
 }
 
 export interface ICreateUserResp {
-	data: {
-		id: string;
-		firstName: string;
-		lastName: string;
-		username: string;
-		email: string;
-		agencyName: string;
-		role: string;
-		password: string;
-		status: "active" | "deactive";
-		avatar: string;
-		isDeleted: boolean;
-		createdAt: string;
-		updatedAt: string;
-	};
-	message: string;
+  data: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string;
+    email: string;
+    agencyName: string;
+    role: string;
+    password: string;
+    status: 'active' | 'deactive';
+    avatar: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  message: string;
 }
 
 export interface IUserSchema {
-	id: string;
-	username: string;
-	email: string;
-	agencyName: string;
-	role: string;
-	status: "active" | "deactive";
-	avatar: string;
-	createdAt: string;
+  id: string;
+  username: string;
+  email: string;
+  agencyName: string;
+  role: string;
+  status: 'active' | 'deactive';
+  avatar: string;
+  createdAt: string;
 }
 
 export interface IAgencySchema extends IUserSchema {
-	offerCount: number;
+  offerCount: number;
 }
 
 export interface IGetUserById {
-	data: IUserSchema;
-	message: string;
+  data: IUserSchema;
+  message: string;
 }
 
 export interface IGetAgencySchema {
-	data: IAgencySchema[];
+  data: IAgencySchema[];
+  meta: any;
 }
 
 interface IGetUserListProps {
-	pagination?: {
-		page: number;
-		take: number;
-	};
-	filters?: [
-		{
-			field: string;
-			operation: string;
-			value: any;
-		},
-	];
+  pagination?: {
+    page: number;
+    take: number;
+  };
+  filters?: [
+    {
+      field: string;
+      operation: string;
+      value: any;
+    },
+  ];
 }
 
 export default class Users {
-	private axiosInstance: AxiosInstance;
+  private axiosInstance: AxiosInstance;
 
-	constructor(axiosInstance: AxiosInstance) {
-		this.axiosInstance = axiosInstance;
-	}
+  constructor(axiosInstance: AxiosInstance) {
+    this.axiosInstance = axiosInstance;
+  }
 
-	async getMe() {
-		return this.axiosInstance.get<IGetMeResp>("/users/me");
-	}
+  async getMe() {
+    return this.axiosInstance.get<IGetMeResp>('/users/me');
+  }
 
-	async createUser(payload: ICreateUser) {
-		return this.axiosInstance.post<ICreateUserResp>("/users", payload);
-	}
+  async createUser(payload: ICreateUser) {
+    return this.axiosInstance.post<ICreateUserResp>('/users', payload);
+  }
 
-	async getUserById(id: string) {
-		return this.axiosInstance.get<IGetUserById>(`/users/${id}`);
-	}
+  async getUserById(id: string) {
+    return this.axiosInstance.get<IGetUserById>(`/users/${id}`);
+  }
 
-	async getUserList(payload: IGetUserListProps) {
-		return this.axiosInstance.post<IGetAgencySchema>("/users/list", payload);
-	}
+  async getUserList(payload: IGetUserListProps) {
+    return this.axiosInstance.post<IGetAgencySchema>('/users/list', payload);
+  }
 
-	async updateAgency(id: string, payload: Partial<ICreateUser>) {
-		return this.axiosInstance.put(`/users/${id}`, payload);
-	}
+  async updateAgency(id: string, payload: Partial<ICreateUser>) {
+    return this.axiosInstance.put(`/users/${id}`, payload);
+  }
 
-	async removeAgency(id: string) {
-		return this.axiosInstance.delete(`/users/${id}`);
-	}
+  async removeAgency(id: string) {
+    return this.axiosInstance.delete(`/users/${id}`);
+  }
 }
