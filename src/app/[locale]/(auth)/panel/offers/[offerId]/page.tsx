@@ -1,28 +1,30 @@
-import { Back } from "@/components/icons";
-import OfferDetails from "@/components/offers/OfferDetails";
-import Link from "next/link";
-import React from "react";
+import Link from 'next/link';
+import React from 'react';
+
+import { Back } from '@/components/icons';
+import OfferDetails from '@/components/offers/OfferDetails';
 
 export default function OfferDetailsPage({
-	params: { offerId, locale },
+  params: { offerId, locale },
 }: {
-	params: { offerId: string; locale: string };
+  params: { offerId: string; locale: string };
 }) {
-	return (
-		<div>
-			<div className='bg-[#F9FAFB] w-full px-3 h-[62px] flex justify-between items-center'>
-				<div className='cursor-pointer'>
-					<Link href={`/${locale}/panel/offers`} className=''>
-						<Back />
-					</Link>
-				</div>
-				<div className=''>
-					<p className='text-[20px] font-medium'>Offer detail</p>
-				</div>
-			</div>
-			<div className='w-full'>
-				<OfferDetails offerId={offerId} locale={locale} />
-			</div>
-		</div>
-	);
+  return (
+    <div>
+      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
+        <div className="cursor-pointer">
+          <Link href={`/${locale}/panel/offers`} className="">
+            <Back />
+          </Link>
+        </div>
+        <div className="">
+          <p className="text-xl font-medium">Offer detail</p>
+        </div>
+      </div>
+
+      <div className="w-full">
+        <OfferDetails offerId={offerId} locale={locale} />
+      </div>
+    </div>
+  );
 }

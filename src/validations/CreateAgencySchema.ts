@@ -1,17 +1,19 @@
-import * as Yup from "yup";
+import * as Yup from 'yup';
 
 const CreateAgencySchema = Yup.object().shape({
-  firstName:Yup.string().optional(),
-  lastName:Yup.string().optional(),
-	username: Yup.string().required("Username is required"),
-  email:Yup.string().optional(),
+  firstName: Yup.string().optional(),
+  lastName: Yup.string().optional(),
+  username: Yup.string().required('Username is required'),
+  email: Yup.string().optional(),
   agencyName: Yup.string().required(),
-  role: Yup.string().default("agency"),
-  status: Yup.string().default("active"),
+  role: Yup.string().default('agency'),
+  status: Yup.string().default('active'),
   avatar: Yup.string().optional(),
-	password: Yup.string()
-		.min(6, "Password must be at least 6 characters")
-		.required("Password is required"),
+  description: Yup.string().optional(),
+  banner: Yup.string().optional(),
+  password: Yup.string()
+    .min(6, 'Password must be at least 6 characters')
+    .required('Password is required'),
 });
 
 export default CreateAgencySchema;

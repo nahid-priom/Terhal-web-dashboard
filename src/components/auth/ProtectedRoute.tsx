@@ -2,17 +2,22 @@
 
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const isAuthenticated = window.localStorage.getItem('accessToken');
   const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    // Run only on the client side
+    const token = window.localStorage.getItem('accessToken');
+    if (token) {
+      setIsAuthenticated(true);
+    }
+    else {
       router.push('/ar/sign-in');
     }
-  }, [isAuthenticated, router]);
+  }, [router]);
 
-  return isAuthenticated ? children : null;
+  return isAuthenticated ? <>{children}</> : null;
 }

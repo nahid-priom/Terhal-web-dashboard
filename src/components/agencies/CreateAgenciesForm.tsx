@@ -12,7 +12,7 @@ import { Input } from '../common/input';
 import { Label } from '../common/label';
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
-import { Camera, Eye, EyeOff } from '../icons'; // Assuming EyeOff icon is available
+import { Camera, Eye, EyeOff } from '../icons';
 
 export default function CreateAgenciesForm() {
   const { loading, onCreateAgency } = useAgency();
@@ -20,15 +20,22 @@ export default function CreateAgenciesForm() {
   const { uploadSingle } = useFileUpload();
   const [image, setImage] = useState('');
   const [avatar, setAvatar] = useState('');
-  const [showPassword, setShowPassword] = useState(false); // State to toggle password visibility
+  const [banner, setBanner] = useState('');
+  const [bannerImage, setBannerImage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
-  const uploadFile = async (e: any) => {
-    const formData = new FormData();
-    formData.append('file', e.target.files[0]);
-    setImage(URL.createObjectURL(e.target.files[0]));
-    const uploadResp = await uploadSingle(formData);
-
-    setAvatar(uploadResp!.path);
+  const uploadFile = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setImageCallback: (imageUrl: string) => void,
+    setPathCallback: (path: string) => void,
+  ) => {
+    if (e.target.files?.[0]) {
+      const formData = new FormData();
+      formData.append('file', e.target.files[0]);
+      setImageCallback(URL.createObjectURL(e.target.files[0]));
+      const uploadResp = await uploadSingle(formData);
+      setPathCallback(uploadResp!.id);
+    }
   };
 
   const {
@@ -39,10 +46,10 @@ export default function CreateAgenciesForm() {
     resolver: yupResolver(CreateAgencySchema),
   });
 
-  // Handle form submission
   const onSubmit = async (data: any) => {
-    const _data = { ...data, avatar, firstName: '', lastName: '' };
+    const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
     await onCreateAgency(_data);
+    router.push('/ar/panel/agencies');
   };
 
   return (
@@ -52,6 +59,7 @@ export default function CreateAgenciesForm() {
         className="w-full space-y-4 lg:w-1/3 lg:min-w-[450px]"
         onSubmit={handleSubmit(onSubmit)}
       >
+        {/* Avatar Upload */}
         <div className="relative mb-6 size-[120px]">
           <Image
             src={image || '/images/upload.svg'}
@@ -61,18 +69,53 @@ export default function CreateAgenciesForm() {
             className="size-full rounded-full object-cover"
           />
           <input
-            onChange={e => uploadFile(e)}
+            onChange={e => uploadFile(e, setImage, setAvatar)}
             type="file"
-            name="file-upload"
+            name="file-upload-avatar"
             hidden
-            id="image"
+            id="avatar-image"
             className="hidden"
             size={500000}
             accept="image/png, image/jpeg"
           />
           <Label
             className="absolute bottom-2 right-1 cursor-pointer rounded-full bg-7cb-500 p-1"
-            htmlFor="image"
+            htmlFor="avatar-image"
+          >
+            <Camera />
+          </Label>
+        </div>
+
+        {/* Banner Upload */}
+        <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
+          {bannerImage
+            ? (
+                <Image
+                  src={bannerImage}
+                  alt="banner upload"
+                  layout="fill"
+                  objectFit="cover"
+                  className="rounded-lg"
+                />
+              )
+            : (
+                <div className="flex size-full items-center justify-center text-gray-500">
+                  <p>Click to upload banner</p>
+                </div>
+              )}
+          <input
+            onChange={e => uploadFile(e, setBannerImage, setBanner)}
+            type="file"
+            name="file-upload-banner"
+            hidden
+            id="banner-image"
+            className="hidden"
+            size={500000}
+            accept="image/png, image/jpeg"
+          />
+          <Label
+            className="absolute bottom-2 right-2 cursor-pointer rounded-full bg-7cb-500 p-2"
+            htmlFor="banner-image"
           >
             <Camera />
           </Label>
@@ -122,6 +165,15 @@ export default function CreateAgenciesForm() {
           >
             {showPassword ? <EyeOff /> : <Eye />}
           </span>
+        </div>
+
+        <div className="mb-4">
+          <Label>Description</Label>
+          <textarea
+            {...register('description')}
+            placeholder="Enter description"
+            className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+          />
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-3">

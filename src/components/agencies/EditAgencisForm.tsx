@@ -1,143 +1,206 @@
-"use client";
-import React, { useState } from "react";
-import { Label } from "../common/label";
-import { Input } from "../common/input";
-import { Button } from "../common/button";
-import { Camera, Eye } from "../icons";
-import Image from "next/image";
-import { useAgency } from "../hooks/agencies/useAgency";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import CreateAgencySchema from "@/validations/CreateAgencySchema";
-import { useRouter } from "next/navigation";
-import { useFileUpload } from "../hooks/files/useUpload";
-import { IAgencySchema } from "@/apis/users";
+'use client';
+import { yupResolver } from '@hookform/resolvers/yup';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
-export default function UpdateAgenciesForm({
-	agency,
-}: {
-	agency?: IAgencySchema;
-}) {
-	const { loading, onCreateAgency } = useAgency();
-	const router = useRouter();
-	const { uploadSingle } = useFileUpload();
-	const [image, setImage] = useState(agency?.avatar ?? "");
-	const [avatar, setAvatar] = useState("");
+import type { IUserSchema } from '@/apis/users';
+import CreateAgencySchema from '@/validations/CreateAgencySchema';
 
-	const uploadFile = async (e: any) => {
-		const formData = new FormData();
-		formData.append("file", e.target.files[0]);
-		setImage(URL.createObjectURL(e.target.files[0]));
-		const uploadResp = await uploadSingle(formData);
+import { Button } from '../common/button';
+import { Input } from '../common/input';
+import { Label } from '../common/label';
+import { useAgency } from '../hooks/agencies/useAgency';
+import { useFileUpload } from '../hooks/files/useUpload';
+import { Camera, Eye, EyeOff } from '../icons';
 
-		setAvatar(uploadResp!.path);
-	};
+export default function UpdateAgenciesForm({ agency }: { agency?: IUserSchema }) {
+  const { loading, onUpdateAgency } = useAgency(); // Use the update function
+  const router = useRouter();
+  const { uploadSingle } = useFileUpload();
+  const [image, setImage] = useState(agency?.avatar ?? '');
+  const [avatar, setAvatar] = useState(agency?.avatar ?? '');
+  const [banner, setBanner] = useState(agency?.banner ?? '');
+  const [bannerImage, setBannerImage] = useState(agency?.banner ?? '');
+  const [showPassword, setShowPassword] = useState(false);
 
-	const {
-		register,
-		handleSubmit,
-		formState: { errors },
-	} = useForm({
-		resolver: yupResolver(CreateAgencySchema),
-		defaultValues: {
-			agencyName: agency?.agencyName,
-			avatar: agency?.avatar,
-			email: agency?.email,
-			username: agency?.username,
-		},
-	});
+  const uploadFile = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setImageCallback: (imageUrl: string) => void,
+    setPathCallback: (path: string) => void,
+  ) => {
+    if (e.target.files?.[0]) {
+      const formData = new FormData();
+      formData.append('file', e.target.files[0]);
+      setImageCallback(URL.createObjectURL(e.target.files[0]));
+      const uploadResp = await uploadSingle(formData);
+      setPathCallback(uploadResp!.id);
+    }
+  };
 
-	// Handle form submission
-	const onSubmit = async (data: any) => {
-		const _data = { ...data, avatar, firstName: "", lastName: "" };
-		await onCreateAgency(_data);
-	};
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(CreateAgencySchema),
+    defaultValues: {
+      agencyName: agency?.agencyName,
+      avatar: agency?.avatar,
+      email: agency?.email,
+      username: agency?.username,
+      description: agency?.description,
+      banner: agency?.banner,
+    },
+  });
 
-	return (
-		<div className='py-[40px] px-[26px]'>
-			<form
-				action=''
-				className='space-y-4 lg:w-1/3 lg:min-w-[450px] w-full'
-				onSubmit={handleSubmit(onSubmit)}
-			>
-				<div className='relative w-[120px] h-[120px]'>
-					<Image
-						src={image ? image : "/images/upload.svg"}
-						alt='upload'
-						height={100}
-						width={100}
-						className='w-full h-full rounded-full object-contain'
-					/>
-					<input
-						onChange={(e) => uploadFile(e)}
-						type='file'
-						name='file-upload'
-						hidden
-						id='image'
-						className='hidden'
-						size={500000}
-						accept='image/png, image/jpeg'
-					/>
-					<Label
-						className='absolute bg-7cb-500 py-1 px-1 rounded-full right-1 bottom-2 cursor-pointer'
-						htmlFor='image'
-					>
-						<Camera />
-					</Label>
-				</div>
-				<div className=''>
-					<Label>Travel agency name*</Label>
-					<Input
-						error={errors.agencyName}
-						{...register("agencyName")}
-						placeholder='Company name'
-						type='text'
-					/>
-				</div>
-				<div className=''>
-					<Label>Username*</Label>
-					<Input
-						{...register("username")}
-						error={errors.username}
-						placeholder='username'
-						type='text'
-					/>
-				</div>
-				<div className=''>
-					<Label>Email*</Label>
-					<Input
-						{...register("email")}
-						error={errors.email}
-						placeholder='exp: company@gmail.com'
-						type='email'
-					/>
-				</div>
-				<div className=''>
-					<Label>Password*</Label>
-					<Input
-						{...register("password")}
-						error={errors.password}
-						type='password'
-						placeholder='password'
-						Icon={Eye}
-					/>
-				</div>
-				<div className='flex justify-end items-center gap-3'>
-					<Button
-						className='rounded-[12px] border-[1px] border-solid border-[#D0D5DD] font-[600] text-[16px] mt-[16px]'
-						onClick={() => router.push("/ar/panel/agencies")}
-					>
-						Cancel
-					</Button>
-					<Button
-						disabled={loading}
-						type='submit'
-						className='rounded-[12px] bg-7cb-500 text-white font-[600] text-[16px] mt-[16px]'
-					>
-						Create
-					</Button>
-				</div>
-			</form>
-		</div>
-	);
+  const onSubmit = async (data: any) => {
+    const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
+    await onUpdateAgency(agency!.id, _data); // Use the update function
+    router.push('/ar/panel/agencies');
+  };
+
+  return (
+    <div className="px-[26px] py-[40px]">
+      <form
+        action=""
+        className="w-full space-y-4 lg:w-1/3 lg:min-w-[450px]"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        {/* Avatar Upload */}
+        <div className="relative mb-6 size-[120px]">
+          <Image
+            src={image || '/images/upload.svg'}
+            alt="upload"
+            height={100}
+            width={100}
+            className="size-full rounded-full object-cover"
+          />
+          <input
+            onChange={e => uploadFile(e, setImage, setAvatar)}
+            type="file"
+            name="file-upload-avatar"
+            hidden
+            id="avatar-image"
+            className="hidden"
+            size={500000}
+            accept="image/png, image/jpeg"
+          />
+          <Label
+            className="absolute bottom-2 right-1 cursor-pointer rounded-full bg-7cb-500 p-1"
+            htmlFor="avatar-image"
+          >
+            <Camera />
+          </Label>
+        </div>
+
+        {/* Banner Upload */}
+        <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
+          {bannerImage
+            ? (
+                <Image
+                  src={bannerImage}
+                  alt="banner upload"
+                  layout="fill"
+                  objectFit="cover"
+                  className="rounded-lg"
+                />
+              )
+            : (
+                <div className="flex size-full items-center justify-center text-gray-500">
+                  <p>Click to upload banner</p>
+                </div>
+              )}
+          <input
+            onChange={e => uploadFile(e, setBannerImage, setBanner)}
+            type="file"
+            name="file-upload-banner"
+            hidden
+            id="banner-image"
+            className="hidden"
+            size={500000}
+            accept="image/png, image/jpeg"
+          />
+          <Label
+            className="absolute bottom-2 right-2 cursor-pointer rounded-full bg-7cb-500 p-2"
+            htmlFor="banner-image"
+          >
+            <Camera />
+          </Label>
+        </div>
+
+        <div className="mb-4">
+          <Label>Travel agency name*</Label>
+          <Input
+            error={errors.agencyName}
+            {...register('agencyName')}
+            placeholder="Company name"
+            type="text"
+          />
+        </div>
+
+        <div className="mb-4">
+          <Label>Username*</Label>
+          <Input
+            {...register('username')}
+            error={errors.username}
+            placeholder="username"
+            type="text"
+          />
+        </div>
+
+        <div className="mb-4">
+          <Label>Email*</Label>
+          <Input
+            {...register('email')}
+            error={errors.email}
+            placeholder="exp: company@gmail.com"
+            type="email"
+          />
+        </div>
+
+        <div className="relative mb-4">
+          <Label>Password*</Label>
+          <Input
+            {...register('password')}
+            error={errors.password}
+            type={showPassword ? 'text' : 'password'}
+            placeholder="password"
+          />
+          <span
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-10 cursor-pointer text-gray-600"
+          >
+            {showPassword ? <EyeOff /> : <Eye />}
+          </span>
+        </div>
+
+        <div className="mb-4">
+          <Label>Description</Label>
+          <textarea
+            {...register('description')}
+            placeholder="Enter description"
+            className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+          />
+        </div>
+
+        <div className="mt-6 flex items-center justify-end gap-3">
+          <Button
+            className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
+            onClick={() => router.push('/ar/panel/agencies')}
+          >
+            Cancel
+          </Button>
+          <Button
+            disabled={loading}
+            type="submit"
+            className="rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+          >
+            Update
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
 }

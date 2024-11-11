@@ -53,6 +53,8 @@ export interface IUserSchema {
   role: string;
   status: 'active' | 'deactive';
   avatar: string;
+  banner: string;
+  description: string;
   createdAt: string;
 }
 

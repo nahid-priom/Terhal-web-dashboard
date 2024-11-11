@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 import type {
-  IAgencySchema,
   ICreateUser,
   IGetAgencySchema,
+  IUserSchema,
 } from '@/apis/users';
 import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
@@ -46,7 +46,7 @@ export const useAgency = () => {
     hasPreviousPage: false,
     hasNextPage: false,
   });
-  const [agency, setAgency] = useState<IAgencySchema | undefined>(undefined);
+  const [agency, setAgency] = useState<IUserSchema | undefined>(undefined);
   const users = new Users(axiosInstance);
 
   const onCreateAgency = async (data: ICreateUser) => {
@@ -100,11 +100,8 @@ export const useAgency = () => {
   const getAgency = async (id: string) => {
     try {
       setLoading(true);
-      const resp = await users.getUserList({
-        pagination: { page: 1, take: 10 },
-        filters: [{ field: 'id', operation: 'equal', value: id }],
-      });
-      setAgency(resp.data.data[0]);
+      const resp = await users.getUserById(id);
+      setAgency(resp.data.data);
     }
     catch (error: any) {
       console.error(error);

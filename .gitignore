@@ -26,6 +26,9 @@ storybook-static
 
 # cache
 .swc/
+.idea
+
+yarn.lock
 
 # production
 /build

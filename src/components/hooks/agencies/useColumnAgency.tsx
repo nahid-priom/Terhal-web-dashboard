@@ -49,7 +49,7 @@ export default function useAgencyColumns() {
           header: () => <div className="text-left"></div>,
           cell: ({ row }) => (
             <div>
-              <Link href={`/ar/panel/agencies/${row.original.id}/edit`}>
+              <Link href={`/ar/panel/agencies/${row.original.id}`}>
                 <Eye />
               </Link>
             </div>
