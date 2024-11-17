@@ -20,7 +20,6 @@ export default function OffersWrap() {
 	useEffect(() => {
 		getOffers({ page: meta.page, take: meta.take,infinite:meta.page!==1 });
 	}, []);
-
 	useEffect(() => {
 		const observer = new IntersectionObserver(
 			([entry]) => {
