@@ -107,10 +107,12 @@ export const useOffers = () => {
     page = 1,
     take = 10,
     searchTerm = '',
+    infinite=false
   }: {
     page?: number;
     take?: number;
     searchTerm?: string;
+    infinite?:boolean;
   }) => {
     try {
       setLoading(true);
@@ -121,7 +123,11 @@ export const useOffers = () => {
         body.searchTerm = searchTerm;
       }
       const resp = await offersService.getList(body);
-      setOffers(resp.data.data);
+      if(infinite){
+        setOffers([...offers,...resp.data.data]);
+      }else{
+        setOffers(resp.data.data);
+      }
       setMeta(resp.data.meta);
     }
     catch (error: any) {

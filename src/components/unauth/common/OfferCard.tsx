@@ -34,6 +34,7 @@ export default function OfferCard({
 		Autoplay({ delay: 2000, stopOnInteraction: true })
 	);
 
+	const DEFAULT_IMAGE = '/images/image-not-available.png';
 	React.useEffect(() => {
 		if (!api) {
 			return;
@@ -50,28 +51,32 @@ export default function OfferCard({
 		<Link href={`/ar/offers/${offer.id}`}>
 			<div className='relative'>
 				<div className=' overflow-hidden'></div>
-				<div className='w-60 md:w-[450px] h-fit mx-3 rounded-md overflow-hidden shadow-md'>
+				<div className='w-60 md:w-[350px] h-fit mx-3 rounded-2xl overflow-hidden shadow-md'>
 					<Card className='mx-auto '>
-						{offer.images.length > 0 && (
+						{offer.images.length > 0 ? (
 							<Carousel
 								setApi={setApi}
-								className='w-full '
+								className='w-full'
 								plugins={[plugin.current]}
 								onMouseEnter={plugin.current.stop}
 								onMouseLeave={plugin.current.reset}
 							>
 								<div className=' relative rounded-xl'>
+
 									<CarouselContent>
 										{offer.images.map((img, index) => (
 											<CarouselItem key={index}>
-												<CardContent className='flex aspect-square items-center justify-center p-6'>
+												<CardContent className='flex aspect-square items-center justify-center p-0'>
 													<Image
-														src={img}
+														src={img || DEFAULT_IMAGE}
 														alt={offer.name}
 														width={100}
-														height={100}
+														height={80}
 														unoptimized
-														className='h-full w-full object-contain'
+														className='h-full w-full object-cover rounded-2xl'
+														onError={(e) => {
+															(e.target as HTMLImageElement).src = DEFAULT_IMAGE; // Fallback if image fails to load
+														}}
 													/>
 												</CardContent>
 											</CarouselItem>
@@ -98,7 +103,20 @@ export default function OfferCard({
 									<CarouselNext className='absolute right-3 rounded-md' />
 								)}
 							</Carousel>
-						)}
+						):
+							<CardContent className='w-full flex aspect-square items-center justify-center p-0'>
+								<Image
+									src={DEFAULT_IMAGE}
+									alt={offer.name}
+									width={100}
+									height={100}
+									unoptimized
+									className='h-full w-full object-contain rounded-2xl'
+									onError={(e) => {
+										(e.target as HTMLImageElement).src = DEFAULT_IMAGE; // Fallback if image fails to load
+									}}
+								/>
+							</CardContent>}
 						<div className='py-2 text-center text-sm text-muted-foreground'>
 							<div className='flex w-full justify-center items-center'>
 								{offer.images.map((_, i) => (
@@ -110,23 +128,21 @@ export default function OfferCard({
 							</div>
 						</div>
 						<div className='flex justify-between items-start my-4 px-4'>
-							<div className=' space-y-2'>
+							<div className=' space-y-1'>
 								<h4 className='text-[16px] md:text-[18px] font-medium text-[#3D3D3D]'>
 									{offer.name}
 								</h4>
 								<p className='text-[#5D5D5D] font-[400] text-[14px]'>
 									{offer.agency.agencyName}
 								</p>
-								<p className='text-[#888888] text-[14px] font-[400] pb-4'>
+								<p className='text-[#888888] text-[14px] font-[400] '>
 									{dateFormatterWithMonth(offer.startDate as unknown as Date)} -{" "}
 									{dateFormatterWithMonth(offer.endDate as unknown as Date)}
 								</p>
 							</div>
-							<div className=''>
-								<p className='font-medium text-[16px] py-1 px-3 border-[2px] border-solid border-[#cecece] bg-[#FFFFFFCC] rounded-full'>
+								<div className='font-medium text-[16px] py-1 px-3  my-0 border-[2px] border-solid border-[#cecece] bg-[#FFFFFFCC] rounded-full'>
 									{offer.price.adult}
-								</p>
-							</div>
+								</div>
 						</div>
 					</Card>
 				</div>

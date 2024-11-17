@@ -1,8 +1,8 @@
 "use client";
-import { IOfferDetail } from "@/apis/offers";
-import React, { useState } from "react";
+import React, {useEffect, useRef, useState} from "react";
 import OfferCard from "./OfferCard";
 import CategoryCard from "./CategoryCard";
+import {useOffers} from "@/components/hooks/offers/useOffers";
 // import { publicAxiosInstance } from "@/libs/axiosInstance";
 
 const categoryList = [
@@ -11,37 +11,38 @@ const categoryList = [
 	{ name: "culture", image: "/images/culture.svg", link: "/ar" },
 ];
 
-export default function OffersWrap({
-	offerList,
-}: {
-	offerList: IOfferDetail[];
-}) {
+export default function OffersWrap() {
+
+	const { offers, getOffers, meta } = useOffers();
+	const observerRef = useRef<HTMLDivElement | null>(null);
 	const [name, setName] = useState("");
 
-	const [offersList, _] = useState(offerList);
+	useEffect(() => {
+		getOffers({ page: meta.page, take: meta.take,infinite:meta.page!==1 });
+	}, []);
 
-	// const refreshList = async () => {
-	// 	const offersService = new Offers(publicAxiosInstance);
-	// 	try {
-	// 		const resp = await offersService.getList({
-	// 			pagination: { page: 1, take: 10 },
-	// 			filters: [
-	// 				{
-	// 					field: "category",
-	// 					operation: "equal",
-	// 					value: name,
-	// 				},
-	// 			],
-	// 		});
-	// 		setOfferList(resp.data.data);
-	// 	} catch (error) {
-	// 		console.error(error);
-	// 	}
-	// };
+	useEffect(() => {
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry && entry.isIntersecting && meta.hasNextPage) {
+					getOffers({ page: meta.page + 1, take: meta.take ,infinite:true});
+				}
+			},
+			{
+				root: null,
+				rootMargin: "0px",
+				threshold: 1.0, // Single number is valid
+			} as IntersectionObserverInit // Explicit cast to ensure correct type
+		);
 
-	// useEffect(() => {
-	// 	refreshList();
-	// }, [name]);
+		if (observerRef.current) {
+			observer.observe(observerRef.current);
+		}
+
+		return () => {
+			if (observerRef.current) observer.unobserve(observerRef.current);
+		};
+	}, [meta.hasNextPage, meta.page]);
 
 	return (
 		<div className=''>
@@ -58,10 +59,15 @@ export default function OffersWrap({
 				))}
 			</div>
 			<div className='flex gap-4 mt-3 justify-center flex-wrap items-start'>
-				{offersList.map((itm) => (
+				{offers.map((itm) => (
 					<OfferCard offer={itm} />
 				))}
 			</div>
+			{meta.hasNextPage && (
+				<div ref={observerRef} className="w-full h-10 flex justify-center items-center">
+					<p>Loading more offers...</p>
+				</div>
+			)}
 		</div>
 	);
 }
