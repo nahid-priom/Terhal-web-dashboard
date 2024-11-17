@@ -43,6 +43,7 @@ export default function OffersWrap() {
 		};
 	}, [meta.hasNextPage, meta.page]);
 
+
 	return (
 		<div className=''>
 			<div className='my-3 flex justify-start lg:mx-10 items-start gap-3'>
