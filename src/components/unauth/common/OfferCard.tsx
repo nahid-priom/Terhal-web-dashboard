@@ -80,7 +80,7 @@ export default function OfferCard({
 
 									<div className='absolute w-full h-full top-0 left-0'>
 										<div className='flex justify-between items-center mx-4'>
-											<div className='flex gap-2 rounded-full bg-white p-1'>
+											<div className='flex gap-2 p-1'>
 												<p className='bg-[#FFFFFFCC] border-[2px] px-3 py-2 rounded-full border-[#c7c7c7] border-solid text-[#353535] text-[14px] font-medium'>
 													20% Discount
 												</p>
