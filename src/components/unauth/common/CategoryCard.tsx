@@ -16,8 +16,8 @@ export default function CategoryCard({
   return (
     <div
       className={cn(
-        `rounded-full bg-[#F6F6F6] text-[#5D5D5D] pl-3 pr-6 h-10  flex justify-between items-center gap-3 cursor-pointer`,
-        active && 'bg-[#5F9AA5] text-white',
+        `rounded-full bg-[#F6F6F6] text-[#5D5D5D] px-3 py-2 h-12  flex justify-between items-center gap-3 cursor-pointer`,
+        active && 'bg-[#5F9AA5] text-white justify-center min-w-16 ',
       )}
     >
       {image && (
@@ -26,10 +26,10 @@ export default function CategoryCard({
           alt="cat"
           width={100}
           height={100}
-          className="size-8 rounded-full bg-white object-contain"
+          className="size-8 rounded-full bg-white object-cover"
         />
       )}
-      <p className={`text-[16px] font-normal `}>{name}</p>
+      <div className={`my-0 text-[16px] font-normal `}>{name}</div>
     </div>
   );
 }
