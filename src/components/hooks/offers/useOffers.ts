@@ -107,12 +107,14 @@ export const useOffers = () => {
     page = 1,
     take = 10,
     searchTerm = '',
-    infinite=false
+    infinite = false,
+    category = '',
   }: {
     page?: number;
     take?: number;
     searchTerm?: string;
-    infinite?:boolean;
+    category?: string;
+    infinite?: boolean;
   }) => {
     try {
       setLoading(true);
@@ -122,10 +124,14 @@ export const useOffers = () => {
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
+      if (category) {
+        body.filters = [{ field: 'category', operation: 'equal', value: category }];
+      }
       const resp = await offersService.getList(body);
-      if(infinite){
-        setOffers([...offers,...resp.data.data]);
-      }else{
+      if (infinite) {
+        setOffers([...offers, ...resp.data.data]);
+      }
+      else {
         setOffers(resp.data.data);
       }
       setMeta(resp.data.meta);
