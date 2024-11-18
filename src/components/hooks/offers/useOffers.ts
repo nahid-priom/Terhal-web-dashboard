@@ -109,23 +109,29 @@ export const useOffers = () => {
     searchTerm = '',
     infinite = false,
     category = '',
+    agency = '',
   }: {
     page?: number;
     take?: number;
     searchTerm?: string;
     category?: string;
+    agency?: string;
     infinite?: boolean;
   }) => {
     try {
       setLoading(true);
       const body: any = {
         pagination: { page, take },
+        filters: [],
       };
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
       if (category) {
-        body.filters = [{ field: 'category', operation: 'equal', value: category }];
+        body.filters.push({ field: 'category', operation: 'equal', value: category });
+      }
+      if (agency) {
+        body.filters.push({ field: 'agency', operation: 'equal', value: agency });
       }
       const resp = await offersService.getList(body);
       if (infinite) {

@@ -120,6 +120,23 @@ export const useAgency = () => {
       setLoading(false);
     }
   };
+  const getPublicAgencyById = async (id: string) => {
+    try {
+      setLoading(true);
+      const resp = await users.getPublicUserById(id);
+      setAgency(resp.data.data);
+    }
+    catch (error: any) {
+      console.error(error);
+      toast({
+        type: 'foreground',
+        description: error.message,
+      });
+    }
+    finally {
+      setLoading(false);
+    }
+  };
 
   const onUpdateAgency = async (id: string, data: Partial<ICreateUser>) => {
     try {
@@ -171,5 +188,6 @@ export const useAgency = () => {
     getAgency,
     agency,
     meta,
+    getPublicAgencyById,
   };
 };

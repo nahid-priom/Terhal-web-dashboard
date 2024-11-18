@@ -7,7 +7,7 @@ import { useOffers } from '@/components/hooks/offers/useOffers';
 import CategoryCard from './CategoryCard';
 import OfferCard from './OfferCard';
 
-export default function OffersWrap() {
+export default function OffersWrap({ agency }: { agency?: string }) {
   const { offers, getOffers, meta } = useOffers();
   const { getCategories, categories } = useCategories();
 
@@ -15,17 +15,17 @@ export default function OffersWrap() {
   const [category, setCategory] = useState('');
 
   useEffect(() => {
-    getOffers({ page: meta.page, take: meta.take, infinite: meta.page !== 1, category });
+    getOffers({ page: meta.page, take: meta.take, infinite: meta.page !== 1, category, agency });
     getCategories();
   }, []);
   useEffect(() => {
-    getOffers({ page: 1, take: meta.take, infinite: false, category });
+    getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
   }, [category]);
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry && entry.isIntersecting && meta.hasNextPage) {
-          getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category });
+          getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category, agency });
         }
       },
       {
@@ -47,7 +47,7 @@ export default function OffersWrap() {
 
   return (
     <div className="">
-      <div className="my-3 flex items-start justify-start gap-3 lg:mx-10">
+      <div className="my-3 flex items-start	 justify-start gap-3 overflow-x-auto lg:mx-10">
         <div key="all" onClick={() => setCategory('')}>
           <CategoryCard
             image=""

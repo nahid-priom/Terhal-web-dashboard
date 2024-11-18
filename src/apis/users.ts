@@ -105,6 +105,10 @@ export default class Users {
     return this.axiosInstance.get<IGetUserById>(`/users/${id}`);
   }
 
+  async getPublicUserById(id: string) {
+    return this.axiosInstance.get<IGetUserById>(`/public/users/${id}`);
+  }
+
   async getUserList(payload: IGetUserListProps) {
     return this.axiosInstance.post<IGetAgencySchema>('/users/list', payload);
   }
