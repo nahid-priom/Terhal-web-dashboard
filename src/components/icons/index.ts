@@ -1,5 +1,6 @@
 export { default as Agencies } from './svgs/agencies.svg';
 export { default as Back } from './svgs/back.svg';
+export { default as Left } from './svgs/left.svg';
 export { default as Bell } from './svgs/bell.svg';
 export { default as Camera } from './svgs/camera.svg';
 export { default as Chat } from './svgs/chat.svg';

@@ -172,7 +172,7 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
 					<div className='my-4 px-3 lg:mx-10 space-y-4'>
 						<div className='flex justify-between items-start'>
 							<h4 className='font-medium text-[18px] text-[#3D3D3D]'>Agency</h4>
-							<Link href={`/ar/agencies/${offer.agency.id}`}>
+							<Link href={`/ar/agency/${offer.agency.id}`}>
 								<h4 className='font-medium text-[18px] text-[#5F9AA5] flex items-center'>
 									Details
 									<ChevronRight />
