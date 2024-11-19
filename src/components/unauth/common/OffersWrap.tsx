@@ -1,14 +1,12 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useOffers } from '@/components/hooks/offers/useOffers';
-
 import CategoryCard from './CategoryCard';
 import OfferCard from './OfferCard';
-
+import {Skeleton} from "@/components/common/skeleton";
 export default function OffersWrap({ agency }: { agency?: string }) {
-  const { offers, getOffers, meta } = useOffers();
+  const { offers, getOffers, meta,loading } = useOffers();
   const { getCategories, categories } = useCategories();
 
   const observerRef = useRef<HTMLDivElement | null>(null);
@@ -67,11 +65,28 @@ export default function OffersWrap({ agency }: { agency?: string }) {
           </div>
         ))}
       </div>
+
+      {loading && (
+          <div className={'flex justify-center h-full items-center'}>
+            <Skeleton className="rounded-xl text-sm p-2 text-white  bg-red-400">
+              Loading ...
+            </Skeleton>
+          </div>
+      )}
+
       <div className="mt-3 flex flex-wrap items-start justify-center gap-4">
-        {offers.map(itm => (
+        {offers.length > 0 && offers.map(itm => (
           <OfferCard offer={itm} />
         ))}
+
+
+        {offers.length <= 0 && (
+            <div  className="flex h-10 w-full items-center justify-center">
+              <p>Data not-found</p>
+            </div>
+        )}
       </div>
+
       {meta.hasNextPage && (
         <div ref={observerRef} className="flex h-10 w-full items-center justify-center">
           <p>Loading more offers...</p>

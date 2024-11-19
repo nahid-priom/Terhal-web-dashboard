@@ -53,7 +53,7 @@ export default function OfferCard({
                 <div className='relative'>
                     <div className=' overflow-hidden'></div>
                     <div className='w-60 md:w-[350px] h-fit mx-3 rounded-2xl overflow-hidden shadow-md'>
-                        <Card className='mx-auto '>
+                        <Card className='mx-auto rounded-2xl '>
                             {offer.images.length > 0 ? (
                                     <Carousel
                                         setApi={setApi}
@@ -62,13 +62,13 @@ export default function OfferCard({
                                         // onMouseEnter={plugin.current.stop}
                                         // onMouseLeave={plugin.current.reset}
                                     >
-                                        <div className=' relative rounded-xl'>
+                                        <div className=' relative rounded-2xl'>
 
                                             <CarouselContent>
                                                 {offer.images.map((img, index) => (
                                                     <CarouselItem key={index}>
                                                         <CardContent
-                                                            className='flex aspect-square items-center justify-center p-0'>
+                                                            className='flex aspect-square items-center justify-center p-0 rounded-2xl'>
                                                             <Image
                                                                 src={img || DEFAULT_IMAGE}
                                                                 alt={offer.name}
