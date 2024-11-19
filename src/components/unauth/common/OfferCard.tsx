@@ -68,7 +68,7 @@ export default function OfferCard({
                                                 {offer.images.map((img, index) => (
                                                     <CarouselItem key={index}>
                                                         <CardContent
-                                                            className='flex aspect-square items-center justify-center p-0 rounded-2xl'>
+                                                            className='flex aspect-square items-center justify-center  rounded-2xl p-1'>
                                                             <Image
                                                                 src={img || DEFAULT_IMAGE}
                                                                 alt={offer.name}
@@ -86,14 +86,12 @@ export default function OfferCard({
                                             </CarouselContent>
 
                                             <div className='absolute w-full h-full top-0 left-0'>
-                                                <div className='flex justify-between items-center mx-4'>
-                                                    <div className='flex gap-2 p-1'>
-                                                        <p className='bg-[#FFFFFFCC] border-[2px] px-3 py-2 rounded-full border-[#c7c7c7] border-solid text-[#353535] text-[14px] font-medium'>
+                                                <div className='flex justify-between items-center mx-3'>
+                                                        <div className='bg-[#FFFFFFCC] my-3 border-[2px] px-2 py-1 rounded-full border-[#c7c7c7] border-solid text-[#353535] text-xs font-medium'>
                                                             20% Discount
-                                                        </p>
-                                                    </div>
+                                                        </div>
                                                     <div
-                                                        className='rounded-full h-11 w-11 bg-[#00000066] flex justify-center items-center'>
+                                                        className='rounded-full h-8 w-8 p-1.5 bg-[#00000066] flex justify-center items-center'>
                                                         <Heart className='text-white'/>
                                                     </div>
                                                 </div>
@@ -107,7 +105,7 @@ export default function OfferCard({
                                         )}
                                     </Carousel>
                                 ) :
-                                <CardContent className='w-full flex aspect-square items-center justify-center p-0'>
+                                <CardContent className='w-full flex aspect-square items-center justify-center p-1'>
                                     <Image
                                         src={DEFAULT_IMAGE}
                                         alt={offer.name}
@@ -120,22 +118,22 @@ export default function OfferCard({
                                         }}
                                     />
                                 </CardContent>}
-                            <div className='flex justify-between items-start my-4 px-4'>
+                            <div className='flex justify-between items-start my-3 px-3'>
                                 <div className=' space-y-1'>
-                                    <h4 className='text-[16px] md:text-[18px] font-medium text-[#3D3D3D]'>
+                                    <h4 className='text-sm md:text-[14px] font-medium text-[#3D3D3D]'>
                                         {offer.name}
                                     </h4>
-                                    <p className='text-[#5D5D5D] font-[400] text-[14px]'>
+                                    <p className='text-[#5D5D5D] font-[400] text-xs'>
                                         {offer.agency.agencyName}
                                     </p>
-                                    <p className='text-[#888888] text-[14px] font-[400] '>
+                                    <p className='text-[#888888] text-sm font-[400] '>
                                         {dateFormatterWithMonth(offer.startDate as unknown as Date)} -{" "}
                                         {dateFormatterWithMonth(offer.endDate as unknown as Date)}
                                     </p>
                                 </div>
                                 <div
-                                    className='font-medium text-[16px] py-1 px-3  my-0 border-[2px] border-solid border-[#cecece] bg-[#FFFFFFCC] rounded-full'>
-                                    {offer.price.adult}
+                                    className='font-medium text-sm py-1 px-3  my-0 border-[2px] border-solid border-[#fff] bg-[rgba(255,255,255,0.8)] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px] rounded-full'>
+                                    KD {offer.price.adult}
                                 </div>
                             </div>
                         </Card>

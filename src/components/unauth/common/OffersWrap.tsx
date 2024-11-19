@@ -45,7 +45,7 @@ export default function OffersWrap({ agency }: { agency?: string }) {
 
   return (
     <div className="">
-      <div className="my-3 flex items-start justify-start gap-3 lg:mx-10">
+      <div className="my-3 overflow-x-auto flex items-start justify-start gap-3 lg:mx-10">
         <div key="all" onClick={() => setCategory('')}>
           <CategoryCard
             image=""

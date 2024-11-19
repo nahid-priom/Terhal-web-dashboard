@@ -109,6 +109,33 @@ export default function CreateOfferForm() {
 
           <ImageUploadSection images={images} onUpload={uploadFile} onContainerClick={handleContainerClick} fileInputRef={fileInputRef} />
 
+          <div>
+            <div className={'text-base font-medium leading-6 my-4 pb-4 text-[#1A1A1E] border-b border-[#E4E7EC]'}>
+              Package type
+            </div>
+
+            <InputField
+                label="package*"
+                placeholder="package name"
+                form={form}
+                name="package"
+            />
+          </div>
+          <div>
+            <div className={'text-base font-medium leading-6 my-4 pb-4 text-[#1A1A1E] border-b border-[#E4E7EC]'}>
+              Hotel
+            </div>
+          </div>
+
+          <div>
+            <div className={'text-base font-medium leading-6 my-4 pb-4 text-[#1A1A1E] border-b border-[#E4E7EC]'}>
+              Flight
+            </div>
+
+            <div className={'border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal rounded-md'}>
+              when you choose this, your travel package will be without airplane ticket
+            </div>
+          </div>
           <div className="flex items-center justify-end gap-3">
             <Button
               className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
