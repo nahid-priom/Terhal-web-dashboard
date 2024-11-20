@@ -27,7 +27,7 @@ export default function useOfferColumns(locale: string) {
         },
         {
           accessorKey: 'to',
-          header: 'Location',
+          header: 'Destination',
         },
         {
           accessorKey: 'startDate',

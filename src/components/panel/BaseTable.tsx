@@ -22,7 +22,6 @@ import {
 } from '../common/table';
 import { Search } from '../icons';
 
-// Custom hook for debounce
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
@@ -63,8 +62,8 @@ export default function BaseTable<TData, TValue>({
   onPreviousPage,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300); // 300ms debounce delay
-  const lastSearchTerm = useRef(''); // To store the last search term
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const lastSearchTerm = useRef('');
 
   const table = useReactTable({
     data,
@@ -73,7 +72,6 @@ export default function BaseTable<TData, TValue>({
   });
 
   useEffect(() => {
-    // Only call SearchAction if debouncedSearchTerm changes and is different from the last search term
     if (SearchAction && debouncedSearchTerm !== lastSearchTerm.current) {
       SearchAction({ search: debouncedSearchTerm });
       lastSearchTerm.current = debouncedSearchTerm;
@@ -82,84 +80,97 @@ export default function BaseTable<TData, TValue>({
 
   return (
     <div>
-      {SearchAction && (
-        <form action="" className="mb-5 w-full min-w-[200px] lg:w-1/3">
-          <Input
-            name="search"
-            placeholder="Search"
-            Icon={Search}
-            IconClassName="left-4 top-1/4"
-            className="pl-10"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
-        </form>
-      )}
+      <div className="flex w-full items-center justify-between">
+        {SearchAction && (
+          <form action="" className="mb-5 w-full min-w-[200px] lg:w-1/3">
+            <Input
+              name="search"
+              placeholder="Search"
+              Icon={Search}
+              IconClassName="left-4 top-1/4"
+              className="pl-10"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
+          </form>
+        )}
 
-      <Table className="overflow-hidden rounded-2xl">
-        <TableHeader className="h-11 overflow-hidden rounded-2xl border-b-0 border-none bg-[#F9FAFB] py-0">
-          {table.getHeaderGroups().map(headerGroup => (
-            <TableRow
-              className="h-11 overflow-hidden rounded-2xl bg-[#F9FAFB] py-0 [&>th]:h-5"
-              key={headerGroup.id}
-            >
-              {headerGroup.headers.map(header => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {fetching && (
-            <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90"></div>
-          )}
+        <div>
+          {/* <DatePickerField label="Date*" name="date" /> */}
 
-          {loading
-            ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length}>
-                    <div className="flex w-full justify-center py-3"></div>
-                  </TableCell>
-                </TableRow>
-              )
-            : table.getRowModel().rows?.length
+        </div>
+      </div>
+
+      <div className="w-full overflow-hidden rounded-2xl border border-[#E4E7EC]">
+        <Table className="w-full">
+          {/* Table Header */}
+          <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
+            {table.getHeaderGroups().map(headerGroup => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <TableHead
+                    key={header.id}
+                    className="px-4 py-3 text-left text-sm font-medium text-gray-700"
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+
+          {/* Table Body */}
+          <TableBody>
+            {fetching && (
+              <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90"></div>
+            )}
+
+            {loading
               ? (
-                  table.getRowModel().rows.map((row, i) => (
-                    <TableRow
-                      className={`${i % 2 !== 0 ? 'bg-[#F9FAFB]' : 'bg-[#ffffff]'} border-b-0 [&>td]:border-b-0`}
-                      key={row.id}
-                      data-state={row.getIsSelected() && 'selected'}
-                    >
-                      {row.getVisibleCells().map(cell => (
-                        <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                )
-              : (
                   <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
-                      There is no data to display
+                    <TableCell colSpan={columns.length} className="py-4 text-center text-gray-500">
+                      Loading...
                     </TableCell>
                   </TableRow>
-                )}
-        </TableBody>
-      </Table>
+                )
+              : table.getRowModel().rows?.length
+                ? (
+                    table.getRowModel().rows.map((row, rowIndex) => (
+                      <TableRow
+                        key={row.id}
+                        className={`${
+                          rowIndex % 2 === 0 ? 'bg-[#F9FAFB]' : 'bg-white'
+                        } border-b border-[#E4E7EC]`}
+                      >
+                        {row.getVisibleCells().map(cell => (
+                          <TableCell key={cell.id} className="px-4 py-3 text-sm text-gray-600">
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))
+                  )
+                : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={columns.length}
+                        className="h-24 text-center text-gray-500"
+                      >
+                        No data to display
+                      </TableCell>
+                    </TableRow>
+                  )}
+          </TableBody>
+        </Table>
+      </div>
 
       <Pagination className="mt-3 w-full">
         <PaginationContent className="w-full justify-between">
@@ -199,3 +210,20 @@ export default function BaseTable<TData, TValue>({
     </div>
   );
 }
+
+// interface DatePickerFieldProps {
+//   label: string;
+//   name: string;
+//   form?: any;
+// }
+// function DatePickerField({ label, name, form }: DatePickerFieldProps) {
+//   return (
+//     <div className="flex w-full flex-col gap-2">
+//       <FloatingDatePicker
+//         date={form.getValues(name) as Date}
+//         name={name}
+//         setValue={(name: string, date: Date) => form.setValue(name, date)}
+//       />
+//     </div>
+//   );
+// }
