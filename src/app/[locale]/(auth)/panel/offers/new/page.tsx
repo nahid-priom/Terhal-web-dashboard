@@ -13,18 +13,18 @@ export default function NewOfferPage({
 }) {
   return (
     <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
+      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-6 py-4">
         <div className="cursor-pointer">
           <Link href={`/${locale}/panel/offers`} className="">
             <Back />
           </Link>
         </div>
         <div className="">
-          <p className="text-xl font-medium">Add Offers</p>
+          <p className="text-xl font-medium">Create Offer</p>
         </div>
       </div>
 
-      <div className="w-full">
+      <div className="w-full px-6 py-[28px]">
         <CreateOfferForm />
       </div>
     </div>

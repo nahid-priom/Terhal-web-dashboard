@@ -1,12 +1,15 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+
+import { Skeleton } from '@/components/common/skeleton';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useOffers } from '@/components/hooks/offers/useOffers';
+
 import CategoryCard from './CategoryCard';
 import OfferCard from './OfferCard';
-import {Skeleton} from "@/components/common/skeleton";
+
 export default function OffersWrap({ agency }: { agency?: string }) {
-  const { offers, getOffers, meta,loading } = useOffers();
+  const { offers, getOffers, meta, loading } = useOffers();
   const { getCategories, categories } = useCategories();
 
   const observerRef = useRef<HTMLDivElement | null>(null);
@@ -45,7 +48,7 @@ export default function OffersWrap({ agency }: { agency?: string }) {
 
   return (
     <div className="">
-      <div className="my-3 overflow-x-auto flex items-start justify-start gap-3 lg:mx-10">
+      <div className="mx-4 my-3 flex items-start justify-start gap-3 overflow-x-auto lg:mx-10">
         <div key="all" onClick={() => setCategory('')}>
           <CategoryCard
             image=""
@@ -67,23 +70,26 @@ export default function OffersWrap({ agency }: { agency?: string }) {
       </div>
 
       {loading && (
-          <div className={'flex justify-center h-full items-center'}>
-            <Skeleton className="rounded-xl text-sm p-2 text-white  bg-red-400">
-              Loading ...
-            </Skeleton>
+        <div className="mx-4 mt-3 lg:mx-10">
+          {/* Offers Skeleton */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton
+                key={`offer-skeleton-${index}`}
+                className="h-[504px] w-full rounded-xl bg-gray-200"
+              />
+            ))}
           </div>
+        </div>
       )}
-
-      <div className="mt-3 flex flex-wrap items-start justify-center gap-4">
-        {offers.length > 0 && offers.map(itm => (
+      <div className="mx-4 mt-3 flex flex-wrap items-start justify-start  lg:mx-10">
+        {!loading && offers.length > 0 && offers.map(itm => (
           <OfferCard offer={itm} />
         ))}
-
-
-        {offers.length <= 0 && (
-            <div  className="flex h-10 w-full items-center justify-center">
-              <p>Data not-found</p>
-            </div>
+        {!loading && offers.length === 0 && (
+          <div className="flex h-10 w-full items-center justify-center">
+            <p className="text-gray-500">No offers found</p>
+          </div>
         )}
       </div>
 
