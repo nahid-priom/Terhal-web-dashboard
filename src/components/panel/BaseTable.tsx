@@ -2,6 +2,8 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Spinner } from '@/components/common/loading';
+
 import { Button } from '../common/button';
 import { Input } from '../common/input';
 import {
@@ -101,77 +103,87 @@ export default function BaseTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="w-full overflow-hidden rounded-2xl border border-[#E4E7EC]">
-        <Table className="w-full">
-          {/* Table Header */}
-          <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
-            {table.getHeaderGroups().map(headerGroup => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <TableHead
-                    key={header.id}
-                    className="px-4 py-3 text-left text-sm font-medium text-gray-700"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
+      {loading && (
+        <Spinner />
+      )}
+      {!loading && data.length > 0 && (
+        <div className="w-full overflow-hidden rounded-2xl border border-[#E4E7EC]">
+          <Table className="w-full">
+            {/* Table Header */}
+            <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
+              {table.getHeaderGroups().map(headerGroup => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <TableHead
+                      key={header.id}
+                      className="px-4 py-3 text-left text-sm font-medium text-gray-700"
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
 
-          {/* Table Body */}
-          <TableBody>
-            {fetching && (
-              <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90"></div>
-            )}
+            {/* Table Body */}
+            <TableBody>
+              {fetching && (
+                <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90"></div>
+              )}
 
-            {loading
-              ? (
-                  <TableRow>
-                    <TableCell colSpan={columns.length} className="py-4 text-center text-gray-500">
-                      Loading...
-                    </TableCell>
-                  </TableRow>
-                )
-              : table.getRowModel().rows?.length
+              {loading
                 ? (
-                    table.getRowModel().rows.map((row, rowIndex) => (
-                      <TableRow
-                        key={row.id}
-                        className={`${
-                          rowIndex % 2 === 0 ? 'bg-[#F9FAFB]' : 'bg-white'
-                        } border-b border-[#E4E7EC]`}
-                      >
-                        {row.getVisibleCells().map(cell => (
-                          <TableCell key={cell.id} className="px-4 py-3 text-sm text-gray-600">
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext(),
-                            )}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))
-                  )
-                : (
                     <TableRow>
-                      <TableCell
-                        colSpan={columns.length}
-                        className="h-24 text-center text-gray-500"
-                      >
-                        No data to display
+                      <TableCell colSpan={columns.length} className="py-4 text-center text-gray-500">
+                        Loading...
                       </TableCell>
                     </TableRow>
-                  )}
-          </TableBody>
-        </Table>
-      </div>
+                  )
+                : table.getRowModel().rows?.length
+                  ? (
+                      table.getRowModel().rows.map((row, rowIndex) => (
+                        <TableRow
+                          key={row.id}
+                          className={`${
+                            rowIndex % 2 === 0 ? 'bg-[#F9FAFB]' : 'bg-white'
+                          } border-b border-[#E4E7EC]`}
+                        >
+                          {row.getVisibleCells().map(cell => (
+                            <TableCell key={cell.id} className="px-4 py-3 text-sm text-gray-600">
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext(),
+                              )}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ))
+                    )
+                  : (
+                      <TableRow>
+                        <TableCell
+                          colSpan={columns.length}
+                          className="h-24 text-center text-gray-500"
+                        >
+                          No data to display
+                        </TableCell>
+                      </TableRow>
+                    )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
+      {!loading && data.length === 0 && (
+        <div className="flex h-10 w-full items-center justify-center">
+          <p className="text-gray-500">No offers found</p>
+        </div>
+      )}
       <Pagination className="mt-3 w-full">
         <PaginationContent className="w-full justify-between">
           <PaginationItem>
