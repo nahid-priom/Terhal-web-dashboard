@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 
 import {
   Agencies,
-  Employee,
   Home,
   Logout,
   Offer,
@@ -48,12 +47,12 @@ const items = [
     url: '/ar/panel/request',
     icon: Request,
   },
-  {
-    access: ['agency', 'admin'],
-    title: 'Employee',
-    url: '/ar/panel/employee',
-    icon: Employee,
-  },
+  // {
+  //   access: ['agency', 'admin'],
+  //   title: 'Employee',
+  //   url: '/ar/panel/employee',
+  //   icon: Employee,
+  // },
   {
     access: ['admin'],
     title: 'Agencies',

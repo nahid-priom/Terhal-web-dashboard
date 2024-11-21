@@ -17,7 +17,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
       type = 'text',
       Icon,
       IconClick,
-      IconClassName = 'right-4 top-1/3',
+      IconClassName = 'flex items-center justify-center h-full top-0 bottom-0',
       error,
       label,
       placeholder = ' ',

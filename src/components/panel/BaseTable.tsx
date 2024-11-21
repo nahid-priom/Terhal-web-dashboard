@@ -89,7 +89,7 @@ export default function BaseTable<TData, TValue>({
               name="search"
               placeholder="Search"
               Icon={Search}
-              IconClassName="left-4 top-1/4"
+              IconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
               className="pl-10"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
