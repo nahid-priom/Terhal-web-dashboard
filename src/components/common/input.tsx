@@ -26,14 +26,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 			<>
 				<div
 					className={cn(
-						"rounded-[12px] group border border-input bg-background text-sm ring-offset-background relative  w-full",
+						"rounded-[12px] group h-14 border border-input bg-transparent text-sm ring-offset-background relative  w-full",
 						error && "border border-red-500"
 					)}
 				>
 					<input
 						type={type}
 						className={cn(
-							"flex h-10 w-full   file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 rounded-[12px] py-[20px] px-[20px]",
+							"flex h-full  w-full   file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 rounded-[12px] py-[20px] px-[20px]",
 							className,
 							error && "border border-red-500 focus-visible:ring-0"
 						)}

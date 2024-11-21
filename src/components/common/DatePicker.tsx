@@ -36,11 +36,11 @@ export default function DatePicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild className="w-full">
+      <PopoverTrigger asChild className="w-full ">
         <Button
           variant="outline"
           className={cn(
-            'w-full justify-start text-left font-normal',
+            'w-full  justify-start text-left font-normal',
             !displayDate && 'text-muted-foreground',
           )}
         >

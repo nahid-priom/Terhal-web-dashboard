@@ -22,7 +22,7 @@ export default function OfferDetailsPage({
         </div>
       </div>
 
-      <div className="w-full">
+      <div className="w-full bg-white px-6 py-[28px]">
         <OfferDetails offerId={offerId} locale={locale} />
       </div>
     </div>

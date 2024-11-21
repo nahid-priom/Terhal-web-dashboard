@@ -16,7 +16,7 @@ export default function CategoryCard({
   return (
     <div
       className={cn(
-        `rounded-full w-max border border-[#FFFFFF]  md:min-w-16 md:max-w-full bg-[#F6F6F6] text-[#5D5D5D] justify-center px-2 py-1 h-10  flex  items-center gap-2 cursor-pointer`,
+        `rounded-full w-max border border-[#FFFFFF] min-w-16  md:max-w-full bg-[#F6F6F6] text-[#5D5D5D] justify-center px-2 py-1 h-10  flex  items-center gap-2 cursor-pointer`,
         active && 'bg-[#5F9AA5] text-white  min-w-16 ',
       )}
     >

@@ -29,7 +29,7 @@ export default function EditOfferPage({
           <p className="text-xl font-medium">Edit Offers</p>
         </div>
       </div>
-      <div className="w-full">{offer && <EditOfferForm offer={offer} />}</div>
+      <div className="w-full px-6 py-[28px]">{offer && <EditOfferForm offer={offer} />}</div>
     </div>
   );
 }
