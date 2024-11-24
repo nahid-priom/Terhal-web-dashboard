@@ -248,12 +248,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <FloatingInputField
-                    label="package"
-                    placeholder=" "
-                    form={form}
-                    name="package"
-                  />
+                  <PackageSelect form={form} />
                 </div>
               </div>
             </div>
@@ -727,6 +722,38 @@ function DestinationToSelect({ form }: DestinationSelectProps) {
     </div>
   );
 }
+
+interface PackageSelectProps {
+  form: any;
+}
+
+function PackageSelect({ form }: PackageSelectProps) {
+  return (
+    <div>
+      <FormField
+        control={form.control}
+        name="package"
+        render={({ field }) => (
+          <FormItem>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">Type of package </Label>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder=" " />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                <SelectItem value="VIP">VIP</SelectItem>
+                <SelectItem value="Normal">Full</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
 interface RoomTypeSelectProps {
   form: any;
 }
@@ -902,10 +929,10 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
             <Image
               src={image}
               alt={`Image ${i + 1}`}
-              width={20}
-              height={20}
+              width={100}
+              height={100}
               unoptimized
-              className="object-contain"
+              className="size-full rounded-[10px] object-cover"
             />
           </div>
         ))}

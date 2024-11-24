@@ -9,7 +9,6 @@ import {
   Home,
   Logout,
   Offer,
-  Request,
   Settings,
 } from '@/components/icons';
 
@@ -41,12 +40,12 @@ const items = [
     url: '/ar/panel/offers',
     icon: Offer,
   },
-  {
-    access: ['agency', 'admin'],
-    title: 'Request',
-    url: '/ar/panel/request',
-    icon: Request,
-  },
+  // {
+  //   access: ['agency', 'admin'],
+  //   title: 'Request',
+  //   url: '/ar/panel/request',
+  //   icon: Request,
+  // },
   // {
   //   access: ['agency', 'admin'],
   //   title: 'Employee',

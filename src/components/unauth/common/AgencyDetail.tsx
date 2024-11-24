@@ -18,7 +18,7 @@ export default function AgencyDetail({ agencyId }: { agencyId: string }) {
   return (
     <div className=" relative">
       <div
-        className="absolute z-[-2]   h-[250px] w-full bg-red-600 bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-['']"
+        className="absolute z-[-2]   h-[250px] w-full bg-red-600 bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
         style={{ backgroundImage: `url(\'${agency?.banner || DEFAULT_IMAGE}\')` }}
       >
 
@@ -35,7 +35,7 @@ export default function AgencyDetail({ agencyId }: { agencyId: string }) {
           </div>
         </div>
       </div>
-      <div className="absolute top-[225px] w-full rounded-t-2xl p-5" style={{ background: '#fff' }}>
+      <div className="absolute top-[225px] w-full rounded-t-2xl p-5 lg:top-[275px]" style={{ background: '#fff' }}>
         <div className="relative">
           <div className="mx-4 flex flex-col gap-3 md:mx-10 lg:flex-row">
             <div className="size-20 min-w-20 rounded-full shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">

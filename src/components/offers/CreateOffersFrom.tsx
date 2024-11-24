@@ -13,6 +13,7 @@ import { FloatingInput } from '@/components/common/floatingInput';
 import { Input } from '@/components/common/input';
 import { Spinner } from '@/components/common/loading';
 import { useCategories } from '@/components/hooks/categories/useCategories';
+import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
@@ -41,6 +42,25 @@ export default function CreateOfferForm() {
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [role, setRole] = useState<string | null>(null);
+
+  const [departureStops, setDepartureStops] = useState<any>([]);
+  const [returnStops, setReturnStops] = useState<any>([]);
+
+  const handleAddStop = () => {
+    setDepartureStops([...departureStops, { id: departureStops.length + 1 }]); // Add a new stop
+  };
+
+  const handleDeleteStop = (id: any) => {
+    setDepartureStops(departureStops.filter((stop: any) => stop.id !== id)); // Remove stop by ID
+  };
+
+  const handleAddReturnStop = () => {
+    setReturnStops([...returnStops, { id: returnStops.length + 1 }]); // Add a new stop
+  };
+
+  const handleDeleteReturnStop = (id: any) => {
+    setReturnStops(returnStops.filter((stop: any) => stop.id !== id)); // Remove stop by ID
+  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -247,12 +267,7 @@ export default function CreateOfferForm() {
               <div className="w-full">
                 <div className="flex flex-wrap gap-4">
                   <div className="w-full lg:w-1/4">
-                    <FloatingInputField
-                      label="package"
-                      placeholder=" "
-                      form={form}
-                      name="package"
-                    />
+                    <PackageSelect form={form} />
                   </div>
                 </div>
               </div>
@@ -305,77 +320,169 @@ export default function CreateOfferForm() {
                   when you choose this, your travel package will be without airplane ticket
                 </Label>
               </div>
+
               <div>
-
-                <div className="mb-3 flex w-1/2	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                  <Departure />
-                  <div className="text-2xl font-semibold	text-[#497D83]	 ">
-                    Departure
-                  </div>
-                </div>
-
                 <div>
-                  <div className="w-full">
-                    <div className="flex w-full flex-wrap gap-4">
-                      <div className="w-full lg:w-1/5">
-                        <InputField
-                          label="Airline company"
-                          icon={Search}
-                          iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
-                          placeholder=" "
-                          form={form}
-                          name="airLineName"
-                        />
-                      </div>
-
-                      <div className="w-full lg:w-[14%]">
-                        <FlightTypeSelect form={form} />
-                      </div>
-                      <div className="w-full lg:w-[14%]">
-                        <KQTypeSelect form={form} />
-                      </div>
+                  <div className="mb-3 flex w-1/2	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                    <Departure />
+                    <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                      Departure
                     </div>
                   </div>
 
-                  <div className="my-3	text-lg font-medium leading-6 text-black">
-                    From where
-                  </div>
+                  <div>
+                    <div className="w-full">
+                      <div className="flex w-full flex-wrap gap-4">
+                        <div className="w-full lg:w-1/5">
+                          <InputField
+                            label="Airline company"
+                            icon={Search}
+                            iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
+                            placeholder=" "
+                            form={form}
+                            name="airLineName"
+                          />
+                        </div>
 
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/5">
-                        <DestinationSelect form={form} />
-                      </div>
-                      <div className="w-full lg:w-1/5">
-                        <DatePickerField label="Date*" name="date" form={form} />
-                      </div>
-                      <div className="w-full lg:w-[8%]">
-                        <HoursSelect form={form} />
+                        <div className="w-full lg:w-[14%]">
+                          <FlightTypeSelect form={form} />
+                        </div>
+                        <div className="w-full lg:w-[14%]">
+                          <KQTypeSelect form={form} />
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
-                    To where
-                  </div>
+                    <div className="my-3	text-lg font-medium leading-6 text-black">
+                      From where
+                    </div>
 
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/5">
-                        <DestinationSelect form={form} />
+                    <div className="w-full">
+                      <div className="flex flex-wrap gap-4">
+                        <div className="w-full lg:w-1/5">
+                          <DestinationSelect form={form} />
+                        </div>
+                        <div className="w-full lg:w-1/5">
+                          <DatePickerField label="Date*" name="date" form={form} />
+                        </div>
+                        <div className="w-full lg:w-[8%]">
+                          <HoursSelect form={form} />
+                        </div>
                       </div>
-                      <div className="w-full lg:w-1/5">
-                        <DatePickerField label="Date*" name="date" form={form} />
-                      </div>
-                      <div className="w-full lg:w-[8%]">
-                        <HoursSelect form={form} />
+                    </div>
+
+                    <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                      To where
+                    </div>
+
+                    <div className="w-full">
+                      <div className="flex flex-wrap gap-4">
+                        <div className="w-full lg:w-1/5">
+                          <DestinationSelect form={form} />
+                        </div>
+                        <div className="w-full lg:w-1/5">
+                          <DatePickerField label="Date*" name="date" form={form} />
+                        </div>
+                        <div className="w-full lg:w-[8%]">
+                          <HoursSelect form={form} />
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Stops */}
+                {departureStops.map((stop: any, index: any) => (
+                  <div key={stop.id} className="my-5">
+                    <div className="text-lg font-medium leading-6 text-black">
+                      Stop
+                      {' '}
+                      {index + 1}
+                    </div>
+
+                    <div>
+                      <div
+                        className="mb-3 flex w-1/2	items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Departure />
+                          <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                            Departure
+                          </div>
+                        </div>
+
+                        <div onClick={() => handleDeleteStop(stop.id)}>
+                          <TrashIcon borderColor="#F04438" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="w-full">
+                          <div className="flex w-full flex-wrap gap-4">
+                            <div className="w-full lg:w-1/5">
+                              <InputField
+                                label="Airline company"
+                                icon={Search}
+                                iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
+                                placeholder=" "
+                                form={form}
+                                name="airLineName"
+                              />
+                            </div>
+
+                            <div className="w-full lg:w-[14%]">
+                              <FlightTypeSelect form={form} />
+                            </div>
+                            <div className="w-full lg:w-[14%]">
+                              <KQTypeSelect form={form} />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="my-3	text-lg font-medium leading-6 text-black">
+                          From where
+                        </div>
+
+                        <div className="w-full">
+                          <div className="flex flex-wrap gap-4">
+                            <div className="w-full lg:w-1/5">
+                              <DestinationSelect form={form} />
+                            </div>
+                            <div className="w-full lg:w-1/5">
+                              <DatePickerField label="Date*" name="date" form={form} />
+                            </div>
+                            <div className="w-full lg:w-[8%]">
+                              <HoursSelect form={form} />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                          To where
+                        </div>
+
+                        <div className="w-full">
+                          <div className="flex flex-wrap gap-4">
+                            <div className="w-full lg:w-1/5">
+                              <DestinationSelect form={form} />
+                            </div>
+                            <div className="w-full lg:w-1/5">
+                              <DatePickerField label="Date*" name="date" form={form} />
+                            </div>
+                            <div className="w-full lg:w-[8%]">
+                              <HoursSelect form={form} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                ))}
 
                 <div
                   className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3"
+                  onClick={handleAddStop}
                 >
                   <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
                     <Plus />
@@ -386,79 +493,175 @@ export default function CreateOfferForm() {
                 </div>
               </div>
 
-              <div className="mb-3 flex w-1/2	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                <Return />
-                <div className="text-2xl font-semibold	text-[#497D83]	 ">
-                  Return
+              <div>
+                <div>
+                  <div className="mb-3 flex w-1/2	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                    <Return />
+                    <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                      Return
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="w-full">
+                      <div className="flex w-full flex-wrap gap-4">
+                        <div className="w-full lg:w-1/5">
+                          <InputField
+                            label="Airline company"
+                            icon={Search}
+                            iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
+                            placeholder=" "
+                            form={form}
+                            name="airLineName"
+                          />
+                        </div>
+
+                        <div className="w-full lg:w-[14%]">
+                          <FlightTypeSelect form={form} />
+                        </div>
+                        <div className="w-full lg:w-[14%]">
+                          <KQTypeSelect form={form} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="my-3	text-lg font-medium leading-6 text-black">
+                      From where
+                    </div>
+
+                    <div className="w-full">
+                      <div className="flex flex-wrap gap-4">
+                        <div className="w-full lg:w-1/5">
+                          <DestinationSelect form={form} />
+                        </div>
+                        <div className="w-full lg:w-1/5">
+                          <DatePickerField label="Date*" name="date" form={form} />
+                        </div>
+                        <div className="w-full lg:w-[8%]">
+                          <HoursSelect form={form} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                      To where
+                    </div>
+
+                    <div className="w-full">
+                      <div className="flex flex-wrap gap-4">
+                        <div className="w-full lg:w-1/5">
+                          <DestinationSelect form={form} />
+                        </div>
+                        <div className="w-full lg:w-1/5">
+                          <DatePickerField label="Date*" name="date" form={form} />
+                        </div>
+                        <div className="w-full lg:w-[8%]">
+                          <HoursSelect form={form} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              <div className="w-full">
-                <div className="flex flex-wrap gap-4">
-                  <div className="w-full lg:w-1/5">
-                    <InputField
-                      label="Airline company"
-                      icon={Search}
-                      iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
-                      placeholder=" "
-                      form={form}
-                      name="airLineName"
-                    />
-                  </div>
-                  <div className="w-full lg:w-[14%]">
-                    <FlightTypeSelect form={form} />
+                {/* Stops */}
+                {returnStops.map((stop: any, index: any) => (
+                  <div key={stop.id} className="my-5">
+                    <div className="text-lg font-medium leading-6 text-black">
+                      Stop
+                      {' '}
+                      {index + 1}
+                    </div>
+
+                    <div>
+                      <div
+                        className="mb-3 flex w-1/2	items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Return />
+                          <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                            Return
+                          </div>
+                        </div>
+
+                        <div onClick={() => handleDeleteReturnStop(stop.id)}>
+                          <TrashIcon borderColor="#F04438" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="w-full">
+                          <div className="flex w-full flex-wrap gap-4">
+                            <div className="w-full lg:w-1/5">
+                              <InputField
+                                label="Airline company"
+                                icon={Search}
+                                iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
+                                placeholder=" "
+                                form={form}
+                                name="airLineName"
+                              />
+                            </div>
+
+                            <div className="w-full lg:w-[14%]">
+                              <FlightTypeSelect form={form} />
+                            </div>
+                            <div className="w-full lg:w-[14%]">
+                              <KQTypeSelect form={form} />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="my-3	text-lg font-medium leading-6 text-black">
+                          From where
+                        </div>
+
+                        <div className="w-full">
+                          <div className="flex flex-wrap gap-4">
+                            <div className="w-full lg:w-1/5">
+                              <DestinationSelect form={form} />
+                            </div>
+                            <div className="w-full lg:w-1/5">
+                              <DatePickerField label="Date*" name="date" form={form} />
+                            </div>
+                            <div className="w-full lg:w-[8%]">
+                              <HoursSelect form={form} />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                          To where
+                        </div>
+
+                        <div className="w-full">
+                          <div className="flex flex-wrap gap-4">
+                            <div className="w-full lg:w-1/5">
+                              <DestinationSelect form={form} />
+                            </div>
+                            <div className="w-full lg:w-1/5">
+                              <DatePickerField label="Date*" name="date" form={form} />
+                            </div>
+                            <div className="w-full lg:w-[8%]">
+                              <HoursSelect form={form} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                   </div>
-                  <div className="w-full lg:w-[14%]">
-                    <KQTypeSelect form={form} />
-                  </div>
-                </div>
-              </div>
+                ))}
 
-              <div className="my-3	text-lg font-medium leading-6 text-black">
-                From where
-              </div>
-
-              <div className="w-full">
-                <div className="flex flex-wrap gap-4">
-                  <div className="w-full lg:w-1/5">
-                    <DestinationSelect form={form} />
+                <div
+                  className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3"
+                  onClick={handleAddReturnStop}
+                >
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
+                    <Plus />
                   </div>
-                  <div className="w-full lg:w-1/5">
-                    <DatePickerField label="Date*" name="date" form={form} />
+                  <div className="text-base font-normal text-[#667085]">
+                    If there are additional flight stop, please add them.
                   </div>
-                  <div className="w-full lg:w-[8%]">
-                    <HoursSelect form={form} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mb-3 mt-5 text-lg font-medium leading-6 text-black">
-                To where
-              </div>
-
-              <div className="w-full">
-                <div className="flex flex-wrap gap-4">
-                  <div className="w-full lg:w-1/5">
-                    <DestinationSelect form={form} />
-                  </div>
-                  <div className="w-full lg:w-1/5">
-                    <DatePickerField label="Date*" name="date" form={form} />
-                  </div>
-                  <div className="w-full lg:w-[8%]">
-                    <HoursSelect form={form} />
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3"
-              >
-                <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
-                  <Plus />
-                </div>
-                <div className="text-base font-normal text-[#667085]">
-                  If there are additional flight stop, please add them.
                 </div>
               </div>
             </div>
@@ -622,6 +825,37 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
                     </div>
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
+interface PackageSelectProps {
+  form: any;
+}
+
+function PackageSelect({ form }: PackageSelectProps) {
+  return (
+    <div>
+      <FormField
+        control={form.control}
+        name="package"
+        render={({ field }) => (
+          <FormItem>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">Type of package </Label>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder=" " />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                <SelectItem value="VIP">VIP</SelectItem>
+                <SelectItem value="Normal">Full</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>
@@ -896,10 +1130,10 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
             <Image
               src={image}
               alt={`Image ${i + 1}`}
-              width={20}
-              height={20}
+              width={100}
+              height={100}
               unoptimized
-              className="object-contain"
+              className="size-full rounded-[10px] object-cover"
             />
           </div>
         ))}
