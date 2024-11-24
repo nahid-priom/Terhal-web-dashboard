@@ -34,7 +34,7 @@ export default function OffersTable({ locale }: { locale: string }) {
         loading={loading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search }) => getOffers({ page: 1, take: meta.take, searchTerm: search })}
+        SearchAction={({ search, date }) => getOffers({ page: 1, take: meta.take, searchTerm: search, filterDate: date })}
       />
     </div>
   );

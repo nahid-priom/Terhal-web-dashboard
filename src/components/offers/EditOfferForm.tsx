@@ -11,9 +11,15 @@ import { Button } from '@/components/common/button';
 import { Checkbox } from '@/components/common/checkbox';
 import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { FloatingInput } from '@/components/common/floatingInput';
+import { Spinner } from '@/components/common/loading';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
+import {
+  Dialog,
+  DialogContent,
+  DialogPortal,
+} from '../common/dialog';
 import { Form, FormControl, FormField, FormItem } from '../common/form';
 import { Input } from '../common/input';
 import { Label } from '../common/label';
@@ -22,7 +28,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, PlusOutline, Return } from '../icons';
+import { Departure, Plus, PlusOutline, Return, Search } from '../icons';
 
 export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
   const { loading, updateOffer } = useOffers();
@@ -101,7 +107,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               Offer name
             </div>
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <FloatingInputField
                     label="Offer name"
@@ -122,7 +128,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
 
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
                     label="Offer price for adult"
@@ -160,7 +166,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               </div>
 
               <div className="w-full">
-                <div className="flex flex-wrap gap-x-4">
+                <div className="flex flex-wrap gap-4">
                   <div className="w-full lg:w-1/4">
                     <AgencySelect form={form} agencies={agencies} />
 
@@ -177,7 +183,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               Category
             </div>
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <CategorySelect form={form} categories={categories} />
                 </div>
@@ -191,7 +197,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               Travel destination
             </div>
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <DestinationFromSelect form={form} />
                 </div>
@@ -208,7 +214,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               Travel date
             </div>
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <DatePickerField label="Start Date*" name="startDate" form={form} />
                 </div>
@@ -240,7 +246,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               Package type
             </div>
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <FloatingInputField
                     label="package"
@@ -272,6 +278,8 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               <div className="mb-4 w-full">
                 <InputField
                   label="Hotel name"
+                  icon={Search}
+                  iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
                   placeholder=" "
                   form={form}
                   name="hotelName"
@@ -291,7 +299,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
 
             <div
-              className="mb-5 flex  w-1/2 items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
+              className="mb-5 flex w-full  items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
             >
               <Checkbox name="withoutHotel" />
               <Label className="text-sm font-normal text-[#344054]">
@@ -308,11 +316,13 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               </div>
 
               <div className="w-full">
-                <div className="flex w-full flex-wrap gap-x-4">
+                <div className="flex w-full flex-wrap gap-4">
                   <div className="w-full lg:w-1/5">
                     <InputField
                       label="Airline company"
                       placeholder=" "
+                      icon={Search}
+                      iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
                       form={form}
                       name="airLineName"
                     />
@@ -332,7 +342,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               </div>
 
               <div className="w-full">
-                <div className="flex flex-wrap gap-x-4">
+                <div className="flex flex-wrap gap-4">
                   <div className="w-full lg:w-1/5">
                     <DestinationSelect form={form} />
                   </div>
@@ -350,7 +360,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               </div>
 
               <div className="w-full">
-                <div className="flex flex-wrap gap-x-4">
+                <div className="flex flex-wrap gap-4">
                   <div className="w-full lg:w-1/5">
                     <DestinationSelect form={form} />
                   </div>
@@ -386,10 +396,12 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
 
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/5">
                   <InputField
                     label="Airline company"
+                    icon={Search}
+                    iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
                     placeholder=" "
                     form={form}
                     name="airLineName"
@@ -410,7 +422,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
 
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/5">
                   <DestinationSelect form={form} />
                 </div>
@@ -428,7 +440,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
 
             <div className="w-full">
-              <div className="flex flex-wrap gap-x-4">
+              <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/5">
                   <DestinationSelect form={form} />
                 </div>
@@ -510,6 +522,8 @@ interface InputFieldProps {
   form: any;
   name: string;
   placeholder: string;
+  icon?: string;
+  iconClassName?: string;
 }
 
 function InputField({
@@ -517,6 +531,8 @@ function InputField({
   form,
   name,
   placeholder,
+  icon,
+  iconClassName,
 }: InputFieldProps) {
   return (
     <div className="w-full">
@@ -524,6 +540,9 @@ function InputField({
       <Input
         type="text"
         placeholder={placeholder}
+        Icon={icon}
+        IconClassName={iconClassName}
+        className={`${icon ? 'pl-10' : ''}`}
         error={form.formState.errors[name]}
         {...form.register(name)}
       />
@@ -861,15 +880,33 @@ interface ImageUploadSectionProps {
 }
 
 function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading }: ImageUploadSectionProps) {
+  const [selectedImage, setSelectedImage] = useState(null);
+
+  const handleCardClick = (image: any) => {
+    setSelectedImage(image);
+  };
+
+  const closeModal = () => {
+    setSelectedImage(null);
+  };
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-        {images.map((image, i) => (
+        {images.map((image: any, i) => (
           <div
             key={i}
-            className="text-dark flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
+            onClick={() => handleCardClick(image)}
+            className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
           >
-            <Image src={image} alt="" width={20} height={20} unoptimized className="object-contain" />
+            <Image
+              src={image}
+              alt={`Image ${i + 1}`}
+              width={20}
+              height={20}
+              unoptimized
+              className="object-contain"
+            />
           </div>
         ))}
         <div
@@ -877,8 +914,28 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
           onClick={!loading ? onContainerClick : undefined}
         >
           <input ref={fileInputRef} onChange={onUpload} type="file" hidden accept="image/png, image/jpeg" />
-          <PlusOutline />
+          {!loading && (<PlusOutline />)}
+          {loading && (<Spinner />)}
         </div>
+
+        <Dialog open={!!selectedImage} onOpenChange={closeModal}>
+          <DialogPortal>
+            <DialogContent className="bg-white">
+              {selectedImage && (
+                <div className="flex items-center justify-center">
+                  <Image
+                    src={selectedImage}
+                    alt="Selected Image"
+                    width={700}
+                    height={700}
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              )}
+            </DialogContent>
+          </DialogPortal>
+        </Dialog>
       </div>
     </div>
   );
