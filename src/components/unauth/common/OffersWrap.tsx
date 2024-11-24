@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Skeleton } from '@/components/common/skeleton';
+import { Spinner } from '@/components/common/loading';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useOffers } from '@/components/hooks/offers/useOffers';
 
@@ -48,38 +48,32 @@ export default function OffersWrap({ agency }: { agency?: string }) {
 
   return (
     <div className="">
-      <div className="mx-4 my-3 flex items-start justify-start gap-3 overflow-x-auto lg:mx-10">
-        <div key="all" onClick={() => setCategory('')}>
-          <CategoryCard
-            image=""
-            link=""
-            name="All"
-            active={category === ''}
-          />
-        </div>
-        {categories.map(cat => (
-          <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
+      {categories.length > 0 && (
+        <div className="mx-4 my-3 flex items-start justify-start gap-3 overflow-x-auto lg:mx-10">
+          <div key="all" onClick={() => setCategory('')}>
             <CategoryCard
-              image={cat.icon}
-              link={cat.nameEn}
-              name={cat.nameEn}
-              active={category === cat.id}
+              image=""
+              link=""
+              name="All"
+              active={category === ''}
             />
           </div>
-        ))}
-      </div>
+          {categories.map(cat => (
+            <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
+              <CategoryCard
+                image={cat.icon}
+                link={cat.nameEn}
+                name={cat.nameEn}
+                active={category === cat.id}
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       {loading && (
-        <div className="mx-4 mt-3 lg:mx-10">
-          {/* Offers Skeleton */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton
-                key={`offer-skeleton-${index}`}
-                className="h-[504px] w-full rounded-xl bg-gray-200"
-              />
-            ))}
-          </div>
+        <div className=" flex  items-center		 justify-center p-5 lg:p-20">
+          <Spinner />
         </div>
       )}
       <div className="mx-4 mt-3 flex flex-wrap items-start justify-start  lg:mx-10">
@@ -93,7 +87,7 @@ export default function OffersWrap({ agency }: { agency?: string }) {
         )}
       </div>
 
-      {meta.hasNextPage && (
+      {!loading && meta.hasNextPage && (
         <div ref={observerRef} className="flex h-10 w-full items-center justify-center">
           <p>Loading more offers...</p>
         </div>

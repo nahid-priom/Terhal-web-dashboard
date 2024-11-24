@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
-import { Checkbox } from '@/components/common/checkbox';
-import { Label } from '@/components/common/label';
 import { dateWithMonthFormatter } from '@/utils/date';
 
 import { Button } from '../common/button';
@@ -15,12 +13,13 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
+  DialogPortal,
   DialogTitle,
   DialogTrigger,
 } from '../common/dialog';
 import { Switch } from '../common/switch';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Edit, PlusOutline, Return } from '../icons';
+import { Departure, Edit, Return } from '../icons';
 import { TrashIcon } from '../icons/Icons';
 import OfferInfoCard from './OfferInfoCard';
 
@@ -34,7 +33,15 @@ export default function OfferDetails({
   const { offer, getOfferById, deleteOffer, loading, updateOffer } = useOffers();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState(null);
 
+  const handleCardClick = (image: any) => {
+    setSelectedImage(image);
+  };
+
+  const closeModal = () => {
+    setSelectedImage(null);
+  };
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
@@ -186,10 +193,11 @@ export default function OfferDetails({
             <p className="text-[16px] font-medium">Images</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-row flex-wrap items-center justify-start gap-4">
-              {offer?.images.map(image => (
+              {offer?.images.map((image: any, i) => (
                 <div
-                  key={image}
-                  className="size-[88px] rounded-[10px] border border-solid border-[#E4E7EC] "
+                  key={i}
+                  onClick={() => handleCardClick(image)}
+                  className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
                 >
                   <Image
                     src={image || ''}
@@ -202,16 +210,29 @@ export default function OfferDetails({
                 </div>
               ))}
 
-              <div
-                className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]"
-              >
-                {offer?.images.length}
-              </div>
-              <div
-                className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]"
-              >
-                <PlusOutline />
-              </div>
+              <Dialog open={!!selectedImage} onOpenChange={closeModal}>
+                <DialogPortal>
+                  <DialogContent className="bg-white">
+                    {selectedImage && (
+                      <div className="flex items-center justify-center">
+                        <Image
+                          src={selectedImage}
+                          alt="Selected Image"
+                          width={700}
+                          height={700}
+                          unoptimized
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                  </DialogContent>
+                </DialogPortal>
+              </Dialog>
+              {/* <div */}
+              {/*  className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]" */}
+              {/* > */}
+              {/*  {offer?.images.length} */}
+              {/* </div> */}
             </div>
           </div>
 
@@ -230,14 +251,14 @@ export default function OfferDetails({
               Hotel
             </div>
 
-            <div
-              className="mb-5 flex w-1/2 items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
-            >
-              <Checkbox name="withoutHotel" disabled checked />
-              <Label className="text-sm font-normal text-[#344054]">
-                This package will be without hotel
-              </Label>
-            </div>
+            {/* <div */}
+            {/*  className="mb-5 flex w-1/2 items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal" */}
+            {/* > */}
+            {/*  <Checkbox name="withoutHotel" disabled checked /> */}
+            {/*  <Label className="text-sm font-normal text-[#344054]"> */}
+            {/*    This package will be without hotel */}
+            {/*  </Label> */}
+            {/* </div> */}
 
             <div className="mb-4 w-full lg:w-1/2">
               <OfferInfoCard title="Hotel name" message="Hilton hotel" />
@@ -254,14 +275,14 @@ export default function OfferDetails({
               Flight
             </div>
 
-            <div
-              className="mb-5 flex w-full items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-            >
-              <Checkbox name="withoutHotel" disabled checked />
-              <Label className="text-sm font-normal text-[#344054]">
-                when you choose this, your travel package will be without airplane ticket
-              </Label>
-            </div>
+            {/* <div */}
+            {/*  className="mb-5 flex w-full items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2" */}
+            {/* > */}
+            {/*  <Checkbox name="withoutHotel" disabled checked /> */}
+            {/*  <Label className="text-sm font-normal text-[#344054]"> */}
+            {/*    when you choose this, your travel package will be without airplane ticket */}
+            {/*  </Label> */}
+            {/* </div> */}
 
             <div className="mb-3 flex w-full items-center	gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2">
               <Departure />

@@ -167,7 +167,7 @@ export default function OfferCard({
       </Link>
 
       {offer.images.length > 1 && (
-        <div className="text-muted-foreground absolute inset-x-0 top-[385px] m-auto flex w-fit items-center  justify-center rounded-full border border-white bg-[rgba(0,0,0,0.2)] p-2 py-1 text-center text-sm backdrop-blur-lg	">
+        <div className="text-muted-foreground absolute inset-x-0 top-[345px] m-auto flex w-fit items-center justify-center rounded-full  border border-white bg-[rgba(0,0,0,0.2)] p-2 py-1 text-center text-sm backdrop-blur-lg md:top-[320px] lg:top-[385px]	">
           <div className="flex justify-center gap-2">
             {offer.images.map((_, index) => (
               <button

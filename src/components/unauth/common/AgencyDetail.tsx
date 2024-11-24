@@ -22,7 +22,7 @@ export default function AgencyDetail({ agencyId }: { agencyId: string }) {
         style={{ backgroundImage: `url(\'${agency?.banner || DEFAULT_IMAGE}\')` }}
       >
 
-        <div className="z-10 flex h-full items-center justify-between p-5">
+        <div className="z-10 flex h-full items-start justify-between p-5">
           <div className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
             <div className="text-white" onClick={() => router.back()}>
               <Left />

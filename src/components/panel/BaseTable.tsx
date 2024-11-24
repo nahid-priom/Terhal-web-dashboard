@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import React, { useEffect, useRef, useState } from 'react';
 
+import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { Spinner } from '@/components/common/loading';
 
 import { Button } from '../common/button';
@@ -43,7 +44,7 @@ interface Meta {
 }
 
 interface DataTableProps<TData, TValue> {
-  SearchAction?: ({ search }: { search: string }) => void;
+  SearchAction?: ({ search, date }: { search: string; date: Date | null }) => void;
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   loading?: boolean;
@@ -64,8 +65,13 @@ export default function BaseTable<TData, TValue>({
   onPreviousPage,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const lastSearchTerm = useRef('');
+
+  const lastSearchParams = useRef<{ search: string; date: Date | null }>({
+    search: '',
+    date: null,
+  });
 
   const table = useReactTable({
     data,
@@ -74,11 +80,19 @@ export default function BaseTable<TData, TValue>({
   });
 
   useEffect(() => {
-    if (SearchAction && debouncedSearchTerm !== lastSearchTerm.current) {
-      SearchAction({ search: debouncedSearchTerm });
-      lastSearchTerm.current = debouncedSearchTerm;
+    const hasSearchTermChanged = debouncedSearchTerm !== lastSearchParams.current.search;
+    const hasDateChanged = selectedDate !== lastSearchParams.current.date;
+
+    if (SearchAction && (hasSearchTermChanged || hasDateChanged)) {
+      SearchAction({ search: debouncedSearchTerm, date: selectedDate });
+      lastSearchParams.current = { search: debouncedSearchTerm, date: selectedDate };
     }
-  }, [debouncedSearchTerm, SearchAction]);
+  }, [debouncedSearchTerm, selectedDate, SearchAction]);
+
+  const handleDateChange = (name: string, date: Date) => {
+    console.log(name, date);
+    setSelectedDate(date);
+  };
 
   return (
     <div>
@@ -89,7 +103,7 @@ export default function BaseTable<TData, TValue>({
               name="search"
               placeholder="Search"
               Icon={Search}
-              IconClassName="left-4 top-1/4"
+              IconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
               className="pl-10"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
@@ -97,15 +111,16 @@ export default function BaseTable<TData, TValue>({
           </form>
         )}
 
-        <div>
-          {/* <DatePickerField label="Date*" name="date" /> */}
-
+        <div className="mb-5 w-full lg:w-1/3">
+          <FloatingDatePicker
+            name="dateFilter"
+            date={selectedDate || undefined}
+            setValue={handleDateChange}
+          />
         </div>
       </div>
 
-      {loading && (
-        <Spinner />
-      )}
+      {loading && <Spinner />}
       {!loading && data.length > 0 && (
         <div className="w-full overflow-hidden rounded-2xl border border-[#E4E7EC]">
           <Table className="w-full">
@@ -120,10 +135,7 @@ export default function BaseTable<TData, TValue>({
                     >
                       {header.isPlaceholder
                         ? null
-                        : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                        : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -155,10 +167,7 @@ export default function BaseTable<TData, TValue>({
                         >
                           {row.getVisibleCells().map(cell => (
                             <TableCell key={cell.id} className="px-4 py-3 text-sm text-gray-600">
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )}
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
                             </TableCell>
                           ))}
                         </TableRow>
@@ -166,10 +175,7 @@ export default function BaseTable<TData, TValue>({
                     )
                   : (
                       <TableRow>
-                        <TableCell
-                          colSpan={columns.length}
-                          className="h-24 text-center text-gray-500"
-                        >
+                        <TableCell colSpan={columns.length} className="h-24 text-center text-gray-500">
                           No data to display
                         </TableCell>
                       </TableRow>
@@ -222,20 +228,3 @@ export default function BaseTable<TData, TValue>({
     </div>
   );
 }
-
-// interface DatePickerFieldProps {
-//   label: string;
-//   name: string;
-//   form?: any;
-// }
-// function DatePickerField({ label, name, form }: DatePickerFieldProps) {
-//   return (
-//     <div className="flex w-full flex-col gap-2">
-//       <FloatingDatePicker
-//         date={form.getValues(name) as Date}
-//         name={name}
-//         setValue={(name: string, date: Date) => form.setValue(name, date)}
-//       />
-//     </div>
-//   );
-// }
