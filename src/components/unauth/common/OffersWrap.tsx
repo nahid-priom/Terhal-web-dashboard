@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Spinner } from '@/components/common/loading';
+import { Skeleton } from '@/components/common/skeleton';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useOffers } from '@/components/hooks/offers/useOffers';
 
@@ -72,8 +72,16 @@ export default function OffersWrap({ agency }: { agency?: string }) {
       )}
 
       {loading && (
-        <div className=" flex  items-center		 justify-center p-5 lg:p-20">
-          <Spinner />
+        <div className="mx-4 mt-3 lg:mx-10">
+          {/* Offers Skeleton */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton
+                key={`offer-skeleton-${index}`}
+                className="h-[504px] w-full rounded-xl bg-gray-200"
+              />
+            ))}
+          </div>
         </div>
       )}
       <div className="mx-4 mt-3 flex flex-wrap items-start justify-start  lg:mx-10">
