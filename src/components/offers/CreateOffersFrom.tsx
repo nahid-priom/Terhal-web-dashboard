@@ -101,14 +101,17 @@ export default function CreateOfferForm() {
     router.push('/ar/panel/offers');
   };
 
+  const handleDelete = (image: any) => {
+    setImages(prevImages => prevImages.filter(img => img !== image));
+  };
   return (
-    <div className="rounded-2xl border border-[#F2F4F7]	bg-[#FCFCFD]">
-      <div className="flex items-center justify-between border-b	border-[#F2F4F7] px-6 py-3">
+    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
+      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
         <div>Create Offer</div>
         <Button
           disabled={loading}
           type="submit"
-          className=" w-[160px] rounded-xl bg-[#5E9EA6] px-4	text-base font-[600] text-white"
+          className=" w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
         >
           Create
         </Button>
@@ -256,6 +259,7 @@ export default function CreateOfferForm() {
                 onUpload={uploadFile}
                 onContainerClick={handleContainerClick}
                 fileInputRef={fileInputRef}
+                onDelete={handleDelete}
               />
             </div>
             <div>
@@ -323,9 +327,9 @@ export default function CreateOfferForm() {
 
               <div>
                 <div>
-                  <div className="mb-3 flex w-1/2	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                  <div className="mb-3 flex w-1/2 items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
                     <Departure />
-                    <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                    <div className="text-2xl font-semibold text-[#497D83]  ">
                       Departure
                     </div>
                   </div>
@@ -353,7 +357,7 @@ export default function CreateOfferForm() {
                       </div>
                     </div>
 
-                    <div className="my-3	text-lg font-medium leading-6 text-black">
+                    <div className="my-3 text-lg font-medium leading-6 text-black">
                       From where
                     </div>
 
@@ -371,7 +375,7 @@ export default function CreateOfferForm() {
                       </div>
                     </div>
 
-                    <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                    <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
                       To where
                     </div>
 
@@ -402,11 +406,11 @@ export default function CreateOfferForm() {
 
                     <div>
                       <div
-                        className="mb-3 flex w-1/2	items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
+                        className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
                       >
                         <div className="flex items-center gap-2">
                           <Departure />
-                          <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                          <div className="text-2xl font-semibold text-[#497D83]  ">
                             Departure
                           </div>
                         </div>
@@ -439,7 +443,7 @@ export default function CreateOfferForm() {
                           </div>
                         </div>
 
-                        <div className="my-3	text-lg font-medium leading-6 text-black">
+                        <div className="my-3 text-lg font-medium leading-6 text-black">
                           From where
                         </div>
 
@@ -457,7 +461,7 @@ export default function CreateOfferForm() {
                           </div>
                         </div>
 
-                        <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                        <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
                           To where
                         </div>
 
@@ -495,9 +499,9 @@ export default function CreateOfferForm() {
 
               <div>
                 <div>
-                  <div className="mb-3 flex w-1/2	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                  <div className="mb-3 flex w-1/2 items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
                     <Return />
-                    <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                    <div className="text-2xl font-semibold text-[#497D83]">
                       Return
                     </div>
                   </div>
@@ -525,7 +529,7 @@ export default function CreateOfferForm() {
                       </div>
                     </div>
 
-                    <div className="my-3	text-lg font-medium leading-6 text-black">
+                    <div className="my-3 text-lg font-medium leading-6 text-black">
                       From where
                     </div>
 
@@ -543,7 +547,7 @@ export default function CreateOfferForm() {
                       </div>
                     </div>
 
-                    <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                    <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
                       To where
                     </div>
 
@@ -574,11 +578,11 @@ export default function CreateOfferForm() {
 
                     <div>
                       <div
-                        className="mb-3 flex w-1/2	items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
+                        className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
                       >
                         <div className="flex items-center gap-2">
                           <Return />
-                          <div className="text-2xl font-semibold	text-[#497D83]	 ">
+                          <div className="text-2xl font-semibold text-[#497D83]  ">
                             Return
                           </div>
                         </div>
@@ -611,7 +615,7 @@ export default function CreateOfferForm() {
                           </div>
                         </div>
 
-                        <div className="my-3	text-lg font-medium leading-6 text-black">
+                        <div className="my-3 text-lg font-medium leading-6 text-black">
                           From where
                         </div>
 
@@ -629,7 +633,7 @@ export default function CreateOfferForm() {
                           </div>
                         </div>
 
-                        <div className="mb-3  mt-5	text-lg font-medium leading-6 text-black">
+                        <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
                           To where
                         </div>
 
@@ -666,7 +670,7 @@ export default function CreateOfferForm() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3">
+            <div className="hidden items-center justify-end gap-3">
               <Button
                 className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
                 onClick={() => router.push('/ar/panel/offers')}
@@ -1106,10 +1110,12 @@ interface ImageUploadSectionProps {
   onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onContainerClick: () => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
+  onDelete: (image: string) => void;
 }
 
-function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading }: ImageUploadSectionProps) {
+function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading, onDelete }: ImageUploadSectionProps) {
   const [selectedImage, setSelectedImage] = useState(null);
+
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
   };
@@ -1117,15 +1123,14 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
   const closeModal = () => {
     setSelectedImage(null);
   };
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-
         {images.map((image: any, i) => (
           <div
             key={i}
-            onClick={() => handleCardClick(image)}
-            className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
+            className="text-dark relative flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
           >
             <Image
               src={image}
@@ -1134,7 +1139,18 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
               height={100}
               unoptimized
               className="size-full rounded-[10px] object-cover"
+              onClick={() => handleCardClick(image)}
             />
+            {/* Delete Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent triggering the image click
+                onDelete(image);
+              }}
+              className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white"
+            >
+              ×
+            </button>
           </div>
         ))}
         <div
@@ -1146,16 +1162,17 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
           {loading && (<Spinner />)}
         </div>
 
+        {/* Modal for Selected Image */}
         <Dialog open={!!selectedImage} onOpenChange={closeModal}>
           <DialogPortal>
-            <DialogContent className="bg-white">
+            <DialogContent className="max-w-full bg-white">
               {selectedImage && (
                 <div className="flex items-center justify-center">
                   <Image
                     src={selectedImage}
                     alt="Selected Image"
-                    width={700}
-                    height={700}
+                    width={1500}
+                    height={1500}
                     unoptimized
                     className="object-cover"
                   />

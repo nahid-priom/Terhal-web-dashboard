@@ -44,7 +44,7 @@ interface Meta {
 }
 
 interface DataTableProps<TData, TValue> {
-  SearchAction?: ({ search, date }: { search: string; date: Date | null }) => void;
+  SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | null;toDate: Date | null }) => void;
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   loading?: boolean;
@@ -65,12 +65,14 @@ export default function BaseTable<TData, TValue>({
   onPreviousPage,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [fromDate, setFromDate] = useState<Date | null>(null);
+  const [toDate, setToDate] = useState<Date | null>(null);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-  const lastSearchParams = useRef<{ search: string; date: Date | null }>({
+  const lastSearchParams = useRef<{ search: string; fromDate: Date | null;toDate: Date | null }>({
     search: '',
-    date: null,
+    fromDate: null,
+    toDate: null,
   });
 
   const table = useReactTable({
@@ -81,17 +83,22 @@ export default function BaseTable<TData, TValue>({
 
   useEffect(() => {
     const hasSearchTermChanged = debouncedSearchTerm !== lastSearchParams.current.search;
-    const hasDateChanged = selectedDate !== lastSearchParams.current.date;
+    const hasFromDateChanged = fromDate !== lastSearchParams.current.fromDate;
+    const hasToDateChanged = toDate !== lastSearchParams.current.toDate;
 
-    if (SearchAction && (hasSearchTermChanged || hasDateChanged)) {
-      SearchAction({ search: debouncedSearchTerm, date: selectedDate });
-      lastSearchParams.current = { search: debouncedSearchTerm, date: selectedDate };
+    if (SearchAction && (hasSearchTermChanged || hasFromDateChanged || hasToDateChanged)) {
+      SearchAction({ search: debouncedSearchTerm, fromDate, toDate });
+      lastSearchParams.current = { search: debouncedSearchTerm, fromDate, toDate };
     }
-  }, [debouncedSearchTerm, selectedDate, SearchAction]);
+  }, [debouncedSearchTerm, fromDate, toDate, SearchAction]);
 
-  const handleDateChange = (name: string, date: Date) => {
+  const handleFromDateChange = (name: string, date: Date) => {
     console.log(name, date);
-    setSelectedDate(date);
+    setFromDate(date);
+  };
+  const handleToDateChange = (name: string, date: Date) => {
+    console.log(name, date);
+    setToDate(date);
   };
 
   return (
@@ -111,12 +118,21 @@ export default function BaseTable<TData, TValue>({
           </form>
         )}
 
-        <div className="mb-5 w-full lg:w-1/3">
-          <FloatingDatePicker
-            name="dateFilter"
-            date={selectedDate || undefined}
-            setValue={handleDateChange}
-          />
+        <div className="flex gap-2">
+          <div className="mb-5 w-full lg:w-1/2">
+            <FloatingDatePicker
+              name="fromDate"
+              date={fromDate || undefined}
+              setValue={handleFromDateChange}
+            />
+          </div>
+          <div className="mb-5 w-full lg:w-1/2">
+            <FloatingDatePicker
+              name="toDate"
+              date={toDate || undefined}
+              setValue={handleToDateChange}
+            />
+          </div>
         </div>
       </div>
 

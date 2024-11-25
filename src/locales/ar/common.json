@@ -52,8 +52,16 @@
     "log_management_powered_by": "Gestion des logs propulsée par"
   },
   "SignIn": {
-    "meta_title": "Se connecter",
-    "meta_description": "Connectez-vous à votre compte avec facilité."
+    "meta_title": "تسجيل الدخول",
+    "meta_description": "قم بالوصول إلى حسابك بسرعة وأمان من خلال عملية تسجيل الدخول السلسة الخاصة بنا.",
+    "title": "قم بتسجيل الدخول إلى حسابك",
+    "description": "مرحبًا بعودتك! يرجى إدخال بياناتك.",
+    "username_label": "اسم المستخدم",
+    "password_label": "كلمة المرور",
+    "remember_me_label": "تذكرني لمدة 30 يومًا",
+    "forget_password_text": "نسيت كلمة المرور",
+    "forget_password_link": "/forget-password",
+    "sign_in_button_text": "تسجيل الدخول"
   },
   "SignUp": {
     "meta_title": "S'inscrire",
@@ -70,5 +78,9 @@
     "dashboard_link": "Tableau de bord",
     "user_profile_link": "Gérer votre compte",
     "sign_out": "Se déconnecter"
+  },
+  "Offer": {
+    "adult_type": "بالغ",
+    "children_type": "أطفال"
   }
 }

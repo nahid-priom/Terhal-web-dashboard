@@ -39,3 +39,20 @@
   --csk-7cb-800: #253f41;
   --csk-7cb-900: #121f21;
 }
+
+/* Global Styles */
+html[dir='rtl'] {
+  direction: rtl;
+}
+
+html[dir='ltr'] {
+  direction: ltr;
+}
+
+[dir='rtl'] {
+  text-align: right;
+}
+
+[dir='ltr'] {
+  text-align: left;
+}

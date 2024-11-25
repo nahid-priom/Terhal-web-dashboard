@@ -93,8 +93,12 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
     router.push('/ar/panel/offers');
   };
 
+  const handleDelete = (image: any) => {
+    setImages(prevImages => prevImages.filter(img => img !== image));
+  };
+
   return (
-    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6	pt-8">
+    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
         <form
           className="w-full space-y-8"
@@ -237,6 +241,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               onUpload={uploadFile}
               onContainerClick={handleContainerClick}
               fileInputRef={fileInputRef}
+              onDelete={handleDelete}
             />
           </div>
           <div>
@@ -899,14 +904,15 @@ function DatePickerField({ label, name, form }: DatePickerFieldProps) {
 }
 
 interface ImageUploadSectionProps {
-  loading: boolean;
   images: string[];
+  loading: boolean;
   onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onContainerClick: () => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
+  onDelete: (image: string) => void;
 }
 
-function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading }: ImageUploadSectionProps) {
+function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading, onDelete }: ImageUploadSectionProps) {
   const [selectedImage, setSelectedImage] = useState(null);
 
   const handleCardClick = (image: any) => {
@@ -923,8 +929,7 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
         {images.map((image: any, i) => (
           <div
             key={i}
-            onClick={() => handleCardClick(image)}
-            className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
+            className="text-dark relative flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
           >
             <Image
               src={image}
@@ -933,28 +938,40 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
               height={100}
               unoptimized
               className="size-full rounded-[10px] object-cover"
+              onClick={() => handleCardClick(image)}
             />
+            {/* Delete Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent triggering the image click
+                onDelete(image);
+              }}
+              className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white"
+            >
+              ×
+            </button>
           </div>
         ))}
         <div
           className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC]"
-          onClick={!loading ? onContainerClick : undefined}
+          onClick={onContainerClick}
         >
           <input ref={fileInputRef} onChange={onUpload} type="file" hidden accept="image/png, image/jpeg" />
           {!loading && (<PlusOutline />)}
           {loading && (<Spinner />)}
         </div>
 
+        {/* Modal for Selected Image */}
         <Dialog open={!!selectedImage} onOpenChange={closeModal}>
           <DialogPortal>
-            <DialogContent className="bg-white">
+            <DialogContent className=" max-w-full bg-white">
               {selectedImage && (
-                <div className="flex items-center justify-center">
+                <div className="flex items-center  justify-center">
                   <Image
                     src={selectedImage}
                     alt="Selected Image"
-                    width={700}
-                    height={700}
+                    width={1500}
+                    height={1500}
                     unoptimized
                     className="object-cover"
                   />

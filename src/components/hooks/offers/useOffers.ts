@@ -110,7 +110,8 @@ export const useOffers = () => {
     infinite = false,
     category = '',
     agency = '',
-    filterDate = null, // Single date for filtering
+    fromDate = null, // Single date for filtering
+    toDate = null, // Single date for filtering
   }: {
     page?: number;
     take?: number;
@@ -118,7 +119,8 @@ export const useOffers = () => {
     category?: string;
     agency?: string;
     infinite?: boolean;
-    filterDate?: Date | null;
+    fromDate?: Date | null;
+    toDate?: Date | null;
   }) => {
     try {
       setLoading(true);
@@ -135,11 +137,9 @@ export const useOffers = () => {
       if (agency) {
         body.filters.push({ field: 'agency', operation: 'equal', value: agency });
       }
-      if (filterDate) {
-        const startOfDay = new Date(filterDate);
-        startOfDay.setHours(0, 0, 0, 0); // Set to 00:00:00
-        const endOfDay = new Date(filterDate);
-        endOfDay.setHours(23, 59, 59, 999); // Set to 23:59:59
+      if (fromDate && toDate) {
+        const startOfDay = new Date(fromDate);
+        const endOfDay = new Date(toDate);
 
         body.filters.push({
           field: 'startDate',

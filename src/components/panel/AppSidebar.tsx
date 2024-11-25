@@ -60,7 +60,7 @@ const items = [
   },
 ];
 
-export function AppSidebar() {
+export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>('agency');
@@ -73,7 +73,7 @@ export function AppSidebar() {
   }, []);
 
   return (
-    <Sidebar>
+    <Sidebar params={props.params}>
       <SidebarHeader>
         <Image
           src="/images/logo.svg"
