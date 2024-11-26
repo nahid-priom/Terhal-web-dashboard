@@ -31,7 +31,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>('agency');
-  const t = useTranslations('Sidebar'); // Initialize translations
+  const t = useTranslations('Sidebar');
   useRefreshToken();
   const me = useMe();
 
@@ -44,19 +44,19 @@ export function AppSidebar(props: { params: { locale: string } }) {
   const items = [
     {
       access: ['agency', 'admin'],
-      title: t('home_label'), // Use translation here
+      title: t('home_label'),
       url: '/ar/panel',
       icon: Home,
     },
     {
       access: ['agency', 'admin'],
-      title: t('offers_label'), // Use translation here
+      title: t('offers_label'),
       url: '/ar/panel/offers',
       icon: Offer,
     },
     {
       access: ['admin'],
-      title: t('agencies_label'), // Use translation here
+      title: t('agencies_label'),
       url: '/ar/panel/agencies',
       icon: Agencies,
     },
@@ -109,7 +109,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
                     className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
                 >
                   <Settings />
-                  <p className="">Settings</p>
+                  <p className="">{t('settings_label')}</p>
                 </a>
               </SidebarMenuButton>
 

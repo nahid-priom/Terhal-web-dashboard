@@ -70,7 +70,8 @@
   "Sidebar": {
     "home_label": "الصفحة الرئيسية",
     "offers_label": "العروض",
-    "agencies_label": "الوكالات"
+    "agencies_label": "الوكالات",
+    "settings_label": "الإعدادات"
   },
   "Dashboard": {
     "meta_title": "Tableau de bord",
@@ -86,6 +87,36 @@
   },
   "Offer": {
     "adult_type": "بالغ",
-    "children_type": "أطفال"
+    "children_type": "أطفال",
+    "infant_type": "رضيع",
+    "all_offers": "جميع العروض",
+    "create_offer": "إنشاء عرض",
+    "create": "إنشاء",
+    "offer_name": "اسم العرض",
+    "offer_price": "سعر العرض",
+    "agency": "الوكالة",
+    "category": "الفئة",
+    "travel_destination": "وجهة السفر",
+    "from_where": "من أين",
+    "to_where": "إلى أين",
+    "travel_date": "تاريخ السفر",
+    "start_date": "تاريخ البداية*",
+    "end_date": "تاريخ النهاية*",
+    "images": "الصور",
+    "package_type": "نوع الباقة",
+    "type_of_package": "نوع الباقة",
+    "hotel": "الفندق",
+    "without_hotel": "هذه الباقة ستكون بدون فندق",
+    "hotel_name": "اسم الفندق",
+    "type_of_room": "نوع الغرفة",
+    "flight": "الطيران",
+    "without_flight": "عند اختيار هذا، ستكون الباقة بدون تذكرة طيران",
+    "departure": "المغادرة",
+    "airline_company": "شركة الطيران",
+    "flight_type": "نوع الرحلة",
+    "luggage_kq": "الأمتعة (كجم)",
+    "date": "التاريخ*",
+    "hours": "الساعات",
+    "return": "العودة"
   }
 }

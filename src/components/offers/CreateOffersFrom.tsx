@@ -104,6 +104,7 @@ export default function CreateOfferForm() {
   const handleDelete = (image: any) => {
     setImages(prevImages => prevImages.filter(img => img !== image));
   };
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
