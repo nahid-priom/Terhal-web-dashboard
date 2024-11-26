@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { unstable_setRequestLocale } from 'next-intl/server';
 import React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
@@ -32,7 +33,12 @@ import {
 import { Share } from '@/components/icons';
 import { dateFormatterWithMonth } from '@/utils/date';
 
-export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
+export default function OfferDetail({ offer }: { offer: IOfferDetail }, props: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  unstable_setRequestLocale(props.params.locale);
+
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
   const [__, setCount] = React.useState(0);

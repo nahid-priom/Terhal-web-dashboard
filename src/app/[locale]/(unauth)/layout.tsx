@@ -1,7 +1,7 @@
 // import Link from 'next/link';
-// import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
 
 import { Button } from '@/components/common/button';
@@ -11,10 +11,10 @@ export default function Layout(props: {
   params: { locale: string };
 }) {
   unstable_setRequestLocale(props.params.locale);
-  // const t = useTranslations('RootLayout');
+  const t = useTranslations('RootLayout');
 
   return (
-    <>
+    <div>
       <div className=" text-xl [&_p]:my-6">
         <div className="border-b-solid sticky top-0 z-30 flex h-[73px] items-center justify-between border-b border-b-[#E4E7EC] bg-white px-3">
           <div className="flex items-center justify-start">
@@ -32,13 +32,15 @@ export default function Layout(props: {
             </div>
             <div className="flex h-10 w-fit items-center justify-center rounded-md border border-solid border-[#E4E7EC] bg-7cb-500 text-white">
               <Link href="/ar/sign-in">
-                <Button>Sign in</Button>
+                <Button>
+                  {t('sign_in_link')}
+                </Button>
               </Link>
             </div>
           </div>
         </div>
         <div className="my-3">{props.children}</div>
       </div>
-    </>
+    </div>
   );
 }

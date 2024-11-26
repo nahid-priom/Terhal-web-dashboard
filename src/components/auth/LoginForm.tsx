@@ -1,6 +1,7 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -12,7 +13,7 @@ import { Input } from '../common/input';
 import { Label } from '../common/label';
 import { useAuth } from '../hooks/auth/‍useAuth';
 
-export default function LoginForm() {
+export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();
   const {
     register,
@@ -21,18 +22,21 @@ export default function LoginForm() {
   } = useForm({
     resolver: yupResolver(LoginSchema),
   });
-
   // Handle form submission
   const onSubmit = async (data: any) => {
     await loginSubmit(data);
   };
 
+  const t = useTranslations('SignIn');
+
   return (
-    <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px] ">
+    <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px]">
       <div className="text-center">
-        <h1 className="text-[30px]  font-[600]">Log in to your account</h1>
+        <h1 className="text-[30px]  font-[600]">
+          {t('title')}
+        </h1>
         <p className="text-[16px] font-[400]">
-          Welcome back! Please enter your details.
+          {t('description')}
         </p>
       </div>
       <div className="mt-[24px]">
@@ -41,7 +45,9 @@ export default function LoginForm() {
           className="flex flex-col items-start justify-center gap-[20px]"
         >
           <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label>Username</Label>
+            <Label className="mb-2">
+              {t('username_label')}
+            </Label>
             <Input
               {...register('username')}
               error={errors.username}
@@ -49,7 +55,9 @@ export default function LoginForm() {
             />
           </div>
           <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label>Password</Label>
+            <Label className="mb-2">
+              {t('password_label')}
+            </Label>
             <Input
               {...register('password')}
               type="password"
@@ -57,17 +65,17 @@ export default function LoginForm() {
             />
           </div>
           <div className="mt-[32px] flex w-full items-center justify-between">
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center">
               <Checkbox name="rememberMe" />
-              <Label className="mt-[3px] text-[14px] font-[500] text-[#344054]">
-                Remember me for 30 days
+              <Label className={'mt-[3px] text-[14px] font-[500] text-[#344054] ' + `${params.locale === 'en' ? 'ml-2' : 'mr-2'}`}>
+                {t('remember_me_label')}
               </Label>
             </div>
             <Link
               href="/forget-password"
               className="text-[14px] font-[600]  text-7cb-500"
             >
-              Forget Password
+              {t('forget_password_text')}
             </Link>
           </div>
           <Button
@@ -75,7 +83,7 @@ export default function LoginForm() {
             type="submit"
             className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
           >
-            Sign In
+            {t('sign_in_button_text')}
           </Button>
         </form>
       </div>

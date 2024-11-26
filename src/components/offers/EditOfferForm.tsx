@@ -28,7 +28,9 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, PlusOutline, Return, Search } from '../icons';
+import {Departure, Plus, PlusOutline, Return, Search} from '../icons';
+import {TrashIcon} from "@/components/icons/Icons";
+import {Check} from "lucide-react";
 
 export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
   const { loading, updateOffer } = useOffers();
@@ -93,13 +95,39 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
     router.push('/ar/panel/offers');
   };
 
+  const handleDelete = (image: any) => {
+    setImages(prevImages => prevImages.filter(img => img !== image));
+  };
+
   return (
-    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6	pt-8">
+    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
         <form
           className="w-full space-y-8"
           onSubmit={form.handleSubmit(onSubmit)}
         >
+          <div className="flex items-center justify-between border-b border-[#F2F4F7]">
+            <div>Edit Offer</div>
+
+        <div className={'flex gap-3'}>
+          <Button
+              variant="outline"
+              className="flex items-center justify-between gap-2 rounded-[12px]"
+              onClick={() => router.push('/ar/panel/offers')}
+          >
+            <p>Cancel</p>
+          </Button>
+          <Button
+              disabled={loading}
+              type="submit"
+              className="  rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
+          >
+            <Check />
+            <p>Save</p>
+          </Button>
+        </div>
+          </div>
+
           <div>
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
@@ -237,6 +265,7 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
               onUpload={uploadFile}
               onContainerClick={handleContainerClick}
               fileInputRef={fileInputRef}
+              onDelete={handleDelete}
             />
           </div>
           <div>
@@ -463,21 +492,21 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3">
-            <Button
-              className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-              onClick={() => router.push('/ar/panel/offers')}
-            >
-              Cancel
-            </Button>
-            <Button
-              disabled={loading}
-              type="submit"
-              className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white"
-            >
-              Create
-            </Button>
-          </div>
+          {/*<div className="flex items-center justify-end gap-3">*/}
+          {/*  <Button*/}
+          {/*    className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"*/}
+          {/*    onClick={() => router.push('/ar/panel/offers')}*/}
+          {/*  >*/}
+          {/*    Cancel*/}
+          {/*  </Button>*/}
+          {/*  <Button*/}
+          {/*    disabled={loading}*/}
+          {/*    type="submit"*/}
+          {/*    className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white"*/}
+          {/*  >*/}
+          {/*    Create*/}
+          {/*  </Button>*/}
+          {/*</div>*/}
         </form>
       </Form>
     </div>
@@ -899,14 +928,15 @@ function DatePickerField({ label, name, form }: DatePickerFieldProps) {
 }
 
 interface ImageUploadSectionProps {
-  loading: boolean;
   images: string[];
+  loading: boolean;
   onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onContainerClick: () => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
+  onDelete: (image: string) => void;
 }
 
-function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading }: ImageUploadSectionProps) {
+function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, loading, onDelete }: ImageUploadSectionProps) {
   const [selectedImage, setSelectedImage] = useState(null);
 
   const handleCardClick = (image: any) => {
@@ -923,8 +953,7 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
         {images.map((image: any, i) => (
           <div
             key={i}
-            onClick={() => handleCardClick(image)}
-            className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
+            className="text-dark relative flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
           >
             <Image
               src={image}
@@ -933,28 +962,41 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
               height={100}
               unoptimized
               className="size-full rounded-[10px] object-cover"
+              onClick={() => handleCardClick(image)}
             />
+            <div className={'absolute right-1 top-1'}>
+              <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(image);
+                  }}
+                  className=" flex size-6 p-1.5 items-center justify-center rounded-full bg-gray-300 	 text-white"
+              >
+                <TrashIcon borderColor="#000"/>
+              </button>
+            </div>
           </div>
         ))}
         <div
           className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC]"
-          onClick={!loading ? onContainerClick : undefined}
+          onClick={onContainerClick}
         >
           <input ref={fileInputRef} onChange={onUpload} type="file" hidden accept="image/png, image/jpeg" />
           {!loading && (<PlusOutline />)}
           {loading && (<Spinner />)}
         </div>
 
+        {/* Modal for Selected Image */}
         <Dialog open={!!selectedImage} onOpenChange={closeModal}>
           <DialogPortal>
-            <DialogContent className="bg-white">
+            <DialogContent className=" max-w-full bg-white">
               {selectedImage && (
-                <div className="flex items-center justify-center">
+                <div className="flex items-center  justify-center">
                   <Image
                     src={selectedImage}
                     alt="Selected Image"
-                    width={700}
-                    height={700}
+                    width={1500}
+                    height={1500}
                     unoptimized
                     className="object-cover"
                   />
