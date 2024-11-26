@@ -70,7 +70,8 @@
   "Sidebar": {
     "home_label": "Home",
     "offers_label": "Offers",
-    "agencies_label": "Asername"
+    "agencies_label": "Asername",
+    "settings_label": "Settings"
   },
   "Dashboard": {
     "meta_title": "Dashboard",
@@ -86,6 +87,36 @@
   },
   "Offer": {
     "adult_type": "Adult",
-    "children_type": "Children"
+    "children_type": "Children",
+    "infant_type": "Infant",
+    "all_offers": "All Offers",
+    "create_offer": "Create Offer",
+    "create": "Create",
+    "offer_name": "Offer Name",
+    "offer_price": "Offer Price",
+    "agency": "Agency",
+    "category": "Category",
+    "travel_destination": "Travel Destination",
+    "from_where": "From Where",
+    "to_where": "To Where",
+    "travel_date": "Travel Date",
+    "start_date": "Start Date*",
+    "end_date": "End Date*",
+    "images": "Images",
+    "package_type": "Package Type",
+    "type_of_package": "Type of Package",
+    "hotel": "Hotel",
+    "without_hotel": "This package will be without hotel",
+    "hotel_name": "Hotel Name",
+    "type_of_room": "Type of Room",
+    "flight": "Flight",
+    "without_flight": "When you choose this, your travel package will be without airplane ticket",
+    "departure": "Departure",
+    "airline_company": "Airline Company",
+    "flight_type": "Flight Type",
+    "luggage_kq": "Luggage (kg)",
+    "date": "Date*",
+    "hours": "Hours",
+    "return": "Return"
   }
 }
