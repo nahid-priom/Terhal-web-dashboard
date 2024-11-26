@@ -28,7 +28,9 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, PlusOutline, Return, Search } from '../icons';
+import {Departure, Plus, PlusOutline, Return, Search} from '../icons';
+import {TrashIcon} from "@/components/icons/Icons";
+import {Check} from "lucide-react";
 
 export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
   const { loading, updateOffer } = useOffers();
@@ -104,6 +106,28 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
           className="w-full space-y-8"
           onSubmit={form.handleSubmit(onSubmit)}
         >
+          <div className="flex items-center justify-between border-b border-[#F2F4F7]">
+            <div>Edit Offer</div>
+
+        <div className={'flex gap-3'}>
+          <Button
+              variant="outline"
+              className="flex items-center justify-between gap-2 rounded-[12px]"
+              onClick={() => router.push('/ar/panel/offers')}
+          >
+            <p>Cancel</p>
+          </Button>
+          <Button
+              disabled={loading}
+              type="submit"
+              className="  rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
+          >
+            <Check />
+            <p>Save</p>
+          </Button>
+        </div>
+          </div>
+
           <div>
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
@@ -468,21 +492,21 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3">
-            <Button
-              className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-              onClick={() => router.push('/ar/panel/offers')}
-            >
-              Cancel
-            </Button>
-            <Button
-              disabled={loading}
-              type="submit"
-              className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white"
-            >
-              Create
-            </Button>
-          </div>
+          {/*<div className="flex items-center justify-end gap-3">*/}
+          {/*  <Button*/}
+          {/*    className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"*/}
+          {/*    onClick={() => router.push('/ar/panel/offers')}*/}
+          {/*  >*/}
+          {/*    Cancel*/}
+          {/*  </Button>*/}
+          {/*  <Button*/}
+          {/*    disabled={loading}*/}
+          {/*    type="submit"*/}
+          {/*    className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white"*/}
+          {/*  >*/}
+          {/*    Create*/}
+          {/*  </Button>*/}
+          {/*</div>*/}
         </form>
       </Form>
     </div>
@@ -940,16 +964,17 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
               className="size-full rounded-[10px] object-cover"
               onClick={() => handleCardClick(image)}
             />
-            {/* Delete Button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation(); // Prevent triggering the image click
-                onDelete(image);
-              }}
-              className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white"
-            >
-              ×
-            </button>
+            <div className={'absolute right-1 top-1'}>
+              <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(image);
+                  }}
+                  className=" flex size-6 p-1.5 items-center justify-center rounded-full bg-gray-300 	 text-white"
+              >
+                <TrashIcon borderColor="#000"/>
+              </button>
+            </div>
           </div>
         ))}
         <div

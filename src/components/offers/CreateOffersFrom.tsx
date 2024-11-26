@@ -1141,16 +1141,17 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
               className="size-full rounded-[10px] object-cover"
               onClick={() => handleCardClick(image)}
             />
-            {/* Delete Button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation(); // Prevent triggering the image click
-                onDelete(image);
-              }}
-              className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white"
-            >
-              ×
-            </button>
+           <div className={'absolute right-1 top-1'}>
+             <button
+                 onClick={(e) => {
+                   e.stopPropagation();
+                   onDelete(image);
+                 }}
+                 className=" flex size-6 p-1.5 items-center justify-center rounded-full bg-gray-300 	 text-white"
+             >
+              <TrashIcon borderColor="#000"/>
+             </button>
+           </div>
           </div>
         ))}
         <div

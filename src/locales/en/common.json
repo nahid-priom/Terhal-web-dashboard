@@ -67,6 +67,11 @@
     "meta_title": "Sign up",
     "meta_description": "Effortlessly create an account through our intuitive sign-up process."
   },
+  "Sidebar": {
+    "home_label": "Home",
+    "offers_label": "Offers",
+    "agencies_label": "Asername"
+  },
   "Dashboard": {
     "meta_title": "Dashboard",
     "hello_message": "Hello {email}!"
