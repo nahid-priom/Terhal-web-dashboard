@@ -11,10 +11,10 @@ interface RangeDatePickerProps {
 }
 
 export default function RangeDatePicker({
-                                               name,
-                                               range,
-                                               setValue,
-                                           }: RangeDatePickerProps) {
+                                            name,
+                                            range,
+                                            setValue,
+                                        }: RangeDatePickerProps) {
     const [open, setOpen] = useState(false);
     const [selectedRange, setSelectedRange] = useState(range);
 
@@ -33,28 +33,40 @@ export default function RangeDatePicker({
                 startDate: startDate ?? undefined,
                 endDate: endDate ?? undefined,
             });
-        } else {
-            console.error("Selection is undefined.");
         }
     }
 
+    const isRangeSelected = selectedRange.startDate && selectedRange.endDate;
+
+    function formatDateRange(startDate: Date, endDate: Date): string {
+        if (format(startDate, 'MMMM') === format(endDate, 'MMMM')) {
+            // Same month, show only one month name
+            return `${format(startDate, 'MMMM do')} - ${format(endDate, 'do, yyyy')}`;
+        }
+        // Different months, show full range
+        return `${format(startDate, 'MMMM do, yyyy')} - ${format(endDate, 'MMMM do, yyyy')}`;
+    }
+
     return (
-        <div className="relative w-full">
+        <div className="relative w-fit">
             <button
                 className="p-3 border rounded-xl h-14 text-left w-full"
                 onClick={() => setOpen(!open)}
             >
-                {selectedRange.startDate && selectedRange.endDate
-                    ? `${format(selectedRange.startDate, 'PPP')} - ${format(
-                        selectedRange.endDate,
-                        'PPP'
-                    )}`
-                    : 'Select Date Range'}
+                {isRangeSelected
+                    ? formatDateRange(selectedRange.startDate!, selectedRange.endDate!)
+                    : 'Select Date'}
             </button>
             {open && (
-                <div className="absolute z-50 bg-white shadow p-2 rounded mt-2">
+                <div className="absolute right-0 z-50 bg-white shadow p-2 rounded mt-2">
                     <DateRange
-                        ranges={[{ ...selectedRange, key: 'selection' }]}
+                        ranges={[
+                            {
+                                startDate: selectedRange.startDate || undefined,
+                                endDate: selectedRange.endDate || undefined,
+                                key: 'selection',
+                            },
+                        ]}
                         onChange={handleChange}
                         rangeColors={['#4F46E5']}
                     />

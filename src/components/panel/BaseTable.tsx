@@ -1,10 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import React, { useEffect, useRef, useState } from 'react';
-
-import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { Spinner } from '@/components/common/loading';
-
 import { Button } from '../common/button';
 import { Input } from '../common/input';
 import {
@@ -24,6 +21,7 @@ import {
   TableRow,
 } from '../common/table';
 import { Search } from '../icons';
+import RangeDatePicker from "@/components/common/RangeDatePicker";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -44,7 +42,7 @@ interface Meta {
 }
 
 interface DataTableProps<TData, TValue> {
-  SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | null;toDate: Date | null }) => void;
+  SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | undefined;toDate: Date | undefined }) => void;
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   loading?: boolean;
@@ -65,11 +63,25 @@ export default function BaseTable<TData, TValue>({
   onPreviousPage,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [fromDate, setFromDate] = useState<Date | null>(null);
-  const [toDate, setToDate] = useState<Date | null>(null);
+
+  const [dateRange, setDateRange] = useState({
+    startDate: undefined as Date | undefined,
+    endDate: undefined as Date | undefined,
+  });
+
+  const handleDateRangeChange = (
+      name: string,
+      range: { startDate: Date | undefined; endDate: Date | undefined }
+  ) => {
+    console.log(`${name} updated`, range);
+    setDateRange(range);
+  };
+
+
+
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-  const lastSearchParams = useRef<{ search: string; fromDate: Date | null;toDate: Date | null }>({
+  const lastSearchParams = useRef<{ search: string; fromDate: Date | any;toDate: Date | any }>({
     search: '',
     fromDate: null,
     toDate: null,
@@ -82,24 +94,26 @@ export default function BaseTable<TData, TValue>({
   });
 
   useEffect(() => {
-    const hasSearchTermChanged = debouncedSearchTerm !== lastSearchParams.current.search;
-    const hasFromDateChanged = fromDate !== lastSearchParams.current.fromDate;
-    const hasToDateChanged = toDate !== lastSearchParams.current.toDate;
+    const hasSearchTermChanged =
+        debouncedSearchTerm !== lastSearchParams.current.search;
+    const hasDateRangeChanged =
+        dateRange.startDate?.getTime() !== lastSearchParams.current.fromDate?.getTime() ||
+        dateRange.endDate?.getTime() !== lastSearchParams.current.toDate?.getTime();
 
-    if (SearchAction && (hasSearchTermChanged || hasFromDateChanged || hasToDateChanged)) {
-      SearchAction({ search: debouncedSearchTerm, fromDate, toDate });
-      lastSearchParams.current = { search: debouncedSearchTerm, fromDate, toDate };
+    if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
+      SearchAction({
+        search: debouncedSearchTerm,
+        fromDate: dateRange.startDate,
+        toDate: dateRange.endDate,
+      });
+      lastSearchParams.current = {
+        search: debouncedSearchTerm,
+        fromDate: dateRange.startDate,
+        toDate: dateRange.endDate,
+      };
     }
-  }, [debouncedSearchTerm, fromDate, toDate, SearchAction]);
+  }, [debouncedSearchTerm, dateRange, SearchAction]);
 
-  const handleFromDateChange = (name: string, date: Date) => {
-    console.log(name, date);
-    setFromDate(date);
-  };
-  const handleToDateChange = (name: string, date: Date) => {
-    console.log(name, date);
-    setToDate(date);
-  };
 
   return (
     <div>
@@ -118,22 +132,13 @@ export default function BaseTable<TData, TValue>({
           </form>
         )}
 
-        <div className="flex gap-2">
-          <div className="mb-5 w-full lg:w-1/2">
-            <FloatingDatePicker
-              name="fromDate"
-              date={fromDate || undefined}
-              setValue={handleFromDateChange}
+          <div className="mb-5 w-full flex justify-end xl:w-1/4">
+            <RangeDatePicker
+                name="dateRange"
+                range={dateRange}
+                setValue={handleDateRangeChange}
             />
           </div>
-          <div className="mb-5 w-full lg:w-1/2">
-            <FloatingDatePicker
-              name="toDate"
-              date={toDate || undefined}
-              setValue={handleToDateChange}
-            />
-          </div>
-        </div>
       </div>
 
       {loading && <Spinner />}
