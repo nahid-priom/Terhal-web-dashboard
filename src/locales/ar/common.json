@@ -86,13 +86,14 @@
     "sign_out": "Se déconnecter"
   },
   "Offer": {
-    "adult_type": "بالغ",
-    "children_type": "أطفال",
-    "infant_type": "رضيع",
+    "adult_type": "سعر العرض للبالغين",
+    "children_type": "سعر العرض للأطفال",
+    "infant_type": "سعر العرض للرضع",
     "all_offers": "جميع العروض",
     "create_offer": "إنشاء عرض",
     "create": "إنشاء",
     "offer_name": "اسم العرض",
+    "agency_name": "اسم الوكالة ",
     "offer_price": "سعر العرض",
     "agency": "الوكالة",
     "category": "الفئة",

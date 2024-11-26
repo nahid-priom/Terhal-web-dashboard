@@ -86,13 +86,14 @@
     "sign_out": "Sign out"
   },
   "Offer": {
-    "adult_type": "Adult",
-    "children_type": "Children",
-    "infant_type": "Infant",
+    "adult_type": "Offer price for Adult",
+    "children_type": "offer price for Children",
+    "infant_type": "Offer price for Infant",
     "all_offers": "All Offers",
     "create_offer": "Create Offer",
     "create": "Create",
     "offer_name": "Offer Name",
+    "agency_name": "Agency Name",
     "offer_price": "Offer Price",
     "agency": "Agency",
     "category": "Category",

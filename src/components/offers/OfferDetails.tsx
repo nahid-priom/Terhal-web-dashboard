@@ -22,6 +22,7 @@ import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Edit, Return } from '../icons';
 import { TrashIcon } from '../icons/Icons';
 import OfferInfoCard from './OfferInfoCard';
+import {useTranslations} from "next-intl";
 
 export default function OfferDetails({
   offerId,
@@ -34,6 +35,7 @@ export default function OfferDetails({
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
+  const t = useTranslations('Offer');
 
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
@@ -98,50 +100,50 @@ export default function OfferDetails({
 
         <div className="px-6 pb-6 pt-8">
           <div className="mb-4 w-full space-y-4">
-            <p className="text-base font-medium text-[#1A1A1E]">Offer name</p>
+            <p className="text-base font-medium text-[#1A1A1E]">{t('offer_name')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title="Offer name" message={offer?.name ?? ''} />
+              <OfferInfoCard title={t('offer_name')} message={offer?.name ?? ''} />
             </div>
           </div>
           {role === 'admin'
             ? (
                 <div className="mb-4 w-full space-y-4">
-                  <p className="text-[16px] font-medium">Agency</p>
+                  <p className="text-[16px] font-medium">{t('agency')}</p>
                   <hr className="w-full bg-[#F2F4F7]" />
                   <div className="w-full min-w-[100px] lg:w-1/4">
-                    <OfferInfoCard title="Agency name" message={offer?.agency?.agencyName ?? ''} />
+                    <OfferInfoCard title={t('agency_name')} message={offer?.agency?.agencyName ?? ''} />
                   </div>
                 </div>
               )
             : null}
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">Category</p>
+            <p className="text-[16px] font-medium">{t('category')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title="Category" message={offer?.category?.nameEn ?? ''} />
+              <OfferInfoCard title={t('category')} message={offer?.category?.nameEn ?? ''} />
             </div>
           </div>
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">Offer Price</p>
+            <p className="text-[16px] font-medium">{t('offer_price')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title="Offer price for adult"
+                  title={t('adult_type')}
                   message={`${offer?.price.adult}$`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title="Offer price for children"
+                  title={t('children_type')}
                   message={`${offer?.price.children}$`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title="Offer price for infant"
+                  title={t('infant_type')}
                   message={`${offer?.price.infant}$`}
                 />
               </div>
@@ -149,28 +151,28 @@ export default function OfferDetails({
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">Travel destination</p>
+            <p className="text-[16px] font-medium">{t('travel_destination')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title="From where"
+                  title={t('from_where')}
                   message={offer?.from ?? ''}
                 />
               </div>
               <div className="w-full lg:w-1/4">
-                <OfferInfoCard title="To where" message={offer?.to ?? ''} />
+                <OfferInfoCard title={t('to_where')} message={offer?.to ?? ''} />
               </div>
             </div>
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">Travel date</p>
+            <p className="text-[16px] font-medium">{t('travel_date')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title="Start date"
+                  title={t('start_date')}
                   message={dateWithMonthFormatter(
                     (offer?.startDate
                       ?? new Date().toString()) as unknown as Date,
@@ -179,7 +181,7 @@ export default function OfferDetails({
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title="End date"
+                  title={t('end_date')}
                   message={dateWithMonthFormatter(
                     (offer?.endDate
                       ?? new Date().toString()) as unknown as Date,
@@ -190,7 +192,7 @@ export default function OfferDetails({
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">Images</p>
+            <p className="text-[16px] font-medium">{t('images')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-row flex-wrap items-center justify-start gap-4">
               {offer?.images.map((image: any, i) => (
@@ -237,7 +239,7 @@ export default function OfferDetails({
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-base font-medium text-[#1A1A1E]">Package type</p>
+            <p className="text-base font-medium text-[#1A1A1E]">{t('package_type')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard title="package" message="Full package" />
@@ -248,7 +250,7 @@ export default function OfferDetails({
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Hotel
+              {t('hotel')}
             </div>
 
             {/* <div */}
@@ -261,10 +263,10 @@ export default function OfferDetails({
             {/* </div> */}
 
             <div className="mb-4 w-full lg:w-1/2">
-              <OfferInfoCard title="Hotel name" message="Hilton hotel" />
+              <OfferInfoCard title={t('hotel_name')} message="Hilton hotel" />
             </div>
             <div className="w-full lg:w-1/2">
-              <OfferInfoCard title="Type of room" message="Room type" />
+              <OfferInfoCard title={t('type_of_room')} message="Room type" />
             </div>
           </div>
 
@@ -272,7 +274,7 @@ export default function OfferDetails({
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Flight
+              {t('flight')}
             </div>
 
             {/* <div */}
@@ -287,27 +289,27 @@ export default function OfferDetails({
             <div className="mb-3 flex w-full items-center	gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2">
               <Departure />
               <div className="text-2xl font-semibold	text-[#497D83]	 ">
-                Departure
+                {t('departure')}
               </div>
             </div>
 
             <div className="w-full">
               <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row ">
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Airline company" message="Airline compay name" />
+                  <OfferInfoCard title={t('airline_company')} message="Airline compay name" />
                 </div>
 
                 <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title="Flight type" message="Econom" />
+                  <OfferInfoCard title={t('flight_type')} message="Econom" />
                 </div>
                 <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title="Luggage kq" message="KQ" />
+                  <OfferInfoCard title={t('luggage_kq')} message="KQ" />
                 </div>
               </div>
             </div>
 
             <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              From where
+              {t('from_where')}
             </div>
 
             <div className="w-full">
@@ -316,10 +318,10 @@ export default function OfferDetails({
                   <OfferInfoCard title="Destination" message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Date" message="2024/12/12" />
+                  <OfferInfoCard title={t('date')} message="2024/12/12" />
                 </div>
                 <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title="Hours" message="12:30" />
+                  <OfferInfoCard title={t('hours')} message="12:30" />
                 </div>
               </div>
             </div>
@@ -334,10 +336,10 @@ export default function OfferDetails({
                   <OfferInfoCard title="Destination" message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Date" message="2024/12/12" />
+                  <OfferInfoCard title={t('date')} message="2024/12/12" />
                 </div>
                 <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title="Hours" message="12:30" />
+                  <OfferInfoCard title={t('hours')} message="12:30" />
                 </div>
               </div>
             </div>
@@ -345,26 +347,26 @@ export default function OfferDetails({
             <div className="mb-3 mt-6 flex	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
               <Return />
               <div className="text-2xl font-semibold	text-[#497D83]	 ">
-                Return
+                {t('return')}
               </div>
             </div>
 
             <div className="w-full">
               <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Airline company" message="Airline compay name" />
+                  <OfferInfoCard title={t('airline_company')} message="Airline compay name" />
                 </div>
 
                 <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title="Flight type" message="Econom" />
+                  <OfferInfoCard title={t('flight_type')} message="Econom" />
                 </div>
                 <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title="Luggage kq" message="KQ" />
+                  <OfferInfoCard title={t('luggage_kq')} message="KQ" />
                 </div>
               </div>
             </div>
             <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              From where
+              {t('from_where')}
             </div>
 
             <div className="w-full">
@@ -373,16 +375,16 @@ export default function OfferDetails({
                   <OfferInfoCard title="Destination" message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Date" message="2024/12/12" />
+                  <OfferInfoCard title={t('date')} message="2024/12/12" />
                 </div>
                 <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title="Hours" message="12:30" />
+                  <OfferInfoCard title={t('hours')} message="12:30" />
                 </div>
               </div>
             </div>
 
             <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              To where
+              {t('to_where')}
             </div>
 
             <div className="w-full">
@@ -391,10 +393,10 @@ export default function OfferDetails({
                   <OfferInfoCard title="Destination" message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Date" message="2024/12/12" />
+                  <OfferInfoCard title={t('date')} message="2024/12/12" />
                 </div>
                 <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title="Hours" message="12:30" />
+                  <OfferInfoCard title={t('hours')} message="12:30" />
                 </div>
               </div>
             </div>
