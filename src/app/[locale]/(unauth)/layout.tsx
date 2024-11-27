@@ -3,13 +3,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
-
 import { Button } from '@/components/common/button';
 
 export default function Layout(props: {
   children: React.ReactNode;
   params: { locale: string };
 }) {
+
+
+
   unstable_setRequestLocale(props.params.locale);
   const t = useTranslations('RootLayout');
 
@@ -31,7 +33,7 @@ export default function Layout(props: {
               <Button>Sign up</Button>
             </div>
             <div className="flex h-10 w-fit items-center justify-center rounded-md border border-solid border-[#E4E7EC] bg-7cb-500 text-white">
-              <Link href="/ar/sign-in">
+              <Link href={`/${props.params.locale}/sign-in`}>
                 <Button>
                   {t('sign_in_link')}
                 </Button>
