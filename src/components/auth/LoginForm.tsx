@@ -24,7 +24,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   });
   // Handle form submission
   const onSubmit = async (data: any) => {
-    await loginSubmit(data);
+    await loginSubmit(data, params.locale);
   };
 
   const t = useTranslations('SignIn');
