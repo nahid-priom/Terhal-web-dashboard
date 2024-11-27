@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-
 import type { IAirline } from '@/apis/airlines';
 import type { IAirport } from '@/apis/airports';
 import type { ICategory } from '@/apis/categories';
@@ -12,7 +11,6 @@ import { Checkbox } from '@/components/common/checkbox';
 import { Dialog, DialogContent, DialogPortal } from '@/components/common/dialog';
 import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { FloatingInput } from '@/components/common/floatingInput';
-import { Input } from '@/components/common/input';
 import { Spinner } from '@/components/common/loading';
 import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
@@ -34,7 +32,9 @@ import {
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, PlusOutline, Return, Search } from '../icons';
+import { Departure, Plus, PlusOutline, Return } from '../icons';
+import {useHotels} from "@/components/hooks/hotels/useHotels";
+import {IHotel} from "@/apis/hotel";
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
@@ -44,6 +44,7 @@ export default function CreateOfferForm(props: any) {
   const { getCategories, categories } = useCategories();
   const { getAirlines, airlines } = useAirlines();
   const { getAirports, airports } = useAirports();
+  const { getHotels, hotels} = useHotels();
 
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
@@ -181,6 +182,7 @@ export default function CreateOfferForm(props: any) {
     getCategories();
     getAirlines();
     getAirports();
+    getHotels();
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -410,14 +412,7 @@ export default function CreateOfferForm(props: any) {
                   </div>
 
                   <div className="mb-4 w-full">
-                    <InputField
-                      label={t('hotel_name')}
-                      icon={Search}
-                      iconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
-                      placeholder=" "
-                      form={form}
-                      name="hotelName"
-                    />
+                    <HotelSelect form={form} hotels={hotels}/>
                   </div>
                   <div className="w-full">
                     <RoomTypeSelect form={form} />
@@ -750,39 +745,6 @@ function FloatingInputField({
   );
 }
 
-interface InputFieldProps {
-  label: string;
-  form: any;
-  name: string;
-  placeholder: string;
-  icon?: string;
-  iconClassName?: string;
-}
-
-function InputField({
-  label,
-  form,
-  name,
-  placeholder,
-  icon,
-  iconClassName,
-}: InputFieldProps) {
-  return (
-    <div className="w-full">
-      <Label className="mb-3 ml-0 block text-sm font-medium text-[#344054]">{label}</Label>
-      <Input
-        type="text"
-        placeholder={placeholder}
-        Icon={icon}
-        IconClassName={iconClassName}
-        className={`{icon ? 'pl-10' : ''}`}
-        error={form.formState.errors[name]}
-        {...form.register(name)}
-      />
-    </div>
-  );
-}
-
 interface AgencySelectProps {
   form: any;
   agencies: { id: string; username: string; avatar: string | null; email: string }[];
@@ -860,7 +822,7 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
                       <div>
-                        <p className="text-[16px] font-[600] text-[#344054]">{category.nameEn}</p>
+                        <p className="text-[16px] font-[400] text-[#344054]">{category.nameEn}</p>
                       </div>
                     </div>
                   </SelectItem>
@@ -873,6 +835,70 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
     </div>
   );
 }
+
+
+interface HotelSelectProps {
+  form: any;
+  hotels: IHotel[];
+}
+
+function HotelSelect({ form, hotels }: HotelSelectProps) {
+  const t = useTranslations("Offer");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Filter hotels based on search term
+  const filteredHotels = hotels.filter((hotel) =>
+      hotel.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+      <div>
+        <FormField
+            control={form.control}
+            name="hotel"
+            render={({ field }) => (
+                <FormItem>
+                  <Label className="ml-0 text-sm font-medium text-[#344054]">
+                    {t("hotel_name")}
+                  </Label>
+                  <FormControl>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select Hotel" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {/* Search input */}
+                        <div className="p-2">
+                          <input
+                              type="text"
+                              placeholder="Search..."
+                              value={searchTerm}
+                              onChange={(e) => setSearchTerm(e.target.value)}
+                              className="w-full px-3 py-2 border rounded-md text-sm focus:outline-none"
+                          />
+                        </div>
+                        {/* Filtered items */}
+                        {filteredHotels.length > 0 ? (
+                            filteredHotels.map((hotel) => (
+                                <SelectItem key={hotel.id} value={hotel.id}>
+                                  {hotel.name}
+                                </SelectItem>
+                            ))
+                        ) : (
+                            <div className="p-2 text-sm text-gray-500">
+                              No results found
+                            </div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                </FormItem>
+            )}
+        />
+      </div>
+  );
+}
+
 
 interface PackageSelectProps {
   form: any;
@@ -1031,9 +1057,10 @@ function RoomTypeSelect({ form }: RoomTypeSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="VIP">VIP</SelectItem>
-                <SelectItem value="Normal">Normal</SelectItem>
-              </SelectContent>
+                <SelectItem value="SINGLE">single</SelectItem>
+                <SelectItem value="DOUBLE">double</SelectItem>
+                <SelectItem value="SUITE">suite</SelectItem>
+                <SelectItem value="DELUXE">deluxe</SelectItem></SelectContent>
             </Select>
           </FormItem>
         )}

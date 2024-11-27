@@ -290,120 +290,86 @@ export default function OfferDetails({
             {/*  </Label> */}
             {/* </div> */}
 
-            <div className="mb-3 flex w-full items-center	gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2">
-              <Departure />
-              <div className="text-2xl font-semibold	text-[#497D83]	 ">
-                {t('departure')}
-              </div>
-            </div>
 
-            <div className="w-full">
-              <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row ">
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('airline_company')} message="Airline compay name" />
-                </div>
+            {offer?.servicesIncluded?.flights?.map((flight: any) => (
+                <div key={flight.id}>
+                  {/* Departure Section */}
+                  {flight?.flightType === 'departure' && (
+                      <div className="mb-3 flex w-full items-center gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2">
+                        <Departure />
+                        <div className="text-2xl font-semibold text-[#497D83]">
+                          {t('departure')}
+                        </div>
+                      </div>
+                  )}
 
-                <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title={t('flight_type')} message="Econom" />
-                </div>
-                <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title={t('luggage_kq')} message="KQ" />
-                </div>
-              </div>
-            </div>
+                  {/* Return Section */}
+                  {flight?.flightType === 'inbound' && (
+                      <div className="mb-3 mt-6 flex items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                        <Return />
+                        <div className="text-2xl font-semibold text-[#497D83]">
+                          {t('return')}
+                        </div>
+                      </div>
+                  )}
 
-            <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              {t('from_where')}
-            </div>
+                  {/* Segments */}
+                  {flight?.segments?.map((segment: any) => (
+                      <div key={segment.segmentNumber}>
+                        <div className="w-full">
+                          <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+                            <div className="w-full lg:w-1/5">
+                              <OfferInfoCard title={t('airline_company')} message={segment.airline.name} />
+                            </div>
+                            <div className="w-full lg:w-[14%]">
+                              <OfferInfoCard title={t('flight_type')} message={segment.class} />
+                            </div>
+                            <div className="w-full lg:w-[14%]">
+                              <OfferInfoCard title={t('luggage_kq')} message={segment.luggageKG} />
+                            </div>
+                          </div>
+                        </div>
 
-            <div className="w-full">
-              <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('destination')} message="choose destination" />
-                </div>
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('date')} message="2024/12/12" />
-                </div>
-                <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title={t('hours')} message="12:30" />
-                </div>
-              </div>
-            </div>
+                        {/* From Section */}
+                        <div className="mb-3 mt-6 text-lg font-medium leading-6 text-black">
+                          {t('from_where')}
+                        </div>
+                        <div className="w-full">
+                          <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+                            <div className="w-full lg:w-1/5">
+                              <OfferInfoCard title={t('destination')} message={segment.from.airport.name} />
+                            </div>
+                            <div className="w-full lg:w-1/5">
+                              <OfferInfoCard title={t('date')} message={segment.from.date} />
+                            </div>
+                            <div className="w-full lg:w-[8%]">
+                              <OfferInfoCard title={t('hours')} message={segment.from.hour} />
+                            </div>
+                          </div>
+                        </div>
 
-            <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              {t('to_where')}
-            </div>
+                        {/* To Section */}
+                        <div className="mb-3 mt-6 text-lg font-medium leading-6 text-black">
+                          {t('to_where')}
+                        </div>
+                        <div className="w-full">
+                          <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+                            <div className="w-full lg:w-1/5">
+                              <OfferInfoCard title={t('destination')} message={segment.to.airport.name} />
+                            </div>
+                            <div className="w-full lg:w-1/5">
+                              <OfferInfoCard title={t('date')} message={segment.to.date} />
+                            </div>
+                            <div className="w-full lg:w-[8%]">
+                              <OfferInfoCard title={t('hours')} message={segment.to.hour} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                  ))}
+                </div>
+            ))}
 
-            <div className="w-full">
-              <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('destination')} message="choose destination" />
-                </div>
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('date')} message="2024/12/12" />
-                </div>
-                <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title={t('hours')} message="12:30" />
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-3 mt-6 flex	items-center gap-2 rounded-lg bg-[#F9FAFB] p-3">
-              <Return />
-              <div className="text-2xl font-semibold	text-[#497D83]	 ">
-                {t('return')}
-              </div>
-            </div>
-
-            <div className="w-full">
-              <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('airline_company')} message="Airline compay name" />
-                </div>
-
-                <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title={t('flight_type')} message="Econom" />
-                </div>
-                <div className="w-full lg:w-[14%]">
-                  <OfferInfoCard title={t('luggage_kq')} message="KQ" />
-                </div>
-              </div>
-            </div>
-            <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              {t('from_where')}
-            </div>
-
-            <div className="w-full">
-              <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('destination')} message="choose destination" />
-                </div>
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('date')} message="2024/12/12" />
-                </div>
-                <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title={t('hours')} message="12:30" />
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              {t('to_where')}
-            </div>
-
-            <div className="w-full">
-              <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('destination')} message="choose destination" />
-                </div>
-                <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title={t('date')} message="2024/12/12" />
-                </div>
-                <div className="w-full lg:w-[8%]">
-                  <OfferInfoCard title={t('hours')} message="12:30" />
-                </div>
-              </div>
-            </div>
           </div>
 
         </div>
