@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
 import { dateWithMonthFormatter } from '@/utils/date';
@@ -22,7 +23,6 @@ import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Edit, Return } from '../icons';
 import { TrashIcon } from '../icons/Icons';
 import OfferInfoCard from './OfferInfoCard';
-import {useTranslations} from "next-intl";
 
 export default function OfferDetails({
   offerId,
@@ -36,6 +36,7 @@ export default function OfferDetails({
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
 
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
@@ -65,7 +66,10 @@ export default function OfferDetails({
                 className="flex items-center justify-between gap-2 rounded-[12px]"
               >
                 <Edit />
-                <p>Edit</p>
+                <p>
+                  {' '}
+                  {a('edit')}
+                </p>
               </Button>
             </Link>
             <DialogTrigger>
@@ -75,7 +79,7 @@ export default function OfferDetails({
                 className="flex items-center justify-between gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
               >
                 <TrashIcon borderColor="#F04438" />
-                <p className="mt-1">Delete</p>
+                <p className="mt-1">{a('delete')}</p>
               </Button>
             </DialogTrigger>
 
@@ -315,7 +319,7 @@ export default function OfferDetails({
             <div className="w-full">
               <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Destination" message="choose destination" />
+                  <OfferInfoCard title={t('destination')} message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
                   <OfferInfoCard title={t('date')} message="2024/12/12" />
@@ -327,13 +331,13 @@ export default function OfferDetails({
             </div>
 
             <div className="mb-3 mt-6	text-lg font-medium leading-6 text-black">
-              To where
+              {t('to_where')}
             </div>
 
             <div className="w-full">
               <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Destination" message="choose destination" />
+                  <OfferInfoCard title={t('destination')} message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
                   <OfferInfoCard title={t('date')} message="2024/12/12" />
@@ -372,7 +376,7 @@ export default function OfferDetails({
             <div className="w-full">
               <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Destination" message="choose destination" />
+                  <OfferInfoCard title={t('destination')} message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
                   <OfferInfoCard title={t('date')} message="2024/12/12" />
@@ -390,7 +394,7 @@ export default function OfferDetails({
             <div className="w-full">
               <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                 <div className="w-full lg:w-1/5">
-                  <OfferInfoCard title="Destination" message="choose destination" />
+                  <OfferInfoCard title={t('destination')} message="choose destination" />
                 </div>
                 <div className="w-full lg:w-1/5">
                   <OfferInfoCard title={t('date')} message="2024/12/12" />

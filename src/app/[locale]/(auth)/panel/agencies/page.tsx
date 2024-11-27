@@ -5,7 +5,11 @@ import AgenciesTable from '@/components/agencies/AgenciesTable';
 import { Button } from '@/components/common/button';
 import { Plus } from '@/components/icons';
 
-export default function AgenciesListPage() {
+export default function AgenciesListPage({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
   return (
     <div>
       <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
@@ -25,7 +29,7 @@ export default function AgenciesListPage() {
         </Button>
       </div>
       <div className="w-full">
-        <AgenciesTable />
+        <AgenciesTable locale={locale} />
       </div>
 
     </div>

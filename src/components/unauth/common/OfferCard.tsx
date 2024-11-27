@@ -3,6 +3,7 @@
 import { Heart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
@@ -36,6 +37,7 @@ export default function OfferCard({
   // const plugin = React.useRef(
   //     Autoplay({delay: 2000, stopOnInteraction: true})
   // );
+  const t = useTranslations('Offer');
 
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
   React.useEffect(() => {
@@ -91,8 +93,10 @@ export default function OfferCard({
 
                     <div className="absolute left-0 top-0 size-full">
                       <div className="mx-3 flex items-center justify-between">
-                        <div className="my-3 rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-2 py-1 text-xs font-medium text-[#353535]">
-                          20% Discount
+                        <div className="my-3 flex rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-2 py-1 text-xs font-medium text-[#353535] rtl:flex-row-reverse">
+                          20%
+                          {' '}
+                          {t('discount')}
                         </div>
                         <div
                           className="flex size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"

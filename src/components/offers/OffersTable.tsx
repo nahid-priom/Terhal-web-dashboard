@@ -8,7 +8,6 @@ import BaseTable from '../panel/BaseTable';
 export default function OffersTable({ locale }: { locale: string }) {
   const { offers, getOffers, meta, loading } = useOffers();
   const columns = useOfferColumns(locale);
-
   useEffect(() => {
     getOffers({ page: meta.page, take: meta.take });
   }, []);
@@ -31,6 +30,7 @@ export default function OffersTable({ locale }: { locale: string }) {
         columns={columns}
         data={offers}
         meta={meta}
+        locale={locale}
         loading={loading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}

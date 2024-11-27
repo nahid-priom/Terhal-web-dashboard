@@ -1,6 +1,7 @@
 'use client';
 import type { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
@@ -12,26 +13,28 @@ import { useOffers } from './useOffers';
 
 export default function useOfferColumns(locale: string) {
   const { updateOffer, getOffers, meta, offers } = useOffers();
+  const t = useTranslations('Offer');
 
   const columns = useMemo(
     () =>
       [
         {
           accessorKey: 'name',
-          header: 'Offer name',
+          header: t('offer_name'),
         },
         {
           accessorKey: 'agencyName',
-          header: 'Agency Name',
+          header: t('agency_name'),
           cell: ({ row }) => <p>{row.original.agency.username}</p>,
         },
         {
           accessorKey: 'to',
-          header: 'Destination',
+          header: t('destination'),
         },
         {
           accessorKey: 'startDate',
-          header: ' Date',
+          header: t('date'),
+
           cell: ({ row }) => (
             <div>
               {dateFormatter(row.original.startDate as unknown as Date)}
@@ -43,7 +46,7 @@ export default function useOfferColumns(locale: string) {
         },
         {
           accessorKey: 'createdAt',
-          header: 'Created At',
+          header: t('created_at'),
           cell: ({ row }) => (
             <div>
               {dateFormatter(
@@ -54,7 +57,7 @@ export default function useOfferColumns(locale: string) {
         },
         {
           accessorKey: 'price',
-          header: 'Price',
+          header: t('price'),
           cell: ({ row }) => (
             <div>
               {row.original.price.adult}
@@ -64,7 +67,7 @@ export default function useOfferColumns(locale: string) {
         },
         {
           accessorKey: 'status',
-          header: 'Visibility',
+          header: t('visibility'),
           cell: ({ row }) => (
             <Switch
               checked={row.original.status === 'active'}

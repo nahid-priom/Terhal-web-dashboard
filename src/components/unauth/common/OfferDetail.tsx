@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
@@ -33,10 +34,10 @@ import { Share } from '@/components/icons';
 import { dateFormatterWithMonth } from '@/utils/date';
 
 export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
-
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
   const [__, setCount] = React.useState(0);
+  const t = useTranslations('Offer');
 
   const plugin = React.useRef(
     Autoplay({ delay: 2000, stopOnInteraction: true }),
@@ -104,7 +105,9 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
 
                   <div className="absolute -bottom-[10%] flex w-full justify-center gap-2 rounded-full bg-transparent p-1">
                     <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-3 py-2 text-[14px] font-medium text-[#353535]">
-                      20% Discount
+                      20%
+                      {' '}
+                      {t('discount')}
                     </p>
                   </div>
                 </div>
@@ -131,19 +134,37 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
             </h4>
             <div className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]">
               <div className="flex items-center justify-start gap-3">
-                <h4 className="text-[14px] font-normal">Adult:</h4>
-                <h6 className="text-[15px] font-medium">{offer.price.adult}</h6>
+                <h4 className="text-[14px] font-normal">
+                  {t('adult_type')}
+                  {' '}
+                  :
+                  {' '}
+                </h4>
+                <h6 className="text-[15px] font-medium">
+                  {' '}
+                  {offer.price.adult}
+                </h6>
               </div>
               <div>|</div>
               <div className="flex items-center justify-start gap-3">
-                <h4 className="text-[14px] font-normal">Children:</h4>
+                <h4 className="text-[14px] font-normal">
+                  {t('children_type')}
+                  {' '}
+                  :
+                  {' '}
+                </h4>
                 <h6 className="text-[15px] font-medium">
                   {offer.price.children}
                 </h6>
               </div>
               <div>|</div>
               <div className="flex items-center justify-start gap-3">
-                <h4 className="text-[14px] font-normal">Infant:</h4>
+                <h4 className="text-[14px] font-normal">
+                  {t('infant_type')}
+                  {' '}
+                  :
+                  {' '}
+                </h4>
                 <h6 className="text-[15px] font-medium">
                   {offer.price.infant}
                 </h6>
@@ -179,11 +200,13 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
           <div className="my-8 w-full border border-solid border-[#F6F6F6]"></div>
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">Agency</h4>
+              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('agency')}</h4>
               <Link href={`/ar/agency/${offer.agency.id}`}>
                 <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  Details
+                  {t('details')}
+                  {/* <div className={locale === 'ar' ? 'rotate-180' : ''}> */}
                   <ChevronRight />
+                  {/* </div> */}
                 </h4>
               </Link>
             </div>
