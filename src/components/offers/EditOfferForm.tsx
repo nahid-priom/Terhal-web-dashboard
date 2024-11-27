@@ -1,7 +1,9 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Check } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -12,6 +14,7 @@ import { Checkbox } from '@/components/common/checkbox';
 import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { FloatingInput } from '@/components/common/floatingInput';
 import { Spinner } from '@/components/common/loading';
+import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
@@ -28,9 +31,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import {Departure, Plus, PlusOutline, Return, Search} from '../icons';
-import {TrashIcon} from "@/components/icons/Icons";
-import {Check} from "lucide-react";
+import { Departure, Plus, PlusOutline, Return, Search } from '../icons';
 
 export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
   const { loading, updateOffer } = useOffers();
@@ -98,6 +99,8 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
   const handleDelete = (image: any) => {
     setImages(prevImages => prevImages.filter(img => img !== image));
   };
+  const a = useTranslations('Actions');
+  const t = useTranslations('Offer');
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
@@ -106,26 +109,26 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
           className="w-full space-y-8"
           onSubmit={form.handleSubmit(onSubmit)}
         >
-          <div className="flex items-center justify-between border-b border-[#F2F4F7]">
-            <div>Edit Offer</div>
+          <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+            <div>{t('edit_offer')}</div>
 
-        <div className={'flex gap-3'}>
-          <Button
-              variant="outline"
-              className="flex items-center justify-between gap-2 rounded-[12px]"
-              onClick={() => router.push('/ar/panel/offers')}
-          >
-            <p>Cancel</p>
-          </Button>
-          <Button
-              disabled={loading}
-              type="submit"
-              className="  rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
-          >
-            <Check />
-            <p>Save</p>
-          </Button>
-        </div>
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                className="flex items-center justify-between gap-2 rounded-[12px]"
+                onClick={() => router.push('/ar/panel/offers')}
+              >
+                <p>{a('cancel')}</p>
+              </Button>
+              <Button
+                disabled={loading}
+                type="submit"
+                className="  rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
+              >
+                <Check />
+                <p>{a('save')}</p>
+              </Button>
+            </div>
           </div>
 
           <div>
@@ -492,21 +495,21 @@ export default function EditOfferForm({ offer }: { offer: IOfferDetail }) {
             </div>
           </div>
 
-          {/*<div className="flex items-center justify-end gap-3">*/}
-          {/*  <Button*/}
-          {/*    className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"*/}
-          {/*    onClick={() => router.push('/ar/panel/offers')}*/}
-          {/*  >*/}
-          {/*    Cancel*/}
-          {/*  </Button>*/}
-          {/*  <Button*/}
-          {/*    disabled={loading}*/}
-          {/*    type="submit"*/}
-          {/*    className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white"*/}
-          {/*  >*/}
-          {/*    Create*/}
-          {/*  </Button>*/}
-          {/*</div>*/}
+          {/* <div className="flex items-center justify-end gap-3"> */}
+          {/*  <Button */}
+          {/*    className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]" */}
+          {/*    onClick={() => router.push('/ar/panel/offers')} */}
+          {/*  > */}
+          {/*    Cancel */}
+          {/*  </Button> */}
+          {/*  <Button */}
+          {/*    disabled={loading} */}
+          {/*    type="submit" */}
+          {/*    className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white" */}
+          {/*  > */}
+          {/*    Create */}
+          {/*  </Button> */}
+          {/* </div> */}
         </form>
       </Form>
     </div>
@@ -964,15 +967,15 @@ function ImageUploadSection({ images, onUpload, onContainerClick, fileInputRef, 
               className="size-full rounded-[10px] object-cover"
               onClick={() => handleCardClick(image)}
             />
-            <div className={'absolute right-1 top-1'}>
+            <div className="absolute right-1 top-1">
               <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(image);
-                  }}
-                  className=" flex size-6 p-1.5 items-center justify-center rounded-full bg-gray-300 	 text-white"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(image);
+                }}
+                className=" flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 	 text-white"
               >
-                <TrashIcon borderColor="#000"/>
+                <TrashIcon borderColor="#000" />
               </button>
             </div>
           </div>

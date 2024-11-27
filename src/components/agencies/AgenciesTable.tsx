@@ -5,7 +5,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import useAgencyColumns from '../hooks/agencies/useColumnAgency';
 import BaseTable from '../panel/BaseTable';
 
-export default function AgenciesTable() {
+export default function AgenciesTable({ locale }: { locale: string }) {
   const { agencies, getAgencies, meta } = useAgency();
   const columns = useAgencyColumns();
 
@@ -30,6 +30,7 @@ export default function AgenciesTable() {
       <BaseTable
         columns={columns}
         data={agencies}
+        locale={locale}
         meta={meta} // Pass meta to BaseTable
         onNextPage={handleNextPage} // Pass pagination functions to BaseTable
         onPreviousPage={handlePreviousPage}

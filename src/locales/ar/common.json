@@ -5,7 +5,22 @@
     "counter_link": "صفحة العداد",
     "portfolio_link": "صفحة المحفظة",
     "sign_in_link": "تسجيل الدخول",
-    "sign_up_link": "اشتراك"
+    "sign_up_link": "اشتراك",
+    "welcome_message": "مرحبًا!",
+    "happy_message": "سعيد لرؤيتك!"
+  },
+  "Actions": {
+    "search": "بحث",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "active": "نشط",
+    "deactivate": "غير نشط",
+    "next": "التالي",
+    "previous": "السابق",
+    "page": "صفحة",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "of": "من"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -89,13 +104,20 @@
     "adult_type": "بالغ",
     "children_type": "أطفال",
     "infant_type": "رضيع",
+    "adult_price": "سعر العرض للبالغين",
+    "children_price": "سعر العرض للأطفال",
+    "infant_price": "سعر العرض للرضع",
     "all_offers": "جميع العروض",
     "create_offer": "إنشاء عرض",
+    "edit_offer": "تعديل العرض",
+    "offer_detail": "تفاصيل العرض",
     "create": "إنشاء",
     "offer_name": "اسم العرض",
+    "agency_name": "اسم الوكالة ",
     "offer_price": "سعر العرض",
     "agency": "الوكالة",
     "category": "الفئة",
+    "destination": "السفر",
     "travel_destination": "وجهة السفر",
     "from_where": "من أين",
     "to_where": "إلى أين",
@@ -117,6 +139,12 @@
     "luggage_kq": "الأمتعة (كجم)",
     "date": "التاريخ*",
     "hours": "الساعات",
-    "return": "العودة"
+    "return": "العودة",
+    "details": "تفاصيل",
+    "additional_stops": "إذا كانت هناك محطات طيران إضافية، يرجى إضافتها.",
+    "created_at": "تاريخ الإنشاء",
+    "price": "السعر",
+    "visibility": "الرؤية",
+    "discount": "خصم"
   }
 }

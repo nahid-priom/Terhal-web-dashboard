@@ -47,7 +47,7 @@ export default function FloatingDatePicker({
           aria-label="Open date picker"
         >
           <CalendarIcon />
-          {displayDate ? format(displayDate, 'PPP') : <span>Pick a date</span>}
+          {displayDate ? format(displayDate, 'PPP') : <span>Choose date</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent

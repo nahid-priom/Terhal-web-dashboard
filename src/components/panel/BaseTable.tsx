@@ -1,7 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
+
 import { Spinner } from '@/components/common/loading';
+import RangeDatePicker from '@/components/common/RangeDatePicker';
+
 import { Button } from '../common/button';
 import { Input } from '../common/input';
 import {
@@ -21,7 +25,6 @@ import {
   TableRow,
 } from '../common/table';
 import { Search } from '../icons';
-import RangeDatePicker from "@/components/common/RangeDatePicker";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -45,6 +48,7 @@ interface DataTableProps<TData, TValue> {
   SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | undefined;toDate: Date | undefined }) => void;
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  locale: any;
   loading?: boolean;
   fetching?: boolean;
   meta?: Meta;
@@ -55,6 +59,7 @@ interface DataTableProps<TData, TValue> {
 export default function BaseTable<TData, TValue>({
   columns,
   data,
+  locale,
   SearchAction,
   fetching,
   loading,
@@ -70,14 +75,12 @@ export default function BaseTable<TData, TValue>({
   });
 
   const handleDateRangeChange = (
-      name: string,
-      range: { startDate: Date | undefined; endDate: Date | undefined }
+    name: string,
+    range: { startDate: Date | undefined; endDate: Date | undefined },
   ) => {
     console.log(`${name} updated`, range);
     setDateRange(range);
   };
-
-
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -94,11 +97,11 @@ export default function BaseTable<TData, TValue>({
   });
 
   useEffect(() => {
-    const hasSearchTermChanged =
-        debouncedSearchTerm !== lastSearchParams.current.search;
-    const hasDateRangeChanged =
-        dateRange.startDate?.getTime() !== lastSearchParams.current.fromDate?.getTime() ||
-        dateRange.endDate?.getTime() !== lastSearchParams.current.toDate?.getTime();
+    const hasSearchTermChanged
+        = debouncedSearchTerm !== lastSearchParams.current.search;
+    const hasDateRangeChanged
+        = dateRange.startDate?.getTime() !== lastSearchParams.current.fromDate?.getTime()
+        || dateRange.endDate?.getTime() !== lastSearchParams.current.toDate?.getTime();
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -114,6 +117,7 @@ export default function BaseTable<TData, TValue>({
     }
   }, [debouncedSearchTerm, dateRange, SearchAction]);
 
+  const a = useTranslations('Actions');
 
   return (
     <div>
@@ -122,7 +126,7 @@ export default function BaseTable<TData, TValue>({
           <form action="" className="mb-5 w-full min-w-[200px] lg:w-1/3">
             <Input
               name="search"
-              placeholder="Search"
+              placeholder={a('search')}
               Icon={Search}
               IconClassName="left-4  flex items-center justify-center h-full top-0 bottom-0"
               className="pl-10"
@@ -132,13 +136,14 @@ export default function BaseTable<TData, TValue>({
           </form>
         )}
 
-          <div className="mb-5 w-full flex justify-end xl:w-1/4">
-            <RangeDatePicker
-                name="dateRange"
-                range={dateRange}
-                setValue={handleDateRangeChange}
-            />
-          </div>
+        <div className="mb-5 flex w-full justify-end xl:w-1/4">
+          <RangeDatePicker
+            locale={locale}
+            name="dateRange"
+            range={dateRange}
+            setValue={handleDateRangeChange}
+          />
+        </div>
       </div>
 
       {loading && <Spinner />}
@@ -152,7 +157,7 @@ export default function BaseTable<TData, TValue>({
                   {headerGroup.headers.map(header => (
                     <TableHead
                       key={header.id}
-                      className="px-4 py-3 text-left text-sm font-medium text-gray-700"
+                      className="px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
                     >
                       {header.isPlaceholder
                         ? null
@@ -225,11 +230,11 @@ export default function BaseTable<TData, TValue>({
           </PaginationItem>
           <PaginationItem>
             <PaginationLink href="#">
-              Page
+              {a('page')}
               {' '}
               {meta.page}
               {' '}
-              of
+              {a('of')}
               {' '}
               {meta.pageCount}
             </PaginationLink>

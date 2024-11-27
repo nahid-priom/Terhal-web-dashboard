@@ -5,7 +5,22 @@
     "counter_link": "Counter",
     "portfolio_link": "Portfolio",
     "sign_in_link": "Sign in",
-    "sign_up_link": "Sign up"
+    "sign_up_link": "Sign up",
+    "welcome_message": "Welcome!",
+    "happy_message": "Happy to see you!"
+  },
+  "Actions": {
+    "search": "Search",
+    "edit": "Edit",
+    "delete": "Delete",
+    "active": "Active",
+    "deactivate": "Deactivate",
+    "next": "Next",
+    "previous": "Previous",
+    "page": "Page",
+    "cancel": "Cancel",
+    "save": "Save",
+    "of": "of"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
@@ -89,13 +104,20 @@
     "adult_type": "Adult",
     "children_type": "Children",
     "infant_type": "Infant",
+    "adult_price": "Offer price for Adult",
+    "children_price": "offer price for Children",
+    "infant_price": "Offer price for Infant",
     "all_offers": "All Offers",
     "create_offer": "Create Offer",
+    "edit_offer": "Edit Offer",
+    "offer_detail": "Offer detail",
     "create": "Create",
     "offer_name": "Offer Name",
+    "agency_name": "Agency Name",
     "offer_price": "Offer Price",
     "agency": "Agency",
     "category": "Category",
+    "destination": "Destination",
     "travel_destination": "Travel Destination",
     "from_where": "From Where",
     "to_where": "To Where",
@@ -117,6 +139,12 @@
     "luggage_kq": "Luggage (kg)",
     "date": "Date*",
     "hours": "Hours",
-    "return": "Return"
+    "return": "Return",
+    "details":"Details",
+    "additional_stops": "If there are additional flight stops, please add them.",
+    "created_at": "Created At",
+    "price": "Price",
+    "visibility": "Visibility",
+    "discount":"Discount"
   }
 }
