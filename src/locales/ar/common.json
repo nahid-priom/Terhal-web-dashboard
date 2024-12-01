@@ -139,7 +139,7 @@
     "without_flight": "عند اختيار هذا، ستكون الباقة بدون تذكرة طيران",
     "departure": "المغادرة",
     "airline_company": "شركة الطيران",
-    "airport_company": "شركة المطار",
+    "airport": "المطار",
     "flight_type": "نوع الرحلة",
     "luggage_kq": "الأمتعة (كجم)",
     "date": "التاريخ*",

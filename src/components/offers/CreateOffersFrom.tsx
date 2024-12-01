@@ -1,6 +1,5 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { router } from 'next/client';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
@@ -37,6 +36,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, PlusOutline, Return } from '../icons';
+import {useRouter} from "next/navigation";
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
@@ -51,6 +51,7 @@ export default function CreateOfferForm(props: any) {
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [role, setRole] = useState<string | null>(null);
+  const router = useRouter();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -213,7 +214,7 @@ export default function CreateOfferForm(props: any) {
     const { destination, ...rest } = { ...data, images: avatars };
     const [from, to] = data.destination.split('/');
     await createOffer({ from, to, ...rest });
-    router.push('/ar/panel/offers');
+    router.push(`/${locale}/panel/offers`);
   };
 
   const handleDelete = (image: any) => {
@@ -1136,7 +1137,7 @@ function AirportSelect({ form, airports, name = 'airline' }: AirportSelectProps)
         name={name}
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('airport_company')}</Label>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('airport')}</Label>
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>

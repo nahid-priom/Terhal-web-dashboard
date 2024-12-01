@@ -158,6 +158,37 @@ export interface IOfferDetail {
       isDeleted: boolean;
     }>;
     activities: Array<string>;
+    hotel : {
+      roomType: string;
+      data: {
+        id: string;
+        name: string;
+        address: {
+          id: string;
+          street: string;
+          city: string;
+          country: string;
+          postalCode: string;
+        },
+        amenities: [
+          {
+            id: string;
+            title: string;
+            icon: string;
+          }
+        ],
+        contactInfo: {
+          id: string;
+          phone: string;
+          email: string;
+        },
+        createdAt: string;
+        description: string;
+        images: [string];
+        starRating: number;
+        roomType: string
+      }
+    }
   }
 }
 interface IOfferListPayload {

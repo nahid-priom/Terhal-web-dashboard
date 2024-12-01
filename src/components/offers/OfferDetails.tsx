@@ -267,10 +267,10 @@ export default function OfferDetails({
             {/* </div> */}
 
             <div className="mb-4 w-full lg:w-1/2">
-              <OfferInfoCard title={t('hotel_name')} message="Hilton hotel" />
+              <OfferInfoCard title={t('hotel_name')} message={offer?.servicesIncluded?.hotel?.data?.name} />
             </div>
             <div className="w-full lg:w-1/2">
-              <OfferInfoCard title={t('type_of_room')} message="Room type" />
+              <OfferInfoCard title={t('type_of_room')} message={offer?.servicesIncluded?.hotel?.roomType} />
             </div>
           </div>
 
@@ -387,7 +387,7 @@ export default function OfferDetails({
                 <Button
                   onClick={() => {
                     deleteOffer(offerId);
-                    router.push('/ar/panel/offers');
+                    router.push(`/${locale}/panel/offers`);
                   }}
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"

@@ -139,7 +139,7 @@
     "without_flight": "When you choose this, your travel package will be without airplane ticket",
     "departure": "Departure",
     "airline_company": "Airline Company",
-    "airport_company": "Airport Company",
+    "airport": "Airport",
     "flight_type": "Flight Type",
     "luggage_kq": "Luggage (kg)",
     "date": "Date*",

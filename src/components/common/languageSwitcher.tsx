@@ -13,7 +13,7 @@ const LanguageSwitcher = ({ locale }: { locale: string }) => {
 
   // Map of languages and corresponding flags
   const languages = {
-    en: { flag: 'fi fi-gb', label: 'English' },
+    en: { flag: 'fi fi-us', label: 'English' },
     ar: { flag: 'fi fi-kw', label: 'Arabic' },
   };
 
