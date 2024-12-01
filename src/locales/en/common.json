@@ -150,7 +150,9 @@
     "created_at": "Created At",
     "price": "Price",
     "visibility": "Visibility",
-    "discount":"Discount"
+    "discount":"Discount",
+    "delete_title": "Are you sure to delete this offer?",
+    "delete_des": "If you delete this offer, you will not be able to get it back"
   },
   "Agency": {
     "agencies": "Agencies",
