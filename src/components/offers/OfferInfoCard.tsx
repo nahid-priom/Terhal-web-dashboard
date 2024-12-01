@@ -2,7 +2,7 @@ import React from 'react';
 
 interface IOfferInfoCardProps {
   title: string;
-  message: string;
+  message: any;
 }
 
 export default function OfferInfoCard({
@@ -12,7 +12,7 @@ export default function OfferInfoCard({
   return (
     <div className="w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
       <p className="mb-2 text-sm font-normal text-[#51525C]">{title}</p>
-      <p className="text-base font-medium text-[#667085]">{message}</p>
+      <p className="text-base font-medium text-[#667085] capitalize">{message}</p>
     </div>
   );
 }

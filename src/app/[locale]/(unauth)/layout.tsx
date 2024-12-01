@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
 import { Button } from '@/components/common/button';
+import LanguageSwitcher from "@/components/common/languageSwitcher";
 
 export default function Layout(props: {
   children: React.ReactNode;
@@ -29,6 +30,8 @@ export default function Layout(props: {
             />
           </div>
           <div className="flex items-center justify-between gap-3">
+            <LanguageSwitcher locale={props.params.locale} />
+
             <div className="hidden h-10 w-fit items-center justify-center rounded-md border border-solid border-[#E4E7EC]">
               <Button>Sign up</Button>
             </div>
