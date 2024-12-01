@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import LanguageSwitcher from '@/components/common/languageSwitcher';
 import { Bell, Chat } from '@/components/icons';
 import { AppSidebar } from '@/components/panel/AppSidebar';
 import { SidebarProvider, SidebarTrigger } from '@/components/panel/Sidebar';
@@ -32,6 +33,10 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
                     {t('happy_message')}
                   </p>
                 </div>
+              </div>
+
+              <div>
+                <LanguageSwitcher locale={props.params.locale} />
               </div>
               <div className="hidden items-center justify-between gap-3">
                 <div className="flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">

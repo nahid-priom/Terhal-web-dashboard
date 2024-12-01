@@ -4,9 +4,17 @@ export default {
   content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      // fontFamily: {
+      //   sans: ['Inter', 'sans-serif'], // Custom font
+      //   serif: ['Merriweather', 'serif'],
+      // },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'], // Custom font
-        serif: ['Merriweather', 'serif'],
+        arabic: ['Arabic-Light', 'sans-serif'],
+        'arabic-bold': ['Arabic-Bold', 'sans-serif'],
+        'arabic-medium': ['Arabic-Medium', 'sans-serif'],
+        english: ['English-Light', 'sans-serif'],
+        'english-bold': ['English-Bold', 'sans-serif'],
+        'english-medium': ['English-Medium', 'sans-serif'],
       },
       fontSize: {
         'xxs': ['10px', '12px'],

@@ -1,5 +1,4 @@
 'use client';
-import Autoplay from 'embla-carousel-autoplay';
 import {
   CalendarRange,
   ChevronLeft,
@@ -19,120 +18,293 @@ import {
   AvatarFallback,
   AvatarImage,
 } from '@/components/common/avatar';
-import { CardContent } from '@/components/common/card';
-import type {
-  CarouselApi,
-} from '@/components/common/carousel';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/common/carousel';
+import { Button } from '@/components/common/button';
+import { Dialog, DialogContent, DialogPortal, DialogTrigger } from '@/components/common/dialog';
 import { Share } from '@/components/icons';
 import { dateFormatterWithMonth } from '@/utils/date';
 
-export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
-  const [api, setApi] = React.useState<CarouselApi>();
-  const [current, setCurrent] = React.useState(0);
-  const [__, setCount] = React.useState(0);
+export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;locale: string }) {
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
 
-  const plugin = React.useRef(
-    Autoplay({ delay: 2000, stopOnInteraction: true }),
-  );
-
-  React.useEffect(() => {
-    if (!api) {
-      return;
+  function ImagesGrid(props: any) {
+    const length = props?.data.length;
+    if (length === 1) {
+      return (
+        <div className="w-full rounded-2xl border">
+          <Image
+            src={props.data[0]}
+            alt={offer.name}
+            width={800}
+            height={500}
+            unoptimized
+            className="h-[60vh] w-full rounded-2xl object-cover"
+          />
+        </div>
+      );
     }
+    else if (length === 2) {
+      return (
+        <div className="flex w-full gap-1 rounded-2xl border">
+          <div className="w-1/2">
+            <Image
+              src={props.data[0]}
+              alt={offer.name}
+              width={800}
+              height={500}
+              unoptimized
+              className="h-[60vh] w-full object-cover ltr:rounded-l-2xl rtl:rounded-r-2xl"
+            />
+          </div>
+          <div className="w-1/2">
+            <Image
+              src={props.data[1]}
+              alt={offer.name}
+              width={800}
+              height={500}
+              unoptimized
+              className="h-[60vh] w-full object-cover ltr:rounded-r-2xl rtl:rounded-l-2xl"
+            />
+          </div>
+        </div>
+      );
+    }
+    else if (length === 3) {
+      return (
+        <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
+          <div className="w-1/2">
+            <Image
+              src={props.data[0]}
+              alt={offer.name}
+              width={800}
+              height={500}
+              unoptimized
+              className="h-[60vh] w-full object-cover ltr:rounded-r-2xl rtl:rounded-l-2xl"
+            />
+          </div>
+          <div className="flex w-1/2 flex-col gap-1">
+            <div className="w-full">
+              <Image
+                src={props.data[1]}
+                alt={offer.name}
+                width={800}
+                height={500}
+                unoptimized
+                className="h-[30vh] w-full object-cover ltr:rounded-tl-2xl rtl:rounded-tr-2xl"
+              />
+            </div>
+            <div className="w-full">
+              <Image
+                src={props.data[2]}
+                alt={offer.name}
+                width={800}
+                height={500}
+                unoptimized
+                className="h-[30vh] w-full object-cover ltr:rounded-bl-2xl rtl:rounded-br-2xl"
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+    else if (length === 4) {
+      return (
+        <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
+          <div className="flex w-1/2 flex-col gap-1">
+            <div className="w-full">
+              <Image
+                src={props.data[0]}
+                alt={offer.name}
+                width={800}
+                height={500}
+                unoptimized
+                className="h-[30vh] w-full object-cover ltr:rounded-tr-2xl  rtl:rounded-tl-2xl"
+              />
+            </div>
+            <div className="w-full">
+              <Image
+                src={props.data[1]}
+                alt={offer.name}
+                width={800}
+                height={500}
+                unoptimized
+                className="h-[30vh] w-full object-cover ltr:rounded-br-2xl rtl:rounded-bl-2xl"
+              />
+            </div>
+          </div>
+          <div className="flex w-1/2 flex-col gap-1">
+            <div className="w-full">
+              <Image
+                src={props.data[2]}
+                alt={offer.name}
+                width={800}
+                height={500}
+                unoptimized
+                className="h-[30vh] w-full object-cover ltr:rounded-tl-2xl rtl:rounded-tr-2xl"
+              />
+            </div>
+            <div className="w-full">
+              <Image
+                src={props.data[3]}
+                alt={offer.name}
+                width={800}
+                height={500}
+                unoptimized
+                className="h-[30vh] w-full object-cover  ltr:rounded-bl-2xl rtl:rounded-br-2xl"
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+    else if (length === 5) {
+      return (
+        <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
+          <div className="relative w-1/2">
+            <Image
+              src={props.data[0]}
+              alt={offer.name}
+              width={800}
+              height={500}
+              unoptimized
+              className="h-[60.5vh] w-full object-cover ltr:rounded-r-2xl rtl:rounded-l-2xl"
+            />
 
-    setCount(api.scrollSnapList().length);
-    setCurrent(api.selectedScrollSnap() + 1);
-
-    api.on('select', () => {
-      setCurrent(api.selectedScrollSnap() + 1);
-    });
-  }, [api]);
+            <Dialog>
+              <div className="absolute bottom-4 ltr:right-4 rtl:left-4">
+                <DialogTrigger asChild>
+                  <Button className="w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white">
+                    {a('show_all_photos')}
+                  </Button>
+                </DialogTrigger>
+              </div>
+              <DialogPortal>
+                <DialogContent
+                  className="max-w-4xl overflow-auto bg-white"
+                  style={{
+                    maxHeight: '90vh',
+                  }}
+                >
+                  <div className="my-3 text-3xl font-bold">
+                    All photos
+                  </div>
+                  <div className="grid grid-cols-4 gap-4">
+                    {props.data.map((src: any, index: any) => (
+                      <div key={index} className="w-full">
+                        <Image
+                          src={src}
+                          alt={`offer image ${index + 1}`}
+                          width={800}
+                          height={500}
+                          unoptimized
+                          className="w-full rounded-lg object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </DialogContent>
+              </DialogPortal>
+            </Dialog>
+          </div>
+          <div className="w-1/2">
+            <div className="flex w-full flex-row-reverse gap-1">
+              <div className="flex w-1/2 flex-col gap-1">
+                <div className="w-full">
+                  <Image
+                    src={props.data[1]}
+                    alt={offer.name}
+                    width={800}
+                    height={500}
+                    unoptimized
+                    className="h-[30vh] w-full  object-cover"
+                  />
+                </div>
+                <div className="w-full">
+                  <Image
+                    src={props.data[2]}
+                    alt={offer.name}
+                    width={800}
+                    height={500}
+                    unoptimized
+                    className="h-[30vh] w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div className="flex w-1/2 flex-col gap-1">
+                <div className="w-full">
+                  <Image
+                    src={props.data[3]}
+                    alt={offer.name}
+                    width={800}
+                    height={500}
+                    unoptimized
+                    className="h-[30vh] w-full object-cover  ltr:rounded-tl-2xl rtl:rounded-tr-2xl"
+                  />
+                </div>
+                <div className="w-full">
+                  <Image
+                    src={props.data[4]}
+                    alt={offer.name}
+                    width={800}
+                    height={500}
+                    unoptimized
+                    className="h-[30vh] w-full object-cover ltr:rounded-bl-2xl rtl:rounded-br-2xl"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    else {
+      return null;
+    }
+  }
 
   return (
     <div className="relative">
       <div className=" w-full overflow-hidden"></div>
       <div className="w-full  overflow-hidden rounded-md">
         <div className="mx-auto ">
-          {offer.images.length > 0 && (
-            <Carousel
-              setApi={setApi}
-              className="w-full"
-              plugins={[plugin.current]}
-              onMouseEnter={plugin.current.stop}
-              onMouseLeave={plugin.current.reset}
-            >
-              <div className=" relative rounded-xl">
-                <CarouselContent>
-                  {offer.images.map((img, index) => (
-                    <CarouselItem key={index}>
-                      <CardContent className="flex items-center justify-center p-6">
-                        <Image
-                          src={img}
-                          alt={offer.name}
-                          width={800}
-                          height={500}
-                          unoptimized
-                          className="h-fit max-h-[35vh] w-full object-contain"
-                        />
-                      </CardContent>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="absolute left-0 top-0 size-full">
-                  <div className="mx-4 flex items-center justify-between">
-                    <Link href="/ar">
-                      <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
-                        <ChevronLeft className="text-white" />
-                      </div>
-                    </Link>
-                    <div className="flex gap-3">
-                      <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
-                        <Share />
-                      </div>
-                      <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
-                        <Heart className="text-white" />
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="absolute -bottom-[10%] flex w-full justify-center gap-2 rounded-full bg-transparent p-1">
-                    <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-3 py-2 text-[14px] font-medium text-[#353535]">
-                      20%
-                      {' '}
-                      {t('discount')}
-                    </p>
-                  </div>
+          <div className="relative size-full">
+            <div className="mx-4 flex items-center justify-between">
+              <Link href="/ar">
+                <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066] rtl:rotate-180">
+                  <ChevronLeft className="text-white" />
                 </div>
-              </div>
-              <CarouselPrevious className="absolute left-3 rounded-md" />
-              <CarouselNext className="absolute right-3 rounded-md" />
-            </Carousel>
-          )}
-          <div className="text-muted-foreground py-2 text-center text-sm">
-            <div className="text-muted-foreground py-2 text-center text-sm">
-              <div className="flex w-full items-center justify-center">
-                {offer.images.map((_, i) => (
-                  <span
-                    key={i}
-                    className={`size-1 rounded-full border-2 border-solid border-7cb-200 p-1 ${i == current - 1 && 'bg-122-400'}`}
-                  />
-                ))}
+              </Link>
+              <div className="flex gap-3">
+                <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
+                  <Share />
+                </div>
+                <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
+                  <Heart className="text-white" />
+                </div>
               </div>
             </div>
           </div>
+
+          <div className="my-4 space-y-4 px-3 lg:mx-10">
+            <ImagesGrid data={offer?.images || []} alt={offer?.name || 'Offer Image'} />
+          </div>
+
+          <div className="m-2 flex w-full justify-center gap-2 rounded-full bg-transparent">
+            <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-3 py-2 text-[14px] font-medium text-[#353535]">
+              20%
+              {' '}
+              {t('discount')}
+            </p>
+          </div>
+
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <h4 className="text-xl font-medium text-[#3D3D3D] md:text-[36px] ">
               {offer.name}
             </h4>
-            <div className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]">
+            <div
+              className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]"
+            >
               <div className="flex items-center justify-start gap-3">
                 <h4 className="text-[14px] font-normal">
                   {t('adult_type')}
@@ -173,7 +345,9 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
 
             <div className="my-3 flex items-start justify-start gap-5">
               <div className="rounded-full">
-                <div className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]">
+                <div
+                  className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
+                >
                   <MapPin className="h-6" />
                   <p className="mt-4 text-[14px] font-normal text-[#3D3D3D]">
                     {offer.from}
@@ -184,7 +358,9 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
                 </div>
               </div>
               <div className="rounded-full">
-                <div className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]">
+                <div
+                  className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
+                >
                   <CalendarRange />
                   <p className="text-[14px] font-[400] text-[#888888]">
                     {dateFormatterWithMonth(offer.startDate as unknown as Date)}
@@ -201,16 +377,18 @@ export default function OfferDetail({ offer }: { offer: IOfferDetail }) {
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
               <h4 className="text-lg font-medium text-[#3D3D3D]">{t('agency')}</h4>
-              <Link href={`/ar/agency/${offer.agency.id}`}>
+              <Link href={`/${locale}/agency/${offer.agency.id}`}>
                 <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
                   {t('details')}
-                  {/* <div className={locale === 'ar' ? 'rotate-180' : ''}> */}
-                  <ChevronRight />
-                  {/* </div> */}
+                  <div className="rtl:rotate-180">
+                    <ChevronRight />
+                  </div>
                 </h4>
               </Link>
             </div>
-            <div className="flex items-center justify-between rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-5 py-1">
+            <div
+              className="flex items-center justify-between rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-5 py-1"
+            >
               <div className="flex flex-[4] items-center justify-start gap-2">
                 <Avatar className="flex size-12 items-center justify-center overflow-hidden rounded-full ring-1 ">
                   <AvatarImage

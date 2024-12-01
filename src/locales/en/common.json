@@ -14,13 +14,16 @@
     "edit": "Edit",
     "delete": "Delete",
     "active": "Active",
+    "create": "Create",
     "deactivate": "Deactivate",
     "next": "Next",
     "previous": "Previous",
     "page": "Page",
     "cancel": "Cancel",
     "save": "Save",
-    "of": "of"
+    "of": "of",
+    "select_date" : "Select Date",
+    "show_all_photos": "Show All Photos"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
@@ -125,6 +128,7 @@
     "start_date": "Start Date*",
     "end_date": "End Date*",
     "images": "Images",
+    "package": "Package",
     "package_type": "Package Type",
     "type_of_package": "Type of Package",
     "hotel": "Hotel",
@@ -135,6 +139,7 @@
     "without_flight": "When you choose this, your travel package will be without airplane ticket",
     "departure": "Departure",
     "airline_company": "Airline Company",
+    "airport_company": "Airport Company",
     "flight_type": "Flight Type",
     "luggage_kq": "Luggage (kg)",
     "date": "Date*",
@@ -146,5 +151,12 @@
     "price": "Price",
     "visibility": "Visibility",
     "discount":"Discount"
+  },
+  "Agency": {
+    "agencies": "Agencies",
+    "agency_name": "Agency Name",
+    "agency_username": "Agency Username",
+    "number_of_offers": "Number of Offers",
+    "visibility": "Visibility"
   }
 }

@@ -1,12 +1,15 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { router } from 'next/client';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
+
 import type { IAirline } from '@/apis/airlines';
 import type { IAirport } from '@/apis/airports';
 import type { ICategory } from '@/apis/categories';
+import type { IHotel } from '@/apis/hotel';
 import { Checkbox } from '@/components/common/checkbox';
 import { Dialog, DialogContent, DialogPortal } from '@/components/common/dialog';
 import FloatingDatePicker from '@/components/common/floatingDatePicker';
@@ -15,6 +18,7 @@ import { Spinner } from '@/components/common/loading';
 import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCategories } from '@/components/hooks/categories/useCategories';
+import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -33,8 +37,6 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, PlusOutline, Return } from '../icons';
-import {useHotels} from "@/components/hooks/hotels/useHotels";
-import {IHotel} from "@/apis/hotel";
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
@@ -44,7 +46,7 @@ export default function CreateOfferForm(props: any) {
   const { getCategories, categories } = useCategories();
   const { getAirlines, airlines } = useAirlines();
   const { getAirports, airports } = useAirports();
-  const { getHotels, hotels} = useHotels();
+  const { getHotels, hotels } = useHotels();
 
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
@@ -134,6 +136,10 @@ export default function CreateOfferForm(props: any) {
             },
           },
         ],
+        hotel: {
+          data: '',
+          roomType: '',
+        },
       },
     },
   });
@@ -204,11 +210,10 @@ export default function CreateOfferForm(props: any) {
   };
 
   const onSubmit = async (data: any) => {
-    console.log(data);
     const { destination, ...rest } = { ...data, images: avatars };
     const [from, to] = data.destination.split('/');
     await createOffer({ from, to, ...rest });
-    // router.push('/ar/panel/offers');
+    router.push('/ar/panel/offers');
   };
 
   const handleDelete = (image: any) => {
@@ -403,19 +408,19 @@ export default function CreateOfferForm(props: any) {
 
                 <div className="w-full lg:w-2/4 lg:min-w-[450px]">
                   <div
-                    className="mb-5 flex items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
+                    className="mb-5 flex items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
                   >
                     <Checkbox name="withoutHotel" />
-                    <Label className="text-sm font-normal text-[#344054]">
+                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
                       {t('without_hotel')}
                     </Label>
                   </div>
 
                   <div className="mb-4 w-full">
-                    <HotelSelect form={form} hotels={hotels}/>
+                    <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
                   </div>
                   <div className="w-full">
-                    <RoomTypeSelect form={form} />
+                    <RoomTypeSelect form={form} name="servicesIncluded.hotel.roomType" />
                   </div>
                 </div>
               </div>
@@ -428,10 +433,10 @@ export default function CreateOfferForm(props: any) {
                 </div>
 
                 <div
-                  className="mb-5 flex  w-full items-center space-x-2 rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
+                  className="mb-5 flex  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
                 >
                   <Checkbox name="withoutHotel" />
-                  <Label className="text-sm font-normal text-[#344054]">
+                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
                     {t('without_flight')}
                   </Label>
                 </div>
@@ -836,69 +841,70 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
   );
 }
 
-
 interface HotelSelectProps {
   form: any;
   hotels: IHotel[];
+  name: string;
 }
 
-function HotelSelect({ form, hotels }: HotelSelectProps) {
-  const t = useTranslations("Offer");
-  const [searchTerm, setSearchTerm] = useState("");
+function HotelSelect({ form, hotels, name }: HotelSelectProps) {
+  const t = useTranslations('Offer');
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Filter hotels based on search term
-  const filteredHotels = hotels.filter((hotel) =>
-      hotel.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredHotels = hotels.filter(hotel =>
+    hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
-      <div>
-        <FormField
-            control={form.control}
-            name="hotel"
-            render={({ field }) => (
-                <FormItem>
-                  <Label className="ml-0 text-sm font-medium text-[#344054]">
-                    {t("hotel_name")}
-                  </Label>
-                  <FormControl>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select Hotel" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {/* Search input */}
-                        <div className="p-2">
-                          <input
-                              type="text"
-                              placeholder="Search..."
-                              value={searchTerm}
-                              onChange={(e) => setSearchTerm(e.target.value)}
-                              className="w-full px-3 py-2 border rounded-md text-sm focus:outline-none"
-                          />
+    <div>
+      <FormField
+        control={form.control}
+        name={name}
+        render={({ field }) => (
+          <FormItem>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {t('hotel_name')}
+            </Label>
+            <FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Hotel" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Search input */}
+                  <div className="p-2">
+                    <input
+                      type="text"
+                      placeholder="Search..."
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+                    />
+                  </div>
+                  {/* Filtered items */}
+                  {filteredHotels.length > 0
+                    ? (
+                        filteredHotels.map(hotel => (
+                          <SelectItem key={hotel.id} value={hotel.id}>
+                            {hotel.name}
+                          </SelectItem>
+                        ))
+                      )
+                    : (
+                        <div className="p-2 text-sm text-gray-500">
+                          No results found
                         </div>
-                        {/* Filtered items */}
-                        {filteredHotels.length > 0 ? (
-                            filteredHotels.map((hotel) => (
-                                <SelectItem key={hotel.id} value={hotel.id}>
-                                  {hotel.name}
-                                </SelectItem>
-                            ))
-                        ) : (
-                            <div className="p-2 text-sm text-gray-500">
-                              No results found
-                            </div>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                </FormItem>
-            )}
-        />
-      </div>
+                      )}
+                </SelectContent>
+              </Select>
+            </FormControl>
+          </FormItem>
+        )}
+      />
+    </div>
   );
 }
-
 
 interface PackageSelectProps {
   form: any;
@@ -1037,16 +1043,17 @@ function DestinationToSelect({ form }: DestinationSelectProps) {
 
 interface RoomTypeSelectProps {
   form: any;
+  name: string;
 }
 
-function RoomTypeSelect({ form }: RoomTypeSelectProps) {
+function RoomTypeSelect({ form, name }: RoomTypeSelectProps) {
   const t = useTranslations('Offer');
 
   return (
     <div>
       <FormField
         control={form.control}
-        name="roomType"
+        name={name}
         render={({ field }) => (
           <FormItem>
             <Label className="ml-0 text-sm font-medium text-[#344054]">{t('type_of_room')}</Label>
@@ -1057,10 +1064,11 @@ function RoomTypeSelect({ form }: RoomTypeSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="SINGLE">single</SelectItem>
-                <SelectItem value="DOUBLE">double</SelectItem>
-                <SelectItem value="SUITE">suite</SelectItem>
-                <SelectItem value="DELUXE">deluxe</SelectItem></SelectContent>
+                <SelectItem value="single">Single</SelectItem>
+                <SelectItem value="double">Double</SelectItem>
+                <SelectItem value="suite">Suite</SelectItem>
+                <SelectItem value="deluxe">Deluxe</SelectItem>
+              </SelectContent>
             </Select>
           </FormItem>
         )}
@@ -1128,7 +1136,7 @@ function AirportSelect({ form, airports, name = 'airline' }: AirportSelectProps)
         name={name}
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('airline_company')}</Label>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('airport_company')}</Label>
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
@@ -1212,8 +1220,12 @@ function KQTypeSelect({ form, name }: KQTypeSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="1">1</SelectItem>
-                <SelectItem value="2">2</SelectItem>
+                <SelectItem value="5">5</SelectItem>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="15">15</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="25">25</SelectItem>
+                <SelectItem value="30">30</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>
@@ -1246,10 +1258,30 @@ function HoursSelect({ form, name }: HoursSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="1">1 A.M</SelectItem>
-                <SelectItem value="2">2 A.M</SelectItem>
-                <SelectItem value="3">3 A.M</SelectItem>
-                <SelectItem value="4">4 A.M</SelectItem>
+                <SelectItem value="00:00">00:00</SelectItem>
+                <SelectItem value="01:00">01:00</SelectItem>
+                <SelectItem value="02:00">02:00</SelectItem>
+                <SelectItem value="03:00">03:00</SelectItem>
+                <SelectItem value="04:00">04:00</SelectItem>
+                <SelectItem value="05:00">05:00</SelectItem>
+                <SelectItem value="06:00">06:00</SelectItem>
+                <SelectItem value="07:00">07:00</SelectItem>
+                <SelectItem value="08:00">08:00</SelectItem>
+                <SelectItem value="09:00">09:00</SelectItem>
+                <SelectItem value="10:00">10:00</SelectItem>
+                <SelectItem value="11:00">11:00</SelectItem>
+                <SelectItem value="12:00">12:00</SelectItem>
+                <SelectItem value="13:00">13:00</SelectItem>
+                <SelectItem value="14:00">14:00</SelectItem>
+                <SelectItem value="15:00">15:00</SelectItem>
+                <SelectItem value="16:00">16:00</SelectItem>
+                <SelectItem value="17:00">17:00</SelectItem>
+                <SelectItem value="18:00">18:00</SelectItem>
+                <SelectItem value="19:00">19:00</SelectItem>
+                <SelectItem value="20:00">20:00</SelectItem>
+                <SelectItem value="21:00">21:00</SelectItem>
+                <SelectItem value="22:00">22:00</SelectItem>
+                <SelectItem value="23:00">23:00</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>

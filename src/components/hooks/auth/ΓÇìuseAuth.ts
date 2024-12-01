@@ -10,14 +10,14 @@ export const useAuth = () => {
 	const [loading, setLoading] = useState(false);
 	const auth = new Auth(axiosInstance);
 
-	const loginSubmit = async (data: Readonly<ILogin>) => {
+	const loginSubmit = async (data: Readonly<ILogin>, locale?: string) => {
 		try {
 			setLoading(true);
 			const resp = await auth.login(data);
 			localStorage.setItem("accessToken", resp.data.accessToken);
 			localStorage.setItem("refreshToken", resp.data.refreshToken);
 			localStorage.setItem("role", resp.data.role);
-			router.push("/ar/panel");
+			router.push(`/${locale}/panel`);
 			toast({
 				description: "Welcome to panel",
 			});
