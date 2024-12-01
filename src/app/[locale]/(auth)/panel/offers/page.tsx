@@ -23,7 +23,6 @@ export default function OffersListPage({
           <Button className="flex cursor-pointer items-center gap-1 rounded-[12px] bg-[#5E9EA6] text-white">
             <p>
               {t('create_offer')}
-              r
             </p>
             <div className="flex items-center [&>svg]:pl-2 [&>svg]:pt-1">
               <Plus />

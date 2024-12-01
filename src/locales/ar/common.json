@@ -14,13 +14,16 @@
     "edit": "تعديل",
     "delete": "حذف",
     "active": "نشط",
+    "create": "إنشاء",
     "deactivate": "غير نشط",
     "next": "التالي",
     "previous": "السابق",
     "page": "صفحة",
     "cancel": "إلغاء",
     "save": "حفظ",
-    "of": "من"
+    "of": "من",
+    "select_date": "اختر التاريخ",
+    "show_all_photos": "عرض جميع الصور"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -125,6 +128,7 @@
     "start_date": "تاريخ البداية*",
     "end_date": "تاريخ النهاية*",
     "images": "الصور",
+    "package": "الباقة",
     "package_type": "نوع الباقة",
     "type_of_package": "نوع الباقة",
     "hotel": "الفندق",
@@ -135,6 +139,7 @@
     "without_flight": "عند اختيار هذا، ستكون الباقة بدون تذكرة طيران",
     "departure": "المغادرة",
     "airline_company": "شركة الطيران",
+    "airport_company": "شركة المطار",
     "flight_type": "نوع الرحلة",
     "luggage_kq": "الأمتعة (كجم)",
     "date": "التاريخ*",
@@ -146,5 +151,12 @@
     "price": "السعر",
     "visibility": "الرؤية",
     "discount": "خصم"
+  },
+  "Agency": {
+    "agencies": "الوكالات",
+    "agency_name": "اسم الوكالة",
+    "agency_username": "اسم مستخدم الوكالة",
+    "number_of_offers": "عدد العروض",
+    "visibility": "الرؤية"
   }
 }

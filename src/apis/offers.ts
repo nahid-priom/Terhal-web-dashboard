@@ -58,7 +58,6 @@ export interface IOfferDetail {
   imagesId: string[];
   status: 'active' | 'deactive';
   createdAt: string;
-
   // agency and category can either be an object with detailed information or just a string (ID)
   agency: {
     id: string;
@@ -79,6 +78,87 @@ export interface IOfferDetail {
     createdAt: string;
     updatedAt: string;
   };
+
+  servicesIncluded :{
+    flights: Array<{
+      id: string;
+      flightType: string;
+      segments: Array<{
+        segmentNumber: number;
+        flightNumber: string;
+        airline: {
+          id: string;
+          name: string;
+          iataCode: string;
+          icaoCode: string;
+          contactInfo: {
+            phone: string;
+            email: string;
+            address: string;
+          };
+          createdAt: string;
+        };
+        luggageKG: number;
+        from: {
+          airport: {
+            id: string;
+            name: string;
+            city: string;
+            country: string;
+            iataCode: string;
+            icaoCode: string;
+            timeZone: string;
+            coordinates: {
+              latitude: number;
+              longitude: number;
+            };
+            createdAt: string;
+          };
+          destination: string;
+          date: string;
+          hour: string;
+        };
+        to: {
+          airport: {
+            id: string;
+            name: string;
+            city: string;
+            country: string;
+            iataCode: string;
+            icaoCode: string;
+            timeZone: string;
+            coordinates: {
+              latitude: number;
+              longitude: number;
+            };
+            createdAt: string;
+          };
+          destination: string;
+          date: string;
+          hour: string;
+        };
+        durationMinutes: number;
+        class: string;
+        fareDetails: {
+          price: number;
+          currency: string;
+          fareRules: string;
+        };
+      }>;
+      carryOnIncluded: boolean;
+      baggageIncluded: boolean;
+      nonExchangeable: boolean;
+      nonRefundable: boolean;
+      class: string;
+      fareDetails: {
+        price: number;
+        currency: string;
+        fareRules: string;
+      };
+      isDeleted: boolean;
+    }>;
+    activities: Array<string>;
+  }
 }
 interface IOfferListPayload {
   pagination?: {

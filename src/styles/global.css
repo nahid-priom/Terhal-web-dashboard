@@ -55,3 +55,81 @@ html[dir='ltr'] {
 [dir='ltr'] {
   text-align: left;
 }
+
+
+
+/* Arabic Fonts */
+@font-face {
+  font-family: 'Arabic-Bold';
+  src: url('/fonts/ar/GE_SS_Two_Bold.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Arabic-Light';
+  src: url('/fonts/ar/GE_SS_Two_Light.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Arabic-Medium';
+  src: url('/fonts/ar/GE_SS_Two_Medium.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+}
+
+/* English Fonts */
+@font-face {
+  font-family: 'English-Bold';
+  src: url('/fonts/en/GOTHAM-BOLD.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'English-Light';
+  src: url('/fonts/en/GOTHAM-LIGHT.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'English-Medium';
+  src: url('/fonts/en/GOTHAM-MEDIUM.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+}
+
+/* Arabic Styles */
+.ar {
+  font-family: 'Arabic-Light', sans-serif;
+  font-weight: 300;
+}
+
+.ar-bold {
+  font-family: 'Arabic-Bold', sans-serif;
+  font-weight: bold;
+}
+
+.ar-medium {
+  font-family: 'Arabic-Medium', sans-serif;
+  font-weight: 500;
+}
+
+/* English Styles */
+.en {
+  font-family: 'English-Light', sans-serif;
+  font-weight: 300;
+}
+
+.en-bold {
+  font-family: 'English-Bold', sans-serif;
+  font-weight: bold;
+}
+
+.en-medium {
+  font-family: 'English-Medium', sans-serif;
+  font-weight: 500;
+}

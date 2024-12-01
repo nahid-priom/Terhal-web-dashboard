@@ -54,6 +54,10 @@ const CreateOfferSchema = Yup.object().shape({
         ),
       }),
     ),
+    hotel: Yup.object().shape({
+      data: Yup.string().optional(),
+      roomType: Yup.string().optional(),
+    }),
   }),
 });
 

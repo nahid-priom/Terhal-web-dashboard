@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IAgencySchema } from '@/apis/users';
@@ -9,26 +10,27 @@ import { Eye } from '@/components/icons';
 
 export default function useAgencyColumns() {
   const { onUpdateAgency, getAgencies, meta } = useAgency();
+  const t = useTranslations('Agency');
 
   const columns = useMemo(
     () =>
       [
         {
           accessorKey: 'agencyName',
-          header: 'Agency name',
+          header: t('agency_name'),
         },
         {
           accessorKey: 'username',
-          header: 'Agency username',
+          header: t('agency_username'),
         },
         {
           accessorKey: 'numberOfOffers',
-          header: 'Number of offers',
+          header: t('number_of_offers'),
           cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
         },
         {
           accessorKey: 'status',
-          header: 'Visibility',
+          header: t('visibility'),
           cell: ({ row }) => (
             <Switch
               checked={row.original.status === 'active'}

@@ -2,6 +2,7 @@ import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 
 import { format } from 'date-fns';
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import type { RangeKeyDict } from 'react-date-range';
 import { DateRange } from 'react-date-range';
@@ -41,6 +42,7 @@ export default function RangeDatePicker({
   }
 
   const isRangeSelected = selectedRange.startDate && selectedRange.endDate;
+  const a = useTranslations('Actions');
 
   function formatDateRange(startDate: Date, endDate: Date): string {
     if (format(startDate, 'MMMM') === format(endDate, 'MMMM')) {
@@ -59,7 +61,7 @@ export default function RangeDatePicker({
       >
         {isRangeSelected
           ? formatDateRange(selectedRange.startDate!, selectedRange.endDate!)
-          : 'Select Date'}
+          : `${a('select_date')}`}
       </button>
       {open && (
         <div dir="ltr" className={'absolute  z-50 bg-white shadow p-2 rounded mt-2  ' + `${locale === 'ar' ? 'left-0' : 'right-0'}`}>

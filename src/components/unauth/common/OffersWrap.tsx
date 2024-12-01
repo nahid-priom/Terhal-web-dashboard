@@ -1,39 +1,51 @@
 'use client';
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-import {Skeleton} from '@/components/common/skeleton';
-import {useCategories} from '@/components/hooks/categories/useCategories';
-import {useOffers} from '@/components/hooks/offers/useOffers';
+import { Skeleton } from '@/components/common/skeleton';
+import { useCategories } from '@/components/hooks/categories/useCategories';
+import { useOffers } from '@/components/hooks/offers/useOffers';
 
 import CategoryCard from './CategoryCard';
 import OfferCard from './OfferCard';
 
-export default function OffersWrap({agency}: { agency?: string }) {
-    const {offers, getOffers, meta, loading} = useOffers();
-    const {getCategories, categories, loading: categoryLoading} = useCategories();
+interface OffersWrapProps {
+    agency?: string;
+    locale?: string;
+}
+
+export default function OffersWrap({ agency, locale }: OffersWrapProps) {
+    const { offers, getOffers, meta, loading } = useOffers();
+    const { getCategories, categories, loading: categoryLoading } = useCategories();
 
     const observerRef = useRef<HTMLDivElement | null>(null);
     const [category, setCategory] = useState('');
+    const [initialLoading, setInitialLoading] = useState(true);
 
     useEffect(() => {
-        getOffers({page: meta.page, take: meta.take, infinite: meta.page !== 1, category, agency});
+        const fetchInitialData = async () => {
+            await getOffers({ page: meta.page, take: meta.take, infinite: meta.page !== 1, category, agency });
+            setInitialLoading(false);
+        };
         getCategories();
+        fetchInitialData();
     }, []);
+
     useEffect(() => {
-        getOffers({page: 1, take: meta.take, infinite: false, category, agency});
+        getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
     }, [category]);
+
     useEffect(() => {
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry && entry.isIntersecting && meta.hasNextPage) {
-                    getOffers({page: meta.page + 1, take: meta.take, infinite: true, category, agency});
+                    getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category, agency });
                 }
             },
             {
                 root: null,
                 rootMargin: '0px',
-                threshold: 1.0, // Single number is valid
-            } as IntersectionObserverInit, // Explicit cast to ensure correct type
+                threshold: 1.0,
+            } as IntersectionObserverInit,
         );
 
         if (observerRef.current) {
@@ -41,7 +53,6 @@ export default function OffersWrap({agency}: { agency?: string }) {
         }
 
         return () => {
-            // eslint-disable-next-line style/max-statements-per-line
             if (observerRef.current) {
                 observer.unobserve(observerRef.current);
             }
@@ -53,7 +64,7 @@ export default function OffersWrap({agency}: { agency?: string }) {
             {categoryLoading && (
                 <div className="mx-4 mt-3 lg:mx-10">
                     <div className="grid grid-cols-4 gap-4 sm:grid-cols-6 lg:grid-cols-12">
-                        {Array.from({length: 4}).map((_, index) => (
+                        {Array.from({ length: 4 }).map((_, index) => (
                             <Skeleton
                                 key={`offer-skeleton-${index}`}
                                 className="h-10 w-full rounded-xl bg-gray-200"
@@ -85,10 +96,10 @@ export default function OffersWrap({agency}: { agency?: string }) {
                 </div>
             )}
 
-            {loading && (
+            {loading && initialLoading && (
                 <div className="mx-4 mt-3 lg:mx-10">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                        {Array.from({length: 4}).map((_, index) => (
+                        {Array.from({ length: 4 }).map((_, index) => (
                             <Skeleton
                                 key={`offer-skeleton-${index}`}
                                 className="h-[504px] w-full rounded-xl bg-gray-200"
@@ -97,18 +108,16 @@ export default function OffersWrap({agency}: { agency?: string }) {
                     </div>
                 </div>
             )}
-            {!loading && (
-                <div className="mx-4 mt-3 flex flex-wrap items-start justify-start  lg:mx-10">
+                <div className="mx-4 mt-3 flex flex-wrap items-start justify-start lg:mx-10">
                     {offers.length > 0 && offers.map(itm => (
-                        <OfferCard offer={itm}/>
+                        <OfferCard offer={itm} locale={locale} />
                     ))}
-                    {offers.length === 0 && (
+                    {offers.length === 0 && !initialLoading && (
                         <div className="flex h-10 w-full items-center justify-center">
                             <p className="text-gray-500">No offers found</p>
                         </div>
                     )}
                 </div>
-            )}
 
             {!loading && meta.hasNextPage && (
                 <div ref={observerRef} className="flex h-10 w-full items-center justify-center">

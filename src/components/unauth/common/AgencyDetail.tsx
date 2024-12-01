@@ -21,10 +21,9 @@ export default function AgencyDetail({ agencyId }: { agencyId: string }) {
         className="absolute z-[-2]   h-[250px] w-full bg-red-600 bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
         style={{ backgroundImage: `url(\'${agency?.banner || DEFAULT_IMAGE}\')` }}
       >
-
         <div className="z-10 flex h-full items-start justify-between p-5">
           <div className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
-            <div className="text-white" onClick={() => router.back()}>
+            <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
               <Left />
             </div>
           </div>

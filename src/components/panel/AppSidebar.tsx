@@ -135,7 +135,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
                 </div>
               </div>
               <div
-                className="flex h-fit flex-[1] cursor-pointer justify-center"
+                className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
                   localStorage.removeItem('accessToken');
                   localStorage.removeItem('refreshToken');
