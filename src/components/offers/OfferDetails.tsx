@@ -375,12 +375,12 @@ export default function OfferDetails({
       </div>
       <DialogContent className="bg-white">
         <DialogHeader>
-          <DialogTitle className="text-lg font-[600]">
-            Are you sure to delete this offer?
+          <DialogTitle className="text-lg font-[600] rtl:text-right">
+            {t('delete_title')}
           </DialogTitle>
           <DialogDescription className="w-full">
-            <p className="text-[14px] font-[400]">
-              If you delete this offer, you will not be able to get it back
+            <p className="text-[14px] font-[400] rtl:text-right">
+              {t('delete_des')}
             </p>
             <div className="mt-[24px] w-full space-y-3">
               <DialogClose className="w-full">
@@ -392,7 +392,7 @@ export default function OfferDetails({
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
                 >
-                  Delete
+                  {a('delete')}
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">
@@ -400,7 +400,7 @@ export default function OfferDetails({
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
                 >
-                  Cancel
+                  {a('cancel')}
                 </Button>
               </DialogClose>
             </div>
