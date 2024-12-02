@@ -23,7 +23,9 @@
     "save": "Save",
     "of": "of",
     "select_date" : "Select Date",
-    "show_all_photos": "Show All Photos"
+    "show_all_photos": "Show All Photos",
+    "choose_date": "Choose Date",
+    "no_results_found": "No results found"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
@@ -139,6 +141,9 @@
     "without_flight": "When you choose this, your travel package will be without airplane ticket",
     "departure": "Departure",
     "airline_company": "Airline Company",
+    "airline": "Airline",
+    "airline_details": "Airline Details",
+    "hotel_details": "Hotel Details",
     "airport": "Airport",
     "flight_type": "Flight Type",
     "luggage_kq": "Luggage (kg)",
@@ -152,7 +157,10 @@
     "visibility": "Visibility",
     "discount":"Discount",
     "delete_title": "Are you sure to delete this offer?",
-    "delete_des": "If you delete this offer, you will not be able to get it back"
+    "delete_des": "If you delete this offer, you will not be able to get it back",
+    "select_agency": "Select Agency",
+    "select_category": "Select Category",
+    "select_hotel": "Select Hotel"
   },
   "Agency": {
     "agencies": "Agencies",

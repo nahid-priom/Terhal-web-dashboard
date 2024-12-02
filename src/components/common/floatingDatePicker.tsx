@@ -10,6 +10,7 @@ import { cn } from '@/libs/utils';
 
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import {useTranslations} from "next-intl";
 
 // Define default date outside of the component to avoid recreating it on each render
 const DEFAULT_DATE = new Date();
@@ -27,6 +28,7 @@ export default function FloatingDatePicker({
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
   const [displayDate, setDisplayDate] = useState<Date>(date);
+  const a = useTranslations('Actions');
 
   function onChange(selectedDate: Date) {
     setValue(name, selectedDate);
@@ -47,7 +49,7 @@ export default function FloatingDatePicker({
           aria-label="Open date picker"
         >
           <CalendarIcon />
-          {displayDate ? format(displayDate, 'PPP') : <span>Choose date</span>}
+          {displayDate ? format(displayDate, 'PPP') : <span>{a('choose_date')}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent

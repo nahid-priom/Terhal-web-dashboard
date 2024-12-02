@@ -21,9 +21,11 @@ import {
 import { Button } from '@/components/common/button';
 import { Dialog, DialogContent, DialogPortal, DialogTrigger } from '@/components/common/dialog';
 import { Share } from '@/components/icons';
+import AirlineCard from '@/components/unauth/common/AirlineCard';
+import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonth } from '@/utils/date';
 
-export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;locale: string }) {
+export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; locale: string }) {
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
 
@@ -173,7 +175,9 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;loc
             <Dialog>
               <div className="absolute bottom-4 ltr:right-4 rtl:left-4">
                 <DialogTrigger asChild>
-                  <Button className="w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white">
+                  <Button
+                    className="w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
+                  >
                     {a('show_all_photos')}
                   </Button>
                 </DialogTrigger>
@@ -263,7 +267,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;loc
   }
 
   return (
-    <div className="relative">
+    <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
       <div className="w-full  overflow-hidden rounded-md">
         <div className="mx-auto ">
@@ -271,7 +275,9 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;loc
           <div className="relative size-full">
             <div className="mx-4 flex items-center justify-between">
               <Link href="/ar">
-                <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066] rtl:rotate-180">
+                <div
+                  className="flex size-11 items-center justify-center rounded-full bg-[#00000066] rtl:rotate-180"
+                >
                   <ChevronLeft className="text-white" />
                 </div>
               </Link>
@@ -390,7 +396,9 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;loc
               className="flex items-center justify-between rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-5 py-1"
             >
               <div className="flex flex-[4] items-center justify-start gap-2">
-                <Avatar className="flex size-12 items-center justify-center overflow-hidden rounded-full ring-1 ">
+                <Avatar
+                  className="flex size-12 items-center justify-center overflow-hidden rounded-full ring-1 "
+                >
                   <AvatarImage
                     className="rounded-full"
                     src={offer.agency.avatar ?? 'https://github.com/shadcn.png'}
@@ -412,6 +420,42 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail;loc
                 <MessageCircleMore />
               </div>
             </div>
+          </div>
+
+          <div className="my-4 space-y-4 px-3 lg:mx-10">
+            <div className="flex items-start justify-between">
+              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('airline_details')}</h4>
+              <Link href={`/${locale}/airline/${offer.agency.id}`}>
+                <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
+                  {t('details')}
+                  <div className="rtl:rotate-180">
+                    <ChevronRight />
+                  </div>
+                </h4>
+              </Link>
+            </div>
+
+            <div>
+              {offer?.servicesIncluded?.flights?.map(flight => (
+                <AirlineCard key={flight.id} data={flight} />
+              ))}
+            </div>
+          </div>
+
+          <div className="my-4 space-y-4 px-3 lg:mx-10">
+            <div className="flex items-start justify-between">
+              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('hotel_details')}</h4>
+              <Link href={`/${locale}/hotel/${offer.agency.id}`}>
+                <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
+                  {t('details')}
+                  <div className="rtl:rotate-180">
+                    <ChevronRight />
+                  </div>
+                </h4>
+              </Link>
+            </div>
+
+            <HotelCard data={offer?.servicesIncluded?.hotel} />
           </div>
         </div>
       </div>

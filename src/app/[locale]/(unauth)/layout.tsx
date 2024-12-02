@@ -44,7 +44,7 @@ export default function Layout(props: {
             </div>
           </div>
         </div>
-        <div className="my-3">{props.children}</div>
+        <div className="">{props.children}</div>
       </div>
     </div>
   );
