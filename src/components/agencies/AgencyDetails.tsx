@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
 import { Button } from '../common/button';
@@ -35,6 +36,8 @@ export default function AgencyDetails({
     getAgency(agencyId);
   }, []);
 
+  const t = useTranslations('Agency');
+  const a = useTranslations('Actions');
   return (
     <Dialog>
       <div className="px-[24px] py-[20px]">
@@ -50,7 +53,7 @@ export default function AgencyDetails({
                   className="flex items-center justify-between gap-2 rounded-[12px]"
                 >
                   <Edit />
-                  <p>Edit</p>
+                  <p>{a('edit')}</p>
                 </Button>
               </Link>
               <DialogTrigger>
@@ -60,7 +63,7 @@ export default function AgencyDetails({
                   className="flex items-center justify-between gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
                 >
                   <TrashIcon borderColor="#F04438" />
-                  <p className="mt-1">Delete</p>
+                  <p className="mt-1">{a('delete')}</p>
                 </Button>
               </DialogTrigger>
 
@@ -87,7 +90,7 @@ export default function AgencyDetails({
 
           {/* Agency Information */}
           {/* Avatar Upload */}
-          <div className="relative mb-6 size-[120px]">
+          <div className="relative mb-6 size-[120px] p-4">
             <Image
               src={agency?.avatar || ''}
               alt="Agency Avatar"
@@ -99,29 +102,31 @@ export default function AgencyDetails({
           </div>
 
           {/* Banner Upload */}
-          <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
-            {agency?.banner
-              ? (
-                  <Image
-                    src={agency.banner}
-                    alt="banner upload"
-                    layout="fill"
-                    objectFit="cover"
-                    className="rounded-lg"
-                  />
-                )
-              : null}
+          <div className="p-4">
+            <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
+              {agency?.banner
+                ? (
+                    <Image
+                      src={agency.banner}
+                      alt="banner upload"
+                      layout="fill"
+                      objectFit="cover"
+                      className="w-full rounded-lg object-cover"
+                    />
+                  )
+                : null}
+            </div>
           </div>
 
           <div className="w-full p-[24px]">
             <div className="w-full space-y-4">
-              <p className="text-[16px] font-medium">Agency Information</p>
+              <p className="text-[16px] font-medium">{t('agency_information')}</p>
               <hr className="w-full bg-[#F2F4F7]" />
               <div className="flex flex-col gap-4 lg:flex-row">
-                <AgencyInfoCard title="Agency Name" message={agency?.agencyName ?? ''} />
-                <AgencyInfoCard title="Username" message={agency?.username ?? ''} />
-                <AgencyInfoCard title="Email" message={agency?.email ?? ''} />
-                <AgencyInfoCard title="Description" message={agency?.description ?? ''} />
+                <AgencyInfoCard title={t('agency_name')} message={agency?.agencyName ?? ''} />
+                <AgencyInfoCard title={t('agency_username')} message={agency?.username ?? ''} />
+                <AgencyInfoCard title={t('email')} message={agency?.email ?? ''} />
+                <AgencyInfoCard title={t('description')} message={agency?.description ?? ''} />
               </div>
             </div>
           </div>

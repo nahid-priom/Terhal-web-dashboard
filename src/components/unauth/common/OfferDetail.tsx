@@ -417,7 +417,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
               </div>
               <div className="size-fit rounded-full bg-[#5F9AA5] p-4 text-[#ffffff] ">
                 <Link
-                  href={`https://wa.me/${offer.agency.whatsappPhone}}`}
+                  href={`https://wa.me/${offer.agency.whatsappPhone}`}
                   passHref
                   target="_blank"
                   rel="noopener noreferrer"
