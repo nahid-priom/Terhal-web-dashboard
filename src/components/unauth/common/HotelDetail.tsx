@@ -29,10 +29,10 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
     <div>
       <div className=" relative">
         <div
-          className="absolute -z-20   h-[250px] w-full  bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
+          className="absolute z-20   h-[250px] w-full  bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
           style={{ backgroundImage: `url('https://picsum.photos/200/300')` }}
         >
-          <div className="z-10 flex h-full items-start justify-between p-5">
+          <div className="z-30 flex h-full items-start justify-between p-5">
             <div
               className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
             >
@@ -51,7 +51,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
         </div>
 
         <div
-          className="absolute inset-x-4 top-[225px] mx-4 max-w-full rounded-full border border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
+          className="absolute inset-x-4 top-[225px] z-30 mx-4 max-w-full rounded-full border border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
           style={{ background: '#fff' }}
         >
           <div className="relative">
