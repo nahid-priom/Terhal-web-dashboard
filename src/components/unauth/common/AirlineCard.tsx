@@ -7,11 +7,7 @@ export default function AirlineCard({
 }: {
   data?: any;
 }) {
-  const totalDuration = data.segments.reduce((total: any, segment: any) => total + segment.durationMinutes, 0);
-  const hours = Math.floor(totalDuration / 60);
-  const minutes = totalDuration % 60;
-
-  const formattedDuration = minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+  console.log(data);
 
   return (
     <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
@@ -61,7 +57,7 @@ export default function AirlineCard({
             )}
           </div>
           <div className="text-center text-sm font-normal text-[#888888]">
-            {formattedDuration}
+            {data.segments[0].from.hour}
           </div>
         </div>
 
