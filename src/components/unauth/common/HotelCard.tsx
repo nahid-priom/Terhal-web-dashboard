@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactStars from "react-stars";
+import ReactStars from 'react-stars';
 
 export default function HotelCard({
   data,
@@ -21,11 +21,12 @@ export default function HotelCard({
             <div className="text-sm text-[#353535]">{data.data.name}</div>
             <div>
               <ReactStars
-                  count={5}
-                  value={data.data.starRating}
-                  size={16}
-                  color1={'#fff'}
-                  color2={'#F3B81F'}
+                count={5}
+                value={data.data.starRating}
+                size={16}
+                color1="#fff"
+                color2="#F3B81F"
+                edit={false}
               />
             </div>
           </div>

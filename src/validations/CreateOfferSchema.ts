@@ -13,9 +13,11 @@ const CreateOfferSchema = Yup.object().shape({
   endDate: Yup.string().required('end date is required'),
   agency: Yup.string().optional(),
   category: Yup.string().optional(),
+  offerType: Yup.string().optional(),
   servicesIncluded: Yup.object().shape({
     flights: Yup.array().of(
       Yup.object().shape({
+        id: Yup.string().optional(),
         flightNumber: Yup.string().optional(),
         class: Yup.string().optional(),
         carryOnIncluded: Yup.boolean().optional(),

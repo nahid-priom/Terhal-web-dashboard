@@ -58,6 +58,7 @@ export interface IOfferDetail {
   imagesId: string[];
   status: 'active' | 'deactive';
   createdAt: string;
+  offerType: string;
   // agency and category can either be an object with detailed information or just a string (ID)
   agency: {
     id: string;
@@ -79,7 +80,7 @@ export interface IOfferDetail {
     updatedAt: string;
   };
 
-  servicesIncluded :{
+  servicesIncluded: {
     flights: Array<{
       id: string;
       flightType: string;
@@ -158,7 +159,7 @@ export interface IOfferDetail {
       isDeleted: boolean;
     }>;
     activities: Array<string>;
-    hotel : {
+    hotel: {
       roomType: string;
       data: {
         id: string;
@@ -169,27 +170,27 @@ export interface IOfferDetail {
           city: string;
           country: string;
           postalCode: string;
-        },
+        };
         amenities: [
           {
             id: string;
             title: string;
             icon: string;
-          }
-        ],
+          },
+        ];
         contactInfo: {
           id: string;
           phone: string;
           email: string;
-        },
+        };
         createdAt: string;
         description: string;
         images: [string];
         starRating: number;
-        roomType: string
-      }
-    }
-  }
+        roomType: string;
+      };
+    };
+  };
 }
 interface IOfferListPayload {
   pagination?: {
