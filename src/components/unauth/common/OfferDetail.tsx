@@ -296,13 +296,13 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
             <ImagesGrid data={offer?.images || []} alt={offer?.name || 'Offer Image'} />
           </div>
 
-          <div className="m-2 flex w-full justify-center gap-2 rounded-full bg-transparent">
-            <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-3 py-2 text-[14px] font-medium text-[#353535]">
-              20%
-              {' '}
-              {t('discount')}
-            </p>
-          </div>
+          {/* <div className="m-2 flex w-full justify-center gap-2 rounded-full bg-transparent"> */}
+          {/*  <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-3 py-2 text-[14px] font-medium text-[#353535]"> */}
+          {/*    20% */}
+          {/*    {' '} */}
+          {/*    {t('discount')} */}
+          {/*  </p> */}
+          {/* </div> */}
 
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <h4 className="text-xl font-medium text-[#3D3D3D] md:text-[36px] ">
@@ -313,7 +313,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
             >
               <div className="flex items-center justify-start gap-3">
                 <h4 className="text-[14px] font-normal">
-                  {t('adult_type')}
+                  {t('price')}
                   {' '}
                   :
                   {' '}
@@ -323,30 +323,30 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                   {offer.price.adult}
                 </h6>
               </div>
-              <div>|</div>
-              <div className="flex items-center justify-start gap-3">
-                <h4 className="text-[14px] font-normal">
-                  {t('children_type')}
-                  {' '}
-                  :
-                  {' '}
-                </h4>
-                <h6 className="text-[15px] font-medium">
-                  {offer.price.children}
-                </h6>
-              </div>
-              <div>|</div>
-              <div className="flex items-center justify-start gap-3">
-                <h4 className="text-[14px] font-normal">
-                  {t('infant_type')}
-                  {' '}
-                  :
-                  {' '}
-                </h4>
-                <h6 className="text-[15px] font-medium">
-                  {offer.price.infant}
-                </h6>
-              </div>
+              {/* <div>|</div> */}
+              {/* <div className="flex items-center justify-start gap-3"> */}
+              {/*  <h4 className="text-[14px] font-normal"> */}
+              {/*    {t('children_type')} */}
+              {/*    {' '} */}
+              {/*    : */}
+              {/*    {' '} */}
+              {/*  </h4> */}
+              {/*  <h6 className="text-[15px] font-medium"> */}
+              {/*    {offer.price.children} */}
+              {/*  </h6> */}
+              {/* </div> */}
+              {/* <div>|</div> */}
+              {/* <div className="flex items-center justify-start gap-3"> */}
+              {/*  <h4 className="text-[14px] font-normal"> */}
+              {/*    {t('infant_type')} */}
+              {/*    {' '} */}
+              {/*    : */}
+              {/*    {' '} */}
+              {/*  </h4> */}
+              {/*  <h6 className="text-[15px] font-medium"> */}
+              {/*    {offer.price.infant} */}
+              {/*  </h6> */}
+              {/* </div> */}
             </div>
 
             <div className="my-3 flex items-start justify-start gap-5">

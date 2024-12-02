@@ -44,7 +44,7 @@ export default function RootLayout(props: {
   const messages = useMessages();
 
   return (
-    <html lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
+    <html title="test" lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
       <body suppressHydrationWarning>
         <NextIntlClientProvider
           locale={props.params.locale}
