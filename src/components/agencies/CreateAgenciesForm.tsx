@@ -14,7 +14,9 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera, Eye, EyeOff } from '../icons';
 
-export default function CreateAgenciesForm() {
+export default function CreateAgenciesForm(props: any) {
+  const locale = props.props;
+
   const { loading, onCreateAgency } = useAgency();
   const router = useRouter();
   const { uploadSingle } = useFileUpload();
@@ -49,7 +51,7 @@ export default function CreateAgenciesForm() {
   const onSubmit = async (data: any) => {
     const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
     await onCreateAgency(_data);
-    router.push('/ar/panel/agencies');
+    router.push(`/${locale}/panel/agencies`);
   };
 
   return (
@@ -179,7 +181,7 @@ export default function CreateAgenciesForm() {
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button
             className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-            onClick={() => router.push('/ar/panel/agencies')}
+            onClick={() => router.push(`/${locale}/panel/agencies`)}
           >
             Cancel
           </Button>

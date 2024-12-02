@@ -145,7 +145,7 @@ export default function AgencyDetails({
                   onClick={() => {
                     if (agency?.id) {
                       removeAgency(agency.id);
-                      router.push('/ar/panel/agencies');
+                      router.push(`/${locale}/panel/agencies`);
                     }
                   }}
                   variant="outline"

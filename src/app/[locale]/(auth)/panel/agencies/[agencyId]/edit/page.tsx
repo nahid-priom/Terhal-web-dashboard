@@ -7,9 +7,9 @@ import { useAgency } from '@/components/hooks/agencies/useAgency';
 import { Back } from '@/components/icons';
 
 export default function EditAgencyPage({
-  params: { agencyId },
+  params: { locale, agencyId },
 }: {
-  params: { agencyId: string };
+  params: { locale: string; agencyId: string };
 }) {
   const { getAgency, agency } = useAgency();
 
@@ -21,7 +21,7 @@ export default function EditAgencyPage({
     <div>
       <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
         <div className="cursor-pointer">
-          <Link href="/ar/panel/agencies" className="">
+          <Link href={`/${locale}/panel/agencies`} className="">
             <Back />
           </Link>
 
@@ -31,7 +31,7 @@ export default function EditAgencyPage({
         </div>
       </div>
       <div className="w-full">
-        {agency && <UpdateAgenciesForm agency={agency} />}
+        {agency && <UpdateAgenciesForm agency={agency} locale={locale} />}
       </div>
     </div>
   );

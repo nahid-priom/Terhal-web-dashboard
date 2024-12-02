@@ -22,7 +22,7 @@ export default function AgenciesListPage({
         </div>
         <Button className="cursor-pointer rounded-[12px] bg-7cb-500 text-white">
           <Link
-            href="/ar/panel/agencies/new"
+            href={`/${locale}/panel/agencies/new`}
             className="flex items-center justify-between gap-1"
           >
             <p className="">{a('create')}</p>

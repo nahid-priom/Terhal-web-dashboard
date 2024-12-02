@@ -68,6 +68,7 @@ export interface IOfferDetail {
     role: string;
     status: string;
     avatar: string;
+    whatsappPhone: string;
     createdAt: string;
   };
 

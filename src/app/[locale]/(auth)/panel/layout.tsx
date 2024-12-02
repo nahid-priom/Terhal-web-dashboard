@@ -17,7 +17,7 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
   const t = useTranslations('RootLayout');
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute locale={locale}>
       <div dir={direction} className={`dashboard-layout ${layoutClass}`}>
         <SidebarProvider>
           <AppSidebar params={props.params} />

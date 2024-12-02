@@ -7,7 +7,7 @@ import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
 
-export const useMe = () => {
+export const useMe = (locale: any) => {
   const router = useRouter();
   const { toast } = useToast();
   const [me, setMe] = useState<IGetMeResp['data'] | null>(null);
@@ -24,7 +24,7 @@ export const useMe = () => {
         type: 'foreground',
         description: error.message || 'Error fetching user data.',
       });
-      router.push('/ar/sign-in');
+      router.push(`/${locale}/sign-in`);
     }
   };
 
@@ -33,7 +33,7 @@ export const useMe = () => {
       getMe();
     }
     else {
-      router.push('/ar/sign-in');
+      router.push(`/${locale}/sign-in`);
     }
   }, []);
 
