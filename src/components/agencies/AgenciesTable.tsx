@@ -7,7 +7,7 @@ import BaseTable from '../panel/BaseTable';
 
 export default function AgenciesTable({ locale }: { locale: string }) {
   const { agencies, getAgencies, meta } = useAgency();
-  const columns = useAgencyColumns();
+  const columns = useAgencyColumns(locale);
 
   useEffect(() => {
     getAgencies({ page: meta.page, take: meta.take });

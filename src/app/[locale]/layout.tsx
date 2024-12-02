@@ -6,8 +6,10 @@ import { unstable_setRequestLocale } from 'next-intl/server';
 
 import { Toaster } from '@/components/common/toaster';
 import { AppConfig } from '@/utils/AppConfig';
+import Head from "next/head";
 
 export const metadata: Metadata = {
+  title: 'Terhal',
   icons: [
     {
       rel: 'apple-touch-icon',
@@ -44,7 +46,11 @@ export default function RootLayout(props: {
   const messages = useMessages();
 
   return (
-    <html title="test" lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
+    <html  lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
+    <Head>
+      <title>Terhal</title>
+      <meta name="description" content="Terhal" />
+    </Head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider
           locale={props.params.locale}

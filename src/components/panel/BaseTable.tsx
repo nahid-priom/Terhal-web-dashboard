@@ -222,7 +222,7 @@ export default function BaseTable<TData, TValue>({
 
       {!loading && data.length === 0 && (
         <div className="flex h-10 w-full items-center justify-center">
-          <p className="text-gray-500">No offers found</p>
+          <p className="text-gray-500">No data found</p>
         </div>
       )}
       <Pagination className="mt-3 w-full">
