@@ -53,7 +53,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                   />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-[#353535]">Kuwait airways</div>
+                  <div className="text-sm font-medium text-[#353535]">{flight?.segments[0]?.airline?.name}</div>
                   <div className="text-xs font-normal text-[#5D5D5D]">
                     1
                     {' '}
@@ -67,7 +67,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
               <div className="flex w-full items-center">
                 <div className="w-1/3">
                   <div className="text-xs font-normal text-[#888888]">From</div>
-                  <div className="text-base font-medium text-[#353535]">Kuwait</div>
+                  <div className="text-base font-medium text-[#353535]">{flight?.segments[0]?.from?.destination}</div>
                 </div>
 
                 <div className="relative w-2/3">
@@ -93,7 +93,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                   <div
                     className="text-base font-medium text-[#353535]"
                   >
-                    Istanbul
+                    {flight?.segments[0]?.to?.destination}
                   </div>
                 </div>
               </div>
@@ -101,93 +101,86 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
               <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                 <div>
                   <div className="text-xs font-normal text-[#888888]">Flight type</div>
-                  <div className="text-sm font-medium text-[#353535]">Premium Economy Class</div>
+                  <div className="text-sm font-medium text-[#353535]">{flight?.class}</div>
                 </div>
                 <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                 <div>
                   <div className="text-xs font-normal text-[#888888]">Baggage</div>
-                  <div className="text-sm font-medium text-[#353535]">30 kq</div>
+                  <div className="text-sm font-medium text-[#353535]">
+                    {flight?.segments[0]?.luggageKG}
+                    KG
+                  </div>
                 </div>
               </div>
             </div>
 
             <div className="px-3 py-4">
-              <div>
-                <div className="mb-3">
-                  <div className="text-xs font-normal text-[#888888]">Oct 20, 2024</div>
-                  <div className="text-lg font-medium text-[#353535]">5:00 PM</div>
-                  <div className="text-sm font-normal text-[#888888]">
-                    Kuwait International Airport (KWI)
+              {flight.segments.map((segment, index) => (
+                <div>
+                  <div className="mb-3">
+                    <div className="text-xs font-normal text-[#888888]">
+                      {segment.from.date}
+                    </div>
+                    <div className="text-lg font-medium text-[#353535]">{segment.from.hour}</div>
+                    <div className="text-sm font-normal text-[#888888]">
+                      {segment.from.airport.name}
+                    </div>
                   </div>
-                </div>
 
-                <div className="">
-                  <div className="text-xs font-normal text-[#888888]">Oct 20, 2024</div>
-                  <div className="text-lg font-medium text-[#353535]">7:00 PM</div>
-                  <div className="text-sm font-normal text-[#888888]">
-                    Dubai International Airport (DXB)
+                  <div className="">
+                    <div className="text-xs font-normal text-[#888888]">
+                      {segment.to.date}
+                    </div>
+                    <div className="text-lg font-medium text-[#353535]">{segment.to.hour}</div>
+                    <div className="text-sm font-normal text-[#888888]">
+                      {segment.to.airport.name}
+                    </div>
                   </div>
-                </div>
-              </div>
+                  {index !== flight.segments.length - 1
+                  && (
+                    <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
+                      <div className="flex items-center gap-2">
+                        <AirplaneOutline />
+                        <div className="text-sm font-normal">
+                          Layover in
+                        </div>
+                        <div className="text-sm font-medium">
+                          Dubai
+                        </div>
+                      </div>
+                      <div
+                        className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
+                      >
+                      </div>
+                    </div>
+                  )}
 
-              <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
-                <div className="flex items-center gap-2">
-                  <AirplaneOutline />
-                  <div className="text-sm font-normal">
-                    Layover in
-                  </div>
-                  <div className="text-sm font-medium">
-                    Dubai
-                  </div>
                 </div>
-                <div
-                  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
-                >
-                  1h 30m
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-3">
-                  <div className="text-xs font-normal text-[#888888]">Oct 20, 2024</div>
-                  <div className="text-lg font-medium text-[#353535]">5:00 PM</div>
-                  <div className="text-sm font-normal text-[#888888]">
-                    Kuwait International Airport (KWI)
-                  </div>
-                </div>
-
-                <div className="">
-                  <div className="text-xs font-normal text-[#888888]">Oct 20, 2024</div>
-                  <div className="text-lg font-medium text-[#353535]">7:00 PM</div>
-                  <div className="text-sm font-normal text-[#888888]">
-                    Dubai International Airport (DXB)
-                  </div>
-                </div>
-              </div>
+              ))}
 
               <div className="mt-6 flex flex-col   space-y-2 rounded-xl bg-[#F6F6F6] p-3">
                 <div className="flex items-center gap-2">
-                  <TickCircle />
+                  {flight?.carryOnIncluded ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
                     Carry on 1x10 kg
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CloseCircle />
+                  {flight?.baggageIncluded ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
                     Baggage include
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <TickCircle />
+                  {flight?.nonExchangeable ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    Carry on 1x10 kg
+                    Non Exchangeble
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <TickCircle />
+                  {flight?.nonRefundable ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    Carry on 1x10 kg
+                    Non Refundable
                   </div>
                 </div>
               </div>
