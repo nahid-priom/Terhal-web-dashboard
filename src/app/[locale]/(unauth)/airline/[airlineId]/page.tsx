@@ -1,9 +1,17 @@
 import React from 'react';
-import AirlineDetail from "@/components/unauth/common/AirlineDetial";
+
+import Offers from '@/apis/offers';
+import AirlineDetail from '@/components/unauth/common/AirlineDetial';
+import { publicAxiosInstance } from '@/libs/axiosInstance';
+
 export default async function OfferDetailPage({
-  params: { airlineId },
+  params: { airlineId, locale },
 }: {
-  params: { airlineId: string };
+  params: { airlineId: string;locale: string };
 }) {
-  return <AirlineDetail airlineId={airlineId} />;
+  const offers = new Offers(publicAxiosInstance);
+  const resp = await offers.getDetail(airlineId);
+  const data = resp.data;
+
+  return <AirlineDetail airline={data} locale={locale} />;
 }

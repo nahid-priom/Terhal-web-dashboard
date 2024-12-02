@@ -1,134 +1,136 @@
 'use client';
 
-import {Left, Share} from "@/components/icons";
-import {useRouter} from "next/navigation";
-export default function HotelDetail({hotelId}: { hotelId: string }) {
-    console.log('hotelId', hotelId);
-    const router = useRouter();
-    const images = [
-        'https://picsum.photos/200/300', // Replace with your image URLs
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-        'https://picsum.photos/200/300',
-    ];
-    const DEFAULT_IMAGE = '/images/mock-map.png';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+import ReactStars from 'react-stars';
 
-    return (
-        <div>
-            <div className=" relative">
-                <div
-                    className="absolute z-[-2]   h-[250px] w-full  bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
-                    style={{backgroundImage: `url('https://picsum.photos/200/300')`}}
-                >
-                    <div className="z-10 flex h-full items-start justify-between p-5">
-                        <div
-                            className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
-                            <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
-                                <Left/>
-                            </div>
-                        </div>
-                        <div
-                            className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
-                            <div className="text-white">
-                                <Share/>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+import type { IOfferDetail } from '@/apis/offers';
+import { Left, Share } from '@/components/icons';
+import ReviewCard from '@/components/unauth/common/ReviewCard';
 
-                <div
-                    className="absolute bg-[#F6F6F6] border-[#E7E7E7] left-4 right-4 top-[225px] max-w-full rounded-full mx-4 p-2 lg:top-[275px]"
-                    style={{background: '#fff'}}>
-                    <div className="relative">
-                        <div className={'flex items-center gap-2'}>
-                            <div className={'h-[48px] w-[48px] bg-white rounded-full'}>
-                                <img src={'https://picsum.photos/200/300'} className={'w-full h-full rounded-full'}/>
-                            </div>
-                            <div>
-                                <div className={'text-base text-[#353535] font-medium'}>Hilton Hotel</div>
-                                <div></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; locale: string }) {
+  console.log('hotel', hotel);
+  console.log('locale', locale);
+  const router = useRouter();
+  const images = [
+    'https://picsum.photos/200/300', // Replace with your image URLs
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+    'https://picsum.photos/200/300',
+  ];
+  const DEFAULT_IMAGE = '/images/mock-map.png';
+
+  return (
+    <div>
+      <div className=" relative">
+        <div
+          className="absolute -z-20   h-[250px] w-full  bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
+          style={{ backgroundImage: `url('https://picsum.photos/200/300')` }}
+        >
+          <div className="z-10 flex h-full items-start justify-between p-5">
+            <div
+              className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
+            >
+              <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
+                <Left />
+              </div>
             </div>
-
-            <div className={'px-4 pt-[360px]'}>
-                <div className={'text-lg font-medium text-[#3D3D3D] mb-5'}>What includes</div>
-
-                <div className={'flex gap-2 mb-8'}>
-                    <div className={'border flex items-center border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2 rounded-full gap-2'}>
-                        <div className={'w-4 h-4'}></div>
-                        <div className={'text-sm font-normal text-[#3D3D3D]'}>test</div>
-                    </div>
-                    <div className={'border flex items-center border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2 rounded-full gap-2'}>
-                        <div className={'w-4 h-4'}></div>
-                        <div className={'text-sm font-normal text-[#3D3D3D]'}>Free parking on premises</div>
-                    </div>
-                </div>
-
-               <div className={'flex items-center justify-between mb-5'}>
-                   <div className={'text-lg font-medium text-[#3D3D3D] '}>Images of hotel</div>
-
-                   <div className={'text-[#5F9AA5] font-medium text-sm gap-2'}>
-                       See all images
-                   </div>
-               </div>
-
-                <div className="grid grid-cols-6 gap-4 mb-3">
-                    {images.map((src, index) => (
-                        <div key={index} className="relative w-full h-60">
-                            <img
-                                src={src}
-                                alt={`Image ${index + 1}`}
-                                className="object-cover rounded-lg w-full h-full"
-                            />
-                        </div>
-                    ))}
-                </div>
-
-                <div className={'text-lg font-medium text-[#3D3D3D] mb-5'}>Where is your hotel?</div>
-
-
-                <div className={'rounded-2xl mb-5'}>
-                    <img src={DEFAULT_IMAGE} className={'w-full h-72 rounded-2xl object-cover'}/>
-                </div>
-
-                <div className={'flex items-center justify-between mb-5'}>
-                    <div className={'text-lg font-medium text-[#3D3D3D] '}>Reviews <span className={'text-sm font-normal'}>(2,334)</span></div>
-
-                    <div className={'text-[#5F9AA5] font-medium text-sm gap-2'}>
-                        See all review
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-4 gap-4 mb-3">
-
-                <div className={'border border-[#E7E7E7] bg-[#F6F6F6] rounded-2xl p-4'}>
-                    <div className={'flex justify-between items-start mb-4'}>
-                        <div className={'flex items-center'}>
-                            <div className={'w-[38px] h-[38px] rounded-full'}></div>
-                            <div>
-                                <div className={'text-sm font-medium text-[#353535]'}>Ahlam Mohammed</div>
-                                <div>***</div>
-                            </div>
-                        </div>
-                        <div className={'text-[#5D5D5D] font-normal text-sm'}>
-                            1 day ago
-                        </div>
-                    </div>
-                    <div className={'text-sm font-normal text-[#3D3D3D]'}>
-                        Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard...
-                    </div>
-                </div>
-                </div>
+            <div
+              className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
+            >
+              <div className="text-white">
+                <Share />
+              </div>
             </div>
-
+          </div>
         </div>
-    );
+
+        <div
+          className="absolute inset-x-4 top-[225px] mx-4 max-w-full rounded-full border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
+          style={{ background: '#fff' }}
+        >
+          <div className="relative">
+            <div className="flex items-center gap-2">
+              <div className="size-[48px] rounded-full bg-white">
+                <img src="https://picsum.photos/200/300" className="size-full rounded-full" />
+              </div>
+              <div>
+                <div className="text-base font-medium text-[#353535]">{hotel.servicesIncluded.hotel.data.name}</div>
+                <ReactStars
+                  count={5}
+                  value={hotel.servicesIncluded.hotel.data.starRating}
+                  size={16}
+                  color1="#b5b4b4"
+                  color2="#F3B81F"
+                  edit={false}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4 pt-[360px]">
+        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">What includes</div>
+
+        <div className="mb-8 flex gap-2">
+          <div className="flex items-center gap-2 rounded-full border border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2">
+            <div className="size-4"></div>
+            <div className="text-sm font-normal text-[#3D3D3D]">test</div>
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2">
+            <div className="size-4"></div>
+            <div className="text-sm font-normal text-[#3D3D3D]">Free parking on premises</div>
+          </div>
+        </div>
+
+        <div className="mb-5 flex items-center justify-between">
+          <div className="text-lg font-medium text-[#3D3D3D] ">Images of hotel</div>
+
+          <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
+            See all images
+          </div>
+        </div>
+
+        <div className="mb-3 grid grid-cols-6 gap-4">
+          {images.map((src, index) => (
+            <div key={index} className="relative h-60 w-full">
+              <img
+                src={src}
+                alt={`Image ${index + 1}`}
+                className="size-full rounded-lg object-cover"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">Where is your hotel?</div>
+
+        <div className="mb-5 rounded-2xl">
+          <img src={DEFAULT_IMAGE} className="h-72 w-full rounded-2xl object-cover" />
+        </div>
+
+        <div className="mb-5 flex items-center justify-between">
+          <div className="text-lg font-medium text-[#3D3D3D] ">
+            Reviews
+            <span className="text-sm font-normal">(2,334)</span>
+          </div>
+
+          <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
+            See all review
+          </div>
+        </div>
+
+        <div className="mb-3 grid grid-cols-4 gap-4">
+          <ReviewCard name="" />
+        </div>
+      </div>
+
+    </div>
+  );
 }
