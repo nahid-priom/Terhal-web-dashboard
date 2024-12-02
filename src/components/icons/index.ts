@@ -24,3 +24,6 @@ export { default as Logout } from './svgs/sign-out.svg';
 export { default as Spinner } from './svgs/spinner.svg';
 export { default as Trash } from './svgs/trash.svg';
 export { default as Airplane } from './svgs/airplane.svg';
+export { default as AirplaneOutline } from './svgs/airplane-outline.svg';
+export { default as TickCircle } from './svgs/tick-circle.svg';
+export { default as CloseCircle } from './svgs/close-circle.svg';

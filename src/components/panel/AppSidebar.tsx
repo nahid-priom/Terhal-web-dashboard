@@ -7,10 +7,8 @@ import { useEffect, useState } from 'react';
 
 import {
   Agencies,
-  Home,
   Logout,
   Offer,
-  Settings,
 } from '@/components/icons';
 
 import { useMe } from '../hooks/auth/useMe';
@@ -42,12 +40,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
 
   // Menu items
   const items = [
-    {
-      access: ['agency', 'admin'],
-      title: t('home_label'),
-      url: `/${props.params.locale}/panel`,
-      icon: Home,
-    },
+    // {
+    //   access: ['agency', 'admin'],
+    //   title: t('home_label'),
+    //   url: `/${props.params.locale}/panel`,
+    //   icon: Home,
+    // },
     {
       access: ['agency', 'admin'],
       title: t('offers_label'),
@@ -103,15 +101,15 @@ export function AppSidebar(props: { params: { locale: string } }) {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <a
-                href=""
-                className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
-              >
-                <Settings />
-                <p className="">{t('settings_label')}</p>
-              </a>
-            </SidebarMenuButton>
+            {/* <SidebarMenuButton asChild> */}
+            {/*  <a */}
+            {/*    href="" */}
+            {/*    className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6" */}
+            {/*  > */}
+            {/*    <Settings /> */}
+            {/*    <p className="">{t('settings_label')}</p> */}
+            {/*  </a> */}
+            {/* </SidebarMenuButton> */}
 
             <hr className="my-3 w-full" />
             <div className="flex items-center justify-start ">

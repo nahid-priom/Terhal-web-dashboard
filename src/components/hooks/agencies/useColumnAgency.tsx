@@ -8,7 +8,7 @@ import { Switch } from '@/components/common/switch';
 import { useAgency } from '@/components/hooks/agencies/useAgency';
 import { Eye } from '@/components/icons';
 
-export default function useAgencyColumns() {
+export default function useAgencyColumns(locale: string) {
   const { onUpdateAgency, getAgencies, meta } = useAgency();
   const t = useTranslations('Agency');
 
@@ -51,14 +51,14 @@ export default function useAgencyColumns() {
           header: () => <div className="text-left"></div>,
           cell: ({ row }) => (
             <div>
-              <Link href={`/ar/panel/agencies/${row.original.id}`}>
+              <Link href={`/${locale}/panel/agencies/${row.original.id}`}>
                 <Eye />
               </Link>
             </div>
           ),
         },
       ] as ColumnDef<IAgencySchema>[],
-    [onUpdateAgency, getAgencies, meta.page, meta.take], // Add dependencies
+    [locale,onUpdateAgency, getAgencies, meta.page, meta.take], // Add dependencies
   );
 
   return columns;
