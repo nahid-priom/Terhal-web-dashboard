@@ -73,21 +73,20 @@ export default function BaseTable<TData, TValue>({
     startDate: Date | undefined;
     endDate: Date | undefined;
   }>({
-    startDate: new Date(),
-    endDate: new Date(),
+    startDate: undefined,
+    endDate: undefined,
   });
 
   const [isDateRangeSet, setIsDateRangeSet] = useState(false);
 
   const handleDateRangeChange = (
-      name: any,
-      range: { startDate: Date | undefined; endDate: Date | undefined },
+    name: any,
+    range: { startDate: Date | undefined; endDate: Date | undefined },
   ) => {
-    console.log(name)
+    console.log(name);
     setDateRange(range);
     setIsDateRangeSet(true);
   };
-
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -106,10 +105,9 @@ export default function BaseTable<TData, TValue>({
   useEffect(() => {
     const hasSearchTermChanged
         = debouncedSearchTerm !== lastSearchParams.current.search;
-    const hasDateRangeChanged =
-        (dateRange.startDate?.getTime() || null) !== (lastSearchParams.current.fromDate?.getTime() || null) ||
-        (dateRange.endDate?.getTime() || null) !== (lastSearchParams.current.toDate?.getTime() || null);
-
+    const hasDateRangeChanged
+        = (dateRange.startDate?.getTime() || null) !== (lastSearchParams.current.fromDate?.getTime() || null)
+        || (dateRange.endDate?.getTime() || null) !== (lastSearchParams.current.toDate?.getTime() || null);
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -146,11 +144,11 @@ export default function BaseTable<TData, TValue>({
 
         <div className="mb-5 flex w-full justify-end xl:w-1/4">
           <RangeDatePicker
-              locale={locale}
-              name="dateRange"
-              range={dateRange}
-              setValue={handleDateRangeChange}
-              isDateRangeSet={isDateRangeSet}
+            locale={locale}
+            name="dateRange"
+            range={dateRange}
+            setValue={handleDateRangeChange}
+            isDateRangeSet={isDateRangeSet}
           />
         </div>
       </div>
