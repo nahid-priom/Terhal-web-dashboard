@@ -444,7 +444,7 @@ export default function CreateOfferForm(props: any) {
 
                 <div>
                   {departure.map((field, index) => (
-                    <div key={field.id}>
+                    <div className={'mb-3'} key={field.id}>
                       <div
                         className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2"
                       >
@@ -457,7 +457,7 @@ export default function CreateOfferForm(props: any) {
                           </div>
                         </div>
                         {departure.length > 1 && (
-                          <div onClick={() => removeDeparture(index)}>
+                          <div className={'hover:cursor-pointer'} onClick={() => removeDeparture(index)}>
                             <TrashIcon borderColor="#F04438" />
                           </div>
                         )}
@@ -558,7 +558,7 @@ export default function CreateOfferForm(props: any) {
                     </div>
                   ))}
                   <div
-                    className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3"
+                    className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
                     onClick={addSegment}
                   >
                     <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
@@ -572,7 +572,7 @@ export default function CreateOfferForm(props: any) {
 
                 <div>
                   {inbound.map((field, index) => (
-                    <div key={field.id}>
+                    <div className={'mb-3'} key={field.id}>
 
                       <div className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
                         <div className="flex items-center gap-2">
@@ -585,7 +585,7 @@ export default function CreateOfferForm(props: any) {
                         </div>
                         {inbound.length > 1
                         && (
-                          <div onClick={() => removeInbound(index)}>
+                          <div className={'hover:cursor-pointer'} onClick={() => removeInbound(index)}>
                             <TrashIcon borderColor="#F04438" />
                           </div>
                         )}
@@ -686,7 +686,7 @@ export default function CreateOfferForm(props: any) {
                     </div>
                   ))}
                   <div
-                    className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3"
+                    className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
                     onClick={addSegmentInbound}
                   >
                     <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
@@ -697,22 +697,6 @@ export default function CreateOfferForm(props: any) {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="hidden items-center justify-end gap-3">
-                <Button
-                  className="mt-[16px] rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-                  onClick={() => console.log(form.formState)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  disabled={loading}
-                  type="submit"
-                  className="mt-[16px] rounded-[12px] bg-[#7CB500] text-[16px] font-[600] text-white"
-                >
-                  Create
-                </Button>
               </div>
             </div>
           </form>
@@ -771,13 +755,13 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
                 <SelectTrigger className="h-14">
-                  <SelectValue placeholder="Select Agency" />
+                  <SelectValue placeholder={t('select_agency')} />
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
                 {agencies.map(agency => (
                   <SelectItem key={agency.id} value={agency.id}>
-                    <div className="flex items-center gap-2">
+                    <div className="flex rtl:flex-row-reverse items-center gap-2">
                       <Avatar
                         className="size-8 items-center justify-center overflow-hidden rounded-full ring-1"
                       >
@@ -785,8 +769,8 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
                         <AvatarFallback>{agency.username[0]}</AvatarFallback>
                       </Avatar>
                       <div>
-                        <p className="text-[16px] font-[600] text-[#344054]">{agency.username}</p>
-                        <p className="text-[14px] font-[400] text-[#475467]">{agency.email}</p>
+                        <p className="text-[16px] font-[600] text-[#344054] rtl:text-right">{agency.username}</p>
+                        <p className="text-[14px] font-[400] text-[#475467] rtl:text-right">{agency.email}</p>
                       </div>
                     </div>
                   </SelectItem>
@@ -820,7 +804,7 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
                 <SelectTrigger className="h-14">
-                  <SelectValue placeholder="Select Category" />
+                  <SelectValue placeholder={t('select_category')} />
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
@@ -850,6 +834,7 @@ interface HotelSelectProps {
 
 function HotelSelect({ form, hotels, name }: HotelSelectProps) {
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
   const [searchTerm, setSearchTerm] = useState('');
 
   // Filter hotels based on search term
@@ -870,17 +855,17 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
             <FormControl>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Hotel" />
+                  <SelectValue placeholder={t('select_hotel')} />
                 </SelectTrigger>
                 <SelectContent>
                   {/* Search input */}
                   <div className="p-2">
                     <input
                       type="text"
-                      placeholder="Search..."
+                      placeholder={a('search')}
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                     />
                   </div>
                   {/* Filtered items */}
@@ -893,8 +878,8 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
                         ))
                       )
                     : (
-                        <div className="p-2 text-sm text-gray-500">
-                          No results found
+                        <div className="p-2 text-sm text-gray-500 text-center">
+                          {a('no_results_found')}
                         </div>
                       )}
                 </SelectContent>
@@ -1361,7 +1346,7 @@ function ImageUploadSection({
                   e.stopPropagation();
                   onDelete(image);
                 }}
-                className=" flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 	 text-white"
+                className=" flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 	 text-white hover:cursor-pointer"
               >
                 <TrashIcon borderColor="#000" />
               </button>

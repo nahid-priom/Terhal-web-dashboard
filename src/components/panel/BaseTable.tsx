@@ -69,18 +69,25 @@ export default function BaseTable<TData, TValue>({
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const [dateRange, setDateRange] = useState({
-    startDate: undefined as Date | undefined,
-    endDate: undefined as Date | undefined,
+  const [dateRange, setDateRange] = useState<{
+    startDate: Date | undefined;
+    endDate: Date | undefined;
+  }>({
+    startDate: new Date(),
+    endDate: new Date(),
   });
 
+  const [isDateRangeSet, setIsDateRangeSet] = useState(false);
+
   const handleDateRangeChange = (
-    name: string,
-    range: { startDate: Date | undefined; endDate: Date | undefined },
+      name: any,
+      range: { startDate: Date | undefined; endDate: Date | undefined },
   ) => {
-    console.log(`${name} updated`, range);
+    console.log(name)
     setDateRange(range);
+    setIsDateRangeSet(true);
   };
+
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -99,9 +106,10 @@ export default function BaseTable<TData, TValue>({
   useEffect(() => {
     const hasSearchTermChanged
         = debouncedSearchTerm !== lastSearchParams.current.search;
-    const hasDateRangeChanged
-        = dateRange.startDate?.getTime() !== lastSearchParams.current.fromDate?.getTime()
-        || dateRange.endDate?.getTime() !== lastSearchParams.current.toDate?.getTime();
+    const hasDateRangeChanged =
+        (dateRange.startDate?.getTime() || null) !== (lastSearchParams.current.fromDate?.getTime() || null) ||
+        (dateRange.endDate?.getTime() || null) !== (lastSearchParams.current.toDate?.getTime() || null);
+
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -138,10 +146,11 @@ export default function BaseTable<TData, TValue>({
 
         <div className="mb-5 flex w-full justify-end xl:w-1/4">
           <RangeDatePicker
-            locale={locale}
-            name="dateRange"
-            range={dateRange}
-            setValue={handleDateRangeChange}
+              locale={locale}
+              name="dateRange"
+              range={dateRange}
+              setValue={handleDateRangeChange}
+              isDateRangeSet={isDateRangeSet}
           />
         </div>
       </div>

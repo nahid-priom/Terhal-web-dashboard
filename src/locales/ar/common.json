@@ -23,7 +23,9 @@
     "save": "حفظ",
     "of": "من",
     "select_date": "اختر التاريخ",
-    "show_all_photos": "عرض جميع الصور"
+    "show_all_photos": "عرض جميع الصور",
+    "choose_date": "اختر التاريخ",
+    "no_results_found": "لم يتم العثور على نتائج"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -139,6 +141,9 @@
     "without_flight": "عند اختيار هذا، ستكون الباقة بدون تذكرة طيران",
     "departure": "المغادرة",
     "airline_company": "شركة الطيران",
+    "airline": "الطيران",
+    "airline_details": "تفاصيل شركة الطيران",
+    "hotel_details": "تفاصيل الفندق",
     "airport": "المطار",
     "flight_type": "نوع الرحلة",
     "luggage_kq": "الأمتعة (كجم)",
@@ -152,7 +157,10 @@
     "visibility": "الرؤية",
     "discount": "خصم",
     "delete_title": "هل أنت متأكد من حذف هذا العرض؟",
-    "delete_des": "إذا قمت بحذف هذا العرض، لن تتمكن من استعادته"
+    "delete_des": "إذا قمت بحذف هذا العرض، لن تتمكن من استعادته",
+    "select_agency": "اختر الوكالة",
+    "select_category": "اختر الفئة",
+    "select_hotel": "اختر الفندق"
   },
   "Agency": {
     "agencies": "الوكالات",

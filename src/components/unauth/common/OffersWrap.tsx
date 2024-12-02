@@ -14,38 +14,50 @@ interface OffersWrapProps {
 }
 
 export default function OffersWrap({ agency, locale }: OffersWrapProps) {
-    const { offers, getOffers, meta, loading } = useOffers();
+    const { offers, getOffers, meta, loading: globalLoading } = useOffers();
     const { getCategories, categories, loading: categoryLoading } = useCategories();
 
     const observerRef = useRef<HTMLDivElement | null>(null);
     const [category, setCategory] = useState('');
     const [initialLoading, setInitialLoading] = useState(true);
+    const [isFetchingMore, setIsFetchingMore] = useState(false);
 
+    // Fetch initial data (categories and first page of offers)
     useEffect(() => {
         const fetchInitialData = async () => {
-            await getOffers({ page: meta.page, take: meta.take, infinite: meta.page !== 1, category, agency });
+            setInitialLoading(true);
+            await getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
             setInitialLoading(false);
         };
         getCategories();
         fetchInitialData();
     }, []);
 
+    // Fetch offers when the category changes
     useEffect(() => {
-        getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
+        const fetchCategoryData = async () => {
+            setInitialLoading(true);
+            await getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
+            setInitialLoading(false);
+        };
+        fetchCategoryData();
     }, [category]);
 
+    // Implement "Load More" with IntersectionObserver
     useEffect(() => {
         const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry && entry.isIntersecting && meta.hasNextPage) {
-                    getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category, agency });
+            async ([entry]) => {
+                if (entry && entry.isIntersecting && meta.hasNextPage && !isFetchingMore) {
+                    setIsFetchingMore(true);
+                    await getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category, agency });
+                    setIsFetchingMore(false);
                 }
             },
             {
                 root: null,
-                rootMargin: '0px',
-                threshold: 1.0,
-            } as IntersectionObserverInit,
+                rootMargin: '200px',
+                threshold: 0.1,
+            }
         );
 
         if (observerRef.current) {
@@ -57,22 +69,24 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                 observer.unobserve(observerRef.current);
             }
         };
-    }, [meta.hasNextPage, meta.page]);
+    }, [meta.hasNextPage, meta.page, isFetchingMore]);
 
     return (
         <div className="">
+            {/* Categories Loading Skeleton */}
             {categoryLoading && (
                 <div className="mx-4 mt-3 lg:mx-10">
                     <div className="grid grid-cols-4 gap-4 sm:grid-cols-6 lg:grid-cols-12">
                         {Array.from({ length: 4 }).map((_, index) => (
                             <Skeleton
-                                key={`offer-skeleton-${index}`}
+                                key={`category-skeleton-${index}`}
                                 className="h-10 w-full rounded-xl bg-gray-200"
                             />
                         ))}
                     </div>
                 </div>
             )}
+            {/* Categories */}
             {!categoryLoading && categories.length > 0 && (
                 <div className="mx-4 my-3 flex items-start justify-start gap-3 overflow-x-auto lg:mx-10">
                     <div key="all" onClick={() => setCategory('')}>
@@ -83,7 +97,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                             active={category === ''}
                         />
                     </div>
-                    {categories.map(cat => (
+                    {categories.map((cat) => (
                         <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
                             <CategoryCard
                                 image={cat.icon}
@@ -96,7 +110,8 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                 </div>
             )}
 
-            {loading && initialLoading && (
+            {/* Offers Loading Skeleton */}
+            {initialLoading && (
                 <div className="mx-4 mt-3 lg:mx-10">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                         {Array.from({ length: 4 }).map((_, index) => (
@@ -108,20 +123,24 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                     </div>
                 </div>
             )}
-                <div className="mx-4 mt-3 flex flex-wrap items-start justify-start lg:mx-10">
-                    {offers.length > 0 && offers.map(itm => (
-                        <OfferCard offer={itm} locale={locale} />
-                    ))}
-                    {offers.length === 0 && !initialLoading && (
-                        <div className="flex h-10 w-full items-center justify-center">
-                            <p className="text-gray-500">No offers found</p>
-                        </div>
-                    )}
-                </div>
 
-            {!loading && meta.hasNextPage && (
+            {/* Offers List */}
+            <div className="mx-4 mt-3 flex flex-wrap items-start justify-start lg:mx-10">
+                {!initialLoading &&
+                    offers.map((itm) => (
+                        <OfferCard key={itm.id} offer={itm} locale={locale} />
+                    ))}
+                {!initialLoading && offers.length === 0 && (
+                    <div className="flex h-10 w-full items-center justify-center">
+                        <p className="text-gray-500">No offers found</p>
+                    </div>
+                )}
+            </div>
+
+            {/* Load More Observer */}
+            {!globalLoading && meta.hasNextPage && (
                 <div ref={observerRef} className="flex h-10 w-full items-center justify-center">
-                    <p>Loading more offers...</p>
+                    <p>{isFetchingMore ? 'Loading more offers...' : 'Scroll to load more offers'}</p>
                 </div>
             )}
         </div>

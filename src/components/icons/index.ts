@@ -23,3 +23,4 @@ export { default as Share } from './svgs/share.svg';
 export { default as Logout } from './svgs/sign-out.svg';
 export { default as Spinner } from './svgs/spinner.svg';
 export { default as Trash } from './svgs/trash.svg';
+export { default as Airplane } from './svgs/airplane.svg';
