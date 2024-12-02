@@ -202,7 +202,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
               <Button
                 variant="outline"
                 className="flex items-center justify-between gap-2 rounded-[12px]"
-                onClick={() => router.push('/ar/panel/offers')}
+                onClick={() => router.push(`/${locale}/panel/offers`)}
               >
                 <p>{a('cancel')}</p>
               </Button>

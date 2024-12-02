@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
-export default function ProtectedRoute({ children }: { children: ReactNode }) {
+export default function ProtectedRoute({ children, locale }: { children: ReactNode; locale: string }) {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -15,7 +15,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
       setIsAuthenticated(true);
     }
     else {
-      router.push('/ar/sign-in');
+      router.push(`/${locale}/sign-in`);
     }
   }, [router]);
 

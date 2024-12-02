@@ -265,7 +265,6 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
       return null;
     }
   }
-
   return (
     <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
@@ -274,7 +273,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
 
           <div className="relative size-full">
             <div className="mx-4 flex items-center justify-between">
-              <Link href="/ar">
+              <Link href={`/${locale}`}>
                 <div
                   className="flex size-11 items-center justify-center rounded-full bg-[#00000066] rtl:rotate-180"
                 >
@@ -417,7 +416,15 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                 </div>
               </div>
               <div className="size-fit rounded-full bg-[#5F9AA5] p-4 text-[#ffffff] ">
-                <MessageCircleMore />
+                <Link
+                  href={`https://wa.me/${offer.agency.whatsappPhone}}`}
+                  passHref
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircleMore />
+                </Link>
+
               </div>
             </div>
           </div>

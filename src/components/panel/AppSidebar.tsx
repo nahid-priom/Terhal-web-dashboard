@@ -1,5 +1,6 @@
 'use client';
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
+import { locale } from 'moment';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -25,13 +26,13 @@ import {
   SidebarMenuItem,
 } from './Sidebar';
 
-export function AppSidebar(props: { params: { locale: string } }) {
+export function AppSidebar(props: { params: { locale: any } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>('agency');
   const t = useTranslations('Sidebar');
   useRefreshToken();
-  const me = useMe();
+  const me = useMe(locale);
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role') || 'agency';

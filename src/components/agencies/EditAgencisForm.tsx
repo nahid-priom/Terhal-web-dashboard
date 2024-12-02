@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import type { IUserSchema } from '@/apis/users';
-import CreateAgencySchema from '@/validations/CreateAgencySchema';
+import EditAgencySchema from '@/validations/EditAgencySchema';
 
 import { Button } from '../common/button';
 import { Input } from '../common/input';
@@ -15,7 +15,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera, Eye, EyeOff } from '../icons';
 
-export default function UpdateAgenciesForm({ agency }: { agency?: IUserSchema }) {
+export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserSchema; locale: string }) {
   const { loading, onUpdateAgency } = useAgency(); // Use the update function
   const router = useRouter();
   const { uploadSingle } = useFileUpload();
@@ -44,7 +44,7 @@ export default function UpdateAgenciesForm({ agency }: { agency?: IUserSchema })
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(CreateAgencySchema),
+    resolver: yupResolver(EditAgencySchema),
     defaultValues: {
       agencyName: agency?.agencyName,
       avatar: agency?.avatar,
@@ -58,7 +58,7 @@ export default function UpdateAgenciesForm({ agency }: { agency?: IUserSchema })
   const onSubmit = async (data: any) => {
     const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
     await onUpdateAgency(agency!.id, _data); // Use the update function
-    router.push('/ar/panel/agencies');
+    router.push(`/${locale}/panel/agencies`);
   };
 
   return (
@@ -188,7 +188,7 @@ export default function UpdateAgenciesForm({ agency }: { agency?: IUserSchema })
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button
             className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-            onClick={() => router.push('/ar/panel/agencies')}
+            onClick={() => router.push(`/${locale}/panel/agencies`)}
           >
             Cancel
           </Button>
