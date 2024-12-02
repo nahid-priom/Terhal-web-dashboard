@@ -12,8 +12,10 @@
   "Actions": {
     "search": "بحث",
     "edit": "تعديل",
+    "update": "تحديث",
     "delete": "حذف",
     "active": "نشط",
+    "deactive": "غير نشط",
     "create": "إنشاء",
     "deactivate": "غير نشط",
     "next": "التالي",
@@ -25,7 +27,9 @@
     "select_date": "اختر التاريخ",
     "show_all_photos": "عرض جميع الصور",
     "choose_date": "اختر التاريخ",
-    "no_results_found": "لم يتم العثور على نتائج"
+    "no_results_found": "لم يتم العثور على نتائج",
+    "no_data_found": "لم يتم العثور على بيانات",
+    "click_to_upload_banner": "انقر لتحميل البانر"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -167,6 +171,13 @@
     "agency_name": "اسم الوكالة",
     "agency_username": "اسم مستخدم الوكالة",
     "number_of_offers": "عدد العروض",
-    "visibility": "الرؤية"
+    "visibility": "الرؤية",
+    "agency_detail": "تفاصيل الوكالة",
+    "agency_information": "معلومات الوكالة",
+    "email": "البريد الإلكتروني",
+    "description": "الوصف",
+    "edit_agencies": "تعديل الوكالات",
+    "password": "كلمة المرور",
+    "add_agencies": "إضافة وكالات"
   }
 }

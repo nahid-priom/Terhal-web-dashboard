@@ -2,6 +2,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -25,6 +26,8 @@ export default function CreateAgenciesForm(props: any) {
   const [banner, setBanner] = useState('');
   const [bannerImage, setBannerImage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const t = useTranslations('Agency');
+  const a = useTranslations('Actions');
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -102,7 +105,7 @@ export default function CreateAgenciesForm(props: any) {
               )
             : (
                 <div className="flex size-full items-center justify-center text-gray-500">
-                  <p>Click to upload banner</p>
+                  {a('click_to_upload_banner')}
                 </div>
               )}
           <input
@@ -124,27 +127,25 @@ export default function CreateAgenciesForm(props: any) {
         </div>
 
         <div className="mb-4">
-          <Label>Travel agency name*</Label>
+          <Label>{t('agency_name')}</Label>
           <Input
             error={errors.agencyName}
             {...register('agencyName')}
-            placeholder="Company name"
             type="text"
           />
         </div>
 
         <div className="mb-4">
-          <Label>Username*</Label>
+          <Label>{t('agency_username')}</Label>
           <Input
             {...register('username')}
             error={errors.username}
-            placeholder="username"
             type="text"
           />
         </div>
 
         <div className="mb-4">
-          <Label>Email*</Label>
+          <Label>{t('email')}</Label>
           <Input
             {...register('email')}
             error={errors.email}
@@ -154,26 +155,24 @@ export default function CreateAgenciesForm(props: any) {
         </div>
 
         <div className="relative mb-4">
-          <Label>Password*</Label>
+          <Label>{t('password')}</Label>
           <Input
             {...register('password')}
             error={errors.password}
             type={showPassword ? 'text' : 'password'}
-            placeholder="password"
           />
           <span
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-10 cursor-pointer text-gray-600"
+            className="absolute top-11 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
           >
             {showPassword ? <EyeOff /> : <Eye />}
           </span>
         </div>
 
         <div className="mb-4">
-          <Label>Description</Label>
+          <Label>{t('description')}</Label>
           <textarea
             {...register('description')}
-            placeholder="Enter description"
             className="w-full rounded-lg border border-gray-300 p-3 text-sm"
           />
         </div>
@@ -183,14 +182,14 @@ export default function CreateAgenciesForm(props: any) {
             className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
             onClick={() => router.push(`/${locale}/panel/agencies`)}
           >
-            Cancel
+            {a('cancel')}
           </Button>
           <Button
             disabled={loading}
             type="submit"
             className="rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
           >
-            Create
+            {a('create')}
           </Button>
         </div>
       </form>

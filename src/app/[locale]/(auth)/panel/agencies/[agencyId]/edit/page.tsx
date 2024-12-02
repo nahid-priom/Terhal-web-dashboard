@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
 import UpdateAgenciesForm from '@/components/agencies/EditAgencisForm';
@@ -12,6 +13,7 @@ export default function EditAgencyPage({
   params: { locale: string; agencyId: string };
 }) {
   const { getAgency, agency } = useAgency();
+  const t = useTranslations('Agency');
 
   useEffect(() => {
     getAgency(agencyId);
@@ -22,12 +24,14 @@ export default function EditAgencyPage({
       <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
         <div className="cursor-pointer">
           <Link href={`/${locale}/panel/agencies`} className="">
-            <Back />
+            <div className={locale === 'ar' ? 'rotate-180' : ''}>
+              <Back />
+            </div>
           </Link>
 
         </div>
         <div className="">
-          <p className="text-xl font-medium">Edit agencies</p>
+          <p className="text-xl font-medium">{t('edit_agencies')}</p>
         </div>
       </div>
       <div className="w-full">
