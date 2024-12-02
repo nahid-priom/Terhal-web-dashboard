@@ -51,7 +51,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
         </div>
 
         <div
-          className="absolute inset-x-4 top-[225px] mx-4 max-w-full rounded-full border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
+          className="absolute inset-x-4 top-[225px] mx-4 max-w-full rounded-full border border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
           style={{ background: '#fff' }}
         >
           <div className="relative">
