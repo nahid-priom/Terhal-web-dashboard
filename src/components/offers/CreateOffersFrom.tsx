@@ -1,6 +1,7 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -17,6 +18,7 @@ import { Spinner } from '@/components/common/loading';
 import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCategories } from '@/components/hooks/categories/useCategories';
+import { useToast } from '@/components/hooks/common/use-toast';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
@@ -36,7 +38,6 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, PlusOutline, Return } from '../icons';
-import {useRouter} from "next/navigation";
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
@@ -144,6 +145,7 @@ export default function CreateOfferForm(props: any) {
       },
     },
   });
+  const { toast } = useToast();
 
   const { fields: departure, append: appendDeparture, remove: removeDeparture } = useFieldArray({
     control: form.control,
@@ -195,6 +197,15 @@ export default function CreateOfferForm(props: any) {
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+
+      // Check file size (1 MB = 1048576 bytes)
+      if (file.size >= 1048576) {
+        toast({
+          description: 'The file size exceeds 1 MB. Please upload a smaller file.',
+        });
+        return;
+      }
+
       const formData = new FormData();
       formData.append('file', file);
 
@@ -444,7 +455,7 @@ export default function CreateOfferForm(props: any) {
 
                 <div>
                   {departure.map((field, index) => (
-                    <div className={'mb-3'} key={field.id}>
+                    <div className="mb-3" key={field.id}>
                       <div
                         className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2"
                       >
@@ -457,7 +468,7 @@ export default function CreateOfferForm(props: any) {
                           </div>
                         </div>
                         {departure.length > 1 && (
-                          <div className={'hover:cursor-pointer'} onClick={() => removeDeparture(index)}>
+                          <div className="hover:cursor-pointer" onClick={() => removeDeparture(index)}>
                             <TrashIcon borderColor="#F04438" />
                           </div>
                         )}
@@ -572,7 +583,7 @@ export default function CreateOfferForm(props: any) {
 
                 <div>
                   {inbound.map((field, index) => (
-                    <div className={'mb-3'} key={field.id}>
+                    <div className="mb-3" key={field.id}>
 
                       <div className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
                         <div className="flex items-center gap-2">
@@ -585,7 +596,7 @@ export default function CreateOfferForm(props: any) {
                         </div>
                         {inbound.length > 1
                         && (
-                          <div className={'hover:cursor-pointer'} onClick={() => removeInbound(index)}>
+                          <div className="hover:cursor-pointer" onClick={() => removeInbound(index)}>
                             <TrashIcon borderColor="#F04438" />
                           </div>
                         )}
@@ -761,7 +772,7 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
               <SelectContent className="bg-white">
                 {agencies.map(agency => (
                   <SelectItem key={agency.id} value={agency.id}>
-                    <div className="flex rtl:flex-row-reverse items-center gap-2">
+                    <div className="flex items-center gap-2 rtl:flex-row-reverse">
                       <Avatar
                         className="size-8 items-center justify-center overflow-hidden rounded-full ring-1"
                       >
@@ -878,7 +889,7 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
                         ))
                       )
                     : (
-                        <div className="p-2 text-sm text-gray-500 text-center">
+                        <div className="p-2 text-center text-sm text-gray-500">
                           {a('no_results_found')}
                         </div>
                       )}
