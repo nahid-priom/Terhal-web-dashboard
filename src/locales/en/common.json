@@ -217,6 +217,11 @@
     "see_all_images": "See all images",
     "where_is_your_hotel": "Where is your hotel?",
     "reviews": "Reviews",
-    "see_all_reviews": "See all reviews"
+    "see_all_reviews": "See all reviews",
+    "cleanliness": "Cleanliness",
+    "accuracy": "Accuracy",
+    "pool": "Pool",
+    "room": "Room",
+    "foods": "Foods"
   }
 }

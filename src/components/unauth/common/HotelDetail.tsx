@@ -1,19 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import ReactStars from 'react-stars';
+
 import { Left, Share } from '@/components/icons';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
-import {useTranslations} from "next-intl";
-import Link from "next/link";
 
 export default function HotelDetail({ hotel, locale }: { hotel: any; locale: string }) {
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/mock-map.png';
   const t = useTranslations('Hotel');
 
-  console.log(locale)
+  console.log(locale);
   return (
     <div>
       <div className=" relative">
@@ -21,7 +22,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
           className="absolute z-20   h-[250px] w-full  bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
           style={{ backgroundImage: `url('https://picsum.photos/200/300')` }}
         >
-          <div className="z-30 flex h-full items-start justify-between p-5">
+          <div className="z-10 flex h-full items-start justify-between p-5">
             <div
               className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
             >
@@ -40,7 +41,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
         </div>
 
         <div
-          className="absolute inset-x-4 top-[225px] z-30 mx-4 max-w-full rounded-full border border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
+          className="absolute inset-x-4 top-[225px] z-20 mx-4 max-w-full rounded-full border border-[#E7E7E7] bg-[#F6F6F6] p-2 lg:top-[275px]"
           style={{ background: '#fff' }}
         >
           <div className="relative">
@@ -50,14 +51,14 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
               </div>
               <div>
                 <div className="text-base font-medium text-[#353535]">{hotel?.name}</div>
-                <div className={'flex justify-start'}>
+                <div className="flex justify-start">
                   <ReactStars
-                      count={5}
-                      value={hotel?.starRating}
-                      size={16}
-                      color1="#b5b4b4"
-                      color2="#F3B81F"
-                      edit={false}
+                    count={5}
+                    value={hotel?.starRating}
+                    size={16}
+                    color1="#b5b4b4"
+                    color2="#F3B81F"
+                    edit={false}
                   />
                 </div>
               </div>
@@ -71,17 +72,17 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
 
         <div className="mb-8 flex gap-2">
           {hotel.amenities.map((amenity: any) => (
-              <div
-                  key={amenity.title}
-                  className="flex items-center gap-2 rounded-full border border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2"
-              >
-                <div className="size-4">
-                  <img className="h-full w-full object-cover" src={amenity.icon} alt="" />
-                </div>
-                <div className="text-sm font-normal text-[#3D3D3D]">
-                  {amenity.title}
-                </div>
+            <div
+              key={amenity.title}
+              className="flex items-center gap-2 rounded-full border border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2"
+            >
+              <div className="size-4">
+                <img className="size-full object-cover" src={amenity.icon} alt="" />
               </div>
+              <div className="text-sm font-normal text-[#3D3D3D]">
+                {amenity.title}
+              </div>
+            </div>
           ))}
 
         </div>
@@ -115,7 +116,11 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">
             {t('reviews')}
-            <span className="text-sm font-normal">({hotel.reviews.length})</span>
+            <span className="text-sm font-normal">
+              (
+              {hotel.reviews.length}
+              )
+            </span>
           </div>
 
           <Link href={`/${locale}/hotel/${hotel?.id}/reviews`}>
@@ -127,7 +132,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
 
         <div className="mb-3 grid grid-cols-4 gap-4">
           {hotel.reviews.map((review: any) => (
-              <ReviewCard data={review} />
+            <ReviewCard data={review} />
           ))}
         </div>
       </div>

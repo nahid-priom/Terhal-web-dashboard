@@ -217,6 +217,11 @@
     "see_all_images": "عرض جميع الصور",
     "where_is_your_hotel": "أين يقع فندقك؟",
     "reviews": "التقييمات",
-    "see_all_reviews": "عرض جميع التقييمات"
+    "see_all_reviews": "عرض جميع التقييمات",
+    "cleanliness": "النظافة",
+    "accuracy": "الدقة",
+    "pool": "المسبح",
+    "room": "الغرفة",
+    "foods": "الأطعمة"
   }
 }
