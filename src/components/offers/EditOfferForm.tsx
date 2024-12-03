@@ -221,13 +221,13 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Offer name
+              {t('offer_name')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <FloatingInputField
-                    label="Offer name"
+                    label={t('offer_name')}
                     placeholder=" "
                     form={form}
                     name="name"
@@ -241,14 +241,14 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Offer Price
+              {t('offer_price')}
             </div>
 
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
-                    label="Offer price for adult"
+                    label={t('adult_price')}
                     placeholder=" "
                     form={form}
                     name="price.adult"
@@ -256,7 +256,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                 </div>
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
-                    label="Offer price for children"
+                    label={t('children_price')}
                     placeholder=" "
                     form={form}
                     name="price.children"
@@ -264,7 +264,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                 </div>
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
-                    label="Offer price for infant"
+                    label={t('infant_price')}
                     placeholder=" "
                     form={form}
                     name="price.infant"
@@ -279,7 +279,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
               <div
                 className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
               >
-                Agency
+                {t('agency')}
               </div>
 
               <div className="w-full">
@@ -297,7 +297,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Category
+              {t('category')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
@@ -311,7 +311,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Travel destination
+              {t('travel_destination')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
@@ -328,15 +328,15 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Travel date
+              {t('travel_date')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <DatePickerField label="Start Date*" name="startDate" form={form} />
+                  <DatePickerField label={t('start_date')} name="startDate" form={form} />
                 </div>
                 <div className="w-full lg:w-1/4">
-                  <DatePickerField label="End Date*" name="endDate" form={form} />
+                  <DatePickerField label={t('end_date')} name="endDate" form={form} />
                 </div>
               </div>
             </div>
@@ -346,7 +346,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              Images
+              {t('images')}
             </div>
             <ImageUploadSection
               images={images}
@@ -711,6 +711,8 @@ interface AgencySelectProps {
 }
 
 function AgencySelect({ form, agencies }: AgencySelectProps) {
+  const t = useTranslations('Offer');
+
   return (
     <div>
       <FormField
@@ -718,12 +720,12 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
         name="agency"
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">Agency</Label>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('agency')}</Label>
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
                 <SelectTrigger className="h-12">
-                  <SelectValue placeholder="Select Agency" />
+                  <SelectValue />
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
@@ -758,6 +760,8 @@ interface CategorySelectProps {
 }
 
 function CategorySelect({ form, categories }: CategorySelectProps) {
+  const t = useTranslations('Offer');
+
   return (
     <div>
       <FormField
@@ -765,7 +769,7 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
         name="category"
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">Category</Label>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('category')}</Label>
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>

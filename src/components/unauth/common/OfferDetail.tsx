@@ -319,7 +319,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                 </h4>
                 <h6 className="text-[15px] font-medium">
                   {' '}
-                  {offer.price.adult}
+                  {offer.price.adult} KD
                 </h6>
               </div>
               {/* <div>|</div> */}

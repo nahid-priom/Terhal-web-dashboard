@@ -136,19 +136,19 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('adult_type')}
-                  message={`${offer?.price.adult}$`}
+                  message={`${offer?.price.adult}KD`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('children_type')}
-                  message={`${offer?.price.children}$`}
+                  message={`${offer?.price.children}KD`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('infant_type')}
-                  message={`${offer?.price.infant}$`}
+                  message={`${offer?.price.infant}KD`}
                 />
               </div>
             </div>

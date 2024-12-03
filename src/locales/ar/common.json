@@ -94,7 +94,7 @@
   "Sidebar": {
     "home_label": "الصفحة الرئيسية",
     "offers_label": "العروض",
-    "agencies_label": "الوكالات",
+    "agencies_label": "المكاتب",
     "settings_label": "الإعدادات"
   },
   "Dashboard": {
@@ -111,7 +111,7 @@
   },
   "Offer": {
     "adult_type": "بالغ",
-    "children_type": "أطفال",
+    "children_type": "طفل",
     "infant_type": "رضيع",
     "adult_price": "سعر العرض للبالغين",
     "children_price": "سعر العرض للأطفال",
@@ -122,9 +122,9 @@
     "offer_detail": "تفاصيل العرض",
     "create": "إنشاء",
     "offer_name": "اسم العرض",
-    "agency_name": "اسم الوكالة ",
+    "agency_name": "اسم المكتب ",
     "offer_price": "سعر العرض",
-    "agency": "الوكالة",
+    "agency": "المكتب",
     "category": "الفئة",
     "destination": "السفر",
     "travel_destination": "وجهة السفر",
@@ -158,7 +158,7 @@
     "additional_stops": "إذا كانت هناك محطات طيران إضافية، يرجى إضافتها.",
     "created_at": "تاريخ الإنشاء",
     "price": "السعر",
-    "visibility": "الرؤية",
+    "visibility": "الظهور",
     "discount": "خصم",
     "delete_title": "هل أنت متأكد من حذف هذا العرض؟",
     "delete_des": "إذا قمت بحذف هذا العرض، لن تتمكن من استعادته",
@@ -167,17 +167,42 @@
     "select_hotel": "اختر الفندق"
   },
   "Agency": {
-    "agencies": "الوكالات",
-    "agency_name": "اسم الوكالة",
-    "agency_username": "اسم مستخدم الوكالة",
+    "agencies": "المكاتب",
+    "agency_name": "اسم المكتب",
+    "agency_username": "اسم مستخدم المكتب",
     "number_of_offers": "عدد العروض",
-    "visibility": "الرؤية",
-    "agency_detail": "تفاصيل الوكالة",
+    "visibility": "الظهور",
+    "agency_detail": "تفاصيل المكتب",
     "agency_information": "معلومات الوكالة",
     "email": "البريد الإلكتروني",
     "description": "الوصف",
-    "edit_agencies": "تعديل الوكالات",
+    "edit_agencies": "تعديل المكتب",
     "password": "كلمة المرور",
-    "add_agencies": "إضافة وكالات"
+    "add_agencies": "إضافة مكتب",
+    "delete_agency_title": "هل أنت متأكد من حذف هذه الوكالة؟",
+    "delete_agency_description": "إذا قمت بحذف هذه الوكالة، ستفقد جميع المعلومات المرتبطة بها ولن يمكن استعادتها."
+
+  },
+  "Airline": {
+    "from": "من",
+    "to": "إلى",
+    "departure_flight": "رحلة المغادرة",
+    "layovers": "محطات التوقف",
+    "flight_type": "نوع الرحلة",
+    "baggage": "الأمتعة",
+    "baggage_include": "تشمل الأمتعة",
+    "carry_on": "حقيبة يد 1x10 كجم",
+    "non_exchangeable": "غير قابلة للتبديل",
+    "layover_in": "محطة توقف في",
+    "non_refundable": "غير قابلة للاسترداد",
+    "inbound_flight": "رحلة العودة"
+  },
+  "Hotel": {
+    "what_includes": "ما الذي يشمله",
+    "images_of_hotel": "صور الفندق",
+    "see_all_images": "عرض جميع الصور",
+    "where_is_your_hotel": "أين يقع فندقك؟",
+    "reviews": "التقييمات",
+    "see_all_reviews": "عرض جميع التقييمات"
   }
 }

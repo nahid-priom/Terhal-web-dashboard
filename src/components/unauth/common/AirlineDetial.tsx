@@ -5,11 +5,13 @@ import React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
+import {useTranslations} from "next-intl";
 
 export default function AirlineDetail({ airline, locale }: { airline: IOfferDetail; locale: string }) {
   console.log('airline', airline);
   console.log('locale', locale);
   const router = useRouter();
+  const t = useTranslations('Airline');
 
   return (
     <div className=" relative">
@@ -37,7 +39,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
       {airline.servicesIncluded.flights.map(flight => (
         <div className="px-4 py-6" key={flight.id}>
           <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-            {flight.flightType === 'departure' ? 'Departure Flight' : 'Inbound Flight'}
+            {flight.flightType === 'departure' ? t('departure_flight') : t('inbound_flight')}
           </div>
 
           <div
@@ -57,7 +59,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                   <div className="text-xs font-normal text-[#5D5D5D]">
                     1
                     {' '}
-                    layovers
+                    {t('layovers')}
                   </div>
                 </div>
               </div>
@@ -66,7 +68,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
 
               <div className="flex w-full items-center">
                 <div className="w-1/3">
-                  <div className="text-xs font-normal text-[#888888]">From</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
                   <div className="text-base font-medium text-[#353535]">{flight?.segments[0]?.from?.destination}</div>
                 </div>
 
@@ -84,12 +86,12 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                         )}
                   </div>
                   <div className="text-center text-sm font-normal text-[#888888]">
-                    6h 30m
+                    {flight?.segments[0]?.from?.hour}
                   </div>
                 </div>
 
                 <div className="w-1/3">
-                  <div className="text-xs font-normal text-[#888888]">To</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
                   <div
                     className="text-base font-medium text-[#353535]"
                   >
@@ -100,12 +102,12 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
 
               <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                 <div>
-                  <div className="text-xs font-normal text-[#888888]">Flight type</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('flight_type')}</div>
                   <div className="text-sm font-medium text-[#353535]">{flight?.class}</div>
                 </div>
                 <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                 <div>
-                  <div className="text-xs font-normal text-[#888888]">Baggage</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('baggage')}</div>
                   <div className="text-sm font-medium text-[#353535]">
                     {flight?.segments[0]?.luggageKG}
                     KG
@@ -140,9 +142,11 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                   && (
                     <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
                       <div className="flex items-center gap-2">
-                        <AirplaneOutline />
+                       <div className={'rtl:rotate-90'}>
+                         <AirplaneOutline />
+                       </div>
                         <div className="text-sm font-normal">
-                          Layover in
+                          {t('layover_in')}
                         </div>
                         <div className="text-sm font-medium">
                           Dubai
@@ -162,25 +166,25 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                 <div className="flex items-center gap-2">
                   {flight?.carryOnIncluded ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    Carry on 1x10 kg
+                    {t('carry_on')}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {flight?.baggageIncluded ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    Baggage include
+                    {t('baggage_include')}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {flight?.nonExchangeable ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    Non Exchangeble
+                    {t('non_exchangeable')}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {flight?.nonRefundable ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    Non Refundable
+                    {t('non_refundable')}
                   </div>
                 </div>
               </div>
