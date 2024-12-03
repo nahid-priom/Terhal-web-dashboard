@@ -5,9 +5,11 @@ export async function generateMetadata(props: { params: { locale: string } }) {
   //   locale: props.params.locale,
   //   namespace: 'About',
   // });
+  console.log(props.params.locale)
 
   return {
-    title: props.params.locale,
+    title: 'Terhal',
+    // title: props.params.locale,
     // title: t('meta_title'),
     // description: t('meta_description'),
   };

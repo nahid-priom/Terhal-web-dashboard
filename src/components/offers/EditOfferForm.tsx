@@ -307,7 +307,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
               </div>
             </div>
           </div>
-          <div>
+          <div className={'hidden'}>
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >

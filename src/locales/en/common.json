@@ -25,7 +25,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "of": "of",
-    "select_date" : "Select Date",
+    "select_date": "Select Date",
     "show_all_photos": "Show All Photos",
     "choose_date": "Choose Date",
     "no_results_found": "No results found",
@@ -163,17 +163,22 @@
     "date": "Date*",
     "hours": "Hours",
     "return": "Return",
-    "details":"Details",
+    "details": "Details",
     "additional_stops": "If there are additional flight stops, please add them.",
     "created_at": "Created At",
     "price": "Price",
     "visibility": "Visibility",
-    "discount":"Discount",
+    "discount": "Discount",
     "delete_title": "Are you sure to delete this offer?",
     "delete_des": "If you delete this offer, you will not be able to get it back",
     "select_agency": "Select Agency",
     "select_category": "Select Category",
-    "select_hotel": "Select Hotel"
+    "select_hotel": "Select Hotel",
+    "full_package": "Full Package",
+    "only_flight": "Only Flight",
+    "only_hotel": "Only Hotel",
+    "economic": "Economic",
+    "business_class": "Business Class"
   },
   "Agency": {
     "agencies": "Agencies",
@@ -191,7 +196,6 @@
     "delete_agency_title": "Are you sure to delete this agency?",
     "delete_agency_description": "If you delete this agency, all related information will be lost and cannot be recovered.",
     "whatsapp_number": "WhatsApp Number"
-
   },
   "Airline": {
     "from": "From",
@@ -207,14 +211,17 @@
     "non_refundable": "Non Refundable",
     "inbound_flight": "Inbound Flight"
   },
-
   "Hotel": {
     "what_includes": "What includes",
     "images_of_hotel": "Images of hotel",
     "see_all_images": "See all images",
     "where_is_your_hotel": "Where is your hotel?",
     "reviews": "Reviews",
-    "see_all_reviews": "See all reviews"
+    "see_all_reviews": "See all reviews",
+    "cleanliness": "Cleanliness",
+    "accuracy": "Accuracy",
+    "pool": "Pool",
+    "room": "Room",
+    "foods": "Foods"
   }
-
 }

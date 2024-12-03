@@ -173,7 +173,12 @@
     "delete_des": "إذا قمت بحذف هذا العرض، لن تتمكن من استعادته",
     "select_agency": "اختر الوكالة",
     "select_category": "اختر الفئة",
-    "select_hotel": "اختر الفندق"
+    "select_hotel": "اختر الفندق",
+    "full_package": "الباقة الكاملة",
+    "only_flight": "فقط رحلة الطيران",
+    "only_hotel": "فقط الفندق",
+    "economic": "اقتصادي",
+    "business_class": "درجة رجال الأعمال"
   },
   "Agency": {
     "agencies": "المكاتب",
@@ -191,7 +196,6 @@
     "delete_agency_title": "هل أنت متأكد من حذف هذه الوكالة؟",
     "delete_agency_description": "إذا قمت بحذف هذه الوكالة، ستفقد جميع المعلومات المرتبطة بها ولن يمكن استعادتها.",
     "whatsapp_number": "رقم الواتساب"
-
   },
   "Airline": {
     "from": "من",
@@ -213,6 +217,11 @@
     "see_all_images": "عرض جميع الصور",
     "where_is_your_hotel": "أين يقع فندقك؟",
     "reviews": "التقييمات",
-    "see_all_reviews": "عرض جميع التقييمات"
+    "see_all_reviews": "عرض جميع التقييمات",
+    "cleanliness": "النظافة",
+    "accuracy": "الدقة",
+    "pool": "المسبح",
+    "room": "الغرفة",
+    "foods": "الأطعمة"
   }
 }
