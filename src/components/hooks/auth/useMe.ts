@@ -21,6 +21,7 @@ export const useMe = (locale: any) => {
     catch (error: any) {
       console.error('Failed to fetch user data:', error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message || 'Error fetching user data.',
       });

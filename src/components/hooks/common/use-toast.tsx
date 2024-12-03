@@ -2,7 +2,6 @@
 
 // Inspired by react-hot-toast library
 import * as React from "react";
-
 import type { ToastActionElement, ToastProps } from "../../common/toast";
 
 const TOAST_LIMIT = 1;
@@ -13,6 +12,7 @@ type ToasterToast = ToastProps & {
 	title?: React.ReactNode;
 	description?: React.ReactNode;
 	action?: ToastActionElement;
+	variant?: "default" | "success" | "error"; // Add variant here
 };
 
 type ActionTypes = {
@@ -33,21 +33,21 @@ type ActionType = ActionTypes;
 
 type Action =
 	| {
-			type: ActionType["ADD_TOAST"];
-			toast: ToasterToast;
-	  }
+	type: ActionType["ADD_TOAST"];
+	toast: ToasterToast;
+}
 	| {
-			type: ActionType["UPDATE_TOAST"];
-			toast: Partial<ToasterToast>;
-	  }
+	type: ActionType["UPDATE_TOAST"];
+	toast: Partial<ToasterToast>;
+}
 	| {
-			type: ActionType["DISMISS_TOAST"];
-			toastId?: ToasterToast["id"];
-	  }
+	type: ActionType["DISMISS_TOAST"];
+	toastId?: ToasterToast["id"];
+}
 	| {
-			type: ActionType["REMOVE_TOAST"];
-			toastId?: ToasterToast["id"];
-	  };
+	type: ActionType["REMOVE_TOAST"];
+	toastId?: ToasterToast["id"];
+};
 
 interface State {
 	toasts: ToasterToast[];
@@ -90,8 +90,6 @@ export const reducer = (state: State, action: Action): State => {
 		case "DISMISS_TOAST": {
 			const { toastId } = action;
 
-			// ! Side effects ! - This could be extracted into a dismissToast() action,
-			// but I'll keep it here for simplicity
 			if (toastId) {
 				addToRemoveQueue(toastId);
 			} else {
@@ -105,9 +103,9 @@ export const reducer = (state: State, action: Action): State => {
 				toasts: state.toasts.map((t) =>
 					t.id === toastId || toastId === undefined
 						? {
-								...t,
-								open: false,
-							}
+							...t,
+							open: false,
+						}
 						: t
 				),
 			};
@@ -139,7 +137,7 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">;
 
-function toast({ ...props }: Toast) {
+function toast({ variant = "default", ...props }: Toast) {
 	const id = genId();
 
 	const update = (props: ToasterToast) =>
@@ -154,6 +152,7 @@ function toast({ ...props }: Toast) {
 		toast: {
 			...props,
 			id,
+			variant, // Pass the variant here
 			open: true,
 			onOpenChange: (open) => {
 				if (!open) dismiss();

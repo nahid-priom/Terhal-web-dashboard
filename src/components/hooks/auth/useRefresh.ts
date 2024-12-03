@@ -24,6 +24,7 @@ export const useRefreshToken = () => {
       catch (error: any) {
         router.push(`/ar/sign-in`);
         toast({
+          variant: "error",
           type: 'background',
           description: error.message,
         });

@@ -30,11 +30,13 @@ export const useLogin = (locale: string) => {
 			localStorage.setItem("role", resp.data.role);
 			router.push(`/${locale}/panel`);
 			toast({
+				variant: "success",
 				description: r('welcome_to_panel'),
 			});
 		} catch (error: any) {
 			console.error(error);
 			toast({
+				variant: "error",
 				type: "foreground",
 				description: error.message,
 			});

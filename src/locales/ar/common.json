@@ -37,7 +37,8 @@
     "item_created": "تم إنشاء العنصر.",
     "item_updated": "تم تحديث العنصر.",
     "item_removed": "تم إزالة العنصر.",
-    "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر."
+    "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
+    "file_uploaded": "تم تحميل الملف"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",

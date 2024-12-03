@@ -4,6 +4,7 @@ import File from '@/apis/file';
 import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
+import {useTranslations} from "next-intl";
 
 interface IUploadResp {
   id: string;
@@ -22,6 +23,7 @@ interface IGetFileResp {
 
 export const useFileUpload = () => {
   const { toast } = useToast();
+  const a = useTranslations('Actions');
 
   const file = new File(axiosInstance);
   const [loading, setLoading] = useState(false);
@@ -32,13 +34,15 @@ export const useFileUpload = () => {
       setLoading(true);
       const resp = await file.upload(formData);
       toast({
-        description: 'File has been uploaded',
+        variant: "success",
+        description: a('file_uploaded'),
       });
       return resp.data;
     }
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
@@ -58,6 +62,7 @@ export const useFileUpload = () => {
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
