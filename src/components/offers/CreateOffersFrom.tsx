@@ -348,7 +348,7 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-              <div>
+              <div className={'hidden'}>
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
@@ -930,9 +930,9 @@ function PackageSelect({ form }: PackageSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="fullPackage">Full Package</SelectItem>
-                <SelectItem value="flightOnly">Only Flight</SelectItem>
-                <SelectItem value="hotelOnly">Only Hotel</SelectItem>
+                <SelectItem value="fullPackage">{t('full_package')}</SelectItem>
+                <SelectItem value="flightOnly">{t('only_flight')}</SelectItem>
+                <SelectItem value="hotelOnly">{t('only_hotel')}</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>
@@ -1185,8 +1185,8 @@ function FlightTypeSelect({ form, name }: FlightTypeSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="Economic">Economic</SelectItem>
-                <SelectItem value="BusinessClass">Business class</SelectItem>
+                <SelectItem value="Economic">{t('economic')}</SelectItem>
+                <SelectItem value="BusinessClass">{t('business_class')}</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>

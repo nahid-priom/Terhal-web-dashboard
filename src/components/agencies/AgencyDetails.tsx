@@ -126,6 +126,7 @@ export default function AgencyDetails({
                 <AgencyInfoCard title={t('agency_name')} message={agency?.agencyName ?? ''} />
                 <AgencyInfoCard title={t('agency_username')} message={agency?.username ?? ''} />
                 <AgencyInfoCard title={t('email')} message={agency?.email ?? ''} />
+                <AgencyInfoCard title={t('whatsapp_number')} message={agency?.whatsappPhone ?? ''} />
                 <AgencyInfoCard title={t('description')} message={agency?.description ?? ''} />
               </div>
             </div>
