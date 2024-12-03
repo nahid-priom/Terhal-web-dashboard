@@ -146,6 +146,7 @@ export default function CreateOfferForm(props: any) {
     },
   });
   const { toast } = useToast();
+  const a = useTranslations('Actions');
 
   const { fields: departure, append: appendDeparture, remove: removeDeparture } = useFieldArray({
     control: form.control,
@@ -201,7 +202,7 @@ export default function CreateOfferForm(props: any) {
       // Check file size (1 MB = 1048576 bytes)
       if (file.size >= 1048576) {
         toast({
-          description: 'The file size exceeds 1 MB. Please upload a smaller file.',
+          description: a('file_size_exceeds'),
         });
         return;
       }
@@ -342,7 +343,7 @@ export default function CreateOfferForm(props: any) {
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
-                      <CategorySelect form={form} categories={categories} />
+                      <CategorySelect form={form} categories={categories} locale={locale} />
                     </div>
                   </div>
                 </div>
@@ -798,9 +799,10 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
 interface CategorySelectProps {
   form: any;
   categories: ICategory[];
+  locale: string
 }
 
-function CategorySelect({ form, categories }: CategorySelectProps) {
+function CategorySelect({ form, categories, locale }: CategorySelectProps) {
   const t = useTranslations('Offer');
 
   return (
@@ -823,7 +825,7 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
                       <div>
-                        <p className="text-[16px] font-[400] text-[#344054]">{category.nameEn}</p>
+                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? category.nameAr :category.nameEn}</p>
                       </div>
                     </div>
                   </SelectItem>

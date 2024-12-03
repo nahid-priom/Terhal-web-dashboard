@@ -7,6 +7,7 @@ import { useOffers } from '@/components/hooks/offers/useOffers';
 
 import CategoryCard from './CategoryCard';
 import OfferCard from './OfferCard';
+import {useTranslations} from "next-intl";
 
 interface OffersWrapProps {
     agency?: string;
@@ -21,6 +22,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
     const [category, setCategory] = useState('');
     const [initialLoading, setInitialLoading] = useState(true);
     const [isFetchingMore, setIsFetchingMore] = useState(false);
+    const a = useTranslations('Actions');
 
     // Fetch initial data (categories and first page of offers)
     useEffect(() => {
@@ -93,7 +95,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                         <CategoryCard
                             image=""
                             link=""
-                            name="All"
+                            name={a('all')}
                             active={category === ''}
                         />
                     </div>
@@ -101,8 +103,8 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                         <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
                             <CategoryCard
                                 image={cat.icon}
-                                link={cat.nameEn}
-                                name={cat.nameEn}
+                                link={locale === 'ar' ? cat.nameAr : cat.nameEn}
+                                name={locale === 'ar' ? cat.nameAr : cat.nameEn}
                                 active={category === cat.id}
                             />
                         </div>
@@ -132,7 +134,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
                     ))}
                 {!initialLoading && offers.length === 0 && (
                     <div className="flex h-10 w-full items-center justify-center">
-                        <p className="text-gray-500">No offers found</p>
+                        <p className="text-gray-500">{a('no_data_found')}</p>
                     </div>
                 )}
             </div>
@@ -140,7 +142,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
             {/* Load More Observer */}
             {!globalLoading && meta.hasNextPage && (
                 <div ref={observerRef} className="flex h-10 w-full items-center justify-center">
-                    <p>{isFetchingMore ? 'Loading more offers...' : 'Scroll to load more offers'}</p>
+                    <p>{isFetchingMore ? a('loading_more') : a('scroll_to_load_more')}</p>
                 </div>
             )}
         </div>

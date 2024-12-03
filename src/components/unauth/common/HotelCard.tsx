@@ -24,7 +24,7 @@ export default function HotelCard({
                 count={5}
                 value={data.data.starRating}
                 size={16}
-                color1="#fff"
+                color1="#b5b4b4"
                 color2="#F3B81F"
                 edit={false}
               />

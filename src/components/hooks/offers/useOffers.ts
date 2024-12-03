@@ -5,6 +5,7 @@ import Offers from '@/apis/offers';
 import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
+import {useTranslations} from "next-intl";
 
 export const useOffers = () => {
   const [loading, setLoading] = useState(false);
@@ -20,13 +21,14 @@ export const useOffers = () => {
     hasNextPage: false,
   });
   const offersService = new Offers(axiosInstance);
+  const a = useTranslations('Actions');
 
   const createOffer = async (data: ICreateOffer) => {
     try {
       setLoading(true);
       await offersService.create(data);
       toast({
-        description: 'Offer is created.',
+        description: a('item_created'),
       });
     }
     catch (error: any) {
@@ -46,7 +48,7 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.update(id, data);
       toast({
-        description: 'Offer updated.',
+        description: a('item_updated'),
       });
       await getOfferById(id);
     }
@@ -88,7 +90,7 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.remove(offerId);
       toast({
-        description: 'Offer removed.',
+        description: a('item_removed'),
       });
     }
     catch (error: any) {

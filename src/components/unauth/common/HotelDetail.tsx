@@ -63,14 +63,16 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
               </div>
               <div>
                 <div className="text-base font-medium text-[#353535]">{hotel.servicesIncluded.hotel.data.name}</div>
-                <ReactStars
-                  count={5}
-                  value={hotel.servicesIncluded.hotel.data.starRating}
-                  size={16}
-                  color1="#b5b4b4"
-                  color2="#F3B81F"
-                  edit={false}
-                />
+                <div className={'flex justify-start'}>
+                  <ReactStars
+                      count={5}
+                      value={hotel.servicesIncluded.hotel.data.starRating}
+                      size={16}
+                      color1="#b5b4b4"
+                      color2="#F3B81F"
+                      edit={false}
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -6,12 +6,14 @@ import Auth from '@/apis/auth';
 import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
+import {useTranslations} from "next-intl";
 
 export const useAuth = () => {
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const auth = new Auth(axiosInstance);
+  const r = useTranslations('RootLayout');
 
   const loginSubmit = async (data: Readonly<ILogin>, locale?: string) => {
     try {
@@ -22,7 +24,7 @@ export const useAuth = () => {
       localStorage.setItem('role', resp.data.role);
       router.push(`/${locale}/panel/offers`);
       toast({
-        description: 'Welcome to panel',
+        description: r('welcome_to_panel'),
       });
     }
     catch (error: any) {
