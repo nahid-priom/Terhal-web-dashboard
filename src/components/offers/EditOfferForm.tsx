@@ -302,12 +302,12 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <CategorySelect form={form} categories={categories} />
+                  <CategorySelect form={form} categories={categories} locale={locale} />
                 </div>
               </div>
             </div>
           </div>
-          <div className={'hidden'}>
+          <div className="">
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
@@ -757,9 +757,10 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
 interface CategorySelectProps {
   form: any;
   categories: ICategory[];
+  locale: string;
 }
 
-function CategorySelect({ form, categories }: CategorySelectProps) {
+function CategorySelect({ form, categories, locale }: CategorySelectProps) {
   const t = useTranslations('Offer');
 
   return (
@@ -782,7 +783,7 @@ function CategorySelect({ form, categories }: CategorySelectProps) {
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
                       <div>
-                        <p className="text-[16px] font-[600] text-[#344054]">{category.nameEn}</p>
+                        <p className="text-[16px] font-[600] text-[#344054]">{locale === 'ar' ? category.nameAr : category.nameEn}</p>
                       </div>
                     </div>
                   </SelectItem>
@@ -821,9 +822,9 @@ function PackageSelect({ form }: PackageSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="fullPackage">Full Package</SelectItem>
-                <SelectItem value="flightOnly">Only Flight</SelectItem>
-                <SelectItem value="hotelOnly">Only Hotel</SelectItem>
+                <SelectItem value="fullPackage">{t('full_package')}</SelectItem>
+                <SelectItem value="flightOnly">{t('only_flight')}</SelectItem>
+                <SelectItem value="hotelOnly">{t('only_hotel')}</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>
@@ -1141,8 +1142,8 @@ function FlightTypeSelect({ form, name }: FlightTypeSelectProps) {
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                <SelectItem value="Economic">Economic</SelectItem>
-                <SelectItem value="BusinessClass">Business class</SelectItem>
+                <SelectItem value="Economic">{t('economic')}</SelectItem>
+                <SelectItem value="BusinessClass">{t('business_class')}</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>

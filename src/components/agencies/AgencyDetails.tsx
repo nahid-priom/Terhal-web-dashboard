@@ -71,7 +71,9 @@ export default function AgencyDetails({
                 variant="outline"
                 className="flex items-center justify-between gap-2 rounded-[12px] bg-[#F9FAFB]"
               >
-                <p>{agency?.status}</p>
+                <p>
+                  {agency?.status && agency?.status === 'active' ? a('active') : a('deactive')}
+                </p>
                 <Switch
                   checked={agency?.status === 'active'}
                   onCheckedChange={async () => {
@@ -122,7 +124,7 @@ export default function AgencyDetails({
             <div className="w-full space-y-4">
               <p className="text-[16px] font-medium">{t('agency_information')}</p>
               <hr className="w-full bg-[#F2F4F7]" />
-              <div className="flex flex-col gap-4 lg:flex-row">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <AgencyInfoCard title={t('agency_name')} message={agency?.agencyName ?? ''} />
                 <AgencyInfoCard title={t('agency_username')} message={agency?.username ?? ''} />
                 <AgencyInfoCard title={t('email')} message={agency?.email ?? ''} />

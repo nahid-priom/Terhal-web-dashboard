@@ -348,7 +348,7 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-              <div className={'hidden'}>
+              <div className="">
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
@@ -799,7 +799,7 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
 interface CategorySelectProps {
   form: any;
   categories: ICategory[];
-  locale: string
+  locale: string;
 }
 
 function CategorySelect({ form, categories, locale }: CategorySelectProps) {
@@ -825,7 +825,7 @@ function CategorySelect({ form, categories, locale }: CategorySelectProps) {
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
                       <div>
-                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? category.nameAr :category.nameEn}</p>
+                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? category.nameAr : category.nameEn}</p>
                       </div>
                     </div>
                   </SelectItem>
