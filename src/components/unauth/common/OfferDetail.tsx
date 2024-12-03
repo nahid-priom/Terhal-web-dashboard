@@ -1,5 +1,6 @@
 'use client';
 import {
+  ArrowRight,
   CalendarRange,
   ChevronLeft,
   ChevronRight,
@@ -20,7 +21,7 @@ import {
 } from '@/components/common/avatar';
 import { Button } from '@/components/common/button';
 import { Dialog, DialogContent, DialogPortal, DialogTrigger } from '@/components/common/dialog';
-import { Share } from '@/components/icons';
+import { MessageText, Share } from '@/components/icons';
 import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonth } from '@/utils/date';
@@ -268,9 +269,8 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
   return (
     <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
-      <div className="w-full  overflow-hidden rounded-md">
+      <div className="w-full  overflow-hidden rounded-md pb-[100px]">
         <div className="mx-auto ">
-
           <div className="relative size-full">
             <div className="mx-4 flex items-center justify-between">
               <Link href={`/${locale}`}>
@@ -319,7 +319,9 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                 </h4>
                 <h6 className="text-[15px] font-medium">
                   {' '}
-                  {offer.price.adult} KD
+                  {offer.price.adult}
+                  {' '}
+                  KD
                 </h6>
               </div>
               {/* <div>|</div> */}
@@ -428,7 +430,6 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
               </div>
             </div>
           </div>
-
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
               <h4 className="text-lg font-medium text-[#3D3D3D]">{t('airline_details')}</h4>
@@ -448,7 +449,6 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
               ))}
             </div>
           </div>
-
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
               <h4 className="text-lg font-medium text-[#3D3D3D]">{t('hotel_details')}</h4>
@@ -463,6 +463,19 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
             </div>
 
             <HotelCard data={offer?.servicesIncluded?.hotel} />
+          </div>
+        </div>
+      </div>
+
+      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] fixed inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
+        <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
+          <MessageText />
+        </div>
+        <div className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]">
+          {a('book_now')}
+
+          <div className="rtl:rotate-180">
+            <ArrowRight />
           </div>
         </div>
       </div>

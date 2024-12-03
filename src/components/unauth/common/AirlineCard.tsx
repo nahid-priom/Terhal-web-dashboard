@@ -1,7 +1,7 @@
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Airplane } from '@/components/icons';
-import {useTranslations} from "next-intl";
 
 export default function AirlineCard({
   data,
@@ -40,12 +40,12 @@ export default function AirlineCard({
       <div className="flex w-full items-center">
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
-          <div className="text-base font-medium text-[#353535]">{data.segments[0].from.airport.name}</div>
+          <div className="text-sm font-medium text-[#353535] lg:text-base">{data.segments[0].from.airport.name}</div>
         </div>
 
         <div className="relative w-2/3">
-          <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[100px] before:border before:border-dashed before:border-[#5F9AA5] before:content-['']
-                        after:absolute after:left-[30px] after:top-[11px] after:h-px after:w-[100px] after:border after:border-dashed after:border-[#5F9AA5] after:content-['']"
+          <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
+                        after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
           >
             {data.flightType === 'departure' && (
               <Airplane />
@@ -64,7 +64,7 @@ export default function AirlineCard({
 
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
-          <div className="text-base font-medium text-[#353535]">{data.segments[data.segments.length - 1].to.airport.name}</div>
+          <div className="text-sm font-medium text-[#353535] lg:text-base">{data.segments[data.segments.length - 1].to.airport.name}</div>
         </div>
       </div>
     </div>
