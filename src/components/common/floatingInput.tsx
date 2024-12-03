@@ -7,7 +7,7 @@ export type InputProps = {
   IconClick?: () => void;
   IconClassName?: string;
   error?: any;
-    locale?: any;
+  locale?: any;
   label?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
@@ -20,7 +20,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
       IconClick,
       IconClassName = 'flex items-center justify-center h-full top-0 bottom-0',
       error,
-        locale,
+      locale,
       label,
       placeholder = ' ',
       ...props
@@ -42,12 +42,11 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
         />
         <label
           className={cn(
-            ' font-normal absolute text-xs top-3  text-muted-foreground transition-all duration-200 ease-in-out text-[#51525C]',
+            ' font-normal rtl:right-3 ltr:left-4 absolute text-xs top-3  text-muted-foreground transition-all duration-200 ease-in-out text-[#51525C]',
             'peer-placeholder-shown:top-5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-muted-foreground ',
             'peer-focus:top-3 peer-focus:text-xs peer-focus:text-ring',
             'peer:not(:placeholder-shown):top-3 peer:not(:placeholder-shown):text-xs',
             error && 'text-red-500',
-              locale === 'ar' ? 'right-3' : 'left-3'
           )}
         >
           {label}

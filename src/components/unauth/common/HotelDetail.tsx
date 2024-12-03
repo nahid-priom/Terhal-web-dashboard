@@ -47,10 +47,12 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
           <div className="relative">
             <div className="flex items-center gap-2">
               <div className="size-[48px] rounded-full bg-white">
-                <img src="https://picsum.photos/200/300" className="size-full rounded-full" />
+                <img src={hotel?.avatar} className="size-full rounded-full" />
               </div>
               <div>
-                <div className="text-base font-medium text-[#353535]">{hotel?.name}</div>
+                <div className="text-base font-medium text-[#353535]">
+                  {hotel?.name}
+                </div>
                 <div className="flex justify-start">
                   <ReactStars
                     count={5}
@@ -95,7 +97,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
           </div>
         </div>
 
-        <div className="mb-3 grid grid-cols-6 gap-4">
+        <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
           {hotel.images.map((src: any, index: any) => (
             <div key={index} className="relative h-60 w-full">
               <img
@@ -130,7 +132,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
           </Link>
         </div>
 
-        <div className="mb-3 grid grid-cols-4 gap-4">
+        <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 ">
           {hotel.reviews.map((review: any) => (
             <ReviewCard data={review} />
           ))}

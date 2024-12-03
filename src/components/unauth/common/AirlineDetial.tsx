@@ -1,12 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
-import {useTranslations} from "next-intl";
-import {dateFormatterWithMonth} from "@/utils/date";
+import { dateFormatterWithMonth } from '@/utils/date';
 
 export default function AirlineDetail({ airline, locale }: { airline: IOfferDetail; locale: string }) {
   console.log('airline', airline);
@@ -74,8 +74,8 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                 </div>
 
                 <div className="relative w-2/3">
-                  <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[100px] before:border before:border-dashed before:border-[#5F9AA5] before:content-['']
-                        after:absolute after:left-[30px] after:top-[11px] after:h-px after:w-[100px] after:border after:border-dashed after:border-[#5F9AA5] after:content-['']"
+                  <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
+                        after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
                   >
                     {flight.flightType === 'departure'
                       ? <Airplane />
@@ -143,9 +143,9 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                   && (
                     <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
                       <div className="flex items-center gap-2">
-                       <div className={'rtl:rotate-90'}>
-                         <AirplaneOutline />
-                       </div>
+                        <div className="rtl:rotate-90">
+                          <AirplaneOutline />
+                        </div>
                         <div className="text-sm font-normal">
                           {t('layover_in')}
                         </div>
