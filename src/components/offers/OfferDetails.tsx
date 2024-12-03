@@ -87,7 +87,9 @@ export default function OfferDetails({
               variant="outline"
               className="flex items-center justify-between gap-2 rounded-[12px] bg-[#F9FAFB]"
             >
-              <p>{offer?.status}</p>
+              <p>
+                {offer?.status && offer?.status === 'active' ? a('active') : a('deactive')}
+              </p>
               <Switch
                 checked={offer?.status === 'active'}
                 onCheckedChange={async () => {
