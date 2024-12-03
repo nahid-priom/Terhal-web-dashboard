@@ -1,13 +1,14 @@
 import React from 'react';
 
 import { Airplane } from '@/components/icons';
+import {useTranslations} from "next-intl";
 
 export default function AirlineCard({
   data,
 }: {
   data?: any;
 }) {
-  console.log(data);
+  const t = useTranslations('Airline');
 
   return (
     <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
@@ -25,7 +26,7 @@ export default function AirlineCard({
             <div className="text-xs font-normal text-[#5D5D5D]">
               {data.segments.length}
               {' '}
-              layovers
+              {t('layovers')}
             </div>
           </div>
         </div>
@@ -38,7 +39,7 @@ export default function AirlineCard({
 
       <div className="flex w-full items-center">
         <div className="w-1/3">
-          <div className="text-xs font-normal text-[#888888]">From</div>
+          <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
           <div className="text-base font-medium text-[#353535]">{data.segments[0].from.airport.name}</div>
         </div>
 
@@ -62,7 +63,7 @@ export default function AirlineCard({
         </div>
 
         <div className="w-1/3">
-          <div className="text-xs font-normal text-[#888888]">To</div>
+          <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
           <div className="text-base font-medium text-[#353535]">{data.segments[data.segments.length - 1].to.airport.name}</div>
         </div>
       </div>

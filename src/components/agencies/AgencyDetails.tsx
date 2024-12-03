@@ -137,12 +137,12 @@ export default function AgencyDetails({
       {/* Delete Confirmation Dialog */}
       <DialogContent className="bg-white">
         <DialogHeader>
-          <DialogTitle className="text-lg font-[600]">
-            Are you sure to delete this agency?
+          <DialogTitle className="text-lg font-[600] rtl:text-right">
+            {t('delete_agency_title')}
           </DialogTitle>
           <DialogDescription className="w-full">
-            <p className="text-[14px] font-[400]">
-              If you delete this agency, all related information will be lost and cannot be recovered.
+            <p className="text-[14px] font-[400] rtl:text-right">
+              {t('delete_agency_description')}
             </p>
             <div className="mt-[24px] w-full space-y-3">
               <DialogClose className="w-full">
@@ -156,7 +156,7 @@ export default function AgencyDetails({
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
                 >
-                  Delete
+                  {a('delete')}
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">
@@ -164,7 +164,7 @@ export default function AgencyDetails({
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB]"
                 >
-                  Cancel
+                  {a('cancel')}
                 </Button>
               </DialogClose>
             </div>

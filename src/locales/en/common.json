@@ -178,6 +178,33 @@
     "description": "Description",
     "edit_agencies": "Edit Agencies",
     "password": "Password",
-    "add_agencies": "Add Agencies"
+    "add_agencies": "Add Agencies",
+    "delete_agency_title": "Are you sure to delete this agency?",
+    "delete_agency_description": "If you delete this agency, all related information will be lost and cannot be recovered."
+
+  },
+  "Airline": {
+    "from": "From",
+    "to": "To",
+    "departure_flight": "Departure Flight",
+    "layovers": "Layovers",
+    "flight_type": "Flight Type",
+    "baggage": "Baggage",
+    "baggage_include": "Baggage Include",
+    "carry_on": "Carry on 1x10 kg",
+    "non_exchangeable": "Non Exchangeable",
+    "layover_in": "Layover in",
+    "non_refundable": "Non Refundable",
+    "inbound_flight": "Inbound Flight"
+  },
+
+  "Hotel": {
+    "what_includes": "What includes",
+    "images_of_hotel": "Images of hotel",
+    "see_all_images": "See all images",
+    "where_is_your_hotel": "Where is your hotel?",
+    "reviews": "Reviews",
+    "see_all_reviews": "See all reviews"
   }
+
 }

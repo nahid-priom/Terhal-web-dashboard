@@ -7,6 +7,7 @@ import ReactStars from 'react-stars';
 import type { IOfferDetail } from '@/apis/offers';
 import { Left, Share } from '@/components/icons';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
+import {useTranslations} from "next-intl";
 
 export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; locale: string }) {
   console.log('hotel', hotel);
@@ -24,6 +25,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
     'https://picsum.photos/200/300',
   ];
   const DEFAULT_IMAGE = '/images/mock-map.png';
+  const t = useTranslations('Hotel');
 
   return (
     <div>
@@ -76,7 +78,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
       </div>
 
       <div className="px-4 pt-[360px]">
-        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">What includes</div>
+        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('what_includes')}</div>
 
         <div className="mb-8 flex gap-2">
           <div className="flex items-center gap-2 rounded-full border border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2">
@@ -90,10 +92,10 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
         </div>
 
         <div className="mb-5 flex items-center justify-between">
-          <div className="text-lg font-medium text-[#3D3D3D] ">Images of hotel</div>
+          <div className="text-lg font-medium text-[#3D3D3D] ">{t('images_of_hotel')}</div>
 
           <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
-            See all images
+            {t('see_all_images')}
           </div>
         </div>
 
@@ -109,7 +111,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
           ))}
         </div>
 
-        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">Where is your hotel?</div>
+        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('where_is_your_hotel')}</div>
 
         <div className="mb-5 rounded-2xl">
           <img src={DEFAULT_IMAGE} className="h-72 w-full rounded-2xl object-cover" />
@@ -117,12 +119,12 @@ export default function HotelDetail({ hotel, locale }: { hotel: IOfferDetail; lo
 
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">
-            Reviews
+            {t('reviews')}
             <span className="text-sm font-normal">(2,334)</span>
           </div>
 
           <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
-            See all review
+            {t('see_all_reviews')}
           </div>
         </div>
 

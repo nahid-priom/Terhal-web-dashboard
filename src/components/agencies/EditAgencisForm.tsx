@@ -14,7 +14,7 @@ import { Input } from '../common/input';
 import { Label } from '../common/label';
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
-import { Camera, Eye, EyeOff } from '../icons';
+import { Camera } from '../icons';
 
 export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserSchema; locale: string }) {
   const { loading, onUpdateAgency } = useAgency(); // Use the update function
@@ -24,7 +24,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
   const [avatar, setAvatar] = useState(agency?.avatar ?? '');
   const [banner, setBanner] = useState(agency?.banner ?? '');
   const [bannerImage, setBannerImage] = useState(agency?.banner ?? '');
-  const [showPassword, setShowPassword] = useState(false);
+  // const [showPassword, setShowPassword] = useState(false);
   const t = useTranslations('Agency');
   const a = useTranslations('Actions');
 
@@ -163,21 +163,21 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           />
         </div>
 
-        <div className="relative mb-4">
-          <Label>{t('password')}</Label>
-          <Input
-            {...register('password')}
-            error={errors.password}
-            type={showPassword ? 'text' : 'password'}
-            placeholder="password"
-          />
-          <span
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-10 cursor-pointer text-gray-600"
-          >
-            {showPassword ? <EyeOff /> : <Eye />}
-          </span>
-        </div>
+        {/*<div className="relative mb-4">*/}
+        {/*  <Label>{t('password')}</Label>*/}
+        {/*  <Input*/}
+        {/*    {...register('password')}*/}
+        {/*    error={errors.password}*/}
+        {/*    type={showPassword ? 'text' : 'password'}*/}
+        {/*    placeholder="password"*/}
+        {/*  />*/}
+        {/*  <span*/}
+        {/*    onClick={() => setShowPassword(!showPassword)}*/}
+        {/*    className="absolute right-3 top-10 cursor-pointer text-gray-600"*/}
+        {/*  >*/}
+        {/*    {showPassword ? <EyeOff /> : <Eye />}*/}
+        {/*  </span>*/}
+        {/*</div>*/}
 
         <div className="mb-4">
           <Label>{t('description')}</Label>

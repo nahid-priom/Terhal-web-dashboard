@@ -61,7 +61,7 @@ export default function useOfferColumns(locale: string) {
           cell: ({ row }) => (
             <div>
               {row.original.price.adult}
-              $
+              KD
             </div>
           ),
         },
