@@ -18,11 +18,11 @@ export default function HotelCard({
             />
           </div>
           <div>
-            <div className="text-sm text-[#353535]">{data.data.name}</div>
+            <div className="text-sm text-[#353535]">{data?.data?.name}</div>
             <div>
               <ReactStars
                 count={5}
-                value={data.data.starRating}
+                value={data?.data?.starRating}
                 size={16}
                 color1="#b5b4b4"
                 color2="#F3B81F"
@@ -34,7 +34,7 @@ export default function HotelCard({
         <div
           className="rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
         >
-          {data.roomType}
+          {data?.roomType}
         </div>
       </div>
     </div>

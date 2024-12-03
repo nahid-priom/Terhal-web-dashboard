@@ -452,7 +452,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
               <h4 className="text-lg font-medium text-[#3D3D3D]">{t('hotel_details')}</h4>
-              <Link href={`/${locale}/hotel/${offer.id}`}>
+              <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}`}>
                 <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
                   {t('details')}
                   <div className="rtl:rotate-180">
