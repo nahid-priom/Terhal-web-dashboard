@@ -9,6 +9,7 @@ import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
+import {useTranslations} from "next-intl";
 
 export interface UserListDataSchema {
   id: string;
@@ -48,13 +49,14 @@ export const useAgency = () => {
   });
   const [agency, setAgency] = useState<IUserSchema | undefined>(undefined);
   const users = new Users(axiosInstance);
+  const a = useTranslations('Actions');
 
   const onCreateAgency = async (data: ICreateUser) => {
     try {
       setLoading(true);
       await users.createUser(data);
       toast({
-        description: 'Agency is created.',
+        description: a('item_created'),
       });
     }
     catch (error: any) {
@@ -143,7 +145,7 @@ export const useAgency = () => {
       setLoading(true);
       await users.updateAgency(id, data);
       toast({
-        description: 'Agency is updated.',
+        description: a('item_updated'),
       });
     }
     catch (error: any) {
@@ -163,7 +165,7 @@ export const useAgency = () => {
       setLoading(true);
       await users.removeAgency(id);
       toast({
-        description: 'Agency is removed.',
+        description: a('item_removed'),
       });
     }
     catch (error: any) {

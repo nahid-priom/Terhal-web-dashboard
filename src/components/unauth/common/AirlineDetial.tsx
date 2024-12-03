@@ -6,6 +6,7 @@ import React from 'react';
 import type { IOfferDetail } from '@/apis/offers';
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
 import {useTranslations} from "next-intl";
+import {dateFormatterWithMonth} from "@/utils/date";
 
 export default function AirlineDetail({ airline, locale }: { airline: IOfferDetail; locale: string }) {
   console.log('airline', airline);
@@ -121,7 +122,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                 <div>
                   <div className="mb-3">
                     <div className="text-xs font-normal text-[#888888]">
-                      {segment.from.date}
+                      {dateFormatterWithMonth(segment.from.date as unknown as Date)}
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.from.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">
@@ -131,7 +132,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
 
                   <div className="">
                     <div className="text-xs font-normal text-[#888888]">
-                      {segment.to.date}
+                      {dateFormatterWithMonth(segment.to.date as unknown as Date)}
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.to.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">

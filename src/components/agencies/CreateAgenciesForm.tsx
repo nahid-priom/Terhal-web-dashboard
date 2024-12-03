@@ -170,13 +170,21 @@ export default function CreateAgenciesForm(props: any) {
         </div>
 
         <div className="mb-4">
-          <Label>{t('description')}</Label>
-          <textarea
-            {...register('description')}
-            className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+          <Label>{t('whatsapp_number')}</Label>
+          <Input
+              {...register('whatsappPhone')}
+              error={errors.password}
+              type={'text'}
           />
         </div>
 
+        <div className="mb-4">
+          <Label>{t('description')}</Label>
+          <textarea
+              {...register('description')}
+              className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+          />
+        </div>
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button
             className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"

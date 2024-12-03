@@ -7,7 +7,8 @@
     "sign_in_link": "تسجيل الدخول",
     "sign_up_link": "اشتراك",
     "welcome_message": "مرحبًا!",
-    "happy_message": "سعيد لرؤيتك!"
+    "happy_message": "سعيد لرؤيتك!",
+    "welcome_to_panel": "مرحبًا بك في لوحة التحكم"
   },
   "Actions": {
     "search": "بحث",
@@ -29,7 +30,14 @@
     "choose_date": "اختر التاريخ",
     "no_results_found": "لم يتم العثور على نتائج",
     "no_data_found": "لم يتم العثور على بيانات",
-    "click_to_upload_banner": "انقر لتحميل البانر"
+    "click_to_upload_banner": "انقر لتحميل البانر",
+    "all": "الكل",
+    "loading_more": "جاري تحميل المزيد",
+    "scroll_to_load_more": "مرر لتحميل المزيد",
+    "item_created": "تم إنشاء العنصر.",
+    "item_updated": "تم تحديث العنصر.",
+    "item_removed": "تم إزالة العنصر.",
+    "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر."
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -180,7 +188,8 @@
     "password": "كلمة المرور",
     "add_agencies": "إضافة مكتب",
     "delete_agency_title": "هل أنت متأكد من حذف هذه الوكالة؟",
-    "delete_agency_description": "إذا قمت بحذف هذه الوكالة، ستفقد جميع المعلومات المرتبطة بها ولن يمكن استعادتها."
+    "delete_agency_description": "إذا قمت بحذف هذه الوكالة، ستفقد جميع المعلومات المرتبطة بها ولن يمكن استعادتها.",
+    "whatsapp_number": "رقم الواتساب"
 
   },
   "Airline": {

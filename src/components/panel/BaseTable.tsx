@@ -47,6 +47,7 @@ interface Meta {
 interface DataTableProps<TData, TValue> {
   SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | undefined;toDate: Date | undefined }) => void;
   columns: ColumnDef<TData, TValue>[];
+  dateFilter: boolean;
   data: TData[];
   locale: any;
   loading?: boolean;
@@ -58,6 +59,7 @@ interface DataTableProps<TData, TValue> {
 
 export default function BaseTable<TData, TValue>({
   columns,
+  dateFilter,
   data,
   locale,
   SearchAction,
@@ -142,15 +144,17 @@ export default function BaseTable<TData, TValue>({
           </form>
         )}
 
-        <div className="mb-5 flex w-full justify-end xl:w-1/4">
-          <RangeDatePicker
-            locale={locale}
-            name="dateRange"
-            range={dateRange}
-            setValue={handleDateRangeChange}
-            isDateRangeSet={isDateRangeSet}
-          />
-        </div>
+        {dateFilter && (
+            <div className="mb-5 flex w-full justify-end xl:w-1/4">
+              <RangeDatePicker
+                  locale={locale}
+                  name="dateRange"
+                  range={dateRange}
+                  setValue={handleDateRangeChange}
+                  isDateRangeSet={isDateRangeSet}
+              />
+            </div>
+        )}
       </div>
 
       {loading && <Spinner />}

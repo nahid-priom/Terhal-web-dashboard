@@ -29,6 +29,7 @@ export default function AgenciesTable({ locale }: { locale: string }) {
     <div className="px-[24px] py-[40px]">
       <BaseTable
         columns={columns}
+        dateFilter={false}
         data={agencies}
         locale={locale}
         meta={meta} // Pass meta to BaseTable

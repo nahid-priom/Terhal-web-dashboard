@@ -7,7 +7,7 @@ import { useAgency } from '@/components/hooks/agencies/useAgency';
 import { Left, Share } from '@/components/icons';
 import OffersWrap from '@/components/unauth/common/OffersWrap';
 
-export default function AgencyDetail({ agencyId }: { agencyId: string }) {
+export default function AgencyDetail({ agencyId, locale }: { agencyId: string, locale: string }) {
   const { agency, getPublicAgencyById } = useAgency();
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
@@ -50,7 +50,7 @@ export default function AgencyDetail({ agencyId }: { agencyId: string }) {
           </div>
 
           <div className="my-4 h-px w-full bg-[rgba(246,246,246,1)]"></div>
-          <OffersWrap agency={agencyId} />
+          <OffersWrap agency={agencyId} locale={locale} />
         </div>
       </div>
     </div>

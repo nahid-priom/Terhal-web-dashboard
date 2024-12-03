@@ -56,6 +56,7 @@ export interface IUserSchema {
   banner: string;
   description: string;
   createdAt: string;
+  whatsappPhone: string;
 }
 
 export interface IAgencySchema extends IUserSchema {

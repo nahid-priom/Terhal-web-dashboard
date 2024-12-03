@@ -55,6 +55,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
       username: agency?.username,
       description: agency?.description,
       banner: agency?.banner,
+      whatsappPhone: agency?.whatsappPhone,
     },
   });
 
@@ -178,6 +179,16 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
         {/*    {showPassword ? <EyeOff /> : <Eye />}*/}
         {/*  </span>*/}
         {/*</div>*/}
+
+        <div className="mb-4">
+          <Label>{t('whatsapp_number')}</Label>
+          <Input
+              error={errors.whatsappPhone}
+              {...register('whatsappPhone')}
+              placeholder={t('whatsapp_number')}
+              type="text"
+          />
+        </div>
 
         <div className="mb-4">
           <Label>{t('description')}</Label>

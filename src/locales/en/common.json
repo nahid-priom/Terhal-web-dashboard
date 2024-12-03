@@ -7,7 +7,8 @@
     "sign_in_link": "Sign in",
     "sign_up_link": "Sign up",
     "welcome_message": "Welcome!",
-    "happy_message": "Happy to see you!"
+    "happy_message": "Happy to see you!",
+    "welcome_to_panel": "Welcome to panel"
   },
   "Actions": {
     "search": "Search",
@@ -29,7 +30,14 @@
     "choose_date": "Choose Date",
     "no_results_found": "No results found",
     "no_data_found": "No data found",
-    "click_to_upload_banner": "Click to upload banner"
+    "click_to_upload_banner": "Click to upload banner",
+    "all": "All",
+    "loading_more": "Loading more",
+    "scroll_to_load_more": "Scroll to load more",
+    "item_created": "Item is created.",
+    "item_updated": "Item updated.",
+    "item_removed": "Item removed.",
+    "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file."
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
@@ -180,7 +188,8 @@
     "password": "Password",
     "add_agencies": "Add Agencies",
     "delete_agency_title": "Are you sure to delete this agency?",
-    "delete_agency_description": "If you delete this agency, all related information will be lost and cannot be recovered."
+    "delete_agency_description": "If you delete this agency, all related information will be lost and cannot be recovered.",
+    "whatsapp_number": "WhatsApp Number"
 
   },
   "Airline": {

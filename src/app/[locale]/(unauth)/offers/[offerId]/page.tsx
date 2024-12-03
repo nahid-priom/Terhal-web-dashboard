@@ -9,7 +9,6 @@ export default async function OfferDetailPage({
 }: {
   params: { offerId: string;locale: string };
 }) {
-  console.log('offerId', offerId);
   const offers = new Offers(publicAxiosInstance);
   const resp = await offers.getDetail(offerId);
   const data = resp.data;
