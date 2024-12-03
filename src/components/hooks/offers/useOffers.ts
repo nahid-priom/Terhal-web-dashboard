@@ -28,12 +28,14 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.create(data);
       toast({
+        variant: "success",
         description: a('item_created'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
@@ -48,6 +50,7 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.update(id, data);
       toast({
+        variant: "success",
         description: a('item_updated'),
       });
       await getOfferById(id);
@@ -55,6 +58,7 @@ export const useOffers = () => {
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
@@ -76,6 +80,7 @@ export const useOffers = () => {
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
@@ -90,12 +95,14 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.remove(offerId);
       toast({
+        variant: "success",
         description: a('item_removed'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
@@ -161,6 +168,7 @@ export const useOffers = () => {
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });

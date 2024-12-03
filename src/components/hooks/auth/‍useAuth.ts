@@ -24,12 +24,14 @@ export const useAuth = () => {
       localStorage.setItem('role', resp.data.role);
       router.push(`/${locale}/panel/offers`);
       toast({
+        variant: "success",
         description: r('welcome_to_panel'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
+        variant: "error",
         type: 'foreground',
         description: error.message,
       });
