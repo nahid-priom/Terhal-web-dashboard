@@ -27,7 +27,7 @@ export default function AgencyDetailsPage({
         </div>
       </div>
 
-      <div className="w-full">
+      <div className="w-full px-6 py-[28px]">
         <AgencyDetails agencyId={agencyId} locale={locale} />
       </div>
     </div>

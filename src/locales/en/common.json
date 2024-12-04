@@ -179,7 +179,8 @@
     "only_flight": "Only Flight",
     "only_hotel": "Only Hotel",
     "economic": "Economic",
-    "business_class": "Business Class"
+    "business_class": "Business Class",
+    "stop": "Stop"
   },
   "Agency": {
     "agencies": "Agencies",

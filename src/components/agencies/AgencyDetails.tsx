@@ -105,7 +105,7 @@ export default function AgencyDetails({
 
           {/* Banner Upload */}
           <div className="p-4">
-            <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
+            <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
               {agency?.banner
                 ? (
                     <Image

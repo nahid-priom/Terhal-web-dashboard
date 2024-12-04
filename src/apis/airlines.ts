@@ -13,7 +13,6 @@ export interface IAirline {
 }
 
 // src/apis/airlines.ts
-
 export default class Airlines {
   private axiosInstance: AxiosInstance;
 

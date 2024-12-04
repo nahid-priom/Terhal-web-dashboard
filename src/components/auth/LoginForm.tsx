@@ -2,9 +2,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { Eye, EyeOff } from '@/components/icons';
 import LoginSchema from '@/validations/loginSchema';
 
 import { Button } from '../common/button';
@@ -12,7 +13,6 @@ import { Checkbox } from '../common/checkbox';
 import { Input } from '../common/input';
 import { Label } from '../common/label';
 import { useAuth } from '../hooks/auth/‍useAuth';
-import {Eye, EyeOff} from "@/components/icons";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();
@@ -30,9 +30,15 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
 
   const t = useTranslations('SignIn');
   const [showPassword, setShowPassword] = useState(false);
+  const DEFAULT_IMAGE = '/images/logo.svg';
 
   return (
     <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px]">
+      <div className="mb-20 flex items-center justify-center">
+        <Link href={`/${params.locale}`}>
+          <img src={DEFAULT_IMAGE} alt="logo" />
+        </Link>
+      </div>
       <div className="text-center">
         <h1 className="text-[30px]  font-[600]">
           {t('title')}
@@ -56,7 +62,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
               className="w-full"
             />
           </div>
-          <div className="flex relative w-full flex-col items-start gap-[4px]">
+          <div className="relative flex w-full flex-col items-start gap-[4px]">
             <Label className="mb-2">
               {t('password_label')}
             </Label>
@@ -66,11 +72,11 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
               error={errors.password}
             />
             <span
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute top-12 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute top-12 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
             >
-            {showPassword ? <EyeOff /> : <Eye />}
-          </span>
+              {showPassword ? <EyeOff /> : <Eye />}
+            </span>
           </div>
           <div className="mt-[32px] flex w-full items-center justify-between">
             <div className="flex items-center">

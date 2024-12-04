@@ -66,20 +66,20 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
   };
 
   return (
-    <div className="px-[26px] py-[40px]">
+    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <form
         action=""
-        className="w-full space-y-4 lg:w-1/3 lg:min-w-[450px]"
+        className="w-full space-y-4 lg:w-1/2 lg:min-w-[450px]"
         onSubmit={handleSubmit(onSubmit)}
       >
         {/* Avatar Upload */}
-        <div className="relative mb-6 size-[120px]">
+        <div className="relative mb-6 size-[120px] ">
           <Image
             src={image || '/images/upload.svg'}
             alt="upload"
             height={100}
             width={100}
-            className="size-full rounded-full object-cover"
+            className="size-full rounded-full border border-[#E7E7E7] object-cover"
           />
           <input
             onChange={e => uploadFile(e, setImage, setAvatar)}
@@ -92,7 +92,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
             accept="image/png, image/jpeg"
           />
           <Label
-            className="absolute bottom-2 right-1 cursor-pointer rounded-full bg-7cb-500 p-1"
+            className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-1 ltr:right-1 rtl:left-1"
             htmlFor="avatar-image"
           >
             <Camera />
@@ -100,7 +100,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
         </div>
 
         {/* Banner Upload */}
-        <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
+        <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
           {bannerImage
             ? (
                 <Image
@@ -127,7 +127,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
             accept="image/png, image/jpeg"
           />
           <Label
-            className="absolute bottom-2 right-2 cursor-pointer rounded-full bg-7cb-500 p-2"
+            className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-2 rtl:left-2"
             htmlFor="banner-image"
           >
             <Camera />
@@ -164,29 +164,29 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           />
         </div>
 
-        {/*<div className="relative mb-4">*/}
-        {/*  <Label>{t('password')}</Label>*/}
-        {/*  <Input*/}
-        {/*    {...register('password')}*/}
-        {/*    error={errors.password}*/}
-        {/*    type={showPassword ? 'text' : 'password'}*/}
-        {/*    placeholder="password"*/}
-        {/*  />*/}
-        {/*  <span*/}
-        {/*    onClick={() => setShowPassword(!showPassword)}*/}
-        {/*    className="absolute right-3 top-10 cursor-pointer text-gray-600"*/}
-        {/*  >*/}
-        {/*    {showPassword ? <EyeOff /> : <Eye />}*/}
-        {/*  </span>*/}
-        {/*</div>*/}
+        {/* <div className="relative mb-4"> */}
+        {/*  <Label>{t('password')}</Label> */}
+        {/*  <Input */}
+        {/*    {...register('password')} */}
+        {/*    error={errors.password} */}
+        {/*    type={showPassword ? 'text' : 'password'} */}
+        {/*    placeholder="password" */}
+        {/*  /> */}
+        {/*  <span */}
+        {/*    onClick={() => setShowPassword(!showPassword)} */}
+        {/*    className="absolute right-3 top-10 cursor-pointer text-gray-600" */}
+        {/*  > */}
+        {/*    {showPassword ? <EyeOff /> : <Eye />} */}
+        {/*  </span> */}
+        {/* </div> */}
 
         <div className="mb-4">
           <Label>{t('whatsapp_number')}</Label>
           <Input
-              error={errors.whatsappPhone}
-              {...register('whatsappPhone')}
-              placeholder={t('whatsapp_number')}
-              type="text"
+            error={errors.whatsappPhone}
+            {...register('whatsappPhone')}
+            placeholder={t('whatsapp_number')}
+            type="text"
           />
         </div>
 

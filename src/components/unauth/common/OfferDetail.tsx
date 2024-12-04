@@ -471,13 +471,17 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>
-        <div className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]">
-          {a('book_now')}
+        <Link href={`https://wa.me/${offer.agency.whatsappPhone}`} className="w-full">
+          <div
+            className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]"
+          >
+            {a('book_now')}
 
-          <div className="rtl:rotate-180">
-            <ArrowRight />
+            <div className="rtl:rotate-180">
+              <ArrowRight />
+            </div>
           </div>
-        </div>
+        </Link>
       </div>
     </div>
   );

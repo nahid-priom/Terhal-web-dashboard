@@ -87,7 +87,9 @@ export function AppSidebar(props: { params: { locale: any } }) {
                           href={item.url}
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
-                          <item.icon />
+                          <div>
+                            <item.icon />
+                          </div>
                           <p>{item.title}</p>
                         </a>
                       </SidebarMenuButton>
@@ -116,7 +118,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
               <div className="flex flex-[4] items-center justify-start gap-2">
                 <Avatar className="flex size-8 items-center justify-center overflow-hidden rounded-full ring-1 ">
                   <AvatarImage
-                    className="rounded-full object-cover h-full w-full"
+                    className="size-full rounded-full object-cover"
                     src={me ? me.avatar : 'https://github.com/shadcn.png'}
                   />
                   <AvatarFallback>

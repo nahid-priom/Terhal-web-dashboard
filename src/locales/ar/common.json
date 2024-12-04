@@ -179,7 +179,8 @@
     "only_flight": "فقط رحلة الطيران",
     "only_hotel": "فقط الفندق",
     "economic": "اقتصادي",
-    "business_class": "درجة رجال الأعمال"
+    "business_class": "درجة رجال الأعمال",
+    "stop": "توقف"
   },
   "Agency": {
     "agencies": "المكاتب",
