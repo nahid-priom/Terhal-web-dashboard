@@ -506,28 +506,22 @@ export default function CreateOfferForm(props: any) {
 
                         <div className="w-full">
                           <div className="flex flex-wrap gap-4 ">
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
                                 airports={airports}
                                 name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
                               />
                             </div>
-                            <div className="w-full lg:w-[13%]">
-                              <DestinationSelect
-                                form={form}
-                                name={`servicesIncluded.flights.0.segments.${index}.from.destination`}
-                              />
-                            </div>
 
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-[14%]">
                               <DatePickerField
                                 label={t('date')}
                                 name={`servicesIncluded.flights.0.segments.${index}.from.date`}
                                 form={form}
                               />
                             </div>
-                            <div className="w-full lg:w-[8%]">
+                            <div className="w-full lg:w-[14%]">
                               <HoursSelect form={form} name={`servicesIncluded.flights.0.segments.${index}.from.hour`} />
                             </div>
                           </div>
@@ -539,28 +533,22 @@ export default function CreateOfferForm(props: any) {
 
                         <div className="w-full">
                           <div className="flex flex-wrap gap-4">
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
                                 airports={airports}
                                 name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
                               />
                             </div>
-                            <div className="w-full lg:w-[13%]">
-                              <DestinationSelect
-                                form={form}
-                                name={`servicesIncluded.flights.0.segments.${index}.to.destination`}
-                              />
-                            </div>
 
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-[14%]">
                               <DatePickerField
                                 label={t('date')}
                                 name={`servicesIncluded.flights.0.segments.${index}.to.date`}
                                 form={form}
                               />
                             </div>
-                            <div className="w-full lg:w-[8%]">
+                            <div className="w-full lg:w-[14%]">
                               <HoursSelect form={form} name={`servicesIncluded.flights.0.segments.${index}.to.hour`} />
                             </div>
                           </div>
@@ -634,28 +622,22 @@ export default function CreateOfferForm(props: any) {
 
                         <div className="w-full">
                           <div className="flex flex-wrap gap-4">
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
                                 airports={airports}
                                 name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
                               />
                             </div>
-                            <div className="w-full lg:w-[13%]">
-                              <DestinationSelect
-                                form={form}
-                                name={`servicesIncluded.flights.1.segments.${index}.from.destination`}
-                              />
-                            </div>
 
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-[14%]">
                               <DatePickerField
                                 label={t('date')}
                                 name={`servicesIncluded.flights.1.segments.${index}.from.date`}
                                 form={form}
                               />
                             </div>
-                            <div className="w-full lg:w-[8%]">
+                            <div className="w-full lg:w-[14%]">
                               <HoursSelect form={form} name={`servicesIncluded.flights.1.segments.${index}.from.hour`} />
                             </div>
                           </div>
@@ -667,28 +649,21 @@ export default function CreateOfferForm(props: any) {
 
                         <div className="w-full">
                           <div className="flex flex-wrap gap-4">
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
                                 airports={airports}
                                 name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
                               />
                             </div>
-                            <div className="w-full lg:w-[13%]">
-                              <DestinationSelect
-                                form={form}
-                                name={`servicesIncluded.flights.1.segments.${index}.to.destination`}
-                              />
-                            </div>
-
-                            <div className="w-full lg:w-[13%]">
+                            <div className="w-full lg:w-[14%]">
                               <DatePickerField
                                 label={t('date')}
                                 name={`servicesIncluded.flights.1.segments.${index}.to.date`}
                                 form={form}
                               />
                             </div>
-                            <div className="w-full lg:w-[8%]">
+                            <div className="w-full lg:w-[14%]">
                               <HoursSelect form={form} name={`servicesIncluded.flights.1.segments.${index}.to.hour`} />
                             </div>
                           </div>
@@ -947,36 +922,36 @@ interface DestinationSelectProps {
   name?: string;
 }
 
-function DestinationSelect({ form, name = 'destination' }: DestinationSelectProps) {
-  const t = useTranslations('Offer');
-
-  return (
-    <div className="w-full">
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('from_where')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                <SelectItem value="UK/USA">UK-USA</SelectItem>
-                <SelectItem value="LA/NY">LA-NY</SelectItem>
-                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
+// function DestinationSelect({ form, name = 'destination' }: DestinationSelectProps) {
+//   const t = useTranslations('Offer');
+//
+//   return (
+//     <div className="w-full">
+//       <FormField
+//         control={form.control}
+//         name={name}
+//         render={({ field }) => (
+//           <FormItem>
+//             <Label className="ml-0 text-sm font-medium text-[#344054]">{t('from_where')}</Label>
+//             <Select onValueChange={field.onChange} defaultValue={field.value}>
+//               <FormControl>
+//                 <SelectTrigger>
+//                   <SelectValue />
+//                 </SelectTrigger>
+//               </FormControl>
+//               <SelectContent className="bg-white">
+//                 <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
+//                 <SelectItem value="UK/USA">UK-USA</SelectItem>
+//                 <SelectItem value="LA/NY">LA-NY</SelectItem>
+//                 <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
+//               </SelectContent>
+//             </Select>
+//           </FormItem>
+//         )}
+//       />
+//     </div>
+//   );
+// }
 
 function DestinationFromSelect({ form }: DestinationSelectProps) {
   const t = useTranslations('Offer');

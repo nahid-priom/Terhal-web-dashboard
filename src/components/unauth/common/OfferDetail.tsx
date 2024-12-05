@@ -24,7 +24,7 @@ import { Dialog, DialogContent, DialogPortal, DialogTrigger } from '@/components
 import { MessageText, Share } from '@/components/icons';
 import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
-import { dateFormatterWithMonth } from '@/utils/date';
+import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; locale: string }) {
   const t = useTranslations('Offer');
@@ -321,7 +321,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                   {' '}
                   {offer.price.adult}
                   {' '}
-                  KD
+                  {a('kd')}
                 </h6>
               </div>
               {/* <div>|</div> */}
@@ -370,11 +370,19 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                 >
                   <CalendarRange />
                   <p className="text-[14px] font-[400] text-[#888888]">
-                    {dateFormatterWithMonth(offer.startDate as unknown as Date)}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.startDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
                     {' '}
                     -
                     {' '}
-                    {dateFormatterWithMonth(offer.endDate as unknown as Date)}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.endDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
                   </p>
                 </div>
               </div>

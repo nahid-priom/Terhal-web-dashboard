@@ -138,19 +138,19 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('adult_type')}
-                  message={`${offer?.price.adult}KD`}
+                  message={`${offer?.price.adult} ${a('kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('children_type')}
-                  message={`${offer?.price.children}KD`}
+                  message={`${offer?.price.children} ${a('kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('infant_type')}
-                  message={`${offer?.price.infant}KD`}
+                  message={`${offer?.price.infant} ${a('kd')}`}
                 />
               </div>
             </div>
@@ -179,21 +179,21 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('start_date')}
-                  // message={dateWithMonthFormatter(
-                  //   (offer?.startDate
-                  //     ?? new Date().toString()) as unknown as Date,
-                  // )}
-                  message={dateWithMonthFormatterLocale(offer?.startDate as unknown as Date, locale)}
+                  message={dateWithMonthFormatterLocale(
+                    (offer?.startDate
+                      ?? new Date().toString()) as unknown as Date,
+                    locale,
+                  )}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('end_date')}
-                  // message={dateWithMonthFormatter(
-                  //   (offer?.endDate
-                  //     ?? new Date().toString()) as unknown as Date,
-                  // )}
-                  message={dateWithMonthFormatterLocale(offer?.endDate as unknown as Date, locale)}
+                  message={dateWithMonthFormatterLocale(
+                    (offer?.endDate
+                      ?? new Date().toString()) as unknown as Date,
+                    locale,
+                  )}
                 />
               </div>
             </div>
@@ -350,7 +350,14 @@ export default function OfferDetails({
                           <OfferInfoCard title={t('destination')} message={segment.from.airport.name} />
                         </div>
                         <div className="w-full lg:w-1/5">
-                          <OfferInfoCard title={t('date')} message={dateWithMonthFormatterLocale(segment.from.date as unknown as Date, locale)} />
+                          <OfferInfoCard
+                            title={t('date')}
+                            message={dateWithMonthFormatterLocale(
+                              (segment?.from?.date
+                                ?? new Date().toString()) as unknown as Date,
+                              locale,
+                            )}
+                          />
                         </div>
                         <div className="w-full lg:w-[8%]">
                           <OfferInfoCard title={t('hours')} message={segment.from.hour} />
@@ -368,7 +375,14 @@ export default function OfferDetails({
                           <OfferInfoCard title={t('destination')} message={segment.to.airport.name} />
                         </div>
                         <div className="w-full lg:w-1/5">
-                          <OfferInfoCard title={t('date')} message={dateWithMonthFormatterLocale(segment.to.date as unknown as Date, locale)} />
+                          <OfferInfoCard
+                            title={t('date')}
+                            message={dateWithMonthFormatterLocale(
+                              (segment?.to?.date
+                                ?? new Date().toString()) as unknown as Date,
+                              locale,
+                            )}
+                          />
                         </div>
                         <div className="w-full lg:w-[8%]">
                           <OfferInfoCard title={t('hours')} message={segment.to.hour} />

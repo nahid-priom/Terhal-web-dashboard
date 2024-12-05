@@ -81,7 +81,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton
                         asChild
-                        className={`h-fit ${pathname === item.url ? 'bg-7cb-50' : ''}`}
+                        className={`h-fit ${pathname.startsWith(item.url) ? 'bg-7cb-50' : ''}`}
                       >
                         <a
                           href={item.url}

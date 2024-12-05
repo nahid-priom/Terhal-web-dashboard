@@ -39,7 +39,8 @@
     "item_removed": "Item removed.",
     "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
     "file_uploaded": "File has been uploaded",
-    "book_now": "Book Now"
+    "book_now": "Book Now",
+    "kd": "KD"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",

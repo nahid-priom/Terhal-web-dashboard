@@ -14,7 +14,6 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
   const DEFAULT_IMAGE = '/images/mock-map.png';
   const t = useTranslations('Hotel');
 
-  console.log(locale);
   return (
     <div>
       <div className=" relative">
@@ -82,7 +81,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
                 <img className="size-full object-cover" src={amenity.icon} alt="" />
               </div>
               <div className="text-sm font-normal text-[#3D3D3D]">
-                {amenity.title}
+                {locale === 'ar' ? amenity.titleAr : amenity.title}
               </div>
             </div>
           ))}
