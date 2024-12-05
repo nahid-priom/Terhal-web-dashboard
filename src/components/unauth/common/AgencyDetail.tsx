@@ -15,6 +15,7 @@ export default function AgencyDetail({ agencyId, locale }: { agencyId: string; l
   useEffect(() => {
     getPublicAgencyById(agencyId);
   }, []);
+
   return (
     <div className=" relative">
       <div

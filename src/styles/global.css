@@ -42,10 +42,12 @@
 /* Global Styles */
 html[dir='rtl'] {
   direction: rtl;
+  font-family: 'Arabic-Medium';
 }
 
 html[dir='ltr'] {
   direction: ltr;
+  font-family: 'English-Medium';
 }
 
 [dir='rtl'] {

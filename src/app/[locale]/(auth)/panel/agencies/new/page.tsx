@@ -14,7 +14,7 @@ export default function NewOfferPage({
 
   return (
     <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
+      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-6 py-4">
         <div className="cursor-pointer">
           <Link href={`/${locale}/panel/agencies`} className="">
             <div className={locale === 'ar' ? 'rotate-180' : ''}>
@@ -26,7 +26,7 @@ export default function NewOfferPage({
           <p className="text-xl font-medium">{t('add_agencies')}</p>
         </div>
       </div>
-      <div className="w-full">
+      <div className="w-full px-6 py-[28px]">
         <CreateAgenciesForm props={locale} />
       </div>
     </div>

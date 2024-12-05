@@ -34,7 +34,7 @@ export default function EditAgencyPage({
           <p className="text-xl font-medium">{t('edit_agencies')}</p>
         </div>
       </div>
-      <div className="w-full">
+      <div className="w-full px-6 py-[28px]">
         {agency && <UpdateAgenciesForm agency={agency} locale={locale} />}
       </div>
     </div>

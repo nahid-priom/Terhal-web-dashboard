@@ -3,6 +3,7 @@
 import { Heart } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
@@ -17,7 +18,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/common/carousel';
-import { dateFormatterWithMonth } from '@/utils/date';
+import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function OfferCard({
   offer,
@@ -35,6 +36,8 @@ export default function OfferCard({
   //     Autoplay({delay: 2000, stopOnInteraction: true})
   // );
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
+  const a = useTranslations('Actions');
+
   React.useEffect(() => {
     if (!api) {
       return;
@@ -103,7 +106,7 @@ export default function OfferCard({
                         {/*    20% {t('discount')} */}
                         {/* </div> */}
                         <div
-                          className="flex my-3 size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"
+                          className="my-3 flex size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"
                         >
                           <Heart className="text-white" />
                         </div>
@@ -147,26 +150,37 @@ export default function OfferCard({
               )}
               <div className="my-3 flex items-start justify-between px-3">
                 <div className="space-y-1">
-                  <h4 className="text-sm lg:text-base font-medium text-[#3D3D3D] md:text-[14px]">
+                  <h4 className="text-sm font-medium text-[#3D3D3D] md:text-[14px] lg:text-base">
                     {offer.name}
                   </h4>
-                  <p className="text-xs lg:text-sm font-[400] text-[#5D5D5D]">
+                  <p className="text-xs font-[400] text-[#5D5D5D] lg:text-sm">
                     {offer.agency.agencyName}
                   </p>
                   <p className="text-sm font-[400] text-[#888888]">
-                    {dateFormatterWithMonth(offer.startDate as unknown as Date)}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.startDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
                     {' '}
                     -
                     {' '}
-                    {dateFormatterWithMonth(offer.endDate as unknown as Date)}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.endDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
                   </p>
                 </div>
                 <div
                   className="my-0 rounded-full border-2 border-solid border-white bg-[rgba(255,255,255,0.8)] px-3 py-1 text-sm font-medium shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
                 >
-                  KD
-                  {' '}
                   {offer.price.adult}
+
+                  {' '}
+
+                  {a('kd')}
+
                 </div>
               </div>
             </Card>

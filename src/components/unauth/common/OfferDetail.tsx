@@ -24,7 +24,7 @@ import { Dialog, DialogContent, DialogPortal, DialogTrigger } from '@/components
 import { MessageText, Share } from '@/components/icons';
 import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
-import { dateFormatterWithMonth } from '@/utils/date';
+import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; locale: string }) {
   const t = useTranslations('Offer');
@@ -321,7 +321,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                   {' '}
                   {offer.price.adult}
                   {' '}
-                  KD
+                  {a('kd')}
                 </h6>
               </div>
               {/* <div>|</div> */}
@@ -370,11 +370,19 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                 >
                   <CalendarRange />
                   <p className="text-[14px] font-[400] text-[#888888]">
-                    {dateFormatterWithMonth(offer.startDate as unknown as Date)}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.startDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
                     {' '}
                     -
                     {' '}
-                    {dateFormatterWithMonth(offer.endDate as unknown as Date)}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.endDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
                   </p>
                 </div>
               </div>
@@ -471,13 +479,17 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>
-        <div className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]">
-          {a('book_now')}
+        <Link href={`https://wa.me/${offer.agency.whatsappPhone}`} className="w-full">
+          <div
+            className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]"
+          >
+            {a('book_now')}
 
-          <div className="rtl:rotate-180">
-            <ArrowRight />
+            <div className="rtl:rotate-180">
+              <ArrowRight />
+            </div>
           </div>
-        </div>
+        </Link>
       </div>
     </div>
   );

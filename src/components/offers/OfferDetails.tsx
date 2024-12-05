@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
-import { dateWithMonthFormatter } from '@/utils/date';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { Button } from '../common/button';
 import {
@@ -128,7 +128,7 @@ export default function OfferDetails({
             <p className="text-[16px] font-medium">{t('category')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title={t('category')} message={offer?.category?.nameEn ?? ''} />
+              <OfferInfoCard title={t('category')} message={locale === 'ar' ? offer?.category?.nameAr : offer?.category?.nameEn ?? ''} />
             </div>
           </div>
           <div className="mb-4 w-full space-y-4">
@@ -138,19 +138,19 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('adult_type')}
-                  message={`${offer?.price.adult}KD`}
+                  message={`${offer?.price.adult} ${a('kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('children_type')}
-                  message={`${offer?.price.children}KD`}
+                  message={`${offer?.price.children} ${a('kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('infant_type')}
-                  message={`${offer?.price.infant}KD`}
+                  message={`${offer?.price.infant} ${a('kd')}`}
                 />
               </div>
             </div>
@@ -179,18 +179,20 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('start_date')}
-                  message={dateWithMonthFormatter(
+                  message={dateWithMonthFormatterLocale(
                     (offer?.startDate
                       ?? new Date().toString()) as unknown as Date,
+                    locale,
                   )}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('end_date')}
-                  message={dateWithMonthFormatter(
+                  message={dateWithMonthFormatterLocale(
                     (offer?.endDate
                       ?? new Date().toString()) as unknown as Date,
+                    locale,
                   )}
                 />
               </div>
@@ -248,7 +250,7 @@ export default function OfferDetails({
             <p className="text-base font-medium text-[#1A1A1E]">{t('package_type')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title={t('package')} message="Full package" />
+              <OfferInfoCard title={t('package')} message={offer?.offerType} />
             </div>
           </div>
 
@@ -316,7 +318,14 @@ export default function OfferDetails({
 
                 {/* Segments */}
                 {flight?.segments?.map((segment: any) => (
-                  <div key={segment.segmentNumber}>
+                  <div className="mb-5" key={segment.segmentNumber}>
+                    {flight?.segments.length > 1 && (
+                      <div>
+                        {t('stop')}
+                        {' '}
+                        {segment.segmentNumber}
+                      </div>
+                    )}
                     <div className="w-full">
                       <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                         <div className="w-full lg:w-1/5">
@@ -341,7 +350,14 @@ export default function OfferDetails({
                           <OfferInfoCard title={t('destination')} message={segment.from.airport.name} />
                         </div>
                         <div className="w-full lg:w-1/5">
-                          <OfferInfoCard title={t('date')} message={segment.from.date} />
+                          <OfferInfoCard
+                            title={t('date')}
+                            message={dateWithMonthFormatterLocale(
+                              (segment?.from?.date
+                                ?? new Date().toString()) as unknown as Date,
+                              locale,
+                            )}
+                          />
                         </div>
                         <div className="w-full lg:w-[8%]">
                           <OfferInfoCard title={t('hours')} message={segment.from.hour} />
@@ -359,7 +375,14 @@ export default function OfferDetails({
                           <OfferInfoCard title={t('destination')} message={segment.to.airport.name} />
                         </div>
                         <div className="w-full lg:w-1/5">
-                          <OfferInfoCard title={t('date')} message={segment.to.date} />
+                          <OfferInfoCard
+                            title={t('date')}
+                            message={dateWithMonthFormatterLocale(
+                              (segment?.to?.date
+                                ?? new Date().toString()) as unknown as Date,
+                              locale,
+                            )}
+                          />
                         </div>
                         <div className="w-full lg:w-[8%]">
                           <OfferInfoCard title={t('hours')} message={segment.to.hour} />

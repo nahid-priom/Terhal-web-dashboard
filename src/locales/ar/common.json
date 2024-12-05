@@ -39,7 +39,8 @@
     "item_removed": "تم إزالة العنصر.",
     "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
     "file_uploaded": "تم تحميل الملف",
-    "book_now": "احجز الآن"
+    "book_now": "احجز الآن",
+    "kd": "ك.د"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -179,7 +180,8 @@
     "only_flight": "فقط رحلة الطيران",
     "only_hotel": "فقط الفندق",
     "economic": "اقتصادي",
-    "business_class": "درجة رجال الأعمال"
+    "business_class": "درجة رجال الأعمال",
+    "stop": "توقف"
   },
   "Agency": {
     "agencies": "المكاتب",

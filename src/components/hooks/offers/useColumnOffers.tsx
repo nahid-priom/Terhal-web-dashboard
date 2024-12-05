@@ -7,13 +7,14 @@ import { useMemo } from 'react';
 import type { IOfferDetail } from '@/apis/offers';
 import { Switch } from '@/components/common/switch';
 import { Eye } from '@/components/icons';
-import { dateFormatter } from '@/utils/date';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { useOffers } from './useOffers';
 
 export default function useOfferColumns(locale: string) {
   const { updateOffer, getOffers, meta, offers } = useOffers();
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
 
   const columns = useMemo(
     () =>
@@ -37,10 +38,10 @@ export default function useOfferColumns(locale: string) {
 
           cell: ({ row }) => (
             <div>
-              {dateFormatter(row.original.startDate as unknown as Date)}
+              {dateWithMonthFormatterLocale(row.original.startDate as unknown as Date, locale)}
               {' '}
               -
-              {dateFormatter(row.original.endDate as unknown as Date)}
+              {dateWithMonthFormatterLocale(row.original.endDate as unknown as Date, locale)}
             </div>
           ),
         },
@@ -49,8 +50,9 @@ export default function useOfferColumns(locale: string) {
           header: t('created_at'),
           cell: ({ row }) => (
             <div>
-              {dateFormatter(
+              {dateWithMonthFormatterLocale(
                 (row.original.createdAt ?? new Date()) as unknown as Date,
+                locale,
               )}
             </div>
           ),
@@ -61,7 +63,7 @@ export default function useOfferColumns(locale: string) {
           cell: ({ row }) => (
             <div>
               {row.original.price.adult}
-              KD
+              {a('kd')}
             </div>
           ),
         },

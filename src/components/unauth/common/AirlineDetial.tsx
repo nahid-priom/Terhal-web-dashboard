@@ -6,7 +6,7 @@ import React from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
-import { dateFormatterWithMonth } from '@/utils/date';
+import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function AirlineDetail({ airline, locale }: { airline: IOfferDetail; locale: string }) {
   console.log('airline', airline);
@@ -122,7 +122,11 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                 <div>
                   <div className="mb-3">
                     <div className="text-xs font-normal text-[#888888]">
-                      {dateFormatterWithMonth(segment.from.date as unknown as Date)}
+                      {dateFormatterWithMonthLocale(
+                        (segment?.from?.date
+                          ?? new Date().toString()) as unknown as Date,
+                        locale,
+                      )}
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.from.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">
@@ -132,7 +136,11 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
 
                   <div className="">
                     <div className="text-xs font-normal text-[#888888]">
-                      {dateFormatterWithMonth(segment.to.date as unknown as Date)}
+                      {dateFormatterWithMonthLocale(
+                        (segment?.to?.date
+                          ?? new Date().toString()) as unknown as Date,
+                        locale,
+                      )}
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.to.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">

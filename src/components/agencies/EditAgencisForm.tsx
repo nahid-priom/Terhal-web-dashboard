@@ -66,153 +66,159 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
   };
 
   return (
-    <div className="px-[26px] py-[40px]">
+    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <form
         action=""
-        className="w-full space-y-4 lg:w-1/3 lg:min-w-[450px]"
+        className="w-full space-y-4"
         onSubmit={handleSubmit(onSubmit)}
       >
-        {/* Avatar Upload */}
-        <div className="relative mb-6 size-[120px]">
-          <Image
-            src={image || '/images/upload.svg'}
-            alt="upload"
-            height={100}
-            width={100}
-            className="size-full rounded-full object-cover"
-          />
-          <input
-            onChange={e => uploadFile(e, setImage, setAvatar)}
-            type="file"
-            name="file-upload-avatar"
-            hidden
-            id="avatar-image"
-            className="hidden"
-            size={500000}
-            accept="image/png, image/jpeg"
-          />
-          <Label
-            className="absolute bottom-2 right-1 cursor-pointer rounded-full bg-7cb-500 p-1"
-            htmlFor="avatar-image"
-          >
-            <Camera />
-          </Label>
+        <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+          <div>{t('edit_agencies')}</div>
+
+          <div className="flex gap-3">
+            <Button
+              className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
+              onClick={() => router.push(`/${locale}/panel/agencies`)}
+            >
+              {a('cancel')}
+            </Button>
+            <Button
+              disabled={loading}
+              type="submit"
+              className="rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+            >
+              {a('update')}
+            </Button>
+          </div>
         </div>
 
-        {/* Banner Upload */}
-        <div className="relative mb-6 h-[200px] w-full rounded-lg bg-gray-200">
-          {bannerImage
-            ? (
-                <Image
-                  src={bannerImage}
-                  alt="banner upload"
-                  layout="fill"
-                  objectFit="cover"
-                  className="rounded-lg"
-                />
-              )
-            : (
-                <div className="flex size-full items-center justify-center text-gray-500">
-                  <p>Click to upload banner</p>
-                </div>
-              )}
-          <input
-            onChange={e => uploadFile(e, setBannerImage, setBanner)}
-            type="file"
-            name="file-upload-banner"
-            hidden
-            id="banner-image"
-            className="hidden"
-            size={500000}
-            accept="image/png, image/jpeg"
-          />
-          <Label
-            className="absolute bottom-2 right-2 cursor-pointer rounded-full bg-7cb-500 p-2"
-            htmlFor="banner-image"
-          >
-            <Camera />
-          </Label>
-        </div>
+        <div className="w-full lg:w-1/2">
+          {/* Avatar Upload */}
+          <div className="relative mb-6 size-[120px] ">
+            <Image
+              src={image || '/images/upload.svg'}
+              alt="upload"
+              height={100}
+              width={100}
+              className="size-full rounded-full border border-[#E7E7E7] object-cover"
+            />
+            <input
+              onChange={e => uploadFile(e, setImage, setAvatar)}
+              type="file"
+              name="file-upload-avatar"
+              hidden
+              id="avatar-image"
+              className="hidden"
+              size={500000}
+              accept="image/png, image/jpeg"
+            />
+            <Label
+              className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-1 ltr:right-1 rtl:left-1"
+              htmlFor="avatar-image"
+            >
+              <Camera />
+            </Label>
+          </div>
 
-        <div className="mb-4">
-          <Label>{t('agency_name')}</Label>
-          <Input
-            error={errors.agencyName}
-            {...register('agencyName')}
-            placeholder="Company name"
-            type="text"
-          />
-        </div>
+          {/* Banner Upload */}
+          <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+            {bannerImage
+              ? (
+                  <Image
+                    src={bannerImage}
+                    alt="banner upload"
+                    layout="fill"
+                    objectFit="cover"
+                    className="rounded-lg"
+                  />
+                )
+              : (
+                  <div className="flex size-full items-center justify-center text-gray-500">
+                    <p>Click to upload banner</p>
+                  </div>
+                )}
+            <input
+              onChange={e => uploadFile(e, setBannerImage, setBanner)}
+              type="file"
+              name="file-upload-banner"
+              hidden
+              id="banner-image"
+              className="hidden"
+              size={500000}
+              accept="image/png, image/jpeg"
+            />
+            <Label
+              className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-2 rtl:left-2"
+              htmlFor="banner-image"
+            >
+              <Camera />
+            </Label>
+          </div>
 
-        <div className="mb-4">
-          <Label>{t('agency_username')}</Label>
-          <Input
-            {...register('username')}
-            error={errors.username}
-            placeholder="username"
-            type="text"
-          />
-        </div>
+          <div className="mb-4">
+            <Label>{t('agency_name')}</Label>
+            <Input
+              error={errors.agencyName}
+              {...register('agencyName')}
+              placeholder="Company name"
+              type="text"
+            />
+          </div>
 
-        <div className="mb-4">
-          <Label>{t('email')}</Label>
-          <Input
-            {...register('email')}
-            error={errors.email}
-            placeholder="exp: company@gmail.com"
-            type="email"
-          />
-        </div>
+          <div className="mb-4">
+            <Label>{t('agency_username')}</Label>
+            <Input
+              {...register('username')}
+              error={errors.username}
+              placeholder="username"
+              type="text"
+            />
+          </div>
 
-        {/*<div className="relative mb-4">*/}
-        {/*  <Label>{t('password')}</Label>*/}
-        {/*  <Input*/}
-        {/*    {...register('password')}*/}
-        {/*    error={errors.password}*/}
-        {/*    type={showPassword ? 'text' : 'password'}*/}
-        {/*    placeholder="password"*/}
-        {/*  />*/}
-        {/*  <span*/}
-        {/*    onClick={() => setShowPassword(!showPassword)}*/}
-        {/*    className="absolute right-3 top-10 cursor-pointer text-gray-600"*/}
-        {/*  >*/}
-        {/*    {showPassword ? <EyeOff /> : <Eye />}*/}
-        {/*  </span>*/}
-        {/*</div>*/}
+          <div className="mb-4">
+            <Label>{t('email')}</Label>
+            <Input
+              {...register('email')}
+              error={errors.email}
+              placeholder="exp: company@gmail.com"
+              type="email"
+            />
+          </div>
 
-        <div className="mb-4">
-          <Label>{t('whatsapp_number')}</Label>
-          <Input
+          {/* <div className="relative mb-4"> */}
+          {/*  <Label>{t('password')}</Label> */}
+          {/*  <Input */}
+          {/*    {...register('password')} */}
+          {/*    error={errors.password} */}
+          {/*    type={showPassword ? 'text' : 'password'} */}
+          {/*    placeholder="password" */}
+          {/*  /> */}
+          {/*  <span */}
+          {/*    onClick={() => setShowPassword(!showPassword)} */}
+          {/*    className="absolute right-3 top-10 cursor-pointer text-gray-600" */}
+          {/*  > */}
+          {/*    {showPassword ? <EyeOff /> : <Eye />} */}
+          {/*  </span> */}
+          {/* </div> */}
+
+          <div className="mb-4">
+            <Label>{t('whatsapp_number')}</Label>
+            <Input
               error={errors.whatsappPhone}
               {...register('whatsappPhone')}
               placeholder={t('whatsapp_number')}
               type="text"
-          />
-        </div>
+            />
+          </div>
 
-        <div className="mb-4">
-          <Label>{t('description')}</Label>
-          <textarea
-            {...register('description')}
-            placeholder="Enter description"
-            className="w-full rounded-lg border border-gray-300 p-3 text-sm"
-          />
-        </div>
-
-        <div className="mt-6 flex items-center justify-end gap-3">
-          <Button
-            className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
-            onClick={() => router.push(`/${locale}/panel/agencies`)}
-          >
-            {a('cancel')}
-          </Button>
-          <Button
-            disabled={loading}
-            type="submit"
-            className="rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
-          >
-            {a('update')}
-          </Button>
+          <div className="mb-4">
+            <Label>{t('description')}</Label>
+            <textarea
+              {...register('description')}
+              placeholder="Enter description"
+              className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+            />
+          </div>
         </div>
       </form>
     </div>

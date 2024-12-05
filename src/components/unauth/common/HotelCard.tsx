@@ -19,7 +19,7 @@ export default function HotelCard({
           </div>
           <div>
             <div className="text-sm text-[#353535]">{data?.data?.name}</div>
-            <div>
+            <div className="flex items-start">
               <ReactStars
                 count={5}
                 value={data?.data?.starRating}
