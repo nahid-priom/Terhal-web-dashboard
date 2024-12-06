@@ -93,6 +93,7 @@ export interface IOfferDetail {
           name: string;
           iataCode: string;
           icaoCode: string;
+          avatar: string;
           contactInfo: {
             phone: string;
             email: string;

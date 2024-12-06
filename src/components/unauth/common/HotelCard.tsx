@@ -6,6 +6,7 @@ export default function HotelCard({
 }: {
   data?: any;
 }) {
+  console.log(data);
   return (
     <div className="rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
       <div className="flex items-center justify-between">
@@ -13,7 +14,7 @@ export default function HotelCard({
           <div className="size-[33px] rounded-full">
             <img
               className="size-full rounded-full"
-              src="https://picsum.photos/200/300"
+              src={data?.data?.avatar}
               alt=""
             />
           </div>

@@ -17,7 +17,7 @@ export default function AirlineCard({
           <div className="size-[33px] rounded-full">
             <img
               className="size-full rounded-full"
-              src=""
+              src={data?.segments[0].airline.avatar}
               alt=""
             />
           </div>

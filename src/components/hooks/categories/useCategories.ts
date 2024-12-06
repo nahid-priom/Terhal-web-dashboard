@@ -1,4 +1,4 @@
-// src/components/hooks/categories/useCategories.ts
+// src/components/hooks/categories/useCities.ts
 import { useEffect, useState } from 'react';
 
 import type { ICategory } from '@/apis/categories';

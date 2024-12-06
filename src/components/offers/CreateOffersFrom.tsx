@@ -9,6 +9,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import type { IAirline } from '@/apis/airlines';
 import type { IAirport } from '@/apis/airports';
 import type { ICategory } from '@/apis/categories';
+import type { ICity } from '@/apis/cities';
 import type { IHotel } from '@/apis/hotel';
 import { Checkbox } from '@/components/common/checkbox';
 import { Dialog, DialogContent, DialogPortal } from '@/components/common/dialog';
@@ -18,6 +19,7 @@ import { Spinner } from '@/components/common/loading';
 import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCategories } from '@/components/hooks/categories/useCategories';
+import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
@@ -48,6 +50,7 @@ export default function CreateOfferForm(props: any) {
   const { getAirlines, airlines } = useAirlines();
   const { getAirports, airports } = useAirports();
   const { getHotels, hotels } = useHotels();
+  const { getCities, cities } = useCities();
 
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
@@ -193,6 +196,7 @@ export default function CreateOfferForm(props: any) {
     getAirlines();
     getAirports();
     getHotels();
+    getCities();
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -357,10 +361,11 @@ export default function CreateOfferForm(props: any) {
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
-                      <DestinationFromSelect form={form} />
+                      <DestinationFromSelect form={form} name="fromWhere" cities={cities} locale={locale} />
+
                     </div>
                     <div className="w-full lg:w-1/4">
-                      <DestinationToSelect form={form} />
+                      <DestinationToSelect form={form} name="toWhere" cities={cities} locale={locale} />
                     </div>
                   </div>
                 </div>
@@ -919,7 +924,9 @@ function PackageSelect({ form }: PackageSelectProps) {
 
 interface DestinationSelectProps {
   form: any;
-  name?: string;
+  cities?: ICity[];
+  name: string;
+  locale?: string;
 }
 
 // function DestinationSelect({ form, name = 'destination' }: DestinationSelectProps) {
@@ -953,30 +960,36 @@ interface DestinationSelectProps {
 //   );
 // }
 
-function DestinationFromSelect({ form }: DestinationSelectProps) {
+function DestinationFromSelect({ form, cities = [], name, locale }: DestinationSelectProps) {
   const t = useTranslations('Offer');
-
   return (
-    <div className="w-full">
+    <div>
       <FormField
+        name={name}
         control={form.control}
-        name="destination"
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('from_where')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {t('from_where')}
+            </Label>
+            <FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder={t('from_where')} />
                 </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                <SelectItem value="UK/USA">UK-USA</SelectItem>
-                <SelectItem value="LA/NY">LA-NY</SelectItem>
-                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
-              </SelectContent>
-            </Select>
+                <SelectContent>
+                  {cities.map(city => (
+                    <SelectItem key={city.id} value={city.id}>
+                      {locale === 'ar'
+                        ? city.labelAr
+                        : locale === 'fr'
+                          ? city.labelFr
+                          : city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormControl>
           </FormItem>
         )}
       />
@@ -984,30 +997,36 @@ function DestinationFromSelect({ form }: DestinationSelectProps) {
   );
 }
 
-function DestinationToSelect({ form }: DestinationSelectProps) {
+function DestinationToSelect({ form, cities = [], name, locale }: DestinationSelectProps) {
   const t = useTranslations('Offer');
-
   return (
-    <div className="w-full">
+    <div>
       <FormField
+        name={name}
         control={form.control}
-        name="destination"
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('to_where')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {t('from_where')}
+            </Label>
+            <FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder={t('from_where')} />
                 </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                <SelectItem value="UK/USA">UK-USA</SelectItem>
-                <SelectItem value="LA/NY">LA-NY</SelectItem>
-                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
-              </SelectContent>
-            </Select>
+                <SelectContent>
+                  {cities.map(city => (
+                    <SelectItem key={city.id} value={city.id}>
+                      {locale === 'ar'
+                        ? city.labelAr
+                        : locale === 'fr'
+                          ? city.labelFr
+                          : city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormControl>
           </FormItem>
         )}
       />
