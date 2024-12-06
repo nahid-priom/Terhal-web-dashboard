@@ -133,7 +133,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
 
         <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 ">
           {hotel.reviews.map((review: any) => (
-            <ReviewCard data={review} />
+            <ReviewCard data={review} locale={locale} />
           ))}
         </div>
       </div>

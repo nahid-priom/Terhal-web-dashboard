@@ -10,8 +10,6 @@ import { Left } from '@/components/icons';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
 
 export default function ReviewDetail({ review, locale }: { review: any; locale: string }) {
-  console.log('++++++', review);
-  console.log(locale);
   const router = useRouter();
   const t = useTranslations('Hotel');
 
@@ -121,7 +119,7 @@ export default function ReviewDetail({ review, locale }: { review: any; locale: 
       <div className="w-full p-5">
         {review?.map((item: any, index: any) => (
           <div className="mb-3" key={index}>
-            <ReviewCard data={item} />
+            <ReviewCard data={item} locale={locale} />
           </div>
         ))}
       </div>
