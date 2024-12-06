@@ -51,7 +51,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
                 <div className="size-[33px] rounded-full">
                   <img
                     className="size-full rounded-full"
-                    src=""
+                    src={flight?.segments[0]?.airline?.avatar}
                     alt=""
                   />
                 </div>
