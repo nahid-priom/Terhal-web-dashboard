@@ -9,11 +9,10 @@ import ReactStars from 'react-stars';
 import { Left, Share } from '@/components/icons';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
 
-export default function HotelDetail({ hotel, locale }: { hotel: any; locale: string }) {
+export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; locale: string; offerId: any }) {
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/mock-map.png';
   const t = useTranslations('Hotel');
-
   return (
     <div>
       <div className=" relative">
@@ -25,7 +24,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
             <div
               className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
             >
-              <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
+              <div className="text-white rtl:rotate-180" onClick={() => router.push(`/${locale}/offers/${offerId}`)}>
                 <Left />
               </div>
             </div>
@@ -124,7 +123,7 @@ export default function HotelDetail({ hotel, locale }: { hotel: any; locale: str
             </span>
           </div>
 
-          <Link href={`/${locale}/hotel/${hotel?.id}/reviews`}>
+          <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
             <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
               {t('see_all_reviews')}
             </div>

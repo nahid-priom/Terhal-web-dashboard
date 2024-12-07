@@ -9,7 +9,7 @@ import ReactStars from 'react-stars';
 import { Left } from '@/components/icons';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
 
-export default function ReviewDetail({ review, locale }: { review: any; locale: string }) {
+export default function ReviewDetail({ review, locale, offerId, hotelId }: { review: any; locale: string; offerId: any;hotelId: string }) {
   const router = useRouter();
   const t = useTranslations('Hotel');
 
@@ -22,7 +22,7 @@ export default function ReviewDetail({ review, locale }: { review: any; locale: 
           <div
             className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
           >
-            <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
+            <div className="text-white rtl:rotate-180" onClick={() => router.push(`/${locale}/hotel/${hotelId}?offerId=${offerId}`)}>
               <Left />
             </div>
           </div>

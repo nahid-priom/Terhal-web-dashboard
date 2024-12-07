@@ -7,7 +7,7 @@ import { useAgency } from '@/components/hooks/agencies/useAgency';
 import { Left, Share } from '@/components/icons';
 import OffersWrap from '@/components/unauth/common/OffersWrap';
 
-export default function AgencyDetail({ agencyId, locale }: { agencyId: string; locale: string }) {
+export default function AgencyDetail({ agencyId, locale, offerId }: { agencyId: string; locale: string; offerId: any }) {
   const { agency, getPublicAgencyById } = useAgency();
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
@@ -24,7 +24,7 @@ export default function AgencyDetail({ agencyId, locale }: { agencyId: string; l
       >
         <div className="z-10 flex h-full items-start justify-between p-5">
           <div className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
-            <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
+            <div className="text-white rtl:rotate-180" onClick={() => router.push(`/${locale}/offers/${offerId}`)}>
               <Left />
             </div>
           </div>
