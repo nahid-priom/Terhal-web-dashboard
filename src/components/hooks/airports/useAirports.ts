@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type { IAirport } from '@/apis/airports';
 import Airports from '@/apis/airports';
@@ -9,10 +9,10 @@ export function useAirports() {
   const [loading, setLoading] = useState<boolean>(false);
   const airport = new Airports(axiosInstance);
 
-  const getAirports = async () => {
+  const getAirports = async (search?: string) => {
     setLoading(true);
     try {
-      const response = await airport.getAirportsList(); // Adjust the endpoint as needed
+      const response = await airport.getAirportsList(search ? `search=${search}` : ''); // Adjust the endpoint as needed
       setAirports(response.data);
     }
     catch (error) {
@@ -22,10 +22,5 @@ export function useAirports() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    getAirports();
-  }, []);
-
   return { airports, loading, getAirports };
 }

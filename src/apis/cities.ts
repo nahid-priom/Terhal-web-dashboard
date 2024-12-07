@@ -1,5 +1,3 @@
-// src/apis/categories.ts
-
 import type { AxiosInstance } from 'axios';
 
 export interface ICity {
@@ -13,9 +11,6 @@ export interface ICity {
     labelAr: string;
   };
 }
-
-// src/apis/categories.ts
-
 export default class Cities {
   private axiosInstance: AxiosInstance;
 

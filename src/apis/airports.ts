@@ -22,7 +22,7 @@ export default class Airports {
   }
 
   // Fetch a list of airlines with optional pagination and filters
-  async getAirportsList() {
-    return this.axiosInstance.get<IAirport[]>('/airports');
+  async getAirportsList(search?: any) {
+    return this.axiosInstance.get<IAirport[]>(`/airports?${search}`);
   }
 }
