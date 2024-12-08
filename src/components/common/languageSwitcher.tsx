@@ -18,23 +18,23 @@ const LanguageSwitcher = ({ locale }: { locale: string }) => {
   };
 
   const changeLanguage = (newLang: string) => {
-    if (newLang === currentLang) { return; }
+    if (newLang === currentLang) {
+      return;
+    }
 
     const currentPath = window.location.pathname;
+    const currentQuery = window.location.search;
 
-    // Split the path and modify the language segment
     const pathParts = currentPath.split('/');
     if (pathParts[1]) {
       pathParts[1] = newLang;
     }
     else {
-      pathParts.unshift(newLang); // Add language to the path if it doesn't exist
+      pathParts.unshift(newLang);
     }
-
     const newPath = pathParts.join('/');
-    router.push(newPath); // Navigate to the new URL
-
-    // Update the current language
+    const newUrl = `${newPath}${currentQuery}`;
+    router.push(newUrl);
     setCurrentLang(newLang);
   };
 

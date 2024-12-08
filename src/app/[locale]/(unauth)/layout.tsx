@@ -3,16 +3,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
+
 import { Button } from '@/components/common/button';
-import LanguageSwitcher from "@/components/common/languageSwitcher";
+import LanguageSwitcher from '@/components/common/languageSwitcher';
 
 export default function Layout(props: {
   children: React.ReactNode;
   params: { locale: string };
 }) {
-
-
-
   unstable_setRequestLocale(props.params.locale);
   const t = useTranslations('RootLayout');
 
