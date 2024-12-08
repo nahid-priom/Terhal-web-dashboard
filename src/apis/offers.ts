@@ -50,8 +50,26 @@ export interface IOfferDetail {
     children: number;
     infant: number;
   };
-  from: string;
-  to: string;
+  from: {
+    id: string;
+    label: string;
+    labelAr: string;
+    country: {
+      id: string;
+      label: string;
+      labelAr: string;
+    };
+  };
+  to: {
+    id: string;
+    label: string;
+    labelAr: string;
+    country: {
+      id: string;
+      label: string;
+      labelAr: string;
+    };
+  };
   startDate: string;
   endDate: string;
   images: string[];

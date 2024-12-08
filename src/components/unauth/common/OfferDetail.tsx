@@ -357,10 +357,10 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
                 >
                   <MapPin className="h-6" />
                   <p className="mt-4 text-[14px] font-normal text-[#3D3D3D]">
-                    {offer.from}
+                    {locale === 'ar' ? offer.from.labelAr : offer.from.label}
                     {' '}
                     -
-                    {offer.to}
+                    {locale === 'ar' ? offer.to.labelAr : offer.to.label}
                   </p>
                 </div>
               </div>

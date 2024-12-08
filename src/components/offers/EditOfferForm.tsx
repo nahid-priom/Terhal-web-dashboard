@@ -76,7 +76,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
       },
       status: offer?.status,
       startDate: offer?.startDate,
-      destination: `${offer.from}/${offer.to}`,
+      destination: `${offer.from.label}/${offer.to.label}`,
       agency: offer.agency.id,
       category: offer.category.id,
       offerType: offer.offerType,
