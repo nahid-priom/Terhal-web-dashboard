@@ -163,11 +163,22 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('from_where')}
-                  message={offer?.from ?? ''}
+                  message={
+                    locale === 'ar'
+                      ? `${offer?.from?.country?.labelAr} - ${offer?.from.labelAr}`
+                      : `${offer?.from?.country?.label} - ${offer?.from.label}`
+                  }
                 />
               </div>
               <div className="w-full lg:w-1/4">
-                <OfferInfoCard title={t('to_where')} message={offer?.to ?? ''} />
+                <OfferInfoCard
+                  title={t('to_where')}
+                  message={
+                    locale === 'ar'
+                      ? `${offer?.to?.country?.labelAr} - ${offer?.to.labelAr}`
+                      : `${offer?.to?.country?.label} - ${offer?.to.label}`
+                  }
+                />
               </div>
             </div>
           </div>
