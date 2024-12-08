@@ -8,9 +8,7 @@ import type { IOfferDetail } from '@/apis/offers';
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
-export default function AirlineDetail({ airline, locale }: { airline: IOfferDetail; locale: string }) {
-  console.log('airline', airline);
-  console.log('locale', locale);
+export default function AirlineDetail({ airline, locale, offerId }: { airline: IOfferDetail; locale: string; offerId: any }) {
   const router = useRouter();
   const t = useTranslations('Airline');
 
@@ -23,7 +21,7 @@ export default function AirlineDetail({ airline, locale }: { airline: IOfferDeta
           <div
             className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
           >
-            <div className="text-white rtl:rotate-180" onClick={() => router.back()}>
+            <div className="text-white rtl:rotate-180" onClick={() => router.push(`/${locale}/offers/${offerId}`)}>
               <Left />
             </div>
           </div>

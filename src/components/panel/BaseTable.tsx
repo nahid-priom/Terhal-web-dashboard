@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { Spinner } from '@/components/common/loading';
 import RangeDatePicker from '@/components/common/RangeDatePicker';
+import { useDebounce } from '@/components/hooks/common/use-debounce';
 
 import { Button } from '../common/button';
 import { Input } from '../common/input';
@@ -25,17 +26,6 @@ import {
   TableRow,
 } from '../common/table';
 import { Search } from '../icons';
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-
-  return debouncedValue;
-}
 
 interface Meta {
   page: number;
@@ -145,15 +135,15 @@ export default function BaseTable<TData, TValue>({
         )}
 
         {dateFilter && (
-            <div className="mb-5 flex w-full justify-end xl:w-1/4">
-              <RangeDatePicker
-                  locale={locale}
-                  name="dateRange"
-                  range={dateRange}
-                  setValue={handleDateRangeChange}
-                  isDateRangeSet={isDateRangeSet}
-              />
-            </div>
+          <div className="mb-5 flex w-full justify-end xl:w-1/4">
+            <RangeDatePicker
+              locale={locale}
+              name="dateRange"
+              range={dateRange}
+              setValue={handleDateRangeChange}
+              isDateRangeSet={isDateRangeSet}
+            />
+          </div>
         )}
       </div>
 
