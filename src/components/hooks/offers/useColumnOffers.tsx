@@ -31,6 +31,7 @@ export default function useOfferColumns(locale: string) {
         {
           accessorKey: 'to',
           header: t('destination'),
+          cell: ({ row }) => <p>{locale === 'ar' ? row.original.to.labelAr : row.original.to.label}</p>,
         },
         {
           accessorKey: 'startDate',

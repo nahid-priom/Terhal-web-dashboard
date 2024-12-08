@@ -896,10 +896,12 @@ function DestinationFromSelect({ form, cities = [], name, locale, getCities }: D
                   {cities.map(city => (
                     <SelectItem key={city.id} value={city.id}>
                       {locale === 'ar'
+                        ? city.country.labelAr
+                        : city.country.label}
+                      -
+                      {locale === 'ar'
                         ? city.labelAr
-                        : locale === 'fr'
-                          ? city.labelFr
-                          : city.label}
+                        : city.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -957,10 +959,12 @@ function DestinationToSelect({ form, cities = [], name, locale, getCities }: Des
                   {cities.map(city => (
                     <SelectItem key={city.id} value={city.id}>
                       {locale === 'ar'
+                        ? city.country.labelAr
+                        : city.country.label}
+                      -
+                      {locale === 'ar'
                         ? city.labelAr
-                        : locale === 'fr'
-                          ? city.labelFr
-                          : city.label}
+                        : city.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
