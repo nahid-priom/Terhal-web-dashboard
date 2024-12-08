@@ -6,10 +6,10 @@ import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { FloatingInput } from '@/components/common/floatingInput';
 import CreateAgencySchema from '@/validations/CreateAgencySchema';
 
 import { Button } from '../common/button';
-import { Input } from '../common/input';
 import { Label } from '../common/label';
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
@@ -61,7 +61,7 @@ export default function CreateAgenciesForm(props: any) {
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
       <form
         action=""
-        className="w-full p-6"
+        className="w-full space-y-4 p-6"
         onSubmit={handleSubmit(onSubmit)}
       >
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
@@ -146,8 +146,8 @@ export default function CreateAgenciesForm(props: any) {
           </div>
 
           <div className="mb-4">
-            <Label>{t('agency_name')}</Label>
-            <Input
+            <FloatingInput
+              label={t('agency_name')}
               error={errors.agencyName}
               {...register('agencyName')}
               type="text"
@@ -155,8 +155,8 @@ export default function CreateAgenciesForm(props: any) {
           </div>
 
           <div className="mb-4">
-            <Label>{t('agency_username')}</Label>
-            <Input
+            <FloatingInput
+              label={t('agency_username')}
               {...register('username')}
               error={errors.username}
               type="text"
@@ -164,8 +164,8 @@ export default function CreateAgenciesForm(props: any) {
           </div>
 
           <div className="mb-4">
-            <Label>{t('email')}</Label>
-            <Input
+            <FloatingInput
+              label={t('email')}
               {...register('email')}
               error={errors.email}
               placeholder="exp: company@gmail.com"
@@ -174,23 +174,23 @@ export default function CreateAgenciesForm(props: any) {
           </div>
 
           <div className="relative mb-4">
-            <Label>{t('password')}</Label>
-            <Input
+            <FloatingInput
+              label={t('password')}
               {...register('password')}
               error={errors.password}
               type={showPassword ? 'text' : 'password'}
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-12 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
+              className="absolute top-6 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>
           </div>
 
           <div className="mb-4">
-            <Label>{t('whatsapp_number')}</Label>
-            <Input
+            <FloatingInput
+              label={t('whatsapp_number')}
               {...register('whatsappPhone')}
               error={errors.password}
               type="text"

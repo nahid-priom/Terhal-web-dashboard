@@ -205,6 +205,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const a = useTranslations('Actions');
   const t = useTranslations('Offer');
 
+  console.log(offer);
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
