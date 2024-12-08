@@ -62,11 +62,13 @@ export default function CreateOfferForm(props: any) {
   const [images, setImages] = useState<string[]>([]);
   const [role, setRole] = useState<string | null>(null);
   const router = useRouter();
-
+  const { toast } = useToast();
+  const a = useTranslations('Actions');
+  const v = useTranslations('ValidationMessages');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
-    resolver: yupResolver(CreateOfferSchema),
+    resolver: yupResolver(CreateOfferSchema(v)),
     defaultValues: {
       servicesIncluded: {
         flights: [
@@ -154,8 +156,6 @@ export default function CreateOfferForm(props: any) {
       },
     },
   });
-  const { toast } = useToast();
-  const a = useTranslations('Actions');
 
   const { fields: departure, append: appendDeparture, remove: removeDeparture } = useFieldArray({
     control: form.control,

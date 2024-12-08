@@ -63,9 +63,12 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const [imagesId, setImagesId] = useState<string[]>(offer.imagesId ?? []);
   const [role, setRole] = useState<string | null>(null);
 
+  const a = useTranslations('Actions');
+  const t = useTranslations('Offer');
+  const v = useTranslations('ValidationMessages');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const form = useForm({
-    resolver: yupResolver(CreateOfferSchema),
+    resolver: yupResolver(CreateOfferSchema(v)),
     defaultValues: {
       endDate: offer?.endDate,
       name: offer?.name,
@@ -202,8 +205,6 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     setImages(prevImages => prevImages.filter(img => img !== image));
     setImagesId(prevImages => prevImages.filter((_, idx) => idx !== index));
   };
-  const a = useTranslations('Actions');
-  const t = useTranslations('Offer');
 
   console.log(offer);
   return (
