@@ -10,6 +10,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import type { IAirline } from '@/apis/airlines';
 import type { IAirport } from '@/apis/airports';
 import type { ICategory } from '@/apis/categories';
+import type { ICity } from '@/apis/cities';
 import type { IHotel } from '@/apis/hotel';
 import type { IOfferDetail } from '@/apis/offers';
 import { Button } from '@/components/common/button';
@@ -19,6 +20,8 @@ import { FloatingInput } from '@/components/common/floatingInput';
 import { Spinner } from '@/components/common/loading';
 import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
+import { useCities } from '@/components/hooks/cities/useCities';
+import { useDebounce } from '@/components/hooks/common/use-debounce';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
@@ -44,9 +47,17 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { getAgencies, agencies } = useAgency();
   const { getCategories, categories } = useCategories();
-  const { getAirlines, airlines } = useAirlines();
-  const { getAirports, airports } = useAirports();
+  const { getDepartureAirlines, departureAirlines } = useAirlines();
+  const { getReturnAirlines, returnAirlines } = useAirlines();
+  const { getDepartureFromAirports, departureFromAirports } = useAirports();
+  const { getDepartureToAirports, departureToAirports } = useAirports();
+  const { getReturnFromAirports, returnFromAirports } = useAirports();
+  const { getReturnToAirports, returnToAirports } = useAirports();
+
   const { getHotels, hotels } = useHotels();
+
+  const { getFromCities, fromCities } = useCities();
+  const { getToCities, toCities } = useCities();
 
   const [images, setImages] = useState<string[]>(offer.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer.imagesId ?? []);
@@ -150,9 +161,15 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     setRole(storedRole || 'agency');
     getAgencies({});
     getCategories();
-    getAirlines();
-    getAirports();
+    getDepartureAirlines();
+    getReturnAirlines();
+    getDepartureFromAirports();
+    getDepartureToAirports();
+    getReturnFromAirports();
+    getReturnToAirports();
     getHotels();
+    getFromCities();
+    getToCities();
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -316,10 +333,22 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <DestinationFromSelect form={form} />
+                  <DestinationFromSelect
+                    form={form}
+                    name="fromWhere"
+                    cities={fromCities}
+                    locale={locale}
+                    getCities={getFromCities}
+                  />
                 </div>
                 <div className="w-full lg:w-1/4">
-                  <DestinationToSelect form={form} />
+                  <DestinationToSelect
+                    form={form}
+                    name="toWhere"
+                    cities={toCities}
+                    locale={locale}
+                    getCities={getToCities}
+                  />
                 </div>
               </div>
             </div>
@@ -440,8 +469,9 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirlineSelect
                             form={form}
-                            airlines={airlines}
+                            airlines={departureAirlines}
                             name={`servicesIncluded.flights.0.segments.${index}.airline`}
+                            getAirlines={getDepartureAirlines}
                           />
                         </div>
 
@@ -466,28 +496,22 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
 
                     <div className="w-full">
                       <div className="flex flex-wrap gap-4 ">
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
-                            airports={airports}
+                            airports={departureFromAirports}
                             name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
+                            getAirports={getDepartureFromAirports}
                           />
                         </div>
-                        <div className="w-full lg:w-[13%]">
-                          <DestinationSelect
-                            form={form}
-                            name={`servicesIncluded.flights.0.segments.${index}.from.destination`}
-                          />
-                        </div>
-
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-[14%]">
                           <DatePickerField
                             label={t('date')}
                             name={`servicesIncluded.flights.0.segments.${index}.from.date`}
                             form={form}
                           />
                         </div>
-                        <div className="w-full lg:w-[8%]">
+                        <div className="w-full lg:w-[14%]">
                           <HoursSelect form={form} name={`servicesIncluded.flights.0.segments.${index}.from.hour`} />
                         </div>
                       </div>
@@ -499,28 +523,22 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
 
                     <div className="w-full">
                       <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
-                            airports={airports}
+                            airports={departureToAirports}
                             name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
+                            getAirports={getDepartureToAirports}
                           />
                         </div>
-                        <div className="w-full lg:w-[13%]">
-                          <DestinationSelect
-                            form={form}
-                            name={`servicesIncluded.flights.0.segments.${index}.to.destination`}
-                          />
-                        </div>
-
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-[14%]">
                           <DatePickerField
                             label={t('date')}
                             name={`servicesIncluded.flights.0.segments.${index}.to.date`}
                             form={form}
                           />
                         </div>
-                        <div className="w-full lg:w-[8%]">
+                        <div className="w-full lg:w-[14%]">
                           <HoursSelect form={form} name={`servicesIncluded.flights.0.segments.${index}.to.hour`} />
                         </div>
                       </div>
@@ -568,8 +586,9 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirlineSelect
                             form={form}
-                            airlines={airlines}
+                            airlines={returnAirlines}
                             name={`servicesIncluded.flights.1.segments.${index}.airline`}
+                            getAirlines={getReturnAirlines}
                           />
                         </div>
 
@@ -594,28 +613,23 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
 
                     <div className="w-full">
                       <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
-                            airports={airports}
+                            airports={returnFromAirports}
                             name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[13%]">
-                          <DestinationSelect
-                            form={form}
-                            name={`servicesIncluded.flights.1.segments.${index}.from.destination`}
+                            getAirports={getReturnFromAirports}
                           />
                         </div>
 
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-[14%]">
                           <DatePickerField
                             label={t('date')}
                             name={`servicesIncluded.flights.1.segments.${index}.from.date`}
                             form={form}
                           />
                         </div>
-                        <div className="w-full lg:w-[8%]">
+                        <div className="w-full lg:w-[14%]">
                           <HoursSelect form={form} name={`servicesIncluded.flights.1.segments.${index}.from.hour`} />
                         </div>
                       </div>
@@ -627,28 +641,23 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
 
                     <div className="w-full">
                       <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
-                            airports={airports}
+                            airports={returnToAirports}
                             name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[13%]">
-                          <DestinationSelect
-                            form={form}
-                            name={`servicesIncluded.flights.1.segments.${index}.to.destination`}
+                            getAirports={getReturnToAirports}
                           />
                         </div>
 
-                        <div className="w-full lg:w-[13%]">
+                        <div className="w-full lg:w-[14%]">
                           <DatePickerField
                             label={t('date')}
                             name={`servicesIncluded.flights.1.segments.${index}.to.date`}
                             form={form}
                           />
                         </div>
-                        <div className="w-full lg:w-[8%]">
+                        <div className="w-full lg:w-[14%]">
                           <HoursSelect form={form} name={`servicesIncluded.flights.1.segments.${index}.to.hour`} />
                         </div>
                       </div>
@@ -833,35 +842,69 @@ function PackageSelect({ form }: PackageSelectProps) {
     </div>
   );
 }
+
 interface DestinationSelectProps {
   form: any;
-  name?: string;
+  cities?: ICity[];
+  name: string;
+  locale?: string;
+  getCities?: (search: string) => Promise<void>;
 }
 
-function DestinationSelect({ form, name = 'destination' }: DestinationSelectProps) {
+function DestinationFromSelect({ form, cities = [], name, locale, getCities }: DestinationSelectProps) {
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const lastSearchTerm = useRef<string>('');
+
+  useEffect(() => {
+    if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
+      getCities(debouncedSearchTerm); // This fetches cities specifically for the "from" select
+      lastSearchTerm.current = debouncedSearchTerm;
+    }
+  }, [debouncedSearchTerm, getCities]);
 
   return (
-    <div className="w-full">
+    <div>
       <FormField
-        control={form.control}
         name={name}
+        control={form.control}
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('from_where')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {t('from_where')}
+            </Label>
+            <FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder={t('from_where')} />
                 </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                <SelectItem value="UK/USA">UK-USA</SelectItem>
-                <SelectItem value="LA/NY">LA-NY</SelectItem>
-                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
-              </SelectContent>
-            </Select>
+                <SelectContent>
+                  {/* Search input */}
+                  <div className="p-2">
+                    <input
+                      type="text"
+                      placeholder={a('search')}
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
+                    />
+                  </div>
+
+                  {/* Filtered items */}
+                  {cities.map(city => (
+                    <SelectItem key={city.id} value={city.id}>
+                      {locale === 'ar'
+                        ? city.labelAr
+                        : locale === 'fr'
+                          ? city.labelFr
+                          : city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormControl>
           </FormItem>
         )}
       />
@@ -869,61 +912,60 @@ function DestinationSelect({ form, name = 'destination' }: DestinationSelectProp
   );
 }
 
-function DestinationFromSelect({ form }: DestinationSelectProps) {
+function DestinationToSelect({ form, cities = [], name, locale, getCities }: DestinationSelectProps) {
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const lastSearchTerm = useRef<string>('');
+
+  useEffect(() => {
+    if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
+      getCities(debouncedSearchTerm); // This fetches cities specifically for the "to" select
+      lastSearchTerm.current = debouncedSearchTerm;
+    }
+  }, [debouncedSearchTerm, getCities]);
 
   return (
-    <div className="w-full">
+    <div>
       <FormField
+        name={name}
         control={form.control}
-        name="destination"
         render={({ field }) => (
           <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('from_where')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {t('to_where')}
+            </Label>
+            <FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder={t('to_where')} />
                 </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                <SelectItem value="UK/USA">UK-USA</SelectItem>
-                <SelectItem value="LA/NY">LA-NY</SelectItem>
-                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
+                <SelectContent>
+                  {/* Search input */}
+                  <div className="p-2">
+                    <input
+                      type="text"
+                      placeholder={a('search')}
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
+                    />
+                  </div>
 
-function DestinationToSelect({ form }: DestinationSelectProps) {
-  const t = useTranslations('Offer');
-
-  return (
-    <div className="w-full">
-      <FormField
-        control={form.control}
-        name="destination"
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('to_where')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Paris/Itily">Paris-Itily</SelectItem>
-                <SelectItem value="UK/USA">UK-USA</SelectItem>
-                <SelectItem value="LA/NY">LA-NY</SelectItem>
-                <SelectItem value="dubai/abu-dhabi">Dubai Abu Dhabi</SelectItem>
-              </SelectContent>
-            </Select>
+                  {/* Filtered items */}
+                  {cities.map(city => (
+                    <SelectItem key={city.id} value={city.id}>
+                      {locale === 'ar'
+                        ? city.labelAr
+                        : locale === 'fr'
+                          ? city.labelFr
+                          : city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormControl>
           </FormItem>
         )}
       />
@@ -1037,10 +1079,27 @@ interface AirlineSelectProps {
   form: any;
   airlines: IAirline[];
   name?: string;
+  getAirlines?: (search: string) => Promise<void>;
 }
 
-function AirlineSelect({ form, airlines, name = 'airline' }: AirlineSelectProps) {
+function AirlineSelect({
+  form,
+  airlines = [],
+  name = 'airline',
+  getAirlines,
+}: AirlineSelectProps) {
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const lastSearchTerm = useRef<string>('');
+
+  useEffect(() => {
+    if (getAirlines && debouncedSearchTerm !== lastSearchTerm.current) {
+      getAirlines(debouncedSearchTerm);
+      lastSearchTerm.current = debouncedSearchTerm;
+    }
+  }, [debouncedSearchTerm, getAirlines]);
 
   return (
     <div>
@@ -1058,15 +1117,31 @@ function AirlineSelect({ form, airlines, name = 'airline' }: AirlineSelectProps)
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                {airlines.map(airline => (
-                  <SelectItem key={airline.id} value={airline.id}>
-                    <div className="flex items-center gap-2">
-                      <div>
+                {/* Search input */}
+                <div className="p-2">
+                  <input
+                    type="text"
+                    placeholder={a('search')}
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
+                  />
+                </div>
+
+                {/* Filtered airline items */}
+                {airlines.length > 0
+                  ? airlines.map(airline => (
+                    <SelectItem key={airline.id} value={airline.id}>
+                      <div className="flex items-center gap-2">
                         <p className="text-[16px] font-[400] text-[#344054]">{airline.name}</p>
                       </div>
-                    </div>
-                  </SelectItem>
-                ))}
+                    </SelectItem>
+                  ))
+                  : (
+                      <SelectItem value="no-results" disabled>
+                        {a('no_results_found')}
+                      </SelectItem>
+                    )}
               </SelectContent>
             </Select>
           </FormItem>
@@ -1080,10 +1155,25 @@ interface AirportSelectProps {
   form: any;
   airports: IAirport[];
   name?: string;
+  getAirports?: (search: string) => Promise<void>;
 }
-
-function AirportSelect({ form, airports, name = 'airline' }: AirportSelectProps) {
+function AirportSelect({
+  form,
+  airports = [],
+  name = 'airport',
+  getAirports,
+}: AirportSelectProps) {
   const t = useTranslations('Offer');
+  const a = useTranslations('Actions');
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const lastSearchTerm = useRef<string>('');
+  useEffect(() => {
+    if (getAirports && debouncedSearchTerm !== lastSearchTerm.current) {
+      getAirports(debouncedSearchTerm);
+      lastSearchTerm.current = debouncedSearchTerm;
+    }
+  }, [debouncedSearchTerm, getAirports]);
 
   return (
     <div>
@@ -1101,15 +1191,31 @@ function AirportSelect({ form, airports, name = 'airline' }: AirportSelectProps)
                 </SelectTrigger>
               </FormControl>
               <SelectContent className="bg-white">
-                {airports.map(airport => (
-                  <SelectItem key={airport.id} value={airport.id}>
-                    <div className="flex items-center gap-2">
-                      <div>
+                {/* Search input */}
+                <div className="p-2">
+                  <input
+                    type="text"
+                    placeholder={a('search')}
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
+                  />
+                </div>
+
+                {/* Filtered airport items */}
+                {airports.length > 0
+                  ? airports.map(airport => (
+                    <SelectItem key={airport.id} value={airport.id}>
+                      <div className="flex items-center gap-2">
                         <p className="text-[16px] font-[400] text-[#344054]">{airport.name}</p>
                       </div>
-                    </div>
-                  </SelectItem>
-                ))}
+                    </SelectItem>
+                  ))
+                  : (
+                      <SelectItem value="no-results" disabled>
+                        {a('no_results_found')}
+                      </SelectItem>
+                    )}
               </SelectContent>
             </Select>
           </FormItem>

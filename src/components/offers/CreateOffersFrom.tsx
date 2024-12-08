@@ -48,11 +48,15 @@ export default function CreateOfferForm(props: any) {
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { getAgencies, agencies } = useAgency();
   const { getCategories, categories } = useCategories();
-  const { getAirlines, airlines } = useAirlines();
-  const { getAirports, airports } = useAirports();
+  const { getDepartureAirlines, departureAirlines } = useAirlines();
+  const { getReturnAirlines, returnAirlines } = useAirlines();
   const { getHotels, hotels } = useHotels();
   const { getFromCities, fromCities } = useCities();
   const { getToCities, toCities } = useCities();
+  const { getDepartureFromAirports, departureFromAirports } = useAirports();
+  const { getDepartureToAirports, departureToAirports } = useAirports();
+  const { getReturnFromAirports, returnFromAirports } = useAirports();
+  const { getReturnToAirports, returnToAirports } = useAirports();
 
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
@@ -195,8 +199,12 @@ export default function CreateOfferForm(props: any) {
     setRole(storedRole || 'agency'); // Fallback role if `role` is not set
     getAgencies({});
     getCategories();
-    getAirlines();
-    getAirports();
+    getDepartureAirlines();
+    getReturnAirlines();
+    getDepartureFromAirports();
+    getDepartureToAirports();
+    getReturnFromAirports();
+    getReturnToAirports();
     getHotels();
     getFromCities();
     getToCities();
@@ -499,9 +507,9 @@ export default function CreateOfferForm(props: any) {
                             <div className="w-full lg:w-1/5">
                               <AirlineSelect
                                 form={form}
-                                airlines={airlines}
+                                airlines={departureAirlines}
                                 name={`servicesIncluded.flights.0.segments.${index}.airline`}
-                                getAirlines={getAirlines}
+                                getAirlines={getDepartureAirlines}
                               />
                             </div>
 
@@ -529,9 +537,9 @@ export default function CreateOfferForm(props: any) {
                             <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
-                                airports={airports}
+                                airports={departureFromAirports}
                                 name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
-                                getAirports={getAirports}
+                                getAirports={getDepartureFromAirports}
                               />
                             </div>
 
@@ -557,9 +565,9 @@ export default function CreateOfferForm(props: any) {
                             <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
-                                airports={airports}
+                                airports={departureToAirports}
                                 name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
-                                getAirports={getAirports}
+                                getAirports={getDepartureToAirports}
                               />
                             </div>
 
@@ -618,9 +626,9 @@ export default function CreateOfferForm(props: any) {
                             <div className="w-full lg:w-1/5">
                               <AirlineSelect
                                 form={form}
-                                airlines={airlines}
+                                airlines={returnAirlines}
                                 name={`servicesIncluded.flights.1.segments.${index}.airline`}
-                                getAirlines={getAirlines}
+                                getAirlines={getReturnAirlines}
                               />
                             </div>
 
@@ -648,9 +656,9 @@ export default function CreateOfferForm(props: any) {
                             <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
-                                airports={airports}
+                                airports={returnFromAirports}
                                 name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
-                                getAirports={getAirports}
+                                getAirports={getReturnFromAirports}
                               />
                             </div>
 
@@ -676,9 +684,9 @@ export default function CreateOfferForm(props: any) {
                             <div className="w-full lg:w-1/5">
                               <AirportSelect
                                 form={form}
-                                airports={airports}
+                                airports={returnToAirports}
                                 name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
-                                getAirports={getAirports}
+                                getAirports={getReturnToAirports}
                               />
                             </div>
                             <div className="w-full lg:w-[14%]">
