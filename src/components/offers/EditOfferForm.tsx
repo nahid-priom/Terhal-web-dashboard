@@ -467,6 +467,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirlineSelect
                             form={form}
+                            locale={locale}
                             airlines={airlines.departure || []}
                             name={`servicesIncluded.flights.0.segments.${index}.airline`}
                             getAirlines={search => getAirlines('departure', search)}
@@ -497,6 +498,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
+                            locale={locale}
                             airports={airports.departureFrom || []}
                             name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
                             getAirports={search => getAirports('departureFrom', search)}
@@ -524,6 +526,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
+                            locale={locale}
                             airports={airports.departureTo || []}
                             name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
                             getAirports={search => getAirports('departureTo', search)}
@@ -584,6 +587,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirlineSelect
                             form={form}
+                            locale={locale}
                             airlines={airlines.return || []}
                             name={`servicesIncluded.flights.1.segments.${index}.airline`}
                             getAirlines={search => getAirlines('return', search)}
@@ -614,6 +618,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
+                            locale={locale}
                             airports={airports.returnFrom || []}
                             name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
                             getAirports={search => getAirports('returnFrom', search)}
@@ -642,6 +647,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                         <div className="w-full lg:w-1/5">
                           <AirportSelect
                             form={form}
+                            locale={locale}
                             airports={airports.returnTo || []}
                             name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
                             getAirports={search => getAirports('returnTo', search)}
@@ -1024,6 +1030,7 @@ interface AirlineSelectProps {
   airlines: IAirline[];
   name?: string;
   getAirlines?: (search: string) => Promise<void>;
+  locale: string;
 }
 
 function AirlineSelect({
@@ -1031,6 +1038,7 @@ function AirlineSelect({
   airlines = [],
   name = 'airline',
   getAirlines,
+  locale,
 }: AirlineSelectProps) {
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
@@ -1077,7 +1085,7 @@ function AirlineSelect({
                   ? airlines.map(airline => (
                     <SelectItem key={airline.id} value={airline.id}>
                       <div className="flex items-center gap-2">
-                        <p className="text-[16px] font-[400] text-[#344054]">{airline.name}</p>
+                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? airline.nameAr : airline.name}</p>
                       </div>
                     </SelectItem>
                   ))
@@ -1100,12 +1108,14 @@ interface AirportSelectProps {
   airports: IAirport[];
   name?: string;
   getAirports?: (search: string) => Promise<void>;
+  locale: string;
 }
 function AirportSelect({
   form,
   airports = [],
   name = 'airport',
   getAirports,
+  locale,
 }: AirportSelectProps) {
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
@@ -1151,7 +1161,7 @@ function AirportSelect({
                   ? airports.map(airport => (
                     <SelectItem key={airport.id} value={airport.id}>
                       <div className="flex items-center gap-2">
-                        <p className="text-[16px] font-[400] text-[#344054]">{airport.name}</p>
+                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? airport.nameAr : airport.name}</p>
                       </div>
                     </SelectItem>
                   ))
