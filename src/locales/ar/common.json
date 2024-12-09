@@ -132,6 +132,7 @@
     "home_label": "الصفحة الرئيسية",
     "offers_label": "العروض",
     "agencies_label": "المكاتب",
+    "employee_label": "موظف",
     "settings_label": "الإعدادات"
   },
   "Dashboard": {
@@ -252,5 +253,13 @@
     "pool": "المسبح",
     "room": "الغرفة",
     "foods": "الأطعمة"
+  },
+  "Employee": {
+    "employee": "موظف",
+    "invite": "دعوة",
+    "email": "البريد الإلكتروني",
+    "phoneNumber": "رقم الهاتف",
+    "inviteEmployee": "دعوة موظف",
+    "sendInvitation": "إرسال دعوة إلى البريد الإلكتروني للموظف وإضافتها إلى الملف"
   }
 }

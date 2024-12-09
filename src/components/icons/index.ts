@@ -28,3 +28,4 @@ export { default as Logout } from './svgs/sign-out.svg';
 export { default as Spinner } from './svgs/spinner.svg';
 export { default as TickCircle } from './svgs/tick-circle.svg';
 export { default as Trash } from './svgs/trash.svg';
+export { default as UserPlus } from './svgs/user-plus.svg';

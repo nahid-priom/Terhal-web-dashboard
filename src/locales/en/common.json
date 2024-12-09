@@ -132,6 +132,7 @@
     "home_label": "Home",
     "offers_label": "Offers",
     "agencies_label": "Agencies",
+    "employee_label": "Employee",
     "settings_label": "Settings"
   },
   "Dashboard": {
@@ -252,5 +253,13 @@
     "pool": "Pool",
     "room": "Room",
     "foods": "Foods"
+  },
+  "Employee" : {
+    "employee": "Employee",
+    "invite": "Invite",
+    "email": "Email",
+    "phoneNumber": "Phone Number",
+    "inviteEmployee": "Invite Employee",
+    "sendInvitation": "Send an invitation to the employee's email address and add it to the file"
   }
 }
