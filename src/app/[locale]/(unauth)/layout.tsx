@@ -19,13 +19,15 @@ export default function Layout(props: {
       <div className=" text-xl [&_p]:my-6">
         <div className="border-b-solid sticky top-0 z-30 flex h-[73px] items-center justify-between border-b border-b-[#E4E7EC] bg-white px-3">
           <div className="flex items-center justify-start">
-            <Image
-              src="/images/logo.svg"
-              width={200}
-              height={100}
-              alt="terhal-website"
-              className="object-cover"
-            />
+            <Link href={`/${props.params.locale}`}>
+              <Image
+                src="/images/logo.svg"
+                width={200}
+                height={100}
+                alt="terhal-website"
+                className="object-cover"
+              />
+            </Link>
           </div>
           <div className="flex items-center justify-between gap-3">
             <LanguageSwitcher locale={props.params.locale} />

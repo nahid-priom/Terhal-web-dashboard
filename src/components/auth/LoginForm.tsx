@@ -16,19 +16,20 @@ import { useAuth } from '../hooks/auth/‍useAuth';
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();
+  const t = useTranslations('SignIn');
+  const v = useTranslations('ValidationMessages');
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(LoginSchema),
+    resolver: yupResolver(LoginSchema(v)),
   });
   // Handle form submission
   const onSubmit = async (data: any) => {
     await loginSubmit(data, params.locale);
   };
 
-  const t = useTranslations('SignIn');
   const [showPassword, setShowPassword] = useState(false);
   const DEFAULT_IMAGE = '/images/logo.svg';
 

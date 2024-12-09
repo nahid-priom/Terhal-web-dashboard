@@ -5,69 +5,27 @@ import Airports from '@/apis/airports';
 import axiosInstance from '@/libs/axiosInstance';
 
 export function useAirports() {
-  const [departureFromAirports, setDepartureFromAirports] = useState<IAirport[]>([]);
-  const [departureToAirports, setDepartureToAirports] = useState<IAirport[]>([]);
-  const [returnFromAirports, setReturnFromAirports] = useState<IAirport[]>([]);
-  const [returnToAirports, setReturnToAirports] = useState<IAirport[]>([]);
-
+  const [airports, setAirports] = useState<Record<string, IAirport[]>>({});
   const [loading, setLoading] = useState<boolean>(false);
   const airport = new Airports(axiosInstance);
 
-  const getDepartureFromAirports = async (search?: string) => {
+  const getAirports = async (key: string, search?: string) => {
     setLoading(true);
     try {
-      const response = await airport.getAirportsList(search ? `search=${search}` : ''); // Adjust the endpoint as needed
-      setDepartureFromAirports(response.data);
+      const response = await airport.getAirportsList(search ? `search=${search}` : '');
+      setAirports(prev => ({ ...prev, [key]: response.data }));
     }
     catch (error) {
-      console.error('Failed to fetch airlines:', error);
+      console.error(`Failed to fetch airports for ${key}:`, error);
     }
     finally {
       setLoading(false);
     }
   };
 
-  const getDepartureToAirports = async (search?: string) => {
-    setLoading(true);
-    try {
-      const response = await airport.getAirportsList(search ? `search=${search}` : ''); // Adjust the endpoint as needed
-      setDepartureToAirports(response.data);
-    }
-    catch (error) {
-      console.error('Failed to fetch airlines:', error);
-    }
-    finally {
-      setLoading(false);
-    }
+  return {
+    loading,
+    airports,
+    getAirports,
   };
-
-  const getReturnFromAirports = async (search?: string) => {
-    setLoading(true);
-    try {
-      const response = await airport.getAirportsList(search ? `search=${search}` : ''); // Adjust the endpoint as needed
-      setReturnFromAirports(response.data);
-    }
-    catch (error) {
-      console.error('Failed to fetch airlines:', error);
-    }
-    finally {
-      setLoading(false);
-    }
-  };
-
-  const getReturnToAirports = async (search?: string) => {
-    setLoading(true);
-    try {
-      const response = await airport.getAirportsList(search ? `search=${search}` : ''); // Adjust the endpoint as needed
-      setReturnToAirports(response.data);
-    }
-    catch (error) {
-      console.error('Failed to fetch airlines:', error);
-    }
-    finally {
-      setLoading(false);
-    }
-  };
-
-  return { loading, departureFromAirports, getDepartureFromAirports, departureToAirports, getDepartureToAirports, returnFromAirports, getReturnFromAirports, returnToAirports, getReturnToAirports };
 }

@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 
 import type { IUserSchema } from '@/apis/users';
 import { FloatingInput } from '@/components/common/floatingInput';
+import { FloatingTextArea } from '@/components/common/floatingTextArea';
 import EditAgencySchema from '@/validations/EditAgencySchema';
 
 import { Button } from '../common/button';
@@ -27,6 +28,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
   // const [showPassword, setShowPassword] = useState(false);
   const t = useTranslations('Agency');
   const a = useTranslations('Actions');
+  const v = useTranslations('ValidationMessages');
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -47,7 +49,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(EditAgencySchema),
+    resolver: yupResolver(EditAgencySchema(v)),
     defaultValues: {
       agencyName: agency?.agencyName,
       avatar: agency?.avatar,
@@ -212,10 +214,10 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           </div>
 
           <div className="mb-4">
-            <Label>{t('description')}</Label>
-            <textarea
+            <FloatingTextArea
+              label={t('description')}
               {...register('description')}
-              placeholder="Enter description"
+              placeholder={t('description')}
               className="w-full rounded-lg border border-gray-300 p-3 text-sm"
             />
           </div>

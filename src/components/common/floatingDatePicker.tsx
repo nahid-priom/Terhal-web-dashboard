@@ -1,16 +1,16 @@
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 
-import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { Calendar } from 'react-date-range';
 
 import { cn } from '@/libs/utils';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
-import {useTranslations} from "next-intl";
 
 // Define default date outside of the component to avoid recreating it on each render
 const DEFAULT_DATE = new Date();
@@ -19,12 +19,14 @@ interface IDatePicker {
   date?: Date;
   setValue: (name: string, date: Date) => void;
   name: string;
+  locale?: string;
 }
 
 export default function FloatingDatePicker({
   date = DEFAULT_DATE,
   setValue,
   name,
+  locale,
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
   const [displayDate, setDisplayDate] = useState<Date>(date);
@@ -49,7 +51,13 @@ export default function FloatingDatePicker({
           aria-label="Open date picker"
         >
           <CalendarIcon />
-          {displayDate ? format(displayDate, 'PPP') : <span>{a('choose_date')}</span>}
+          {displayDate
+            ? dateWithMonthFormatterLocale(
+              (displayDate
+                ?? new Date().toString()) as unknown as Date,
+              locale,
+            )
+            : <span>{a('choose_date')}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent

@@ -61,7 +61,12 @@
     "toDestinationIsRequired": "وجهة الوصول مطلوبة",
     "toDateIsRequired": "تاريخ الوصول مطلوب",
     "toHourIsRequired": "وقت الوصول مطلوب",
-    "classIsRequired": "الدرجة مطلوبة"
+    "classIsRequired": "الدرجة مطلوبة",
+    "usernameIsRequired": "اسم المستخدم مطلوب",
+    "whatsappPhoneIsRequired": "رقم الواتساب مطلوب",
+    "agencyNameIsRequired": "اسم الوكالة مطلوب",
+    "passwordIsTooShort": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+    "passwordIsRequired": "كلمة المرور مطلوبة"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
