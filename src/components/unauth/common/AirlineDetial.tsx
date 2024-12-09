@@ -12,6 +12,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
   const router = useRouter();
   const t = useTranslations('Airline');
 
+  console.log('airline', airline);
   return (
     <div className=" relative">
       <div
@@ -54,7 +55,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
                   />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-[#353535]">{flight?.segments[0]?.airline?.name}</div>
+                  <div className="text-sm font-medium text-[#353535]">{locale === 'ar' ? flight?.segments[0]?.airline?.nameAr : flight?.segments[0]?.airline?.name}</div>
                   <div className="text-xs font-normal text-[#5D5D5D]">
                     1
                     {' '}
@@ -68,7 +69,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
               <div className="flex w-full items-center">
                 <div className="w-1/3">
                   <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
-                  <div className="text-base font-medium text-[#353535]">{flight?.segments[0]?.from?.destination}</div>
+                  <div className="text-base font-medium text-[#353535]">{locale === 'ar' ? flight?.segments[0]?.from?.airport.nameAr : flight?.segments[0]?.from?.airport.name}</div>
                 </div>
 
                 <div className="relative w-2/3">
@@ -94,7 +95,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
                   <div
                     className="text-base font-medium text-[#353535]"
                   >
-                    {flight?.segments[0]?.to?.destination}
+                    { locale === 'ar' ? flight?.segments[0]?.to?.airport?.nameAr : flight?.segments[0]?.to?.airport?.name}
                   </div>
                 </div>
               </div>
@@ -128,7 +129,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.from.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">
-                      {segment.from.airport.name}
+                      {locale === 'ar' ? segment.from.airport.nameAr : segment.from.airport.name}
                     </div>
                   </div>
 
@@ -142,7 +143,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.to.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">
-                      {segment.to.airport.name}
+                      {locale === 'ar' ? segment.to.airport.nameAr : segment.to.airport.name}
                     </div>
                   </div>
                   {index !== flight.segments.length - 1
