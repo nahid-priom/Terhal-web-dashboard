@@ -24,7 +24,7 @@ export default function EditOfferPage({
     <div>
       <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
         <div className="cursor-pointer">
-          <Link href={`/${locale}/panel/offers`} className="">
+          <Link href={`/${locale}/panel/offers/${offerId}`} className="">
             <div className={locale === 'ar' ? 'rotate-180' : ''}>
               <Back />
             </div>

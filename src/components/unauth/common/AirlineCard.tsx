@@ -5,8 +5,10 @@ import { Airplane } from '@/components/icons';
 
 export default function AirlineCard({
   data,
+  locale,
 }: {
   data?: any;
+  locale: string;
 }) {
   const t = useTranslations('Airline');
 
@@ -22,7 +24,7 @@ export default function AirlineCard({
             />
           </div>
           <div>
-            <div className="text-sm font-medium text-[#353535]">{data.segments[0].airline.name}</div>
+            <div className="text-sm font-medium text-[#353535]">{locale === 'ar' ? data.segments[0].airline.nameAr : data.segments[0].airline.name}</div>
             <div className="text-xs font-normal text-[#5D5D5D]">
               {data.segments.length}
               {' '}
@@ -40,7 +42,9 @@ export default function AirlineCard({
       <div className="flex w-full items-center">
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
-          <div className="text-sm font-medium text-[#353535] lg:text-base">{data.segments[0].from.airport.name}</div>
+          <div className="text-sm font-medium text-[#353535] lg:text-base">
+            {locale === 'ar' ? data.segments[0].from.airport.nameAr : data.segments[0].from.airport.name}
+          </div>
         </div>
 
         <div className="relative w-2/3">
@@ -64,7 +68,9 @@ export default function AirlineCard({
 
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
-          <div className="text-sm font-medium text-[#353535] lg:text-base">{data.segments[data.segments.length - 1].to.airport.name}</div>
+          <div className="text-sm font-medium text-[#353535] lg:text-base">
+            {locale === 'ar' ? data.segments[data.segments.length - 1].to.airport.nameAr : data.segments[data.segments.length - 1].to.airport.name}
+          </div>
         </div>
       </div>
     </div>

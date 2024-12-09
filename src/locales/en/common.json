@@ -42,6 +42,32 @@
     "book_now": "Book Now",
     "kd": "KD"
   },
+  "ValidationMessages": {
+    "nameIsRequired": "Name is required",
+    "priceForAdultIsRequired": "Price for adult is required",
+    "priceForChildrenIsRequired": "Price for children is required",
+    "priceForInfantIsRequired": "Price for infant is required",
+    "destinationIsRequired": "Destination is required",
+    "startDateIsRequired": "Start date is required",
+    "endDateIsRequired": "End date is required",
+    "flightTypeIsRequired": "Flight type is required",
+    "airlineIsRequired": "Airline is required",
+    "luggageIsRequired": "Luggage KG is required",
+    "fromAirportIsRequired": "Departure airport is required",
+    "fromDestinationIsRequired": "Departure destination is required",
+    "fromDateIsRequired": "Departure date is required",
+    "fromHourIsRequired": "Departure hour is required",
+    "toAirportIsRequired": "Arrival airport is required",
+    "toDestinationIsRequired": "Arrival destination is required",
+    "toDateIsRequired": "Arrival date is required",
+    "toHourIsRequired": "Arrival hour is required",
+    "classIsRequired": "Class is required",
+    "usernameIsRequired": "Username is required",
+    "whatsappPhoneIsRequired": "Whatsapp phone is required",
+    "agencyNameIsRequired": "Agency name is required",
+    "passwordIsTooShort": "Password must be at least 6 characters",
+    "passwordIsRequired": "Password is required"
+  },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
     "made_with": "Made with <author></author>."

@@ -266,6 +266,8 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
       return null;
     }
   }
+
+  console.log(offer);
   return (
     <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
@@ -453,7 +455,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
 
             <div>
               {offer?.servicesIncluded?.flights?.map(flight => (
-                <AirlineCard key={flight.id} data={flight} />
+                <AirlineCard key={flight.id} data={flight} locale={locale} />
               ))}
             </div>
           </div>

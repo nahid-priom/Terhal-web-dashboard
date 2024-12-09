@@ -1,10 +1,11 @@
-import * as Yup from "yup";
+import * as Yup from 'yup';
 
-const LoginSchema = Yup.object().shape({
-	username: Yup.string().required("Username is required"),
-	password: Yup.string()
-		.min(6, "Password must be at least 6 characters")
-		.required("Password is required"),
-});
+const LoginSchema = (v: (key: any) => any) =>
+  Yup.object().shape({
+    username: Yup.string().required(v('usernameIsRequired')),
+    password: Yup.string()
+      .min(6, v('passwordIsTooShort'))
+      .required(v('passwordIsRequired')),
+  });
 
 export default LoginSchema;

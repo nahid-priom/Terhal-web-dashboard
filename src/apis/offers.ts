@@ -109,6 +109,7 @@ export interface IOfferDetail {
         airline: {
           id: string;
           name: string;
+          nameAr: string;
           iataCode: string;
           icaoCode: string;
           avatar: string;
@@ -124,6 +125,7 @@ export interface IOfferDetail {
           airport: {
             id: string;
             name: string;
+            nameAr: string;
             city: string;
             country: string;
             iataCode: string;
@@ -143,6 +145,7 @@ export interface IOfferDetail {
           airport: {
             id: string;
             name: string;
+            nameAr: string;
             city: string;
             country: string;
             iataCode: string;

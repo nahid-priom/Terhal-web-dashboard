@@ -7,6 +7,7 @@ import React from 'react';
 import ReactStars from 'react-stars';
 
 import { Left, Share } from '@/components/icons';
+import AmenityCard from '@/components/unauth/common/AmenityCard';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
 
 export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; locale: string; offerId: any }) {
@@ -72,19 +73,8 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
 
         <div className="mb-8 flex gap-2">
           {hotel.amenities.map((amenity: any) => (
-            <div
-              key={amenity.title}
-              className="flex items-center gap-2 rounded-full border border-[#E7E7E7] bg-[#F6F6F6] px-3 py-2"
-            >
-              <div className="size-4">
-                <img className="size-full object-cover" src={amenity.icon} alt="" />
-              </div>
-              <div className="text-sm font-normal text-[#3D3D3D]">
-                {locale === 'ar' ? amenity.titleAr : amenity.title}
-              </div>
-            </div>
+            <AmenityCard title={amenity.title} titleAr={amenity.titleAr} icon={amenity.icon} locale={locale} />
           ))}
-
         </div>
 
         <div className="mb-5 flex items-center justify-between">

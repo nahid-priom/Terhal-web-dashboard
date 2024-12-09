@@ -7,10 +7,11 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import type { IUserSchema } from '@/apis/users';
+import { FloatingInput } from '@/components/common/floatingInput';
+import { FloatingTextArea } from '@/components/common/floatingTextArea';
 import EditAgencySchema from '@/validations/EditAgencySchema';
 
 import { Button } from '../common/button';
-import { Input } from '../common/input';
 import { Label } from '../common/label';
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
@@ -27,6 +28,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
   // const [showPassword, setShowPassword] = useState(false);
   const t = useTranslations('Agency');
   const a = useTranslations('Actions');
+  const v = useTranslations('ValidationMessages');
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -47,7 +49,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(EditAgencySchema),
+    resolver: yupResolver(EditAgencySchema(v)),
     defaultValues: {
       agencyName: agency?.agencyName,
       avatar: agency?.avatar,
@@ -156,8 +158,8 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           </div>
 
           <div className="mb-4">
-            <Label>{t('agency_name')}</Label>
-            <Input
+            <FloatingInput
+              label={t('agency_name')}
               error={errors.agencyName}
               {...register('agencyName')}
               placeholder="Company name"
@@ -166,8 +168,8 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           </div>
 
           <div className="mb-4">
-            <Label>{t('agency_username')}</Label>
-            <Input
+            <FloatingInput
+              label={t('agency_username')}
               {...register('username')}
               error={errors.username}
               placeholder="username"
@@ -176,8 +178,8 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           </div>
 
           <div className="mb-4">
-            <Label>{t('email')}</Label>
-            <Input
+            <FloatingInput
+              label={t('email')}
               {...register('email')}
               error={errors.email}
               placeholder="exp: company@gmail.com"
@@ -202,8 +204,8 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           {/* </div> */}
 
           <div className="mb-4">
-            <Label>{t('whatsapp_number')}</Label>
-            <Input
+            <FloatingInput
+              label={t('whatsapp_number')}
               error={errors.whatsappPhone}
               {...register('whatsappPhone')}
               placeholder={t('whatsapp_number')}
@@ -212,10 +214,10 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           </div>
 
           <div className="mb-4">
-            <Label>{t('description')}</Label>
-            <textarea
+            <FloatingTextArea
+              label={t('description')}
               {...register('description')}
-              placeholder="Enter description"
+              placeholder={t('description')}
               className="w-full rounded-lg border border-gray-300 p-3 text-sm"
             />
           </div>

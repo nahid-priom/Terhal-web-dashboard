@@ -42,6 +42,32 @@
     "book_now": "احجز الآن",
     "kd": "ك.د"
   },
+  "ValidationMessages": {
+    "nameIsRequired": "الاسم مطلوب",
+    "priceForAdultIsRequired": "السعر للبالغين مطلوب",
+    "priceForChildrenIsRequired": "السعر للأطفال مطلوب",
+    "priceForInfantIsRequired": "السعر للرضع مطلوب",
+    "destinationIsRequired": "الوجهة مطلوبة",
+    "startDateIsRequired": "تاريخ البدء مطلوب",
+    "endDateIsRequired": "تاريخ الانتهاء مطلوب",
+    "flightTypeIsRequired": "نوع الرحلة مطلوب",
+    "airlineIsRequired": "شركة الطيران مطلوبة",
+    "luggageIsRequired": "وزن الأمتعة بالكيلوغرام مطلوب",
+    "fromAirportIsRequired": "مطار المغادرة مطلوب",
+    "fromDestinationIsRequired": "وجهة المغادرة مطلوبة",
+    "fromDateIsRequired": "تاريخ المغادرة مطلوب",
+    "fromHourIsRequired": "وقت المغادرة مطلوب",
+    "toAirportIsRequired": "مطار الوصول مطلوب",
+    "toDestinationIsRequired": "وجهة الوصول مطلوبة",
+    "toDateIsRequired": "تاريخ الوصول مطلوب",
+    "toHourIsRequired": "وقت الوصول مطلوب",
+    "classIsRequired": "الدرجة مطلوبة",
+    "usernameIsRequired": "اسم المستخدم مطلوب",
+    "whatsappPhoneIsRequired": "رقم الواتساب مطلوب",
+    "agencyNameIsRequired": "اسم الوكالة مطلوب",
+    "passwordIsTooShort": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+    "passwordIsRequired": "كلمة المرور مطلوبة"
+  },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
     "made_with": "Fait avec <author></author>."
