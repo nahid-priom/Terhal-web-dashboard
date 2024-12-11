@@ -61,23 +61,25 @@ export default function RequestDetailsPage({
           </Link>
         </div>
 
-        <div className="mb-8 flex justify-between rounded-xl bg-[#F9FAFB] px-5 py-3">
+        <div className="mb-8 flex flex-col justify-between rounded-xl bg-[#F9FAFB] p-3 lg:flex-row lg:px-5 lg:py-3">
           <div
-            className="flex w-1/5 flex-col items-center justify-center rounded-xl border border-[#F2F4F7] bg-white px-2 py-3"
+            className="flex w-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3 lg:w-1/5  lg:flex-col lg:justify-center"
           >
-            <div className="size-14	rounded-full bg-gray-50"></div>
-            <div className="mb-3 mt-2 text-lg font-medium text-[#344054]">
-              User name
-            </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
-              <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
-              <div className=" text-sm font-medium text-[#344054]">
-                Responsed
+            <div className="size-14	rounded-full bg-gray-700"></div>
+            <div>
+              <div className="text-lg font-medium text-[#344054] lg:mb-3 lg:mt-2">
+                User name
+              </div>
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
+                <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
+                <div className=" text-sm font-medium text-[#344054]">
+                  Responsed
+                </div>
               </div>
             </div>
           </div>
-          <div className="mx-5 h-[174px] w-0.5 bg-[#E4E7EC]"></div>
-          <div className="flex w-full flex-col gap-3.5">
+          <div className="mx-5 hidden h-[174px] w-0.5 bg-[#E4E7EC] lg:block"></div>
+          <div className="flex w-full flex-col  gap-3.5">
             <div className="flex items-center gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
               <div>
                 <div className="text-base font-medium text-[#1A1A1E]">KW</div>
@@ -91,20 +93,20 @@ export default function RequestDetailsPage({
                 <div className="text-base font-normal text-[#51525C]">Italy</div>
               </div>
             </div>
-            <div className="flex gap-4">
-              <div className="w-1/4 gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4	">
+            <div className="grid grid-cols-4 lg:gap-4">
+              <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
                 <div className="mb-1 text-base font-normal text-[#667085]">{o('start_date')}</div>
                 <div className="text-lg font-medium text-[#3F3F46]">aug 20,2024</div>
               </div>
-              <div className="w-1/4 gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4	">
+              <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
                 <div className="mb-1 text-base font-normal text-[#667085]">{o('end_date')}</div>
                 <div className="text-lg font-medium text-[#3F3F46]">aug 20,2024</div>
               </div>
-              <div className="w-1/4 gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4	">
+              <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
                 <div className="mb-1 text-base font-normal text-[#667085]">{o('numberOfTravelers')}</div>
                 <div className="text-lg font-medium text-[#3F3F46]">2 adul, 1 children</div>
               </div>
-              <div className="w-1/4 gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4	">
+              <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
                 <div className="mb-1 text-base font-normal text-[#667085]">{o('package_type')}</div>
                 <div className="text-lg font-medium text-[#3F3F46]">Full package</div>
               </div>

@@ -44,7 +44,7 @@ export default function useRequestColumns(
           cell: ({ row: { original } }) => (
             <div className="flex gap-2">
               <Link
-                href={`/${locale}/panel/requests/${original.id}/response/new`}
+                href={`/${locale}/panel/requests/${original.id}`}
                 className="text-blue-600 hover:text-blue-800"
               >
                 <Edit />
