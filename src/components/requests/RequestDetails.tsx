@@ -59,10 +59,10 @@ export default function RequestDetails({
             {o('travel_destination')}
           </div>
           <div className="flex gap-3">
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('from_where')} message="Kuwait" />
             </div>
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('to_where')} message="Italy" />
             </div>
           </div>
@@ -72,10 +72,10 @@ export default function RequestDetails({
             {o('travel_date')}
           </div>
           <div className="flex gap-3">
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('start_date')} message="10 august,2024" />
             </div>
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('end_date')} message="14 august,2024" />
             </div>
           </div>
@@ -85,10 +85,10 @@ export default function RequestDetails({
             {o('numberOfTravelers')}
           </div>
           <div className="flex gap-3">
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('numberOfAdults')} message={`2 ${o('adult_type')}`} />
             </div>
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('numberOfChildren')} message={`2 ${o('children_type')}`} />
             </div>
           </div>
@@ -105,20 +105,20 @@ export default function RequestDetails({
           <div className="my-4 text-lg font-medium text-black">
             {o('from_where')}
           </div>
-          <div className="flex gap-3">
-            <div className="w-1/6">
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('location')} message="Dubai" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('flight_type')} message="Business" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('date')} message="20/08/24" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('hours')} message="12:30 AM" />
             </div>
           </div>
@@ -126,23 +126,23 @@ export default function RequestDetails({
           <div className="my-4 text-lg font-medium text-black">
             {o('to_where')}
           </div>
-          <div className="flex gap-3">
-            <div className="w-1/6">
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('location')} message="Dubai" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('flight_type')} message="Business" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('date')} message="20/08/24" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('hours')} message="12:30 AM" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('luggage_kq')} message="30 KQ" />
             </div>
           </div>
@@ -155,20 +155,20 @@ export default function RequestDetails({
           <div className="my-4 text-lg font-medium text-black">
             {o('from_where')}
           </div>
-          <div className="flex gap-3">
-            <div className="w-1/6">
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('location')} message="Dubai" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('flight_type')} message="Business" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('date')} message="20/08/24" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('hours')} message="12:30 AM" />
             </div>
           </div>
@@ -176,23 +176,23 @@ export default function RequestDetails({
           <div className="my-4 text-lg font-medium text-black">
             {o('to_where')}
           </div>
-          <div className="flex gap-3">
-            <div className="w-1/6">
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('location')} message="Dubai" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('flight_type')} message="Business" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('date')} message="20/08/24" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('hours')} message="12:30 AM" />
             </div>
-            <div className="w-1/6">
+            <div className="w-full lg:w-1/6">
               <RequestInfoCard title={o('luggage_kq')} message="30 KQ" />
             </div>
           </div>
@@ -203,7 +203,7 @@ export default function RequestDetails({
             {o('package_type')}
           </div>
           <div className="flex gap-3">
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('package')} message="Full package" />
             </div>
           </div>
@@ -214,10 +214,10 @@ export default function RequestDetails({
             {o('hotel')}
           </div>
           <div className="flex gap-3">
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('hotelRating')} message="5.0" />
             </div>
-            <div className="w-1/4">
+            <div className="w-full lg:w-1/4">
               <RequestInfoCard title={o('specificHotelName')} message="Hilton hotel" />
             </div>
           </div>
@@ -228,7 +228,7 @@ export default function RequestDetails({
             {o('anyNote')}
           </div>
           <div className="flex gap-3">
-            <div className="w-2/4">
+            <div className="w-full lg:w-2/4">
               <RequestInfoCard
                 title={o('note')}
                 message="Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever s"
