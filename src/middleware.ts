@@ -34,7 +34,7 @@ export default function middleware(
 ) {
   // if (request.nextUrl.pathname == "/") {
   // 	const locale = request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
-  // 	const signInUrl = new URL(`${locale}/sign-in`, request.url);
+  // 	const signInUrl = response URL(`${locale}/sign-in`, request.url);
 
   // 	// Redirect to sign-in if the user is not authenticated
   // 	return Response.redirect(signInUrl.toString());

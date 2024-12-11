@@ -43,6 +43,7 @@
     "kd": "KD"
   },
   "ValidationMessages": {
+    "cityIsRequired": "City is required",
     "nameIsRequired": "Name is required",
     "priceForAdultIsRequired": "Price for adult is required",
     "priceForChildrenIsRequired": "Price for children is required",
@@ -132,6 +133,8 @@
     "home_label": "Home",
     "offers_label": "Offers",
     "agencies_label": "Agencies",
+    "employee_label": "Employee",
+    "request_label": "Request",
     "settings_label": "Settings"
   },
   "Dashboard": {
@@ -207,7 +210,25 @@
     "only_hotel": "Only Hotel",
     "economic": "Economic",
     "business_class": "Business Class",
-    "stop": "Stop"
+    "stop": "Stop",
+    "numberOfTravelers": "Number of Travelers",
+    "numberOfAdults": "Number of Adults",
+    "numberOfChildren": "Number of Children",
+    "location": "Location",
+    "arrival": "Arrival",
+    "hotelRating": "Hotel Rating",
+    "specificHotelName": "Specific Hotel Name",
+    "anyNote": "Any Note",
+    "note": "Note",
+    "whatIncludesInHotel": "What includes in hotel",
+    "bedroom": "Bedroom",
+    "pool": "Pool",
+    "breakfast": "Breakfast",
+    "gardenView": "Garden View",
+    "laundry": "Laundry",
+    "freeParkingOnPremises": "Free Parking on Premises",
+    "luggageDropoffAllowed": "Luggage Dropoff Allowed",
+    "buildingStaff": "Building Staff"
   },
   "Agency": {
     "agencies": "Agencies",
@@ -252,5 +273,34 @@
     "pool": "Pool",
     "room": "Room",
     "foods": "Foods"
+  },
+  "Employee" : {
+    "employee": "Employee",
+    "invite": "Invite",
+    "email": "Email",
+    "phoneNumber": "Phone Number",
+    "inviteEmployee": "Invite Employee",
+    "sendInvitation": "Send an invitation to the employee's email address and add it to the file",
+    "delete_title": "Are you sure to delete this employee?",
+    "delete_des": "If you delete this employee, you will not be able to get it back",
+    "editList": "Edit List"
+
+  },
+  "Request": {
+    "requests": "Requests",
+    "destination": "Destination",
+    "responseStatus": "Response Status",
+    "requestDate": "Request Date",
+    "packageType": "Package Type",
+    "travelers": "Travelers",
+    "customerNote": "Customer Note",
+    "requesterDetail": "Requester Detail",
+    "messageSent": "A message has been sent to the customer. If the client accepts your response, you will be notified. You can edit or delete the response until the customer sees your response.",
+    "customerRequest": "Customer Request",
+    "noResponse": "This request has not been responded to. Be quick to respond to the customer's request.",
+    "response": "Response",
+    "responseToRequest": "Response to Request",
+    "delete_title" : "Are you sure  to delete this request?",
+    "delete_des" : "If you delete this request, you will not be able to get it back"
   }
 }

@@ -7,8 +7,10 @@ import { useEffect, useState } from 'react';
 
 import {
   Agencies,
+  Employee,
   Logout,
   Offer,
+  Request,
 } from '@/components/icons';
 
 import { useMe } from '../hooks/auth/useMe';
@@ -57,6 +59,18 @@ export function AppSidebar(props: { params: { locale: any } }) {
       title: t('agencies_label'),
       url: `/${props.params.locale}/panel/agencies`,
       icon: Agencies,
+    },
+    {
+      access: ['admin'],
+      title: t('request_label'),
+      url: `/${props.params.locale}/panel/requests`,
+      icon: Request,
+    },
+    {
+      access: ['admin'],
+      title: t('employee_label'),
+      url: `/${props.params.locale}/panel/employees`,
+      icon: Employee,
     },
   ];
 

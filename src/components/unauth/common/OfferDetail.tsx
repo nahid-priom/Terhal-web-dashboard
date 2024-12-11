@@ -30,6 +30,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
 
+  console.log('offer', offer);
   function ImagesGrid(props: any) {
     const length = props?.data.length;
     if (length === 1) {

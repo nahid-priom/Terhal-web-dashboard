@@ -74,7 +74,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-14 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
+              className="absolute top-[3.7rem] cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>

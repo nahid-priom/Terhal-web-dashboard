@@ -7,6 +7,7 @@ export type InputProps = {
   IconClick?: () => void;
   IconClassName?: string;
   error?: any;
+  locale?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -18,6 +19,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       IconClick,
       IconClassName = 'flex items-center justify-center h-full top-0 bottom-0',
       error,
+      locale,
       ...props
     },
     ref,
