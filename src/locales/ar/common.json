@@ -43,6 +43,7 @@
     "kd": "ك.د"
   },
   "ValidationMessages": {
+    "cityIsRequired": "City is required",
     "nameIsRequired": "الاسم مطلوب",
     "priceForAdultIsRequired": "السعر للبالغين مطلوب",
     "priceForChildrenIsRequired": "السعر للأطفال مطلوب",
@@ -133,6 +134,7 @@
     "offers_label": "العروض",
     "agencies_label": "المكاتب",
     "employee_label": "موظف",
+    "request_label": "طلب",
     "settings_label": "الإعدادات"
   },
   "Dashboard": {
@@ -208,7 +210,25 @@
     "only_hotel": "فقط الفندق",
     "economic": "اقتصادي",
     "business_class": "درجة رجال الأعمال",
-    "stop": "توقف"
+    "stop": "توقف",
+    "numberOfTravelers": "عدد المسافرين",
+    "numberOfAdults": "عدد البالغين",
+    "numberOfChildren": "عدد الأطفال",
+    "location": "الموقع",
+    "arrival": "الوصول",
+    "hotelRating": "تصنيف الفندق",
+    "specificHotelName": "اسم فندق محدد",
+    "anyNote": "أي ملاحظة",
+    "note": "ملاحظة",
+    "whatIncludesInHotel": "ما يشمله الفندق",
+    "bedroom": "غرفة نوم",
+    "pool": "حمام السباحة",
+    "breakfast": "وجبة الإفطار",
+    "gardenView": "إطلالة على الحديقة",
+    "laundry": "خدمة غسيل الملابس",
+    "freeParkingOnPremises": "موقف سيارات مجاني في الموقع",
+    "luggageDropoffAllowed": "السماح بترك الأمتعة",
+    "buildingStaff": "طاقم المبنى"
   },
   "Agency": {
     "agencies": "المكاتب",
@@ -260,6 +280,24 @@
     "email": "البريد الإلكتروني",
     "phoneNumber": "رقم الهاتف",
     "inviteEmployee": "دعوة موظف",
-    "sendInvitation": "إرسال دعوة إلى البريد الإلكتروني للموظف وإضافتها إلى الملف"
+    "sendInvitation": "إرسال دعوة إلى البريد الإلكتروني للموظف وإضافتها إلى الملف",
+    "delete_title": "هل أنت متأكد من حذف هذا الموظف؟",
+    "delete_des": "إذا قمت بحذف هذا الموظف، لن تتمكن من استعادته.",
+    "editList": "تعديل القائمة"
+  },
+  "Request": {
+    "requests": "الطلبات",
+    "destination": "الوجهة",
+    "responseStatus": "حالة الرد",
+    "requestDate": "تاريخ الطلب",
+    "packageType": "نوع الحزمة",
+    "travelers": "المسافرون",
+    "customerNote": "ملاحظة العميل",
+    "requesterDetail": "تفاصيل مقدم الطلب",
+    "messageSent": "تم إرسال رسالة إلى العميل. إذا قبل العميل ردك، سيتم إعلامك. يمكنك تعديل أو حذف الرد حتى يرى العميل ردك.",
+    "customerRequest": "طلب العميل",
+    "noResponse": "لم يتم الرد على هذا الطلب. كن سريعًا للرد على طلب العميل.",
+    "response": "رد",
+    "responseToRequest": "الرد على الطلب"
   }
 }
