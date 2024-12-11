@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -42,11 +43,12 @@ export default function useRequestColumns(
           header: () => <div className="text-left"></div>,
           cell: ({ row: { original } }) => (
             <div className="flex gap-2">
-              <button
+              <Link
+                href={`/${locale}/panel/requests/${original.id}/response/new`}
                 className="text-blue-600 hover:text-blue-800"
               >
                 <Edit />
-              </button>
+              </Link>
               <button
                 onClick={() => setSelectedEmployee(original.id)} // Open delete dialog
                 className="text-red-600 hover:text-red-800"

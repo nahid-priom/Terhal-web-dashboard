@@ -24,7 +24,10 @@ import RequestCard from '@/components/requests/RequestCard';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
 
 export default function CreateResponse({ locale }: { locale: string }) {
-  const steps = ['Hotel', 'Airplane', 'Note', 'Price'];
+  const t = useTranslations('Request');
+  const a = useTranslations('Actions');
+
+  const steps = [t('hotel'), t('airplane'), t('note'), t('price')];
   const [currentStep, setCurrentStep] = useState(0);
 
   console.log(locale);
@@ -69,7 +72,7 @@ export default function CreateResponse({ locale }: { locale: string }) {
         className="w-full space-y-8"
         onSubmit={form.handleSubmit(onSubmit)}
       >
-        <div className="w-2/4">
+        <div className="w-full lg:w-2/4">
           <div className="mb-4 rounded-xl bg-[#F9FAFB] px-2.5 pb-2 pt-4">
             <Stepper steps={steps} currentStep={currentStep} />
           </div>
@@ -87,7 +90,7 @@ export default function CreateResponse({ locale }: { locale: string }) {
               onClick={handleBack}
               type="button"
             >
-              Back
+              {a('back')}
             </button>
             {currentStep < steps.length - 1
               ? (
@@ -96,7 +99,7 @@ export default function CreateResponse({ locale }: { locale: string }) {
                     onClick={handleNext}
                     type="button"
                   >
-                    Next step
+                    {a('nextStep')}
                   </button>
                 )
               : (
@@ -104,7 +107,7 @@ export default function CreateResponse({ locale }: { locale: string }) {
                     className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
                     type="submit"
                   >
-                    Submit
+                    {a('create')}
                   </button>
                 )}
           </div>
@@ -117,6 +120,8 @@ export default function CreateResponse({ locale }: { locale: string }) {
 // Step Components
 const StepHotel = ({ form, locale }: { form: any; locale: string }) => {
   console.log(form);
+  const t = useTranslations('Request');
+
   const { cities, getCities } = useCities();
   const { getHotels, hotels } = useHotels();
   useEffect(() => {
@@ -133,7 +138,7 @@ const StepHotel = ({ form, locale }: { form: any; locale: string }) => {
           cities={cities.from || []}
           locale={locale}
           getCities={search => getCities('from', search)}
-          label="City"
+          label={t('city')}
         />
       </div>
       <div className="mb-4 w-full">
@@ -363,14 +368,16 @@ const StepAirplane = ({ form, locale }: { form: any; locale: any }) => {
 
 const StepNote = ({ form }: { form: any }) => {
   console.log(form);
+  const t = useTranslations('Request');
+
   return (
     <div>
       <div className="mb-4">
         <Label>
-          Do you have a special note?
+          {t('specialNote')}
         </Label>
         <textarea
-          placeholder="Enter a description..."
+          placeholder={t('enterDescription')}
           rows={5}
           className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm"
         >
@@ -382,20 +389,21 @@ const StepNote = ({ form }: { form: any }) => {
 
 const StepPrice = ({ form }: { form: any }) => {
   console.log(form);
+  const t = useTranslations('Request');
 
   return (
     <div>
-      <div className="flex w-full gap-3">
+      <div className="flex w-full flex-col gap-3 lg:flex-row">
         <div className="w-full lg:w-2/3">
           <div className="w-full">
-            <Label>Total price</Label>
-            <Input placeholder="enter price" />
+            <Label>{t('totalPrice')}</Label>
+            <Input placeholder={t('enterPrice')} />
           </div>
         </div>
         <div className="w-full lg:w-1/3">
           <div className="w-full">
-            <Label>Discount</Label>
-            <Input placeholder="discount %" />
+            <Label>{t('discount')}</Label>
+            <Input placeholder={t('discountPercentage')} />
           </div>
         </div>
       </div>

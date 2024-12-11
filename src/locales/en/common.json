@@ -24,6 +24,9 @@
     "page": "Page",
     "cancel": "Cancel",
     "save": "Save",
+    "nextStep": "Next Step",
+    "submit": "Submit",
+    "back": "Back",
     "of": "of",
     "select_date": "Select Date",
     "show_all_photos": "Show All Photos",
@@ -301,6 +304,20 @@
     "response": "Response",
     "responseToRequest": "Response to Request",
     "delete_title" : "Are you sure  to delete this request?",
-    "delete_des" : "If you delete this request, you will not be able to get it back"
+    "delete_des" : "If you delete this request, you will not be able to get it back",
+    "hotel": "Hotel",
+    "airplane": "Airplane",
+    "note": "Note",
+    "price": "Price",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "numberOfTravelers": "Number of Travelers",
+    "city": "City",
+    "specialNote": "Do you have a special note?",
+    "enterDescription": "Enter a description...",
+    "totalPrice": "Total Price",
+    "enterPrice": "Enter Price",
+    "discount": "Discount",
+    "discountPercentage": "Discount %"
   }
 }

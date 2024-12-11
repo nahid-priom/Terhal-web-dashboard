@@ -24,6 +24,9 @@
     "page": "صفحة",
     "cancel": "إلغاء",
     "save": "حفظ",
+    "nextStep": "الخطوة التالية",
+    "submit": "إرسال",
+    "back": "عودة",
     "of": "من",
     "select_date": "اختر التاريخ",
     "show_all_photos": "عرض جميع الصور",
@@ -300,6 +303,20 @@
     "response": "رد",
     "responseToRequest": "الرد على الطلب",
     "delete_title": "هل أنت متأكد من حذف هذا الطلب؟",
-    "delete_des": "إذا قمت بحذف هذا الطلب، لن تتمكن من استعادته."
+    "delete_des": "إذا قمت بحذف هذا الطلب، لن تتمكن من استعادته.",
+    "hotel": "فندق",
+    "airplane": "طائرة",
+    "note": "ملاحظة",
+    "price": "السعر",
+    "startDate": "تاريخ البدء",
+    "endDate": "تاريخ الانتهاء",
+    "numberOfTravelers": "عدد المسافرين",
+    "city": "مدينة",
+    "specialNote": "هل لديك ملاحظة خاصة؟",
+    "enterDescription": "أدخل وصفًا...",
+    "totalPrice": "السعر الإجمالي",
+    "enterPrice": "أدخل السعر",
+    "discount": "الخصم",
+    "discountPercentage": "الخصم %"
   }
 }
