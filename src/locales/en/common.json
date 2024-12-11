@@ -299,6 +299,8 @@
     "customerRequest": "Customer Request",
     "noResponse": "This request has not been responded to. Be quick to respond to the customer's request.",
     "response": "Response",
-    "responseToRequest": "Response to Request"
+    "responseToRequest": "Response to Request",
+    "delete_title" : "Are you sure  to delete this request?",
+    "delete_des" : "If you delete this request, you will not be able to get it back"
   }
 }

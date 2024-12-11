@@ -1,14 +1,14 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IAgencySchema } from '@/apis/users';
-import { useRequest } from '@/components/hooks/requests/useRequest';
-import { Eye, Trash } from '@/components/icons';
+import { Edit, Trash } from '@/components/icons';
 
-export default function useRequestColumns(locale: string) {
-  const { onUpdateRequest, getRequests, meta } = useRequest();
+export default function useRequestColumns(
+  locale: string,
+  setSelectedEmployee: (id: string | null) => void,
+) {
   const t = useTranslations('Request');
   const columns = useMemo(
     () =>
@@ -40,16 +40,15 @@ export default function useRequestColumns(locale: string) {
         {
           id: 'actions',
           header: () => <div className="text-left"></div>,
-          cell: ({ row }) => (
+          cell: ({ row: { original } }) => (
             <div className="flex gap-2">
-              <div
+              <button
                 className="text-blue-600 hover:text-blue-800"
               >
-                <Link href={`/${locale}/panel/requests/${row.original.id}`}>
-                  <Eye />
-                </Link>
-              </div>
+                <Edit />
+              </button>
               <button
+                onClick={() => setSelectedEmployee(original.id)} // Open delete dialog
                 className="text-red-600 hover:text-red-800"
               >
                 <Trash />
@@ -58,7 +57,7 @@ export default function useRequestColumns(locale: string) {
           ),
         },
       ] as ColumnDef<IAgencySchema>[],
-    [locale, onUpdateRequest, getRequests, meta.page, meta.take], // Add dependencies
+    [locale, setSelectedEmployee], // Add dependencies
   );
 
   return columns;
