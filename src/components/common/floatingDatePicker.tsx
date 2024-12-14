@@ -20,6 +20,7 @@ interface IDatePicker {
   setValue: (name: string, date: Date) => void;
   name: string;
   locale?: string;
+  error?: any;
 }
 
 export default function FloatingDatePicker({
@@ -27,6 +28,7 @@ export default function FloatingDatePicker({
   setValue,
   name,
   locale,
+  error,
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
   const [displayDate, setDisplayDate] = useState<Date>(date);
@@ -40,7 +42,7 @@ export default function FloatingDatePicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild className="w-full">
+      <PopoverTrigger asChild className={`w-full ${error ? ' border border-red-500 focus:ring-red-500' : ''}`}>
         <Button
           variant="outline"
           size="xl"
@@ -68,6 +70,8 @@ export default function FloatingDatePicker({
       >
         <Calendar date={displayDate} onChange={onChange} />
       </PopoverContent>
+      {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
+
     </Popover>
   );
 }

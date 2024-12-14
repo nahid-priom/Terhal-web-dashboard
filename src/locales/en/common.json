@@ -70,7 +70,13 @@
     "whatsappPhoneIsRequired": "Whatsapp phone is required",
     "agencyNameIsRequired": "Agency name is required",
     "passwordIsTooShort": "Password must be at least 6 characters",
-    "passwordIsRequired": "Password is required"
+    "passwordIsRequired": "Password is required",
+    "agencyIsRequired": "Agency is Required",
+    "categoryIsRequired": "Category is Required",
+    "fromWhereIsRequired": "From Where is Required",
+    "toWhereIsRequired": "To Where is Required",
+    "offerTypeIsRequired": "Offer Type is Required",
+    "typeOfPackageIsRequired": "Type of Package is Required"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",

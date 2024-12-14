@@ -4,17 +4,25 @@ const CreateOfferSchema = (v: (key: any) => any) =>
   Yup.object().shape({
     name: Yup.string().required(v('nameIsRequired')),
     price: Yup.object().shape({
-      adult: Yup.number().required(v('priceForAdultIsRequired')),
-      children: Yup.number().required(v('priceForChildrenIsRequired')),
-      infant: Yup.number().required(v('priceForInfantIsRequired')),
+      adult: Yup.number()
+        .transform(value => (isNaN(value) ? undefined : value))
+        .required(v('priceForAdultIsRequired')),
+      children: Yup.number()
+        .transform(value => (isNaN(value) ? undefined : value))
+        .optional(),
+      infant: Yup.number()
+        .transform(value => (isNaN(value) ? undefined : value))
+        .optional(),
     }),
     destination: Yup.string().required(v('destinationIsRequired')),
     status: Yup.string().default('active'),
     startDate: Yup.string().required(v('startDateIsRequired')),
     endDate: Yup.string().required(v('endDateIsRequired')),
-    agency: Yup.string().optional(),
-    category: Yup.string().optional(),
-    offerType: Yup.string().optional(),
+    agency: Yup.string().required(v('agencyIsRequired')),
+    category: Yup.string().required(v('categoryIsRequired')),
+    fromWhere: Yup.string().required(v('fromWhereIsRequired')),
+    toWhere: Yup.string().required(v('toWhereIsRequired')),
+    offerType: Yup.string().required(v('typeOfPackageIsRequired')),
     servicesIncluded: Yup.object().shape({
       flights: Yup.array().of(
         Yup.object().shape({

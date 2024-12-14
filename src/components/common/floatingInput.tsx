@@ -60,7 +60,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
           </div>
         )}
         {error && (
-          <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>
+          <p className="mt-1 text-start text-xs text-red-500">{error}</p>
         )}
       </div>
     );

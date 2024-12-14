@@ -64,6 +64,12 @@ export default function CreateOfferForm(props: any) {
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema(v)),
     defaultValues: {
+      name: '',
+      price: {
+        adult: undefined,
+        children: undefined,
+        infant: undefined,
+      },
       servicesIncluded: {
         flights: [
           {
@@ -737,6 +743,8 @@ export default function CreateOfferForm(props: any) {
   );
 }
 
+const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
+
 interface FloatingInputFieldProps {
   label: string;
   form: any;
@@ -752,13 +760,15 @@ function FloatingInputField({
   placeholder,
   locale,
 }: FloatingInputFieldProps) {
+  const error = name.split('.').reduce((acc, key) => acc?.[key], form.formState.errors);
+
   return (
     <div className="w-full">
       <FloatingInput
         type="text"
         label={label}
         placeholder={placeholder}
-        error={form.formState.errors[name]}
+        error={error?.message}
         locale={locale}
         {...form.register(name)}
       />
@@ -773,6 +783,7 @@ interface AgencySelectProps {
 
 function AgencySelect({ form, agencies }: AgencySelectProps) {
   const t = useTranslations('Offer');
+  const error = getNestedError(form.formState.errors, 'agency');
 
   return (
     <div>
@@ -785,7 +796,10 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
-                <SelectTrigger className="h-14">
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder={t('select_agency')} />
                 </SelectTrigger>
               </FormControl>
@@ -808,6 +822,8 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
                 ))}
               </SelectContent>
             </Select>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
+
           </FormItem>
         )}
       />
@@ -823,6 +839,7 @@ interface CategorySelectProps {
 
 function CategorySelect({ form, categories, locale }: CategorySelectProps) {
   const t = useTranslations('Offer');
+  const error = getNestedError(form.formState.errors, 'category');
 
   return (
     <div>
@@ -835,7 +852,10 @@ function CategorySelect({ form, categories, locale }: CategorySelectProps) {
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
-                <SelectTrigger className="h-14">
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder={t('select_category')} />
                 </SelectTrigger>
               </FormControl>
@@ -851,6 +871,8 @@ function CategorySelect({ form, categories, locale }: CategorySelectProps) {
                 ))}
               </SelectContent>
             </Select>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
+
           </FormItem>
         )}
       />
@@ -928,6 +950,7 @@ interface PackageSelectProps {
 
 function PackageSelect({ form }: PackageSelectProps) {
   const t = useTranslations('Offer');
+  const error = getNestedError(form.formState.errors, 'offerType');
 
   return (
     <div>
@@ -942,7 +965,10 @@ function PackageSelect({ form }: PackageSelectProps) {
             </Label>
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
-                <SelectTrigger>
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder=" " />
                 </SelectTrigger>
               </FormControl>
@@ -952,6 +978,7 @@ function PackageSelect({ form }: PackageSelectProps) {
                 <SelectItem value="hotelOnly">{t('only_hotel')}</SelectItem>
               </SelectContent>
             </Select>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
           </FormItem>
         )}
       />
@@ -980,6 +1007,7 @@ function DestinationSelect({
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
+  const error = getNestedError(form.formState.errors, name);
 
   useEffect(() => {
     if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
@@ -1000,7 +1028,10 @@ function DestinationSelect({
             </Label>
             <FormControl>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder={a('search')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -1028,6 +1059,7 @@ function DestinationSelect({
                 </SelectContent>
               </Select>
             </FormControl>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
           </FormItem>
         )}
       />
@@ -1374,6 +1406,8 @@ interface DatePickerFieldProps {
 }
 
 function DatePickerField({ label, name, form, locale }: DatePickerFieldProps) {
+  const error = getNestedError(form.formState.errors, name);
+
   return (
     <div className="flex w-full flex-col gap-2">
       <label className="text-sm font-medium">{label}</label>
@@ -1381,6 +1415,7 @@ function DatePickerField({ label, name, form, locale }: DatePickerFieldProps) {
         locale={locale}
         date={form.getValues(name) as Date}
         name={name}
+        error={error}
         setValue={(name: string, date: Date) => form.setValue(name, date)}
       />
     </div>
