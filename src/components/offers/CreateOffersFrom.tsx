@@ -1439,6 +1439,7 @@ function ImageUploadSection({
   loading,
   onDelete,
 }: ImageUploadSectionProps) {
+
   const [selectedImage, setSelectedImage] = useState(null);
 
   const handleCardClick = (image: any) => {

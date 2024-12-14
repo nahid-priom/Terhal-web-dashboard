@@ -43,7 +43,8 @@
     "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
     "file_uploaded": "تم تحميل الملف",
     "book_now": "احجز الآن",
-    "kd": "ك.د"
+    "kd": "ك.د",
+    "uploadAtLeastOneImage": "يرجى تحميل صورة واحدة على الأقل"
   },
   "ValidationMessages": {
     "cityIsRequired": "City is required",

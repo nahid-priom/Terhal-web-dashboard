@@ -43,7 +43,8 @@
     "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
     "file_uploaded": "File has been uploaded",
     "book_now": "Book Now",
-    "kd": "KD"
+    "kd": "KD",
+    "uploadAtLeastOneImage": "Please upload at least one image"
   },
   "ValidationMessages": {
     "cityIsRequired": "City is required",
