@@ -244,6 +244,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                     placeholder=" "
                     form={form}
                     name="name"
+                    locale={locale}
                   />
                 </div>
               </div>
@@ -265,6 +266,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                     placeholder=" "
                     form={form}
                     name="price.adult"
+                    locale={locale}
                   />
                 </div>
                 <div className="w-full md:w-1/4">
@@ -273,6 +275,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                     placeholder=" "
                     form={form}
                     name="price.children"
+                    locale={locale}
                   />
                 </div>
                 <div className="w-full md:w-1/4">
@@ -281,6 +284,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                     placeholder=" "
                     form={form}
                     name="price.infant"
+                    locale={locale}
                   />
                 </div>
               </div>
@@ -690,6 +694,8 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   );
 }
 
+const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
+
 // Helper Components (Reused from CreateOfferForm)
 
 interface FloatingInputFieldProps {
@@ -697,6 +703,7 @@ interface FloatingInputFieldProps {
   form: any;
   name: string;
   placeholder: string;
+  locale: string;
 }
 
 function FloatingInputField({
@@ -704,14 +711,19 @@ function FloatingInputField({
   form,
   name,
   placeholder,
+  locale,
+
 }: FloatingInputFieldProps) {
+  const error = name.split('.').reduce((acc, key) => acc?.[key], form.formState.errors);
+
   return (
     <div className="w-full">
       <FloatingInput
         type="text"
         label={label}
         placeholder={placeholder}
-        error={form.formState.errors[name]}
+        error={error?.message}
+        locale={locale}
         {...form.register(name)}
       />
     </div>
@@ -725,6 +737,7 @@ interface AgencySelectProps {
 
 function AgencySelect({ form, agencies }: AgencySelectProps) {
   const t = useTranslations('Offer');
+  const error = getNestedError(form.formState.errors, 'agency');
 
   return (
     <div>
@@ -737,7 +750,10 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
-                <SelectTrigger className="h-12">
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue />
                 </SelectTrigger>
               </FormControl>
@@ -760,6 +776,7 @@ function AgencySelect({ form, agencies }: AgencySelectProps) {
                 ))}
               </SelectContent>
             </Select>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
           </FormItem>
         )}
       />
@@ -775,6 +792,7 @@ interface CategorySelectProps {
 
 function CategorySelect({ form, categories, locale }: CategorySelectProps) {
   const t = useTranslations('Offer');
+  const error = getNestedError(form.formState.errors, 'category');
 
   return (
     <div>
@@ -787,7 +805,10 @@ function CategorySelect({ form, categories, locale }: CategorySelectProps) {
 
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
-                <SelectTrigger className="h-12">
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
               </FormControl>
@@ -803,6 +824,7 @@ function CategorySelect({ form, categories, locale }: CategorySelectProps) {
                 ))}
               </SelectContent>
             </Select>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
           </FormItem>
         )}
       />
@@ -816,6 +838,7 @@ interface PackageSelectProps {
 
 function PackageSelect({ form }: PackageSelectProps) {
   const t = useTranslations('Offer');
+  const error = getNestedError(form.formState.errors, 'offerType');
 
   return (
     <div>
@@ -830,7 +853,10 @@ function PackageSelect({ form }: PackageSelectProps) {
             </Label>
             <Select onValueChange={field.onChange} defaultValue={field.value}>
               <FormControl>
-                <SelectTrigger>
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder=" " />
                 </SelectTrigger>
               </FormControl>
@@ -840,6 +866,7 @@ function PackageSelect({ form }: PackageSelectProps) {
                 <SelectItem value="hotelOnly">{t('only_hotel')}</SelectItem>
               </SelectContent>
             </Select>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
           </FormItem>
         )}
       />
@@ -868,6 +895,7 @@ function DestinationSelect({
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
+  const error = getNestedError(form.formState.errors, name);
 
   useEffect(() => {
     if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
@@ -888,7 +916,10 @@ function DestinationSelect({
             </Label>
             <FormControl>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
                   <SelectValue placeholder={a('search')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -916,6 +947,7 @@ function DestinationSelect({
                 </SelectContent>
               </Select>
             </FormControl>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
           </FormItem>
         )}
       />
