@@ -325,6 +325,8 @@
     "totalPrice": "Total Price",
     "enterPrice": "Enter Price",
     "discount": "Discount",
-    "discountPercentage": "Discount %"
+    "discountPercentage": "Discount %",
+    "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
+    "respondToIt": "Respond to it"
   }
 }
