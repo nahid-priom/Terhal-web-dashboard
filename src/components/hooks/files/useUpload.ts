@@ -1,10 +1,11 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import File from '@/apis/file';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
 import { useToast } from '../common/use-toast';
-import {useTranslations} from "next-intl";
 
 interface IUploadResp {
   id: string;
@@ -27,25 +28,33 @@ export const useFileUpload = () => {
 
   const file = new File(axiosInstance);
   const [loading, setLoading] = useState(false);
+
   const uploadSingle = async (
     formData: FormData,
   ): Promise<IUploadResp | null> => {
     try {
       setLoading(true);
       const resp = await file.upload(formData);
+
+      // Extract the data
+      const uploadedFile = extractData<IUploadResp>(resp);
+
       toast({
-        variant: "success",
+        variant: 'success',
         description: a('file_uploaded'),
       });
-      return resp.data;
+
+      return uploadedFile;
     }
     catch (error: any) {
       console.error(error);
+
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
+
       return null;
     }
     finally {
@@ -57,15 +66,21 @@ export const useFileUpload = () => {
     try {
       setLoading(true);
       const resp = await file.get(id);
-      return resp.data;
+
+      // Extract the data
+      const fileData = extractData<IGetFileResp>(resp);
+
+      return fileData;
     }
     catch (error: any) {
       console.error(error);
+
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
+
       return null;
     }
     finally {

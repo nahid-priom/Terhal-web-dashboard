@@ -1,11 +1,12 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { ICreateOffer, IOfferDetail } from '@/apis/offers';
 import Offers from '@/apis/offers';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
 import { useToast } from '../common/use-toast';
-import {useTranslations} from "next-intl";
 
 export const useOffers = () => {
   const [loading, setLoading] = useState(false);
@@ -28,16 +29,35 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.create(data);
       toast({
-        variant: "success",
+        variant: 'success',
         description: a('item_created'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
+      });
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const getOfferById = async (offerId: any) => {
+    try {
+      setLoading(true);
+      const resp = await offersService.getDetail(offerId);
+      const offerData = extractData<IOfferDetail>(resp);
+      setOffer(offerData);
+    }
+    catch (error: any) {
+      toast({
+        variant: 'error',
+        type: 'foreground',
+        description: error.response?.data?.message || error.message || 'An error occurred',
       });
     }
     finally {
@@ -50,7 +70,7 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.update(id, data);
       toast({
-        variant: "success",
+        variant: 'success',
         description: a('item_updated'),
       });
       await getOfferById(id);
@@ -58,29 +78,7 @@ export const useOffers = () => {
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
-        type: 'foreground',
-        description: error.message,
-      });
-    }
-    finally {
-      setLoading(false);
-    }
-  };
-
-  const getOfferById = async (offerId: string) => {
-    try {
-      setLoading(true);
-      const resp = await offersService.getDetail(offerId);
-      // toast({
-      // 	description: "Agency is created.",
-      // });
-      setOffer(resp.data);
-    }
-    catch (error: any) {
-      console.error(error);
-      toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -95,14 +93,14 @@ export const useOffers = () => {
       setLoading(true);
       await offersService.remove(offerId);
       toast({
-        variant: "success",
+        variant: 'success',
         description: a('item_removed'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -168,7 +166,7 @@ export const useOffers = () => {
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });

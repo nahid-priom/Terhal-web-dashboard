@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ICity } from '@/apis/cities';
 import Cities from '@/apis/cities';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
 export function useCities() {
   const [cities, setCities] = useState<Record<string, ICity[]>>({});
@@ -13,7 +14,10 @@ export function useCities() {
     setLoading(true);
     try {
       const response = await city.getCityList(search ? `search=${search}` : '');
-      setCities(prev => ({ ...prev, [key]: response.data }));
+
+      const extractedCities = extractData<ICity[]>(response);
+
+      setCities(prev => ({ ...prev, [key]: extractedCities }));
     }
     catch (error) {
       console.error(`Failed to fetch cities for ${key}:`, error);

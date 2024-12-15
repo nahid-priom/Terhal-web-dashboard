@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { IAirline } from '@/apis/airlines';
 import Airlines from '@/apis/airlines';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
 export function useAirlines() {
   const [airlines, setAirlines] = useState<Record<string, IAirline[]>>({});
@@ -13,7 +14,10 @@ export function useAirlines() {
     setLoading(true);
     try {
       const response = await airline.getAirlinesList(search ? `search=${search}` : '');
-      setAirlines(prev => ({ ...prev, [key]: response.data }));
+
+      const extractedAirlines = extractData<IAirline[]>(response);
+
+      setAirlines(prev => ({ ...prev, [key]: extractedAirlines }));
     }
     catch (error) {
       console.error(`Failed to fetch airlines for ${key}:`, error);

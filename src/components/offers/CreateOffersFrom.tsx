@@ -890,7 +890,7 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
   const [searchTerm, setSearchTerm] = useState('');
-  const filteredHotels = hotels.filter(hotel =>
+  const filteredHotels = hotels.filter((hotel: any) =>
     hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
@@ -921,9 +921,9 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
                     />
                   </div>
                   {/* Filtered items */}
-                  {filteredHotels.length > 0
+                  {filteredHotels?.length > 0
                     ? (
-                        filteredHotels.map(hotel => (
+                        filteredHotels.map((hotel: any) => (
                           <SelectItem key={hotel.id} value={hotel.id}>
                             {hotel.name}
                           </SelectItem>
