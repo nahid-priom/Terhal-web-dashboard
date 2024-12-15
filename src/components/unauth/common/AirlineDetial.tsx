@@ -4,11 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import type { IOfferDetail } from '@/apis/offers';
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
-export default function AirlineDetail({ airline, locale, offerId }: { airline: IOfferDetail; locale: string; offerId: any }) {
+export default function AirlineDetail({ airline, locale, offerId }: { airline: any; locale: string; offerId: any }) {
   const router = useRouter();
   const t = useTranslations('Airline');
 
@@ -36,7 +35,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
         </div>
       </div>
 
-      {airline.servicesIncluded.flights.map(flight => (
+      {airline.servicesIncluded.flights.map((flight: any) => (
         <div className="px-4 py-6" key={flight.id}>
           <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
             {flight.flightType === 'departure' ? t('departure_flight') : t('inbound_flight')}
@@ -117,7 +116,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: I
             </div>
 
             <div className="px-3 py-4">
-              {flight.segments.map((segment, index) => (
+              {flight.segments.map((segment: any, index: any) => (
                 <div>
                   <div className="mb-3">
                     <div className="text-xs font-normal text-[#888888]">

@@ -13,7 +13,6 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import type { IOfferDetail } from '@/apis/offers';
 import {
   Avatar,
   AvatarFallback,
@@ -26,7 +25,7 @@ import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
-export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; locale: string }) {
+export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
 
@@ -455,7 +454,7 @@ export default function OfferDetail({ offer, locale }: { offer: IOfferDetail; lo
             </div>
 
             <div>
-              {offer?.servicesIncluded?.flights?.map(flight => (
+              {offer?.servicesIncluded?.flights?.map((flight: any) => (
                 <AirlineCard key={flight.id} data={flight} locale={locale} />
               ))}
             </div>
