@@ -160,10 +160,11 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           <div className="mb-4">
             <FloatingInput
               label={t('agency_name')}
-              error={errors.agencyName}
+              error={errors?.agencyName?.message}
               {...register('agencyName')}
               placeholder="Company name"
               type="text"
+              locale={locale}
             />
           </div>
 
@@ -171,7 +172,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
             <FloatingInput
               label={t('agency_username')}
               {...register('username')}
-              error={errors.username}
+              error={errors?.username?.message}
               placeholder="username"
               type="text"
             />
@@ -181,7 +182,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
             <FloatingInput
               label={t('email')}
               {...register('email')}
-              error={errors.email}
+              error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
               type="email"
             />
@@ -206,7 +207,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
           <div className="mb-4">
             <FloatingInput
               label={t('whatsapp_number')}
-              error={errors.whatsappPhone}
+              error={errors?.whatsappPhone?.message}
               {...register('whatsappPhone')}
               placeholder={t('whatsapp_number')}
               type="text"

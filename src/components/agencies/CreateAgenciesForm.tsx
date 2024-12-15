@@ -150,9 +150,10 @@ export default function CreateAgenciesForm(props: any) {
           <div className="mb-4">
             <FloatingInput
               label={t('agency_name')}
-              error={errors.agencyName}
+              error={errors?.agencyName?.message}
               {...register('agencyName')}
               type="text"
+              locale={locale}
             />
           </div>
 
@@ -160,8 +161,9 @@ export default function CreateAgenciesForm(props: any) {
             <FloatingInput
               label={t('agency_username')}
               {...register('username')}
-              error={errors.username}
+              error={errors?.username?.message}
               type="text"
+              locale={locale}
             />
           </div>
 
@@ -169,9 +171,10 @@ export default function CreateAgenciesForm(props: any) {
             <FloatingInput
               label={t('email')}
               {...register('email')}
-              error={errors.email}
+              error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
               type="email"
+              locale={locale}
             />
           </div>
 
@@ -179,8 +182,9 @@ export default function CreateAgenciesForm(props: any) {
             <FloatingInput
               label={t('password')}
               {...register('password')}
-              error={errors.password}
+              error={errors?.password?.message}
               type={showPassword ? 'text' : 'password'}
+              locale={locale}
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
@@ -194,8 +198,9 @@ export default function CreateAgenciesForm(props: any) {
             <FloatingInput
               label={t('whatsapp_number')}
               {...register('whatsappPhone')}
-              error={errors.password}
+              error={errors?.password?.message}
               type="text"
+              locale={locale}
             />
           </div>
 

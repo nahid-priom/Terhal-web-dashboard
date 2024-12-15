@@ -7,7 +7,7 @@ const EditAgencySchema = (v: (key: any) => any) =>
     username: Yup.string().required(v('usernameIsRequired')),
     whatsappPhone: Yup.string().required(v('whatsappPhoneIsRequired')),
     email: Yup.string().optional(),
-    agencyName: Yup.string().required(),
+    agencyName: Yup.string().required(v('agencyNameIsRequired')),
     role: Yup.string().default('agency'),
     status: Yup.string().default('active'),
     avatar: Yup.string().optional(),

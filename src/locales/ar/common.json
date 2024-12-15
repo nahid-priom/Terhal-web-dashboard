@@ -43,7 +43,8 @@
     "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
     "file_uploaded": "تم تحميل الملف",
     "book_now": "احجز الآن",
-    "kd": "ك.د"
+    "kd": "ك.د",
+    "uploadAtLeastOneImage": "يرجى تحميل صورة واحدة على الأقل"
   },
   "ValidationMessages": {
     "cityIsRequired": "City is required",
@@ -70,7 +71,13 @@
     "whatsappPhoneIsRequired": "رقم الواتساب مطلوب",
     "agencyNameIsRequired": "اسم الوكالة مطلوب",
     "passwordIsTooShort": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
-    "passwordIsRequired": "كلمة المرور مطلوبة"
+    "passwordIsRequired": "كلمة المرور مطلوبة",
+    "agencyIsRequired": "الوكالة مطلوبة",
+    "categoryIsRequired": "الفئة مطلوبة",
+    "fromWhereIsRequired": "من أين مطلوب",
+    "toWhereIsRequired": "إلى أين مطلوب",
+    "offerTypeIsRequired": "نوع العرض مطلوب",
+    "typeOfPackageIsRequired": "نوع الحزمة مطلوب"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -317,6 +324,8 @@
     "totalPrice": "السعر الإجمالي",
     "enterPrice": "أدخل السعر",
     "discount": "الخصم",
-    "discountPercentage": "الخصم %"
+    "discountPercentage": "الخصم %",
+    "unansweredRequest": "لم يتم الرد على هذا الطلب. كن سريعًا للرد على طلب العميل.",
+    "respondToIt": "قم بالرد عليه"
   }
 }

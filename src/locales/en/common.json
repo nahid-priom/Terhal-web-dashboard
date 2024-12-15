@@ -43,7 +43,8 @@
     "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
     "file_uploaded": "File has been uploaded",
     "book_now": "Book Now",
-    "kd": "KD"
+    "kd": "KD",
+    "uploadAtLeastOneImage": "Please upload at least one image"
   },
   "ValidationMessages": {
     "cityIsRequired": "City is required",
@@ -70,7 +71,13 @@
     "whatsappPhoneIsRequired": "Whatsapp phone is required",
     "agencyNameIsRequired": "Agency name is required",
     "passwordIsTooShort": "Password must be at least 6 characters",
-    "passwordIsRequired": "Password is required"
+    "passwordIsRequired": "Password is required",
+    "agencyIsRequired": "Agency is Required",
+    "categoryIsRequired": "Category is Required",
+    "fromWhereIsRequired": "From Where is Required",
+    "toWhereIsRequired": "To Where is Required",
+    "offerTypeIsRequired": "Offer Type is Required",
+    "typeOfPackageIsRequired": "Type of Package is Required"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
@@ -318,6 +325,8 @@
     "totalPrice": "Total Price",
     "enterPrice": "Enter Price",
     "discount": "Discount",
-    "discountPercentage": "Discount %"
+    "discountPercentage": "Discount %",
+    "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
+    "respondToIt": "Respond to it"
   }
 }
