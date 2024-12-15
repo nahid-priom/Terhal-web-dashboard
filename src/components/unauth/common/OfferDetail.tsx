@@ -29,7 +29,6 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
 
-  console.log('offer', offer);
   function ImagesGrid(props: any) {
     const length = props?.data.length;
     if (length === 1) {
@@ -267,7 +266,6 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
     }
   }
 
-  console.log(offer);
   return (
     <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
