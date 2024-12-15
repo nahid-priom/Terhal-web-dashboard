@@ -51,6 +51,7 @@ export default function OfferDetails({
     getOfferById(offerId);
   }, []);
 
+  console.log('offer', offer);
   return (
     <Dialog>
       <div className="rounded-2xl border border-[#F2F4F7]	bg-[#FCFCFD]">
@@ -138,19 +139,19 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('adult_type')}
-                  message={`${offer?.price.adult} ${a('kd')}`}
+                  message={`${offer?.price?.adult} ${a('kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('children_type')}
-                  message={`${offer?.price.children} ${a('kd')}`}
+                  message={`${offer?.price?.children} ${a('kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t('infant_type')}
-                  message={`${offer?.price.infant} ${a('kd')}`}
+                  message={`${offer?.price?.infant} ${a('kd')}`}
                 />
               </div>
             </div>
@@ -165,8 +166,8 @@ export default function OfferDetails({
                   title={t('from_where')}
                   message={
                     locale === 'ar'
-                      ? `${offer?.from?.country?.labelAr} - ${offer?.from.labelAr}`
-                      : `${offer?.from?.country?.label} - ${offer?.from.label}`
+                      ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
+                      : `${offer?.from?.country?.label} - ${offer?.from?.label}`
                   }
                 />
               </div>
@@ -175,8 +176,8 @@ export default function OfferDetails({
                   title={t('to_where')}
                   message={
                     locale === 'ar'
-                      ? `${offer?.to?.country?.labelAr} - ${offer?.to.labelAr}`
-                      : `${offer?.to?.country?.label} - ${offer?.to.label}`
+                      ? `${offer?.to?.country?.labelAr} - ${offer?.to?.labelAr}`
+                      : `${offer?.to?.country?.label} - ${offer?.to?.label}`
                   }
                 />
               </div>
@@ -214,7 +215,7 @@ export default function OfferDetails({
             <p className="text-[16px] font-medium">{t('images')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-row flex-wrap items-center justify-start gap-4">
-              {offer?.images.map((image: any, i) => (
+              {offer?.images?.map((image: any, i) => (
                 <div
                   key={i}
                   onClick={() => handleCardClick(image)}

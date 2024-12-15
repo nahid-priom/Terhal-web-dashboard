@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { IAirline } from '@/apis/airlines';
 import Airlines from '@/apis/airlines';
 import axiosInstance from '@/libs/axiosInstance';
-import { extractData } from '@/utils/apiUtils'; // Import the utility function
+import { extractData } from '@/utils/apiUtils';
 
 export function useAirlines() {
   const [airlines, setAirlines] = useState<Record<string, IAirline[]>>({});
@@ -15,7 +15,6 @@ export function useAirlines() {
     try {
       const response = await airline.getAirlinesList(search ? `search=${search}` : '');
 
-      // Use the extractData utility to safely extract the nested data
       const extractedAirlines = extractData<IAirline[]>(response);
 
       setAirlines(prev => ({ ...prev, [key]: extractedAirlines }));

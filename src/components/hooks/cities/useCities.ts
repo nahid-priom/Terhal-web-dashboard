@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ICity } from '@/apis/cities';
 import Cities from '@/apis/cities';
 import axiosInstance from '@/libs/axiosInstance';
-import { extractData } from '@/utils/apiUtils'; // Import the utility function
+import { extractData } from '@/utils/apiUtils';
 
 export function useCities() {
   const [cities, setCities] = useState<Record<string, ICity[]>>({});
@@ -15,7 +15,6 @@ export function useCities() {
     try {
       const response = await city.getCityList(search ? `search=${search}` : '');
 
-      // Use the extractData utility to safely extract the nested data
       const extractedCities = extractData<ICity[]>(response);
 
       setCities(prev => ({ ...prev, [key]: extractedCities }));

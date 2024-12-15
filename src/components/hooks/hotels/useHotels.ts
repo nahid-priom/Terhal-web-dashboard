@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+
+import type { IHotel } from '@/apis/hotel';
+import Hotels from '@/apis/hotel';
 import axiosInstance from '@/libs/axiosInstance';
-import Hotels, {IHotel} from "@/apis/hotel";
+import { extractData } from '@/utils/apiUtils';
 
 export function useHotels() {
   const [hotels, setHotels] = useState<IHotel[]>([]);
@@ -10,8 +13,9 @@ export function useHotels() {
   const getHotels = async () => {
     setLoading(true);
     try {
-      const response = await hotel.getHotelsList(); // Adjust the endpoint as needed
-      setHotels(response.data);
+      const response = await hotel.getHotelsList();
+      const extractedHotels = extractData<IHotel[]>(response);
+      setHotels(extractedHotels);
     }
     catch (error) {
       console.error('Failed to fetch hotels:', error);

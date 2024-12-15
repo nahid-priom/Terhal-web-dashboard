@@ -14,10 +14,7 @@ export function useCategories() {
     setLoading(true);
     try {
       const response = await category.getCategoryList(); // Adjust the endpoint as needed
-
-      // Use the utility to safely extract the data
       const extractedCategories = extractData<ICategory[]>(response);
-
       setCategories(extractedCategories);
     }
     catch (error) {

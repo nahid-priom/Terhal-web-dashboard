@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import File from '@/apis/file';
 import axiosInstance from '@/libs/axiosInstance';
-import { extractData } from '@/utils/apiUtils'; // Import the utility function
+import { extractData } from '@/utils/apiUtils';
 
 import { useToast } from '../common/use-toast';
 
