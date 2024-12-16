@@ -18,7 +18,6 @@ import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
-import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { Departure, Return } from '@/components/icons';
 import RequestCard from '@/components/requests/RequestCard';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
@@ -123,11 +122,9 @@ const StepHotel = ({ form, locale }: { form: any; locale: string }) => {
   const t = useTranslations('Request');
 
   const { cities, getCities } = useCities();
-  const { getHotels, hotels } = useHotels();
   useEffect(() => {
     getCities('from');
     getCities('to');
-    getHotels();
   }, []);
   return (
     <div>
@@ -142,7 +139,7 @@ const StepHotel = ({ form, locale }: { form: any; locale: string }) => {
         />
       </div>
       <div className="mb-4 w-full">
-        <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+        <HotelSelect form={form} hotels={[]} name="servicesIncluded.hotel.data" />
       </div>
     </div>
   );

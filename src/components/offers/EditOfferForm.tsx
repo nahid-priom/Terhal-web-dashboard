@@ -22,7 +22,6 @@ import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
-import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -50,7 +49,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const { airports, getAirports } = useAirports();
   const { airlines, getAirlines } = useAirlines();
   const { cities, getCities } = useCities();
-  const { getHotels, hotels } = useHotels();
+  // const { getHotels, hotels } = useHotels();
   const [images, setImages] = useState<string[]>(offer.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer.imagesId ?? []);
   const [role, setRole] = useState<string | null>(null);
@@ -167,7 +166,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     setRole(storedRole || 'agency');
     getAgencies({});
     getCategories();
-    getHotels();
+    // getHotels();
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -421,7 +420,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
               </div>
 
               <div className="mb-4 w-full">
-                <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                <HotelSelect form={form} hotels={[]} name="servicesIncluded.hotel.data" />
               </div>
               <div className="w-full">
                 <RoomTypeSelect form={form} name="servicesIncluded.hotel.roomType" />
@@ -937,11 +936,11 @@ function DestinationSelect({
                   {/* Filtered cities */}
                   {cities.map(city => (
                     <SelectItem key={city.id} value={city.id}>
-                      {locale === 'ar' ? city.country.labelAr : city.country.label}
-                      {' '}
-                      -
                       {' '}
                       {locale === 'ar' ? city.labelAr : city.label}
+                      <span> - </span>
+                      {locale === 'ar' ? city.country.labelAr : city.country.label}
+                      {' '}
                     </SelectItem>
                   ))}
                 </SelectContent>

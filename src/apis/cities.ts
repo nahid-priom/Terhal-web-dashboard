@@ -5,6 +5,7 @@ export interface ICity {
   label: string;
   labelAr: string;
   labelFr: string;
+  code: string;
   country: {
     id: string;
     label: string;
