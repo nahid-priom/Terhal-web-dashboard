@@ -677,24 +677,40 @@ export default function CreateOfferForm(props: any) {
                   <div className="w-full lg:w-1/2">
                     {/* View for Amadeus flightSearchTypes */}
                     <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="my-4 flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]  ">
-                            {t('departure')}
-                          </div>
+                      <div className="my-4 flex items-center gap-2">
+                        <Departure />
+                        <div className="text-2xl font-semibold text-[#497D83]  ">
+                          {t('departure')}
                         </div>
+                      </div>
 
-                        <div className="flex">
-                          <Button
-                            className=" h-14  w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
-                            type="button"
-                            onClick={() => departureAmadeusSearch()}
-                          >
-                            <Search />
-                            {a('searchByAmadeus')}
-                          </Button>
+                      <div className="flex w-full gap-3">
+                        <div className="w-4/5">
+                          <AirlineSelect
+                            form={form}
+                            locale={locale}
+                            airlines={airlines.departure || []}
+                            name="servicesIncluded.flights.0.segments.0.airline"
+                            getAirlines={search => getAirlines('departure', search)}
+                          />
                         </div>
+                        <div className="w-1/5">
+                          <HoursSelect
+                            form={form}
+                            name="servicesIncluded.flights.0.segments.0.from.hour"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="my-3 flex">
+                        <Button
+                          className=" h-14  w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
+                          type="button"
+                          onClick={() => departureAmadeusSearch()}
+                        >
+                          <Search />
+                          {a('searchByAmadeus')}
+                        </Button>
                       </div>
 
                       <div className="my-3">
@@ -720,24 +736,40 @@ export default function CreateOfferForm(props: any) {
                     <div className="my-3 h-px w-full bg-gray-600"></div>
 
                     <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]  ">
-                            {t('return')}
-                          </div>
+                      <div className="my-4 flex items-center gap-2">
+                        <Return />
+                        <div className="text-2xl font-semibold text-[#497D83]  ">
+                          {t('return')}
                         </div>
+                      </div>
 
-                        <div className="flex">
-                          <Button
-                            className=" h-14  w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
-                            type="button"
-                            onClick={() => returnAmadeusSearch()}
-                          >
-                            <Search />
-                            {a('searchByAmadeus')}
-                          </Button>
+                      <div className="flex w-full gap-3">
+                        <div className="w-4/5">
+                          <AirlineSelect
+                            form={form}
+                            locale={locale}
+                            airlines={airlines.departure || []}
+                            name="servicesIncluded.flights.0.segments.0.airline"
+                            getAirlines={search => getAirlines('departure', search)}
+                          />
                         </div>
+                        <div className="w-1/5">
+                          <HoursSelect
+                            form={form}
+                            name="servicesIncluded.flights.0.segments.0.from.hour"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="my-3 flex">
+                        <Button
+                          className=" h-14  w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
+                          type="button"
+                          onClick={() => returnAmadeusSearch()}
+                        >
+                          <Search />
+                          {a('searchByAmadeus')}
+                        </Button>
                       </div>
 
                       <div className="my-3">

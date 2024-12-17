@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import Auth from '@/apis/auth';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
 import { useToast } from '../common/use-toast';
 
@@ -19,10 +20,12 @@ export const useRefreshToken = ({ locale }: { locale: string }) => {
       try {
         // Call the API to refresh the token
         const response = await auth.revalidateToken(refreshToken);
-        console.log('Refresh token response:', response.data);
 
-        // Extract tokens from the correct path
-        const { accessToken, refreshToken: newRefreshToken } = response.data;
+        // Extract tokens from the response data
+        const { accessToken, refreshToken: newRefreshToken } = extractData<{
+          accessToken: string;
+          refreshToken: string;
+        }>(response);
 
         // Validate and save the new tokens
         if (accessToken && newRefreshToken) {
@@ -51,13 +54,15 @@ export const useRefreshToken = ({ locale }: { locale: string }) => {
       }
     }
   };
-
   useEffect(() => {
     const timer = setInterval(
       () => {
         callRefreshToken();
       },
       2 * 60 * 1000,
+
+      // 5 * 24 * 60 * 60 * 1000, // Code for 5 days
+
     );
 
     return () => clearInterval(timer);
