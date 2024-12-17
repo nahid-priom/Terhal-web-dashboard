@@ -57,7 +57,8 @@ export default function CreateOfferForm(props: any) {
   const { cities, getCities } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
-  const [selectedFlight, setSelectedFlight] = useState<string | null>(null); // Store the selected flight ID
+  const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<string | null>(null);
+  const [selectedReturnFlight, setSelectedReturnFlight] = useState<string | null>(null);
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [role, setRole] = useState<string | null>(null);
@@ -265,7 +266,6 @@ export default function CreateOfferForm(props: any) {
   const handleFlightSelection = (selectedFlight: any) => {
     if (!selectedFlight) { return; }
 
-    // Map Amadeus flight details into the schema format
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
         segmentNumber: index + 1,
@@ -284,47 +284,56 @@ export default function CreateOfferForm(props: any) {
           date: segment.arrivalDate || '',
           hour: segment.arrivalTime || '',
         },
-        departureTime: segment.departureTime || '',
-        arrivalTime: segment.arrivalTime || '',
         durationMinutes: segment.durationMinutes || 0,
         class: segment.travelClass || '',
       }));
 
-    form.setValue('servicesIncluded.flights', [
-      {
-        flightType: 'departure',
-        flightNumber: selectedFlight.departureFlightNumber || '',
-        carryOnIncluded: selectedFlight.carryOnIncluded || false,
-        baggageIncluded: selectedFlight.baggageIncluded || false,
-        nonExchangeable: selectedFlight.nonExchangeable || true,
-        nonRefundable: selectedFlight.nonRefundable || true,
-        class: selectedFlight.travelClass || 'Economic',
-        fareDetails: {
-          price: selectedFlight.totalPrice || 0,
-          currency: selectedFlight.currency || 'USD',
-          fareRules: selectedFlight.fareRules || '',
-        },
-        segments: mapSegments(selectedFlight.departureSegments || []),
-      },
-      {
-        flightType: 'inbound',
-        flightNumber: selectedFlight.returnFlightNumber || '',
-        carryOnIncluded: selectedFlight.carryOnIncluded || false,
-        baggageIncluded: selectedFlight.baggageIncluded || false,
-        nonExchangeable: selectedFlight.nonExchangeable || true,
-        nonRefundable: selectedFlight.nonRefundable || true,
-        class: selectedFlight.travelClass || 'Economic',
-        fareDetails: {
-          price: selectedFlight.totalPrice || 0,
-          currency: selectedFlight.currency || 'USD',
-          fareRules: selectedFlight.fareRules || '',
-        },
-        segments: mapSegments(selectedFlight.returnSegments || []),
-      },
-    ]);
+    // Update only the departure flight
+    form.setValue(`servicesIncluded.flights[0]` as any, {
+      flightType: 'departure',
+      flightNumber: selectedFlight?.flightNumber || '',
+      segments: mapSegments(selectedFlight?.segments || []),
+      class: selectedFlight?.travelClass || 'Economic',
+    });
 
-    setSelectedFlight(selectedFlight.id); // Update the selected flight
-    toast({ variant: 'success', description: 'Flight data added to the offer' });
+    setSelectedDepartureFlight(selectedFlight.id);
+  };
+
+  const handleFlightSelection2 = (selectedFlight: any) => {
+    if (!selectedFlight) { return; }
+
+    const mapSegments = (segments: any[]) =>
+      segments.map((segment: any, index: number) => ({
+        segmentNumber: index + 1,
+        flightNumber: segment.flightNumber || '',
+        airline: segment.airlineCode || '',
+        luggageKG: segment.luggageAllowance || 0,
+        from: {
+          airport: segment.originCode || '',
+          destination: segment.originName || '',
+          date: segment.departureDate || '',
+          hour: segment.departureTime || '',
+        },
+        to: {
+          airport: segment.destinationCode || '',
+          destination: segment.destinationName || '',
+          date: segment.arrivalDate || '',
+          hour: segment.arrivalTime || '',
+        },
+        durationMinutes: segment.durationMinutes || 0,
+        class: segment.travelClass || '',
+      }));
+
+    // Update only the return flight
+    form.setValue(`servicesIncluded.flights[1]` as any, {
+      flightType: 'inbound',
+      flightNumber: selectedFlight?.flightNumber || '',
+      segments: mapSegments(selectedFlight?.segments || []),
+      class: selectedFlight?.travelClass || 'Economic',
+    });
+
+
+    setSelectedReturnFlight(selectedFlight.id);
   };
 
   const departureAmadeusSearch = async () => {
@@ -700,7 +709,7 @@ export default function CreateOfferForm(props: any) {
                                     key={flight?.id}
                                     data={flight}
                                     locale={locale}
-                                    isSelected={selectedFlight === flight.id}
+                                    isSelected={selectedDepartureFlight === flight.id}
                                     onClick={() => handleFlightSelection(flight)}
                                   />
                                 ))}
@@ -743,8 +752,8 @@ export default function CreateOfferForm(props: any) {
                                     key={flight?.id}
                                     data={flight}
                                     locale={locale}
-                                    isSelected={selectedFlight === flight.id}
-                                    onClick={() => handleFlightSelection(flight)}
+                                    isSelected={selectedReturnFlight === flight.id}
+                                    onClick={() => handleFlightSelection2(flight)}
                                   />
                                 ))}
                               </div>
