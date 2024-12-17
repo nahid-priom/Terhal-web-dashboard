@@ -332,7 +332,6 @@ export default function CreateOfferForm(props: any) {
       class: selectedFlight?.travelClass || 'Economic',
     });
 
-
     setSelectedReturnFlight(selectedFlight.id);
   };
 
