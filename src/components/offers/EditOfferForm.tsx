@@ -22,6 +22,7 @@ import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
+import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -49,7 +50,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const { airports, getAirports } = useAirports();
   const { airlines, getAirlines } = useAirlines();
   const { cities, getCities } = useCities();
-  // const { getHotels, hotels } = useHotels();
+  const { getHotelsByCity, hotels } = useHotels();
   const [images, setImages] = useState<string[]>(offer.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer.imagesId ?? []);
   const [role, setRole] = useState<string | null>(null);
@@ -166,7 +167,6 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     setRole(storedRole || 'agency');
     getAgencies({});
     getCategories();
-    // getHotels();
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -198,6 +198,10 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     const index = images.indexOf(image);
     setImages(prevImages => prevImages.filter(img => img !== image));
     setImagesId(prevImages => prevImages.filter((_, idx) => idx !== index));
+  };
+
+  const fetchHotelsByCity = async (cityCode: string) => {
+    await getHotelsByCity(cityCode);
   };
 
   return (
@@ -338,6 +342,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                     cities={cities.from || []}
                     locale={locale}
                     getCities={search => getCities('from', search)}
+                    getHotelsByCity={fetchHotelsByCity}
                     label={t('from_where')}
                   />
                 </div>
@@ -420,7 +425,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
               </div>
 
               <div className="mb-4 w-full">
-                <HotelSelect form={form} hotels={[]} name="servicesIncluded.hotel.data" />
+                <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
               </div>
               <div className="w-full">
                 <RoomTypeSelect form={form} name="servicesIncluded.hotel.roomType" />
@@ -879,6 +884,7 @@ interface DestinationSelectProps {
   name: string;
   locale?: string;
   getCities?: (search: string) => Promise<void>;
+  getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
 }
 
@@ -888,6 +894,7 @@ function DestinationSelect({
   name,
   locale,
   getCities,
+  getHotelsByCity,
   label,
 }: DestinationSelectProps) {
   const a = useTranslations('Actions');
@@ -914,7 +921,15 @@ function DestinationSelect({
               {label}
             </Label>
             <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select
+                onValueChange={(value) => {
+                  field.onChange(value); // Update form value
+                  if (getHotelsByCity && name === 'fromWhere') {
+                    getHotelsByCity(value); // Fetch hotels only for `fromWhere`
+                  }
+                }}
+                defaultValue={field.value}
+              >
                 <SelectTrigger className={`h-14 ${
                   error ? 'border-red-500 focus:ring-red-500' : ''
                 }`}
@@ -935,7 +950,7 @@ function DestinationSelect({
 
                   {/* Filtered cities */}
                   {cities.map(city => (
-                    <SelectItem key={city.id} value={city.id}>
+                    <SelectItem key={city.id} value={city.code}>
                       {' '}
                       {locale === 'ar' ? city.labelAr : city.label}
                       <span> - </span>
