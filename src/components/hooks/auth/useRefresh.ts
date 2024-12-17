@@ -7,6 +7,7 @@ import axiosInstance from '@/libs/axiosInstance';
 import { useToast } from '../common/use-toast';
 
 export const useRefreshToken = ({ locale }: { locale: string }) => {
+  console.log(locale);
   const router = useRouter();
   const { toast } = useToast();
   const auth = new Auth(axiosInstance);
@@ -46,7 +47,7 @@ export const useRefreshToken = ({ locale }: { locale: string }) => {
         // Clear tokens and redirect
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
-        router.push(`/${locale}/sign-in`);
+        router.push('/ar/sign-in');
       }
     }
   };
