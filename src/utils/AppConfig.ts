@@ -9,5 +9,5 @@ export const AppConfig = {
   defaultLocale: 'en',
   localePrefix,
   baseURL: process.env.NEXT_PUBLIC_API_URL, // Use environment variables
-  requestTimeOut: 10000, // 10-second timeout
+  requestTimeOut: 1000000, // 10-second timeout
 };

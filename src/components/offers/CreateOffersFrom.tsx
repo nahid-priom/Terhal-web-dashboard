@@ -57,8 +57,8 @@ export default function CreateOfferForm(props: any) {
   const { cities, getCities } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
-  const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<string | null>(null);
-  const [selectedReturnFlight, setSelectedReturnFlight] = useState<string | null>(null);
+  const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
+  const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [role, setRole] = useState<string | null>(null);
@@ -93,18 +93,16 @@ export default function CreateOfferForm(props: any) {
                 luggageKG: 0,
                 from: {
                   airport: '',
-                  destination: '',
+                  city: '',
                   date: '',
                   hour: '',
                 },
                 to: {
                   airport: '',
-                  destination: '',
+                  city: '',
                   date: '',
                   hour: '',
                 },
-                departureTime: new Date().toString(),
-                arrivalTime: new Date().toString(),
                 durationMinutes: 120,
                 class: '',
               },
@@ -114,11 +112,6 @@ export default function CreateOfferForm(props: any) {
             nonExchangeable: true,
             nonRefundable: true,
             class: 'Business',
-            fareDetails: {
-              price: 2000,
-              currency: 'USD',
-              fareRules: 'Refundable with fee',
-            },
           },
           {
             flightNumber: 'sfdsf',
@@ -131,18 +124,16 @@ export default function CreateOfferForm(props: any) {
                 luggageKG: 0,
                 from: {
                   airport: '',
-                  destination: '',
+                  city: '',
                   date: '',
                   hour: '',
                 },
                 to: {
                   airport: '',
-                  destination: '',
+                  city: '',
                   date: '',
                   hour: '',
                 },
-                departureTime: new Date().toString(),
-                arrivalTime: new Date().toString(),
                 durationMinutes: 120,
                 class: '',
               },
@@ -152,11 +143,6 @@ export default function CreateOfferForm(props: any) {
             nonExchangeable: true,
             nonRefundable: true,
             class: 'Business',
-            fareDetails: {
-              price: 2000,
-              currency: 'USD',
-              fareRules: 'Refundable with fee',
-            },
           },
         ],
         hotel: {
@@ -169,7 +155,7 @@ export default function CreateOfferForm(props: any) {
 
   const { fields: departure, append: appendDeparture, remove: removeDeparture } = useFieldArray({
     control: form.control,
-    name: `servicesIncluded.flights.${0}.segments`, // Access the first flight's segments
+    name: `servicesIncluded.flights.${0}.segments` as never, // Access the first flight's segments
   });
   const { fields: inbound, append: appendInbound, remove: removeInbound } = useFieldArray({
     control: form.control,
@@ -195,10 +181,8 @@ export default function CreateOfferForm(props: any) {
       flightNumber: '',
       airline: '',
       luggageKG: 0,
-      from: { airport: '', destination: '', date: '', hour: '' },
-      to: { airport: '', destination: '', date: '', hour: '' },
-      departureTime: '',
-      arrivalTime: '',
+      from: { airport: '', city: '', date: '', hour: '' },
+      to: { airport: '', city: '', date: '', hour: '' },
       durationMinutes: 0,
       class: '',
     });
@@ -251,11 +235,9 @@ export default function CreateOfferForm(props: any) {
   };
 
   const onSubmit = async (data: any) => {
-    console.log('Submitted Data:', data); // Log the submitted data
-
     const { destination, ...rest } = { ...data, images: avatars };
-    const [from, to] = data.destination.split('/');
-    await createOffer({ from, to, ...rest });
+    // const [from, to] = data.destination.split('/');
+    await createOffer({ ...rest });
     router.push(`/${locale}/panel/offers`);
   };
 
@@ -270,22 +252,22 @@ export default function CreateOfferForm(props: any) {
       segments.map((segment: any, index: number) => ({
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || '',
-        airline: segment.airlineCode || '',
-        luggageKG: segment.luggageAllowance || 0,
+        airline: segment?.airline?.id || '',
+        luggageKG: segment.luggageKG || 0,
         from: {
-          airport: segment.originCode || '',
-          destination: segment.originName || '',
-          date: segment.departureDate || '',
-          hour: segment.departureTime || '',
+          airport: segment?.from?.airport?.id || null,
+          city: segment?.from?.city?.id || '',
+          date: segment?.from?.date || '',
+          hour: segment?.from?.hour || '',
         },
         to: {
-          airport: segment.destinationCode || '',
-          destination: segment.destinationName || '',
-          date: segment.arrivalDate || '',
-          hour: segment.arrivalTime || '',
+          airport: segment?.to?.airport?.id || null,
+          city: segment?.to?.city?.id || '',
+          date: segment?.to?.date || '',
+          hour: segment?.to?.hour || '',
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment.travelClass || '',
+        class: segment?.class || '',
       }));
 
     // Update only the departure flight
@@ -293,10 +275,10 @@ export default function CreateOfferForm(props: any) {
       flightType: 'departure',
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(selectedFlight?.segments || []),
-      class: selectedFlight?.travelClass || 'Economic',
+      class: selectedFlight?.class || 'Economic',
     });
 
-    setSelectedDepartureFlight(selectedFlight.id);
+    setSelectedDepartureFlight(selectedFlight);
   };
 
   const handleFlightSelection2 = (selectedFlight: any) => {
@@ -306,22 +288,22 @@ export default function CreateOfferForm(props: any) {
       segments.map((segment: any, index: number) => ({
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || '',
-        airline: segment.airlineCode || '',
-        luggageKG: segment.luggageAllowance || 0,
+        airline: segment?.airline?.id || '',
+        luggageKG: segment.luggageKG || 0,
         from: {
-          airport: segment.originCode || '',
-          destination: segment.originName || '',
-          date: segment.departureDate || '',
-          hour: segment.departureTime || '',
+          airport: segment?.from?.airport?.id || null,
+          city: segment?.from?.city?.id || '',
+          date: segment?.from?.date || '',
+          hour: segment?.from?.hour || '',
         },
         to: {
-          airport: segment.destinationCode || '',
-          destination: segment.destinationName || '',
-          date: segment.arrivalDate || '',
-          hour: segment.arrivalTime || '',
+          airport: segment?.to?.airport?.id || null,
+          city: segment?.to?.city?.id || '',
+          date: segment?.to?.date || '',
+          hour: segment?.to?.hour || '',
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment.travelClass || '',
+        class: segment?.class || '',
       }));
 
     // Update only the return flight
@@ -329,20 +311,20 @@ export default function CreateOfferForm(props: any) {
       flightType: 'inbound',
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(selectedFlight?.segments || []),
-      class: selectedFlight?.travelClass || 'Economic',
+      class: selectedFlight?.class || 'Economic',
     });
 
-    setSelectedReturnFlight(selectedFlight.id);
+    setSelectedReturnFlight(selectedFlight);
   };
 
   const departureAmadeusSearch = async () => {
-    const fromWhere = form.getValues('fromWhere');
-    const toWhere = form.getValues('toWhere');
+    const from = form.getValues('from');
+    const to = form.getValues('to');
     const startDate = form.getValues('startDate');
     const adults = 2;
 
     // Validate required fields
-    if (!fromWhere || !toWhere || !startDate) {
+    if (!from || !to || !startDate) {
       toast({
         variant: 'error',
         description: v('please_fill_all_fields'),
@@ -352,8 +334,8 @@ export default function CreateOfferForm(props: any) {
 
     // Construct API query params
     const params = new URLSearchParams({
-      originLocationCode: fromWhere,
-      destinationLocationCode: toWhere,
+      originLocationCode: from,
+      destinationLocationCode: to,
       departureDate: dateFormatter(startDate as unknown as Date),
       adults: adults.toString(),
     });
@@ -378,13 +360,13 @@ export default function CreateOfferForm(props: any) {
   };
 
   const returnAmadeusSearch = async () => {
-    const fromWhere = form.getValues('fromWhere');
-    const toWhere = form.getValues('toWhere');
+    const from = form.getValues('from');
+    const to = form.getValues('to');
     const startDate = form.getValues('endDate');
     const adults = 2;
 
     // Validate required fields
-    if (!fromWhere || !toWhere || !startDate) {
+    if (!from || !to || !startDate) {
       toast({
         variant: 'error',
         description: v('please_fill_all_fields'),
@@ -394,8 +376,8 @@ export default function CreateOfferForm(props: any) {
 
     // Construct API query params
     const params = new URLSearchParams({
-      originLocationCode: toWhere,
-      destinationLocationCode: fromWhere,
+      originLocationCode: to,
+      destinationLocationCode: from,
       departureDate: dateFormatter(startDate as unknown as Date),
       adults: adults.toString(),
     });
@@ -429,7 +411,13 @@ export default function CreateOfferForm(props: any) {
         <Form {...form}>
           <form
             className="w-full space-y-8"
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(
+              onSubmit,
+              (errors) => {
+                console.log('Form Validation Failed:', errors); // Log validation errors
+                console.log('Current Form Data:', form.getValues()); // Log current form data
+              },
+            )}
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>{t('create_offer')}</div>
@@ -548,7 +536,7 @@ export default function CreateOfferForm(props: any) {
                     <div className="w-full lg:w-1/4">
                       <DestinationSelect
                         form={form}
-                        name="fromWhere"
+                        name="from"
                         cities={cities.from || []}
                         locale={locale}
                         getCities={search => getCities('from', search)}
@@ -559,7 +547,7 @@ export default function CreateOfferForm(props: any) {
                     <div className="w-full lg:w-1/4">
                       <DestinationSelect
                         form={form}
-                        name="toWhere"
+                        name="to"
                         cities={cities.to || []}
                         locale={locale}
                         getCities={search => getCities('to', search)}
@@ -713,18 +701,18 @@ export default function CreateOfferForm(props: any) {
                         </Button>
                       </div>
 
-                      <div className="my-3">
+                      <div className="my-3 ">
                         {flightLoading
                           ? <Spinner />
                           : (
-                              <div>
+                              <div className={amadeusFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
 
                                 {amadeusFlights.map((flight: any) => (
                                   <AmadeusAirlineCard
                                     key={flight?.id}
                                     data={flight}
                                     locale={locale}
-                                    isSelected={selectedDepartureFlight === flight.id}
+                                    isSelected={selectedDepartureFlight?.id === flight.id}
                                     onClick={() => handleFlightSelection(flight)}
                                   />
                                 ))}
@@ -776,14 +764,14 @@ export default function CreateOfferForm(props: any) {
                         {returnFlightLoading
                           ? <Spinner />
                           : (
-                              <div>
+                              <div className={amadeusReturnFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
 
                                 {amadeusReturnFlights.map((flight: any) => (
                                   <AmadeusAirlineCard
                                     key={flight?.id}
                                     data={flight}
                                     locale={locale}
-                                    isSelected={selectedReturnFlight === flight.id}
+                                    isSelected={selectedReturnFlight?.id === flight.id}
                                     onClick={() => handleFlightSelection2(flight)}
                                   />
                                 ))}
@@ -1354,8 +1342,8 @@ function DestinationSelect({
               <Select
                 onValueChange={(value) => {
                   field.onChange(value); // Update form value
-                  if (getHotelsByCity && name === 'fromWhere') {
-                    getHotelsByCity(value); // Fetch hotels only for `fromWhere`
+                  if (getHotelsByCity && name === 'from') {
+                    getHotelsByCity(value); // Fetch hotels only for `from`
                   }
                 }}
                 defaultValue={field.value}

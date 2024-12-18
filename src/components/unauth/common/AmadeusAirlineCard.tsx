@@ -51,41 +51,43 @@ export default function AmadeusAirlineCard({
       </div>
 
       <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
-
-      <div className="flex w-full items-center">
-        <div className="w-1/3">
-          <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
-          <div className="text-sm font-medium text-[#353535] lg:text-base">
-            {locale === 'ar' ? data?.segments[0]?.from?.airport?.nameAr : data?.segments[0]?.from?.airport?.name}
+      {data?.segments.map((segment: any) => (
+        <div className="flex w-full items-center">
+          <div className="w-1/3">
+            <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
+            <div className="text-sm font-medium text-[#353535] lg:text-base">
+              {locale === 'ar' ? segment?.from?.city?.labelAr : segment?.from?.city?.label}
+            </div>
           </div>
-        </div>
 
-        <div className="relative w-2/3">
-          <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
+          <div className="relative w-2/3">
+            <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
                         after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
-          >
-            {data?.flightType === 'departure' && (
-              <Airplane />
-            )}
-
-            {data?.flightType === 'inbound' && (
-              <div className="rotate-180">
+            >
+              {data?.flightType === 'departure' && (
                 <Airplane />
-              </div>
-            )}
+              )}
+
+              {data?.flightType === 'inbound' && (
+                <div className="rotate-180">
+                  <Airplane />
+                </div>
+              )}
+            </div>
+            <div className="text-center text-sm font-normal text-[#888888]">
+              {segment?.from?.hour}
+            </div>
           </div>
-          <div className="text-center text-sm font-normal text-[#888888]">
-            {data?.segments[0]?.from?.hour}
+
+          <div className="w-1/3">
+            <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
+            <div className="text-sm font-medium text-[#353535] lg:text-base">
+              {locale === 'ar' ? segment?.to?.city?.labelAr : segment?.to?.city?.label}
+            </div>
           </div>
         </div>
 
-        <div className="w-1/3">
-          <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
-          <div className="text-sm font-medium text-[#353535] lg:text-base">
-            {locale === 'ar' ? data?.segments[data.segments.length - 1]?.to?.airport?.nameAr : data?.segments[data.segments.length - 1]?.to?.airport?.name}
-          </div>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
