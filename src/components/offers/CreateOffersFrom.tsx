@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import type { IAirline } from '@/apis/airlines';
 import type { IAirport } from '@/apis/airports';
@@ -75,6 +75,8 @@ export default function CreateOfferForm(props: any) {
     resolver: yupResolver(CreateOfferSchema(v)),
     defaultValues: {
       name: '',
+      returnHour: '0',
+      hour: '0',
       price: {
         adult: undefined,
         children: undefined,
@@ -269,7 +271,7 @@ export default function CreateOfferForm(props: any) {
       }));
 
     // Update only the departure flight
-    form.setValue(`servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}'}]` as any, {
+    form.setValue(`servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any, {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(selectedFlight?.segments || []),
@@ -377,6 +379,21 @@ export default function CreateOfferForm(props: any) {
     await getHotelsByCity(cityCode);
   };
 
+  // const selectedReturnHour = useWatch({
+  //   control: form.control,
+  //   name: 'returnHour', // Name of the field
+  // });
+  const filteredReturnFlights = amadeusReturnFlights;
+
+  const selectedHour = useWatch({
+    control: form.control,
+    name: 'hour', // Name of the field
+  });
+  const filteredFlights = selectedHour != '0'
+    ? amadeusFlights.filter((flight: any) =>
+      flight.segments.some((segment: any) => segment.from.hour === selectedHour),
+    )
+    : amadeusFlights;
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
@@ -653,9 +670,10 @@ export default function CreateOfferForm(props: any) {
                           />
                         </div>
                         <div className="w-1/5">
-                          <HoursSelect
+                          <HoursSelectRange
                             form={form}
-                            name="servicesIncluded.flights.0.segments.0.from.hour"
+                            name="hour"
+                            flights={amadeusFlights}
                           />
                         </div>
                       </div>
@@ -675,9 +693,9 @@ export default function CreateOfferForm(props: any) {
                         {flightLoading
                           ? <Spinner />
                           : (
-                              <div className={amadeusFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
+                              <div className={filteredFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
 
-                                {amadeusFlights.map((flight: any) => (
+                                {filteredFlights.map((flight: any) => (
                                   <AmadeusAirlineCard
                                     key={flight?.id}
                                     data={flight}
@@ -713,9 +731,10 @@ export default function CreateOfferForm(props: any) {
                           />
                         </div>
                         <div className="w-1/5">
-                          <HoursSelect
+                          <HoursSelectRange
                             form={form}
-                            name="servicesIncluded.flights.0.segments.0.from.hour"
+                            name="returnHour"
+                            flights={amadeusReturnFlights}
                           />
                         </div>
                       </div>
@@ -735,9 +754,9 @@ export default function CreateOfferForm(props: any) {
                         {returnFlightLoading
                           ? <Spinner />
                           : (
-                              <div className={amadeusReturnFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
+                              <div className={filteredReturnFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
 
-                                {amadeusReturnFlights.map((flight: any) => (
+                                {filteredReturnFlights.map((flight: any) => (
                                   <AmadeusAirlineCard
                                     key={flight?.id}
                                     data={flight}
@@ -1695,6 +1714,55 @@ function HoursSelect({ form, name }: HoursSelectProps) {
   );
 }
 
+interface HoursSelectRangProps {
+  form: any;
+  name: string;
+  flights: any[]; // List of flights passed as a prop
+}
+
+function HoursSelectRange({ form, name, flights }: HoursSelectRangProps) {
+  const t = useTranslations('Offer');
+
+  // Extract all unique hours from the flight segments
+  const flightHours = Array.from(
+    new Set(
+      flights.flatMap((flight: any) =>
+        flight.segments.map((segment: any) => segment.from.hour),
+      ),
+    ),
+  ).sort(); // Sort hours alphabetically or chronologically
+
+  return (
+    <div>
+      <FormField
+        control={form.control}
+        name={name}
+        render={({ field }) => (
+          <FormItem>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('hours')}</Label>
+            <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent className="bg-white">
+                <SelectItem key={`All${name}`} value="0">
+                  ALL
+                </SelectItem>
+                {flightHours.map(hour => (
+                  <SelectItem key={hour} value={hour}>
+                    {hour}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
 interface DatePickerFieldProps {
   label: string;
   name: string;

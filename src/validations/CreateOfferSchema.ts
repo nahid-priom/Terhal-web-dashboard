@@ -21,6 +21,8 @@ const CreateOfferSchema = (v: (key: any) => any) =>
     category: Yup.string().required(v('categoryIsRequired')),
     from: Yup.string().required(v('fromWhereIsRequired')),
     fromCode: Yup.string().optional(),
+    hour: Yup.string().optional(),
+    returnHour: Yup.string().optional(),
     to: Yup.string().required(v('toWhereIsRequired')),
     toCode: Yup.string().optional(),
     offerType: Yup.string().required(v('typeOfPackageIsRequired')),
