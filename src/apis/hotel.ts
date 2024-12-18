@@ -1,5 +1,6 @@
 import type { AxiosInstance } from 'axios';
-import {IOfferDetail} from "@/apis/offers";
+
+import type { IOfferDetail } from '@/apis/offers';
 
 export interface IHotel {
   id: string;
@@ -23,6 +24,10 @@ export default class Hotels {
   // Fetch a list of hotels with optional pagination and filters
   async getHotelsList() {
     return this.axiosInstance.get<IHotel[]>('/hotels');
+  }
+
+  async getHotelByCity(cityCode: string) {
+    return this.axiosInstance.get<IOfferDetail>(`/hotels/by-city/${cityCode}`);
   }
 
   async getDetail(id: string) {

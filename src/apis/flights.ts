@@ -1,0 +1,24 @@
+import type { AxiosInstance } from 'axios';
+
+export interface IFlight {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  name: string;
+  icon: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export default class Flights {
+  private axiosInstance: AxiosInstance;
+
+  constructor(axiosInstance: AxiosInstance) {
+    this.axiosInstance = axiosInstance;
+  }
+
+  // Fetch a list of airlines with optional pagination and filters
+  async getFlightsList(params?: any) {
+    return this.axiosInstance.get<IFlight[]>(`/flights?${params}`);
+  }
+}

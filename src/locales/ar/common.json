@@ -12,6 +12,7 @@
   },
   "Actions": {
     "search": "بحث",
+    "searchByAmadeus": "بحث مع أماديوس",
     "edit": "تعديل",
     "update": "تحديث",
     "delete": "حذف",
@@ -77,7 +78,8 @@
     "fromWhereIsRequired": "من أين مطلوب",
     "toWhereIsRequired": "إلى أين مطلوب",
     "offerTypeIsRequired": "نوع العرض مطلوب",
-    "typeOfPackageIsRequired": "نوع الحزمة مطلوب"
+    "typeOfPackageIsRequired": "نوع الحزمة مطلوب",
+    "please_fill_all_fields": "يرجى تعبئة جميع الحقول (من، إلى، تاريخ البدء)"
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",

@@ -14,16 +14,21 @@ const CreateOfferSchema = (v: (key: any) => any) =>
         .transform(value => (isNaN(value) ? undefined : value))
         .optional(),
     }),
-    destination: Yup.string().required(v('destinationIsRequired')),
-    status: Yup.string().default('active'),
+    status: Yup.string().optional().default('active'),
     startDate: Yup.string().required(v('startDateIsRequired')),
     endDate: Yup.string().required(v('endDateIsRequired')),
     agency: Yup.string().required(v('agencyIsRequired')),
     category: Yup.string().required(v('categoryIsRequired')),
-    fromWhere: Yup.string().required(v('fromWhereIsRequired')),
-    toWhere: Yup.string().required(v('toWhereIsRequired')),
+    from: Yup.string().required(v('fromWhereIsRequired')),
+    fromCode: Yup.string().optional(),
+    hour: Yup.string().optional(),
+    returnHour: Yup.string().optional(),
+    to: Yup.string().required(v('toWhereIsRequired')),
+    toCode: Yup.string().optional(),
     offerType: Yup.string().required(v('typeOfPackageIsRequired')),
-    servicesIncluded: Yup.object().shape({
+    airlineCode: Yup.string().optional(),
+    returnAirlineCode: Yup.string().optional(),
+    servicesIncluded: Yup.object().optional().shape({
       flights: Yup.array().of(
         Yup.object().shape({
           id: Yup.string().optional(),
@@ -33,11 +38,6 @@ const CreateOfferSchema = (v: (key: any) => any) =>
           baggageIncluded: Yup.boolean().optional(),
           nonExchangeable: Yup.boolean().optional(),
           nonRefundable: Yup.boolean().optional(),
-          fareDetails: Yup.object().shape({
-            price: Yup.number().optional(),
-            currency: Yup.string().optional(),
-            fareRules: Yup.string().optional(),
-          }),
           flightType: Yup.string().optional(),
           segments: Yup.array().of(
             Yup.object().shape({
@@ -46,19 +46,15 @@ const CreateOfferSchema = (v: (key: any) => any) =>
               airline: Yup.string().optional(),
               luggageKG: Yup.number().optional(),
               from: Yup.object().shape({
-                airport: Yup.string().optional(),
-                destination: Yup.string().optional(),
+                city: Yup.string().optional(),
                 date: Yup.string().optional(),
                 hour: Yup.string().optional(),
               }),
               to: Yup.object().shape({
-                airport: Yup.string().optional(),
-                destination: Yup.string().optional(),
+                city: Yup.string().optional(),
                 date: Yup.string().optional(),
                 hour: Yup.string().optional(),
               }),
-              departureTime: Yup.string().optional(),
-              arrivalTime: Yup.string().optional(),
               durationMinutes: Yup.number().optional(),
               class: Yup.string().optional(),
             }),

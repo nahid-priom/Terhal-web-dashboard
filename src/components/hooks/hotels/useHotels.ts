@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type { IHotel } from '@/apis/hotel';
 import Hotels from '@/apis/hotel';
@@ -10,11 +10,12 @@ export function useHotels() {
   const [loading, setLoading] = useState<boolean>(false);
   const hotel = new Hotels(axiosInstance);
 
-  const getHotels = async () => {
+  const getHotelsByCity = async (params: string) => {
     setLoading(true);
     try {
-      const response = await hotel.getHotelsList();
+      const response = await hotel.getHotelByCity(params);
       const extractedHotels = extractData<IHotel[]>(response);
+      console.log('extractedHotels', extractedHotels);
       setHotels(extractedHotels);
     }
     catch (error) {
@@ -25,9 +26,5 @@ export function useHotels() {
     }
   };
 
-  useEffect(() => {
-    getHotels();
-  }, []);
-
-  return { hotels, loading, getHotels };
+  return { hotels, loading, getHotelsByCity };
 }

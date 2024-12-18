@@ -12,6 +12,7 @@
   },
   "Actions": {
     "search": "Search",
+    "searchByAmadeus": "Search with Amadeus",
     "edit": "Edit",
     "update": "Update",
     "delete": "Delete",
@@ -77,7 +78,8 @@
     "fromWhereIsRequired": "From Where is Required",
     "toWhereIsRequired": "To Where is Required",
     "offerTypeIsRequired": "Offer Type is Required",
-    "typeOfPackageIsRequired": "Type of Package is Required"
+    "typeOfPackageIsRequired": "Type of Package is Required",
+    "please_fill_all_fields": "Please fill all fields (from, to, start date)"
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",

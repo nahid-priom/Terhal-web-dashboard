@@ -43,7 +43,7 @@ export default function AirlineCard({
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
           <div className="text-sm font-medium text-[#353535] lg:text-base">
-            {locale === 'ar' ? data.segments[0].from.airport.nameAr : data.segments[0].from.airport.name}
+            {locale === 'ar' ? data.segments[0].from?.city?.labelAr : data.segments[0].from?.city?.label}
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export default function AirlineCard({
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
           <div className="text-sm font-medium text-[#353535] lg:text-base">
-            {locale === 'ar' ? data.segments[data.segments.length - 1].to.airport.nameAr : data.segments[data.segments.length - 1].to.airport.name}
+            {locale === 'ar' ? data.segments[data.segments.length - 1].to?.city?.labelAr : data.segments[data.segments.length - 1].to?.city?.label}
           </div>
         </div>
       </div>

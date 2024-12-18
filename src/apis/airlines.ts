@@ -8,6 +8,7 @@ export interface IAirline {
   nameEn: string;
   name: string;
   icon: string;
+  iataCode: string;
   createdAt: string;
   updatedAt: string;
 }

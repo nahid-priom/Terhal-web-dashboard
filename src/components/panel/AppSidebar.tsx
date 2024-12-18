@@ -32,7 +32,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
   const router = useRouter();
   const [role, setRole] = useState<string>('agency');
   const t = useTranslations('Sidebar');
-  useRefreshToken();
+  useRefreshToken(props.params.locale);
   const me = useMe(props.params.locale);
 
   useEffect(() => {
