@@ -128,8 +128,8 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
       flightNumber: '',
       airline: '',
       luggageKG: 0,
-      from: { airport: '', city: '', date: '', hour: '' },
-      to: { airport: '', city: '', date: '', hour: '' },
+      from: { city: '', date: '', hour: '' },
+      to: { city: '', date: '', hour: '' },
       durationMinutes: 0,
       class: '',
     });
@@ -140,8 +140,8 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
       flightNumber: '',
       airline: '',
       luggageKG: 0,
-      from: { airport: '', city: '', date: '', hour: '' },
-      to: { airport: '', city: '', date: '', hour: '' },
+      from: { city: '', date: '', hour: '' },
+      to: { city: '', date: '', hour: '' },
       durationMinutes: 0,
       class: '',
     });

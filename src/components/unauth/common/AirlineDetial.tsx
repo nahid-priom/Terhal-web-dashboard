@@ -68,7 +68,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
               <div className="flex w-full items-center">
                 <div className="w-1/3">
                   <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
-                  <div className="text-base font-medium text-[#353535]">{locale === 'ar' ? flight?.segments[0]?.from?.airport.nameAr : flight?.segments[0]?.from?.airport.name}</div>
+                  <div className="text-base font-medium text-[#353535]">{locale === 'ar' ? flight?.segments[0]?.from?.city?.labelAr : flight?.segments[0]?.from?.city?.label}</div>
                 </div>
 
                 <div className="relative w-2/3">
@@ -94,7 +94,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                   <div
                     className="text-base font-medium text-[#353535]"
                   >
-                    { locale === 'ar' ? flight?.segments[0]?.to?.airport?.nameAr : flight?.segments[0]?.to?.airport?.name}
+                    { locale === 'ar' ? flight?.segments[0]?.to?.city?.labelAr : flight?.segments[0]?.to?.city?.label}
                   </div>
                 </div>
               </div>
@@ -128,7 +128,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.from.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">
-                      {locale === 'ar' ? segment.from.airport.nameAr : segment.from.airport.name}
+                      {locale === 'ar' ? segment.from?.city?.labelAr : segment.from?.city?.label}
                     </div>
                   </div>
 
@@ -142,7 +142,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                     </div>
                     <div className="text-lg font-medium text-[#353535]">{segment.to.hour}</div>
                     <div className="text-sm font-normal text-[#888888]">
-                      {locale === 'ar' ? segment.to.airport.nameAr : segment.to.airport.name}
+                      {locale === 'ar' ? segment.to?.city?.labelAr : segment.to?.city?.label}
                     </div>
                   </div>
                   {index !== flight.segments.length - 1

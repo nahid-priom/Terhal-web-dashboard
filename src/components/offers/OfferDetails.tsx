@@ -359,7 +359,7 @@ export default function OfferDetails({
                     <div className="w-full">
                       <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                         <div className="w-full lg:w-1/5">
-                          <OfferInfoCard title={t('destination')} message={locale === 'ar' ? segment.from.airport.nameAr : segment.from.airport.name} />
+                          <OfferInfoCard title={t('destination')} message={locale === 'ar' ? segment.from?.city?.labelAr : segment.from?.city?.label} />
                         </div>
                         <div className="w-full lg:w-1/5">
                           <OfferInfoCard
@@ -384,7 +384,7 @@ export default function OfferDetails({
                     <div className="w-full">
                       <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
                         <div className="w-full lg:w-1/5">
-                          <OfferInfoCard title={t('destination')} message={locale === 'ar' ? segment.to.airport.nameAr : segment.to.airport.name} />
+                          <OfferInfoCard title={t('destination')} message={locale === 'ar' ? segment.to?.city?.labelAr : segment.to?.city?.label} />
                         </div>
                         <div className="w-full lg:w-1/5">
                           <OfferInfoCard

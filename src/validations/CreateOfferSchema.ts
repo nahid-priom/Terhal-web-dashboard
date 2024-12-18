@@ -20,8 +20,12 @@ const CreateOfferSchema = (v: (key: any) => any) =>
     agency: Yup.string().required(v('agencyIsRequired')),
     category: Yup.string().required(v('categoryIsRequired')),
     from: Yup.string().required(v('fromWhereIsRequired')),
+    fromCode: Yup.string().optional(),
     to: Yup.string().required(v('toWhereIsRequired')),
+    toCode: Yup.string().optional(),
     offerType: Yup.string().required(v('typeOfPackageIsRequired')),
+    airlineCode: Yup.string().optional(),
+    returnAirlineCode: Yup.string().optional(),
     servicesIncluded: Yup.object().optional().shape({
       flights: Yup.array().of(
         Yup.object().shape({
@@ -40,13 +44,11 @@ const CreateOfferSchema = (v: (key: any) => any) =>
               airline: Yup.string().optional(),
               luggageKG: Yup.number().optional(),
               from: Yup.object().shape({
-                airport: Yup.string().optional(),
                 city: Yup.string().optional(),
                 date: Yup.string().optional(),
                 hour: Yup.string().optional(),
               }),
               to: Yup.object().shape({
-                airport: Yup.string().optional(),
                 city: Yup.string().optional(),
                 date: Yup.string().optional(),
                 hour: Yup.string().optional(),
