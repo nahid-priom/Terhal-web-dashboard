@@ -11,15 +11,15 @@ export default function AmadeusAirlineCard({
 }: {
   data?: any;
   locale: string;
-  isSelected: boolean;
-  onClick: (data: any) => void;
+  isSelected?: boolean;
+  onClick?: (data: any) => void;
 }) {
   const t = useTranslations('Airline');
 
   return (
     <div
       className={`mb-2 rounded-2xl border bg-[#F6F6F6] p-4 hover:cursor-pointer ${isSelected ? 'border-[#497D83] bg-[#F9FAFB]' : 'border-[#E7E7E7] '}`}
-      onClick={() => onClick(data)}
+      onClick={() => onClick && onClick(data)}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">

@@ -140,6 +140,7 @@ export interface IOfferDetail {
           destination: string;
           date: string;
           hour: string;
+          city: string;
         };
         to: {
           airport: {
@@ -160,6 +161,7 @@ export interface IOfferDetail {
           destination: string;
           date: string;
           hour: string;
+          city: string;
         };
         durationMinutes: number;
         class: string;

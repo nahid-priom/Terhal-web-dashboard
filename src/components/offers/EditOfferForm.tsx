@@ -7,8 +7,6 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
-import type { IAirline } from '@/apis/airlines';
-import type { IAirport } from '@/apis/airports';
 import type { ICategory } from '@/apis/categories';
 import type { ICity } from '@/apis/cities';
 import type { IHotel } from '@/apis/hotel';
@@ -18,12 +16,11 @@ import { Checkbox } from '@/components/common/checkbox';
 import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { FloatingInput } from '@/components/common/floatingInput';
 import { Spinner } from '@/components/common/loading';
-import { useAirlines } from '@/components/hooks/airlines/useAirlines';
-import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
+import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
@@ -39,7 +36,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, PlusOutline, Return } from '../icons';
+import { Departure, PlusOutline, Return } from '../icons';
 
 export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; locale: string }) {
   const { loading, updateOffer } = useOffers();
@@ -47,8 +44,6 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { getAgencies, agencies } = useAgency();
   const { getCategories, categories } = useCategories();
-  const { airports, getAirports } = useAirports();
-  const { airlines, getAirlines } = useAirlines();
   const { cities, getCities } = useCities();
   const { getHotelsByCity, hotels } = useHotels();
   const [images, setImages] = useState<string[]>(offer.images ?? []);
@@ -94,12 +89,14 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
               destination: segment.from?.destination || '', // Assuming destination is required
               date: segment.from?.date || '', // Assuming date is required
               hour: segment.from?.hour || '', // Assuming hour is required
+              city: segment.from?.city || '', // Assuming city is required
             },
             to: {
               airport: segment.to?.airport?.id || '', // Assuming airport name is required
               destination: segment.to?.destination || '', // Assuming destination is required
               date: segment.to?.date || '', // Assuming date is required
               hour: segment.to?.hour || '', // Assuming hour is required
+              city: segment.to?.city || '', // Assuming city is required
             },
             departureTime: undefined, // Default as there's no data mapping provided
             arrivalTime: undefined, // Default as there's no data mapping provided
@@ -114,45 +111,11 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     },
   });
 
-  const { fields: departure, append: appendDeparture, remove: removeDeparture } = useFieldArray({
+  const { fields: flights, remove: removeflight } = useFieldArray({
     control: form.control,
-    name: `servicesIncluded.flights.${0}.segments`, // Access the first flight's segments
+    name: `servicesIncluded.flights`, // Access the  flight's segments
   });
-  const { fields: inbound, append: appendInbound, remove: removeInbound } = useFieldArray({
-    control: form.control,
-    name: `servicesIncluded.flights.${1}.segments`, // Access the first flight's segments
-  });
-  const addSegment = () => {
-    appendDeparture({
-      segmentNumber: departure.length + 1,
-      flightNumber: '',
-      airline: '',
-      luggageKG: 0,
-      from: { city: '', date: '', hour: '' },
-      to: { city: '', date: '', hour: '' },
-      durationMinutes: 0,
-      class: '',
-    });
-  };
-  const addSegmentInbound = () => {
-    appendInbound({
-      segmentNumber: departure.length + 1,
-      flightNumber: '',
-      airline: '',
-      luggageKG: 0,
-      from: { city: '', date: '', hour: '' },
-      to: { city: '', date: '', hour: '' },
-      durationMinutes: 0,
-      class: '',
-    });
-  };
   useEffect(() => {
-    getAirports('departureFrom');
-    getAirports('departureTo');
-    getAirports('returnFrom');
-    getAirports('returnTo');
-    getAirlines('departure');
-    getAirlines('return');
     getCities('from');
     getCities('to');
   }, []);
@@ -445,245 +408,45 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             </div>
 
             <div>
-              {departure.map((field, index) => (
-                <div className="mb-3" key={field.id}>
+              {flights.map((field, index) => (
+                <div className="mb-3 w-full lg:w-1/2" key={field.id}>
                   <div
-                    className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2"
+                    className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
                   >
-                    <div className="flex items-center gap-2">
-                      <Departure />
-                      <div className="text-2xl font-semibold text-[#497D83]  ">
-                        {t('departure')}
-                        {' '}
-                        {departure.length > 1 && <span>{index + 1}</span>}
+                    {field.flightType === 'departure' && (
+                      <div className="flex items-center gap-2">
+                        <Departure />
+                        <div className="text-2xl font-semibold text-[#497D83]  ">
+                          {t('departure')}
+                        </div>
                       </div>
-                    </div>
-                    {departure.length > 1 && (
-                      <div className="hover:cursor-pointer" onClick={() => removeDeparture(index)}>
+                    )}
+
+                    {field.flightType === 'inbound' && (
+                      <div className="flex items-center gap-2">
+                        <Return />
+                        <div className="text-2xl font-semibold text-[#497D83]  ">
+                          {t('return')}
+                        </div>
+                      </div>
+                    )}
+
+                    {flights.length > 1 && (
+                      <div className="hover:cursor-pointer" onClick={() => removeflight(index)}>
                         <TrashIcon borderColor="#F04438" />
                       </div>
                     )}
                   </div>
                   <div>
-                    <div className="w-full">
-                      <div className="flex w-full flex-wrap gap-4">
-                        <div className="w-full lg:w-1/5">
-                          <AirlineSelect
-                            form={form}
-                            locale={locale}
-                            airlines={airlines.departure || []}
-                            name={`servicesIncluded.flights.0.segments.${index}.airline`}
-                            getAirlines={search => getAirlines('departure', search)}
-                          />
-                        </div>
-
-                        <div className="w-full lg:w-[14%]">
-                          <FlightTypeSelect
-                            form={form}
-                            name={`servicesIncluded.flights.0.segments.${index}.class`}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <KQTypeSelect
-                            form={form}
-                            name={`servicesIncluded.flights.0.segments.${index}.luggageKG`}
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="my-3 text-lg font-medium leading-6 text-black">
-                      {t('from_where')}
-                    </div>
-
-                    <div className="w-full">
-                      <div className="flex flex-wrap gap-4 ">
-                        <div className="w-full lg:w-1/5">
-                          <AirportSelect
-                            form={form}
-                            locale={locale}
-                            airports={airports.departureFrom || []}
-                            name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
-                            getAirports={search => getAirports('departureFrom', search)}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <DatePickerField
-                            label={t('date')}
-                            name={`servicesIncluded.flights.0.segments.${index}.from.date`}
-                            form={form}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <HoursSelect form={form} name={`servicesIncluded.flights.0.segments.${index}.from.hour`} />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
-                      {t('to_where')}
-                    </div>
-
-                    <div className="w-full">
-                      <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-1/5">
-                          <AirportSelect
-                            form={form}
-                            locale={locale}
-                            airports={airports.departureTo || []}
-                            name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
-                            getAirports={search => getAirports('departureTo', search)}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <DatePickerField
-                            label={t('date')}
-                            name={`servicesIncluded.flights.0.segments.${index}.to.date`}
-                            form={form}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <HoursSelect form={form} name={`servicesIncluded.flights.0.segments.${index}.to.hour`} />
-                        </div>
-                      </div>
-                    </div>
+                    <AmadeusAirlineCard
+                      key={field?.id}
+                      data={field}
+                      locale={locale}
+                    />
                   </div>
 
                 </div>
               ))}
-              <div
-                className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
-                onClick={addSegment}
-              >
-                <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
-                  <Plus />
-                </div>
-                <div className="text-base font-normal text-[#667085]">
-                  {t('additional_stops')}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              {inbound.map((field, index) => (
-                <div className="mb-3" key={field.id}>
-
-                  <div className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                    <div className="flex items-center gap-2">
-                      <Return />
-                      <div className="text-2xl font-semibold text-[#497D83]  ">
-                        {t('return')}
-                        {' '}
-                        {inbound.length > 1 && <span>{index + 1}</span>}
-                      </div>
-                    </div>
-                    {inbound.length > 1
-                    && (
-                      <div className="hover:cursor-pointer" onClick={() => removeInbound(index)}>
-                        <TrashIcon borderColor="#F04438" />
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="w-full">
-                      <div className="flex w-full flex-wrap gap-4">
-                        <div className="w-full lg:w-1/5">
-                          <AirlineSelect
-                            form={form}
-                            locale={locale}
-                            airlines={airlines.return || []}
-                            name={`servicesIncluded.flights.1.segments.${index}.airline`}
-                            getAirlines={search => getAirlines('return', search)}
-                          />
-                        </div>
-
-                        <div className="w-full lg:w-[14%]">
-                          <FlightTypeSelect
-                            form={form}
-                            name={`servicesIncluded.flights.1.segments.${index}.class`}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <KQTypeSelect
-                            form={form}
-                            name={`servicesIncluded.flights.1.segments.${index}.luggageKG`}
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="my-3 text-lg font-medium leading-6 text-black">
-                      {t('from_where')}
-                    </div>
-
-                    <div className="w-full">
-                      <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-1/5">
-                          <AirportSelect
-                            form={form}
-                            locale={locale}
-                            airports={airports.returnFrom || []}
-                            name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
-                            getAirports={search => getAirports('returnFrom', search)}
-                          />
-                        </div>
-
-                        <div className="w-full lg:w-[14%]">
-                          <DatePickerField
-                            label={t('date')}
-                            name={`servicesIncluded.flights.1.segments.${index}.from.date`}
-                            form={form}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <HoursSelect form={form} name={`servicesIncluded.flights.1.segments.${index}.from.hour`} />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
-                      {t('to_where')}
-                    </div>
-
-                    <div className="w-full">
-                      <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-1/5">
-                          <AirportSelect
-                            form={form}
-                            locale={locale}
-                            airports={airports.returnTo || []}
-                            name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
-                            getAirports={search => getAirports('returnTo', search)}
-                          />
-                        </div>
-
-                        <div className="w-full lg:w-[14%]">
-                          <DatePickerField
-                            label={t('date')}
-                            name={`servicesIncluded.flights.1.segments.${index}.to.date`}
-                            form={form}
-                          />
-                        </div>
-                        <div className="w-full lg:w-[14%]">
-                          <HoursSelect form={form} name={`servicesIncluded.flights.1.segments.${index}.to.hour`} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-              ))}
-              <div
-                className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
-                onClick={addSegmentInbound}
-              >
-                <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
-                  <Plus />
-                </div>
-                <div className="text-base font-normal text-[#667085]">
-                  {t('additional_stops')}
-                </div>
-              </div>
             </div>
           </div>
 
@@ -1057,288 +820,6 @@ function RoomTypeSelect({ form, name }: RoomTypeSelectProps) {
                 <SelectItem value="double">Double</SelectItem>
                 <SelectItem value="suite">Suite</SelectItem>
                 <SelectItem value="deluxe">Deluxe</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface AirlineSelectProps {
-  form: any;
-  airlines: IAirline[];
-  name?: string;
-  getAirlines?: (search: string) => Promise<void>;
-  locale: string;
-}
-
-function AirlineSelect({
-  form,
-  airlines = [],
-  name = 'airline',
-  getAirlines,
-  locale,
-}: AirlineSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const lastSearchTerm = useRef<string>('');
-
-  useEffect(() => {
-    if (getAirlines && debouncedSearchTerm !== lastSearchTerm.current) {
-      getAirlines(debouncedSearchTerm);
-      lastSearchTerm.current = debouncedSearchTerm;
-    }
-  }, [debouncedSearchTerm, getAirlines]);
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('airline_company')}</Label>
-
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger className="h-14">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                {/* Search input */}
-                <div className="p-2">
-                  <input
-                    type="text"
-                    placeholder={a('search')}
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                    className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                  />
-                </div>
-
-                {/* Filtered airline items */}
-                {airlines.length > 0
-                  ? airlines.map(airline => (
-                    <SelectItem key={airline.id} value={airline.id}>
-                      <div className="flex items-center gap-2">
-                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? airline.nameAr : airline.name}</p>
-                      </div>
-                    </SelectItem>
-                  ))
-                  : (
-                      <SelectItem value="no-results" disabled>
-                        {a('no_results_found')}
-                      </SelectItem>
-                    )}
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface AirportSelectProps {
-  form: any;
-  airports: IAirport[];
-  name?: string;
-  getAirports?: (search: string) => Promise<void>;
-  locale: string;
-}
-function AirportSelect({
-  form,
-  airports = [],
-  name = 'airport',
-  getAirports,
-  locale,
-}: AirportSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const lastSearchTerm = useRef<string>('');
-  useEffect(() => {
-    if (getAirports && debouncedSearchTerm !== lastSearchTerm.current) {
-      getAirports(debouncedSearchTerm);
-      lastSearchTerm.current = debouncedSearchTerm;
-    }
-  }, [debouncedSearchTerm, getAirports]);
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('airport')}</Label>
-
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger className="h-14">
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                {/* Search input */}
-                <div className="p-2">
-                  <input
-                    type="text"
-                    placeholder={a('search')}
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                    className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                  />
-                </div>
-
-                {/* Filtered airport items */}
-                {airports.length > 0
-                  ? airports.map(airport => (
-                    <SelectItem key={airport.id} value={airport.id}>
-                      <div className="flex items-center gap-2">
-                        <p className="text-[16px] font-[400] text-[#344054]">{locale === 'ar' ? airport.nameAr : airport.name}</p>
-                      </div>
-                    </SelectItem>
-                  ))
-                  : (
-                      <SelectItem value="no-results" disabled>
-                        {a('no_results_found')}
-                      </SelectItem>
-                    )}
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface FlightTypeSelectProps {
-  form: any;
-  name: string;
-}
-
-function FlightTypeSelect({ form, name }: FlightTypeSelectProps) {
-  const t = useTranslations('Offer');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('flight_type')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder=" " />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="Economic">{t('economic')}</SelectItem>
-                <SelectItem value="BusinessClass">{t('business_class')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface KQTypeSelectProps {
-  form: any;
-  name: string;
-}
-
-function KQTypeSelect({ form, name }: KQTypeSelectProps) {
-  const t = useTranslations('Offer');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('luggage_kq')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="5">5</SelectItem>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="15">15</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="30">30</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface HoursSelectProps {
-  form: any;
-  name: string;
-}
-
-function HoursSelect({ form, name }: HoursSelectProps) {
-  const t = useTranslations('Offer');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('hours')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="00:00">00:00</SelectItem>
-                <SelectItem value="01:00">01:00</SelectItem>
-                <SelectItem value="02:00">02:00</SelectItem>
-                <SelectItem value="03:00">03:00</SelectItem>
-                <SelectItem value="04:00">04:00</SelectItem>
-                <SelectItem value="05:00">05:00</SelectItem>
-                <SelectItem value="06:00">06:00</SelectItem>
-                <SelectItem value="07:00">07:00</SelectItem>
-                <SelectItem value="08:00">08:00</SelectItem>
-                <SelectItem value="09:00">09:00</SelectItem>
-                <SelectItem value="10:00">10:00</SelectItem>
-                <SelectItem value="11:00">11:00</SelectItem>
-                <SelectItem value="12:00">12:00</SelectItem>
-                <SelectItem value="13:00">13:00</SelectItem>
-                <SelectItem value="14:00">14:00</SelectItem>
-                <SelectItem value="15:00">15:00</SelectItem>
-                <SelectItem value="16:00">16:00</SelectItem>
-                <SelectItem value="17:00">17:00</SelectItem>
-                <SelectItem value="18:00">18:00</SelectItem>
-                <SelectItem value="19:00">19:00</SelectItem>
-                <SelectItem value="20:00">20:00</SelectItem>
-                <SelectItem value="21:00">21:00</SelectItem>
-                <SelectItem value="22:00">22:00</SelectItem>
-                <SelectItem value="23:00">23:00</SelectItem>
               </SelectContent>
             </Select>
           </FormItem>
