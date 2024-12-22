@@ -42,7 +42,7 @@ import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Edit, PlusOutline, Return } from '../icons';
 
-export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; locale: string }) {
+export default function EditOfferForm({ offer, locale, getOfferById }: { offer: IOfferDetail; locale: string; getOfferById: (id: string) => void }) {
   const { loading, updateOffer } = useOffers();
   const router = useRouter();
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
@@ -152,7 +152,6 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     }
   };
   const amadeusSearch = async (flightType: string = 'departure') => {
-    console.log(flights);
     if (lastAmadeusData === flightType) {
       return;
     }
@@ -207,9 +206,9 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   };
 
   const onSubmit = async (data: any) => {
-    const { destination, ...rest } = { ...data, images: imagesId };
-    const [from, to] = data.destination.split('/');
-    await updateOffer(offer.id, { from, to, ...rest });
+    delete data.servicesIncluded.flights;
+    const { ...rest } = { ...data, images: imagesId };
+    await updateOffer(offer.id, { ...rest });
     router.push(`/${locale}/panel/offers`);
   };
 
@@ -264,6 +263,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
           class: updatedFlight?.class || 'Economic',
         };
         await updateFlight(flights[editingFlightIndex]?.flightId, flightData);
+        getOfferById(offer.id);
       }
     }
     catch (error) {

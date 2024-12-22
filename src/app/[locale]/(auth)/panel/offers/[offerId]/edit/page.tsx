@@ -34,7 +34,7 @@ export default function EditOfferPage({
           <p className="text-xl font-medium">{t('edit_offer')}</p>
         </div>
       </div>
-      <div className="w-full px-6 py-[28px]">{offer && <EditOfferForm offer={offer} locale={locale} />}</div>
+      <div className="w-full px-6 py-[28px]">{offer && <EditOfferForm offer={offer} locale={locale} getOfferById={getOfferById} />}</div>
     </div>
   );
 }
