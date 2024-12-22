@@ -53,6 +53,7 @@ export interface IOfferDetail {
   from: {
     id: string;
     label: string;
+    code: string;
     labelAr: string;
     country: {
       id: string;
@@ -63,6 +64,7 @@ export interface IOfferDetail {
   to: {
     id: string;
     label: string;
+    code: string;
     labelAr: string;
     country: {
       id: string;
@@ -102,6 +104,7 @@ export interface IOfferDetail {
   servicesIncluded: {
     flights: Array<{
       id: string;
+      flightId: string;
       flightType: string;
       segments: Array<{
         segmentNumber: number;
@@ -140,6 +143,7 @@ export interface IOfferDetail {
           destination: string;
           date: string;
           hour: string;
+          city: string;
         };
         to: {
           airport: {
@@ -160,6 +164,7 @@ export interface IOfferDetail {
           destination: string;
           date: string;
           hour: string;
+          city: string;
         };
         durationMinutes: number;
         class: string;

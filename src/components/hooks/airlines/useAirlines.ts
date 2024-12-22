@@ -14,7 +14,6 @@ export function useAirlines() {
     setLoading(true);
     try {
       const response = await airline.getAirlinesList(search ? `search=${search}` : '');
-
       const extractedAirlines = extractData<IAirline[]>(response);
 
       setAirlines(prev => ({ ...prev, [key]: extractedAirlines }));

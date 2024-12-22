@@ -11,15 +11,15 @@ export default function AmadeusAirlineCard({
 }: {
   data?: any;
   locale: string;
-  isSelected: boolean;
-  onClick: (data: any) => void;
+  isSelected?: boolean;
+  onClick?: (data: any) => void;
 }) {
   const t = useTranslations('Airline');
 
   return (
     <div
       className={`mb-2 rounded-2xl border bg-[#F6F6F6] p-4 hover:cursor-pointer ${isSelected ? 'border-[#497D83] bg-[#F9FAFB]' : 'border-[#E7E7E7] '}`}
-      onClick={() => onClick(data)}
+      onClick={() => onClick && onClick(data)}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -43,11 +43,14 @@ export default function AmadeusAirlineCard({
             </div>
           </div>
         </div>
-        <div
-          className="rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
-        >
-          {data?.class}
-        </div>
+        {data?.class && (
+          <div
+            className="rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
+          >
+            {data?.class}
+            {' '}
+          </div>
+        )}
       </div>
 
       <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
