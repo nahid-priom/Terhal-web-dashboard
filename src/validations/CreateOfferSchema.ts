@@ -5,13 +5,13 @@ const CreateOfferSchema = (v: (key: any) => any) =>
     name: Yup.string().required(v('nameIsRequired')),
     price: Yup.object().shape({
       adult: Yup.number()
-        .transform(value => (isNaN(value) ? undefined : value))
+        .transform(value => (Number.isNaN(value) ? undefined : value))
         .required(v('priceForAdultIsRequired')),
       children: Yup.number()
-        .transform(value => (isNaN(value) ? undefined : value))
+        .transform(value => (Number.isNaN(value) ? undefined : value))
         .optional(),
       infant: Yup.number()
-        .transform(value => (isNaN(value) ? undefined : value))
+        .transform(value => (Number.isNaN(value) ? undefined : value))
         .optional(),
     }),
     status: Yup.string().optional().default('active'),
@@ -32,6 +32,7 @@ const CreateOfferSchema = (v: (key: any) => any) =>
       flights: Yup.array().of(
         Yup.object().shape({
           id: Yup.string().optional(),
+          flightId: Yup.string().optional(),
           flightNumber: Yup.string().optional(),
           class: Yup.string().optional(),
           carryOnIncluded: Yup.boolean().optional(),

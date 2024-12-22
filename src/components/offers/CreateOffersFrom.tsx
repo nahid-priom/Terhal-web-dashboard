@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 
 import type { IAirline } from '@/apis/airlines';
 import type { IAirport } from '@/apis/airports';
@@ -25,6 +25,7 @@ import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
+import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
@@ -43,7 +44,7 @@ import {
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, PlusOutline, Return, Search } from '../icons';
+import { Departure, Plus, PlusOutline, Return } from '../icons';
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
@@ -68,6 +69,8 @@ export default function CreateOfferForm(props: any) {
   const a = useTranslations('Actions');
   const v = useTranslations('ValidationMessages');
   const t = useTranslations('Offer');
+  const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
+  const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -233,12 +236,30 @@ export default function CreateOfferForm(props: any) {
   };
 
   const onSubmit = async (data: any) => {
-    delete data.fromCode;
-    delete data.toCode;
-    const { ...rest } = { ...data, images: avatars };
-    // const [from, to] = data.destination.split('/');
-    await createOffer({ ...rest });
-    router.push(`/${locale}/panel/offers`);
+    try {
+      delete data.fromCode;
+      delete data.toCode;
+      if (!data?.servicesIncluded?.hotel?.data) {
+        delete data?.servicesIncluded.hotel;
+      }
+      const { ...rest } = { ...data, images: avatars };
+      // const [from, to] = data.destination.split('/');
+      await createOffer({ ...rest });
+      router.push(`/${locale}/panel/offers`);
+      toast({
+        variant: 'success',
+        description: 'Offer created successfully!',
+      });
+    }
+    catch (error: any) {
+      console.error('Error creating offer:', error);
+
+      // Provide user-friendly feedback
+      toast({
+        variant: 'error',
+        description: error?.message || 'Something went wrong while creating the offer.',
+      });
+    }
   };
 
   const handleDelete = (image: any) => {
@@ -246,7 +267,9 @@ export default function CreateOfferForm(props: any) {
   };
 
   const handleFlightSelection = (selectedFlight: any, flightType: string) => {
-    if (!selectedFlight) { return; }
+    if (!selectedFlight) {
+      return;
+    }
 
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
@@ -289,7 +312,6 @@ export default function CreateOfferForm(props: any) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
-    const airlineCode = form.getValues('airlineCode');
     const adults = 2;
 
     // Validate required fields
@@ -306,9 +328,6 @@ export default function CreateOfferForm(props: any) {
       departureDate: dateFormatter(startDate as unknown as Date),
       adults: adults.toString(),
     };
-    if (airlineCode) {
-      params.includedAirlineCodes = airlineCode;
-    }
 
     // Construct API query params
     params = new URLSearchParams(params);
@@ -379,21 +398,6 @@ export default function CreateOfferForm(props: any) {
     await getHotelsByCity(cityCode);
   };
 
-  // const selectedReturnHour = useWatch({
-  //   control: form.control,
-  //   name: 'returnHour', // Name of the field
-  // });
-  const filteredReturnFlights = amadeusReturnFlights;
-
-  const selectedHour = useWatch({
-    control: form.control,
-    name: 'hour', // Name of the field
-  });
-  const filteredFlights = selectedHour != '0'
-    ? amadeusFlights.filter((flight: any) =>
-      flight.segments.some((segment: any) => segment.from.hour === selectedHour),
-    )
-    : amadeusFlights;
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
@@ -632,142 +636,121 @@ export default function CreateOfferForm(props: any) {
                   </Label>
                 </div>
 
-                <div className="mb-3 flex  w-full rounded-md border border-[#DEEBED] bg-[#F9FAFB]  lg:w-1/2">
+                <div className="mb-3 flex w-full rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-1  lg:w-1/2">
                   <div
-                    className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${flightSearchType === 'Manual' ? 'bg-[#497D83] text-white' : ''}`}
+                    className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${
+                      flightSearchType === 'Manual' ? 'bg-[#497D83] text-white' : ''
+                    }`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setFlightSearchType('Manual')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        setFlightSearchType('Manual');
+                      }
+                    }}
                   >
-                    Manual
+                    {t('manualMode')}
                   </div>
                   <div
-                    className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${flightSearchType === 'Amadeus' ? 'bg-[#497D83] text-white' : ''}`}
+                    className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${
+                      flightSearchType === 'Amadeus' ? 'bg-[#497D83] text-white' : ''
+                    }`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setFlightSearchType('Amadeus')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        setFlightSearchType('Amadeus');
+                      }
+                    }}
                   >
-                    Amadeus
+                    {t('amadeusMode')}
                   </div>
+
                 </div>
 
                 {flightSearchType === 'Amadeus' ? (
                   <div className="w-full lg:w-1/2">
-                    {/* View for Amadeus flightSearchTypes */}
+                    {/* Departure Modal */}
                     <div>
-                      <div className="my-4 flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]  ">
-                          {t('departure')}
+                      <div className="my-4 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Departure />
+                          <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
                         </div>
-                      </div>
 
-                      <div className="flex w-full gap-3">
-                        <div className="w-4/5">
-                          <AirlineSelect
-                            form={form}
-                            locale={locale}
-                            value="iataCode"
-                            airlines={airlines.departure || []}
-                            name="airlineCode"
-                            getAirlines={search => getAirlines('departure', search)}
-                          />
-                        </div>
-                        <div className="w-1/5">
-                          <HoursSelectRange
-                            form={form}
-                            name="hour"
-                            flights={amadeusFlights}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="my-3 flex">
                         <Button
-                          className=" h-14  w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
+                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                           type="button"
-                          onClick={() => departureAmadeusSearch()}
+                          onClick={() => setIsDepartureModalOpen(true)}
                         >
-                          <Search />
-                          {a('searchByAmadeus')}
+                          <Plus />
+
+                          {t('addFlight')}
                         </Button>
                       </div>
+                      {selectedDepartureFlight && (
+                        <AmadeusAirlineCard
+                          key={selectedDepartureFlight?.id}
+                          data={selectedDepartureFlight}
+                          locale={locale}
+                        />
+                      )}
 
-                      <div className="my-3 ">
-                        {flightLoading
-                          ? <Spinner />
-                          : (
-                              <div className={filteredFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
-
-                                {filteredFlights.map((flight: any) => (
-                                  <AmadeusAirlineCard
-                                    key={flight?.id}
-                                    data={flight}
-                                    locale={locale}
-                                    isSelected={selectedDepartureFlight?.id === flight.id}
-                                    onClick={() => handleFlightSelection(flight, 'departure')}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                      </div>
+                      <AmadeusFlightDrawer
+                        isOpen={isDepartureModalOpen}
+                        onClose={setIsDepartureModalOpen}
+                        position="left"
+                        title={a('searchByAmadeus')}
+                        locale={locale}
+                        flights={amadeusFlights}
+                        flightLoading={flightLoading}
+                        handleSearch={departureAmadeusSearch}
+                        onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
+                      />
                     </div>
 
-                    <div className="my-3 h-px w-full bg-gray-600"></div>
+                    {/* Divider */}
+                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
 
+                    {/* Return Modal */}
                     <div>
-                      <div className="my-4 flex items-center gap-2">
-                        <Return />
-                        <div className="text-2xl font-semibold text-[#497D83]  ">
-                          {t('return')}
-                        </div>
-                      </div>
 
-                      <div className="flex w-full gap-3">
-                        <div className="w-4/5">
-                          <AirlineSelect
-                            form={form}
-                            locale={locale}
-                            value="iataCode"
-                            airlines={airlines.departure || []}
-                            name="returnAirlineCode"
-                            getAirlines={search => getAirlines('departure', search)}
-                          />
+                      <div className="my-4 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Return />
+                          <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
                         </div>
-                        <div className="w-1/5">
-                          <HoursSelectRange
-                            form={form}
-                            name="returnHour"
-                            flights={amadeusReturnFlights}
-                          />
-                        </div>
-                      </div>
 
-                      <div className="my-3 flex">
                         <Button
-                          className=" h-14  w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
+                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                           type="button"
-                          onClick={() => returnAmadeusSearch()}
+                          onClick={() => setIsReturnModalOpen(true)}
                         >
-                          <Search />
-                          {a('searchByAmadeus')}
+                          <Plus />
+
+                          {t('addFlight')}
                         </Button>
                       </div>
-
-                      <div className="my-3">
-                        {returnFlightLoading
-                          ? <Spinner />
-                          : (
-                              <div className={filteredReturnFlights.length > 0 ? 'h-96 overflow-auto' : ''}>
-
-                                {filteredReturnFlights.map((flight: any) => (
-                                  <AmadeusAirlineCard
-                                    key={flight?.id}
-                                    data={flight}
-                                    locale={locale}
-                                    isSelected={selectedReturnFlight?.id === flight.id}
-                                    onClick={() => handleFlightSelection(flight, 'inbound')}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                      </div>
+                      {selectedReturnFlight && (
+                        <AmadeusAirlineCard
+                          key={selectedReturnFlight?.id}
+                          data={selectedReturnFlight}
+                          locale={locale}
+                        />
+                      )}
+                      <AmadeusFlightDrawer
+                        isOpen={isReturnModalOpen}
+                        onClose={setIsReturnModalOpen}
+                        position="left"
+                        title={a('searchByAmadeus')}
+                        locale={locale}
+                        flights={amadeusReturnFlights}
+                        flightLoading={returnFlightLoading}
+                        handleSearch={returnAmadeusSearch}
+                        onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                      />
                     </div>
                   </div>
                 ) : (
@@ -1713,56 +1696,6 @@ function HoursSelect({ form, name }: HoursSelectProps) {
     </div>
   );
 }
-
-interface HoursSelectRangProps {
-  form: any;
-  name: string;
-  flights: any[]; // List of flights passed as a prop
-}
-
-function HoursSelectRange({ form, name, flights }: HoursSelectRangProps) {
-  const t = useTranslations('Offer');
-
-  // Extract all unique hours from the flight segments
-  const flightHours = Array.from(
-    new Set(
-      flights.flatMap((flight: any) =>
-        flight.segments.map((segment: any) => segment.from.hour),
-      ),
-    ),
-  ).sort(); // Sort hours alphabetically or chronologically
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('hours')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem key={`All${name}`} value="0">
-                  ALL
-                </SelectItem>
-                {flightHours.map(hour => (
-                  <SelectItem key={hour} value={hour}>
-                    {hour}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
 interface DatePickerFieldProps {
   label: string;
   name: string;
@@ -1837,7 +1770,7 @@ function ImageUploadSection({
                   e.stopPropagation();
                   onDelete(image);
                 }}
-                className=" flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 	 text-white hover:cursor-pointer"
+                className=" flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 text-white hover:cursor-pointer"
               >
                 <TrashIcon borderColor="#000" />
               </button>

@@ -102,7 +102,9 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
               <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                 <div>
                   <div className="text-xs font-normal text-[#888888]">{t('flight_type')}</div>
-                  <div className="text-sm font-medium text-[#353535]">{flight?.class}</div>
+                  <div className="text-sm font-medium text-[#353535]">
+                    {flight?.class}
+                  </div>
                 </div>
                 <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                 <div>

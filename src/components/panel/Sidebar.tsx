@@ -202,13 +202,13 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="bg-sidebar text-sidebar-foreground w-[--sidebar-width] p-0 [&>button]:hidden"
+            className="bg-sidebar text-sidebar-foreground w-[--sidebar-width] bg-white p-0 [&>button]:hidden"
             style={
               {
                 '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
               } as React.CSSProperties
             }
-            side={lang === 'en' ? 'right' : 'left'}
+            side={lang === 'en' ? 'left' : 'right'}
           >
             <div className="flex size-full flex-col">{children}</div>
           </SheetContent>
@@ -223,7 +223,7 @@ const Sidebar = React.forwardRef<
         data-state={state}
         data-collapsible={state === 'collapsed' ? collapsible : ''}
         data-variant={variant}
-        data-side={lang === 'ra' ? 'right' : 'left'}
+        data-side={lang === 'ar' ? 'right' : 'left'}
       >
         {/* This is what handles the sidebar gap on desktop */}
         <div

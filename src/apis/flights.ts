@@ -21,4 +21,8 @@ export default class Flights {
   async getFlightsList(params?: any) {
     return this.axiosInstance.get<IFlight[]>(`/flights?${params}`);
   }
+
+  async updateFlight(id: string, payload: Partial<any>) {
+    return this.axiosInstance.put(`/flights/${id}`, payload);
+  }
 }

@@ -18,9 +18,13 @@ import { FloatingInput } from '@/components/common/floatingInput';
 import { Spinner } from '@/components/common/loading';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
+import { toast } from '@/components/hooks/common/use-toast';
+import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { TrashIcon } from '@/components/icons/Icons';
+import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
+import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
@@ -36,7 +40,7 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, PlusOutline, Return } from '../icons';
+import { Departure, Edit, PlusOutline, Return } from '../icons';
 
 export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; locale: string }) {
   const { loading, updateOffer } = useOffers();
@@ -49,6 +53,10 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
   const [images, setImages] = useState<string[]>(offer.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer.imagesId ?? []);
   const [role, setRole] = useState<string | null>(null);
+  const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
+  const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
+  const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
+  const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight } = useFlights();
 
   const a = useTranslations('Actions');
   const t = useTranslations('Offer');
@@ -65,6 +73,10 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
         infant: offer?.price.infant,
       },
       status: offer?.status,
+      from: offer?.from?.id,
+      to: offer?.to?.id,
+      fromCode: offer?.from?.code,
+      toCode: offer?.to?.code,
       startDate: offer?.startDate,
       agency: offer.agency.id,
       category: offer.category.id,
@@ -72,12 +84,13 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
 
       servicesIncluded: {
         flights: offer?.servicesIncluded?.flights?.map(flight => ({
+          id: flight?.id || undefined,
+          flightId: flight?.id || undefined,
           class: flight?.class || undefined,
           carryOnIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
-          baggageIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
-          nonExchangeable: flight?.carryOnIncluded, // Default as there's no data mapping provided
-          nonRefundable: flight?.carryOnIncluded, // Default as there's no data mapping provided
-          fareDetails: flight?.fareDetails,
+          baggageIncluded: flight?.baggageIncluded, // Default as there's no data mapping provided
+          nonExchangeable: flight?.nonExchangeable, // Default as there's no data mapping provided
+          nonRefundable: flight?.nonRefundable, // Default as there's no data mapping provided
           flightType: flight.flightType || '',
           segments: flight.segments?.map(segment => ({
             segmentNumber: segment.segmentNumber || undefined,
@@ -85,15 +98,11 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             airline: segment.airline?.id || '', // Assuming airline name is required
             luggageKG: segment.luggageKG, // Assuming luggageKG is required
             from: {
-              airport: segment.from?.airport?.id || '', // Assuming airport name is required
-              destination: segment.from?.destination || '', // Assuming destination is required
               date: segment.from?.date || '', // Assuming date is required
               hour: segment.from?.hour || '', // Assuming hour is required
               city: segment.from?.city || '', // Assuming city is required
             },
             to: {
-              airport: segment.to?.airport?.id || '', // Assuming airport name is required
-              destination: segment.to?.destination || '', // Assuming destination is required
               date: segment.to?.date || '', // Assuming date is required
               hour: segment.to?.hour || '', // Assuming hour is required
               city: segment.to?.city || '', // Assuming city is required
@@ -111,20 +120,18 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
     },
   });
 
-  const { fields: flights, remove: removeflight } = useFieldArray({
+  const { fields: flights } = useFieldArray({
     control: form.control,
     name: `servicesIncluded.flights`, // Access the  flight's segments
   });
-  useEffect(() => {
-    getCities('from');
-    getCities('to');
-  }, []);
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
     getAgencies({});
     getCategories();
+    getCities('from');
+    getCities('to');
   }, []);
 
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -144,6 +151,60 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
       fileInputRef.current.click();
     }
   };
+  const amadeusSearch = async (flightType: string = 'departure') => {
+    console.log(flights);
+    if (lastAmadeusData === flightType) {
+      return;
+    }
+    setLastAmadeusData(flightType);
+    const from = form.getValues('fromCode');
+    const to = form.getValues('toCode');
+    const startDate = form.getValues('startDate');
+    const adults = 2;
+
+    // Validate required fields
+    if (!from || !to || !startDate) {
+      toast({
+        variant: 'error',
+        description: v('please_fill_all_fields'),
+      });
+      return;
+    }
+    let params: any = {
+      originLocationCode: from,
+      destinationLocationCode: to,
+      departureDate: dateFormatter(startDate as unknown as Date),
+      adults: adults.toString(),
+    };
+
+    if (flightType === 'inbound') {
+      params = {
+        originLocationCode: to,
+        destinationLocationCode: from,
+        departureDate: dateFormatter(startDate as unknown as Date),
+        adults: adults.toString(),
+      };
+    }
+
+    // Construct API query params
+    params = new URLSearchParams(params);
+
+    try {
+      // setLoading(true);
+      await getFlights(params.toString());
+    }
+
+    catch (error) {
+      console.error('Error fetching flights:', error);
+      toast({
+        variant: 'error',
+        description: 'error fetching data',
+      });
+    }
+    finally {
+      // setLoading(false);
+    }
+  };
 
   const onSubmit = async (data: any) => {
     const { destination, ...rest } = { ...data, images: imagesId };
@@ -160,6 +221,58 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
 
   const fetchHotelsByCity = async (cityCode: string) => {
     await getHotelsByCity(cityCode);
+  };
+
+  const handleEditFlight = async (index: number) => {
+    setEditingFlightIndex(index);
+    setIsFlightModalOpen(true);
+    await amadeusSearch(flights[index]?.flightType);
+  };
+
+  const handleFlightSave = async (updatedFlight: any) => {
+    try {
+      // Call API to update the flight
+      delete updatedFlight.id;
+      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.flightId) {
+        const mapSegments = (segments: any[]) =>
+          segments.map((segment: any, index: number) => ({
+            segmentNumber: index + 1,
+            flightNumber: segment.flightNumber || '',
+            airline: segment?.airline?.id || '',
+            luggageKG: segment.luggageKG || 0,
+            from: {
+              airport: segment?.from?.airport?.id || null,
+              city: segment?.from?.city?.id || '',
+              date: segment?.from?.date || '',
+              hour: segment?.from?.hour || '',
+            },
+            to: {
+              airport: segment?.to?.airport?.id || null,
+              city: segment?.to?.city?.id || '',
+              date: segment?.to?.date || '',
+              hour: segment?.to?.hour || '',
+            },
+            durationMinutes: segment.durationMinutes || 0,
+            class: segment?.class || '',
+          }));
+
+        // Update only the departure flight
+        const flightData = {
+          flightType: flights[editingFlightIndex]?.flightType,
+          flightNumber: updatedFlight?.flightNumber || '',
+          segments: mapSegments(updatedFlight?.segments || []),
+          class: updatedFlight?.class || 'Economic',
+        };
+        await updateFlight(flights[editingFlightIndex]?.flightId, flightData);
+      }
+    }
+    catch (error) {
+      console.error('Error saving flight:', error);
+    }
+    finally {
+      setEditingFlightIndex(null);
+      setIsFlightModalOpen(false);
+    }
   };
 
   return (
@@ -408,7 +521,7 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
             </div>
 
             <div>
-              {flights.map((field, index) => (
+              {flights.map((field: any, index: number) => (
                 <div className="mb-3 w-full lg:w-1/2" key={field.id}>
                   <div
                     className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
@@ -432,10 +545,11 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                     )}
 
                     {flights.length > 1 && (
-                      <div className="hover:cursor-pointer" onClick={() => removeflight(index)}>
-                        <TrashIcon borderColor="#F04438" />
+                      <div className="hover:cursor-pointer" onClick={() => handleEditFlight(index)}>
+                        <Edit borderColor="#F04438" />
                       </div>
                     )}
+
                   </div>
                   <div>
                     <AmadeusAirlineCard
@@ -448,6 +562,17 @@ export default function EditOfferForm({ offer, locale }: { offer: IOfferDetail; 
                 </div>
               ))}
             </div>
+            {isFlightModalOpen && editingFlightIndex !== null && (
+              <AmadeusFlightDrawer
+                isOpen={isFlightModalOpen}
+                onClose={() => setIsFlightModalOpen(false)}
+                title={t('flight')}
+                locale={locale}
+                flights={amadeusFlights}
+                flightLoading={flightLoading}
+                onFlightSelect={handleFlightSave}
+              />
+            )}
           </div>
 
         </form>

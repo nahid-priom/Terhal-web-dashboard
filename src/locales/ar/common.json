@@ -240,7 +240,11 @@
     "laundry": "خدمة غسيل الملابس",
     "freeParkingOnPremises": "موقف سيارات مجاني في الموقع",
     "luggageDropoffAllowed": "السماح بترك الأمتعة",
-    "buildingStaff": "طاقم المبنى"
+    "buildingStaff": "طاقم المبنى",
+    "manualMode": "يدوي",
+    "amadeusMode": "أماديوس",
+    "all": "الجميع",
+    "addFlight": "إضافة رحلة"
   },
   "Agency": {
     "agencies": "المكاتب",

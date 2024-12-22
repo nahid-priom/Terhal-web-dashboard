@@ -434,10 +434,10 @@ export default function OfferDetails({
                                     : flight.segments[index + 1]?.from?.city?.label}
                                 </div>
                               </div>
-                              <div
-                                className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
-                              >
-                              </div>
+                              {/* <div */}
+                              {/*  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]" */}
+                              {/* > */}
+                              {/* </div> */}
                             </div>
                           )}
                         </div>

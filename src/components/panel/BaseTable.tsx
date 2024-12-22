@@ -119,9 +119,9 @@ export default function BaseTable<TData, TValue>({
 
   return (
     <div>
-      <div className="flex w-full items-center justify-between">
+      <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
         {SearchAction && (
-          <form action="" className="mb-5 w-full min-w-[200px] lg:w-1/3">
+          <form action="" className="w-full min-w-[200px] lg:w-1/3">
             <Input
               name="search"
               placeholder={a('search')}
@@ -135,7 +135,7 @@ export default function BaseTable<TData, TValue>({
         )}
 
         {dateFilter && (
-          <div className="mb-5 flex w-full justify-end xl:w-1/4">
+          <div className="flex w-full justify-end lg:w-1/4">
             <RangeDatePicker
               locale={locale}
               name="dateRange"

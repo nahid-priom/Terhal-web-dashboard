@@ -240,7 +240,11 @@
     "laundry": "Laundry",
     "freeParkingOnPremises": "Free Parking on Premises",
     "luggageDropoffAllowed": "Luggage Dropoff Allowed",
-    "buildingStaff": "Building Staff"
+    "buildingStaff": "Building Staff",
+    "manualMode": "Manual",
+    "amadeusMode": "Amadeus",
+    "all": "All",
+    "addFlight": "Add Flight"
   },
   "Agency": {
     "agencies": "Agencies",

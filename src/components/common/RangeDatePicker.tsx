@@ -16,12 +16,12 @@ interface RangeDatePickerProps {
 }
 
 export default function RangeDatePicker({
-                                          locale,
-                                          name,
-                                          range,
-                                          setValue,
-                                          isDateRangeSet,
-                                        }: RangeDatePickerProps) {
+  locale,
+  name,
+  range,
+  setValue,
+  isDateRangeSet,
+}: RangeDatePickerProps) {
   const [open, setOpen] = useState(false);
 
   function handleChange(ranges: RangeKeyDict) {
@@ -47,37 +47,37 @@ export default function RangeDatePicker({
   }
 
   return (
-      <div className="relative w-fit">
-        <button
-            className="h-14 w-full rounded-xl border p-3 text-left"
-            onClick={() => setOpen(!open)}
+    <div className="relative w-full  lg:w-fit">
+      <button
+        className="h-14 w-full rounded-xl border p-3 text-left"
+        onClick={() => setOpen(!open)}
+      >
+        {isDateRangeSet
+          ? formatDateRange(range.startDate!, range.endDate!)
+          : `${a('select_date')}`}
+      </button>
+      {open && (
+        <div
+          dir="ltr"
+          className={
+            'absolute z-50 bg-white shadow p-2 rounded mt-2 '
+            + `${locale === 'ar' ? 'left-0' : 'right-0'}`
+          }
         >
-          {isDateRangeSet
-              ? formatDateRange(range.startDate!, range.endDate!)
-              : `${a('select_date')}`}
-        </button>
-        {open && (
-            <div
-                dir="ltr"
-                className={
-                    'absolute z-50 bg-white shadow p-2 rounded mt-2 ' +
-                    `${locale === 'ar' ? 'left-0' : 'right-0'}`
-                }
-            >
-              <DateRange
-                  ranges={[
-                    {
-                      startDate: range.startDate || undefined,
-                      endDate: range.endDate || undefined,
-                      key: 'selection',
-                    },
-                  ]}
-                  onChange={handleChange}
-                  moveRangeOnFirstSelection={false}
-                  rangeColors={['#4F46E5']}
-              />
-            </div>
-        )}
-      </div>
+          <DateRange
+            ranges={[
+              {
+                startDate: range.startDate || undefined,
+                endDate: range.endDate || undefined,
+                key: 'selection',
+              },
+            ]}
+            onChange={handleChange}
+            moveRangeOnFirstSelection={false}
+            rangeColors={['#4F46E5']}
+          />
+        </div>
+      )}
+    </div>
   );
 }
