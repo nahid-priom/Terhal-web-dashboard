@@ -19,8 +19,8 @@ const Drawer: React.FC<DrawerProps> = ({
   const positionClasses: Record<'top' | 'bottom' | 'left' | 'right', string> = {
     top: 'top-0 left-0 right-0 h-[300px]',
     bottom: 'bottom-0 left-0 right-0 h-[300px]',
-    left: 'top-0 ltr:left-0 rtl:right-0 bottom-0 w-full lg:w-2/3 xl:w-1/2 2xl:w-2/6',
-    right: 'top-0 ltr:right-0 rtl:left-0 bottom-0 w-full lg:w-2/3 xl:w-1/2 2xl:w-2/6',
+    left: 'top-0 left-0 bottom-0 w-full lg:w-2/3 xl:w-1/2 2xl:w-2/6',
+    right: 'top-0 right-0 bottom-0 w-full lg:w-2/3 xl:w-1/2 2xl:w-2/6',
   };
 
   return (
