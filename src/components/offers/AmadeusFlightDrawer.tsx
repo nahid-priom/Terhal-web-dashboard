@@ -85,63 +85,67 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       />
       {/* Drawer Content */}
       <div
-        className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} h-full w-[30%] overflow-auto bg-white shadow-lg`}
+        className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
       >
-        <div className="p-6">
-          {title && <div className="mb-4 text-lg font-medium">{title}</div>}
+        <div className="flex flex-col justify-between p-6">
           <div>
-            <div className="my-4 flex w-full gap-3">
-              <div className="w-1/2 lg:w-4/5">
-                <AirlineSelect
-                  airlines={uniqueAirlines}
-                  locale={locale}
-                  value={airlineCode}
-                  onChange={setAirlineCode}
-                />
-              </div>
-              <div className="w-1/2 lg:w-1/5">
-                <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+            {title && <div className="mb-4 text-lg font-medium">{title}</div>}
+            <div>
+              <div className="my-4 flex w-full gap-3">
+                <div className="w-1/2 lg:w-4/5">
+                  <AirlineSelect
+                    airlines={uniqueAirlines}
+                    locale={locale}
+                    value={airlineCode}
+                    onChange={setAirlineCode}
+                  />
+                </div>
+                <div className="w-1/2 lg:w-1/5">
+                  <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+                </div>
               </div>
             </div>
+            {handleSearch && (
+              <Button
+                className="h-14 w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
+                type="button"
+                onClick={handleSearch}
+              >
+                {title}
+              </Button>
+            )}
+            <div className="my-3">
+              {flightLoading
+                ? (
+                    <div className="relative">
+                      <Spinner />
+                    </div>
+                  )
+                : (
+                    <div className={filteredFlights.length > 0 ? 'h-[68vh] overflow-auto' : ''}>
+                      {filteredFlights.map((flight: any) => (
+                        <AmadeusAirlineCard
+                          key={flight?.id}
+                          data={flight}
+                          locale={locale}
+                          isSelected={selectedFlight?.id === flight.id}
+                          onClick={() => setSelectedFlight(flight)}
+                        />
+                      ))}
+                    </div>
+                  )}
+            </div>
           </div>
-          {handleSearch && (
+
+          {selectedFlight && (
             <Button
               className="h-14 w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
               type="button"
-              onClick={handleSearch}
+              onClick={handleSave}
             >
-              {title}
+              {a('save')}
             </Button>
           )}
-          <div className="my-3">
-            {flightLoading
-              ? (
-                  <div className="relative">
-                    <Spinner />
-                  </div>
-                )
-              : (
-                  <div className={filteredFlights.length > 0 ? 'h-[68vh] overflow-auto' : ''}>
-                    {filteredFlights.map((flight: any) => (
-                      <AmadeusAirlineCard
-                        key={flight?.id}
-                        data={flight}
-                        locale={locale}
-                        isSelected={selectedFlight?.id === flight.id}
-                        onClick={() => setSelectedFlight(flight)}
-                      />
-                    ))}
-                  </div>
-                )}
-          </div>
-
-          <Button
-            className="h-14 w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
-            type="button"
-            onClick={handleSave}
-          >
-            {a('save')}
-          </Button>
         </div>
       </div>
     </div>
