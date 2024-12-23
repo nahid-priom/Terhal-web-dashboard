@@ -594,431 +594,436 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('hotel')}
-                </div>
-
-                <div className="w-full lg:w-2/4 lg:min-w-[450px]">
+              {form.watch('fromCode') && form.watch('toCode') && (
+                <div>
                   <div
-                    className="mb-5 flex items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('hotel')}
+                  </div>
+
+                  <div className="w-full lg:w-2/4 lg:min-w-[450px]">
+                    <div
+                      className="mb-5 flex items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
+                    >
+                      <Checkbox name="withoutHotel" />
+                      <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                        {t('without_hotel')}
+                      </Label>
+                    </div>
+
+                    <div className="mb-4 w-full">
+                      <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                    </div>
+                    <div className="w-full">
+                      <RoomTypeSelect form={form} name="servicesIncluded.hotel.roomType" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {form.watch('fromCode') && form.watch('toCode') && (
+                <div>
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('flight')}
+                  </div>
+
+                  <div
+                    className="mb-5 flex  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
                   >
                     <Checkbox name="withoutHotel" />
                     <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t('without_hotel')}
+                      {t('without_flight')}
                     </Label>
                   </div>
 
-                  <div className="mb-4 w-full">
-                    <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
-                  </div>
-                  <div className="w-full">
-                    <RoomTypeSelect form={form} name="servicesIncluded.hotel.roomType" />
-                  </div>
-                </div>
-              </div>
+                  <div className="mb-3 flex w-full rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-1  lg:w-1/2">
+                    <div
+                      className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${
+                        flightSearchType === 'Manual' ? 'bg-[#497D83] text-white' : ''
+                      }`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setFlightSearchType('Manual')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setFlightSearchType('Manual');
+                        }
+                      }}
+                    >
+                      {t('manualMode')}
+                    </div>
+                    <div
+                      className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${
+                        flightSearchType === 'Amadeus' ? 'bg-[#497D83] text-white' : ''
+                      }`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setFlightSearchType('Amadeus')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setFlightSearchType('Amadeus');
+                        }
+                      }}
+                    >
+                      {t('amadeusMode')}
+                    </div>
 
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('flight')}
-                </div>
-
-                <div
-                  className="mb-5 flex  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-                >
-                  <Checkbox name="withoutHotel" />
-                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                    {t('without_flight')}
-                  </Label>
-                </div>
-
-                <div className="mb-3 flex w-full rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-1  lg:w-1/2">
-                  <div
-                    className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${
-                      flightSearchType === 'Manual' ? 'bg-[#497D83] text-white' : ''
-                    }`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setFlightSearchType('Manual')}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        setFlightSearchType('Manual');
-                      }
-                    }}
-                  >
-                    {t('manualMode')}
-                  </div>
-                  <div
-                    className={`w-1/2 rounded-md p-3 text-center text-sm hover:cursor-pointer hover:bg-[#497D83] hover:text-white ${
-                      flightSearchType === 'Amadeus' ? 'bg-[#497D83] text-white' : ''
-                    }`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setFlightSearchType('Amadeus')}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        setFlightSearchType('Amadeus');
-                      }
-                    }}
-                  >
-                    {t('amadeusMode')}
                   </div>
 
-                </div>
+                  {flightSearchType === 'Amadeus' ? (
+                    <div className="w-full lg:w-1/2">
+                      {/* Departure Modal */}
+                      <div>
+                        <div className="my-4 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Departure />
+                            <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
+                          </div>
 
-                {flightSearchType === 'Amadeus' ? (
-                  <div className="w-full lg:w-1/2">
-                    {/* Departure Modal */}
-                    <div>
-                      <div className="my-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
+                          <Button
+                            className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
+                            type="button"
+                            onClick={() => setIsDepartureModalOpen(true)}
+                          >
+                            <Plus />
+
+                            {t('addFlight')}
+                          </Button>
                         </div>
+                        {selectedDepartureFlight && (
+                          <AmadeusAirlineCard
+                            key={selectedDepartureFlight?.id}
+                            data={selectedDepartureFlight}
+                            locale={locale}
+                          />
+                        )}
 
-                        <Button
-                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
-                          type="button"
-                          onClick={() => setIsDepartureModalOpen(true)}
-                        >
-                          <Plus />
-
-                          {t('addFlight')}
-                        </Button>
+                        <AmadeusFlightDrawer
+                          isOpen={isDepartureModalOpen}
+                          onClose={setIsDepartureModalOpen}
+                          position="left"
+                          title={a('searchByAmadeus')}
+                          locale={locale}
+                          flights={amadeusFlights}
+                          flightLoading={flightLoading}
+                          handleSearch={departureAmadeusSearch}
+                          onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
+                        />
                       </div>
+
+                      {/* Divider */}
+                      <div className="my-3 h-px w-full bg-[#497D83]"></div>
+
+                      {/* Return Modal */}
                       {selectedDepartureFlight && (
-                        <AmadeusAirlineCard
-                          key={selectedDepartureFlight?.id}
-                          data={selectedDepartureFlight}
-                          locale={locale}
-                        />
-                      )}
-
-                      <AmadeusFlightDrawer
-                        isOpen={isDepartureModalOpen}
-                        onClose={setIsDepartureModalOpen}
-                        position="left"
-                        title={a('searchByAmadeus')}
-                        locale={locale}
-                        flights={amadeusFlights}
-                        flightLoading={flightLoading}
-                        handleSearch={departureAmadeusSearch}
-                        onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
-                      />
-                    </div>
-
-                    {/* Divider */}
-                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
-
-                    {/* Return Modal */}
-                    <div>
-
-                      <div className="my-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
-                        </div>
-
-                        <Button
-                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
-                          type="button"
-                          onClick={() => setIsReturnModalOpen(true)}
-                        >
-                          <Plus />
-
-                          {t('addFlight')}
-                        </Button>
-                      </div>
-                      {selectedReturnFlight && (
-                        <AmadeusAirlineCard
-                          key={selectedReturnFlight?.id}
-                          data={selectedReturnFlight}
-                          locale={locale}
-                        />
-                      )}
-                      <AmadeusFlightDrawer
-                        isOpen={isReturnModalOpen}
-                        onClose={setIsReturnModalOpen}
-                        position="left"
-                        title={a('searchByAmadeus')}
-                        locale={locale}
-                        flights={amadeusReturnFlights}
-                        flightLoading={returnFlightLoading}
-                        handleSearch={returnAmadeusSearch}
-                        onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    {/* View for other flightSearchTypes */}
-                    <div>
-                      {departure.map((field, index) => (
-                        <div className="mb-3" key={field.id}>
-                          <div
-                            className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2"
-                          >
-                            <div className="flex items-center gap-2">
-                              <Departure />
-                              <div className="text-2xl font-semibold text-[#497D83]  ">
-                                {t('departure')}
-                                {' '}
-                                {departure.length > 1 && <span>{index + 1}</span>}
-                              </div>
-                            </div>
-                            {departure.length > 1 && (
-                              <div className="hover:cursor-pointer" onClick={() => removeDeparture(index)}>
-                                <TrashIcon borderColor="#F04438" />
-                              </div>
-                            )}
-                          </div>
-                          <div>
-                            <div className="w-full">
-                              <div className="flex w-full flex-wrap gap-4">
-                                <div className="w-full lg:w-1/5">
-                                  <AirlineSelect
-                                    form={form}
-                                    locale={locale}
-                                    airlines={airlines.departure || []}
-                                    name={`servicesIncluded.flights.0.segments.${index}.airline`}
-                                    getAirlines={search => getAirlines('departure', search)}
-                                  />
-                                </div>
-
-                                <div className="w-full lg:w-[14%]">
-                                  <FlightTypeSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.0.segments.${index}.class`}
-                                  />
-                                </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <KQTypeSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.0.segments.${index}.luggageKG`}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="my-3 text-lg font-medium leading-6 text-black">
-                              {t('from_where')}
-                            </div>
-
-                            <div className="w-full">
-                              <div className="flex flex-wrap gap-4 ">
-                                <div className="w-full lg:w-1/5">
-                                  <AirportSelect
-                                    form={form}
-                                    locale={locale}
-                                    airports={airports.departureFrom || []}
-                                    name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
-                                    getAirports={search => getAirports('departureFrom', search)}
-                                  />
-                                </div>
-
-                                <div className="w-full lg:w-[14%]">
-                                  <DatePickerField
-                                    label={t('date')}
-                                    name={`servicesIncluded.flights.0.segments.${index}.from.date`}
-                                    form={form}
-                                    locale={locale}
-                                  />
-                                </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <HoursSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.0.segments.${index}.from.hour`}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
-                              {t('to_where')}
-                            </div>
-
-                            <div className="w-full">
-                              <div className="flex flex-wrap gap-4">
-                                <div className="w-full lg:w-1/5">
-                                  <AirportSelect
-                                    form={form}
-                                    locale={locale}
-                                    airports={airports.departureTo || []}
-                                    name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
-                                    getAirports={search => getAirports('departureTo', search)}
-                                  />
-                                </div>
-
-                                <div className="w-full lg:w-[14%]">
-                                  <DatePickerField
-                                    label={t('date')}
-                                    name={`servicesIncluded.flights.0.segments.${index}.to.date`}
-                                    form={form}
-                                    locale={locale}
-                                  />
-                                </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <HoursSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.0.segments.${index}.to.hour`}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                      <div
-                        className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
-                        onClick={addSegment}
-                      >
-                        <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
-                          <Plus />
-                        </div>
-                        <div className="text-base font-normal text-[#667085]">
-                          {t('additional_stops')}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      {inbound.map((field, index) => (
-                        <div className="mb-3" key={field.id}>
-
-                          <div
-                            className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
-                          >
+                        <div>
+                          <div className="my-4 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Return />
-                              <div className="text-2xl font-semibold text-[#497D83]  ">
-                                {t('return')}
-                                {' '}
-                                {inbound.length > 1 && <span>{index + 1}</span>}
-                              </div>
+                              <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
                             </div>
-                            {inbound.length > 1
-                            && (
-                              <div className="hover:cursor-pointer" onClick={() => removeInbound(index)}>
-                                <TrashIcon borderColor="#F04438" />
-                              </div>
-                            )}
+
+                            <Button
+                              className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
+                              type="button"
+                              onClick={() => setIsReturnModalOpen(true)}
+                            >
+                              <Plus />
+
+                              {t('addFlight')}
+                            </Button>
                           </div>
-                          <div>
-                            <div className="w-full">
-                              <div className="flex w-full flex-wrap gap-4">
-                                <div className="w-full lg:w-1/5">
-                                  <AirlineSelect
-                                    form={form}
-                                    locale={locale}
-                                    airlines={airlines.return || []}
-                                    name={`servicesIncluded.flights.1.segments.${index}.airline`}
-                                    getAirlines={search => getAirlines('return', search)}
-                                  />
-                                </div>
-
-                                <div className="w-full lg:w-[14%]">
-                                  <FlightTypeSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.1.segments.${index}.class`}
-                                  />
-                                </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <KQTypeSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.1.segments.${index}.luggageKG`}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="my-3 text-lg font-medium leading-6 text-black">
-                              {t('from_where')}
-                            </div>
-
-                            <div className="w-full">
-                              <div className="flex flex-wrap gap-4">
-                                <div className="w-full lg:w-1/5">
-                                  <AirportSelect
-                                    form={form}
-                                    locale={locale}
-                                    airports={airports.returnFrom || []}
-                                    name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
-                                    getAirports={search => getAirports('returnFrom', search)}
-                                  />
-
-                                </div>
-
-                                <div className="w-full lg:w-[14%]">
-                                  <DatePickerField
-                                    label={t('date')}
-                                    name={`servicesIncluded.flights.1.segments.${index}.from.date`}
-                                    form={form}
-                                    locale={locale}
-                                  />
-                                </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <HoursSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.1.segments.${index}.from.hour`}
-                                  />
+                          {selectedReturnFlight && (
+                            <AmadeusAirlineCard
+                              key={selectedReturnFlight?.id}
+                              data={selectedReturnFlight}
+                              locale={locale}
+                            />
+                          )}
+                          <AmadeusFlightDrawer
+                            isOpen={isReturnModalOpen}
+                            onClose={setIsReturnModalOpen}
+                            position="left"
+                            title={a('searchByAmadeus')}
+                            locale={locale}
+                            flights={amadeusReturnFlights}
+                            flightLoading={returnFlightLoading}
+                            handleSearch={returnAmadeusSearch}
+                            onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div>
+                      {/* View for other flightSearchTypes */}
+                      <div>
+                        {departure.map((field, index) => (
+                          <div className="mb-3" key={field.id}>
+                            <div
+                              className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 lg:w-1/2"
+                            >
+                              <div className="flex items-center gap-2">
+                                <Departure />
+                                <div className="text-2xl font-semibold text-[#497D83]  ">
+                                  {t('departure')}
+                                  {' '}
+                                  {departure.length > 1 && <span>{index + 1}</span>}
                                 </div>
                               </div>
-                            </div>
-
-                            <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
-                              {t('to_where')}
-                            </div>
-
-                            <div className="w-full">
-                              <div className="flex flex-wrap gap-4">
-                                <div className="w-full lg:w-1/5">
-                                  <AirportSelect
-                                    form={form}
-                                    locale={locale}
-                                    airports={airports.returnTo || []}
-                                    name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
-                                    getAirports={search => getAirports('returnTo', search)}
-                                  />
+                              {departure.length > 1 && (
+                                <div className="hover:cursor-pointer" onClick={() => removeDeparture(index)}>
+                                  <TrashIcon borderColor="#F04438" />
                                 </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <DatePickerField
-                                    label={t('date')}
-                                    name={`servicesIncluded.flights.1.segments.${index}.to.date`}
-                                    form={form}
-                                    locale={locale}
-                                  />
+                              )}
+                            </div>
+                            <div>
+                              <div className="w-full">
+                                <div className="flex w-full flex-wrap gap-4">
+                                  <div className="w-full lg:w-1/5">
+                                    <AirlineSelect
+                                      form={form}
+                                      locale={locale}
+                                      airlines={airlines.departure || []}
+                                      name={`servicesIncluded.flights.0.segments.${index}.airline`}
+                                      getAirlines={search => getAirlines('departure', search)}
+                                    />
+                                  </div>
+
+                                  <div className="w-full lg:w-[14%]">
+                                    <FlightTypeSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.0.segments.${index}.class`}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <KQTypeSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.0.segments.${index}.luggageKG`}
+                                    />
+                                  </div>
                                 </div>
-                                <div className="w-full lg:w-[14%]">
-                                  <HoursSelect
-                                    form={form}
-                                    name={`servicesIncluded.flights.1.segments.${index}.to.hour`}
-                                  />
+                              </div>
+
+                              <div className="my-3 text-lg font-medium leading-6 text-black">
+                                {t('from_where')}
+                              </div>
+
+                              <div className="w-full">
+                                <div className="flex flex-wrap gap-4 ">
+                                  <div className="w-full lg:w-1/5">
+                                    <AirportSelect
+                                      form={form}
+                                      locale={locale}
+                                      airports={airports.departureFrom || []}
+                                      name={`servicesIncluded.flights.0.segments.${index}.from.airport`}
+                                      getAirports={search => getAirports('departureFrom', search)}
+                                    />
+                                  </div>
+
+                                  <div className="w-full lg:w-[14%]">
+                                    <DatePickerField
+                                      label={t('date')}
+                                      name={`servicesIncluded.flights.0.segments.${index}.from.date`}
+                                      form={form}
+                                      locale={locale}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <HoursSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.0.segments.${index}.from.hour`}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
+                                {t('to_where')}
+                              </div>
+
+                              <div className="w-full">
+                                <div className="flex flex-wrap gap-4">
+                                  <div className="w-full lg:w-1/5">
+                                    <AirportSelect
+                                      form={form}
+                                      locale={locale}
+                                      airports={airports.departureTo || []}
+                                      name={`servicesIncluded.flights.0.segments.${index}.to.airport`}
+                                      getAirports={search => getAirports('departureTo', search)}
+                                    />
+                                  </div>
+
+                                  <div className="w-full lg:w-[14%]">
+                                    <DatePickerField
+                                      label={t('date')}
+                                      name={`servicesIncluded.flights.0.segments.${index}.to.date`}
+                                      form={form}
+                                      locale={locale}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <HoursSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.0.segments.${index}.to.hour`}
+                                    />
+                                  </div>
                                 </div>
                               </div>
                             </div>
                           </div>
+                        ))}
+                        <div
+                          className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
+                          onClick={addSegment}
+                        >
+                          <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
+                            <Plus />
+                          </div>
+                          <div className="text-base font-normal text-[#667085]">
+                            {t('additional_stops')}
+                          </div>
+                        </div>
+                      </div>
 
-                        </div>
-                      ))}
-                      <div
-                        className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
-                        onClick={addSegmentInbound}
-                      >
-                        <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
-                          <Plus />
-                        </div>
-                        <div className="text-base font-normal text-[#667085]">
-                          {t('additional_stops')}
+                      <div>
+                        {inbound.map((field, index) => (
+                          <div className="mb-3" key={field.id}>
+
+                            <div
+                              className="mb-3 flex w-1/2 items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3"
+                            >
+                              <div className="flex items-center gap-2">
+                                <Return />
+                                <div className="text-2xl font-semibold text-[#497D83]  ">
+                                  {t('return')}
+                                  {' '}
+                                  {inbound.length > 1 && <span>{index + 1}</span>}
+                                </div>
+                              </div>
+                              {inbound.length > 1
+                              && (
+                                <div className="hover:cursor-pointer" onClick={() => removeInbound(index)}>
+                                  <TrashIcon borderColor="#F04438" />
+                                </div>
+                              )}
+                            </div>
+                            <div>
+                              <div className="w-full">
+                                <div className="flex w-full flex-wrap gap-4">
+                                  <div className="w-full lg:w-1/5">
+                                    <AirlineSelect
+                                      form={form}
+                                      locale={locale}
+                                      airlines={airlines.return || []}
+                                      name={`servicesIncluded.flights.1.segments.${index}.airline`}
+                                      getAirlines={search => getAirlines('return', search)}
+                                    />
+                                  </div>
+
+                                  <div className="w-full lg:w-[14%]">
+                                    <FlightTypeSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.1.segments.${index}.class`}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <KQTypeSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.1.segments.${index}.luggageKG`}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="my-3 text-lg font-medium leading-6 text-black">
+                                {t('from_where')}
+                              </div>
+
+                              <div className="w-full">
+                                <div className="flex flex-wrap gap-4">
+                                  <div className="w-full lg:w-1/5">
+                                    <AirportSelect
+                                      form={form}
+                                      locale={locale}
+                                      airports={airports.returnFrom || []}
+                                      name={`servicesIncluded.flights.1.segments.${index}.from.airport`}
+                                      getAirports={search => getAirports('returnFrom', search)}
+                                    />
+
+                                  </div>
+
+                                  <div className="w-full lg:w-[14%]">
+                                    <DatePickerField
+                                      label={t('date')}
+                                      name={`servicesIncluded.flights.1.segments.${index}.from.date`}
+                                      form={form}
+                                      locale={locale}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <HoursSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.1.segments.${index}.from.hour`}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
+                                {t('to_where')}
+                              </div>
+
+                              <div className="w-full">
+                                <div className="flex flex-wrap gap-4">
+                                  <div className="w-full lg:w-1/5">
+                                    <AirportSelect
+                                      form={form}
+                                      locale={locale}
+                                      airports={airports.returnTo || []}
+                                      name={`servicesIncluded.flights.1.segments.${index}.to.airport`}
+                                      getAirports={search => getAirports('returnTo', search)}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <DatePickerField
+                                      label={t('date')}
+                                      name={`servicesIncluded.flights.1.segments.${index}.to.date`}
+                                      form={form}
+                                      locale={locale}
+                                    />
+                                  </div>
+                                  <div className="w-full lg:w-[14%]">
+                                    <HoursSelect
+                                      form={form}
+                                      name={`servicesIncluded.flights.1.segments.${index}.to.hour`}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
+                        ))}
+                        <div
+                          className="my-5 flex w-fit flex-col items-center justify-center gap-3 rounded-xl bg-[#F2F4F7] p-3 hover:cursor-pointer"
+                          onClick={addSegmentInbound}
+                        >
+                          <div className="flex size-8 items-center justify-center rounded-lg bg-[#DEEBED]">
+                            <Plus />
+                          </div>
+                          <div className="text-base font-normal text-[#667085]">
+                            {t('additional_stops')}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
           </form>
         </Form>
@@ -1320,10 +1325,10 @@ function DestinationSelect({
                   }
                   const selectedCity = cities.find(city => city.code === value);
                   if (selectedCity) {
-                    form.setValue(name === 'toCode' ? 'to' : 'from', selectedCity.id); // Replace 'otherField' with the target field name
+                    form.setValue(name === 'toCode' ? 'to' : 'from', selectedCity.id);
                   }
                 }}
-                defaultValue={field.value}
+                defaultValue={field.value || ''}
               >
                 <SelectTrigger className={`h-14 ${
                   error ? 'border-red-500 focus:ring-red-500' : ''
