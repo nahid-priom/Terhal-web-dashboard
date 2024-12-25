@@ -72,8 +72,8 @@ export interface IOfferDetail {
       labelAr: string;
     };
   };
-  startDate: string;
-  endDate: string;
+  startDate: Date;
+  endDate: Date;
   images: string[];
   imagesId: string[];
   status: 'active' | 'deactive';

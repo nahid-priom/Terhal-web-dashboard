@@ -80,6 +80,8 @@ export default function CreateOfferForm(props: any) {
       name: '',
       returnHour: '0',
       hour: '0',
+      startDate: new Date(),
+      endDate: new Date(),
       price: {
         adult: undefined,
         children: undefined,
@@ -312,9 +314,10 @@ export default function CreateOfferForm(props: any) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
+    const endDate = form.getValues('endDate');
     const adults = 2;
 
-    // Validate required fields
+    // Validate required fields and date order
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
@@ -322,30 +325,30 @@ export default function CreateOfferForm(props: any) {
       });
       return;
     }
-    let params: any = {
+    if (endDate && new Date(startDate) > new Date(endDate)) {
+      toast({
+        variant: 'error',
+        description: v('start_date_must_be_before_end_date'),
+      });
+      return;
+    }
+
+    const params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: dateFormatter(startDate as unknown as Date),
       adults: adults.toString(),
     };
 
-    // Construct API query params
-    params = new URLSearchParams(params);
-
     try {
-      // setLoading(true);
-      await getFlights(params.toString());
+      await getFlights(new URLSearchParams(params).toString());
     }
-
     catch (error) {
       console.error('Error fetching flights:', error);
       toast({
         variant: 'error',
         description: 'error fetching data',
       });
-    }
-    finally {
-      // setLoading(false);
     }
   };
 
@@ -353,10 +356,8 @@ export default function CreateOfferForm(props: any) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('endDate');
-    const airlineCode = form.getValues('returnAirlineCode');
     const adults = 2;
 
-    // Validate required fields
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
@@ -364,24 +365,17 @@ export default function CreateOfferForm(props: any) {
       });
       return;
     }
-    let params: any = {
+
+    const params: any = {
       originLocationCode: to,
       destinationLocationCode: from,
       departureDate: dateFormatter(startDate as unknown as Date),
       adults: adults.toString(),
     };
-    if (airlineCode) {
-      params.includedAirlineCodes = airlineCode;
-    }
-
-    // Construct API query params
-    params = new URLSearchParams(params);
 
     try {
-      // setLoading(true);
-      await getReturnFlights(params.toString());
+      await getReturnFlights(new URLSearchParams(params).toString());
     }
-
     catch (error) {
       console.error('Error fetching flights:', error);
       toast({
@@ -389,14 +383,23 @@ export default function CreateOfferForm(props: any) {
         description: 'error fetching data',
       });
     }
-    finally {
-      // setLoading(false);
-    }
   };
 
   const fetchHotelsByCity = async (cityCode: string) => {
     await getHotelsByCity(cityCode);
   };
+
+  useEffect(() => {
+    if (isDepartureModalOpen) {
+      departureAmadeusSearch();
+    }
+  }, [isDepartureModalOpen]);
+
+  useEffect(() => {
+    if (isReturnModalOpen) {
+      returnAmadeusSearch();
+    }
+  }, [isReturnModalOpen]);
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -704,7 +707,7 @@ export default function CreateOfferForm(props: any) {
                         <AmadeusFlightDrawer
                           isOpen={isDepartureModalOpen}
                           onClose={setIsDepartureModalOpen}
-                          position="left"
+                          position={locale === 'ar' ? 'left' : 'right'}
                           title={a('searchByAmadeus')}
                           locale={locale}
                           flights={amadeusFlights}
@@ -1480,7 +1483,7 @@ function AirlineSelect({
                       ))
                     )
                   : (
-                      <SelectItem value="no-results" disabled={true}>{a('no_results_found')}</SelectItem>
+                      <SelectItem value="no-results" disabled>{a('no_results_found')}</SelectItem>
                     )}
               </SelectContent>
             </Select>

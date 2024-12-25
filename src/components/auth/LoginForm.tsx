@@ -2,16 +2,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 
-import { Eye, EyeOff } from '@/components/icons';
+import PhoneInput from '@/components/common/phoneInput';
 import LoginSchema from '@/validations/loginSchema';
 
 import { Button } from '../common/button';
-import { Checkbox } from '../common/checkbox';
-import { Input } from '../common/input';
-import { Label } from '../common/label';
 import { useAuth } from '../hooks/auth/‍useAuth';
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
@@ -19,9 +16,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const t = useTranslations('SignIn');
   const v = useTranslations('ValidationMessages');
   const {
-    register,
     handleSubmit,
-    formState: { errors },
   } = useForm({
     resolver: yupResolver(LoginSchema(v)),
   });
@@ -29,8 +24,6 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const onSubmit = async (data: any) => {
     await loginSubmit(data, params.locale);
   };
-
-  const [showPassword, setShowPassword] = useState(false);
   const DEFAULT_IMAGE = '/images/logo.svg';
 
   return (
@@ -40,12 +33,12 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
           <img src={DEFAULT_IMAGE} alt="logo" />
         </Link>
       </div>
-      <div className="text-center">
-        <h1 className="text-[30px]  font-[600]">
-          {t('title')}
+      <div className="">
+        <h1 className="text-[32px] font-[400]  text-[#3D3D3D]">
+          {t('login_signup')}
         </h1>
-        <p className="text-[16px] font-[400]">
-          {t('description')}
+        <p className="text-[14px] font-[400] text-[#888888]">
+          {t('personalized_experience')}
         </p>
       </div>
       <div className="mt-[24px]">
@@ -53,52 +46,19 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col items-start justify-center gap-[20px]"
         >
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">
-              {t('username_label')}
-            </Label>
-            <Input
-              {...register('username')}
-              error={errors.username}
-              className="w-full"
-            />
-          </div>
-          <div className="relative flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">
-              {t('password_label')}
-            </Label>
-            <Input
-              {...register('password')}
-              type={showPassword ? 'text' : 'password'}
-              error={errors.password}
-            />
-            <span
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[3.7rem] cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
-            >
-              {showPassword ? <EyeOff /> : <Eye />}
-            </span>
-          </div>
-          <div className="mt-[32px] flex w-full items-center justify-between">
-            <div className="flex items-center">
-              <Checkbox name="rememberMe" />
-              <Label className={'mt-[3px] text-[14px] font-[500] text-[#344054] ' + `${params.locale === 'en' ? 'ml-2' : 'mr-2'}`}>
-                {t('remember_me_label')}
-              </Label>
+
+          <div className="w-full">
+            <PhoneInput />
+            <div className="mt-4 text-sm font-normal text-[#888888]">
+              {t('confirmation_message')}
             </div>
-            <Link
-              href="/forget-password"
-              className="text-[14px] font-[600]  text-7cb-500"
-            >
-              {t('forget_password_text')}
-            </Link>
           </div>
           <Button
             disabled={loading}
             type="submit"
-            className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+            className="mt-20 h-14 w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
           >
-            {t('sign_in_button_text')}
+            {t('continue')}
           </Button>
         </form>
       </div>

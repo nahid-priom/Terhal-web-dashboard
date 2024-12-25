@@ -7,7 +7,7 @@ export async function generateMetadata(props: { params: { locale: string } }) {
   //   locale: props.params.locale,
   //   namespace: 'Index',
   // });
-  console.log(props.params.locale)
+  console.log(props.params.locale);
   return {
     title: 'Terhal',
     // title: props.params.locale,
@@ -19,7 +19,7 @@ export async function generateMetadata(props: { params: { locale: string } }) {
 const Index = async (props: { params: { locale: string } }) => {
   unstable_setRequestLocale(props.params.locale);
   return (
-    <div className="">
+    <div className="relative">
       <OffersWrap locale={props.params.locale} />
     </div>
   );

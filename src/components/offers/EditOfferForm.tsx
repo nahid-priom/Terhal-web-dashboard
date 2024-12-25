@@ -568,6 +568,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                 onClose={() => setIsFlightModalOpen(false)}
                 title={t('flight')}
                 locale={locale}
+                position={locale === 'ar' ? 'left' : 'right'}
                 flights={amadeusFlights}
                 flightLoading={flightLoading}
                 onFlightSelect={handleFlightSave}

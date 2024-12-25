@@ -49,6 +49,7 @@
   },
   "ValidationMessages": {
     "cityIsRequired": "City is required",
+    "start_date_must_be_before_end_date": "City is required",
     "nameIsRequired": "Name is required",
     "priceForAdultIsRequired": "Price for adult is required",
     "priceForChildrenIsRequired": "Price for children is required",
@@ -135,7 +136,17 @@
     "remember_me_label": "Remember me for 30 days",
     "forget_password_text": "Forget Password",
     "forget_password_link": "/forget-password",
-    "sign_in_button_text": "Sign In"
+    "sign_in_button_text": "Sign In",
+    "login_signup": "Log in or sign up",
+    "personalized_experience": "Log in to enjoy a more personalized experience.",
+    "confirmation_message": "We will call or text to confirm your number.",
+    "verify_phone": "Verify phone number",
+    "otp_message": "You only have to enter an OTP code we sent via SMS to your registered phone number.",
+    "setup_profile": "There's so much to discover out there, but let's start by setting up your profile first.",
+    "resend_code": "Resend code",
+    "continue": "Continue",
+    "welcome": "Welcome",
+    "lets_go": "Let's go"
   },
   "SignUp": {
     "meta_title": "Sign up",
