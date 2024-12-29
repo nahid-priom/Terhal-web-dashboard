@@ -80,7 +80,11 @@
     "toWhereIsRequired": "To Where is Required",
     "offerTypeIsRequired": "Offer Type is Required",
     "typeOfPackageIsRequired": "Type of Package is Required",
-    "please_fill_all_fields": "Please fill all fields (from, to, start date)"
+    "please_fill_all_fields": "Please fill all fields (from, to, start date)",
+    "invalidPhoneNumber": "The phone number is invalid.",
+    "phoneNumberIsRequired": "The phone number is required.",
+    "invalidOtp": "The OTP must be a 6-digit number.",
+    "otpIsRequired": "The OTP is required."
   },
   "BaseTemplate": {
     "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
@@ -146,7 +150,9 @@
     "resend_code": "Resend code",
     "continue": "Continue",
     "welcome": "Welcome",
-    "lets_go": "Let's go"
+    "lets_go": "Let's go",
+    "loading": "loading",
+    "dashboardLogin": "Login to Dashboard"
   },
   "SignUp": {
     "meta_title": "Sign up",
@@ -344,6 +350,35 @@
     "discount": "Discount",
     "discountPercentage": "Discount %",
     "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
-    "respondToIt": "Respond to it"
+    "respondToIt": "Respond to it",
+    "active_request" : "Active request",
+    "close_request" : "Close request",
+    "responses" : "Responses",
+    "from" : "From",
+    "to" : "To",
+    "number_of_travelers" : "Number of travelers",
+    "booking_type" : "Booking type",
+    "send_new_request" : "Send New Request",
+    "no_requests_yet" : "No requests yet",
+    "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
+    "request_details" : "Request Details",
+    "note_from_you" : "Note from you",
+    "list_of_responses" : "List of responses",
+    "departure" : "Departure",
+    "return" : "Return",
+    "class" : "Class",
+    "total_price" : "Total price",
+    "ticket_details" : "Ticket details",
+    "departure_details" : "Departure details",
+    "arrival_details" : "Arrival details",
+    "hotel_details" : "Hotel details",
+    "pay" : "pay",
+    "auto" : "Auto",
+    "manual" : "Manual",
+    "full_name" : "Full Name",
+    "date_of_birth" : "Date of birth",
+    "passport_number" : "Passport number",
+    "expiration_date" : "Expiration date",
+    "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline."
   }
 }

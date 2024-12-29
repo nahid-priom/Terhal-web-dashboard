@@ -2,9 +2,6 @@ import * as Select from '@radix-ui/react-select';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import React, { useState } from 'react';
 
-import { cn } from '@/libs/utils';
-
-// Add flags using emoji or external assets
 const countries = [
   { code: '+1', name: 'United States', flag: '🇺🇸' },
   { code: '+44', name: 'United Kingdom', flag: '🇬🇧' },
@@ -13,26 +10,43 @@ const countries = [
   { code: '+91', name: 'India', flag: '🇮🇳' },
 ];
 
-const PhoneInput: React.FC = () => {
-  const [selectedCountry, setSelectedCountry] = useState<any>(countries[0]);
-  const [phoneNumber, setPhoneNumber] = useState('');
+interface PhoneInputProps {
+  countryCode: string;
+  phoneNumber: string;
+  onChange: (fullPhone: string) => void;
+  errorMessage?: string;
+}
+
+const PhoneInput: React.FC<PhoneInputProps> = ({
+  countryCode,
+  phoneNumber,
+  onChange,
+  errorMessage,
+}) => {
+  const [localCountryCode, setLocalCountryCode] = useState(countryCode);
+  const [localPhone, setLocalPhone] = useState(phoneNumber);
+
+  const handleCountryChange = (newCode: string) => {
+    setLocalCountryCode(newCode);
+    onChange(`${newCode}${localPhone}`);
+  };
+
+  const handlePhoneChange = (newNumber: string) => {
+    const sanitizedNumber = newNumber.replace(/\D/g, ''); // Remove non-numeric characters
+    setLocalPhone(sanitizedNumber);
+    onChange(`${localCountryCode}${sanitizedNumber}`);
+  };
 
   return (
     <div className="flex w-full items-center overflow-hidden rounded-xl border border-[#5F9AA5] bg-[#F6F6F6]">
       {/* Country Code Selector */}
-      <Select.Root
-        value={selectedCountry.code}
-        onValueChange={(value) => {
-          const country = countries.find(c => c.code === value);
-          if (country) { setSelectedCountry(country); }
-        }}
-      >
+      <Select.Root value={localCountryCode} onValueChange={handleCountryChange}>
         <Select.Trigger
           className="flex h-14 items-center border-r border-r-[#5F9AA5] bg-[#F6F6F6] px-3 py-2 focus:outline-none"
           aria-label="Country Code"
         >
-          <Select.Value aria-label={selectedCountry.flag}>
-            {selectedCountry.flag}
+          <Select.Value>
+            {countries.find(c => c.code === localCountryCode)?.flag || '🇺🇸'}
           </Select.Value>
           <Select.Icon className="ml-2">
             <ChevronDownIcon />
@@ -70,26 +84,21 @@ const PhoneInput: React.FC = () => {
       {/* Phone Number Input */}
       <div className="relative w-full">
         <input
-          type="text"
-          value={phoneNumber}
-          onChange={e => setPhoneNumber(e.target.value)}
-          className={cn(
-            'peer font-medium h-16 w-full text-[#353535] border-input bg-transparent px-3 pt-6 pb-1 text-sm placeholder-transparent focus:outline-none focus:border-ring focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
-          )}
-          placeholder=""
+          type="tel" // Use 'tel' to ensure numeric keyboard on mobile
+          value={localPhone}
+          onChange={e => handlePhoneChange(e.target.value)}
+          className="peer h-16 w-full bg-transparent px-3 pb-1 pt-6 text-sm font-medium text-[#353535] placeholder:text-transparent focus:outline-none"
+          placeholder="Enter your phone number"
         />
         <label
-          className={cn(
-            'font-normal rtl:right-3 ltr:left-3 absolute text-xs top-3 text-muted-foreground transition-all duration-200 ease-in-out text-[#888888]',
-            'peer-placeholder-shown:top-5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-muted-foreground',
-            'peer-focus:top-3 peer-focus:text-xs peer-focus:text-ring',
-            'peer:not(:placeholder-shown):top-3 peer:not(:placeholder-shown):text-xs',
-          )}
+          className="absolute left-3 top-3 text-sm text-gray-500 transition-all duration-200 ease-in-out peer-placeholder-shown:top-5 peer-placeholder-shown:text-gray-400 peer-focus:top-3 peer-focus:text-gray-500"
         >
-          Phone
+          Phone Number
         </label>
       </div>
+      {errorMessage && <p className="mt-1 text-xs text-red-500">{errorMessage}</p>}
     </div>
   );
 };
+
 export default PhoneInput;

@@ -10,7 +10,7 @@ import { Plus, User } from '@/components/icons';
 import LoginSchema from '@/validations/loginSchema';
 
 import { Button } from '../common/button';
-import { useAuth } from '../hooks/auth/‍useAuth';
+import { useAuth } from '../hooks/auth/useAuth';
 
 export default function ProfileForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();

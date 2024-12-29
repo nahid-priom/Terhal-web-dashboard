@@ -5,6 +5,15 @@ export interface ILogin {
   password: string;
 }
 
+export interface ISendOtp {
+  phone: string;
+}
+
+export interface ILoginOtp {
+  phone: string;
+  otp: string;
+}
+
 interface ILoginResp {
   accessToken: string;
   refreshToken: string;
@@ -26,6 +35,14 @@ export default class Auth {
 
   async login(payload: ILogin) {
     return this.axiosInstance.post<ILoginResp>('/auth/login', payload);
+  }
+
+  async sendOtp(payload: ISendOtp) {
+    return this.axiosInstance.post<ILoginResp>('/auth/send-otp', payload);
+  }
+
+  async loginOtp(payload: ILoginOtp) {
+    return this.axiosInstance.post<ILoginResp>('/auth/login-otp', payload);
   }
 
   async revalidateToken(refreshToken: string) {

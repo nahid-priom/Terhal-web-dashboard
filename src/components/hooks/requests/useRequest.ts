@@ -1,45 +1,18 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import type {
-  ICreateUser,
-  IGetAgencySchema,
-  IUserSchema,
-} from '@/apis/users';
-import Users from '@/apis/users';
+import type { IRequest } from '@/apis/request';
+import Requests from '@/apis/request';
+import { useToast } from '@/components/hooks/common/use-toast';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
-import { useToast } from '../common/use-toast';
-
-export interface UserListDataSchema {
-  id: string;
-  username: string;
-  email: string;
-  agencyName: string;
-  role: string;
-  status: string;
-  avatar: string;
-  createdAt: string;
-  offerCount: number;
-}
-
-export interface IGetUserListResp {
-  data: UserListDataSchema[];
-  meta: {
-    page: number;
-    take: number;
-    itemCount: number;
-    pageCount: number;
-    hasPreviousPage: boolean;
-    hasNextPage: boolean;
-  };
-}
-
-export const useRequest = () => {
+export const useRequests = () => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const [requests, setRequests] = useState<IGetAgencySchema['data']>([]);
-  const [meta, setMeta] = useState<IGetUserListResp['meta']>({
+  const [requests, setRequests] = useState<any[]>([]);
+  const [request, setRequest] = useState<IRequest | null>(null);
+  const [meta, setMeta] = useState({
     page: 1,
     take: 10,
     itemCount: 0,
@@ -47,17 +20,80 @@ export const useRequest = () => {
     hasPreviousPage: false,
     hasNextPage: false,
   });
-  const [request, setRequest] = useState<IUserSchema | undefined>(undefined);
-  const users = new Users(axiosInstance);
+  const requestsService = new Requests(axiosInstance);
   const a = useTranslations('Actions');
 
-  const onCreateRequest = async (data: ICreateUser) => {
+  const createRequest = async (data: IRequest) => {
     try {
       setLoading(true);
-      await users.createUser(data);
+      await requestsService.create(data);
       toast({
         variant: 'success',
         description: a('item_created'),
+      });
+    }
+    catch (error: any) {
+      console.error(error);
+      toast({
+        variant: 'error',
+        type: 'foreground',
+        description: error.message,
+      });
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const getRequestById = async (requestId: any) => {
+    try {
+      setLoading(true);
+      const resp = await requestsService.getDetail(requestId);
+      const requestData = extractData<IRequest>(resp);
+      setRequest(requestData);
+    }
+    catch (error: any) {
+      toast({
+        variant: 'error',
+        type: 'foreground',
+        description: error.response?.data?.message || error.message || 'An error occurred',
+      });
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const updateRequest = async (id: string, data: Partial<IRequest>) => {
+    try {
+      setLoading(true);
+      await requestsService.update(id, data);
+      toast({
+        variant: 'success',
+        description: a('item_updated'),
+      });
+      await getRequestById(id);
+    }
+    catch (error: any) {
+      console.error(error);
+      toast({
+        variant: 'error',
+        type: 'foreground',
+        description: error.message,
+      });
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteRequest = async (requestId: string) => {
+    try {
+      setLoading(true);
+      await requestsService.remove(requestId);
+      toast({
+        variant: 'success',
+        description: a('item_removed'),
       });
     }
     catch (error: any) {
@@ -77,82 +113,44 @@ export const useRequest = () => {
     page = 1,
     take = 10,
     searchTerm = '',
+    infinite = false,
+    fromDate = null, // Single date for filtering
+    toDate = null, // Single date for filtering
   }: {
     page?: number;
     take?: number;
     searchTerm?: string;
+    infinite?: boolean;
+    fromDate?: Date | null;
+    toDate?: Date | null;
   }) => {
     try {
       setLoading(true);
       const body: any = {
         pagination: { page, take },
-        filters: [{ field: 'role', operation: 'equal', value: 'agency' }],
+        filters: [],
       };
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
-      const resp = await users.getUserList(body);
-      setRequests(resp.data.data);
-      setMeta(resp.data.meta); // Store the `meta` data for pagination
-    }
-    catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
-    }
-    finally {
-      setLoading(false);
-    }
-  };
+      if (fromDate && toDate) {
+        const startOfDay = new Date(fromDate);
+        const endOfDay = new Date(toDate);
 
-  const getRequest = async (id: string) => {
-    try {
-      setLoading(true);
-      const resp = await users.getUserById(id);
-      setRequest(resp.data.data);
-    }
-    catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
-    }
-    finally {
-      setLoading(false);
-    }
-  };
-  const getPublicRequestById = async (id: string) => {
-    try {
-      setLoading(true);
-      const resp = await users.getPublicUserById(id);
-      setRequest(resp.data.data);
-    }
-    catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
-    }
-    finally {
-      setLoading(false);
-    }
-  };
-
-  const onUpdateRequest = async (id: string, data: Partial<ICreateUser>) => {
-    try {
-      setLoading(true);
-      await users.updateAgency(id, data);
-      toast({
-        variant: 'success',
-        description: a('item_updated'),
-      });
+        body.filters.push({
+          field: 'startDate',
+          operation: 'range',
+          value: [startOfDay.toISOString(), endOfDay.toISOString()],
+        });
+      }
+      const resp = await requestsService.getList(body);
+      if (infinite) {
+        setRequests([...requests, ...resp.data.data]);
+      }
+      else {
+        setRequests(resp.data.data);
+      }
+      setMeta(resp.data.meta);
     }
     catch (error: any) {
       console.error(error);
@@ -168,14 +166,14 @@ export const useRequest = () => {
   };
 
   return {
-    onCreateRequest,
+    createRequest,
     loading,
     getRequests,
     requests,
-    onUpdateRequest,
-    getRequest,
-    request,
     meta,
-    getPublicRequestById,
+    getRequestById,
+    request,
+    deleteRequest,
+    updateRequest,
   };
 };

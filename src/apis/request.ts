@@ -1,0 +1,55 @@
+import type { AxiosInstance } from 'axios';
+
+import type { ICreateOffer, ICreateOfferResp } from '@/apis/offers';
+
+export interface IRequest {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface IRequestListPayload {
+  pagination?: {
+    page: number;
+    take: number;
+  };
+  filters?: [
+    {
+      field: string;
+      operation: string;
+      value: string;
+    },
+  ];
+}
+
+export default class Requests {
+  private axiosInstance: AxiosInstance;
+
+  constructor(axiosInstance: AxiosInstance) {
+    this.axiosInstance = axiosInstance;
+  }
+
+  async create(payload: IRequest) {
+    return this.axiosInstance.post<ICreateOfferResp>('/requests', payload);
+  }
+
+  async getDetail(id: string) {
+    return this.axiosInstance.get<IRequest>(`/requests/${id}`);
+  }
+
+  async update(id: string, payload: Partial<ICreateOffer>) {
+    return this.axiosInstance.patch<IRequest>(`/requests/${id}`, payload);
+  }
+
+  async getList(payload: IRequestListPayload) {
+    return this.axiosInstance.post<{ data: IRequest[];meta: any }>(
+      '/requests',
+      payload,
+    );
+  }
+
+  async remove(id: string) {
+    return this.axiosInstance.delete(`/requests/${id}`);
+  }
+}

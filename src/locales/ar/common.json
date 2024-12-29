@@ -80,7 +80,11 @@
     "toWhereIsRequired": "إلى أين مطلوب",
     "offerTypeIsRequired": "نوع العرض مطلوب",
     "typeOfPackageIsRequired": "نوع الحزمة مطلوب",
-    "please_fill_all_fields": "يرجى تعبئة جميع الحقول (من، إلى، تاريخ البدء)"
+    "please_fill_all_fields": "يرجى تعبئة جميع الحقول (من، إلى، تاريخ البدء)",
+    "invalidPhoneNumber": "The phone number is invalid.",
+    "phoneNumberIsRequired": "The phone number is required.",
+    "invalidOtp": "The OTP must be a 6-digit number.",
+    "otpIsRequired": "The OTP is required."
   },
   "BaseTemplate": {
     "description": "Code de démarrage pour Next.js avec Tailwind CSS",
@@ -146,7 +150,9 @@
     "resend_code": "إعادة إرسال الرمز",
     "continue": "متابعة",
     "welcome": "مرحبًا",
-    "lets_go": "لنبدأ"
+    "lets_go": "لنبدأ",
+    "loading": "loading",
+    "dashboardLogin": "سجيل الدخول إلى لوحة التحكم"
   },
   "SignUp": {
     "meta_title": "S'inscrire",
@@ -343,6 +349,35 @@
     "discount": "الخصم",
     "discountPercentage": "الخصم %",
     "unansweredRequest": "لم يتم الرد على هذا الطلب. كن سريعًا للرد على طلب العميل.",
-    "respondToIt": "قم بالرد عليه"
+    "respondToIt": "قم بالرد عليه",
+    "active_request" : "طلب نشط",
+    "close_request" : "إغلاق الطلب",
+    "responses" : "الردود",
+    "from" : "من",
+    "to" : "إلى",
+    "number_of_travelers" : "عدد المسافرين",
+    "booking_type" : "نوع الحجز",
+    "send_new_request" : "إرسال طلب جديد",
+    "no_requests_yet" : "لا توجد طلبات بع",
+    "no_requests_description" : "لا توجد طلبات حاليًا. يرجى إضافة طلب رحلة إلى وكالات السفر للحصول على عروض مناسبة.",
+    "request_details" : "تفاصيل الطلب",
+    "note_from_you" : "ملاحظة منك",
+    "list_of_responses" : "قائمة الردود",
+    "departure" : "المغادرة",
+    "return" : "العودة",
+    "class" : "الدرجة",
+    "total_price" : "السعر الإجمالي",
+    "ticket_details" : "تفاصيل التذكرة",
+    "departure_details" : "تفاصيل المغادرة",
+    "arrival_details" : "تفاصيل الوصول",
+    "hotel_details" : "تفاصيل الفندق",
+    "pay" : "الدفع",
+    "auto" : "تلقائي",
+    "manual" : "يدوي",
+    "full_name" : "الاسم الكامل",
+    "date_of_birth" : "تاريخ الميلاد",
+    "passport_number" : "رقم جواز السفر",
+    "expiration_date" : "تاريخ الانتهاء",
+    "passport_note" : "ملاحظة: يتم حماية معلومات جواز سفرك بشكل آمن من قبل الشركة. هذه المعلومات مطلوبة لشراء تذكرتك من شركة الطيران."
   }
 }
