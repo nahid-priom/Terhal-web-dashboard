@@ -26,7 +26,7 @@ export default function AgenciesListPage({
             className="flex items-center justify-between gap-1"
           >
             <p className="">{a('create')}</p>
-            <div className="flex flex-col items-center justify-center [&>svg]:pl-2 [&>svg]:pt-1">
+            <div className="flex flex-col items-center justify-center">
               <Plus />
             </div>
           </Link>

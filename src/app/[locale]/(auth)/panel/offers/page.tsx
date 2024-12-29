@@ -24,7 +24,7 @@ export default function OffersListPage({
             <p>
               {t('create_offer')}
             </p>
-            <div className="flex items-center [&>svg]:pl-2 [&>svg]:pt-1">
+            <div className="flex items-center">
               <Plus />
             </div>
           </Button>

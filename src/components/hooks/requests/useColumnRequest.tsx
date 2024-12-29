@@ -4,11 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IAgencySchema } from '@/apis/users';
-import { Edit, Trash } from '@/components/icons';
+import { Edit } from '@/components/icons';
 
 export default function useRequestColumns(
   locale: string,
-  setSelectedEmployee: (id: string | null) => void,
 ) {
   const t = useTranslations('Request');
   const columns = useMemo(
@@ -49,17 +48,11 @@ export default function useRequestColumns(
               >
                 <Edit />
               </Link>
-              <button
-                onClick={() => setSelectedEmployee(original.id)} // Open delete dialog
-                className="text-red-600 hover:text-red-800"
-              >
-                <Trash />
-              </button>
             </div>
           ),
         },
       ] as ColumnDef<IAgencySchema>[],
-    [locale, setSelectedEmployee], // Add dependencies
+    [locale], // Add dependencies
   );
 
   return columns;
