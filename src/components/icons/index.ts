@@ -34,6 +34,7 @@ export { default as FromTo } from './svgs/from-to.svg';
 export { default as Home } from './svgs/home.svg';
 export { default as Left } from './svgs/left.svg';
 export { default as MessageText } from './svgs/message-text.svg';
+export { default as NarrowRight } from './svgs/narrow-right.svg';
 export { default as Offer } from './svgs/offer.svg';
 export { default as Picture } from './svgs/picture.svg';
 export { default as Picture2 } from './svgs/picture2.svg';

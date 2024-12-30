@@ -9,6 +9,47 @@ export interface IRequest {
   updatedAt: string;
 }
 
+interface LocationDetails {
+  id: string;
+  label: string;
+  labelAr: string;
+  code: string;
+  country: CountryDetails;
+}
+
+interface CountryDetails {
+  id: string;
+  label: string;
+  labelAr: string;
+  code: string;
+}
+
+interface Travelers {
+  id: string;
+  adult: number;
+  children: number;
+  infant: number;
+}
+
+interface User {
+  id: string;
+}
+
+export interface IRequestSchema {
+  id: string;
+  from: LocationDetails;
+  to: LocationDetails;
+  roundTrip: boolean;
+  offerType: string;
+  startDate: string;
+  endDate: string;
+  travelers: Travelers;
+  description: string;
+  status: string;
+  user: User;
+  createdAt: string;
+}
+
 interface IRequestListPayload {
   pagination?: {
     page: number;
@@ -44,7 +85,7 @@ export default class Requests {
 
   async getList(payload: IRequestListPayload) {
     return this.axiosInstance.post<{ data: IRequest[];meta: any }>(
-      '/requests',
+      '/requests/list',
       payload,
     );
   }

@@ -1,21 +1,27 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect } from 'react';
 
+import { useRequests } from '@/components/hooks/requests/useRequest';
 import { ArrowRight, FromTo, Timer } from '@/components/icons';
 
 export default function RequestDetails({
-  request,
+  requestId,
   locale,
 }: {
-  request: any;
+  requestId: any;
   locale: any;
 }) {
   console.log(locale);
-  console.log(request);
   const t = useTranslations('Request');
+  const { request, getRequestById } = useRequests();
 
+  useEffect(() => {
+    getRequestById(requestId);
+  }, []);
+
+  console.log(request);
   return (
     <div className="p-4">
       <div className="mb-8 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
