@@ -1,5 +1,3 @@
-// src/apis/categories.ts
-
 import type { AxiosInstance } from 'axios';
 
 export interface IAirport {

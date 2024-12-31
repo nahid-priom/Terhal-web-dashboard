@@ -18,11 +18,12 @@ import { useAirlines } from '@/components/hooks/airlines/useAirlines';
 import { useAirports } from '@/components/hooks/airports/useAirports';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
+import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { Departure, Return } from '@/components/icons';
 import RequestCard from '@/components/requests/RequestCard';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
 
-export default function CreateResponse({ locale }: { locale: string }) {
+export default function CreateResponse({ requestId, locale }: { requestId: string;locale: string }) {
   const t = useTranslations('Request');
   const a = useTranslations('Actions');
 
@@ -30,6 +31,7 @@ export default function CreateResponse({ locale }: { locale: string }) {
   const [currentStep, setCurrentStep] = useState(0);
 
   console.log(locale);
+  console.log(requestId);
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
   });
@@ -48,6 +50,307 @@ export default function CreateResponse({ locale }: { locale: string }) {
 
   const onSubmit = (data: any) => {
     console.log('Form Submitted:', data);
+  };
+
+  // Step Components
+  const StepHotel = ({ form, locale }: { form: any; locale: string }) => {
+    console.log(form);
+    const t = useTranslations('Request');
+
+    const { cities, getCities } = useCities();
+    const { getHotelsByCity, hotels } = useHotels();
+
+    useEffect(() => {
+      getCities('from');
+      getCities('to');
+    }, []);
+
+    const fetchHotelsByCity = async (cityCode: string) => {
+      console.log('Fetching hotels for cityCode:', cityCode);
+      await getHotelsByCity(cityCode);
+      console.log('Hotels fetched:', hotels);
+    };
+    return (
+      <div>
+        <div className="mb-4 w-full">
+          <DestinationSelect
+            form={form}
+            name="fromWhere"
+            cities={cities.from || []}
+            locale={locale}
+            getCities={search => getCities('from', search)}
+            getHotelsByCity={fetchHotelsByCity}
+            label={t('city')}
+          />
+        </div>
+        <div className="mb-4 w-full">
+          <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+        </div>
+      </div>
+    );
+  };
+
+  const StepAirplane = ({ form, locale }: { form: any; locale: any }) => {
+    console.log(form);
+    const t = useTranslations('Offer');
+    const { airports, getAirports } = useAirports();
+    const { airlines, getAirlines } = useAirlines();
+
+    useEffect(() => {
+      getAirports('departureFrom');
+      getAirports('departureTo');
+      getAirports('returnFrom');
+      getAirports('returnTo');
+      getAirlines('departure');
+      getAirlines('return');
+    }, []);
+
+    return (
+      <div>
+        <div className="mb-3">
+          <div
+            className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
+          >
+            <div className="flex items-center gap-2">
+              <Departure />
+              <div className="text-2xl font-semibold text-[#497D83]  ">
+                {t('departure')}
+              </div>
+            </div>
+          </div>
+
+          <div className="my-3 text-lg font-medium leading-6 text-black">
+            {t('from_where')}
+          </div>
+
+          <div className="w-full">
+            <div className="mb-4 flex flex-wrap gap-4 ">
+              <div className="w-full lg:w-2/5">
+                <AirportSelect
+                  form={form}
+                  locale={locale}
+                  airports={airports.departureFrom || []}
+                  name="servicesIncluded.flights.0.segments.0.from.airport"
+                  getAirports={search => getAirports('departureFrom', search)}
+                />
+              </div>
+
+              <div className="w-full lg:w-[27%]">
+                <FlightTypeSelect
+                  form={form}
+                  name="servicesIncluded.flights.0.segments.0.class"
+                />
+              </div>
+              <div className="w-full lg:w-[27%]">
+                <AirlineSelect
+                  form={form}
+                  locale={locale}
+                  airlines={airlines.departure || []}
+                  name="servicesIncluded.flights.0.segments.0.airline"
+                  getAirlines={search => getAirlines('departure', search)}
+                />
+              </div>
+            </div>
+            <div className="mb-4 flex w-full gap-3">
+              <div className="w-full">
+                <DatePickerField
+                  label={t('date')}
+                  name="servicesIncluded.flights.0.segments.0.from.date"
+                  form={form}
+                  locale={locale}
+                />
+              </div>
+              <div className="w-full">
+                <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.from.hour" />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
+            {t('to_where')}
+          </div>
+
+          <div className="w-full">
+            <div className="mb-4 flex flex-wrap gap-4">
+              <div className="w-full lg:w-2/5">
+                <AirportSelect
+                  form={form}
+                  locale={locale}
+                  airports={airports.departureTo || []}
+                  name="servicesIncluded.flights.0.segments.0.to.airport"
+                  getAirports={search => getAirports('departureTo', search)}
+                />
+              </div>
+
+              <div className="w-full lg:w-[37%]">
+                <DatePickerField
+                  label={t('date')}
+                  name="servicesIncluded.flights.0.segments.0.to.date"
+                  form={form}
+                  locale={locale}
+                />
+              </div>
+              <div className="w-full lg:w-[17%]">
+                <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.to.hour" />
+              </div>
+            </div>
+
+            <div className="mb-4 flex flex-wrap gap-4">
+              <div className="w-full lg:w-[27%]">
+                <KQTypeSelect
+                  form={form}
+                  name="servicesIncluded.flights.0.segments.0.luggageKG"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-3">
+          <div
+            className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
+          >
+            <div className="flex items-center gap-2">
+              <Return />
+              <div className="text-2xl font-semibold text-[#497D83]  ">
+                {t('return')}
+              </div>
+            </div>
+          </div>
+
+          <div className="my-3 text-lg font-medium leading-6 text-black">
+            {t('from_where')}
+          </div>
+
+          <div className="w-full">
+            <div className="mb-4 flex flex-wrap gap-4 ">
+              <div className="w-full lg:w-2/5">
+                <AirportSelect
+                  form={form}
+                  locale={locale}
+                  airports={airports.departureFrom || []}
+                  name="servicesIncluded.flights.0.segments.0.from.airport"
+                  getAirports={search => getAirports('departureFrom', search)}
+                />
+              </div>
+
+              <div className="w-full lg:w-[27%]">
+                <FlightTypeSelect
+                  form={form}
+                  name="servicesIncluded.flights.0.segments.0.class"
+                />
+              </div>
+              <div className="w-full lg:w-[27%]">
+                <AirlineSelect
+                  form={form}
+                  locale={locale}
+                  airlines={airlines.departure || []}
+                  name="servicesIncluded.flights.0.segments.0.airline"
+                  getAirlines={search => getAirlines('departure', search)}
+                />
+              </div>
+            </div>
+            <div className="mb-4 flex w-full gap-3">
+              <div className="w-full">
+                <DatePickerField
+                  label={t('date')}
+                  name="servicesIncluded.flights.0.segments.0.from.date"
+                  form={form}
+                  locale={locale}
+                />
+              </div>
+              <div className="w-full">
+                <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.from.hour" />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
+            {t('to_where')}
+          </div>
+
+          <div className="w-full">
+            <div className="mb-4  flex flex-wrap gap-4">
+              <div className="w-full lg:w-2/5">
+                <AirportSelect
+                  form={form}
+                  locale={locale}
+                  airports={airports.departureTo || []}
+                  name="servicesIncluded.flights.0.segments.0.to.airport"
+                  getAirports={search => getAirports('departureTo', search)}
+                />
+              </div>
+
+              <div className="w-full lg:w-[37%]">
+                <DatePickerField
+                  label={t('date')}
+                  name="servicesIncluded.flights.0.segments.0.to.date"
+                  form={form}
+                  locale={locale}
+                />
+              </div>
+              <div className="w-full lg:w-[17%]">
+                <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.to.hour" />
+              </div>
+            </div>
+
+            <div className="mb-4  flex flex-wrap gap-4">
+              <div className="w-full lg:w-[27%]">
+                <KQTypeSelect
+                  form={form}
+                  name="servicesIncluded.flights.0.segments.0.luggageKG"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const StepNote = ({ form }: { form: any }) => {
+    console.log(form);
+    const t = useTranslations('Request');
+
+    return (
+      <div>
+        <div className="mb-4">
+          <Label>
+            {t('specialNote')}
+          </Label>
+          <textarea
+            placeholder={t('enterDescription')}
+            rows={5}
+            className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm"
+          >
+          </textarea>
+        </div>
+      </div>
+    );
+  };
+
+  const StepPrice = ({ form }: { form: any }) => {
+    console.log(form);
+    const t = useTranslations('Request');
+
+    return (
+      <div>
+        <div className="flex w-full flex-col gap-3 lg:flex-row">
+          <div className="w-full lg:w-2/3">
+            <div className="w-full">
+              <Label>{t('totalPrice')}</Label>
+              <Input placeholder={t('enterPrice')} />
+            </div>
+          </div>
+          <div className="w-full lg:w-1/3">
+            <div className="w-full">
+              <Label>{t('discount')}</Label>
+              <Input placeholder={t('discountPercentage')} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const renderStepContent = () => {
@@ -115,298 +418,6 @@ export default function CreateResponse({ locale }: { locale: string }) {
     </Form>
   );
 }
-
-// Step Components
-const StepHotel = ({ form, locale }: { form: any; locale: string }) => {
-  console.log(form);
-  const t = useTranslations('Request');
-
-  const { cities, getCities } = useCities();
-  useEffect(() => {
-    getCities('from');
-    getCities('to');
-  }, []);
-  return (
-    <div>
-      <div className="mb-4 w-full">
-        <DestinationSelect
-          form={form}
-          name="fromWhere"
-          cities={cities.from || []}
-          locale={locale}
-          getCities={search => getCities('from', search)}
-          label={t('city')}
-        />
-      </div>
-      <div className="mb-4 w-full">
-        <HotelSelect form={form} hotels={[]} name="servicesIncluded.hotel.data" />
-      </div>
-    </div>
-  );
-};
-
-const StepAirplane = ({ form, locale }: { form: any; locale: any }) => {
-  console.log(form);
-  const t = useTranslations('Offer');
-  const { airports, getAirports } = useAirports();
-  const { airlines, getAirlines } = useAirlines();
-
-  useEffect(() => {
-    getAirports('departureFrom');
-    getAirports('departureTo');
-    getAirports('returnFrom');
-    getAirports('returnTo');
-    getAirlines('departure');
-    getAirlines('return');
-  }, []);
-
-  return (
-    <div>
-      <div className="mb-3">
-        <div
-          className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
-        >
-          <div className="flex items-center gap-2">
-            <Departure />
-            <div className="text-2xl font-semibold text-[#497D83]  ">
-              {t('departure')}
-            </div>
-          </div>
-        </div>
-
-        <div className="my-3 text-lg font-medium leading-6 text-black">
-          {t('from_where')}
-        </div>
-
-        <div className="w-full">
-          <div className="mb-4 flex flex-wrap gap-4 ">
-            <div className="w-full lg:w-2/5">
-              <AirportSelect
-                form={form}
-                locale={locale}
-                airports={airports.departureFrom || []}
-                name="servicesIncluded.flights.0.segments.0.from.airport"
-                getAirports={search => getAirports('departureFrom', search)}
-              />
-            </div>
-
-            <div className="w-full lg:w-[27%]">
-              <FlightTypeSelect
-                form={form}
-                name="servicesIncluded.flights.0.segments.0.class"
-              />
-            </div>
-            <div className="w-full lg:w-[27%]">
-              <AirlineSelect
-                form={form}
-                locale={locale}
-                airlines={airlines.departure || []}
-                name="servicesIncluded.flights.0.segments.0.airline"
-                getAirlines={search => getAirlines('departure', search)}
-              />
-            </div>
-          </div>
-          <div className="mb-4 flex w-full gap-3">
-            <div className="w-full">
-              <DatePickerField
-                label={t('date')}
-                name="servicesIncluded.flights.0.segments.0.from.date"
-                form={form}
-                locale={locale}
-              />
-            </div>
-            <div className="w-full">
-              <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.from.hour" />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
-          {t('to_where')}
-        </div>
-
-        <div className="w-full">
-          <div className="mb-4 flex flex-wrap gap-4">
-            <div className="w-full lg:w-2/5">
-              <AirportSelect
-                form={form}
-                locale={locale}
-                airports={airports.departureTo || []}
-                name="servicesIncluded.flights.0.segments.0.to.airport"
-                getAirports={search => getAirports('departureTo', search)}
-              />
-            </div>
-
-            <div className="w-full lg:w-[37%]">
-              <DatePickerField
-                label={t('date')}
-                name="servicesIncluded.flights.0.segments.0.to.date"
-                form={form}
-                locale={locale}
-              />
-            </div>
-            <div className="w-full lg:w-[17%]">
-              <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.to.hour" />
-            </div>
-          </div>
-
-          <div className="mb-4 flex flex-wrap gap-4">
-            <div className="w-full lg:w-[27%]">
-              <KQTypeSelect
-                form={form}
-                name="servicesIncluded.flights.0.segments.0.luggageKG"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mb-3">
-        <div
-          className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
-        >
-          <div className="flex items-center gap-2">
-            <Return />
-            <div className="text-2xl font-semibold text-[#497D83]  ">
-              {t('return')}
-            </div>
-          </div>
-        </div>
-
-        <div className="my-3 text-lg font-medium leading-6 text-black">
-          {t('from_where')}
-        </div>
-
-        <div className="w-full">
-          <div className="mb-4 flex flex-wrap gap-4 ">
-            <div className="w-full lg:w-2/5">
-              <AirportSelect
-                form={form}
-                locale={locale}
-                airports={airports.departureFrom || []}
-                name="servicesIncluded.flights.0.segments.0.from.airport"
-                getAirports={search => getAirports('departureFrom', search)}
-              />
-            </div>
-
-            <div className="w-full lg:w-[27%]">
-              <FlightTypeSelect
-                form={form}
-                name="servicesIncluded.flights.0.segments.0.class"
-              />
-            </div>
-            <div className="w-full lg:w-[27%]">
-              <AirlineSelect
-                form={form}
-                locale={locale}
-                airlines={airlines.departure || []}
-                name="servicesIncluded.flights.0.segments.0.airline"
-                getAirlines={search => getAirlines('departure', search)}
-              />
-            </div>
-          </div>
-          <div className="mb-4 flex w-full gap-3">
-            <div className="w-full">
-              <DatePickerField
-                label={t('date')}
-                name="servicesIncluded.flights.0.segments.0.from.date"
-                form={form}
-                locale={locale}
-              />
-            </div>
-            <div className="w-full">
-              <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.from.hour" />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-3  mt-5 text-lg font-medium leading-6 text-black">
-          {t('to_where')}
-        </div>
-
-        <div className="w-full">
-          <div className="mb-4  flex flex-wrap gap-4">
-            <div className="w-full lg:w-2/5">
-              <AirportSelect
-                form={form}
-                locale={locale}
-                airports={airports.departureTo || []}
-                name="servicesIncluded.flights.0.segments.0.to.airport"
-                getAirports={search => getAirports('departureTo', search)}
-              />
-            </div>
-
-            <div className="w-full lg:w-[37%]">
-              <DatePickerField
-                label={t('date')}
-                name="servicesIncluded.flights.0.segments.0.to.date"
-                form={form}
-                locale={locale}
-              />
-            </div>
-            <div className="w-full lg:w-[17%]">
-              <HoursSelect form={form} name="servicesIncluded.flights.0.segments.0.to.hour" />
-            </div>
-          </div>
-
-          <div className="mb-4  flex flex-wrap gap-4">
-            <div className="w-full lg:w-[27%]">
-              <KQTypeSelect
-                form={form}
-                name="servicesIncluded.flights.0.segments.0.luggageKG"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const StepNote = ({ form }: { form: any }) => {
-  console.log(form);
-  const t = useTranslations('Request');
-
-  return (
-    <div>
-      <div className="mb-4">
-        <Label>
-          {t('specialNote')}
-        </Label>
-        <textarea
-          placeholder={t('enterDescription')}
-          rows={5}
-          className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm"
-        >
-        </textarea>
-      </div>
-    </div>
-  );
-};
-
-const StepPrice = ({ form }: { form: any }) => {
-  console.log(form);
-  const t = useTranslations('Request');
-
-  return (
-    <div>
-      <div className="flex w-full flex-col gap-3 lg:flex-row">
-        <div className="w-full lg:w-2/3">
-          <div className="w-full">
-            <Label>{t('totalPrice')}</Label>
-            <Input placeholder={t('enterPrice')} />
-          </div>
-        </div>
-        <div className="w-full lg:w-1/3">
-          <div className="w-full">
-            <Label>{t('discount')}</Label>
-            <Input placeholder={t('discountPercentage')} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 interface AirportSelectProps {
   form: any;
@@ -675,7 +686,7 @@ function AirlineSelect({
                       ))
                     )
                   : (
-                      <SelectItem value="no-results" disabled={true}>{a('no_results_found')}</SelectItem>
+                      <SelectItem value="no-results" disabled>{a('no_results_found')}</SelectItem>
                     )}
               </SelectContent>
             </Select>
@@ -685,6 +696,8 @@ function AirlineSelect({
     </div>
   );
 }
+
+const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
 
 interface KQTypeSelectProps {
   form: any;
@@ -724,6 +737,101 @@ function KQTypeSelect({ form, name }: KQTypeSelectProps) {
   );
 }
 
+interface DestinationSelectProps {
+  form: any;
+  cities?: ICity[];
+  name: string;
+  locale?: string;
+  getCities?: (search: string) => Promise<void>;
+  getHotelsByCity?: (cityCode: string) => Promise<void>;
+  label: string;
+}
+
+function DestinationSelect({
+  form,
+  cities = [],
+  name,
+  locale,
+  getCities,
+  getHotelsByCity,
+  label,
+}: DestinationSelectProps) {
+  const a = useTranslations('Actions');
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const lastSearchTerm = useRef<string>('');
+  const error = getNestedError(form.formState.errors, name);
+
+  useEffect(() => {
+    if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
+      getCities(debouncedSearchTerm); // Fetch cities dynamically based on search input
+      lastSearchTerm.current = debouncedSearchTerm;
+    }
+  }, [debouncedSearchTerm, getCities]);
+
+  return (
+    <div>
+      <FormField
+        name={name}
+        control={form.control}
+        render={({ field }) => (
+          <FormItem>
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {label}
+            </Label>
+            <FormControl>
+              <Select
+                onValueChange={(value) => {
+                  field.onChange(value); // Update form value
+                  if (getHotelsByCity && name === 'toCode') {
+                    getHotelsByCity(value); // Fetch hotels only for `from`
+                  }
+                  const selectedCity = cities.find(city => city.code === value);
+                  if (selectedCity) {
+                    form.setValue(name === 'toCode' ? 'to' : 'from', selectedCity.id);
+                  }
+                }}
+                defaultValue={field.value || ''}
+              >
+                <SelectTrigger className={`h-14 ${
+                  error ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
+                >
+                  <SelectValue placeholder={a('search')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Search input */}
+                  <div className="p-2">
+                    <input
+                      type="text"
+                      placeholder={a('search')}
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
+                    />
+                  </div>
+
+                  {/* Filtered cities */}
+                  {cities.map(city => (
+                    <SelectItem key={city.id} value={city.code}>
+                      {' '}
+                      {locale === 'ar' ? city.labelAr : city.label}
+                      <span> - </span>
+                      {locale === 'ar' ? city.country.labelAr : city.country.label}
+                      {' '}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormControl>
+            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
+          </FormItem>
+        )}
+      />
+    </div>
+  );
+}
+
 interface HotelSelectProps {
   form: any;
   hotels: IHotel[];
@@ -734,10 +842,9 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
   const t = useTranslations('Offer');
   const a = useTranslations('Actions');
   const [searchTerm, setSearchTerm] = useState('');
-  const filteredHotels = hotels.filter(hotel =>
+  const filteredHotels = hotels?.filter((hotel: any) =>
     hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-
+  ) || [];
   return (
     <div>
       <FormField
@@ -765,9 +872,9 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
                     />
                   </div>
                   {/* Filtered items */}
-                  {filteredHotels.length > 0
+                  {filteredHotels?.length > 0
                     ? (
-                        filteredHotels.map(hotel => (
+                        filteredHotels.map((hotel: any) => (
                           <SelectItem key={hotel.id} value={hotel.id}>
                             {hotel.name}
                           </SelectItem>
@@ -778,82 +885,6 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
                           {a('no_results_found')}
                         </div>
                       )}
-                </SelectContent>
-              </Select>
-            </FormControl>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface DestinationSelectProps {
-  form: any;
-  cities?: ICity[];
-  name: string;
-  locale?: string;
-  getCities?: (search: string) => Promise<void>;
-  label: string;
-}
-
-function DestinationSelect({
-  form,
-  cities = [],
-  name,
-  locale,
-  getCities,
-  label,
-}: DestinationSelectProps) {
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const lastSearchTerm = useRef<string>('');
-
-  useEffect(() => {
-    if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
-      getCities(debouncedSearchTerm); // Fetch cities dynamically based on search input
-      lastSearchTerm.current = debouncedSearchTerm;
-    }
-  }, [debouncedSearchTerm, getCities]);
-
-  return (
-    <div>
-      <FormField
-        name={name}
-        control={form.control}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {label}
-            </Label>
-            <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder={a('search')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-
-                  {/* Filtered cities */}
-                  {cities.map(city => (
-                    <SelectItem key={city.id} value={city.id}>
-                      {locale === 'ar' ? city.country.labelAr : city.country.label}
-                      {' '}
-                      -
-                      {' '}
-                      {locale === 'ar' ? city.labelAr : city.label}
-                    </SelectItem>
-                  ))}
                 </SelectContent>
               </Select>
             </FormControl>

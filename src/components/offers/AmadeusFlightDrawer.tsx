@@ -21,13 +21,12 @@ interface DrawerProps {
 const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   isOpen,
   onClose,
-  position = 'left',
+  position,
   title,
   locale,
   flights,
   flightLoading,
   onFlightSelect,
-  handleSearch,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
   const [hour, setHour] = useState<string>('ALL');
@@ -105,15 +104,6 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 </div>
               </div>
             </div>
-            {handleSearch && (
-              <Button
-                className="h-14 w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
-                type="button"
-                onClick={handleSearch}
-              >
-                {title}
-              </Button>
-            )}
             <div className="my-3">
               {flightLoading
                 ? (
@@ -122,7 +112,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     </div>
                   )
                 : (
-                    <div className={filteredFlights.length > 0 ? 'h-[68vh] overflow-auto' : ''}>
+                    <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
                       {filteredFlights.map((flight: any) => (
                         <AmadeusAirlineCard
                           key={flight?.id}
