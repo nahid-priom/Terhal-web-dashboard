@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
+import { useRequests } from '@/components/hooks/requests/useRequest';
 import RequestInfoCard from '@/components/requests/RequestInfoCard';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import {
   Car,
@@ -31,8 +33,10 @@ export default function RequestDetails({
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
 
-  useEffect(() => {
+  const { request, getRequestById } = useRequests();
 
+  useEffect(() => {
+    getRequestById(requestId);
   }, []);
 
   return (
@@ -60,10 +64,10 @@ export default function RequestDetails({
           </div>
           <div className="flex gap-3">
             <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('from_where')} message="Kuwait" />
+              <RequestInfoCard title={o('from_where')} message={locale === 'ar' ? request?.from.labelAr : request?.from.label} />
             </div>
             <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('to_where')} message="Italy" />
+              <RequestInfoCard title={o('to_where')} message={locale === 'ar' ? request?.to.labelAr : request?.to.label} />
             </div>
           </div>
         </div>
@@ -73,10 +77,24 @@ export default function RequestDetails({
           </div>
           <div className="flex gap-3">
             <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('start_date')} message="10 august,2024" />
+              <RequestInfoCard
+                title={o('start_date')}
+                message={dateWithMonthFormatterLocale(
+                  (request?.startDate
+                    ?? new Date().toString()) as unknown as Date,
+                  locale,
+                )}
+              />
             </div>
             <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('end_date')} message="14 august,2024" />
+              <RequestInfoCard
+                title={o('end_date')}
+                message={dateWithMonthFormatterLocale(
+                  (request?.endDate
+                    ?? new Date().toString()) as unknown as Date,
+                  locale,
+                )}
+              />
             </div>
           </div>
         </div>
@@ -85,12 +103,32 @@ export default function RequestDetails({
             {o('numberOfTravelers')}
           </div>
           <div className="flex gap-3">
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('numberOfAdults')} message={`2 ${o('adult_type')}`} />
-            </div>
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('numberOfChildren')} message={`2 ${o('children_type')}`} />
-            </div>
+            {request?.travelers.adult && (
+              <div className="w-full lg:w-1/4">
+                <RequestInfoCard
+                  title={o('numberOfAdults')}
+                  message={`${request?.travelers.adult} ${o('adult_type')}`}
+                />
+              </div>
+            )}
+
+            {request?.travelers.children && (
+              <div className="w-full lg:w-1/4">
+                <RequestInfoCard
+                  title={o('numberOfChildren')}
+                  message={`${request?.travelers.children} ${o('children_type')}`}
+                />
+              </div>
+            )}
+
+            {request?.travelers.infant && (
+              <div className="w-full lg:w-1/4">
+                <RequestInfoCard
+                  title={o('numberOfInfant')}
+                  message={`${request?.travelers.children} ${o('infant_type')}`}
+                />
+              </div>
+            )}
           </div>
         </div>
 

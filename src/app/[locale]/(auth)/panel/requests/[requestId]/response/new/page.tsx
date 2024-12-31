@@ -8,9 +8,9 @@ import { Back } from '@/components/icons';
 import CreateResponse from '@/components/requests/CreateResponse';
 
 export default function NewResponsePage({
-  params: { locale },
+  params: { requestId, locale },
 }: {
-  params: { locale: string };
+  params: { requestId: string;locale: string };
 }) {
   const t = useTranslations('Request');
   return (
@@ -29,7 +29,7 @@ export default function NewResponsePage({
       </div>
 
       <div className="w-full px-6 py-[28px]">
-        <CreateResponse locale={locale} />
+        <CreateResponse requestId={requestId} locale={locale} />
       </div>
     </div>
   );

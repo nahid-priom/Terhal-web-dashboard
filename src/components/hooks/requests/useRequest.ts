@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import type { IRequest } from '@/apis/request';
+import type { IRequest, IRequestSchema } from '@/apis/request';
 import Requests from '@/apis/request';
 import { useToast } from '@/components/hooks/common/use-toast';
 import axiosInstance from '@/libs/axiosInstance';
@@ -11,7 +11,7 @@ export const useRequests = () => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const [requests, setRequests] = useState<any[]>([]);
-  const [request, setRequest] = useState<IRequest | null>(null);
+  const [request, setRequest] = useState<IRequestSchema | null>(null);
   const [meta, setMeta] = useState({
     page: 1,
     take: 10,
@@ -49,7 +49,7 @@ export const useRequests = () => {
     try {
       setLoading(true);
       const resp = await requestsService.getDetail(requestId);
-      const requestData = extractData<IRequest>(resp);
+      const requestData = extractData<IRequestSchema>(resp);
       setRequest(requestData);
     }
     catch (error: any) {
