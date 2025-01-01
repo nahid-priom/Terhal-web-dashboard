@@ -23,7 +23,7 @@ const isProtectedRoute = (pathname: string) => {
 // Custom function to check if user is authenticated
 const isAuthenticated = (request: NextRequest) => {
   // Replace with your own authentication logic
-  // Example: check for a valid auth token in cookies
+  // Example: check for a valid (center) token in cookies
   const token = request.cookies.get('authToken')?.value;
   return !!token;
 };

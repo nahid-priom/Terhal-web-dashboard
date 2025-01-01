@@ -7,12 +7,19 @@ const SignInPage = (props: {
   params: { locale: string };
 }) => (
   <div className="flex h-screen w-full flex-col items-start bg-[#deebed] md:flex-row md:bg-white">
-    <div className="flex size-full items-center justify-center bg-gradient-to-b from-[rgba(95,154,165,1)] to-[rgba(59,111,127,1)] md:flex-[.66]">
+    <div className="w-full md:flex-[.66]">
       <Image
-        src="/images/white-logo.svg"
-        width={400}
-        height={500}
-        className="object-contain"
+        src="/images/login-screen.svg"
+        width={100}
+        height={100}
+        className="hidden w-full object-cover md:block lg:h-screen"
+        alt="login"
+      />
+      <Image
+        src="/images/login-mobile.svg"
+        width={100}
+        height={100}
+        className="block h-[40vh] w-full object-cover md:hidden"
         alt="login"
       />
     </div>
