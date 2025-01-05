@@ -11,8 +11,7 @@ export default function RequestsListPage({
   params: { locale: string };
 }) {
   const t = useTranslations('Request');
-  const { me } = useMe(locale);
-  const { onUpdateUser } = useMe(locale); // Use the update function
+  const { me, onUpdateUser } = useMe(locale);
 
   const handleChangeToOnline = async () => {
     if (me?.id) {

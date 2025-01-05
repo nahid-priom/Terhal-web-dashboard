@@ -89,21 +89,23 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         <div className="flex flex-col justify-between p-6">
           <div>
             {title && <div className="mb-4 text-lg font-medium">{title}</div>}
-            <div>
-              <div className="my-4 flex w-full gap-3">
-                <div className="w-1/2 lg:w-4/5">
-                  <AirlineSelect
-                    airlines={uniqueAirlines}
-                    locale={locale}
-                    value={airlineCode}
-                    onChange={setAirlineCode}
-                  />
-                </div>
-                <div className="w-1/2 lg:w-1/5">
-                  <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+            {!flightLoading && (
+              <div>
+                <div className="my-4 flex w-full gap-3">
+                  <div className="w-1/2 lg:w-4/5">
+                    <AirlineSelect
+                      airlines={uniqueAirlines}
+                      locale={locale}
+                      value={airlineCode}
+                      onChange={setAirlineCode}
+                    />
+                  </div>
+                  <div className="w-1/2 lg:w-1/5">
+                    <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
             <div className="my-3">
               {flightLoading
                 ? (
