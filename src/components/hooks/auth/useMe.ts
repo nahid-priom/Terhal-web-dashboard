@@ -36,6 +36,8 @@ export const useMe = (locale: any) => {
     try {
       setLoading(true);
       await users.updateUser(id, data);
+      await getMe();
+
       toast({
         variant: 'success',
         description: a('item_updated'),
