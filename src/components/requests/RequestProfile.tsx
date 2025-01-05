@@ -32,7 +32,9 @@ export default function RequestProfile({
         <div className="size-14	rounded-full bg-gray-700"></div>
         <div>
           <div className="text-lg font-medium text-[#344054] lg:mb-3 lg:mt-2">
-            User name
+            {request?.user.firstName}
+            {' '}
+            {request?.user.lastName}
           </div>
           <div className="flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
             <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
@@ -81,22 +83,53 @@ export default function RequestProfile({
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
             <div className="mb-1 text-base font-normal text-[#667085]">{o('numberOfTravelers')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
-              {request?.travelers.adult}
-              {' '}
-              adult,
-              {' '}
-              {request?.travelers.children}
-              {' '}
-              children ,
-              {' '}
-              {request?.travelers.infant}
-              {' '}
-              infant
+              {request?.travelers?.adult && request?.travelers?.adult > 0 && (
+                <span>
+                  {request?.travelers.adult}
+                  {' '}
+                  {o('adult_type')}
+                  {' '}
+                  ,
+                </span>
+              )}
+
+              {request?.travelers.children && request?.travelers.children > 0 && (
+                <span>
+                  {request?.travelers.children}
+                  {' '}
+                  {o('children_type')}
+                  {' '}
+                  ,
+                </span>
+              )}
+              {request?.travelers.infant && request?.travelers.infant > 0 && (
+                <span>
+                  {request?.travelers.infant}
+                  {' '}
+                  {o('infant_type')}
+                </span>
+              )}
             </div>
           </div>
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
             <div className="mb-1 text-base font-normal text-[#667085]">{o('package_type')}</div>
-            <div className="text-lg font-medium text-[#3F3F46]">{request?.offerType}</div>
+            <div className="text-lg font-medium text-[#3F3F46]">
+              {request?.offerType === 'hotelOnly' && (
+                <div>
+                  {o('only_hotel')}
+                </div>
+              )}
+              {request?.offerType === 'flightOnly' && (
+                <div>
+                  {o('only_flight')}
+                </div>
+              )}
+              {request?.offerType === 'fullPackage' && (
+                <div>
+                  {o('full_package')}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

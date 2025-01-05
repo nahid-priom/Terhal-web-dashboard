@@ -9,11 +9,17 @@ export interface ICreateOffer {
   };
   from: string;
   to: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: any;
+  endDate: any;
+  expiredHours: number;
+  totalPrice: number;
+  description: any;
+  offerType: any;
   agency?: string;
   images: string[];
   status: 'active' | 'deactive';
+  servicesIncluded: any;
+  request: any;
 }
 
 export interface IOfferSchema {
@@ -44,6 +50,7 @@ export interface ICreateOfferResp extends IOfferSchema {
 export interface IOfferDetail {
   id: string;
   name: string;
+  description: string;
   price: {
     id: string;
     adult: number;
@@ -143,7 +150,7 @@ export interface IOfferDetail {
           destination: string;
           date: string;
           hour: string;
-          city: string;
+          city: any;
         };
         to: {
           airport: {
@@ -164,7 +171,17 @@ export interface IOfferDetail {
           destination: string;
           date: string;
           hour: string;
-          city: string;
+          city: {
+            id: string;
+            label: string;
+            code: string;
+            labelAr: string;
+            country: {
+              id: string;
+              label: string;
+              labelAr: string;
+            };
+          };
         };
         durationMinutes: number;
         class: string;

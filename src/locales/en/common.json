@@ -347,6 +347,9 @@
     "specialNote": "Do you have a special note?",
     "enterDescription": "Enter a description...",
     "totalPrice": "Total Price",
+    "adult_price": "Adult Price",
+    "children_price": "Children Price",
+    "infant_price": "Infant Price",
     "enterPrice": "Enter Price",
     "discount": "Discount",
     "discountPercentage": "Discount %",
@@ -379,7 +382,9 @@
     "full_name" : "Full Name",
     "date_of_birth" : "Date of birth",
     "passport_number" : "Passport number",
-    "expiration_date" : "Expiration date",
-    "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline."
+    "expiration_hours" : "Expiration Hours",
+    "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline.",
+    "not-responded" : "not-responded",
+    "responded" : "responded"
   }
 }

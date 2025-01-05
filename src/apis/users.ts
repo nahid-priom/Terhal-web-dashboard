@@ -10,6 +10,7 @@ export interface IGetMeResp {
     status: 'active' | 'deactive';
     avatar: string;
     createdAt: string;
+    isOnline: boolean;
   };
   message: string;
 }
@@ -24,6 +25,7 @@ export interface ICreateUser {
   password: string;
   status: 'active' | 'deactive';
   avatar: string;
+  isOnline: boolean;
 }
 
 export interface ICreateUserResp {
@@ -100,6 +102,10 @@ export default class Users {
 
   async createUser(payload: ICreateUser) {
     return this.axiosInstance.post<ICreateUserResp>('/users', payload);
+  }
+
+  async updateUser(id: string, payload: Partial<ICreateUser>) {
+    return this.axiosInstance.put(`/users/${id}`, payload);
   }
 
   async getUserById(id: string) {

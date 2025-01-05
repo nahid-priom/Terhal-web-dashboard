@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import type { IOfferDetail } from '@/apis/offers';
 import type { IRequest, IRequestSchema } from '@/apis/request';
 import Requests from '@/apis/request';
 import { useToast } from '@/components/hooks/common/use-toast';
@@ -12,6 +13,7 @@ export const useRequests = () => {
   const { toast } = useToast();
   const [requests, setRequests] = useState<any[]>([]);
   const [request, setRequest] = useState<IRequestSchema | null>(null);
+  const [responses, setResponses] = useState<IOfferDetail[]>([]);
   const [meta, setMeta] = useState({
     page: 1,
     take: 10,
@@ -51,6 +53,25 @@ export const useRequests = () => {
       const resp = await requestsService.getDetail(requestId);
       const requestData = extractData<IRequestSchema>(resp);
       setRequest(requestData);
+    }
+    catch (error: any) {
+      toast({
+        variant: 'error',
+        type: 'foreground',
+        description: error.response?.data?.message || error.message || 'An error occurred',
+      });
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const getResponsesById = async (requestId: any) => {
+    try {
+      setLoading(true);
+      const resp = await requestsService.getResponses(requestId);
+      const requestData = extractData<IOfferDetail[]>(resp);
+      setResponses(requestData);
     }
     catch (error: any) {
       toast({
@@ -172,6 +193,8 @@ export const useRequests = () => {
     requests,
     meta,
     getRequestById,
+    getResponsesById,
+    responses,
     request,
     deleteRequest,
     updateRequest,

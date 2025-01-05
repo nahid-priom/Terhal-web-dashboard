@@ -673,7 +673,6 @@ export default function CreateOfferForm(props: any) {
                     >
                       {t('amadeusMode')}
                     </div>
-
                   </div>
 
                   {flightSearchType === 'Amadeus' ? (

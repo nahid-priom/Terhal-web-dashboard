@@ -5,11 +5,13 @@ import { useMemo } from 'react';
 
 import type { IRequestSchema } from '@/apis/request';
 import { Eye, NarrowRight, Trash } from '@/components/icons';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 export default function useRequestColumns(
   locale: string,
 ) {
   const t = useTranslations('Request');
+  const o = useTranslations('Offer');
   const columns = useMemo(
     () =>
       [
@@ -18,9 +20,9 @@ export default function useRequestColumns(
           header: t('destination'),
           cell: ({ row }) => (
             <div className="flex gap-2">
-              {row.original.from.label}
+              {locale === 'ar' ? row.original.from.labelAr : row.original.from.label}
               <NarrowRight />
-              {row.original.to.label}
+              {locale === 'ar' ? row.original.to.labelAr : row.original.to.label}
             </div>
           ),
         },
@@ -36,7 +38,7 @@ export default function useRequestColumns(
               >
 
               </div>
-              {row.original.status}
+              {row.original.status === 'not-responded' ? `${t('not-responded')}` : `${t('responded')}`}
             </div>
           ),
         },
@@ -45,13 +47,35 @@ export default function useRequestColumns(
           header: t('requestDate'),
           cell: ({ row }) => (
             <div>
-              {row.original.createdAt}
+              {dateWithMonthFormatterLocale(
+                (row.original.createdAt ?? new Date()) as unknown as Date,
+                locale,
+              )}
             </div>
           ),
         },
         {
           accessorKey: 'offerType',
           header: t('packageType'),
+          cell: ({ row }) => (
+            <div>
+              {row.original.offerType === 'hotelOnly' && (
+                <div>
+                  {o('only_hotel')}
+                </div>
+              )}
+              {row.original.offerType === 'flightOnly' && (
+                <div>
+                  {o('only_flight')}
+                </div>
+              )}
+              {row.original.offerType === 'fullPackage' && (
+                <div>
+                  {o('full_package')}
+                </div>
+              )}
+            </div>
+          ),
         },
         {
           accessorKey: 'travelers',
@@ -65,7 +89,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.adult}
                       {' '}
-                      adult
+                      {o('adult_type')}
                     </div>
                   )
                 : null}
@@ -77,7 +101,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.children}
                       {' '}
-                      children
+                      {o('children_type')}
                     </div>
                   )
                 : null}
@@ -89,7 +113,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.infant}
                       {' '}
-                      infant
+                      {o('infant_type')}
                     </div>
                   )
                 : null}

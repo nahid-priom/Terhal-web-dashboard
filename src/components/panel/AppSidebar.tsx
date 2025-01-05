@@ -33,7 +33,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
   const [role, setRole] = useState<string>('agency');
   const t = useTranslations('Sidebar');
   useRefreshToken(props.params.locale);
-  const me = useMe(props.params.locale);
+  const { me } = useMe(props.params.locale);
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role') || 'agency';
@@ -61,7 +61,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
       icon: Agencies,
     },
     {
-      access: ['admin'],
+      access: ['agency', 'admin'],
       title: t('request_label'),
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,

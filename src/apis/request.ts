@@ -1,6 +1,6 @@
 import type { AxiosInstance } from 'axios';
 
-import type { ICreateOffer, ICreateOfferResp } from '@/apis/offers';
+import type { ICreateOffer, ICreateOfferResp, IOfferDetail } from '@/apis/offers';
 
 export interface IRequest {
   id: string;
@@ -33,6 +33,8 @@ interface Travelers {
 
 interface User {
   id: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface IRequestSchema {
@@ -77,6 +79,10 @@ export default class Requests {
 
   async getDetail(id: string) {
     return this.axiosInstance.get<IRequest>(`/requests/${id}`);
+  }
+
+  async getResponses(id: string) {
+    return this.axiosInstance.get<IOfferDetail[]>(`/requests/${id}/response`);
   }
 
   async update(id: string, payload: Partial<ICreateOffer>) {

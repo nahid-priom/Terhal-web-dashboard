@@ -14,9 +14,10 @@ export function useHotels() {
     setLoading(true);
     try {
       const response = await hotel.getHotelByCity(params);
+      console.log('API Response:', response);
       const extractedHotels = extractData<IHotel[]>(response);
-      console.log('extractedHotels', extractedHotels);
-      setHotels(extractedHotels);
+      console.log('Extracted Hotels:', extractedHotels);
+      setHotels(extractedHotels); // Update state
     }
     catch (error) {
       console.error('Failed to fetch hotels:', error);
