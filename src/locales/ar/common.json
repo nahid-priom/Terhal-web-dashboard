@@ -197,8 +197,8 @@
     "category": "الفئة",
     "destination": "السفر",
     "travel_destination": "وجهة السفر",
-    "from_where": "من أين",
-    "to_where": "إلى أين",
+    "from_where": "من",
+    "to_where": "إلى",
     "travel_date": "تاريخ السفر",
     "start_date": "تاريخ البداية*",
     "end_date": "تاريخ النهاية*",
@@ -243,6 +243,7 @@
     "numberOfTravelers": "عدد المسافرين",
     "numberOfAdults": "عدد البالغين",
     "numberOfChildren": "عدد الأطفال",
+    "numberOfInfant":"عدد رضيع",
     "location": "الموقع",
     "arrival": "الوصول",
     "hotelRating": "تصنيف الفندق",
@@ -345,6 +346,9 @@
     "specialNote": "هل لديك ملاحظة خاصة؟",
     "enterDescription": "أدخل وصفًا...",
     "totalPrice": "السعر الإجمالي",
+    "adult_price": "سعر البالغ",
+    "children_price": "سعر الطفل",
+    "infant_price": "سعر الرضيع",
     "enterPrice": "أدخل السعر",
     "discount": "الخصم",
     "discountPercentage": "الخصم %",
@@ -377,7 +381,9 @@
     "full_name" : "الاسم الكامل",
     "date_of_birth" : "تاريخ الميلاد",
     "passport_number" : "رقم جواز السفر",
-    "expiration_date" : "تاريخ الانتهاء",
-    "passport_note" : "ملاحظة: يتم حماية معلومات جواز سفرك بشكل آمن من قبل الشركة. هذه المعلومات مطلوبة لشراء تذكرتك من شركة الطيران."
+    "expiration_hours" : "ساعت الانتهاء",
+    "passport_note" : "ملاحظة: يتم حماية معلومات جواز سفرك بشكل آمن من قبل الشركة. هذه المعلومات مطلوبة لشراء تذكرتك من شركة الطيران.",
+    "not-responded" : "لم يتم الرد",
+    "responded" : "ردت"
   }
 }

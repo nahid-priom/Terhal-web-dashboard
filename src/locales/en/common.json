@@ -197,8 +197,8 @@
     "category": "Category",
     "destination": "Destination",
     "travel_destination": "Travel Destination",
-    "from_where": "From Where",
-    "to_where": "To Where",
+    "from_where": "From",
+    "to_where": "To",
     "travel_date": "Travel Date",
     "start_date": "Start Date*",
     "end_date": "End Date*",
@@ -243,6 +243,7 @@
     "numberOfTravelers": "Number of Travelers",
     "numberOfAdults": "Number of Adults",
     "numberOfChildren": "Number of Children",
+    "numberOfInfant": "Number of Infant",
     "location": "Location",
     "arrival": "Arrival",
     "hotelRating": "Hotel Rating",
@@ -346,6 +347,9 @@
     "specialNote": "Do you have a special note?",
     "enterDescription": "Enter a description...",
     "totalPrice": "Total Price",
+    "adult_price": "Adult Price",
+    "children_price": "Children Price",
+    "infant_price": "Infant Price",
     "enterPrice": "Enter Price",
     "discount": "Discount",
     "discountPercentage": "Discount %",
@@ -378,7 +382,9 @@
     "full_name" : "Full Name",
     "date_of_birth" : "Date of birth",
     "passport_number" : "Passport number",
-    "expiration_date" : "Expiration date",
-    "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline."
+    "expiration_hours" : "Expiration Hours",
+    "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline.",
+    "not-responded" : "not-responded",
+    "responded" : "responded"
   }
 }

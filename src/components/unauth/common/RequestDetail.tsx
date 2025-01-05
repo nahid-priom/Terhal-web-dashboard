@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
+import type { IRequestSchema } from '@/apis/request';
+import { useRequests } from '@/components/hooks/requests/useRequest';
 import { AddRequestNoData, FromTo, Plus } from '@/components/icons';
 
 export default function RequestDetail({
@@ -10,13 +13,31 @@ export default function RequestDetail({
 }: {
   locale: any;
 }) {
-  const [data] = useState(true);
+  const [isData] = useState(true);
   const t = useTranslations('Request');
 
   console.log(locale);
+
+  const { requests, getRequests, meta } = useRequests();
+  useEffect(() => {
+    getRequests({ page: meta.page, take: meta.take });
+  }, []);
+
+  // const handleNextPage = () => {
+  //   if (meta.hasNextPage) {
+  //     getRequests({ page: meta.page + 1, take: meta.take });
+  //   }
+  // };
+  //
+  // const handlePreviousPage = () => {
+  //   if (meta.hasPreviousPage) {
+  //     getRequests({ page: meta.page - 1, take: meta.take });
+  //   }
+  // };
+
   return (
     <>
-      {data
+      {isData
         ? (
             <>
               <div className="relative p-4">
@@ -46,44 +67,60 @@ export default function RequestDetail({
                     </div>
                   </div>
 
-                  <div className="w-full rounded-xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
-                    <div className="flex items-center  justify-between gap-3">
-                      <div>
-                        <div className="text-sm font-normal text-[#888888]">
-                          {' '}
-                          {t('from')}
+                  {requests.map((request: IRequestSchema) => (
+                    <Link href={`/${locale}/request/${request.id}`} key={request.id}>
+                      <div className="mb-3 w-full rounded-xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
+                        <div className="flex items-center  justify-between gap-3">
+                          <div>
+                            <div className="text-sm font-normal text-[#888888]">
+                              {' '}
+                              {t('from')}
+                            </div>
+                            <div
+                              className="text-base text-[#353535]"
+                            >
+                              {locale === 'ar' ? request.from.labelAr : request.from.label}
+                            </div>
+                          </div>
+                          <div>
+                            <FromTo />
+                          </div>
+                          <div>
+                            <div className="text-sm font-normal text-[#888888]">
+                              {' '}
+                              {t('to')}
+                            </div>
+                            <div
+                              className="text-base text-[#353535]"
+                            >
+                              {locale === 'ar' ? request.to.labelAr : request.to.label}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-base text-[#353535]">Kuwait</div>
-                      </div>
-                      <div>
-                        <FromTo />
-                      </div>
-                      <div>
-                        <div className="text-sm font-normal text-[#888888]">
-                          {' '}
-                          {t('to')}
+                        <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
+                        <div className="flex justify-between">
+                          <div>
+                            <div className="text-sm font-normal text-[#888888]">
+                              {' '}
+                              {t('numberOfTravelers')}
+                            </div>
+                            <div className="text-base text-[#353535]">
+                              {request.travelers.adult + request.travelers.children + request.travelers.infant}
+                              {' '}
+                              travelers
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-sm font-normal text-[#888888]">
+                              {' '}
+                              {t('booking_type')}
+                            </div>
+                            <div className="text-base text-[#353535]">{request.offerType}</div>
+                          </div>
                         </div>
-                        <div className="text-base text-[#353535]">Istanbul</div>
                       </div>
-                    </div>
-                    <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
-                    <div className="flex justify-between">
-                      <div>
-                        <div className="text-sm font-normal text-[#888888]">
-                          {' '}
-                          {t('numberOfTravelers')}
-                        </div>
-                        <div className="text-base text-[#353535]">6 travelers</div>
-                      </div>
-                      <div>
-                        <div className="text-sm font-normal text-[#888888]">
-                          {' '}
-                          {t('booking_type')}
-                        </div>
-                        <div className="text-base text-[#353535]">Full package</div>
-                      </div>
-                    </div>
-                  </div>
+                    </Link>
+                  ))}
                 </div>
 
                 <div className="fixed inset-x-0  bottom-[100px]  z-30 flex justify-center">

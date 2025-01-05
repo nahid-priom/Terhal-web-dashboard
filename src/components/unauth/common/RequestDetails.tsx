@@ -1,21 +1,27 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect } from 'react';
 
+import { useRequests } from '@/components/hooks/requests/useRequest';
 import { ArrowRight, FromTo, Timer } from '@/components/icons';
 
 export default function RequestDetails({
-  request,
+  requestId,
   locale,
 }: {
-  request: any;
+  requestId: any;
   locale: any;
 }) {
   console.log(locale);
-  console.log(request);
   const t = useTranslations('Request');
+  const { request, getRequestById } = useRequests();
 
+  useEffect(() => {
+    getRequestById(requestId);
+  }, []);
+
+  console.log(request);
   return (
     <div className="p-4">
       <div className="mb-8 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
@@ -25,7 +31,7 @@ export default function RequestDetails({
               {' '}
               {t('from')}
             </div>
-            <div className="text-base text-[#353535]">Kuwait</div>
+            <div className="text-base text-[#353535]">{locale === 'ar' ? request?.from.labelAr : request?.from.label}</div>
           </div>
           <div>
             <FromTo />
@@ -35,7 +41,7 @@ export default function RequestDetails({
               {' '}
               {t('to')}
             </div>
-            <div className="text-base text-[#353535]">Istanbul</div>
+            <div className="text-base text-[#353535]">{locale === 'ar' ? request?.to.labelAr : request?.to.label}</div>
           </div>
         </div>
 
@@ -45,7 +51,7 @@ export default function RequestDetails({
             {' '}
             {t('booking_type')}
           </div>
-          <div className="text-base text-[#353535]">Full package</div>
+          <div className="text-base text-[#353535]">{request?.offerType}</div>
         </div>
         <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
         <div className="flex flex-col">
@@ -53,7 +59,19 @@ export default function RequestDetails({
             {' '}
             {t('numberOfTravelers')}
           </div>
-          <div className="text-base text-[#353535]">2 adult, 1 children</div>
+          <div className="text-base text-[#353535]">
+            {request?.travelers.adult}
+            {' '}
+            adult,
+            {' '}
+            {request?.travelers.children}
+            {' '}
+            children ,
+            {' '}
+            {request?.travelers.infant}
+            {' '}
+            infant
+          </div>
         </div>
         <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
         <div className="flex flex-col">
@@ -62,7 +80,7 @@ export default function RequestDetails({
             {t('note_from_you')}
           </div>
           <div className="text-base text-[#353535]">
-            Lorem ipsum dolor .Lorem ipsum dolor sit amet consectetur...
+            {request?.description}
           </div>
         </div>
       </div>

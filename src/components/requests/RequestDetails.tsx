@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
+import { useRequests } from '@/components/hooks/requests/useRequest';
 import RequestInfoCard from '@/components/requests/RequestInfoCard';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import {
   Car,
@@ -31,284 +33,374 @@ export default function RequestDetails({
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
 
-  useEffect(() => {
+  const { request, getRequestById, getResponsesById, responses } = useRequests();
 
+  useEffect(() => {
+    getRequestById(requestId);
+    getResponsesById(requestId);
   }, []);
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
-        <div>
-          {t('customerRequest')}
-        </div>
-        <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-          <Link href={`/${locale}/panel/requests/${requestId}/edit`}>
-            <Edit />
-          </Link>
+      {(!responses || responses.length === 0) && (
+        <div className="my-3">
+          <div className="rounded-xl bg-[#F9FAFB] p-5">
+            <div className="flex flex-col items-center justify-center gap-3">
+              <div className="flex size-20 items-center justify-center rounded-full bg-white">
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g clip-path="url(#clip0_717_32585)">
+                    <path
+                      d="M28.4696 11.4888L24.5409 15.1802L28.5223 26.1357C28.5905 26.325 28.6032 26.5298 28.5588 26.726C28.5144 26.9222 28.4149 27.1017 28.2718 27.2432L25.1078 30.4072C24.997 30.5152 24.8644 30.5981 24.7188 30.6504C24.5733 30.7027 24.4182 30.7232 24.264 30.7104C24.1108 30.6933 23.9631 30.6432 23.8312 30.5635C23.6992 30.4839 23.586 30.3766 23.4994 30.249L17.8832 22.0356L15.4047 24.3164V27.019C15.4013 27.3012 15.2878 27.5709 15.0882 27.7705L12.4515 30.4072C12.3545 30.5038 12.2393 30.5803 12.1126 30.6324C11.9859 30.6844 11.8502 30.7109 11.7133 30.7104L11.4759 30.6841C11.3006 30.6444 11.1384 30.5606 11.0045 30.4407C10.8707 30.3207 10.7698 30.1685 10.7113 29.9985L9.01061 24.9756L3.98766 23.2749C3.81771 23.2164 3.66552 23.1155 3.54554 22.9816C3.42556 22.8478 3.34176 22.6856 3.30212 22.5103C3.26386 22.3354 3.2691 22.1538 3.31737 21.9814C3.36564 21.809 3.45546 21.6511 3.57897 21.5215L6.21569 18.8848C6.41661 18.6889 6.68656 18.58 6.96716 18.5815H9.69616L12.1615 16.103L3.73718 10.5C3.61156 10.4084 3.50588 10.2922 3.42656 10.1585C3.34724 10.0248 3.29593 9.87632 3.27575 9.72216C3.26104 9.56588 3.28055 9.40826 3.33292 9.26028C3.38528 9.11229 3.46924 8.97748 3.57897 8.86523L6.74303 5.70117C6.88505 5.55899 7.06517 5.46093 7.26167 5.41883C7.45817 5.37672 7.66265 5.39236 7.85046 5.46386L18.806 9.44531L22.3129 5.72753C22.3496 5.67313 22.394 5.62429 22.4447 5.58251C23.218 4.82976 24.2503 4.40196 25.3294 4.38712C26.4085 4.37228 27.4522 4.77153 28.2459 5.50273C29.0396 6.23394 29.5229 7.24151 29.5964 8.31818C29.6699 9.39484 29.328 10.4587 28.641 11.291C28.5945 11.3654 28.5367 11.4322 28.4696 11.4888Z"
+                      fill="#BED8DA"
+                    />
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_717_32585">
+                      <rect width="33.75" height="33.75" fill="white" transform="translate(0.125 0.125)" />
+                    </clipPath>
+                  </defs>
+                </svg>
+              </div>
+              <div className="m-auto w-1/4 text-center text-base font-normal text-[#667085]">
+                {t('unansweredRequest')}
+              </div>
 
-          <div>
-            <TrashIcon borderColor="#667085" />
-          </div>
-
-        </div>
-      </div>
-
-      <div className="mb-10 rounded-2xl border	border-[#F2F4F7] bg-white p-4">
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('travel_destination')}
-          </div>
-          <div className="flex gap-3">
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('from_where')} message="Kuwait" />
-            </div>
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('to_where')} message="Italy" />
-            </div>
-          </div>
-        </div>
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('travel_date')}
-          </div>
-          <div className="flex gap-3">
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('start_date')} message="10 august,2024" />
-            </div>
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('end_date')} message="14 august,2024" />
-            </div>
-          </div>
-        </div>
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('numberOfTravelers')}
-          </div>
-          <div className="flex gap-3">
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('numberOfAdults')} message={`2 ${o('adult_type')}`} />
-            </div>
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('numberOfChildren')} message={`2 ${o('children_type')}`} />
+              <Link href={`/${locale}/panel/requests/${requestId}/response/new`}>
+                <div
+                  className="rounded-xl bg-[#497D83] px-4 py-2.5 text-base font-medium text-white"
+                  style={{
+                    boxShadow: ` 
+        0px 1px 2px 0px rgba(16, 24, 40, 0.05), 
+        0px -2px 0px 0px rgba(16, 24, 40, 0.05) inset, 
+        0px 0px 0px 1px rgba(16, 24, 40, 0.05) inset 
+       `,
+                    border: '2px solid',
+                    borderImageSource: 'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%)',
+                  }}
+                >
+                  {t('respondToIt')}
+                </div>
+              </Link>
             </div>
           </div>
         </div>
+      )}
+      {(responses && responses.length > 0) && responses.map(response => (
+        <>
+          <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
+            <div>
+              {t('customerRequest')}
+            </div>
+            <div className="flex flex-row flex-wrap items-center justify-center gap-3">
+              <Link href={`/${locale}/panel/requests/${requestId}/edit`}>
+                <Edit />
+              </Link>
 
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('airline_company')}
-          </div>
-          <div className="mb-2 flex items-center gap-3">
-            <Departure />
-            <div className="text-lg font-semibold text-[#344054]">{o('departure')}</div>
-          </div>
-          <div className="my-4 text-lg font-medium text-black">
-            {o('from_where')}
-          </div>
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('location')} message="Dubai" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('flight_type')} message="Business" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('date')} message="20/08/24" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('hours')} message="12:30 AM" />
-            </div>
-          </div>
+              <div>
+                <TrashIcon borderColor="#667085" />
+              </div>
 
-          <div className="my-4 text-lg font-medium text-black">
-            {o('to_where')}
-          </div>
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('location')} message="Dubai" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('flight_type')} message="Business" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('date')} message="20/08/24" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('hours')} message="12:30 AM" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('luggage_kq')} message="30 KQ" />
             </div>
           </div>
+          <div className="mb-10 rounded-2xl border	border-[#F2F4F7] bg-white p-4">
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('travel_destination')}
+              </div>
+              <div className="flex gap-3">
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('from_where')}
+                    message={locale === 'ar' ? response?.from.labelAr : response?.from.label}
+                  />
+                </div>
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('to_where')}
+                    message={locale === 'ar' ? response?.to.labelAr : response?.to.label}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('travel_date')}
+              </div>
+              <div className="flex gap-3">
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('start_date')}
+                    message={dateWithMonthFormatterLocale(
+                      (response?.startDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
+                  />
+                </div>
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('end_date')}
+                    message={dateWithMonthFormatterLocale(
+                      (response?.endDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('numberOfTravelers')}
+              </div>
+              <div className="flex gap-3">
+                {request?.travelers?.adult && request?.travelers?.adult > 0 && (
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={o('numberOfAdults')}
+                      message={`${request?.travelers.adult} ${o('adult_type')}`}
+                    />
+                  </div>
+                )}
 
-          {/* Arrival */}
-          <div className="mb-2 mt-6 flex items-center gap-3">
-            <Return />
-            <div className="text-lg font-semibold text-[#344054]">{o('arrival')}</div>
-          </div>
-          <div className="my-4 text-lg font-medium text-black">
-            {o('from_where')}
-          </div>
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('location')} message="Dubai" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('flight_type')} message="Business" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('date')} message="20/08/24" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('hours')} message="12:30 AM" />
-            </div>
-          </div>
+                {request?.travelers?.children && request?.travelers?.children > 0 && (
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={o('numberOfChildren')}
+                      message={`${request?.travelers.children} ${o('children_type')}`}
+                    />
+                  </div>
+                )}
 
-          <div className="my-4 text-lg font-medium text-black">
-            {o('to_where')}
-          </div>
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('airport')} message="Abu Dhabi AUE" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('location')} message="Dubai" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('flight_type')} message="Business" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('date')} message="20/08/24" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('hours')} message="12:30 AM" />
-            </div>
-            <div className="w-full lg:w-1/6">
-              <RequestInfoCard title={o('luggage_kq')} message="30 KQ" />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('package_type')}
-          </div>
-          <div className="flex gap-3">
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('package')} message="Full package" />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('hotel')}
-          </div>
-          <div className="flex gap-3">
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('hotelRating')} message="5.0" />
-            </div>
-            <div className="w-full lg:w-1/4">
-              <RequestInfoCard title={o('specificHotelName')} message="Hilton hotel" />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('anyNote')}
-          </div>
-          <div className="flex gap-3">
-            <div className="w-full lg:w-2/4">
-              <RequestInfoCard
-                title={o('note')}
-                message="Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever s"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-            {o('whatIncludesInHotel')}
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <User />
-              <div className="text-sm font-medium text-[#667085]">
-                2 Adult
+                {request?.travelers?.infant && request?.travelers?.infant > 0 && (
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={o('numberOfInfant')}
+                      message={`${request?.travelers.children} ${o('infant_type')}`}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <DoubleBed />
-              <div className="text-sm font-medium text-[#667085]">
-                2
-                {' '}
-                {o('bedroom')}
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('airline_company')}
+              </div>
+
+              {response.servicesIncluded.flights.map(flight => (
+                <div className="mb-4">
+                  <div className="mb-2 flex items-center gap-3">
+                    {flight?.flightType === 'departure' && (
+                      <Departure />
+                    )}
+                    {flight?.flightType === 'inbound' && (
+                      <Return />
+                    )}
+
+                    <div className="text-lg font-semibold text-[#344054]">
+                      {flight?.flightType === 'departure' && (
+                        <>
+                          {o('departure')}
+                        </>
+                      )}
+                      {flight?.flightType === 'inbound' && (
+                        <>
+                          {o('arrival')}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  {flight.segments.map(singleSegment => (
+                    <div>
+                      <div className="my-4 text-lg font-medium text-black">
+                        {o('from_where')}
+                      </div>
+                      <div className="flex flex-col gap-3 lg:flex-row">
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('airport')} message={locale === 'ar' ? singleSegment?.from?.city?.labelAr : singleSegment?.from?.city?.label} />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('location')} message="Dubai" />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('flight_type')} message={singleSegment?.class} />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard
+                            title={o('date')}
+                            message={dateWithMonthFormatterLocale(
+                              (singleSegment?.from.date
+                                ?? new Date().toString()) as unknown as Date,
+                              locale,
+                            )}
+                          />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('hours')} message={singleSegment?.from.hour} />
+                        </div>
+                      </div>
+
+                      <div className="my-4 text-lg font-medium text-black">
+                        {o('to_where')}
+                      </div>
+                      <div className="flex flex-col gap-3 lg:flex-row">
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('airport')}message={locale === 'ar' ? singleSegment?.to?.city?.labelAr : singleSegment?.to?.city?.label} />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('location')} message="Dubai" />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('flight_type')} message={singleSegment?.class} />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard
+                            title={o('date')}
+                            message={dateWithMonthFormatterLocale(
+                              (singleSegment?.to.date
+                                ?? new Date().toString()) as unknown as Date,
+                              locale,
+                            )}
+                          />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('hours')} message={singleSegment?.to.hour} />
+                        </div>
+                        <div className="w-full lg:w-1/6">
+                          <RequestInfoCard title={o('luggage_kq')} message={singleSegment?.luggageKG} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('package_type')}
+              </div>
+              <div className="flex gap-3">
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('package')}
+                    message={response?.offerType}
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <SwimmingPool />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('pool')}
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('hotel')}
+              </div>
+              <div className="flex gap-3">
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('hotelRating')}
+                    message={response?.servicesIncluded.hotel.data.starRating}
+                  />
+                </div>
+                <div className="w-full lg:w-1/4">
+                  <RequestInfoCard
+                    title={o('specificHotelName')}
+                    message={response?.servicesIncluded.hotel.data.name}
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <ReceptionistBell />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('breakfast')}
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('anyNote')}
+              </div>
+              <div className="flex gap-3">
+                <div className="w-full lg:w-2/4">
+                  <RequestInfoCard
+                    title={o('note')}
+                    message={response?.description}
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <Lotus />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('gardenView')}
+            <div className="mb-6">
+              <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                {o('whatIncludesInHotel')}
               </div>
-            </div>
+              <div className="flex flex-wrap gap-3">
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <User />
+                  <div className="text-sm font-medium text-[#667085]">
+                    2
+                    {' '}
+                    {o('adult_type')}
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <Laundry />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('laundry')}
-              </div>
-            </div>
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <DoubleBed />
+                  <div className="text-sm font-medium text-[#667085]">
+                    2
+                    {' '}
+                    {o('bedroom')}
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <Car />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('freeParkingOnPremises')}
-              </div>
-            </div>
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <SwimmingPool />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('pool')}
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <Luggage />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('luggageDropoffAllowed')}
-              </div>
-            </div>
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <ReceptionistBell />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('breakfast')}
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-              <Receptionist />
-              <div className="text-sm font-medium text-[#667085]">
-                {o('buildingStaff')}
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Lotus />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('gardenView')}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Laundry />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('laundry')}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Car />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('freeParkingOnPremises')}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Luggage />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('luggageDropoffAllowed')}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Receptionist />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {o('buildingStaff')}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      ))}
     </>
   );
 }
