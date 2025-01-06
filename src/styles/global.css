@@ -135,3 +135,33 @@ html[dir='ltr'] {
   font-family: 'English-Medium', sans-serif;
   font-weight: 500;
 }
+
+
+.offer-section::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-50%);
+  width: 39%;
+  height: 91%;
+  background-image: url('../../public/images/motion.svg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  z-index: -1;
+}
+
+
+/*.offer-section::before {*/
+/*  content: '';*/
+/*  position: absolute;*/
+/*  top: 0;*/
+/*  right: 0;*/
+/*  transform: translateX(43%) rotate(-5deg) scaleX(-1);*/
+/*  width: 39%;*/
+/*  height: 91%;*/
+/*  background-image: url('../../public/images/motion.svg');*/
+/*  background-repeat: no-repeat;*/
+/*  background-size: cover;*/
+/*  z-index: -1;*/
+/*}*/

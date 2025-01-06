@@ -213,7 +213,7 @@ export default function RequestDetails({
                 {o('numberOfTravelers')}
               </div>
               <div className="flex gap-3">
-                {request?.travelers?.adult && request?.travelers?.adult > 0 && (
+                {(request?.travelers?.adult ?? 0) > 0 && (
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={o('numberOfAdults')}
@@ -222,7 +222,7 @@ export default function RequestDetails({
                   </div>
                 )}
 
-                {request?.travelers?.children && request?.travelers?.children > 0 && (
+                {(request?.travelers?.children ?? 0) > 0 && (
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={o('numberOfChildren')}
@@ -231,7 +231,7 @@ export default function RequestDetails({
                   </div>
                 )}
 
-                {request?.travelers?.infant && request?.travelers?.infant > 0 && (
+                {(request?.travelers?.infant ?? 0) > 0 && (
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={o('numberOfInfant')}
@@ -250,7 +250,7 @@ export default function RequestDetails({
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
                     title={o('price')}
-                    message="0"
+                    message={response.totalPrice}
                   />
                 </div>
               </div>
