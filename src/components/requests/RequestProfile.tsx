@@ -83,7 +83,7 @@ export default function RequestProfile({
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
             <div className="mb-1 text-base font-normal text-[#667085]">{o('numberOfTravelers')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
-              {request?.travelers?.adult && request?.travelers?.adult > 0 && (
+              {(request?.travelers?.adult ?? 0) > 0 && (
                 <span>
                   {request?.travelers.adult}
                   {' '}
@@ -93,7 +93,7 @@ export default function RequestProfile({
                 </span>
               )}
 
-              {request?.travelers.children && request?.travelers.children > 0 && (
+              {(request?.travelers?.children ?? 0) > 0 && (
                 <span>
                   {request?.travelers.children}
                   {' '}
@@ -102,7 +102,7 @@ export default function RequestProfile({
                   ,
                 </span>
               )}
-              {request?.travelers.infant && request?.travelers.infant > 0 && (
+              {(request?.travelers?.infant ?? 0) > 0 && (
                 <span>
                   {request?.travelers.infant}
                   {' '}

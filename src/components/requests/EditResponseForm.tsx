@@ -231,7 +231,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
           onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-            <div>{t('edit_offer')}</div>
+            <div>Edit Response</div>
 
             <div className="flex gap-3">
               <Button
