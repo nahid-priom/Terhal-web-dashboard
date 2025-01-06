@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import type { ICategory } from '@/apis/categories';
 import type { ICity } from '@/apis/cities';
@@ -119,10 +119,11 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
     },
   });
 
-  const { fields: flights } = useFieldArray({
-    control: form.control,
-    name: `servicesIncluded.flights`, // Access the  flight's segments
-  });
+  // const { fields: flights } = useFieldArray({
+  //   control: form.control,
+  //   name: `servicesIncluded.flights`, // Access the  flight's segments
+  // });
+  const flights = offer?.servicesIncluded?.flights;
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role');

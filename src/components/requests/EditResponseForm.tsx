@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import type { IHotel } from '@/apis/hotel';
 import type { IOfferDetail } from '@/apis/offers';
@@ -98,11 +98,11 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
     },
   });
 
-  const { fields: flights } = useFieldArray({
-    control: form.control,
-    name: `servicesIncluded.flights`, // Access the  flight's segments
-  });
-
+  // const { fields: flights } = useFieldArray({
+  //   control: form.control,
+  //   name: `servicesIncluded.flights`, // Access the  flight's segments
+  // });
+  const flights = offer?.servicesIncluded?.flights;
   useEffect(() => {
     if (offer?.to?.code) {
       getHotelsByCity(offer.to.code);
