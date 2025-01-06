@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { IRequestSchema } from '@/apis/request';
 import { Eye, NarrowRight, Trash } from '@/components/icons';
@@ -13,6 +13,13 @@ export default function useRequestColumns(
 ) {
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('role');
+    setRole(storedRole || 'agency'); // Fallback role if `role` is not set
+  }, []);
+
   const columns = useMemo(
     () =>
       [
@@ -137,12 +144,15 @@ export default function useRequestColumns(
                 <Eye />
               </Link>
 
-              <div
-                className="text-blue-600 hover:text-blue-800"
-                onClick={() => onDelete?.(original.id)}
-              >
-                <Trash />
-              </div>
+              {role === 'agency' && (
+                <div
+                  className="text-blue-600 hover:text-blue-800"
+                  onClick={() => onDelete?.(original.id)}
+                >
+                  <Trash />
+                </div>
+              )}
+
             </div>
           ),
         },
