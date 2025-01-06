@@ -144,7 +144,7 @@ export default function useRequestColumns(
                 <Eye />
               </Link>
 
-              {role === 'agency' && (
+              {role === 'admin' && (
                 <div
                   className="text-blue-600 hover:text-blue-800"
                   onClick={() => onDelete?.(original.id)}
