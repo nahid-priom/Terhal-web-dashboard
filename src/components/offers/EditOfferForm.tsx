@@ -82,36 +82,36 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
       category: offer.category.id,
       offerType: offer.offerType,
       servicesIncluded: {
-        // flights: offer?.servicesIncluded?.flights?.map(flight => ({
-        //   id: flight?.id || undefined,
-        //   flightId: flight?.id || undefined,
-        //   class: flight?.class || undefined,
-        //   carryOnIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
-        //   baggageIncluded: flight?.baggageIncluded, // Default as there's no data mapping provided
-        //   nonExchangeable: flight?.nonExchangeable, // Default as there's no data mapping provided
-        //   nonRefundable: flight?.nonRefundable, // Default as there's no data mapping provided
-        //   flightType: flight.flightType || '',
-        //   segments: flight.segments?.map(segment => ({
-        //     segmentNumber: segment.segmentNumber || undefined,
-        //     flightNumber: segment.flightNumber || undefined,
-        //     airline: segment.airline?.id || '', // Assuming airline name is required
-        //     luggageKG: segment.luggageKG, // Assuming luggageKG is required
-        //     from: {
-        //       date: segment.from?.date || '', // Assuming date is required
-        //       hour: segment.from?.hour || '', // Assuming hour is required
-        //       city: segment.from?.city || '', // Assuming city is required
-        //     },
-        //     to: {
-        //       date: segment.to?.date || '', // Assuming date is required
-        //       hour: segment.to?.hour || '', // Assuming hour is required
-        //       city: segment.to?.city || '', // Assuming city is required
-        //     },
-        //     departureTime: undefined, // Default as there's no data mapping provided
-        //     arrivalTime: undefined, // Default as there's no data mapping provided
-        //     durationMinutes: segment.durationMinutes || undefined,
-        //     class: segment.class || '', // Assuming class is required
-        //   })),
-        // })),
+        flights: offer?.servicesIncluded?.flights?.map(flight => ({
+          id: flight?.id || undefined,
+          flightId: flight?.id || undefined,
+          class: flight?.class || undefined,
+          carryOnIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
+          baggageIncluded: flight?.baggageIncluded, // Default as there's no data mapping provided
+          nonExchangeable: flight?.nonExchangeable, // Default as there's no data mapping provided
+          nonRefundable: flight?.nonRefundable, // Default as there's no data mapping provided
+          flightType: flight.flightType || '',
+          segments: flight.segments?.map(segment => ({
+            segmentNumber: segment.segmentNumber || undefined,
+            flightNumber: segment.flightNumber || undefined,
+            airline: segment.airline?.id || '', // Assuming airline name is required
+            luggageKG: segment.luggageKG, // Assuming luggageKG is required
+            from: {
+              date: segment.from?.date || '', // Assuming date is required
+              hour: segment.from?.hour || '', // Assuming hour is required
+              city: segment.from?.city?.id || '', // Assuming city is required
+            },
+            to: {
+              date: segment.to?.date || '', // Assuming date is required
+              hour: segment.to?.hour || '', // Assuming hour is required
+              city: segment.to?.city?.id || '', // Assuming city is required
+            },
+            departureTime: undefined, // Default as there's no data mapping provided
+            arrivalTime: undefined, // Default as there's no data mapping provided
+            durationMinutes: segment.durationMinutes || undefined,
+            class: segment.class || '', // Assuming class is required
+          })),
+        })),
         hotel: { data: offer?.servicesIncluded?.hotel?.data?.id, roomType: offer?.servicesIncluded?.hotel?.roomType,
         },
       },
@@ -206,7 +206,8 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
 
   const onSubmit = async (data: any) => {
     delete data.servicesIncluded.flights;
-    const { ...rest } = { ...data, images: imagesId };
+    const { ...rest } = { ...data, images: imagesId, servicesIncluded: { ...data.servicesIncluded, flights: data.servicesIncluded.flights.map((f: any) => f.id) } };
+
     await updateOffer(offer.id, { ...rest });
     router.push(`/${locale}/panel/offers`);
   };

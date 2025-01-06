@@ -49,8 +49,10 @@ export interface ICreateOfferResp extends IOfferSchema {
 
 export interface IOfferDetail {
   id: string;
-  name: string;
-  description: string;
+  name?: string;
+  description?: string;
+  expiredHours?: number;
+  totalPrice?: number;
   price: {
     id: string;
     adult: number;

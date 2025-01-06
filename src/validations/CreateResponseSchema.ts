@@ -2,8 +2,18 @@ import * as Yup from 'yup';
 
 const CreateResponseSchema = () =>
   Yup.object().shape({
+    name: Yup.string().optional(),
     toCode: Yup.string().optional(),
+    status: Yup.string().optional(),
+    from: Yup.string().optional(),
+    to: Yup.string().optional(),
+    fromCode: Yup.string().optional(),
     description: Yup.string().optional(),
+    startDate: Yup.date().optional(),
+    agency: Yup.string().optional(),
+    endDate: Yup.date().optional(),
+    category: Yup.string().optional(),
+    offerType: Yup.string().optional(),
     expiredHours: Yup.number().optional(),
     totalPrice: Yup.number().optional(),
     price: Yup.object().shape({
