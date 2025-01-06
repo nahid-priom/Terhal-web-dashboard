@@ -9,6 +9,7 @@ import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 export default function useRequestColumns(
   locale: string,
+  onDelete?: (id: string) => void,
 ) {
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
@@ -136,17 +137,17 @@ export default function useRequestColumns(
                 <Eye />
               </Link>
 
-              <Link
-                href={`/${locale}/panel/requests/${original.id}`}
+              <div
                 className="text-blue-600 hover:text-blue-800"
+                onClick={() => onDelete?.(original.id)}
               >
                 <Trash />
-              </Link>
+              </div>
             </div>
           ),
         },
       ] as ColumnDef<IRequestSchema>[],
-    [locale], // Add dependencies
+    [locale, onDelete], // Add dependencies
   );
 
   return columns;

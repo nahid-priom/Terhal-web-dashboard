@@ -224,7 +224,7 @@ export default function OfferDetails({
                 >
                   <Image
                     src={image || ''}
-                    alt={offer?.name}
+                    alt={offer?.name || ''}
                     width={100}
                     height={100}
                     className="size-full object-contain"

@@ -85,7 +85,7 @@ export default function OfferCard({
                           >
                             <Image
                               src={img || DEFAULT_IMAGE}
-                              alt={offer.name}
+                              alt={offer.name || ''}
                               width={100}
                               height={80}
                               unoptimized
@@ -137,7 +137,7 @@ export default function OfferCard({
                 <CardContent className="flex aspect-square w-full items-center justify-center p-1">
                   <Image
                     src={DEFAULT_IMAGE}
-                    alt={offer.name}
+                    alt={offer.name || ''}
                     width={100}
                     height={100}
                     unoptimized

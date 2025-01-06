@@ -277,6 +277,21 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
             <div className="px-6">
               <RequestCard data={request} locale={locale} />
 
+              <div>
+                <div
+                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('hotel')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/4">
+                      <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="">
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
@@ -375,21 +390,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                       />
                     </div>
                   )}
-                </div>
-              </div>
-
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('hotel')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
-                    </div>
-                  </div>
                 </div>
               </div>
 

@@ -1,6 +1,6 @@
 import { unstable_setRequestLocale } from 'next-intl/server';
 
-import OffersWrap from '@/components/unauth/common/OffersWrap';
+import LandingWrap from '@/components/unauth/common/LandingWrap';
 
 export async function generateMetadata(props: { params: { locale: string } }) {
   // const t = await getTranslations({
@@ -20,7 +20,8 @@ const Index = async (props: { params: { locale: string } }) => {
   unstable_setRequestLocale(props.params.locale);
   return (
     <div className="relative">
-      <OffersWrap locale={props.params.locale} />
+      <LandingWrap locale={props.params.locale} />
+      {/* <OffersWrap locale={props.params.locale} /> */}
     </div>
   );
 };

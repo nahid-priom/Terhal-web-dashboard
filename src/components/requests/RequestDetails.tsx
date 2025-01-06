@@ -1,8 +1,18 @@
 'use client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
+import { Button } from '@/components/common/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/common/dialog';
+import { useOffers } from '@/components/hooks/offers/useOffers';
 import { useRequests } from '@/components/hooks/requests/useRequest';
 import RequestInfoCard from '@/components/requests/RequestInfoCard';
 import RequestProfile from '@/components/requests/RequestProfile';
@@ -34,13 +44,29 @@ export default function RequestDetails({
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
   const l = useTranslations('Airline');
+  const a = useTranslations('Actions');
 
   const { request, getRequestById, getResponsesById, responses } = useRequests();
+
+  const { deleteOffer } = useOffers();
+  const [selectedResponseId, setSelectedResponseId] = useState<string | null>(null);
 
   useEffect(() => {
     getRequestById(requestId);
     getResponsesById(requestId);
   }, []);
+
+  const handleConfirmDelete = async () => {
+    if (!selectedResponseId) { return; }
+    await deleteOffer(selectedResponseId);
+    await getResponsesById(requestId);
+    setSelectedResponseId(null);
+  };
+
+  // Pass the ID of the response we want to delete instead of forcing null
+  const openDeleteModal = (responseId: string) => {
+    setSelectedResponseId(responseId);
+  };
 
   return (
     <>
@@ -125,11 +151,11 @@ export default function RequestDetails({
               Your offer
             </div>
             <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-              <Link href={`/${locale}/panel/requests/${requestId}/edit`}>
+              <Link href={`/${locale}/panel/requests/${requestId}/response/${response.id}`}>
                 <Edit />
               </Link>
 
-              <div>
+              <div onClick={() => openDeleteModal(response.id)}>
                 <TrashIcon borderColor="#667085" />
               </div>
 
@@ -510,6 +536,39 @@ export default function RequestDetails({
           </div>
         </>
       ))}
+
+      <Dialog open={!!selectedResponseId} onOpenChange={() => setSelectedResponseId(null)}>
+        <DialogContent className="bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold">
+              {t('delete_title')}
+            </DialogTitle>
+            <DialogDescription>
+              <p className="text-sm">{t('delete_des')}</p>
+
+              <div className="mt-6 flex w-full flex-col space-y-3">
+                <DialogClose className="w-full">
+                  <Button
+                    variant="outline"
+                    className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
+                    onClick={handleConfirmDelete}
+                  >
+                    {a('delete')}
+                  </Button>
+                </DialogClose>
+                <DialogClose className="w-full">
+                  <Button
+                    variant="outline"
+                    className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
+                  >
+                    {a('cancel')}
+                  </Button>
+                </DialogClose>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
