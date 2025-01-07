@@ -7,6 +7,8 @@ import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 export default function RequestCard({ data, locale }: { data: any;locale: string }) {
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
+
+  console.log(data);
   return (
     <div className="flex flex-col items-center rounded-xl bg-[#F9FAFB] px-5 py-3 lg:flex-row">
       <div className=" flex w-full gap-4 lg:w-[30%]">
@@ -14,7 +16,11 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
 
         </div>
         <div>
-          <div className="text-lg font-semibold text-[#344054]">Olivia Rhye</div>
+          <div className="text-lg font-semibold text-[#344054]">
+            {data?.user?.firstName}
+            {' '}
+            {data?.user?.lastName}
+          </div>
           <div className="flex items-center gap-2">
             <div className="text-base font-medium text-[#667085]">{locale === 'ar' ? data?.from.labelAr : data?.from.label}</div>
             <div className="rtl:rotate-180">
@@ -43,21 +49,31 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
           <div>
             <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('startDate')}</div>
             <div className="text-base font-medium text-[#3F3F46]">
-              {dateWithMonthFormatterLocale(
-                (data?.startDate
-                  ?? new Date().toString()) as unknown as Date,
-                locale,
-              )}
+              {data?.startDate
+                ? (
+                    dateWithMonthFormatterLocale(
+                      new Date(data.startDate ?? new Date().toString()),
+                      locale,
+                    )
+                  )
+                : (
+                    'Not Yet'
+                  )}
             </div>
           </div>
           <div>
             <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('endDate')}</div>
             <div className="text-base font-medium text-[#3F3F46]">
-              {dateWithMonthFormatterLocale(
-                (data?.endDate
-                  ?? new Date().toString()) as unknown as Date,
-                locale,
-              )}
+              {data?.endDate
+                ? (
+                    dateWithMonthFormatterLocale(
+                      new Date(data.endDate ?? new Date().toString()),
+                      locale,
+                    )
+                  )
+                : (
+                    'Not Yet'
+                  )}
             </div>
           </div>
           <div>

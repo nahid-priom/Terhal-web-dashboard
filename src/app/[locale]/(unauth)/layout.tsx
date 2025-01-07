@@ -16,7 +16,7 @@ export default function Layout(props: {
 
   return (
     <div>
-      <div className="relative text-xl [&_p]:my-6">
+      <div className="relative px-5 text-xl lg:px-0 [&_p]:my-6">
         <div
           className="border-b-solid sticky top-0 z-30  h-[73px]  border-b border-b-[#E4E7EC] bg-white"
         >

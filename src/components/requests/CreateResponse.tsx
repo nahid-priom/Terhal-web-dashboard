@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import type { IHotel } from '@/apis/hotel';
 import type { ICreateOffer } from '@/apis/offers';
 import { Checkbox } from '@/components/common/checkbox';
+import FloatingDatePicker from '@/components/common/floatingDatePicker';
 import { Input } from '@/components/common/input';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
@@ -169,8 +170,8 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   const departureAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.startDate;
-    const endDate = request?.endDate;
+    const startDate = request?.startDate || form.getValues('startDate');
+    const endDate = request?.endDate || form.getValues('endDate');
     const adults = 2;
 
     // Validate required fields and date order
@@ -211,7 +212,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   const returnAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.endDate;
+    const startDate = request?.endDate || form.getValues('endDate');
     const adults = 2;
 
     if (!from || !to || !startDate) {
@@ -277,6 +278,31 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
             <div className="px-6">
               <RequestCard data={request} locale={locale} />
 
+              <div className="mt-5 flex w-full gap-4 lg:w-1/2">
+
+                <div className="w-1/2">
+                  {!request?.startDate && (
+                    <DatePickerField
+                      label={t('start_date')}
+                      name="startDate"
+                      form={form}
+                      locale={locale}
+                    />
+                  )}
+                </div>
+
+                <div className="w-1/2">
+
+                  {!request?.endDate && (
+                    <DatePickerField
+                      label={t('end_date')}
+                      name="endDate"
+                      form={form}
+                      locale={locale}
+                    />
+                  )}
+                </div>
+              </div>
               <div>
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
@@ -485,6 +511,32 @@ function HotelSelect({ form, hotels, name }: HotelSelectProps) {
             </FormControl>
           </FormItem>
         )}
+      />
+    </div>
+  );
+}
+
+const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
+
+interface DatePickerFieldProps {
+  label: string;
+  name: string;
+  form: any;
+  locale?: any;
+}
+
+function DatePickerField({ label, name, form, locale }: DatePickerFieldProps) {
+  const error = getNestedError(form.formState.errors, name);
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <label className="text-sm font-medium">{label}</label>
+      <FloatingDatePicker
+        locale={locale}
+        date={form.getValues(name) as Date}
+        name={name}
+        error={error}
+        setValue={(name: string, date: Date) => form.setValue(name, date)}
       />
     </div>
   );

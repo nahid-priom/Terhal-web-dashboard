@@ -386,5 +386,28 @@
     "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline.",
     "not-responded" : "not-responded",
     "responded" : "responded"
+  },
+  "Landing": {
+    "titleLine1": "Let's Make Your Best",
+    "titleLine2": "Trip Tour",
+    "description": "Create your own customized offer and design a unique tour package by using the hotel and flight information we provide. Let us help you bring your travel ideas to life with ease!",
+    "bestOffer": "Best Offer For You",
+    "seeMore": "See More",
+    "joinUs": "Join us in App",
+    "country": "Kuwait",
+    "support": {
+      "title": "Support",
+      "contactUs": "Contact Us",
+      "privacyPolicy": "Privacy Policy",
+      "termsOfService": "Terms of Service"
+    },
+    "company": {
+      "title": "Company",
+      "features": "Features",
+      "whyTerhal": "Why Terhal",
+      "blog": "Blog",
+      "tryAsAgency": "Try Terhal As Agency"
+    },
+    "footer": "Terhal All rights reserved."
   }
 }

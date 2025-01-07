@@ -58,7 +58,7 @@ export default function OfferCard({
   }
 
   return (
-    <div className="relative w-full p-2">
+    <div className="relative w-full p-2 md:w-1/2 lg:w-1/3 xl:w-1/4">
       <div
         className="hover:cursor-pointer"
         onClick={(e) => {
