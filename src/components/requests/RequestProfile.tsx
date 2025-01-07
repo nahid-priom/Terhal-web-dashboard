@@ -63,21 +63,31 @@ export default function RequestProfile({
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
             <div className="mb-1 text-base font-normal text-[#667085]">{o('start_date')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
-              {dateWithMonthFormatterLocale(
-                (request?.startDate
-                  ?? new Date().toString()) as unknown as Date,
-                locale,
-              )}
+              {request?.startDate
+                ? (
+                    dateWithMonthFormatterLocale(
+                      new Date(request.startDate ?? new Date().toString()),
+                      locale,
+                    )
+                  )
+                : (
+                    'Not Yet'
+                  )}
             </div>
           </div>
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
             <div className="mb-1 text-base font-normal text-[#667085]">{o('end_date')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
-              {dateWithMonthFormatterLocale(
-                (request?.endDate
-                  ?? new Date().toString()) as unknown as Date,
-                locale,
-              )}
+              {request?.endDate
+                ? (
+                    dateWithMonthFormatterLocale(
+                      new Date(request.endDate ?? new Date().toString()),
+                      locale,
+                    )
+                  )
+                : (
+                    'Not Yet'
+                  )}
             </div>
           </div>
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
