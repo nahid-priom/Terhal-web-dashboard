@@ -110,6 +110,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
           page: 1,
           take: meta.take,
           searchTerm: search,
+          status,
         })}
       />
 
