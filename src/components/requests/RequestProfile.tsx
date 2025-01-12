@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
@@ -23,15 +24,20 @@ export default function RequestProfile({
     getRequestById(requestId);
   }, []);
 
-  console.log(request);
   return (
     <div className="mb-8 flex flex-col justify-between rounded-xl bg-[#F9FAFB] p-3 lg:flex-row lg:px-5 lg:py-3">
       <div
         className="flex w-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3 lg:w-1/5  lg:flex-col lg:justify-center"
       >
-        <div className="size-14	rounded-full bg-gray-700"></div>
+        <Image
+          src={request?.user?.avatar?.filePath || '/images/no-image-placeholder.jpg'}
+          alt="upload"
+          height={100}
+          width={100}
+          className="size-14 rounded-full border border-[#E7E7E7] object-cover"
+        />
         <div>
-          <div className="text-lg font-medium text-[#344054] lg:mb-3 lg:mt-2">
+          <div className="text-center text-lg font-medium text-[#344054] lg:mb-3 lg:mt-2">
             {request?.user.firstName}
             {' '}
             {request?.user.lastName}

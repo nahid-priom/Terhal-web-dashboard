@@ -180,7 +180,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
     try {
       // Call API to update the flight
       delete updatedFlight.id;
-      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.flightId) {
+      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.id) {
         const mapSegments = (segments: any[]) =>
           segments.map((segment: any, index: number) => ({
             segmentNumber: index + 1,
@@ -210,7 +210,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
           segments: mapSegments(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'Economic',
         };
-        await updateFlight(flights[editingFlightIndex]?.flightId, flightData);
+        await updateFlight(flights[editingFlightIndex]?.id, flightData);
         getResponseById(offer.id);
       }
     }
@@ -252,99 +252,104 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
             </div>
           </div>
 
-          <div>
-            <div
-              className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-            >
-              {t('hotel')}
-            </div>
-
-            <div className="w-full lg:w-2/4 lg:min-w-[450px]">
+          {(offer?.offerType === 'fullPackage' || offer?.offerType === 'hotelOnly') && (
+            <div>
               <div
-                className="mb-5 hidden items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
+                className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+              >
+                {t('hotel')}
+              </div>
+
+              <div className="w-full lg:w-2/4 lg:min-w-[450px]">
+                <div
+                  className="mb-5 hidden items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
+                >
+                  <Checkbox name="withoutHotel" />
+                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                    {t('without_hotel')}
+                  </Label>
+                </div>
+                <div className="mb-4 w-full">
+                  <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {(offer?.offerType === 'fullPackage' || offer?.offerType === 'flightOnly') && (
+
+            <div>
+              <div
+                className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+              >
+                {t('flight')}
+              </div>
+
+              <div
+                className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
               >
                 <Checkbox name="withoutHotel" />
                 <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                  {t('without_hotel')}
+                  {t('without_flight')}
                 </Label>
               </div>
-              <div className="mb-4 w-full">
-                <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+
+              <div>
+                {flights.map((field: any, index: number) => (
+                  <div className="mb-3 w-full lg:w-1/2" key={field.id}>
+                    <div
+                      className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
+                    >
+                      {field.flightType === 'departure' && (
+                        <div className="flex items-center gap-2">
+                          <Departure />
+                          <div className="text-2xl font-semibold text-[#497D83]  ">
+                            {t('departure')}
+                          </div>
+                        </div>
+                      )}
+
+                      {field.flightType === 'inbound' && (
+                        <div className="flex items-center gap-2">
+                          <Return />
+                          <div className="text-2xl font-semibold text-[#497D83]  ">
+                            {t('return')}
+                          </div>
+                        </div>
+                      )}
+
+                      {flights.length > 1 && (
+                        <div className="hover:cursor-pointer" onClick={() => handleEditFlight(index)}>
+                          <Edit borderColor="#F04438" />
+                        </div>
+                      )}
+
+                    </div>
+                    <div>
+                      <AmadeusAirlineCard
+                        key={field?.id}
+                        data={field}
+                        locale={locale}
+                      />
+                    </div>
+
+                  </div>
+                ))}
               </div>
+              {isFlightModalOpen && editingFlightIndex !== null && (
+                <AmadeusFlightDrawer
+                  isOpen={isFlightModalOpen}
+                  onClose={() => setIsFlightModalOpen(false)}
+                  title={t('flight')}
+                  locale={locale}
+                  position={locale === 'ar' ? 'left' : 'right'}
+                  flights={amadeusFlights}
+                  flightLoading={flightLoading}
+                  onFlightSelect={handleFlightSave}
+                />
+              )}
             </div>
-          </div>
-
-          <div>
-            <div
-              className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-            >
-              {t('flight')}
-            </div>
-
-            <div
-              className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-            >
-              <Checkbox name="withoutHotel" />
-              <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                {t('without_flight')}
-              </Label>
-            </div>
-
-            <div>
-              {flights.map((field: any, index: number) => (
-                <div className="mb-3 w-full lg:w-1/2" key={field.id}>
-                  <div
-                    className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 "
-                  >
-                    {field.flightType === 'departure' && (
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]  ">
-                          {t('departure')}
-                        </div>
-                      </div>
-                    )}
-
-                    {field.flightType === 'inbound' && (
-                      <div className="flex items-center gap-2">
-                        <Return />
-                        <div className="text-2xl font-semibold text-[#497D83]  ">
-                          {t('return')}
-                        </div>
-                      </div>
-                    )}
-
-                    {flights.length > 1 && (
-                      <div className="hover:cursor-pointer" onClick={() => handleEditFlight(index)}>
-                        <Edit borderColor="#F04438" />
-                      </div>
-                    )}
-
-                  </div>
-                  <div>
-                    <AmadeusAirlineCard
-                      key={field?.id}
-                      data={field}
-                      locale={locale}
-                    />
-                  </div>
-
-                </div>
-              ))}
-            </div>
-            {isFlightModalOpen && editingFlightIndex !== null && (
-              <AmadeusFlightDrawer
-                isOpen={isFlightModalOpen}
-                onClose={() => setIsFlightModalOpen(false)}
-                title={t('flight')}
-                locale={locale}
-                position={locale === 'ar' ? 'left' : 'right'}
-                flights={amadeusFlights}
-                flightLoading={flightLoading}
-                onFlightSelect={handleFlightSave}
-              />
-            )}
-          </div>
+          )}
 
           <div className="my-4 w-full lg:w-1/4">
             <div className="w-full">

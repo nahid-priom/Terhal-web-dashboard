@@ -233,7 +233,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
     try {
       // Call API to update the flight
       delete updatedFlight.id;
-      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.flightId) {
+      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.id) {
         const mapSegments = (segments: any[]) =>
           segments.map((segment: any, index: number) => ({
             segmentNumber: index + 1,
@@ -263,7 +263,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
           segments: mapSegments(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'Economic',
         };
-        await updateFlight(flights[editingFlightIndex]?.flightId, flightData);
+        await updateFlight(flights[editingFlightIndex]?.id, flightData);
         getOfferById(offer.id);
       }
     }
