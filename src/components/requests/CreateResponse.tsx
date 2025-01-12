@@ -68,13 +68,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   }, [request?.to?.code]);
   const onSubmit = async (data: any) => {
     const { from, to, startDate, endDate, offerType } = request || {};
-
-    const {
-      description,
-      expiredHours,
-      totalPrice,
-      servicesIncluded,
-    } = data;
+    const { description, expiredHours, totalPrice, servicesIncluded } = data;
 
     const payload: ICreateOffer = {
       name: 'offer',
@@ -91,23 +85,27 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
         infant: Number(totalPrice) ?? {},
       },
       offerType,
-      servicesIncluded: { ...servicesIncluded, hotel: { data: servicesIncluded.hotel.data, roomType: 'single' } },
+      servicesIncluded: {
+        ...servicesIncluded,
+        hotel: {
+          data: servicesIncluded.hotel?.data,
+          roomType: 'single',
+        },
+      },
       images: [],
       status: 'active',
       request: requestId,
     };
 
+    if (offerType === 'flightOnly') {
+      delete payload.servicesIncluded.hotel;
+    }
+    else if (offerType === 'hotelOnly') {
+      delete payload.servicesIncluded.flights;
+    }
+
     try {
       await createOffer(payload);
-
-      // delete data.fromCode;
-      // delete data.toCode;
-      // if (!data?.servicesIncluded?.hotel?.data) {
-      //   delete data?.servicesIncluded.hotel;
-      // }
-      // const { ...rest } = { ...data, request: requestId };
-      // const [from, to] = data.destination.split('/');
-      // await createOffer({ ...rest });
       router.push(`/${locale}/panel/requests/${requestId}`);
       toast({
         variant: 'success',
@@ -116,8 +114,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     }
     catch (error: any) {
       console.error('Error creating Response:', error);
-
-      // Provide user-friendly feedback
       toast({
         variant: 'error',
         description: error?.message || 'Something went wrong while creating the Response.',
