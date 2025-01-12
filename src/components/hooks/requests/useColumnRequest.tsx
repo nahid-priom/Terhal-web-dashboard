@@ -37,18 +37,29 @@ export default function useRequestColumns(
         {
           accessorKey: 'responseStatus',
           header: t('responseStatus'),
-          cell: ({ row }) => (
-            <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium  text-[#344054]">
-              <div
-                className={`size-1.5 rounded-full ${
-                  row.original.status === 'not-responded' ? 'bg-[#5E9EA6]' : 'bg-[#12284A]'
-                }`}
-              >
+          cell: ({ row }) => {
+            const { status } = row.original;
 
+            let bgColor = 'bg-[#12284A]'; // Default for "responded"
+            let label = t('responded');
+
+            if (status === 'not-responded') {
+              bgColor = 'bg-[#5E9EA6]';
+              label = t('not-responded');
+            }
+            else if (status === 'expired') {
+              // Use whatever color you'd like for "expired"
+              bgColor = 'bg-red-500';
+              label = t('expired');
+            }
+
+            return (
+              <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium text-[#344054]">
+                <div className={`size-1.5 rounded-full ${bgColor}`} />
+                {label}
               </div>
-              {row.original.status === 'not-responded' ? `${t('not-responded')}` : `${t('responded')}`}
-            </div>
-          ),
+            );
+          },
         },
         {
           accessorKey: 'requestDate',

@@ -137,6 +137,7 @@ export const useRequests = () => {
     infinite = false,
     fromDate = null, // Single date for filtering
     toDate = null, // Single date for filtering
+    status = '',
   }: {
     page?: number;
     take?: number;
@@ -144,6 +145,7 @@ export const useRequests = () => {
     infinite?: boolean;
     fromDate?: Date | null;
     toDate?: Date | null;
+    status?: string;
   }) => {
     try {
       setLoading(true);
@@ -162,6 +164,13 @@ export const useRequests = () => {
           field: 'startDate',
           operation: 'range',
           value: [startOfDay.toISOString(), endOfDay.toISOString()],
+        });
+      }
+      if (status) {
+        body.filters.push({
+          field: 'status',
+          operation: 'equal',
+          value: status,
         });
       }
       const resp = await requestsService.getList(body);

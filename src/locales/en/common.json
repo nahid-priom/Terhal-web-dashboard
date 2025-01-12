@@ -384,8 +384,9 @@
     "passport_number" : "Passport number",
     "expiration_hours" : "Expiration Hours",
     "passport_note" : "Note: Your passport information is securely protected by the company. This information is required to purchase your ticket from the airline.",
-    "not-responded" : "not-responded",
-    "responded" : "responded"
+    "not-responded" : "Not-responded",
+    "responded" : "Responded",
+    "expired": "Expired"
   },
   "Landing": {
     "titleLine1": "Let's Make Your Best",
