@@ -8,7 +8,7 @@ import { useOffers } from '@/components/hooks/offers/useOffers';
 import { Back } from '@/components/icons';
 import EditResponseForm from '@/components/requests/EditResponseForm';
 
-export default function EditOfferPage({
+export default function EditResponsePage({
   params: { locale, responseId, requestId },
 }: {
   params: { locale: string; responseId: string; requestId: string };

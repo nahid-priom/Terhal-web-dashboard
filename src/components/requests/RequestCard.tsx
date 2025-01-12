@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -7,14 +8,16 @@ import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 export default function RequestCard({ data, locale }: { data: any;locale: string }) {
   const t = useTranslations('Request');
   const o = useTranslations('Offer');
-
-  console.log(data);
   return (
     <div className="flex flex-col items-center rounded-xl bg-[#F9FAFB] px-5 py-3 lg:flex-row">
       <div className=" flex w-full gap-4 lg:w-[30%]">
-        <div className="size-14 min-h-14 min-w-14 rounded-full bg-gray-800">
-
-        </div>
+        <Image
+          src={data?.user?.avatar?.filePath || '/images/no-image-placeholder.jpg'}
+          alt="upload"
+          height={100}
+          width={100}
+          className="size-14  min-h-14 min-w-14 rounded-full border border-[#E7E7E7] object-cover"
+        />
         <div>
           <div className="text-lg font-semibold text-[#344054]">
             {data?.user?.firstName}

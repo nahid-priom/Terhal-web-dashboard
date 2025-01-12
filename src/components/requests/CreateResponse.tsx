@@ -303,121 +303,126 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                   )}
                 </div>
               </div>
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('hotel')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
-                    </div>
+
+              {(request?.offerType === 'fullPackage' || request?.offerType === 'hotelOnly') && (
+                <div>
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('hotel')}
                   </div>
-                </div>
-              </div>
-
-              <div className="">
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('flight')}
-                </div>
-
-                <div
-                  className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-                >
-                  <Checkbox name="withoutHotel" />
-                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                    {t('without_flight')}
-                  </Label>
-                </div>
-
-                <div className="w-full lg:w-1/2">
-                  {/* Departure Modal */}
-                  <div>
-                    <div className="my-4 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/4">
+                        <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
                       </div>
-
-                      <Button
-                        className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
-                        type="button"
-                        onClick={() => setIsDepartureModalOpen(true)}
-                      >
-                        <Plus />
-
-                        {t('addFlight')}
-                      </Button>
                     </div>
-                    {selectedDepartureFlight && (
-                      <AmadeusAirlineCard
-                        key={selectedDepartureFlight?.id}
-                        data={selectedDepartureFlight}
-                        locale={locale}
-                      />
-                    )}
+                  </div>
+                </div>
+              )}
 
-                    <AmadeusFlightDrawer
-                      isOpen={isDepartureModalOpen}
-                      onClose={setIsDepartureModalOpen}
-                      position={locale === 'ar' ? 'left' : 'right'}
-                      title={a('searchByAmadeus')}
-                      locale={locale}
-                      flights={amadeusFlights}
-                      flightLoading={flightLoading}
-                      handleSearch={departureAmadeusSearch}
-                      onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
-                    />
+              {(request?.offerType === 'fullPackage' || request?.offerType === 'flightOnly') && (
+                <div className="">
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('flight')}
                   </div>
 
-                  {/* Divider */}
-                  <div className="my-3 h-px w-full bg-[#497D83]"></div>
+                  <div
+                    className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
+                  >
+                    <Checkbox name="withoutHotel" />
+                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                      {t('without_flight')}
+                    </Label>
+                  </div>
 
-                  {/* Return Modal */}
-                  {selectedDepartureFlight && (
+                  <div className="w-full lg:w-1/2">
+                    {/* Departure Modal */}
                     <div>
                       <div className="my-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
+                          <Departure />
+                          <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
                         </div>
 
                         <Button
                           className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                           type="button"
-                          onClick={() => setIsReturnModalOpen(true)}
+                          onClick={() => setIsDepartureModalOpen(true)}
                         >
                           <Plus />
 
                           {t('addFlight')}
                         </Button>
                       </div>
-                      {selectedReturnFlight && (
+                      {selectedDepartureFlight && (
                         <AmadeusAirlineCard
-                          key={selectedReturnFlight?.id}
-                          data={selectedReturnFlight}
+                          key={selectedDepartureFlight?.id}
+                          data={selectedDepartureFlight}
                           locale={locale}
                         />
                       )}
+
                       <AmadeusFlightDrawer
-                        isOpen={isReturnModalOpen}
-                        onClose={setIsReturnModalOpen}
+                        isOpen={isDepartureModalOpen}
+                        onClose={setIsDepartureModalOpen}
                         position={locale === 'ar' ? 'left' : 'right'}
                         title={a('searchByAmadeus')}
                         locale={locale}
-                        flights={amadeusReturnFlights}
-                        flightLoading={returnFlightLoading}
-                        handleSearch={returnAmadeusSearch}
-                        onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                        flights={amadeusFlights}
+                        flightLoading={flightLoading}
+                        handleSearch={departureAmadeusSearch}
+                        onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
                       />
                     </div>
-                  )}
+
+                    {/* Divider */}
+                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
+
+                    {/* Return Modal */}
+                    {selectedDepartureFlight && (
+                      <div>
+                        <div className="my-4 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Return />
+                            <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
+                          </div>
+
+                          <Button
+                            className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
+                            type="button"
+                            onClick={() => setIsReturnModalOpen(true)}
+                          >
+                            <Plus />
+
+                            {t('addFlight')}
+                          </Button>
+                        </div>
+                        {selectedReturnFlight && (
+                          <AmadeusAirlineCard
+                            key={selectedReturnFlight?.id}
+                            data={selectedReturnFlight}
+                            locale={locale}
+                          />
+                        )}
+                        <AmadeusFlightDrawer
+                          isOpen={isReturnModalOpen}
+                          onClose={setIsReturnModalOpen}
+                          position={locale === 'ar' ? 'left' : 'right'}
+                          title={a('searchByAmadeus')}
+                          locale={locale}
+                          flights={amadeusReturnFlights}
+                          flightLoading={returnFlightLoading}
+                          handleSearch={returnAmadeusSearch}
+                          onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">

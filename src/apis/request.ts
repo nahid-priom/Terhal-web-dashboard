@@ -35,6 +35,7 @@ interface User {
   id: string;
   firstName: string;
   lastName: string;
+  avatar: any;
 }
 
 export interface IRequestSchema {
