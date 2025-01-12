@@ -163,9 +163,31 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
     }
   };
 
+  // const onSubmit = async (data: any) => {
+  //   // delete data.servicesIncluded.flights;
+  //   const { ...rest } = { ...data, servicesIncluded: { ...data.servicesIncluded, flights: data?.servicesIncluded?.flights.map((f: any) => f.id) } };
+  //   await updateOffer(offer.id, { ...rest, request: requestId });
+  //   router.push(`/${locale}/panel/requests/${requestId}`);
+  // };
+
   const onSubmit = async (data: any) => {
-    // delete data.servicesIncluded.flights;
-    const { ...rest } = { ...data, servicesIncluded: { ...data.servicesIncluded, flights: data?.servicesIncluded?.flights.map((f: any) => f.id) } };
+    const { offerType, servicesIncluded } = data;
+
+    if (offerType === 'flightOnly') {
+      delete servicesIncluded.hotel;
+    }
+    else if (offerType === 'hotelOnly') {
+      delete servicesIncluded.flights;
+    }
+    const updatedServicesIncluded = {
+      ...servicesIncluded,
+      flights: servicesIncluded?.flights?.map((f: any) => f.id),
+    };
+
+    const { ...rest } = {
+      ...data,
+      servicesIncluded: updatedServicesIncluded,
+    };
     await updateOffer(offer.id, { ...rest, request: requestId });
     router.push(`/${locale}/panel/requests/${requestId}`);
   };
