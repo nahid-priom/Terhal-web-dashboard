@@ -30,7 +30,7 @@ export default function RequestProfile({
         className="flex w-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3 lg:w-1/5  lg:flex-col lg:justify-center"
       >
         <Image
-          src={request?.user?.avatar?.filePath || '/images/no-image-placeholder.jpg'}
+          src={request?.user?.avatar || '/images/no-image-placeholder.jpg'}
           alt="upload"
           height={100}
           width={100}

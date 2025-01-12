@@ -22,6 +22,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
   const a = useTranslations('Actions'); // For "Actions" translations
 
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [status, setStatus] = useState('');
 
   const columns = useRequestColumns(locale, (requestId) => {
     setSelectedRequestId(requestId);
@@ -52,8 +53,51 @@ export default function RequestsTable({ locale }: { locale: string }) {
     getRequests({ page: meta.page, take: meta.take });
   };
 
+  useEffect(() => {
+    getRequests({ page: meta.page, take: meta.take, status });
+  }, [status]);
   return (
     <div className="px-[24px] py-[40px]">
+      <div>
+        <div className="mb-3 text-sm">
+          Filter By Status
+        </div>
+        <div className="mb-3 flex gap-2">
+          <div
+            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
+              status === '' ? 'bg-[#5E9EA6] text-white' : ''
+            }`}
+            onClick={() => setStatus('')}
+          >
+            All
+          </div>
+          <div
+            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
+              status === 'responded' ? 'bg-[#5E9EA6] text-white' : ''
+            }`}
+            onClick={() => setStatus('responded')}
+          >
+            Responded
+          </div>
+          <div
+            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
+              status === 'not-responded' ? 'bg-[#5E9EA6] text-white' : ''
+            }`}
+            onClick={() => setStatus('not-responded')}
+          >
+            Not-responded
+          </div>
+          <div
+            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
+              status === 'expired' ? 'bg-[#5E9EA6] text-white' : ''
+            }`}
+            onClick={() => setStatus('expired')}
+          >
+            Expired
+          </div>
+        </div>
+
+      </div>
       <BaseTable
         columns={columns}
         dateFilter={true}
