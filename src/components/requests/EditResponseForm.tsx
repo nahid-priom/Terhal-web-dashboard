@@ -340,7 +340,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
                         </div>
                       )}
 
-                      {flights.length > 1 && (
+                      {flights.length > 0 && (
                         <div className="hover:cursor-pointer" onClick={() => handleEditFlight(index)}>
                           <Edit borderColor="#F04438" />
                         </div>
