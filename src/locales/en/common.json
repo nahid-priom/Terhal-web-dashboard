@@ -410,5 +410,9 @@
       "tryAsAgency": "Try Terhal As Agency"
     },
     "footer": "Terhal All rights reserved."
+  },
+  "Common": {
+    "select_option" : "select option",
+    "search" : "search"
   }
 }

@@ -1,46 +1,35 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Check } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { ICategory } from '@/apis/categories';
-import type { ICity } from '@/apis/cities';
-import type { IHotel } from '@/apis/hotel';
 import type { IOfferDetail } from '@/apis/offers';
 import { Button } from '@/components/common/button';
 import { Checkbox } from '@/components/common/checkbox';
-import FloatingDatePicker from '@/components/common/floatingDatePicker';
-import { FloatingInput } from '@/components/common/floatingInput';
-import { Spinner } from '@/components/common/loading';
+import DatePickerField from '@/components/common/datePickerField';
+import FloatingInputField from '@/components/common/floatingInputField';
+import ImageUploadSection from '@/components/common/imageUploadSection';
+import SelectOption from '@/components/common/selectOption';
 import { useCities } from '@/components/hooks/cities/useCities';
-import { useDebounce } from '@/components/hooks/common/use-debounce';
 import { toast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
-import { TrashIcon } from '@/components/icons/Icons';
 import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
+import DestinationSelect from '@/components/offers/DestinationSelect';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import { Avatar, AvatarFallback, AvatarImage } from '../common/avatar';
-import {
-  Dialog,
-  DialogContent,
-  DialogPortal,
-} from '../common/dialog';
-import { Form, FormControl, FormField, FormItem } from '../common/form';
+import { Form } from '../common/form';
 import { Label } from '../common/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../common/select';
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Edit, PlusOutline, Return } from '../icons';
+import { Departure, Edit, Return } from '../icons';
 
 export default function EditOfferForm({ offer, locale, getOfferById }: { offer: IOfferDetail; locale: string; getOfferById: (id: string) => void }) {
   const { loading, updateOffer } = useOffers();
@@ -206,7 +195,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
   };
 
   const onSubmit = async (data: any) => {
-    delete data.servicesIncluded.flights;
+    // delete data.servicesIncluded.flights;
     const { ...rest } = { ...data, images: imagesId, servicesIncluded: { ...data.servicesIncluded, flights: data.servicesIncluded.flights.map((f: any) => f.id) } };
 
     await updateOffer(offer.id, { ...rest });
@@ -276,6 +265,18 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
     }
   };
 
+  const packageOptions = [
+    { value: 'fullPackage', label: t('full_package') },
+    { value: 'flightOnly', label: t('only_flight') },
+    { value: 'hotelOnly', label: t('only_hotel') },
+  ];
+
+  const roomTypes = [
+    { value: 'single', label: 'Single' },
+    { value: 'double', label: 'Double' },
+    { value: 'suite', label: 'Suite' },
+    { value: 'deluxe', label: 'Deluxe' },
+  ];
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
@@ -377,8 +378,27 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
               <div className="w-full">
                 <div className="flex flex-wrap gap-4">
                   <div className="w-full lg:w-1/4">
-                    <AgencySelect form={form} agencies={agencies} />
-
+                    <SelectOption
+                      form={form}
+                      name="agency"
+                      label={t('agency')}
+                      options={agencies}
+                      displayValue={agency => (
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={agency.avatar || ''}
+                            alt=""
+                            className="size-8 rounded-full border"
+                          />
+                          <div>
+                            <p className="font-medium">{agency.username}</p>
+                            <p className="text-sm text-gray-500">{agency.email}</p>
+                          </div>
+                        </div>
+                      )}
+                      valueKey="id"
+                      placeholder={t('select_agency')}
+                    />
                   </div>
                 </div>
               </div>
@@ -394,7 +414,15 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <CategorySelect form={form} categories={categories} locale={locale} />
+                  <SelectOption
+                    form={form}
+                    name="category"
+                    label="Category"
+                    options={categories}
+                    displayValue={category => locale === 'ar' ? category.nameAr : category.nameEn}
+                    valueKey="id"
+                    placeholder="Select a category"
+                  />
                 </div>
               </div>
             </div>
@@ -410,21 +438,21 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                 <div className="w-full lg:w-1/4">
                   <DestinationSelect
                     form={form}
-                    name="fromWhere"
+                    name="fromCode"
                     cities={cities.from || []}
                     locale={locale}
-                    getCities={search => getCities('from', search)}
-                    getHotelsByCity={fetchHotelsByCity}
+                    getCities={(search: any) => getCities('from', search)}
                     label={t('from_where')}
                   />
                 </div>
                 <div className="w-full lg:w-1/4">
                   <DestinationSelect
                     form={form}
-                    name="toWhere"
+                    name="toCode"
                     cities={cities.to || []}
                     locale={locale}
-                    getCities={search => getCities('to', search)}
+                    getCities={(search: any) => getCities('to', search)}
+                    getHotelsByCity={fetchHotelsByCity}
                     label={t('to_where')}
                   />
                 </div>
@@ -474,7 +502,15 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <PackageSelect form={form} />
+                  <SelectOption
+                    form={form}
+                    name="offerType"
+                    label={t('type_of_package')}
+                    options={packageOptions}
+                    displayValue={option => option.label}
+                    valueKey="value"
+                    placeholder=" "
+                  />
                 </div>
               </div>
             </div>
@@ -497,10 +533,28 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
               </div>
 
               <div className="mb-4 w-full">
-                <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                <SelectOption
+                  form={form}
+                  name="servicesIncluded.hotel.data"
+                  label={t('hotel_name')}
+                  options={hotels}
+                  displayValue={hotel => hotel.name}
+                  valueKey="id"
+                  placeholder="Search for a hotel"
+                  searchable
+                  searchKey="name"
+                />
               </div>
               <div className="w-full">
-                <RoomTypeSelect form={form} name="servicesIncluded.hotel.roomType" />
+                <SelectOption
+                  form={form}
+                  name="servicesIncluded.hotel.roomType"
+                  label={t('type_of_room')}
+                  options={roomTypes}
+                  displayValue={room => room.label}
+                  valueKey="value"
+                  placeholder=" "
+                />
               </div>
             </div>
           </div>
@@ -545,7 +599,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                       </div>
                     )}
 
-                    {flights.length > 1 && (
+                    {flights.length > 0 && (
                       <div className="hover:cursor-pointer" onClick={() => handleEditFlight(index)}>
                         <Edit borderColor="#F04438" />
                       </div>
@@ -579,488 +633,6 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
 
         </form>
       </Form>
-    </div>
-  );
-}
-
-const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
-
-// Helper Components (Reused from CreateOfferForm)
-
-interface FloatingInputFieldProps {
-  label: string;
-  form: any;
-  name: string;
-  placeholder: string;
-  locale: string;
-}
-
-function FloatingInputField({
-  label,
-  form,
-  name,
-  placeholder,
-  locale,
-
-}: FloatingInputFieldProps) {
-  const error = name.split('.').reduce((acc, key) => acc?.[key], form.formState.errors);
-
-  return (
-    <div className="w-full">
-      <FloatingInput
-        type="text"
-        label={label}
-        placeholder={placeholder}
-        error={error?.message}
-        locale={locale}
-        {...form.register(name)}
-      />
-    </div>
-  );
-}
-
-interface AgencySelectProps {
-  form: any;
-  agencies: { id: string; username: string; avatar: string | null; email: string }[];
-}
-
-function AgencySelect({ form, agencies }: AgencySelectProps) {
-  const t = useTranslations('Offer');
-  const error = getNestedError(form.formState.errors, 'agency');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name="agency"
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('agency')}</Label>
-
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger className={`h-14 ${
-                  error ? 'border-red-500 focus:ring-red-500' : ''
-                }`}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                {agencies.map(agency => (
-                  <SelectItem key={agency.id} value={agency.id}>
-                    <div className="flex items-center gap-2">
-                      <Avatar
-                        className="size-8 items-center justify-center overflow-hidden rounded-full ring-1"
-                      >
-                        <AvatarImage className="rounded-full" src={agency.avatar ?? ''} />
-                        <AvatarFallback>{agency.username[0]}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="text-[16px] font-[600] text-[#344054]">{agency.username}</p>
-                        <p className="text-[14px] font-[400] text-[#475467]">{agency.email}</p>
-                      </div>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface CategorySelectProps {
-  form: any;
-  categories: ICategory[];
-  locale: string;
-}
-
-function CategorySelect({ form, categories, locale }: CategorySelectProps) {
-  const t = useTranslations('Offer');
-  const error = getNestedError(form.formState.errors, 'category');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name="category"
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('category')}</Label>
-
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger className={`h-14 ${
-                  error ? 'border-red-500 focus:ring-red-500' : ''
-                }`}
-                >
-                  <SelectValue placeholder="Select Category" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                {categories.map(category => (
-                  <SelectItem key={category.id} value={category.id}>
-                    <div className="flex items-center gap-2">
-                      <div>
-                        <p className="text-[16px] font-[600] text-[#344054]">{locale === 'ar' ? category.nameAr : category.nameEn}</p>
-                      </div>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface PackageSelectProps {
-  form: any;
-}
-
-function PackageSelect({ form }: PackageSelectProps) {
-  const t = useTranslations('Offer');
-  const error = getNestedError(form.formState.errors, 'offerType');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name="offerType"
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {t('type_of_package')}
-              {' '}
-            </Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger className={`h-14 ${
-                  error ? 'border-red-500 focus:ring-red-500' : ''
-                }`}
-                >
-                  <SelectValue placeholder=" " />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="fullPackage">{t('full_package')}</SelectItem>
-                <SelectItem value="flightOnly">{t('only_flight')}</SelectItem>
-                <SelectItem value="hotelOnly">{t('only_hotel')}</SelectItem>
-              </SelectContent>
-            </Select>
-            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface DestinationSelectProps {
-  form: any;
-  cities?: ICity[];
-  name: string;
-  locale?: string;
-  getCities?: (search: string) => Promise<void>;
-  getHotelsByCity?: (cityCode: string) => Promise<void>;
-  label: string;
-}
-
-function DestinationSelect({
-  form,
-  cities = [],
-  name,
-  locale,
-  getCities,
-  getHotelsByCity,
-  label,
-}: DestinationSelectProps) {
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const lastSearchTerm = useRef<string>('');
-  const error = getNestedError(form.formState.errors, name);
-
-  useEffect(() => {
-    if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
-      getCities(debouncedSearchTerm); // Fetch cities dynamically based on search input
-      lastSearchTerm.current = debouncedSearchTerm;
-    }
-  }, [debouncedSearchTerm, getCities]);
-
-  return (
-    <div>
-      <FormField
-        name={name}
-        control={form.control}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {label}
-            </Label>
-            <FormControl>
-              <Select
-                onValueChange={(value) => {
-                  field.onChange(value); // Update form value
-                  if (getHotelsByCity && name === 'fromWhere') {
-                    getHotelsByCity(value); // Fetch hotels only for `fromWhere`
-                  }
-                }}
-                defaultValue={field.value}
-              >
-                <SelectTrigger className={`h-14 ${
-                  error ? 'border-red-500 focus:ring-red-500' : ''
-                }`}
-                >
-                  <SelectValue placeholder={a('search')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-
-                  {/* Filtered cities */}
-                  {cities.map(city => (
-                    <SelectItem key={city.id} value={city.code}>
-                      {' '}
-                      {locale === 'ar' ? city.labelAr : city.label}
-                      <span> - </span>
-                      {locale === 'ar' ? city.country.labelAr : city.country.label}
-                      {' '}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormControl>
-            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface HotelSelectProps {
-  form: any;
-  hotels: IHotel[];
-  name: string;
-}
-
-function HotelSelect({ form, hotels, name }: HotelSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-
-  // Filter hotels based on search term
-  const filteredHotels = hotels.filter(hotel =>
-    hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {t('hotel_name')}
-            </Label>
-            <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_hotel')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-                  {/* Filtered items */}
-                  {filteredHotels.length > 0
-                    ? (
-                        filteredHotels.map(hotel => (
-                          <SelectItem key={hotel.id} value={hotel.id}>
-                            {hotel.name}
-                          </SelectItem>
-                        ))
-                      )
-                    : (
-                        <div className="p-2 text-center text-sm text-gray-500">
-                          {a('no_results_found')}
-                        </div>
-                      )}
-                </SelectContent>
-              </Select>
-            </FormControl>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface RoomTypeSelectProps {
-  form: any;
-  name: string;
-}
-
-function RoomTypeSelect({ form, name }: RoomTypeSelectProps) {
-  const t = useTranslations('Offer');
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">{t('type_of_room')}</Label>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder=" " />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent className="bg-white">
-                <SelectItem value="single">Single</SelectItem>
-                <SelectItem value="double">Double</SelectItem>
-                <SelectItem value="suite">Suite</SelectItem>
-                <SelectItem value="deluxe">Deluxe</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-interface DatePickerFieldProps {
-  label: string;
-  name: string;
-  form: any;
-}
-
-function DatePickerField({ label, name, form }: DatePickerFieldProps) {
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <label className="text-sm font-medium">{label}</label>
-      <FloatingDatePicker
-        date={form.getValues(name) as Date}
-        name={name}
-        setValue={(name: string, date: Date) => form.setValue(name, date)}
-      />
-    </div>
-  );
-}
-
-interface ImageUploadSectionProps {
-  images: string[];
-  loading: boolean;
-  onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onContainerClick: () => void;
-  fileInputRef: React.RefObject<HTMLInputElement>;
-  onDelete: (image: string) => void;
-}
-
-function ImageUploadSection({
-  images,
-  onUpload,
-  onContainerClick,
-  fileInputRef,
-  loading,
-  onDelete,
-}: ImageUploadSectionProps) {
-  const [selectedImage, setSelectedImage] = useState(null);
-
-  const handleCardClick = (image: any) => {
-    setSelectedImage(image);
-  };
-
-  const closeModal = () => {
-    setSelectedImage(null);
-  };
-
-  return (
-    <div>
-      <div className="flex flex-wrap items-center gap-4">
-        {images.map((image: any, i) => (
-          <div
-            key={i}
-            className="text-dark relative flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
-          >
-            <Image
-              src={image}
-              alt={`Image ${i + 1}`}
-              width={100}
-              height={100}
-              unoptimized
-              className="size-full rounded-[10px] object-cover"
-              onClick={() => handleCardClick(image)}
-            />
-            <div className="absolute right-1 top-1">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(image);
-                }}
-                className=" flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 	 text-white"
-              >
-                <TrashIcon borderColor="#000" />
-              </button>
-            </div>
-          </div>
-        ))}
-        <div
-          className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC]"
-          onClick={onContainerClick}
-        >
-          <input ref={fileInputRef} onChange={onUpload} type="file" hidden accept="image/png, image/jpeg" />
-          {!loading && (<PlusOutline />)}
-          {loading && (<Spinner />)}
-        </div>
-
-        {/* Modal for Selected Image */}
-        <Dialog open={!!selectedImage} onOpenChange={closeModal}>
-          <DialogPortal>
-            <DialogContent className=" max-w-full bg-white">
-              {selectedImage && (
-                <div className="flex items-center  justify-center">
-                  <Image
-                    src={selectedImage}
-                    alt="Selected Image"
-                    width={1500}
-                    height={1500}
-                    unoptimized
-                    className="object-cover"
-                  />
-                </div>
-              )}
-            </DialogContent>
-          </DialogPortal>
-        </Dialog>
-      </div>
     </div>
   );
 }

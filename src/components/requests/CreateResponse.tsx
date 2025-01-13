@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { IHotel } from '@/apis/hotel';
 import type { ICreateOffer } from '@/apis/offers';
 import { Checkbox } from '@/components/common/checkbox';
-import FloatingDatePicker from '@/components/common/floatingDatePicker';
+import DatePickerField from '@/components/common/datePickerField';
 import { Input } from '@/components/common/input';
+import SelectOption from '@/components/common/selectOption';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
@@ -21,15 +21,8 @@ import { dateFormatter } from '@/utils/date';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
 
 import { Button } from '../common/button';
-import { Form, FormControl, FormField, FormItem } from '../common/form';
+import { Form } from '../common/form';
 import { Label } from '../common/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../common/select';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, Return } from '../icons';
 
@@ -310,7 +303,17 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
                       <div className="w-full lg:w-1/4">
-                        <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                        <SelectOption
+                          form={form}
+                          name="servicesIncluded.hotel.data"
+                          label={t('hotel_name')}
+                          options={hotels}
+                          displayValue={hotel => hotel.name}
+                          valueKey="id"
+                          placeholder="Search for a hotel"
+                          searchable
+                          searchKey="name"
+                        />
                       </div>
                     </div>
                   </div>
@@ -450,95 +453,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
           </form>
         </Form>
       </div>
-    </div>
-  );
-}
-
-interface HotelSelectProps {
-  form: any;
-  hotels: IHotel[];
-  name: string;
-}
-
-function HotelSelect({ form, hotels, name }: HotelSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const filteredHotels = hotels?.filter((hotel: any) =>
-    hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  ) || [];
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {t('hotel_name')}
-            </Label>
-            <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_hotel')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-                  {/* Filtered items */}
-                  {filteredHotels?.length > 0
-                    ? (
-                        filteredHotels.map((hotel: any) => (
-                          <SelectItem key={hotel.id} value={hotel.id}>
-                            {hotel.name}
-                          </SelectItem>
-                        ))
-                      )
-                    : (
-                        <div className="p-2 text-center text-sm text-gray-500">
-                          {a('no_results_found')}
-                        </div>
-                      )}
-                </SelectContent>
-              </Select>
-            </FormControl>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
-
-interface DatePickerFieldProps {
-  label: string;
-  name: string;
-  form: any;
-  locale?: any;
-}
-
-function DatePickerField({ label, name, form, locale }: DatePickerFieldProps) {
-  const error = getNestedError(form.formState.errors, name);
-
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <label className="text-sm font-medium">{label}</label>
-      <FloatingDatePicker
-        locale={locale}
-        date={form.getValues(name) as Date}
-        name={name}
-        error={error}
-        setValue={(name: string, date: Date) => form.setValue(name, date)}
-      />
     </div>
   );
 }

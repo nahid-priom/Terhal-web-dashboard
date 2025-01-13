@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { IHotel } from '@/apis/hotel';
 import type { IOfferDetail } from '@/apis/offers';
 import { Button } from '@/components/common/button';
 import { Checkbox } from '@/components/common/checkbox';
 import { Input } from '@/components/common/input';
+import SelectOption from '@/components/common/selectOption';
 import { toast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
@@ -19,9 +19,8 @@ import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { dateFormatter } from '@/utils/date';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
 
-import { Form, FormControl, FormField, FormItem } from '../common/form';
+import { Form } from '../common/form';
 import { Label } from '../common/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../common/select';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Edit, Return } from '../icons';
 
@@ -292,7 +291,17 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
                   </Label>
                 </div>
                 <div className="mb-4 w-full">
-                  <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                  <SelectOption
+                    form={form}
+                    name="servicesIncluded.hotel.data"
+                    label={t('hotel_name')}
+                    options={hotels}
+                    displayValue={hotel => hotel.name}
+                    valueKey="id"
+                    placeholder="Search for a hotel"
+                    searchable
+                    searchKey="name"
+                  />
                 </div>
               </div>
             </div>
@@ -400,74 +409,6 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
           </div>
         </form>
       </Form>
-    </div>
-  );
-}
-
-// Helper Components (Reused from CreateOfferForm)
-
-interface HotelSelectProps {
-  form: any;
-  hotels: IHotel[];
-  name: string;
-}
-
-function HotelSelect({ form, hotels, name }: HotelSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-
-  // Filter hotels based on search term
-  const filteredHotels = hotels.filter(hotel =>
-    hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {t('hotel_name')}
-            </Label>
-            <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_hotel')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-                  {/* Filtered items */}
-                  {filteredHotels.length > 0
-                    ? (
-                        filteredHotels.map(hotel => (
-                          <SelectItem key={hotel.id} value={hotel.id}>
-                            {hotel.name}
-                          </SelectItem>
-                        ))
-                      )
-                    : (
-                        <div className="p-2 text-center text-sm text-gray-500">
-                          {a('no_results_found')}
-                        </div>
-                      )}
-                </SelectContent>
-              </Select>
-            </FormControl>
-          </FormItem>
-        )}
-      />
     </div>
   );
 }
