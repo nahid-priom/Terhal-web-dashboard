@@ -242,7 +242,7 @@ export default function RequestDetails({
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={o('numberOfInfant')}
-                      message={`${request?.travelers.children} ${o('infant_type')}`}
+                      message={`${request?.travelers.infant} ${o('infant_type')}`}
                     />
                   </div>
                 )}
