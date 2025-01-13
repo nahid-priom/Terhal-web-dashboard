@@ -17,7 +17,7 @@ const CreateOfferSchema = (v: (key: any) => any) =>
     status: Yup.string().optional().default('active'),
     startDate: Yup.date().required(v('startDateIsRequired')),
     endDate: Yup.date().required(v('endDateIsRequired')),
-    agency: Yup.string().required(v('agencyIsRequired')),
+    agency: Yup.string().optional(),
     category: Yup.string().required(v('categoryIsRequired')),
     from: Yup.string().required(v('fromWhereIsRequired')),
     fromCode: Yup.string().optional(),

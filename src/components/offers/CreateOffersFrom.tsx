@@ -239,6 +239,7 @@ export default function CreateOfferForm(props: any) {
 
   const onSubmit = async (data: any) => {
     try {
+      console.log(data);
       delete data.fromCode;
       delete data.toCode;
       if (!data?.servicesIncluded?.hotel?.data) {
@@ -400,7 +401,10 @@ export default function CreateOfferForm(props: any) {
       returnAmadeusSearch();
     }
   }, [isReturnModalOpen]);
-
+  const onError = (errors: any) => {
+    // Called if validation fails
+    console.log('Validation Errors:', errors);
+  };
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
@@ -409,6 +413,7 @@ export default function CreateOfferForm(props: any) {
             className="w-full space-y-8"
             onSubmit={form.handleSubmit(
               onSubmit,
+              onError,
             )}
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
