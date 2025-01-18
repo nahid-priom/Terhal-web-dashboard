@@ -21,7 +21,7 @@ export const useAuth = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const auth = new Auth(axiosInstance);
-  const r = useTranslations('RootLayout');
+  const t = useTranslations('translations');
 
   const saveUserSession = (data: { accessToken: string; refreshToken: string; role: string }) => {
     const { accessToken, refreshToken, role } = data;
@@ -39,7 +39,7 @@ export const useAuth = () => {
     // Show success toast
     toast({
       variant: 'success',
-      description: r('welcome_to_panel'),
+      description: t('rootLayout.welcome_to_panel'),
     });
   };
 
@@ -50,7 +50,7 @@ export const useAuth = () => {
     // Show success toast
     toast({
       variant: 'success',
-      description: r('welcome_to_panel'),
+      description: t('rootLayout.welcome_to_panel'),
     });
   };
 
@@ -61,7 +61,7 @@ export const useAuth = () => {
     // Show success toast
     toast({
       variant: 'success',
-      description: r('welcome_to_panel'),
+      description: t('rootLayout.welcome_to_panel'),
     });
   };
 

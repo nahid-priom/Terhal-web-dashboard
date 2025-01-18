@@ -18,8 +18,7 @@ import BaseTable from '../panel/BaseTable';
 
 export default function RequestsTable({ locale }: { locale: string }) {
   const { requests, getRequests, meta, deleteRequest } = useRequests();
-  const t = useTranslations('Request'); // For "Request" translations
-  const a = useTranslations('Actions'); // For "Actions" translations
+  const t = useTranslations('translations');
 
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [status, setStatus] = useState('');
@@ -57,7 +56,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
     getRequests({ page: meta.page, take: meta.take, status });
   }, [status]);
   return (
-    <div className="px-[24px] py-[40px]">
+    <div className="px-6 py-9">
       <div>
         <div className="mb-3 text-sm">
           Filter By Status
@@ -96,7 +95,6 @@ export default function RequestsTable({ locale }: { locale: string }) {
             Expired
           </div>
         </div>
-
       </div>
       <BaseTable
         columns={columns}
@@ -122,10 +120,10 @@ export default function RequestsTable({ locale }: { locale: string }) {
         <DialogContent className="bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold">
-              {t('delete_title')}
+              {t('common.message.delete_title')}
             </DialogTitle>
             <DialogDescription>
-              <p className="text-sm">{t('delete_des')}</p>
+              <p className="text-sm">{t('common.message.delete_des')}</p>
 
               <div className="mt-6 flex w-full flex-col space-y-3">
                 <DialogClose className="w-full">
@@ -134,7 +132,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
                     onClick={handleConfirmDelete}
                   >
-                    {a('delete')}
+                    {t('common.buttons.delete')}
                   </Button>
                 </DialogClose>
                 <DialogClose className="w-full">
@@ -142,7 +140,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
                     variant="outline"
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
                   >
-                    {a('cancel')}
+                    {t('common.buttons.cancel')}
                   </Button>
                 </DialogClose>
               </div>

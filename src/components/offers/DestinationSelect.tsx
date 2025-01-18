@@ -27,7 +27,7 @@ export default function DestinationSelect({
   getHotelsByCity,
   label,
 }: DestinationSelectProps) {
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
@@ -68,14 +68,14 @@ export default function DestinationSelect({
                   error ? 'border-red-500 focus:ring-red-500' : ''
                 }`}
                 >
-                  <SelectValue placeholder={a('search')} />
+                  <SelectValue placeholder={a('common.buttons.search')} />
                 </SelectTrigger>
                 <SelectContent>
                   {/* Search input */}
                   <div className="p-2">
                     <input
                       type="text"
-                      placeholder={a('search')}
+                      placeholder={a('common.buttons.search')}
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"

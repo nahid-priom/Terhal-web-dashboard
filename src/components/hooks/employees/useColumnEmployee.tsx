@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IAgencySchema } from '@/apis/users';
+import { Button } from '@/components/common/button';
 import { Edit, Trash } from '@/components/icons';
 
 export default function useEmployeeColumns(
@@ -10,40 +11,40 @@ export default function useEmployeeColumns(
   setSelectedEmployee: (id: string | null) => void,
   setEditEmployee: (employee: IAgencySchema | null) => void,
 ) {
-  const t = useTranslations('Employee');
+  const t = useTranslations('translations');
 
   const columns = useMemo(
     () =>
       [
         {
           accessorKey: 'employee',
-          header: t('employee'),
+          header: t('pages.employee.title'),
         },
         {
           accessorKey: 'email',
-          header: t('email'),
+          header: t('components.table.fields.email'),
         },
         {
           accessorKey: 'phoneNumber',
-          header: t('phoneNumber'),
+          header: t('components.table.fields.phoneNumber'),
         },
         {
           id: 'actions',
           header: () => <div className="text-left"></div>,
           cell: ({ row: { original } }) => (
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="link"
                 onClick={() => setEditEmployee(original)} // Open edit dialog
-                className="text-blue-600 hover:text-blue-800"
               >
                 <Edit />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="link"
                 onClick={() => setSelectedEmployee(original.id)} // Open delete dialog
-                className="text-red-600 hover:text-red-800"
               >
                 <Trash />
-              </button>
+              </Button>
             </div>
           ),
         },

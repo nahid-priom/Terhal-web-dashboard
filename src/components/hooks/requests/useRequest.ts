@@ -23,7 +23,7 @@ export const useRequests = () => {
     hasNextPage: false,
   });
   const requestsService = new Requests(axiosInstance);
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
 
   const createRequest = async (data: IRequest) => {
     try {
@@ -31,7 +31,7 @@ export const useRequests = () => {
       await requestsService.create(data);
       toast({
         variant: 'success',
-        description: a('item_created'),
+        description: a('common.message.item_created'),
       });
     }
     catch (error: any) {
@@ -91,7 +91,7 @@ export const useRequests = () => {
       await requestsService.update(id, data);
       toast({
         variant: 'success',
-        description: a('item_updated'),
+        description: a('common.message.item_updated'),
       });
       await getRequestById(id);
     }
@@ -114,7 +114,7 @@ export const useRequests = () => {
       await requestsService.remove(requestId);
       toast({
         variant: 'success',
-        description: a('item_removed'),
+        description: a('common.message.item_removed'),
       });
     }
     catch (error: any) {

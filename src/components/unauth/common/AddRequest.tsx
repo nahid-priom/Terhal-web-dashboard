@@ -53,8 +53,6 @@ export default function AddRequests({ locale }: { locale: string }) {
   const handleBookingTypeSelect = (type: any) => {
     setSelectedBookingType(type);
   };
-
-  console.log(locale);
   const [stepper, setStepper] = useState<boolean>(true);
   const [mode, setMode] = useState({
     level: 1,
@@ -615,7 +613,7 @@ function DestinationSelect({
   label,
   onCitySelect,
 }: DestinationSelectProps) {
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
@@ -654,14 +652,14 @@ function DestinationSelect({
                   error ? 'border-red-500 focus:ring-red-500' : ''
                 }`}
                 >
-                  <SelectValue placeholder={a('search')} />
+                  <SelectValue placeholder={t('common.buttons.search')} />
                 </SelectTrigger>
                 <SelectContent>
                   {/* Search input */}
                   <div className="p-2">
                     <input
                       type="text"
-                      placeholder={a('search')}
+                      placeholder={t('common.buttons.search')}
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"

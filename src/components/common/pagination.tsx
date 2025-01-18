@@ -66,7 +66,7 @@ const PaginationPrevious = ({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => {
-  const t = useTranslations('Actions');
+  const t = useTranslations('translations.common.pagination');
   return (
     <PaginationLink
       aria-label="Go to previous page"
@@ -87,7 +87,7 @@ const PaginationNext = ({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => {
-  const t = useTranslations('Actions');
+  const t = useTranslations('translations.common.pagination');
   return (
     <PaginationLink
       aria-label="Go to next page"

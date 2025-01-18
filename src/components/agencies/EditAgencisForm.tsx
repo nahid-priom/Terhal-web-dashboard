@@ -26,9 +26,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
   const [banner, setBanner] = useState(agency?.banner ?? '');
   const [bannerImage, setBannerImage] = useState(agency?.banner ?? '');
   // const [showPassword, setShowPassword] = useState(false);
-  const t = useTranslations('Agency');
-  const a = useTranslations('Actions');
-  const v = useTranslations('ValidationMessages');
+  const t = useTranslations('translations');
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -49,7 +47,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(EditAgencySchema(v)),
+    resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
       agencyName: agency?.agencyName,
       avatar: agency?.avatar,
@@ -75,21 +73,20 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
         onSubmit={handleSubmit(onSubmit)}
       >
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-          <div>{t('edit_agencies')}</div>
+          <div>{t('pages.agency.edit_agencies')}</div>
 
           <div className="flex gap-3">
             <Button
-              className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
+              variant="outline"
               onClick={() => router.push(`/${locale}/panel/agencies`)}
             >
-              {a('cancel')}
+              {t('common.buttons.cancel')}
             </Button>
             <Button
               disabled={loading}
               type="submit"
-              className="rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
             >
-              {a('update')}
+              {t('common.buttons.update')}
             </Button>
           </div>
         </div>
@@ -159,7 +156,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
 
           <div className="mb-4">
             <FloatingInput
-              label={t('agency_name')}
+              label={t('components.table.fields.agency_name')}
               error={errors?.agencyName?.message}
               {...register('agencyName')}
               placeholder="Company name"
@@ -170,7 +167,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
 
           <div className="mb-4">
             <FloatingInput
-              label={t('agency_username')}
+              label={t('components.table.fields.agency_username')}
               {...register('username')}
               error={errors?.username?.message}
               placeholder="username"
@@ -180,7 +177,7 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
 
           <div className="mb-4">
             <FloatingInput
-              label={t('email')}
+              label={t('components.table.fields.email')}
               {...register('email')}
               error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
@@ -206,19 +203,19 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
 
           <div className="mb-4">
             <FloatingInput
-              label={t('whatsapp_number')}
+              label={t('components.table.fields.whatsapp_number')}
               error={errors?.whatsappPhone?.message}
               {...register('whatsappPhone')}
-              placeholder={t('whatsapp_number')}
+              placeholder={t('components.table.fields.whatsapp_number')}
               type="text"
             />
           </div>
 
           <div className="mb-4">
             <FloatingTextArea
-              label={t('description')}
+              label={t('components.table.fields.description')}
               {...register('description')}
-              placeholder={t('description')}
+              placeholder={t('components.table.fields.description')}
               className="w-full rounded-lg border border-gray-300 p-3 text-sm"
             />
           </div>

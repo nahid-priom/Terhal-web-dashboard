@@ -10,7 +10,7 @@ export default function NewOfferPage({
 }: {
   params: { locale: string };
 }) {
-  const t = useTranslations('Agency');
+  const t = useTranslations('translations');
 
   return (
     <div>
@@ -23,7 +23,7 @@ export default function NewOfferPage({
           </Link>
         </div>
         <div className="">
-          <p className="text-xl font-medium">{t('add_agencies')}</p>
+          <p className="text-xl font-medium">{t('pages.agency.add_agencies')}</p>
         </div>
       </div>
       <div className="w-full px-6 py-[28px]">

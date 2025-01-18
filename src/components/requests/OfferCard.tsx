@@ -14,7 +14,7 @@ export default function OfferCard({
   data,
   locale,
 }: Readonly<IOfferInfoCardProps>) {
-  const t = useTranslations('Request');
+  const t = useTranslations('translations');
   return (
     <div className="mb-3 w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
       <div className="text-base font-medium text-[#667085]">{data?.name}</div>
@@ -26,7 +26,7 @@ export default function OfferCard({
 
       <div className="flex">
         <div>
-          <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('startDate')}</div>
+          <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('components.table.fields.start_date')}</div>
           <div className="text-base font-medium text-[#3F3F46]">
             {dateWithMonthFormatterLocale(
               (data?.startDate
@@ -36,7 +36,7 @@ export default function OfferCard({
           </div>
         </div>
         <div>
-          <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('endDate')}</div>
+          <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('components.table.fields.end_date')}</div>
           <div className="text-base font-medium text-[#3F3F46]">
             {dateWithMonthFormatterLocale(
               (data?.endDate
@@ -50,16 +50,17 @@ export default function OfferCard({
       <div className="flex gap-3">
         <div className="w-1/2">
           <div className="mb-0.5 text-base font-normal text-[#70707B]">
-            Price:
+            {t('components.table.fields.price')}
+            :
           </div>
           <div className="text-base font-medium text-[#3F3F46]">
             {data?.price.adult}
             {' '}
-            KD
+            {t('common.buttons.kd')}
           </div>
         </div>
         <div className="w-1/2">
-          <div className="mb-0.5 text-base font-normal text-[#70707B]">Package Type</div>
+          <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('components.table.fields.package_type')}</div>
           <div className="text-base font-medium text-[#3F3F46]">{data?.offerType}</div>
         </div>
       </div>

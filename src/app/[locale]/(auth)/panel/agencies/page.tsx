@@ -11,31 +11,26 @@ export default function AgenciesListPage({
 }: {
   params: { locale: string };
 }) {
-  const t = useTranslations('Agency');
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   return (
     <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <div className="">
-          <p className="text-xl font-medium">{t('agencies')}</p>
-        </div>
-        <Button className="cursor-pointer rounded-[12px] bg-7cb-500 text-white">
+      <div className="flex  w-full items-center justify-between bg-primary-hover px-6 py-4">
+        <p className="text-xl font-medium text-text-primary-900">{t('components.table.fields.agencies')}</p>
+
+        <Button variant="default">
           <Link
             href={`/${locale}/panel/agencies/new`}
             className="flex items-center justify-between gap-1"
           >
-            <p className="">{a('create')}</p>
-            <div className="flex flex-col items-center justify-center">
-              <Plus />
-            </div>
+            <p className="">{t('common.buttons.create')}</p>
+            <Plus />
           </Link>
         </Button>
       </div>
       <div className="w-full">
         <AgenciesTable locale={locale} />
       </div>
-
     </div>
   );
 }

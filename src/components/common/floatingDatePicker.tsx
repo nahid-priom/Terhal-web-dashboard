@@ -32,7 +32,7 @@ export default function FloatingDatePicker({
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
   const [displayDate, setDisplayDate] = useState<Date>(date);
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   function onChange(selectedDate: Date) {
     setValue(name, selectedDate);
@@ -59,7 +59,7 @@ export default function FloatingDatePicker({
                 ?? new Date().toString()) as unknown as Date,
               locale,
             )
-            : <span>{a('choose_date')}</span>}
+            : <span>{t('common.buttons.select_date')}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent

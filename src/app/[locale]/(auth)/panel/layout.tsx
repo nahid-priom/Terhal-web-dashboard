@@ -14,7 +14,7 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
   const direction = isRTL ? 'rtl' : 'ltr';
   const layoutClass = isRTL ? 'rtl' : 'ltr';
 
-  const t = useTranslations('RootLayout');
+  const t = useTranslations('translations');
 
   return (
     <ProtectedRoute locale={locale}>
@@ -27,10 +27,10 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
                 <SidebarTrigger />
                 <div className="bg-white">
                   <h4 className="text-2xl font-medium ">
-                    {t('welcome_message')}
+                    {t('rootLayout.welcome_message')}
                   </h4>
                   <p className="text-[14px] font-[400] text-[#70707B]">
-                    {t('happy_message')}
+                    {t('rootLayout.happy_message')}
                   </p>
                 </div>
               </div>

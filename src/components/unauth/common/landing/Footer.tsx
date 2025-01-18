@@ -1,7 +1,7 @@
 import { InstagramIcon, LinkedinIcon, MailIcon, PhoneIcon, PinIcon } from 'lucide-react';
 import Link from 'next/link';
 
-export default function Footer({ locale, l }: { locale: string; l: any }) {
+export default function Footer({ locale, t }: { locale: string; t: any }) {
   return (
     <footer>
       <div className="container mx-auto pt-20">
@@ -27,7 +27,7 @@ export default function Footer({ locale, l }: { locale: string; l: any }) {
               </div>
               <div className="flex items-center gap-2">
                 <PinIcon />
-                <span className="text-sm text-black">{l('country')}</span>
+                <span className="text-sm text-black">{t('landing.country')}</span>
               </div>
             </div>
             <div className="my-3 flex gap-3">
@@ -39,30 +39,30 @@ export default function Footer({ locale, l }: { locale: string; l: any }) {
             <div className="w-full lg:w-1/3">
               <div className="flex justify-between gap-4">
                 <div>
-                  <div className="mb-5 text-base text-black">{l('support.title')}</div>
+                  <div className="mb-5 text-base text-black">{t('landing.support.title')}</div>
                   <ul>
-                    <li className="mb-3 text-sm text-black">{l('support.contactUs')}</li>
-                    <li className="mb-3 text-sm text-black">{l('support.privacyPolicy')}</li>
-                    <li className="mb-3 text-sm text-black">{l('support.termsOfService')}</li>
+                    <li className="mb-3 text-sm text-black">{t('landing.support.contactUs')}</li>
+                    <li className="mb-3 text-sm text-black">{t('landing.support.privacyPolicy')}</li>
+                    <li className="mb-3 text-sm text-black">{t('landing.support.termsOfService')}</li>
                   </ul>
                 </div>
                 <div>
-                  <div className="mb-5 text-base text-black">{l('company.title')}</div>
+                  <div className="mb-5 text-base text-black">{t('landing.company.title')}</div>
                   <ul>
-                    <li className="mb-3 text-sm text-black">{l('company.features')}</li>
-                    <li className="mb-3 text-sm text-black">{l('company.whyTerhal')}</li>
-                    <li className="mb-3 text-sm text-black">{l('company.blog')}</li>
+                    <li className="mb-3 text-sm text-black">{t('landing.company.features')}</li>
+                    <li className="mb-3 text-sm text-black">{t('landing.company.whyTerhal')}</li>
+                    <li className="mb-3 text-sm text-black">{t('landing.company.blog')}</li>
                   </ul>
                 </div>
               </div>
               <div className="mt-3 w-full rounded-xl bg-[#5E9EA6] p-2 text-center text-sm text-white">
-                {l('company.tryAsAgency')}
+                {t('landing.company.tryAsAgency')}
               </div>
             </div>
           </div>
         </div>
         <div className="border-t border-[#EDEDED] p-2 text-center text-sm text-[#888888]">
-          {l('footer')}
+          {t('landing.footer')}
         </div>
       </div>
     </footer>

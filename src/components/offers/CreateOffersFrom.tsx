@@ -2,7 +2,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Checkbox } from '@/components/common/checkbox';
@@ -15,9 +15,8 @@ import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
-import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
-import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
+import FlightSection from '@/components/offers/FlightSection';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -27,7 +26,6 @@ import { Label } from '../common/label';
 import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
-import { Departure, Plus, Return } from '../icons';
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
@@ -46,16 +44,14 @@ export default function CreateOfferForm(props: any) {
   const [role, setRole] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
-  const a = useTranslations('Actions');
-  const v = useTranslations('ValidationMessages');
-  const t = useTranslations('Offer');
+  const t = useTranslations('translations');
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
-    resolver: yupResolver(CreateOfferSchema(v)),
+    resolver: yupResolver(CreateOfferSchema(t)),
     defaultValues: {
       name: '',
       returnHour: '0',
@@ -148,26 +144,26 @@ export default function CreateOfferForm(props: any) {
     getCategories();
   }, []);
 
-  const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
+  const uploadFile = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
 
-      // Check file size (1 MB = 1048576 bytes)
-      if (file.size >= 1048576) {
-        toast({
-          description: a('file_size_exceeds'),
-        });
-        return;
+        if (file.size >= 1048576) {
+          toast({ description: t('common.message.file_size_exceeds') });
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const uploadResp = await uploadSingle(formData);
+        setImages(prev => [...prev, URL.createObjectURL(file)]);
+        setAvatars(prev => [...prev, uploadResp!.id]);
       }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const uploadResp = await uploadSingle(formData);
-      setImages(prev => [...prev, URL.createObjectURL(file)]);
-      setAvatars(prev => [...prev, uploadResp!.id]);
-    }
-  };
+    },
+    [toast, t, uploadSingle],
+  );
 
   const handleContainerClick = () => {
     if (fileInputRef.current) {
@@ -177,7 +173,6 @@ export default function CreateOfferForm(props: any) {
 
   const onSubmit = async (data: any) => {
     try {
-      console.log(data);
       delete data.fromCode;
       delete data.toCode;
       if (!data?.servicesIncluded?.hotel?.data) {
@@ -249,49 +244,7 @@ export default function CreateOfferForm(props: any) {
     }
   };
 
-  const departureAmadeusSearch = async () => {
-    const from = form.getValues('fromCode');
-    const to = form.getValues('toCode');
-    const startDate = form.getValues('startDate');
-    const endDate = form.getValues('endDate');
-    const adults = 2;
-
-    // Validate required fields and date order
-    if (!from || !to || !startDate) {
-      toast({
-        variant: 'error',
-        description: v('please_fill_all_fields'),
-      });
-      return;
-    }
-    if (endDate && new Date(startDate) > new Date(endDate)) {
-      toast({
-        variant: 'error',
-        description: v('start_date_must_be_before_end_date'),
-      });
-      return;
-    }
-
-    const params: any = {
-      originLocationCode: from,
-      destinationLocationCode: to,
-      departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults.toString(),
-    };
-
-    try {
-      await getFlights(new URLSearchParams(params).toString());
-    }
-    catch (error) {
-      console.error('Error fetching flights:', error);
-      toast({
-        variant: 'error',
-        description: 'error fetching data',
-      });
-    }
-  };
-
-  const returnAmadeusSearch = async () => {
+  const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('endDate');
@@ -300,15 +253,53 @@ export default function CreateOfferForm(props: any) {
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
 
-    const params: any = {
+    const params = {
       originLocationCode: to,
       destinationLocationCode: from,
-      departureDate: dateFormatter(startDate as unknown as Date),
+      departureDate: dateFormatter(new Date(startDate)),
+      adults: adults.toString(),
+    };
+
+    try {
+      await getReturnFlights(new URLSearchParams(params).toString());
+
+      return toast({
+        variant: 'success',
+        description: 'flight fetched successfully',
+      });
+    }
+    catch (error) {
+      console.error('Error fetching flights:', error);
+      return toast({
+        variant: 'error',
+        description: 'error fetching data',
+      });
+    }
+  }, [form, getFlights, toast]);
+
+  const returnAmadeusSearch = useCallback(async () => {
+    const from = form.getValues('fromCode');
+    const to = form.getValues('toCode');
+    const startDate = form.getValues('endDate');
+    const adults = 2;
+
+    if (!from || !to || !startDate) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return;
+    }
+
+    const params = {
+      originLocationCode: to,
+      destinationLocationCode: from,
+      departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -322,7 +313,7 @@ export default function CreateOfferForm(props: any) {
         description: 'error fetching data',
       });
     }
-  };
+  }, [form, getReturnFlights, toast]);
 
   const fetchHotelsByCity = async (cityCode: string) => {
     await getHotelsByCity(cityCode);
@@ -341,9 +332,9 @@ export default function CreateOfferForm(props: any) {
   }, [isReturnModalOpen]);
 
   const packageOptions = [
-    { value: 'fullPackage', label: t('full_package') },
-    { value: 'flightOnly', label: t('only_flight') },
-    { value: 'hotelOnly', label: t('only_hotel') },
+    { value: 'fullPackage', label: t('components.table.fields.full_package') },
+    { value: 'flightOnly', label: t('components.table.fields.only_flight') },
+    { value: 'hotelOnly', label: t('components.table.fields.only_hotel') },
   ];
 
   const roomTypes = [
@@ -353,45 +344,40 @@ export default function CreateOfferForm(props: any) {
     { value: 'deluxe', label: 'Deluxe' },
   ];
 
-  const onError = (errors: any) => {
-    // Called if validation fails
-    console.log('Validation Errors:', errors);
-  };
-
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
-      <div className=" pb-6">
+      <div className="pb-6">
         <Form {...form}>
           <form
-            className="w-full space-y-8"
+            className="w-full"
             onSubmit={form.handleSubmit(
               onSubmit,
-              onError,
             )}
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
-              <div>{t('create_offer')}</div>
+              <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
               <Button
                 disabled={loading}
                 type="submit"
-                className=" w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
+                variant="default"
+                size="default"
               >
-                {t('create')}
+                {t('common.buttons.create')}
               </Button>
             </div>
 
-            <div className="px-6 pt-8">
+            <div className="px-6">
               <div>
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('offer_name')}
+                  {t('components.table.fields.offer_name')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
                       <FloatingInputField
-                        label={t('offer_name')}
+                        label={t('components.table.fields.offer_name')}
                         placeholder=" "
                         form={form}
                         name="name"
@@ -406,14 +392,14 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('offer_price')}
+                  {t('components.table.fields.offer_price')}
                 </div>
 
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full md:w-1/4">
                       <FloatingInputField
-                        label={t('adult_price')}
+                        label={t('components.table.fields.adult_price')}
                         placeholder=" "
                         form={form}
                         name="price.adult"
@@ -422,7 +408,7 @@ export default function CreateOfferForm(props: any) {
                     </div>
                     <div className="w-full md:w-1/4">
                       <FloatingInputField
-                        label={t('children_price')}
+                        label={t('components.table.fields.children_price')}
                         placeholder=" "
                         form={form}
                         name="price.children"
@@ -431,7 +417,7 @@ export default function CreateOfferForm(props: any) {
                     </div>
                     <div className="w-full md:w-1/4">
                       <FloatingInputField
-                        label={t('infant_price')}
+                        label={t('components.table.fields.infant_price')}
                         placeholder=" "
                         form={form}
                         name="price.infant"
@@ -447,7 +433,7 @@ export default function CreateOfferForm(props: any) {
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
-                    {t('agency')}
+                    {t('components.table.fields.agency')}
                   </div>
 
                   <div className="w-full">
@@ -456,7 +442,7 @@ export default function CreateOfferForm(props: any) {
                         <SelectOption
                           form={form}
                           name="agency"
-                          label={t('agency')}
+                          label={t('components.table.fields.agency')}
                           options={agencies}
                           displayValue={agency => (
                             <div className="flex items-center gap-2">
@@ -472,7 +458,6 @@ export default function CreateOfferForm(props: any) {
                             </div>
                           )}
                           valueKey="id"
-                          placeholder={t('select_agency')}
                         />
                       </div>
                     </div>
@@ -484,7 +469,7 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('category')}
+                  {t('components.table.fields.category')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
@@ -506,7 +491,7 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('travel_destination')}
+                  {t('components.table.fields.travel_destination')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
@@ -517,7 +502,7 @@ export default function CreateOfferForm(props: any) {
                         cities={cities.from || []}
                         locale={locale}
                         getCities={(search: any) => getCities('from', search)}
-                        label={t('from_where')}
+                        label={t('components.table.fields.from_where')}
                       />
                     </div>
                     <div className="w-full lg:w-1/4">
@@ -528,7 +513,7 @@ export default function CreateOfferForm(props: any) {
                         locale={locale}
                         getCities={(search: any) => getCities('to', search)}
                         getHotelsByCity={fetchHotelsByCity}
-                        label={t('to_where')}
+                        label={t('components.table.fields.to_where')}
                       />
                     </div>
                   </div>
@@ -538,13 +523,13 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('travel_date')}
+                  {t('components.table.fields.travel_date')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
                       <DatePickerField
-                        label={t('start_date')}
+                        label={t('components.table.fields.start_date')}
                         name="startDate"
                         form={form}
                         locale={locale}
@@ -552,7 +537,7 @@ export default function CreateOfferForm(props: any) {
                     </div>
                     <div className="w-full lg:w-1/4">
                       <DatePickerField
-                        label={t('end_date')}
+                        label={t('components.table.fields.end_date')}
                         name="endDate"
                         form={form}
                         locale={locale}
@@ -566,7 +551,7 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('images')}
+                  {t('components.table.fields.images')}
                 </div>
                 <ImageUploadSection
                   images={images}
@@ -581,7 +566,7 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('package_type')}
+                  {t('components.table.fields.package_type')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
@@ -589,7 +574,7 @@ export default function CreateOfferForm(props: any) {
                       <SelectOption
                         form={form}
                         name="offerType"
-                        label={t('type_of_package')}
+                        label={t('components.table.fields.type_of_package')}
                         options={packageOptions}
                         displayValue={option => option.label}
                         valueKey="value"
@@ -604,7 +589,7 @@ export default function CreateOfferForm(props: any) {
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
-                    {t('hotel')}
+                    {t('components.table.fields.hotel')}
                   </div>
 
                   <div className="w-full lg:w-2/4 lg:min-w-[450px]">
@@ -613,7 +598,7 @@ export default function CreateOfferForm(props: any) {
                     >
                       <Checkbox name="withoutHotel" />
                       <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                        {t('without_hotel')}
+                        {t('components.table.fields.without_hotel')}
                       </Label>
                     </div>
 
@@ -621,7 +606,7 @@ export default function CreateOfferForm(props: any) {
                       <SelectOption
                         form={form}
                         name="servicesIncluded.hotel.data"
-                        label={t('hotel_name')}
+                        label={t('components.table.fields.hotel_name')}
                         options={hotels}
                         displayValue={hotel => hotel.name}
                         valueKey="id"
@@ -634,7 +619,7 @@ export default function CreateOfferForm(props: any) {
                       <SelectOption
                         form={form}
                         name="servicesIncluded.hotel.roomType"
-                        label={t('type_of_room')}
+                        label={t('components.table.fields.type_of_room')}
                         options={roomTypes}
                         displayValue={room => room.label}
                         valueKey="value"
@@ -650,7 +635,7 @@ export default function CreateOfferForm(props: any) {
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
-                    {t('flight')}
+                    {t('components.table.fields.flight')}
                   </div>
 
                   <div
@@ -658,98 +643,42 @@ export default function CreateOfferForm(props: any) {
                   >
                     <Checkbox name="withoutHotel" />
                     <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t('without_flight')}
+                      {t('components.table.fields.without_flight')}
                     </Label>
                   </div>
                   <div className="w-full lg:w-1/2">
                     {/* Departure Modal */}
-                    <div>
-                      <div className="my-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div
-                            className="text-2xl font-semibold text-[#497D83]"
-                          >
-                            {t('departure')}
-                          </div>
-                        </div>
 
-                        <Button
-                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
-                          type="button"
-                          onClick={() => setIsDepartureModalOpen(true)}
-                        >
-                          <Plus />
-
-                          {t('addFlight')}
-                        </Button>
-                      </div>
-                      {selectedDepartureFlight && (
-                        <AmadeusAirlineCard
-                          key={selectedDepartureFlight?.id}
-                          data={selectedDepartureFlight}
-                          locale={locale}
-                        />
-                      )}
-
-                      <AmadeusFlightDrawer
-                        isOpen={isDepartureModalOpen}
-                        onClose={setIsDepartureModalOpen}
-                        position={locale === 'ar' ? 'left' : 'right'}
-                        title={a('searchByAmadeus')}
-                        locale={locale}
-                        flights={amadeusFlights}
-                        flightLoading={flightLoading}
-                        handleSearch={departureAmadeusSearch}
-                        onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
-                      />
-                    </div>
+                    <FlightSection
+                      title={t('components.table.fields.departure')}
+                      isOpen={isDepartureModalOpen}
+                      setIsOpen={setIsDepartureModalOpen}
+                      selectedFlight={selectedDepartureFlight}
+                      onFlightSelect={(flight: any) => handleFlightSelection(flight, 'departure')}
+                      flights={amadeusFlights}
+                      flightLoading={flightLoading}
+                      handleSearch={departureAmadeusSearch}
+                      type="departure"
+                      locale={locale}
+                    />
 
                     {/* Divider */}
                     <div className="my-3 h-px w-full bg-[#497D83]"></div>
 
                     {/* Return Modal */}
                     {selectedDepartureFlight && (
-                      <div>
-                        <div className="my-4 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Return />
-                            <div
-                              className="text-2xl font-semibold text-[#497D83]"
-                            >
-                              {t('return')}
-                            </div>
-                          </div>
-
-                          <Button
-                            className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
-                            type="button"
-                            onClick={() => setIsReturnModalOpen(true)}
-                          >
-                            <Plus />
-
-                            {t('addFlight')}
-                          </Button>
-                        </div>
-                        {selectedReturnFlight && (
-                          <AmadeusAirlineCard
-                            key={selectedReturnFlight?.id}
-                            data={selectedReturnFlight}
-                            locale={locale}
-                          />
-                        )}
-                        <AmadeusFlightDrawer
-                          isOpen={isReturnModalOpen}
-                          onClose={setIsReturnModalOpen}
-                          position={locale === 'ar' ? 'left' : 'right'}
-                          title={a('searchByAmadeus')}
-                          locale={locale}
-                          flights={amadeusReturnFlights}
-                          flightLoading={returnFlightLoading}
-                          handleSearch={returnAmadeusSearch}
-                          onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
-                        />
-                      </div>
+                      <FlightSection
+                        title={t('components.table.fields.return')}
+                        isOpen={isReturnModalOpen}
+                        setIsOpen={setIsReturnModalOpen}
+                        selectedFlight={selectedReturnFlight}
+                        onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
+                        flights={amadeusReturnFlights}
+                        flightLoading={returnFlightLoading}
+                        handleSearch={returnAmadeusSearch}
+                        type="return"
+                        locale={locale}
+                      />
                     )}
                   </div>
                 </div>

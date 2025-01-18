@@ -47,12 +47,10 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
   const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight } = useFlights();
 
-  const a = useTranslations('Actions');
-  const t = useTranslations('Offer');
-  const v = useTranslations('ValidationMessages');
+  const t = useTranslations('translations');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const form = useForm({
-    resolver: yupResolver(CreateOfferSchema(v)),
+    resolver: yupResolver(CreateOfferSchema(t)),
     defaultValues: {
       endDate: offer?.endDate,
       name: offer?.name,
@@ -154,7 +152,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
@@ -266,9 +264,9 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
   };
 
   const packageOptions = [
-    { value: 'fullPackage', label: t('full_package') },
-    { value: 'flightOnly', label: t('only_flight') },
-    { value: 'hotelOnly', label: t('only_hotel') },
+    { value: 'fullPackage', label: t('components.table.fields.full_package') },
+    { value: 'flightOnly', label: t('components.table.fields.only_flight') },
+    { value: 'hotelOnly', label: t('components.table.fields.only_hotel') },
   ];
 
   const roomTypes = [
@@ -285,23 +283,21 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
           onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-            <div>{t('edit_offer')}</div>
+            <div>{t('pages.offer.edit_offer')}</div>
 
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                className="flex items-center justify-between gap-2 rounded-[12px]"
                 onClick={() => router.push(`/${locale}/panel/offers`)}
               >
-                <p>{a('cancel')}</p>
+                {t('common.buttons.cancel')}
               </Button>
               <Button
                 disabled={loading}
                 type="submit"
-                className="  rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
               >
                 <Check />
-                <p>{a('save')}</p>
+                {t('common.buttons.save')}
               </Button>
             </div>
           </div>
@@ -310,13 +306,13 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('offer_name')}
+              {t('components.table.fields.offer_name')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
                   <FloatingInputField
-                    label={t('offer_name')}
+                    label={t('components.table.fields.offer_name')}
                     placeholder=" "
                     form={form}
                     name="name"
@@ -331,14 +327,14 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('offer_price')}
+              {t('components.table.fields.offer_price')}
             </div>
 
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
-                    label={t('adult_price')}
+                    label={t('components.table.fields.adult_price')}
                     placeholder=" "
                     form={form}
                     name="price.adult"
@@ -347,7 +343,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                 </div>
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
-                    label={t('children_price')}
+                    label={t('components.table.fields.children_price')}
                     placeholder=" "
                     form={form}
                     name="price.children"
@@ -356,7 +352,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                 </div>
                 <div className="w-full md:w-1/4">
                   <FloatingInputField
-                    label={t('infant_price')}
+                    label={t('components.table.fields.infant_price')}
                     placeholder=" "
                     form={form}
                     name="price.infant"
@@ -372,7 +368,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
               <div
                 className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
               >
-                {t('agency')}
+                {t('components.table.fields.agency')}
               </div>
 
               <div className="w-full">
@@ -381,7 +377,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                     <SelectOption
                       form={form}
                       name="agency"
-                      label={t('agency')}
+                      label={t('components.table.fields.agency')}
                       options={agencies}
                       displayValue={agency => (
                         <div className="flex items-center gap-2">
@@ -397,7 +393,6 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                         </div>
                       )}
                       valueKey="id"
-                      placeholder={t('select_agency')}
                     />
                   </div>
                 </div>
@@ -409,7 +404,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('category')}
+              {t('components.table.fields.category')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
@@ -431,7 +426,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('travel_destination')}
+              {t('components.table.fields.travel_destination')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
@@ -442,7 +437,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                     cities={cities.from || []}
                     locale={locale}
                     getCities={(search: any) => getCities('from', search)}
-                    label={t('from_where')}
+                    label={t('components.table.fields.from_where')}
                   />
                 </div>
                 <div className="w-full lg:w-1/4">
@@ -453,7 +448,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                     locale={locale}
                     getCities={(search: any) => getCities('to', search)}
                     getHotelsByCity={fetchHotelsByCity}
-                    label={t('to_where')}
+                    label={t('components.table.fields.to_where')}
                   />
                 </div>
               </div>
@@ -463,15 +458,15 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('travel_date')}
+              {t('components.table.fields.travel_date')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
                 <div className="w-full lg:w-1/4">
-                  <DatePickerField label={t('start_date')} name="startDate" form={form} />
+                  <DatePickerField label={t('components.table.fields.start_date')} name="startDate" form={form} />
                 </div>
                 <div className="w-full lg:w-1/4">
-                  <DatePickerField label={t('end_date')} name="endDate" form={form} />
+                  <DatePickerField label={t('components.table.fields.end_date')} name="endDate" form={form} />
                 </div>
               </div>
             </div>
@@ -481,7 +476,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('images')}
+              {t('components.table.fields.images')}
             </div>
             <ImageUploadSection
               images={images}
@@ -497,7 +492,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('package_type')}
+              {t('components.table.fields.package_type')}
             </div>
             <div className="w-full">
               <div className="flex flex-wrap gap-4">
@@ -505,7 +500,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                   <SelectOption
                     form={form}
                     name="offerType"
-                    label={t('type_of_package')}
+                    label={t('components.table.fields.type_of_package')}
                     options={packageOptions}
                     displayValue={option => option.label}
                     valueKey="value"
@@ -519,7 +514,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('hotel')}
+              {t('components.table.fields.hotel')}
             </div>
 
             <div className="w-full lg:w-2/4 lg:min-w-[450px]">
@@ -528,7 +523,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
               >
                 <Checkbox name="withoutHotel" />
                 <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                  {t('without_hotel')}
+                  {t('components.table.fields.without_hotel')}
                 </Label>
               </div>
 
@@ -536,7 +531,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                 <SelectOption
                   form={form}
                   name="servicesIncluded.hotel.data"
-                  label={t('hotel_name')}
+                  label={t('components.table.fields.hotel_name')}
                   options={hotels}
                   displayValue={hotel => hotel.name}
                   valueKey="id"
@@ -549,7 +544,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                 <SelectOption
                   form={form}
                   name="servicesIncluded.hotel.roomType"
-                  label={t('type_of_room')}
+                  label={t('components.table.fields.type_of_room')}
                   options={roomTypes}
                   displayValue={room => room.label}
                   valueKey="value"
@@ -563,7 +558,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('flight')}
+              {t('components.table.fields.flight')}
             </div>
 
             <div
@@ -571,7 +566,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
             >
               <Checkbox name="withoutHotel" />
               <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                {t('without_flight')}
+                {t('components.table.fields.without_flight')}
               </Label>
             </div>
 
@@ -585,7 +580,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                       <div className="flex items-center gap-2">
                         <Departure />
                         <div className="text-2xl font-semibold text-[#497D83]  ">
-                          {t('departure')}
+                          {t('components.table.fields.departure')}
                         </div>
                       </div>
                     )}
@@ -594,7 +589,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                       <div className="flex items-center gap-2">
                         <Return />
                         <div className="text-2xl font-semibold text-[#497D83]  ">
-                          {t('return')}
+                          {t('components.table.fields.return')}
                         </div>
                       </div>
                     )}
@@ -621,7 +616,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
               <AmadeusFlightDrawer
                 isOpen={isFlightModalOpen}
                 onClose={() => setIsFlightModalOpen(false)}
-                title={t('flight')}
+                title={t('components.table.fields.flight')}
                 locale={locale}
                 position={locale === 'ar' ? 'left' : 'right'}
                 flights={amadeusFlights}
@@ -630,7 +625,6 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
               />
             )}
           </div>
-
         </form>
       </Form>
     </div>

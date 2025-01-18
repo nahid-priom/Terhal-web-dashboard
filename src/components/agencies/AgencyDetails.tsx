@@ -36,12 +36,11 @@ export default function AgencyDetails({
     getAgency(agencyId);
   }, []);
 
-  const t = useTranslations('Agency');
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
   return (
     <Dialog>
       <div className="px-[24px] py-[20px]">
-        <div className="rounded-t-[16px] border border-solid border-[#F2F4F7] bg-[#FCFCFD]">
+        <div className="rounded-b-2xl rounded-t-[16px] border border-solid border-[#F2F4F7] bg-[#FCFCFD]">
           <div className="my-2 flex h-fit flex-col items-center justify-between gap-4 px-[24px] lg:flex-row">
             <p className="flex-[3] text-lg font-semibold">
               {agency?.agencyName ?? ''}
@@ -50,30 +49,25 @@ export default function AgencyDetails({
               <Link href={`/${locale}/panel/agencies/${agencyId}/edit`}>
                 <Button
                   variant="outline"
-                  className="flex items-center justify-between gap-2 rounded-[12px]"
                 >
                   <Edit />
-                  <p>{a('edit')}</p>
+                  {t('common.buttons.edit')}
                 </Button>
               </Link>
               <DialogTrigger>
                 <Button
                   disabled={loading}
-                  variant="outline"
-                  className="flex items-center justify-between gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
+                  variant="dangerOutline"
                 >
                   <TrashIcon borderColor="#F04438" />
-                  <p className="mt-1">{a('delete')}</p>
+                  {t('common.buttons.delete')}
                 </Button>
               </DialogTrigger>
 
               <Button
                 variant="outline"
-                className="flex items-center justify-between gap-2 rounded-[12px] bg-[#F9FAFB]"
               >
-                <p>
-                  {agency?.status && agency?.status === 'active' ? a('active') : a('deactive')}
-                </p>
+                {agency?.status && agency?.status === 'active' ? t('common.buttons.active') : t('common.buttons.deactive')}
                 <Switch
                   checked={agency?.status === 'active'}
                   onCheckedChange={async () => {
@@ -122,14 +116,14 @@ export default function AgencyDetails({
 
           <div className="w-full p-[24px]">
             <div className="w-full space-y-4">
-              <p className="text-[16px] font-medium">{t('agency_information')}</p>
+              <p className="text-[16px] font-medium">{t('components.table.fields.agency_information')}</p>
               <hr className="w-full bg-[#F2F4F7]" />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <AgencyInfoCard title={t('agency_name')} message={agency?.agencyName ?? ''} />
-                <AgencyInfoCard title={t('agency_username')} message={agency?.username ?? ''} />
-                <AgencyInfoCard title={t('email')} message={agency?.email ?? ''} />
-                <AgencyInfoCard title={t('whatsapp_number')} message={agency?.whatsappPhone ?? ''} />
-                <AgencyInfoCard title={t('description')} message={agency?.description ?? ''} />
+                <AgencyInfoCard title={t('components.table.fields.agency_name')} message={agency?.agencyName ?? ''} />
+                <AgencyInfoCard title={t('components.table.fields.agency_username')} message={agency?.username ?? ''} />
+                <AgencyInfoCard title={t('components.table.fields.email')} message={agency?.email ?? ''} />
+                <AgencyInfoCard title={t('components.table.fields.whatsapp_number')} message={agency?.whatsappPhone ?? ''} />
+                <AgencyInfoCard title={t('components.table.fields.description')} message={agency?.description ?? ''} />
               </div>
             </div>
           </div>
@@ -141,11 +135,11 @@ export default function AgencyDetails({
       <DialogContent className="bg-white">
         <DialogHeader>
           <DialogTitle className="text-lg font-[600] rtl:text-right">
-            {t('delete_agency_title')}
+            {t('common.message.delete_title')}
           </DialogTitle>
           <DialogDescription className="w-full">
             <p className="text-[14px] font-[400] rtl:text-right">
-              {t('delete_agency_description')}
+              {t('common.message.delete_des')}
             </p>
             <div className="mt-[24px] w-full space-y-3">
               <DialogClose className="w-full">
@@ -159,7 +153,7 @@ export default function AgencyDetails({
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
                 >
-                  {a('delete')}
+                  {t('common.buttons.delete')}
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">
@@ -167,7 +161,7 @@ export default function AgencyDetails({
                   variant="outline"
                   className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB]"
                 >
-                  {a('cancel')}
+                  {t('common.buttons.cancel')}
                 </Button>
               </DialogClose>
             </div>

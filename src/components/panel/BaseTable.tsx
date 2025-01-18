@@ -115,7 +115,7 @@ export default function BaseTable<TData, TValue>({
     }
   }, [debouncedSearchTerm, dateRange, SearchAction]);
 
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   return (
     <div>
@@ -124,7 +124,7 @@ export default function BaseTable<TData, TValue>({
           <form action="" className="w-full min-w-[200px] lg:w-1/3">
             <Input
               name="search"
-              placeholder={a('search')}
+              placeholder={t('common.buttons.search')}
               Icon={Search}
               IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
               className="ltr:pl-10 rtl:pr-10"
@@ -203,7 +203,7 @@ export default function BaseTable<TData, TValue>({
                   : (
                       <TableRow>
                         <TableCell colSpan={columns.length} className="h-24 text-center text-gray-500">
-                          No data to display
+                          {t('components.table.emptyMessage')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -214,7 +214,7 @@ export default function BaseTable<TData, TValue>({
 
       {!loading && data.length === 0 && (
         <div className="flex h-10 w-full items-center justify-center">
-          <p className="text-gray-500">{a('no_data_found')}</p>
+          <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
         </div>
       )}
       <Pagination className="mt-3 w-full">
@@ -231,11 +231,11 @@ export default function BaseTable<TData, TValue>({
           </PaginationItem>
           <PaginationItem>
             <PaginationLink href="#">
-              {a('page')}
+              {t('common.pagination.page')}
               {' '}
               {meta.page}
               {' '}
-              {a('of')}
+              {t('common.pagination.of')}
               {' '}
               {meta.pageCount}
             </PaginationLink>

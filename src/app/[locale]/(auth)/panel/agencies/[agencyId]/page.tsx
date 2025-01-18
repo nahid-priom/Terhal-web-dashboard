@@ -10,7 +10,7 @@ export default function AgencyDetailsPage({
 }: {
   params: { agencyId: string; locale: string };
 }) {
-  const t = useTranslations('Agency');
+  const t = useTranslations('translations');
 
   return (
     <div>
@@ -23,7 +23,7 @@ export default function AgencyDetailsPage({
           </Link>
         </div>
         <div className="">
-          <p className="text-xl font-medium">{t('agency_detail')}</p>
+          <p className="text-xl font-medium">{t('pages.agency.agency_detail')}</p>
         </div>
       </div>
 

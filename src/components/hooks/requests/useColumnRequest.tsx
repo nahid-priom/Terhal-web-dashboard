@@ -11,8 +11,7 @@ export default function useRequestColumns(
   locale: string,
   onDelete?: (id: string) => void,
 ) {
-  const t = useTranslations('Request');
-  const o = useTranslations('Offer');
+  const t = useTranslations('translations');
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,7 +24,7 @@ export default function useRequestColumns(
       [
         {
           accessorKey: 'destination',
-          header: t('destination'),
+          header: t('components.table.fields.destination'),
           cell: ({ row }) => (
             <div className="flex gap-2">
               {locale === 'ar' ? row.original.from.labelAr : row.original.from.label}
@@ -36,21 +35,21 @@ export default function useRequestColumns(
         },
         {
           accessorKey: 'responseStatus',
-          header: t('responseStatus'),
+          header: t('components.table.fields.responseStatus'),
           cell: ({ row }) => {
             const { status } = row.original;
 
             let bgColor = 'bg-[#12284A]'; // Default for "responded"
-            let label = t('responded');
+            let label = t('components.table.fields.responded');
 
             if (status === 'not-responded') {
               bgColor = 'bg-[#5E9EA6]';
-              label = t('not-responded');
+              label = t('components.table.fields.not-responded');
             }
             else if (status === 'expired') {
               // Use whatever color you'd like for "expired"
               bgColor = 'bg-red-500';
-              label = t('expired');
+              label = t('components.table.fields.expired');
             }
 
             return (
@@ -63,7 +62,7 @@ export default function useRequestColumns(
         },
         {
           accessorKey: 'requestDate',
-          header: t('requestDate'),
+          header: t('components.table.fields.requestDate'),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
@@ -75,22 +74,22 @@ export default function useRequestColumns(
         },
         {
           accessorKey: 'offerType',
-          header: t('packageType'),
+          header: t('components.table.fields.package_type'),
           cell: ({ row }) => (
             <div>
               {row.original.offerType === 'hotelOnly' && (
                 <div>
-                  {o('only_hotel')}
+                  {t('components.table.fields.only_hotel')}
                 </div>
               )}
               {row.original.offerType === 'flightOnly' && (
                 <div>
-                  {o('only_flight')}
+                  {t('components.table.fields.only_flight')}
                 </div>
               )}
               {row.original.offerType === 'fullPackage' && (
                 <div>
-                  {o('full_package')}
+                  {t('components.table.fields.full_package')}
                 </div>
               )}
             </div>
@@ -98,7 +97,7 @@ export default function useRequestColumns(
         },
         {
           accessorKey: 'travelers',
-          header: t('travelers'),
+          header: t('components.table.fields.travelers'),
           cell: ({ row }) => (
             <div className="flex gap-2">
               {row.original.travelers.adult && row.original.travelers.adult > 0
@@ -108,7 +107,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.adult}
                       {' '}
-                      {o('adult_type')}
+                      {t('components.table.fields.adult_type')}
                     </div>
                   )
                 : null}
@@ -120,7 +119,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.children}
                       {' '}
-                      {o('children_type')}
+                      {t('components.table.fields.children_type')}
                     </div>
                   )
                 : null}
@@ -132,7 +131,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.infant}
                       {' '}
-                      {o('infant_type')}
+                      {t('components.table.fields.infant_type')}
                     </div>
                   )
                 : null}
@@ -141,7 +140,7 @@ export default function useRequestColumns(
         },
         {
           accessorKey: 'description',
-          header: t('customerNote'),
+          header: t('components.table.fields.customerNote'),
         },
         {
           id: 'actions',

@@ -35,9 +35,7 @@ export default function OfferDetails({
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const l = useTranslations('Airline');
+  const t = useTranslations('translations');
 
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
@@ -52,7 +50,6 @@ export default function OfferDetails({
     getOfferById(offerId);
   }, []);
 
-  console.log('offer', offer);
   return (
     <Dialog>
       <div className="rounded-2xl border border-[#F2F4F7]	bg-[#FCFCFD]">
@@ -65,33 +62,25 @@ export default function OfferDetails({
             <Link href={`/${locale}/panel/offers/${offerId}/edit`}>
               <Button
                 variant="outline"
-                className="flex items-center justify-between gap-2 rounded-[12px]"
               >
                 <Edit />
-                <p>
-                  {' '}
-                  {a('edit')}
-                </p>
+                {t('common.buttons.edit')}
               </Button>
             </Link>
             <DialogTrigger>
               <Button
                 disabled={loading}
-                variant="outline"
-                className="flex items-center justify-between gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
+                variant="dangerOutline"
               >
                 <TrashIcon borderColor="#F04438" />
-                <p className="mt-1">{a('delete')}</p>
+                {t('common.buttons.delete')}
               </Button>
             </DialogTrigger>
 
             <Button
               variant="outline"
-              className="flex items-center justify-between gap-2 rounded-[12px] bg-[#F9FAFB]"
             >
-              <p>
-                {offer?.status && offer?.status === 'active' ? a('active') : a('deactive')}
-              </p>
+              {offer?.status && offer?.status === 'active' ? t('common.buttons.active') : t('common.buttons.deactive')}
               <Switch
                 checked={offer?.status === 'active'}
                 onCheckedChange={async () => {
@@ -108,63 +97,63 @@ export default function OfferDetails({
 
         <div className="px-6 pb-6 pt-8">
           <div className="mb-4 w-full space-y-4">
-            <p className="text-base font-medium text-[#1A1A1E]">{t('offer_name')}</p>
+            <p className="text-base font-medium text-[#1A1A1E]">{t('components.table.fields.offer_name')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title={t('offer_name')} message={offer?.name ?? ''} />
+              <OfferInfoCard title={t('components.table.fields.offer_name')} message={offer?.name ?? ''} />
             </div>
           </div>
           {role === 'admin'
             ? (
                 <div className="mb-4 w-full space-y-4">
-                  <p className="text-[16px] font-medium">{t('agency')}</p>
+                  <p className="text-[16px] font-medium">{t('components.table.fields.agency')}</p>
                   <hr className="w-full bg-[#F2F4F7]" />
                   <div className="w-full min-w-[100px] lg:w-1/4">
-                    <OfferInfoCard title={t('agency_name')} message={offer?.agency?.agencyName ?? ''} />
+                    <OfferInfoCard title={t('components.table.fields.agency_name')} message={offer?.agency?.agencyName ?? ''} />
                   </div>
                 </div>
               )
             : null}
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">{t('category')}</p>
+            <p className="text-[16px] font-medium">{t('components.table.fields.category')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title={t('category')} message={locale === 'ar' ? offer?.category?.nameAr : offer?.category?.nameEn ?? ''} />
+              <OfferInfoCard title={t('components.table.fields.category')} message={locale === 'ar' ? offer?.category?.nameAr : offer?.category?.nameEn ?? ''} />
             </div>
           </div>
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">{t('offer_price')}</p>
+            <p className="text-[16px] font-medium">{t('components.table.fields.offer_price')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('adult_type')}
-                  message={`${offer?.price?.adult} ${a('kd')}`}
+                  title={t('components.table.fields.adult_type')}
+                  message={`${offer?.price?.adult} ${t('common.buttons.kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('children_type')}
-                  message={`${offer?.price?.children} ${a('kd')}`}
+                  title={t('components.table.fields.children_type')}
+                  message={`${offer?.price?.children} ${t('common.buttons.kd')}`}
                 />
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('infant_type')}
-                  message={`${offer?.price?.infant} ${a('kd')}`}
+                  title={t('components.table.fields.infant_type')}
+                  message={`${offer?.price?.infant} ${t('common.buttons.kd')}`}
                 />
               </div>
             </div>
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">{t('travel_destination')}</p>
+            <p className="text-[16px] font-medium">{t('components.table.fields.travel_destination')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('from_where')}
+                  title={t('components.table.fields.from_where')}
                   message={
                     locale === 'ar'
                       ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
@@ -174,7 +163,7 @@ export default function OfferDetails({
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('to_where')}
+                  title={t('components.table.fields.to_where')}
                   message={
                     locale === 'ar'
                       ? `${offer?.to?.country?.labelAr} - ${offer?.to?.labelAr}`
@@ -186,12 +175,12 @@ export default function OfferDetails({
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">{t('travel_date')}</p>
+            <p className="text-[16px] font-medium">{t('components.table.fields.travel_date')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('start_date')}
+                  title={t('components.table.fields.start_date')}
                   message={dateWithMonthFormatterLocale(
                     (offer?.startDate
                       ?? new Date().toString()) as unknown as Date,
@@ -201,7 +190,7 @@ export default function OfferDetails({
               </div>
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t('end_date')}
+                  title={t('components.table.fields.end_date')}
                   message={dateWithMonthFormatterLocale(
                     (offer?.endDate
                       ?? new Date().toString()) as unknown as Date,
@@ -213,7 +202,7 @@ export default function OfferDetails({
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">{t('images')}</p>
+            <p className="text-[16px] font-medium">{t('components.table.fields.images')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-row flex-wrap items-center justify-start gap-4">
               {offer?.images?.map((image: any, i) => (
@@ -260,10 +249,10 @@ export default function OfferDetails({
           </div>
 
           <div className="mb-4 w-full space-y-4">
-            <p className="text-base font-medium text-[#1A1A1E]">{t('package_type')}</p>
+            <p className="text-base font-medium text-[#1A1A1E]">{t('components.table.fields.package_type')}</p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard title={t('package')} message={offer?.offerType} />
+              <OfferInfoCard title={t('components.table.fields.package')} message={offer?.offerType} />
             </div>
           </div>
 
@@ -271,7 +260,7 @@ export default function OfferDetails({
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('hotel')}
+              {t('components.table.fields.hotel')}
             </div>
 
             {/* <div */}
@@ -284,10 +273,10 @@ export default function OfferDetails({
             {/* </div> */}
 
             <div className="mb-4 w-full lg:w-1/2">
-              <OfferInfoCard title={t('hotel_name')} message={offer?.servicesIncluded?.hotel?.data?.name} />
+              <OfferInfoCard title={t('components.table.fields.hotel_name')} message={offer?.servicesIncluded?.hotel?.data?.name} />
             </div>
             <div className="w-full lg:w-1/2">
-              <OfferInfoCard title={t('type_of_room')} message={offer?.servicesIncluded?.hotel?.roomType} />
+              <OfferInfoCard title={t('components.table.fields.type_of_room')} message={offer?.servicesIncluded?.hotel?.roomType} />
             </div>
           </div>
 
@@ -295,7 +284,7 @@ export default function OfferDetails({
             <div
               className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
             >
-              {t('flight')}
+              {t('components.table.fields.flight')}
             </div>
 
             {/* <div */}
@@ -311,7 +300,7 @@ export default function OfferDetails({
               {offer?.servicesIncluded?.flights?.map((flight: any) => (
                 <div className="py-6" key={flight.id}>
                   <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-                    {flight.flightType === 'departure' ? l('departure_flight') : l('inbound_flight')}
+                    {flight.flightType === 'departure' ? t('components.table.fields.departure_flight') : t('components.table.fields.inbound_flight')}
                   </div>
 
                   <div
@@ -331,7 +320,7 @@ export default function OfferDetails({
                           <div className="text-xs font-normal text-[#5D5D5D]">
                             {flight?.segments?.length - 1}
                             {' '}
-                            {l('layovers')}
+                            {t('components.table.fields.layovers')}
                           </div>
                         </div>
                       </div>
@@ -340,7 +329,7 @@ export default function OfferDetails({
 
                       <div className="flex w-full items-center">
                         <div className="w-1/3">
-                          <div className="text-xs font-normal text-[#888888]">{l('from')}</div>
+                          <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
                           <div className="text-base font-medium text-[#353535]">{locale === 'ar' ? flight?.segments[0]?.from?.city?.labelAr : flight?.segments[0]?.from?.city?.label}</div>
                         </div>
 
@@ -363,7 +352,7 @@ export default function OfferDetails({
                         </div>
 
                         <div className="w-1/3">
-                          <div className="text-xs font-normal text-[#888888]">{l('to')}</div>
+                          <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
                           <div
                             className="text-base font-medium text-[#353535]"
                           >
@@ -374,12 +363,12 @@ export default function OfferDetails({
 
                       <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                         <div>
-                          <div className="text-xs font-normal text-[#888888]">{l('flight_type')}</div>
+                          <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.flight_type')}</div>
                           <div className="text-sm font-medium text-[#353535]">{flight?.class}</div>
                         </div>
                         <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                         <div>
-                          <div className="text-xs font-normal text-[#888888]">{l('baggage')}</div>
+                          <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.baggage')}</div>
                           <div className="text-sm font-medium text-[#353535]">
                             {flight?.segments[0]?.luggageKG}
                             KG
@@ -426,7 +415,7 @@ export default function OfferDetails({
                                   <AirplaneOutline />
                                 </div>
                                 <div className="text-sm font-normal">
-                                  {l('layover_in')}
+                                  {t('components.table.fields.layover_in')}
                                 </div>
                                 <div className="text-sm font-medium">
                                   {locale === 'ar'
@@ -454,11 +443,11 @@ export default function OfferDetails({
       <DialogContent className="bg-white">
         <DialogHeader>
           <DialogTitle className="text-lg font-[600] rtl:text-right">
-            {t('delete_title')}
+            {t('common.message.delete_title')}
           </DialogTitle>
           <DialogDescription className="w-full">
             <p className="text-[14px] font-[400] rtl:text-right">
-              {t('delete_des')}
+              {t('common.message.delete_des')}
             </p>
             <div className="mt-[24px] w-full space-y-3">
               <DialogClose className="w-full">
@@ -467,18 +456,18 @@ export default function OfferDetails({
                     deleteOffer(offerId);
                     router.push(`/${locale}/panel/offers`);
                   }}
-                  variant="outline"
-                  className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
+                  variant="dangerOutline"
+                  className="w-full"
                 >
-                  {a('delete')}
+                  {t('common.buttons.delete')}
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">
                 <Button
                   variant="outline"
-                  className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
+                  className="w-full"
                 >
-                  {a('cancel')}
+                  {t('common.buttons.cancel')}
                 </Button>
               </DialogClose>
             </div>

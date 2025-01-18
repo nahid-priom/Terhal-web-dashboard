@@ -13,32 +13,20 @@ export default function EmployeesListPage({
 }: {
   params: { locale: string };
 }) {
-  const t = useTranslations('Employee');
-  // const [selectedEmployee, setSelectedEmployee] = useState(null);
-  //
-  // const handleEdit = (employee: any) => {
-  //   setSelectedEmployee(employee);
-  // };
-  //
-  // const resetDialog = () => {
-  //   setSelectedEmployee(null);
-  // };
-
+  const t = useTranslations('translations');
   return (
     <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <p className="text-xl font-medium">{t('employee')}</p>
+      <div className="flex  w-full items-center justify-between bg-primary-hover px-6 py-4">
+        <p className="text-xl font-medium text-text-primary-900">{t('pages.employee.title')}</p>
         <EmployeeDialog
           trigger={(
-            <Button className="flex cursor-pointer items-center gap-1 rounded-[12px] bg-[#5E9EA6] text-white">
-              <div className="flex items-center [&>svg]:pr-2 [&>svg]:pt-1">
-                <UserPlus />
-              </div>
-              <p>{t('invite')}</p>
+            <Button variant="default">
+              {t('components.table.fields.invite')}
+              <UserPlus />
             </Button>
           )}
-          title={t('inviteEmployee')}
-          description={t('sendInvitation')}
+          title={t('pages.employee.inviteEmployee')}
+          description={t('pages.employee.sendInvitation')}
         >
           <form className="flex flex-col gap-4">
             <div>
@@ -52,9 +40,9 @@ export default function EmployeesListPage({
               </div>
             </div>
             <Button
-              className="w-full bg-[#5E9EA6] text-white"
+              variant="default"
             >
-              {t('invite')}
+              {t('components.table.fields.invite')}
             </Button>
           </form>
         </EmployeeDialog>

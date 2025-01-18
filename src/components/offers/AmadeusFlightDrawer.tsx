@@ -31,7 +31,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
   const [hour, setHour] = useState<string>('ALL');
   const [selectedFlight, setSelectedFlight] = useState<any>(null); // State for selected flight
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   const handleSave = () => {
     if (selectedFlight) {
@@ -131,11 +131,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
           {selectedFlight && (
             <Button
-              className="h-14 w-full gap-2 rounded-xl bg-[#5E9EA6] py-4 text-base font-[600] text-white"
               type="button"
+              className="w-full"
+              size="xl"
               onClick={handleSave}
             >
-              {a('save')}
+              {t('common.buttons.save')}
             </Button>
           )}
         </div>
@@ -153,8 +154,7 @@ interface AirlineSelectProps {
 }
 
 function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredAirlines = airlines.filter(airline =>
@@ -164,24 +164,24 @@ function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps
   return (
     <div>
       <label className="ml-0 text-sm font-medium text-[#344054]">
-        {t('airline_company')}
+        {t('components.table.fields.airline_company')}
       </label>
       <Select onValueChange={onChange} defaultValue={value}>
         <SelectTrigger className="h-14">
-          <SelectValue placeholder={a('search')} />
+          <SelectValue placeholder={t('common.buttons.search')} />
         </SelectTrigger>
         <SelectContent className="bg-white">
           <div className="p-2">
             <input
               type="text"
-              placeholder={a('search')}
+              placeholder={t('common.buttons.search')}
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
             />
           </div>
           <SelectItem key="all-airlines" value="ALL">
-            {t('all')}
+            {t('components.table.fields.all')}
           </SelectItem>
           {filteredAirlines.map(airline => (
             <SelectItem key={airline.id} value={airline.iataCode}>
@@ -202,19 +202,19 @@ interface HoursSelectRangeProps {
 }
 
 function HoursSelectRange({ hours, value, onChange }: HoursSelectRangeProps) {
-  const t = useTranslations('Offer');
+  const t = useTranslations('translations');
 
   return (
     <div>
       <label className="ml-0 text-sm font-medium text-[#344054]">
-        {t('hours')}
+        {t('components.table.fields.hours')}
       </label>
       <Select onValueChange={onChange} defaultValue={value}>
         <SelectTrigger>
-          <SelectValue placeholder={t('all')} />
+          <SelectValue placeholder={t('components.table.fields.all')} />
         </SelectTrigger>
         <SelectContent className="bg-white">
-          <SelectItem value="ALL">{t('all')}</SelectItem>
+          <SelectItem value="ALL">{t('components.table.fields.all')}</SelectItem>
           {hours.map(hour => (
             <SelectItem key={hour} value={hour}>
               {hour}

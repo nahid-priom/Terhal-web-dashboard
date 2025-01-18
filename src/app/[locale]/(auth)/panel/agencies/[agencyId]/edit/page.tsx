@@ -13,7 +13,7 @@ export default function EditAgencyPage({
   params: { locale: string; agencyId: string };
 }) {
   const { getAgency, agency } = useAgency();
-  const t = useTranslations('Agency');
+  const t = useTranslations('translations');
 
   useEffect(() => {
     getAgency(agencyId);
@@ -31,7 +31,7 @@ export default function EditAgencyPage({
 
         </div>
         <div className="">
-          <p className="text-xl font-medium">{t('edit_agencies')}</p>
+          <p className="text-xl font-medium">{t('pages.agency.edit_agencies')}</p>
         </div>
       </div>
       <div className="w-full px-6 py-[28px]">

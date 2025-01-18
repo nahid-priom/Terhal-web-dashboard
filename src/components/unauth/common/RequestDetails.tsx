@@ -13,15 +13,13 @@ export default function RequestDetails({
   requestId: any;
   locale: any;
 }) {
-  console.log(locale);
-  const t = useTranslations('Request');
+  const t = useTranslations('translations');
   const { request, getRequestById } = useRequests();
 
   useEffect(() => {
     getRequestById(requestId);
   }, []);
 
-  console.log(request);
   return (
     <div className="p-4">
       <div className="mb-8 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
@@ -29,7 +27,7 @@ export default function RequestDetails({
           <div>
             <div className="text-sm font-normal text-[#888888]">
               {' '}
-              {t('from')}
+              {t('components.table.fields.from')}
             </div>
             <div className="text-base text-[#353535]">{locale === 'ar' ? request?.from.labelAr : request?.from.label}</div>
           </div>
@@ -39,7 +37,7 @@ export default function RequestDetails({
           <div>
             <div className="text-sm font-normal text-[#888888]">
               {' '}
-              {t('to')}
+              {t('components.table.fields.to')}
             </div>
             <div className="text-base text-[#353535]">{locale === 'ar' ? request?.to.labelAr : request?.to.label}</div>
           </div>
@@ -49,7 +47,7 @@ export default function RequestDetails({
         <div className="flex flex-col">
           <div className="text-sm font-normal text-[#888888]">
             {' '}
-            {t('booking_type')}
+            {t('components.table.fields.booking_type')}
           </div>
           <div className="text-base text-[#353535]">{request?.offerType}</div>
         </div>
@@ -57,7 +55,7 @@ export default function RequestDetails({
         <div className="flex flex-col">
           <div className="text-sm font-normal text-[#888888]">
             {' '}
-            {t('numberOfTravelers')}
+            {t('components.table.fields.numberOfTravelers')}
           </div>
           <div className="text-base text-[#353535]">
             {request?.travelers.adult}
@@ -77,7 +75,7 @@ export default function RequestDetails({
         <div className="flex flex-col">
           <div className="text-sm font-normal text-[#888888]">
             {' '}
-            {t('note_from_you')}
+            {t('components.table.fields.note_from_you')}
           </div>
           <div className="text-base text-[#353535]">
             {request?.description}
@@ -86,7 +84,7 @@ export default function RequestDetails({
       </div>
 
       <div className="mb-5 text-lg font-medium text-[#3D3D3D]">
-        {t('list_of_responses')}
+        {t('components.table.fields.list_of_responses')}
         {' '}
         (4)
       </div>
@@ -108,31 +106,31 @@ export default function RequestDetails({
         <div className="rounded-2xl bg-white p-4">
           <div className="mb-3 flex w-full">
             <div className="w-1/2 lg:w-2/3">
-              <div className="text-sm font-normal text-[#888888]">{t('departure')}</div>
+              <div className="text-sm font-normal text-[#888888]">{t('components.table.fields.departure')}</div>
               <div className="text-sm font-medium text-[#353535]">Kuwait airways</div>
             </div>
             <div className="w-1/2 lg:w-1/3">
-              <div className="text-sm font-normal text-[#888888]">{t('class')}</div>
+              <div className="text-sm font-normal text-[#888888]">{t('components.table.fields.class')}</div>
               <div className="text-sm font-medium text-[#353535]">Business Class</div>
             </div>
           </div>
 
           <div className="mb-3 flex w-full">
             <div className="w-1/2 lg:w-2/3">
-              <div className="text-sm font-normal text-[#888888]">{t('return')}</div>
+              <div className="text-sm font-normal text-[#888888]">{t('components.table.fields.return')}</div>
               <div className="text-sm font-medium text-[#353535]">Turkish Airlines</div>
             </div>
             <div className="w-1/2 lg:w-1/3">
-              <div className="text-sm font-normal text-[#888888]">{t('class')}</div>
+              <div className="text-sm font-normal text-[#888888]">{t('components.table.fields.class')}</div>
               <div className="text-sm font-medium text-[#353535]">Economy Class</div>
             </div>
           </div>
 
-          <div className="my-6 border-b-2 border-dashed border-[#D1D1D1] "></div>
+          <div className="my-6 border border-b-2 border-dashed "></div>
 
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-normal text-[#888888]">{t('total_price')}</div>
+              <div className="text-sm font-normal text-[#888888]">{t('components.table.fields.total_price')}</div>
               <div className="text-base font-medium text-[#5F9AA5]">KD278</div>
             </div>
             <div className="flex size-[44px] items-center justify-center rounded-full border border-[#E7E7E7] bg-[#F6F6F6]">

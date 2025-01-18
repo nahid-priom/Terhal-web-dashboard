@@ -33,10 +33,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
   const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight } = useFlights();
 
-  const a = useTranslations('Actions');
-  const t = useTranslations('Offer');
-  const v = useTranslations('ValidationMessages');
-  const r = useTranslations('Request');
+  const t = useTranslations('translations');
 
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
@@ -122,7 +119,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
@@ -257,18 +254,16 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                className="flex items-center justify-between gap-2 rounded-[12px]"
                 onClick={() => router.push(`/${locale}/panel/requests/${requestId}`)}
               >
-                <p>{a('cancel')}</p>
+                <p>{t('common.buttons.cancel')}</p>
               </Button>
               <Button
                 disabled={loading}
                 type="submit"
-                className="  rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
               >
                 <Check />
-                <p>{a('save')}</p>
+                <p>{t('common.buttons.save')}</p>
               </Button>
             </div>
           </div>
@@ -278,7 +273,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
               <div
                 className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
               >
-                {t('hotel')}
+                {t('components.table.fields.hotel')}
               </div>
 
               <div className="w-full lg:w-2/4 lg:min-w-[450px]">
@@ -287,14 +282,14 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
                 >
                   <Checkbox name="withoutHotel" />
                   <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                    {t('without_hotel')}
+                    {t('components.table.fields.without_hotel')}
                   </Label>
                 </div>
                 <div className="mb-4 w-full">
                   <SelectOption
                     form={form}
                     name="servicesIncluded.hotel.data"
-                    label={t('hotel_name')}
+                    label={t('components.table.fields.hotel_name')}
                     options={hotels}
                     displayValue={hotel => hotel.name}
                     valueKey="id"
@@ -313,7 +308,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
               <div
                 className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
               >
-                {t('flight')}
+                {t('components.table.fields.flight')}
               </div>
 
               <div
@@ -321,7 +316,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
               >
                 <Checkbox name="withoutHotel" />
                 <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                  {t('without_flight')}
+                  {t('components.table.fields.without_flight')}
                 </Label>
               </div>
 
@@ -335,7 +330,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
                         <div className="flex items-center gap-2">
                           <Departure />
                           <div className="text-2xl font-semibold text-[#497D83]  ">
-                            {t('departure')}
+                            {t('components.table.fields.departure')}
                           </div>
                         </div>
                       )}
@@ -344,7 +339,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
                         <div className="flex items-center gap-2">
                           <Return />
                           <div className="text-2xl font-semibold text-[#497D83]  ">
-                            {t('return')}
+                            {t('components.table.fields.return')}
                           </div>
                         </div>
                       )}
@@ -371,7 +366,7 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
                 <AmadeusFlightDrawer
                   isOpen={isFlightModalOpen}
                   onClose={() => setIsFlightModalOpen(false)}
-                  title={t('flight')}
+                  title={t('components.table.fields.flight')}
                   locale={locale}
                   position={locale === 'ar' ? 'left' : 'right'}
                   flights={amadeusFlights}
@@ -384,23 +379,23 @@ export default function EditResponseForm({ offer, locale, requestId, getResponse
 
           <div className="my-4 w-full lg:w-1/4">
             <div className="w-full">
-              <Label>{r('total_price')}</Label>
-              <Input placeholder={r('enterPrice')} {...form.register('totalPrice')} />
+              <Label>{t('components.table.fields.total_price')}</Label>
+              <Input placeholder={t('components.table.fields.enterPrice')} {...form.register('totalPrice')} />
             </div>
           </div>
           <div className="my-4 w-full lg:w-1/4">
             <div className="w-full">
-              <Label>{r('expiration_hours')}</Label>
+              <Label>{t('components.table.fields.expiration_hours')}</Label>
               <Input placeholder="24 hours" {...form.register('expiredHours')} />
             </div>
           </div>
 
           <div className="my-4 w-full lg:w-1/2 ">
             <Label>
-              {r('specialNote')}
+              {t('components.table.fields.specialNote')}
             </Label>
             <textarea
-              placeholder={r('enterDescription')}
+              placeholder={t('components.table.fields.description')}
               rows={5}
               {...form.register('description')}
               className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm "

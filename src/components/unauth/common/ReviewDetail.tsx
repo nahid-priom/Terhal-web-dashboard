@@ -11,7 +11,7 @@ import ReviewCard from '@/components/unauth/common/ReviewCard';
 
 export default function ReviewDetail({ review, locale, offerId, hotelId }: { review: any; locale: string; offerId: any;hotelId: string }) {
   const router = useRouter();
-  const t = useTranslations('Hotel');
+  const t = useTranslations('translations');
 
   return (
     <div className="relative">
@@ -28,7 +28,7 @@ export default function ReviewDetail({ review, locale, offerId, hotelId }: { rev
           </div>
 
           <div className="text-lg font-medium text-[#353535]">
-            {t('reviews')}
+            {t('components.table.fields.reviews')}
           </div>
         </div>
       </div>
@@ -50,14 +50,14 @@ export default function ReviewDetail({ review, locale, offerId, hotelId }: { rev
             {review?.length}
             <span className="text-xs font-normal text-[#888888] ltr:ml-2 rtl:mr-2">
               (
-              {t('reviews')}
+              {t('components.table.fields.reviews')}
               )
             </span>
           </div>
 
           <div className="mb-2 flex items-center gap-2">
             <div className="w-[30%] text-sm font-normal text-[#3D3D3D]">
-              {t('cleanliness')}
+              {t('components.table.fields.cleanliness')}
             </div>
             <div className="w-1/2">
               <Progress value={50} color="orange" />
@@ -69,7 +69,7 @@ export default function ReviewDetail({ review, locale, offerId, hotelId }: { rev
 
           <div className="mb-2 flex items-center gap-2">
             <div className="w-[30%] text-sm font-normal text-[#3D3D3D]">
-              {t('accuracy')}
+              {t('components.table.fields.accuracy')}
             </div>
             <div className="w-1/2">
               <Progress value={50} color="orange" />
@@ -81,7 +81,7 @@ export default function ReviewDetail({ review, locale, offerId, hotelId }: { rev
 
           <div className="mb-2 flex items-center gap-2">
             <div className="w-[30%] text-sm font-normal text-[#3D3D3D]">
-              {t('pool')}
+              {t('components.table.fields.pool')}
             </div>
             <div className="w-1/2">
               <Progress value={50} color="orange" />
@@ -93,7 +93,7 @@ export default function ReviewDetail({ review, locale, offerId, hotelId }: { rev
 
           <div className="mb-2 flex items-center gap-2">
             <div className="w-[30%] text-sm font-normal text-[#3D3D3D]">
-              {t('room')}
+              {t('components.table.fields.room')}
             </div>
             <div className="w-1/2">
               <Progress value={50} color="orange" />
@@ -105,7 +105,7 @@ export default function ReviewDetail({ review, locale, offerId, hotelId }: { rev
 
           <div className="flex items-center gap-2 ">
             <div className="w-[30%] text-sm font-normal text-[#3D3D3D]">
-              {t('foods')}
+              {t('components.table.fields.foods')}
             </div>
             <div className="w-1/2">
               <Progress value={50} color="orange" />

@@ -11,7 +11,7 @@ import { useToast } from '../common/use-toast';
 export const useMe = (locale: string) => {
   const router = useRouter();
   const { toast } = useToast();
-  const t = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   const [me, setMe] = useState<IGetMeResp['data'] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +45,7 @@ export const useMe = (locale: string) => {
 
       toast({
         variant: 'success',
-        description: t('item_updated'),
+        description: t('common.message.item_updated'),
       });
     }
     catch (error: any) {

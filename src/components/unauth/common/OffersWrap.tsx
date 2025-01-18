@@ -22,7 +22,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
   const [category, setCategory] = useState('');
   const [initialLoading, setInitialLoading] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   // Fetch initial data (categories and first page of offers)
   useEffect(() => {
@@ -95,7 +95,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
             <CategoryCard
               image=""
               link=""
-              name={a('all')}
+              name={t('components.table.fields.all')}
               active={category === ''}
             />
           </div>
@@ -134,7 +134,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
         ))}
         {!initialLoading && offers.length === 0 && (
           <div className="flex h-10 w-full items-center justify-center">
-            <p className="text-gray-500">{a('no_data_found')}</p>
+            <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
           </div>
         )}
       </div>
@@ -142,7 +142,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
       {/* Load More Observer */}
       {!globalLoading && meta.hasNextPage && (
         <div ref={observerRef} className="flex h-10 w-full items-center justify-center">
-          <p>{isFetchingMore ? a('loading_more') : a('scroll_to_load_more')}</p>
+          <p>{isFetchingMore ? t('common.buttons.loading_more') : t('common.buttons.scroll_to_load_more')}</p>
         </div>
       )}
     </div>

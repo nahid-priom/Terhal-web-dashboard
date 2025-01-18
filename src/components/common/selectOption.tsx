@@ -41,7 +41,7 @@ const SelectOption = <T,>({
   onSelect,
   onFetchAdditionalData,
 }: SelectOptionProps<T>) => {
-  const t = useTranslations('Common');
+  const t = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useRef<string>('');
   const error: any = form.formState.errors[name];
@@ -100,14 +100,14 @@ const SelectOption = <T,>({
                     error ? 'border-red-500 focus:ring-red-500' : ''
                   }`}
                 >
-                  <SelectValue placeholder={placeholder || t('select_option')} />
+                  <SelectValue placeholder={placeholder || t('common.buttons.select_option')} />
                 </SelectTrigger>
                 <SelectContent>
                   {searchable && (
                     <div className="p-2">
                       <input
                         type="text"
-                        placeholder={t('search')}
+                        placeholder={t('common.buttons.search')}
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
                         className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"

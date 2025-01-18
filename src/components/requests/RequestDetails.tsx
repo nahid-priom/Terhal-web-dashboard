@@ -41,11 +41,7 @@ export default function RequestDetails({
   requestId: string;
   locale: string;
 }) {
-  const t = useTranslations('Request');
-  const o = useTranslations('Offer');
-  const l = useTranslations('Airline');
-  const a = useTranslations('Actions');
-
+  const t = useTranslations('translations');
   const { request, getRequestById, getResponsesById, responses } = useRequests();
 
   const { deleteOffer } = useOffers();
@@ -77,25 +73,14 @@ export default function RequestDetails({
       <div className="my-6">
         <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
           <div className="text-lg font-semibold text-[#101828]">
-            {t('customerRequest')}
+            {t('components.table.fields.customerRequest')}
           </div>
 
           {(!responses || responses.length === 0 && role === 'agency') && (
             <Link href={`/${locale}/panel/requests/${requestId}/response/new`}>
-              <div
-                className="rounded-xl bg-[#497D83] px-4 py-2.5 text-base font-medium text-white"
-                style={{
-                  boxShadow: `
-      0px 1px 2px 0px rgba(16, 24, 40, 0.05),
-      0px -2px 0px 0px rgba(16, 24, 40, 0.05) inset,
-      0px 0px 0px 1px rgba(16, 24, 40, 0.05) inset
-    `,
-                  border: '2px solid',
-                  borderImageSource: 'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%)',
-                }}
-              >
-                {t('response')}
-              </div>
+              <Button className="bg-[#497D83]">
+                {t('components.table.fields.response')}
+              </Button>
             </Link>
           )}
         </div>
@@ -125,24 +110,13 @@ export default function RequestDetails({
                 </svg>
               </div>
               <div className="m-auto w-1/4 text-center text-base font-normal text-[#667085]">
-                {t('unansweredRequest')}
+                {t('common.message.unansweredRequest')}
               </div>
 
               <Link href={`/${locale}/panel/requests/${requestId}/response/new`}>
-                <div
-                  className="rounded-xl bg-[#497D83] px-4 py-2.5 text-base font-medium text-white"
-                  style={{
-                    boxShadow: ` 
-        0px 1px 2px 0px rgba(16, 24, 40, 0.05), 
-        0px -2px 0px 0px rgba(16, 24, 40, 0.05) inset, 
-        0px 0px 0px 1px rgba(16, 24, 40, 0.05) inset 
-       `,
-                    border: '2px solid',
-                    borderImageSource: 'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%)',
-                  }}
-                >
-                  {t('respondToIt')}
-                </div>
+                <Button className="bg-[#497D83]" size="xl">
+                  {t('common.buttons.respondToIt')}
+                </Button>
               </Link>
             </div>
           </div>
@@ -171,18 +145,18 @@ export default function RequestDetails({
           <div className="mb-10 rounded-2xl border	border-[#F2F4F7] bg-white p-4">
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {o('travel_destination')}
+                {t('components.table.fields.travel_destination')}
               </div>
               <div className="flex gap-3">
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
-                    title={o('from_where')}
+                    title={t('components.table.fields.from_where')}
                     message={locale === 'ar' ? response?.from.labelAr : response?.from.label}
                   />
                 </div>
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
-                    title={o('to_where')}
+                    title={t('components.table.fields.to_where')}
                     message={locale === 'ar' ? response?.to.labelAr : response?.to.label}
                   />
                 </div>
@@ -190,12 +164,12 @@ export default function RequestDetails({
             </div>
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {o('travel_date')}
+                {t('components.table.fields.travel_date')}
               </div>
               <div className="flex gap-3">
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
-                    title={o('start_date')}
+                    title={t('components.table.fields.start_date')}
                     message={dateWithMonthFormatterLocale(
                       (response?.startDate
                         ?? new Date().toString()) as unknown as Date,
@@ -205,7 +179,7 @@ export default function RequestDetails({
                 </div>
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
-                    title={o('end_date')}
+                    title={t('components.table.fields.end_date')}
                     message={dateWithMonthFormatterLocale(
                       (response?.endDate
                         ?? new Date().toString()) as unknown as Date,
@@ -217,14 +191,14 @@ export default function RequestDetails({
             </div>
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {o('numberOfTravelers')}
+                {t('components.table.fields.numberOfTravelers')}
               </div>
               <div className="flex gap-3">
                 {(request?.travelers?.adult ?? 0) > 0 && (
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
-                      title={o('numberOfAdults')}
-                      message={`${request?.travelers.adult} ${o('adult_type')}`}
+                      title={t('components.table.fields.numberOfAdults')}
+                      message={`${request?.travelers.adult} ${t('components.table.fields.adult_type')}`}
                     />
                   </div>
                 )}
@@ -232,8 +206,8 @@ export default function RequestDetails({
                 {(request?.travelers?.children ?? 0) > 0 && (
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
-                      title={o('numberOfChildren')}
-                      message={`${request?.travelers.children} ${o('children_type')}`}
+                      title={t('components.table.fields.numberOfChildren')}
+                      message={`${request?.travelers.children} ${t('components.table.fields.children_type')}`}
                     />
                   </div>
                 )}
@@ -241,8 +215,8 @@ export default function RequestDetails({
                 {(request?.travelers?.infant ?? 0) > 0 && (
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
-                      title={o('numberOfInfant')}
-                      message={`${request?.travelers.infant} ${o('infant_type')}`}
+                      title={t('components.table.fields.numberOfInfant')}
+                      message={`${request?.travelers.infant} ${t('components.table.fields.infant_type')}`}
                     />
                   </div>
                 )}
@@ -251,12 +225,12 @@ export default function RequestDetails({
 
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {t('total_price')}
+                {t('components.table.fields.total_price')}
               </div>
               <div className="flex gap-3">
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
-                    title={o('price')}
+                    title={t('components.table.fields.price')}
                     message={response.totalPrice}
                   />
                 </div>
@@ -267,13 +241,13 @@ export default function RequestDetails({
 
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                  {o('airline_company')}
+                  {t('components.table.fields.airline_company')}
                 </div>
 
                 {response.servicesIncluded.flights.map(flight => (
                   <div className="w-full py-3 lg:w-1/2" key={flight.id}>
                     <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-                      {flight.flightType === 'departure' ? l('departure_flight') : l('inbound_flight')}
+                      {flight.flightType === 'departure' ? t('components.table.fields.departure_flight') : t('components.table.fields.inbound_flight')}
                     </div>
 
                     <div
@@ -297,7 +271,7 @@ export default function RequestDetails({
                             <div className="text-xs font-normal text-[#5D5D5D]">
                               {flight?.segments?.length - 1}
                               {' '}
-                              {l('layovers')}
+                              {t('components.table.fields.layovers')}
                             </div>
                           </div>
                         </div>
@@ -306,7 +280,7 @@ export default function RequestDetails({
 
                         <div className="flex w-full items-center">
                           <div className="w-1/3">
-                            <div className="text-xs font-normal text-[#888888]">{l('from')}</div>
+                            <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
                             <div
                               className="text-base font-medium text-[#353535]"
                             >
@@ -333,7 +307,7 @@ export default function RequestDetails({
                           </div>
 
                           <div className="w-1/3">
-                            <div className="text-xs font-normal text-[#888888]">{l('to')}</div>
+                            <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
                             <div
                               className="text-base font-medium text-[#353535]"
                             >
@@ -344,12 +318,12 @@ export default function RequestDetails({
 
                         <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                           <div>
-                            <div className="text-xs font-normal text-[#888888]">{l('flight_type')}</div>
+                            <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.flight_type')}</div>
                             <div className="text-sm font-medium text-[#353535]">{flight?.class}</div>
                           </div>
                           <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                           <div>
-                            <div className="text-xs font-normal text-[#888888]">{l('baggage')}</div>
+                            <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.baggage')}</div>
                             <div className="text-sm font-medium text-[#353535]">
                               {flight?.segments[0]?.luggageKG}
                               KG
@@ -398,7 +372,7 @@ export default function RequestDetails({
                                     <AirplaneOutline />
                                   </div>
                                   <div className="text-sm font-normal">
-                                    {l('layover_in')}
+                                    {t('components.table.fields.layover_in')}
                                   </div>
                                   <div className="text-sm font-medium">
                                     {locale === 'ar'
@@ -423,12 +397,12 @@ export default function RequestDetails({
 
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {o('package_type')}
+                {t('components.table.fields.package_type')}
               </div>
               <div className="flex gap-3">
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
-                    title={o('package')}
+                    title={t('components.table.fields.package')}
                     message={response?.offerType}
                   />
                 </div>
@@ -439,19 +413,19 @@ export default function RequestDetails({
 
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                  {o('hotel')}
+                  {t('components.table.fields.hotel')}
                 </div>
                 <div className="flex gap-3">
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
-                      title={o('specificHotelName')}
+                      title={t('components.table.fields.specificHotelName')}
                       message={response?.servicesIncluded.hotel.data.name}
                     />
                   </div>
 
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
-                      title={o('hotelRating')}
+                      title={t('components.table.fields.hotelRating')}
                       message={response?.servicesIncluded.hotel.data.starRating}
                     />
                   </div>
@@ -461,12 +435,12 @@ export default function RequestDetails({
 
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {o('anyNote')}
+                {t('components.table.fields.anyNote')}
               </div>
               <div className="flex gap-3">
                 <div className="w-full lg:w-2/4">
                   <RequestInfoCard
-                    title={o('note')}
+                    title={t('components.table.fields.note')}
                     message={response?.description}
                   />
                 </div>
@@ -475,7 +449,7 @@ export default function RequestDetails({
 
             <div className="mb-6 hidden">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                {o('whatIncludesInHotel')}
+                {t('components.table.fields.whatIncludesInHotel')}
               </div>
               <div className="flex flex-wrap gap-3">
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
@@ -483,7 +457,7 @@ export default function RequestDetails({
                   <div className="text-sm font-medium text-[#667085]">
                     2
                     {' '}
-                    {o('adult_type')}
+                    {t('components.table.fields.adult_type')}
                   </div>
                 </div>
 
@@ -492,56 +466,56 @@ export default function RequestDetails({
                   <div className="text-sm font-medium text-[#667085]">
                     2
                     {' '}
-                    {o('bedroom')}
+                    {t('components.table.fields.bedroom')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <SwimmingPool />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('pool')}
+                    {t('components.table.fields.pool')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <ReceptionistBell />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('breakfast')}
+                    {t('components.table.fields.breakfast')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <Lotus />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('gardenView')}
+                    {t('components.table.fields.gardenView')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <Laundry />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('laundry')}
+                    {t('components.table.fields.laundry')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <Car />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('freeParkingOnPremises')}
+                    {t('components.table.fields.freeParkingOnPremises')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <Luggage />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('luggageDropoffAllowed')}
+                    {t('components.table.fields.luggageDropoffAllowed')}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
                   <Receptionist />
                   <div className="text-sm font-medium text-[#667085]">
-                    {o('buildingStaff')}
+                    {t('components.table.fields.buildingStaff')}
                   </div>
                 </div>
               </div>
@@ -554,10 +528,10 @@ export default function RequestDetails({
         <DialogContent className="bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold">
-              {t('delete_title')}
+              {t('common.message.delete_title')}
             </DialogTitle>
             <DialogDescription>
-              <p className="text-sm">{t('delete_des')}</p>
+              <p className="text-sm">{t('common.message.delete_des')}</p>
 
               <div className="mt-6 flex w-full flex-col space-y-3">
                 <DialogClose className="w-full">
@@ -566,7 +540,7 @@ export default function RequestDetails({
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
                     onClick={handleConfirmDelete}
                   >
-                    {a('delete')}
+                    {t('common.buttons.delete')}
                   </Button>
                 </DialogClose>
                 <DialogClose className="w-full">
@@ -574,7 +548,7 @@ export default function RequestDetails({
                     variant="outline"
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
                   >
-                    {a('cancel')}
+                    {t('common.buttons.cancel')}
                   </Button>
                 </DialogClose>
               </div>
