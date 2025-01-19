@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/common/dialog';
+import { StatusFilter } from '@/components/common/statusFilter';
 import useRequestColumns from '@/components/hooks/requests/useColumnRequest';
 import { useRequests } from '@/components/hooks/requests/useRequest';
 
@@ -22,6 +23,14 @@ export default function RequestsTable({ locale }: { locale: string }) {
 
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [status, setStatus] = useState('');
+
+  // Define filter options
+  const statusOptions = [
+    { label: 'All', value: '' },
+    { label: 'Responded', value: 'responded' },
+    { label: 'Not Responded', value: 'not-responded' },
+    { label: 'Expired', value: 'expired' },
+  ];
 
   const columns = useRequestColumns(locale, (requestId) => {
     setSelectedRequestId(requestId);
@@ -57,45 +66,11 @@ export default function RequestsTable({ locale }: { locale: string }) {
   }, [status]);
   return (
     <div className="px-6 py-9">
-      <div>
-        <div className="mb-3 text-sm">
-          Filter By Status
-        </div>
-        <div className="mb-3 flex gap-2">
-          <div
-            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
-              status === '' ? 'bg-[#5E9EA6] text-white' : ''
-            }`}
-            onClick={() => setStatus('')}
-          >
-            All
-          </div>
-          <div
-            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
-              status === 'responded' ? 'bg-[#5E9EA6] text-white' : ''
-            }`}
-            onClick={() => setStatus('responded')}
-          >
-            Responded
-          </div>
-          <div
-            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
-              status === 'not-responded' ? 'bg-[#5E9EA6] text-white' : ''
-            }`}
-            onClick={() => setStatus('not-responded')}
-          >
-            Not-responded
-          </div>
-          <div
-            className={`rounded-xl border p-2 text-sm hover:cursor-pointer ${
-              status === 'expired' ? 'bg-[#5E9EA6] text-white' : ''
-            }`}
-            onClick={() => setStatus('expired')}
-          >
-            Expired
-          </div>
-        </div>
-      </div>
+      <StatusFilter
+        status={status}
+        setStatus={setStatus}
+        options={statusOptions}
+      />
       <BaseTable
         columns={columns}
         dateFilter={true}
