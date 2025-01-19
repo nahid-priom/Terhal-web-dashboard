@@ -1,30 +1,26 @@
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { Back, Warning } from '@/components/icons';
+import { Header } from '@/components/common/header';
+import { Warning } from '@/components/icons';
 import RequestDetails from '@/components/requests/RequestDetails';
 
-export default function RequestDetailsPage({
-  params: { requestId, locale },
-}: {
-  params: { requestId: string; locale: string };
-}) {
+interface RequestDetailsPageProps {
+  params: {
+    requestId: string;
+    locale: string;
+  };
+}
+export default function RequestDetailsPage({ params: { requestId, locale } }: RequestDetailsPageProps) {
   const t = useTranslations('translations');
   return (
-    <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <div className="cursor-pointer">
-          <Link href={`/${locale}/panel/requests`} className="">
-            <div className={locale === 'ar' ? 'rotate-180' : ''}>
-              <Back />
-            </div>
-          </Link>
-        </div>
-        <p className="text-xl font-medium">
-          {t('pages.request.requesterDetail')}
-        </p>
-      </div>
+    <>
+      <Header
+        title={t('pages.request.requesterDetail')}
+        locale={locale}
+        backLink={`/${locale}/panel/requests`}
+        type="back"
+      />
 
       <div className="flex items-center gap-3 bg-[#FFFAEB] px-6 py-3">
         <Warning />
@@ -36,6 +32,6 @@ export default function RequestDetailsPage({
       <div className="w-full bg-white px-6">
         <RequestDetails requestId={requestId} locale={locale} />
       </div>
-    </div>
+    </>
   );
 }
