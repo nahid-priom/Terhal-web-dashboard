@@ -11,7 +11,7 @@ import OffersSection from '@/components/unauth/common/landing/OffersSection';
 
 export default function LandingWrap({ locale }: { locale: string }) {
   const { offers, getOffers, loading } = useOffers();
-  const l = useTranslations('Landing');
+  const t = useTranslations('translations');
 
   useEffect(() => {
     getOffers({ page: 1, take: 4 });
@@ -21,16 +21,16 @@ export default function LandingWrap({ locale }: { locale: string }) {
 
   return (
     <>
-      <HeroSection titleLine1={l('titleLine1')} titleLine2={l('titleLine2')} description={l('description')} />
+      <HeroSection titleLine1={t('landing.titleLine1')} titleLine2={t('landing.titleLine2')} description={t('landing.description')} />
       <OffersSection
         locale={locale}
         offers={topOffers}
         loading={loading}
-        bestOfferText={l('bestOffer')}
-        seeMoreText={l('seeMore')}
+        bestOfferText={t('landing.bestOffer')}
+        seeMoreText={t('landing.seeMore')}
       />
-      <JoinUsSection joinUsText={l('joinUs')} />
-      <Footer locale={locale} l={l} />
+      <JoinUsSection joinUsText={t('landing.joinUs')} />
+      <Footer locale={locale} t={t} />
     </>
   );
 }

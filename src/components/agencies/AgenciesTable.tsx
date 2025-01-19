@@ -26,14 +26,14 @@ export default function AgenciesTable({ locale }: { locale: string }) {
   };
 
   return (
-    <div className="px-[24px] py-[40px]">
+    <div className="px-6 py-9">
       <BaseTable
         columns={columns}
         dateFilter={false}
         data={agencies}
         locale={locale}
-        meta={meta} // Pass meta to BaseTable
-        onNextPage={handleNextPage} // Pass pagination functions to BaseTable
+        meta={meta}
+        onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
         SearchAction={({ search }) => getAgencies({ page: 1, take: meta.take, searchTerm: search })}
       />

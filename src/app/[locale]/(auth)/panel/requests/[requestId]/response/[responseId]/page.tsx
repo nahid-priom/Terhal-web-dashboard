@@ -14,7 +14,7 @@ export default function EditResponsePage({
   params: { locale: string; responseId: string; requestId: string };
 }) {
   const { getOfferById, offer } = useOffers();
-  const t = useTranslations('Offer');
+  const t = useTranslations('translations');
 
   useEffect(() => {
     getOfferById(responseId);
@@ -31,7 +31,7 @@ export default function EditResponsePage({
           </Link>
         </div>
         <div className="">
-          <p className="text-xl font-medium">{t('edit_offer')}</p>
+          <p className="text-xl font-medium">{t('pages.offer.edit_offer')}</p>
         </div>
       </div>
       <div className="w-full px-6 py-[28px]">{offer && <EditResponseForm offer={offer} locale={locale} requestId={requestId} getResponseById={getOfferById} />}</div>

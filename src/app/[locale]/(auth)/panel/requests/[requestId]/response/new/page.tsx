@@ -12,7 +12,7 @@ export default function NewResponsePage({
 }: {
   params: { requestId: string;locale: string };
 }) {
-  const t = useTranslations('Request');
+  const t = useTranslations('translations');
   return (
     <div>
       <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-6 py-4">
@@ -24,7 +24,7 @@ export default function NewResponsePage({
           </Link>
         </div>
         <div className="">
-          <p className="text-xl font-medium">{t('responseToRequest')}</p>
+          <p className="text-xl font-medium">{t('common.buttons.responseToRequest')}</p>
         </div>
       </div>
 

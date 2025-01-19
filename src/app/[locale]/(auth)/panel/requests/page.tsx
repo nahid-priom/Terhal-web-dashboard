@@ -2,6 +2,7 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { useMe } from '@/components/hooks/auth/useMe';
 import RequestsTable from '@/components/requests/RequestsTable';
@@ -11,7 +12,7 @@ export default function RequestsListPage({
 }: {
   params: { locale: string };
 }) {
-  const t = useTranslations('Request');
+  const t = useTranslations('translations');
   const { me, onUpdateUser, loading } = useMe(locale);
 
   const handleChangeToOnline = async () => {
@@ -39,14 +40,14 @@ export default function RequestsListPage({
       {me?.isOnline
         ? (
             <>
-              <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-                <p className="text-xl font-medium">{t('requests')}</p>
-                <button
-                  className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
+              <div className="flex  w-full items-center justify-between bg-primary-hover px-6 py-4">
+                <p className="text-xl font-medium text-text-primary-900">{t('pages.request.title')}</p>
+                <Button
+                  variant="default"
                   onClick={handleChangeToOffline}
                 >
                   Change to Offline
-                </button>
+                </Button>
               </div>
               <div className="w-full">
                 <RequestsTable locale={locale} />
@@ -56,13 +57,13 @@ export default function RequestsListPage({
         : (
             <div className="flex h-[70vh] items-center justify-center">
               <div className="flex flex-col items-center gap-3">
-                <button
-                  className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
+                <Button
+                  variant="default"
                   onClick={handleChangeToOnline}
                 >
                   Change to Online
-                </button>
-                <div>To see the request you should be online</div>
+                </Button>
+                <p>To see the request you should be online</p>
               </div>
             </div>
           )}

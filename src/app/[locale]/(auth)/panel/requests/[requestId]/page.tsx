@@ -10,7 +10,7 @@ export default function RequestDetailsPage({
 }: {
   params: { requestId: string; locale: string };
 }) {
-  const t = useTranslations('Request');
+  const t = useTranslations('translations');
   return (
     <div>
       <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
@@ -21,17 +21,15 @@ export default function RequestDetailsPage({
             </div>
           </Link>
         </div>
-        <div className="">
-          <p className="text-xl font-medium">
-            {t('requesterDetail')}
-          </p>
-        </div>
+        <p className="text-xl font-medium">
+          {t('pages.request.requesterDetail')}
+        </p>
       </div>
 
       <div className="flex items-center gap-3 bg-[#FFFAEB] px-6 py-3">
         <Warning />
         <div className="text-base font-medium text-[#DC6803]">
-          {t('messageSent')}
+          {t('common.message.messageSent')}
         </div>
       </div>
 

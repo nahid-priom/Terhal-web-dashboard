@@ -36,7 +36,7 @@ export default function OfferCard({
   //     Autoplay({delay: 2000, stopOnInteraction: true})
   // );
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   React.useEffect(() => {
     if (!api) {
@@ -179,7 +179,7 @@ export default function OfferCard({
 
                   {' '}
 
-                  {a('kd')}
+                  {t('common.buttons.kd')}
 
                 </div>
               </div>

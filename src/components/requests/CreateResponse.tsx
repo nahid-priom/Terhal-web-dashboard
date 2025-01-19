@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { IHotel } from '@/apis/hotel';
 import type { ICreateOffer } from '@/apis/offers';
 import { Checkbox } from '@/components/common/checkbox';
-import FloatingDatePicker from '@/components/common/floatingDatePicker';
+import DatePickerField from '@/components/common/datePickerField';
 import { Input } from '@/components/common/input';
+import SelectOption from '@/components/common/selectOption';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
@@ -21,15 +21,8 @@ import { dateFormatter } from '@/utils/date';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
 
 import { Button } from '../common/button';
-import { Form, FormControl, FormField, FormItem } from '../common/form';
+import { Form } from '../common/form';
 import { Label } from '../common/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../common/select';
 import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, Return } from '../icons';
 
@@ -44,10 +37,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
   const router = useRouter();
   const { toast } = useToast();
-  const a = useTranslations('Actions');
-  const v = useTranslations('ValidationMessages');
-  const t = useTranslations('Offer');
-  const r = useTranslations('Request');
+  const t = useTranslations('translations');
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
@@ -174,14 +164,14 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
     if (endDate && new Date(startDate) > new Date(endDate)) {
       toast({
         variant: 'error',
-        description: v('start_date_must_be_before_end_date'),
+        description: t('validationMessages.start_date_must_be_before_end_date'),
       });
       return;
     }
@@ -214,7 +204,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
@@ -265,9 +255,8 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
               <Button
                 disabled={loading}
                 type="submit"
-                className=" w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
               >
-                {t('create')}
+                {t('common.buttons.create')}
               </Button>
             </div>
 
@@ -279,7 +268,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                 <div className="w-1/2">
                   {!request?.startDate && (
                     <DatePickerField
-                      label={t('start_date')}
+                      label={t('components.table.fields.start_date')}
                       name="startDate"
                       form={form}
                       locale={locale}
@@ -291,7 +280,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
                   {!request?.endDate && (
                     <DatePickerField
-                      label={t('end_date')}
+                      label={t('components.table.fields.end_date')}
                       name="endDate"
                       form={form}
                       locale={locale}
@@ -305,12 +294,22 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
-                    {t('hotel')}
+                    {t('components.table.fields.hotel')}
                   </div>
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
                       <div className="w-full lg:w-1/4">
-                        <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+                        <SelectOption
+                          form={form}
+                          name="servicesIncluded.hotel.data"
+                          label={t('components.table.fields.hotel_name')}
+                          options={hotels}
+                          displayValue={hotel => hotel.name}
+                          valueKey="id"
+                          placeholder="Search for a hotel"
+                          searchable
+                          searchKey="name"
+                        />
                       </div>
                     </div>
                   </div>
@@ -322,7 +321,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
-                    {t('flight')}
+                    {t('components.table.fields.flight')}
                   </div>
 
                   <div
@@ -330,7 +329,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                   >
                     <Checkbox name="withoutHotel" />
                     <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t('without_flight')}
+                      {t('components.table.fields.without_flight')}
                     </Label>
                   </div>
 
@@ -340,17 +339,15 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                       <div className="my-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
+                          <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.departure')}</div>
                         </div>
 
                         <Button
-                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                           type="button"
                           onClick={() => setIsDepartureModalOpen(true)}
                         >
+                          {t('common.buttons.addFlight')}
                           <Plus />
-
-                          {t('addFlight')}
                         </Button>
                       </div>
                       {selectedDepartureFlight && (
@@ -365,7 +362,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                         isOpen={isDepartureModalOpen}
                         onClose={setIsDepartureModalOpen}
                         position={locale === 'ar' ? 'left' : 'right'}
-                        title={a('searchByAmadeus')}
+                        title={t('common.buttons.searchByAmadeus')}
                         locale={locale}
                         flights={amadeusFlights}
                         flightLoading={flightLoading}
@@ -383,7 +380,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                         <div className="my-4 flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Return />
-                            <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
+                            <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.return')}</div>
                           </div>
 
                           <Button
@@ -393,7 +390,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                           >
                             <Plus />
 
-                            {t('addFlight')}
+                            {t('common.buttons.addFlight')}
                           </Button>
                         </div>
                         {selectedReturnFlight && (
@@ -407,7 +404,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                           isOpen={isReturnModalOpen}
                           onClose={setIsReturnModalOpen}
                           position={locale === 'ar' ? 'left' : 'right'}
-                          title={a('searchByAmadeus')}
+                          title={t('common.buttons.searchByAmadeus')}
                           locale={locale}
                           flights={amadeusReturnFlights}
                           flightLoading={returnFlightLoading}
@@ -422,24 +419,24 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{r('total_price')}</Label>
-                  <Input placeholder={r('enterPrice')} {...form.register('totalPrice')} />
+                  <Label>{t('components.table.fields.total_price')}</Label>
+                  <Input placeholder={t('components.table.fields.enterPrice')} {...form.register('totalPrice')} />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{r('expiration_hours')}</Label>
+                  <Label>{t('components.table.fields.expiration_hours')}</Label>
                   <Input placeholder="24 hours" {...form.register('expiredHours')} />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/2 ">
                 <Label>
-                  {r('specialNote')}
+                  {t('components.table.fields.specialNote')}
                 </Label>
                 <textarea
-                  placeholder={r('enterDescription')}
+                  placeholder={t('components.table.fields.description')}
                   rows={5}
                   {...form.register('description')}
                   className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm "
@@ -450,95 +447,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
           </form>
         </Form>
       </div>
-    </div>
-  );
-}
-
-interface HotelSelectProps {
-  form: any;
-  hotels: IHotel[];
-  name: string;
-}
-
-function HotelSelect({ form, hotels, name }: HotelSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const filteredHotels = hotels?.filter((hotel: any) =>
-    hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  ) || [];
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {t('hotel_name')}
-            </Label>
-            <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_hotel')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-                  {/* Filtered items */}
-                  {filteredHotels?.length > 0
-                    ? (
-                        filteredHotels.map((hotel: any) => (
-                          <SelectItem key={hotel.id} value={hotel.id}>
-                            {hotel.name}
-                          </SelectItem>
-                        ))
-                      )
-                    : (
-                        <div className="p-2 text-center text-sm text-gray-500">
-                          {a('no_results_found')}
-                        </div>
-                      )}
-                </SelectContent>
-              </Select>
-            </FormControl>
-          </FormItem>
-        )}
-      />
-    </div>
-  );
-}
-
-const getNestedError = (errors: any, name: any) => name.split('.').reduce((acc: any, key: any) => acc?.[key], errors);
-
-interface DatePickerFieldProps {
-  label: string;
-  name: string;
-  form: any;
-  locale?: any;
-}
-
-function DatePickerField({ label, name, form, locale }: DatePickerFieldProps) {
-  const error = getNestedError(form.formState.errors, name);
-
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <label className="text-sm font-medium">{label}</label>
-      <FloatingDatePicker
-        locale={locale}
-        date={form.getValues(name) as Date}
-        name={name}
-        error={error}
-        setValue={(name: string, date: Date) => form.setValue(name, date)}
-      />
     </div>
   );
 }

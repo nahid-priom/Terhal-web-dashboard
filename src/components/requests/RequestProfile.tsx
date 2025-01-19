@@ -17,7 +17,7 @@ export default function RequestProfile({
   requestId: string;
   locale: string;
 }) {
-  const o = useTranslations('Offer');
+  const t = useTranslations('translations');
   const { request, getRequestById } = useRequests();
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function RequestProfile({
         </div>
         <div className="grid grid-cols-4 lg:gap-4">
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
-            <div className="mb-1 text-base font-normal text-[#667085]">{o('start_date')}</div>
+            <div className="mb-1 text-base font-normal text-[#667085]">{t('components.table.fields.start_date')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
               {request?.startDate
                 ? (
@@ -82,7 +82,7 @@ export default function RequestProfile({
             </div>
           </div>
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
-            <div className="mb-1 text-base font-normal text-[#667085]">{o('end_date')}</div>
+            <div className="mb-1 text-base font-normal text-[#667085]">{t('components.table.fields.end_date')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
               {request?.endDate
                 ? (
@@ -97,13 +97,13 @@ export default function RequestProfile({
             </div>
           </div>
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
-            <div className="mb-1 text-base font-normal text-[#667085]">{o('numberOfTravelers')}</div>
+            <div className="mb-1 text-base font-normal text-[#667085]">{t('components.table.fields.numberOfTravelers')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
               {(request?.travelers?.adult ?? 0) > 0 && (
                 <span>
                   {request?.travelers.adult}
                   {' '}
-                  {o('adult_type')}
+                  {t('components.table.fields.adult_type')}
                   {' '}
                   ,
                 </span>
@@ -113,7 +113,7 @@ export default function RequestProfile({
                 <span>
                   {request?.travelers.children}
                   {' '}
-                  {o('children_type')}
+                  {t('components.table.fields.children_type')}
                   {' '}
                   ,
                 </span>
@@ -122,27 +122,27 @@ export default function RequestProfile({
                 <span>
                   {request?.travelers.infant}
                   {' '}
-                  {o('infant_type')}
+                  {t('components.table.fields.infant_type')}
                 </span>
               )}
             </div>
           </div>
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 	">
-            <div className="mb-1 text-base font-normal text-[#667085]">{o('package_type')}</div>
+            <div className="mb-1 text-base font-normal text-[#667085]">{t('components.table.fields.package_type')}</div>
             <div className="text-lg font-medium text-[#3F3F46]">
               {request?.offerType === 'hotelOnly' && (
                 <div>
-                  {o('only_hotel')}
+                  {t('components.table.fields.only_hotel')}
                 </div>
               )}
               {request?.offerType === 'flightOnly' && (
                 <div>
-                  {o('only_flight')}
+                  {t('components.table.fields.only_flight')}
                 </div>
               )}
               {request?.offerType === 'fullPackage' && (
                 <div>
-                  {o('full_package')}
+                  {t('components.table.fields.full_package')}
                 </div>
               )}
             </div>

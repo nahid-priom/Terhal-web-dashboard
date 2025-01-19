@@ -22,7 +22,7 @@ export const useOffers = () => {
     hasNextPage: false,
   });
   const offersService = new Offers(axiosInstance);
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
 
   const createOffer = async (data: ICreateOffer) => {
     try {
@@ -30,7 +30,7 @@ export const useOffers = () => {
       await offersService.create(data);
       toast({
         variant: 'success',
-        description: a('item_created'),
+        description: a('common.message.item_created'),
       });
     }
     catch (error: any) {
@@ -71,7 +71,7 @@ export const useOffers = () => {
       await offersService.update(id, data);
       toast({
         variant: 'success',
-        description: a('item_updated'),
+        description: a('common.message.item_updated'),
       });
       await getOfferById(id);
     }
@@ -94,7 +94,7 @@ export const useOffers = () => {
       await offersService.remove(offerId);
       toast({
         variant: 'success',
-        description: a('item_removed'),
+        description: a('common.message.item_removed'),
       });
     }
     catch (error: any) {

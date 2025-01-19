@@ -25,7 +25,7 @@ export default function OffersTable({ locale }: { locale: string }) {
   };
 
   return (
-    <div className="px-[24px] py-[40px]">
+    <div className="px-6 py-9">
       <BaseTable
         columns={columns}
         dateFilter={true}

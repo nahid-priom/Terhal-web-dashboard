@@ -49,7 +49,7 @@ export const useEmployee = () => {
   });
   const [employee, setEmployee] = useState<IUserSchema | undefined>(undefined);
   const users = new Users(axiosInstance);
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
 
   const onCreateEmployee = async (data: ICreateUser) => {
     try {
@@ -57,7 +57,7 @@ export const useEmployee = () => {
       await users.createUser(data);
       toast({
         variant: 'success',
-        description: a('item_created'),
+        description: a('common.message.item_created'),
       });
     }
     catch (error: any) {

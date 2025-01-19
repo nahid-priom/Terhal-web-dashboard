@@ -2,11 +2,11 @@ import * as Yup from 'yup';
 
 const CreateOfferSchema = (v: (key: any) => any) =>
   Yup.object().shape({
-    name: Yup.string().required(v('nameIsRequired')),
+    name: Yup.string().required(v('validationMessages.nameIsRequired')),
     price: Yup.object().shape({
       adult: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
-        .required(v('priceForAdultIsRequired')),
+        .required(v('validationMessages.priceForAdultIsRequired')),
       children: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .optional(),
@@ -15,17 +15,17 @@ const CreateOfferSchema = (v: (key: any) => any) =>
         .optional(),
     }),
     status: Yup.string().optional().default('active'),
-    startDate: Yup.date().required(v('startDateIsRequired')),
-    endDate: Yup.date().required(v('endDateIsRequired')),
+    startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
+    endDate: Yup.date().required(v('validationMessages.endDateIsRequired')),
     agency: Yup.string().optional(),
-    category: Yup.string().required(v('categoryIsRequired')),
-    from: Yup.string().required(v('fromWhereIsRequired')),
+    category: Yup.string().required(v('validationMessages.categoryIsRequired')),
+    from: Yup.string().required(v('validationMessages.fromWhereIsRequired')),
     fromCode: Yup.string().optional(),
     hour: Yup.string().optional(),
     returnHour: Yup.string().optional(),
-    to: Yup.string().required(v('toWhereIsRequired')),
+    to: Yup.string().required(v('validationMessages.toWhereIsRequired')),
     toCode: Yup.string().optional(),
-    offerType: Yup.string().required(v('typeOfPackageIsRequired')),
+    offerType: Yup.string().required(v('validationMessages.typeOfPackageIsRequired')),
     airlineCode: Yup.string().optional(),
     returnAirlineCode: Yup.string().optional(),
     servicesIncluded: Yup.object().optional().shape({

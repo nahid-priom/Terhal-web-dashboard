@@ -12,7 +12,7 @@ export default function Layout(props: {
   params: { locale: string };
 }) {
   unstable_setRequestLocale(props.params.locale);
-  const t = useTranslations('RootLayout');
+  const t = useTranslations('translations');
 
   return (
     <div>
@@ -41,15 +41,11 @@ export default function Layout(props: {
               >
                 <Button>Sign up</Button>
               </div>
-              <div
-                className="flex h-10 w-fit items-center justify-center rounded-md border border-solid border-[#E4E7EC] bg-7cb-500 text-white"
-              >
-                <Link href={`/${props.params.locale}/sign-in`}>
-                  <Button>
-                    {t('sign_in_link')}
-                  </Button>
-                </Link>
-              </div>
+              <Link href={`/${props.params.locale}/sign-in`}>
+                <Button>
+                  {t('rootLayout.sign_in_link')}
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

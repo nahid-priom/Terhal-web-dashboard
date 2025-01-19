@@ -13,20 +13,16 @@ export default function OffersListPage({
 }: {
   params: { locale: string };
 }) {
-  const t = useTranslations('Offer');
+  const t = useTranslations('translations');
 
   return (
     <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <p className="text-xl font-medium">{t('all_offers')}</p>
+      <div className="flex  w-full items-center justify-between bg-primary-hover px-6 py-4">
+        <p className="text-xl font-medium text-text-primary-900">{t('pages.offer.title')}</p>
         <Link href={`/${locale}/panel/offers/new`}>
-          <Button className="flex cursor-pointer items-center gap-1 rounded-[12px] bg-[#5E9EA6] text-white">
-            <p>
-              {t('create_offer')}
-            </p>
-            <div className="flex items-center">
-              <Plus />
-            </div>
+          <Button variant="default">
+            {t('common.buttons.create')}
+            <Plus />
           </Button>
         </Link>
       </div>

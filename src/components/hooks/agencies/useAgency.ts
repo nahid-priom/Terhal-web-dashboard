@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type {
@@ -9,7 +10,6 @@ import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
-import {useTranslations} from "next-intl";
 
 export interface UserListDataSchema {
   id: string;
@@ -49,21 +49,21 @@ export const useAgency = () => {
   });
   const [agency, setAgency] = useState<IUserSchema | undefined>(undefined);
   const users = new Users(axiosInstance);
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
 
   const onCreateAgency = async (data: ICreateUser) => {
     try {
       setLoading(true);
       await users.createUser(data);
       toast({
-        variant: "success",
-        description: a('item_created'),
+        variant: 'success',
+        description: a('common.message.item_created'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -98,7 +98,7 @@ export const useAgency = () => {
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -117,7 +117,7 @@ export const useAgency = () => {
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -135,7 +135,7 @@ export const useAgency = () => {
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -150,14 +150,14 @@ export const useAgency = () => {
       setLoading(true);
       await users.updateAgency(id, data);
       toast({
-        variant: "success",
-        description: a('item_updated'),
+        variant: 'success',
+        description: a('common.message.item_updated'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });
@@ -172,14 +172,14 @@ export const useAgency = () => {
       setLoading(true);
       await users.removeAgency(id);
       toast({
-        variant: "success",
-        description: a('item_removed'),
+        variant: 'success',
+        description: a('common.message.item_removed'),
       });
     }
     catch (error: any) {
       console.error(error);
       toast({
-        variant: "error",
+        variant: 'error',
         type: 'foreground',
         description: error.message,
       });

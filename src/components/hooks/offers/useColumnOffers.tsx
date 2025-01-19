@@ -13,29 +13,28 @@ import { useOffers } from './useOffers';
 
 export default function useOfferColumns(locale: string) {
   const { updateOffer, getOffers, meta, offers } = useOffers();
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   const columns = useMemo(
     () =>
       [
         {
           accessorKey: 'name',
-          header: t('offer_name'),
+          header: t('components.table.fields.offer_name'),
         },
         {
           accessorKey: 'agencyName',
-          header: t('agency_name'),
+          header: t('components.table.fields.agency_name'),
           cell: ({ row }) => <p>{row.original.agency.username}</p>,
         },
         {
           accessorKey: 'to',
-          header: t('destination'),
+          header: t('components.table.fields.destination'),
           cell: ({ row }) => <p>{locale === 'ar' ? row.original.to.labelAr : row.original.to.label}</p>,
         },
         {
           accessorKey: 'startDate',
-          header: t('date'),
+          header: t('components.table.fields.date'),
 
           cell: ({ row }) => (
             <div>
@@ -48,7 +47,7 @@ export default function useOfferColumns(locale: string) {
         },
         {
           accessorKey: 'createdAt',
-          header: t('created_at'),
+          header: t('components.table.fields.created_at'),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
@@ -60,17 +59,17 @@ export default function useOfferColumns(locale: string) {
         },
         {
           accessorKey: 'price',
-          header: t('price'),
+          header: t('components.table.fields.price'),
           cell: ({ row }) => (
             <div>
               {row.original.price.adult}
-              {a('kd')}
+              {t('common.buttons.kd')}
             </div>
           ),
         },
         {
           accessorKey: 'status',
-          header: t('visibility'),
+          header: t('components.table.fields.visibility'),
           cell: ({ row }) => (
             <Switch
               checked={row.original.status === 'active'}

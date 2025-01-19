@@ -10,7 +10,7 @@ export default function OfferDetailsPage({
 }: {
   params: { offerId: string; locale: string };
 }) {
-  const t = useTranslations('Offer');
+  const t = useTranslations('translations');
 
   return (
     <div>
@@ -24,7 +24,7 @@ export default function OfferDetailsPage({
         </div>
         <div className="">
           <p className="text-xl font-medium">
-            {t('offer_detail')}
+            {t('components.table.fields.offer_detail')}
           </p>
         </div>
       </div>

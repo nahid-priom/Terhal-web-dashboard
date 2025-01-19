@@ -31,7 +31,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>('agency');
-  const t = useTranslations('Sidebar');
+  const t = useTranslations('translations');
   useRefreshToken(props.params.locale);
   const { me } = useMe(props.params.locale);
 
@@ -50,25 +50,25 @@ export function AppSidebar(props: { params: { locale: any } }) {
     // },
     {
       access: ['agency', 'admin'],
-      title: t('offers_label'),
+      title: t('common.sidebar.offers_label'),
       url: `/${props.params.locale}/panel/offers`,
       icon: Offer,
     },
     {
       access: ['admin'],
-      title: t('agencies_label'),
+      title: t('common.sidebar.agencies_label'),
       url: `/${props.params.locale}/panel/agencies`,
       icon: Agencies,
     },
     {
       access: ['agency', 'admin'],
-      title: t('request_label'),
+      title: t('common.sidebar.request_label'),
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
     },
     {
       access: ['admin'],
-      title: t('employee_label'),
+      title: t('common.sidebar.employee_label'),
       url: `/${props.params.locale}/panel/employees`,
       icon: Employee,
     },

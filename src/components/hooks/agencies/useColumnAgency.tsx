@@ -10,27 +10,27 @@ import { Eye } from '@/components/icons';
 
 export default function useAgencyColumns(locale: string) {
   const { onUpdateAgency, getAgencies, meta } = useAgency();
-  const t = useTranslations('Agency');
+  const t = useTranslations('translations');
 
   const columns = useMemo(
     () =>
       [
         {
           accessorKey: 'agencyName',
-          header: t('agency_name'),
+          header: t('components.table.fields.agency_name'),
         },
         {
           accessorKey: 'username',
-          header: t('agency_username'),
+          header: t('components.table.fields.agency_username'),
         },
         {
           accessorKey: 'numberOfOffers',
-          header: t('number_of_offers'),
+          header: t('components.table.fields.number_of_offers'),
           cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
         },
         {
           accessorKey: 'status',
-          header: t('visibility'),
+          header: t('components.table.fields.visibility'),
           cell: ({ row }) => (
             <Switch
               checked={row.original.status === 'active'}
@@ -58,7 +58,7 @@ export default function useAgencyColumns(locale: string) {
           ),
         },
       ] as ColumnDef<IAgencySchema>[],
-    [locale,onUpdateAgency, getAgencies, meta.page, meta.take], // Add dependencies
+    [locale, onUpdateAgency, getAgencies, meta.page, meta.take], // Add dependencies
   );
 
   return columns;

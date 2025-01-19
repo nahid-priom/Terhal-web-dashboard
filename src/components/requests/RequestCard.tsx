@@ -6,8 +6,7 @@ import React from 'react';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 export default function RequestCard({ data, locale }: { data: any;locale: string }) {
-  const t = useTranslations('Request');
-  const o = useTranslations('Offer');
+  const t = useTranslations('translations');
   return (
     <div className="flex flex-col items-center rounded-xl bg-[#F9FAFB] px-5 py-3 lg:flex-row">
       <div className=" flex w-full gap-4 lg:w-[30%]">
@@ -50,7 +49,7 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
         </div>
         <div className="flex flex-col gap-4 lg:flex-row">
           <div>
-            <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('startDate')}</div>
+            <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('components.table.fields.start_date')}</div>
             <div className="text-base font-medium text-[#3F3F46]">
               {data?.startDate
                 ? (
@@ -65,7 +64,7 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
             </div>
           </div>
           <div>
-            <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('endDate')}</div>
+            <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('components.table.fields.end_date')}</div>
             <div className="text-base font-medium text-[#3F3F46]">
               {data?.endDate
                 ? (
@@ -80,15 +79,15 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
             </div>
           </div>
           <div>
-            <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('numberOfTravelers')}</div>
+            <div className="mb-0.5 text-base font-normal text-[#70707B]">{t('components.table.fields.numberOfTravelers')}</div>
             <div className="text-base font-medium text-[#3F3F46]">
               {[
                 data?.travelers?.adult > 0
-                && `${data.travelers.adult} ${o('adult_type')}`,
+                && `${data.travelers.adult} ${t('components.table.fields.adult_type')}`,
                 data?.travelers?.children > 0
-                && `${data.travelers.children} ${o('children_type')}`,
+                && `${data.travelers.children} ${t('components.table.fields.children_type')}`,
                 data?.travelers?.infant > 0
-                && `${data.travelers.infant} ${o('infant_type')}`,
+                && `${data.travelers.infant} ${t('components.table.fields.infant_type')}`,
               ]
               // Remove any false/undefined entries
                 .filter(Boolean)

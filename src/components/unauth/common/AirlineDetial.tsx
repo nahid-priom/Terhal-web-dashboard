@@ -9,9 +9,8 @@ import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function AirlineDetail({ airline, locale, offerId }: { airline: any; locale: string; offerId: any }) {
   const router = useRouter();
-  const t = useTranslations('Airline');
+  const t = useTranslations('translations');
 
-  console.log('airline', airline);
   return (
     <div className=" relative">
       <div
@@ -38,7 +37,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
       {airline?.servicesIncluded?.flights?.map((flight: any) => (
         <div className="px-4 py-6" key={flight.id}>
           <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-            {flight.flightType === 'departure' ? t('departure_flight') : t('inbound_flight')}
+            {flight.flightType === 'departure' ? t('components.table.fields.departure_flight') : t('components.table.fields.inbound_flight')}
           </div>
 
           <div
@@ -58,7 +57,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                   <div className="text-xs font-normal text-[#5D5D5D]">
                     1
                     {' '}
-                    {t('layovers')}
+                    {t('components.table.fields.layovers')}
                   </div>
                 </div>
               </div>
@@ -67,7 +66,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
 
               <div className="flex w-full items-center">
                 <div className="w-1/3">
-                  <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
                   <div className="text-base font-medium text-[#353535]">{locale === 'ar' ? flight?.segments[0]?.from?.city?.labelAr : flight?.segments[0]?.from?.city?.label}</div>
                 </div>
 
@@ -90,7 +89,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                 </div>
 
                 <div className="w-1/3">
-                  <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
                   <div
                     className="text-base font-medium text-[#353535]"
                   >
@@ -101,14 +100,14 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
 
               <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                 <div>
-                  <div className="text-xs font-normal text-[#888888]">{t('flight_type')}</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.flight_type')}</div>
                   <div className="text-sm font-medium text-[#353535]">
                     {flight?.class}
                   </div>
                 </div>
                 <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                 <div>
-                  <div className="text-xs font-normal text-[#888888]">{t('baggage')}</div>
+                  <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.baggage')}</div>
                   <div className="text-sm font-medium text-[#353535]">
                     {flight?.segments[0]?.luggageKG}
                     KG
@@ -155,7 +154,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                           <AirplaneOutline />
                         </div>
                         <div className="text-sm font-normal">
-                          {t('layover_in')}
+                          {t('components.table.fields.layover_in')}
                         </div>
                         <div className="text-sm font-medium">
                           Dubai
@@ -175,25 +174,25 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                 <div className="flex items-center gap-2">
                   {flight?.carryOnIncluded ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    {t('carry_on')}
+                    {t('components.table.fields.carry_on')}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {flight?.baggageIncluded ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    {t('baggage_include')}
+                    {t('components.table.fields.baggage_include')}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {flight?.nonExchangeable ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    {t('non_exchangeable')}
+                    {t('components.table.fields.non_exchangeable')}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {flight?.nonRefundable ? <TickCircle /> : <CloseCircle />}
                   <div className="text-sm font-normal text-[#353535]">
-                    {t('non_refundable')}
+                    {t('components.table.fields.non_refundable')}
                   </div>
                 </div>
               </div>

@@ -13,7 +13,7 @@ import ReviewCard from '@/components/unauth/common/ReviewCard';
 export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; locale: string; offerId: any }) {
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/mock-map.png';
-  const t = useTranslations('Hotel');
+  const t = useTranslations('translations');
   return (
     <div>
       <div className=" relative">
@@ -69,7 +69,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
       </div>
 
       <div className="px-4 pt-[360px]">
-        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('what_includes')}</div>
+        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.what_includes')}</div>
 
         <div className="mb-8 flex gap-2">
           {hotel.amenities.map((amenity: any) => (
@@ -78,10 +78,10 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
         </div>
 
         <div className="mb-5 flex items-center justify-between">
-          <div className="text-lg font-medium text-[#3D3D3D] ">{t('images_of_hotel')}</div>
+          <div className="text-lg font-medium text-[#3D3D3D] ">{t('components.table.fields.images_of_hotel')}</div>
 
           <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
-            {t('see_all_images')}
+            {t('components.table.fields.see_all_images')}
           </div>
         </div>
 
@@ -97,7 +97,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           ))}
         </div>
 
-        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('where_is_your_hotel')}</div>
+        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.where_is_your_hotel')}</div>
 
         <div className="mb-5 rounded-2xl">
           <img src={DEFAULT_IMAGE} className="h-72 w-full rounded-2xl object-cover" />
@@ -105,7 +105,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
 
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">
-            {t('reviews')}
+            {t('components.table.fields.reviews')}
             <span className="text-sm font-normal">
               (
               {hotel.reviews.length}
@@ -115,7 +115,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
 
           <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
             <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
-              {t('see_all_reviews')}
+              {t('components.table.fields.see_all_reviews')}
             </div>
           </Link>
         </div>
