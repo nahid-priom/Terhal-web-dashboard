@@ -14,7 +14,7 @@ export default function LandingWrap({ locale }: { locale: string }) {
   const t = useTranslations('translations');
 
   useEffect(() => {
-    getOffers({ page: 1, take: 4 });
+    getOffers({ page: 1, take: 4, status: 'active' });
   }, []);
 
   const topOffers = offers.slice(0, 4);
