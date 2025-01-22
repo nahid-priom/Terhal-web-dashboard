@@ -117,6 +117,7 @@ export const useOffers = () => {
     infinite = false,
     category = '',
     agency = '',
+    status = '',
     fromDate = null, // Single date for filtering
     toDate = null, // Single date for filtering
   }: {
@@ -125,6 +126,7 @@ export const useOffers = () => {
     searchTerm?: string;
     category?: string;
     agency?: string;
+    status?: string;
     infinite?: boolean;
     fromDate?: Date | null;
     toDate?: Date | null;
@@ -143,6 +145,9 @@ export const useOffers = () => {
       }
       if (agency) {
         body.filters.push({ field: 'agency', operation: 'equal', value: agency });
+      }
+      if (status) {
+        body.filters.push({ field: 'status', operation: 'equal', value: status });
       }
       if (fromDate && toDate) {
         const startOfDay = new Date(fromDate);

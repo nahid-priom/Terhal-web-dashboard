@@ -5,7 +5,7 @@ const CreateAgencySchema = (v: (key: any) => any) =>
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
     username: Yup.string().required(v('validationMessages.usernameIsRequired')),
-    whatsappPhone: Yup.string().required(v('validationMessages.whatsappPhoneIsRequired')),
+    phone: Yup.string().required(v('validationMessages.whatsappPhoneIsRequired')),
     email: Yup.string().optional(),
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),
     role: Yup.string().default('agency'),

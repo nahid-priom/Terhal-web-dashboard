@@ -266,8 +266,7 @@ export default function CreateOfferForm(props: any) {
     };
 
     try {
-      await getReturnFlights(new URLSearchParams(params).toString());
-
+      await getFlights(new URLSearchParams(params).toString());
       return toast({
         variant: 'success',
         description: 'flight fetched successfully',
@@ -283,8 +282,8 @@ export default function CreateOfferForm(props: any) {
   }, [form, getFlights, toast]);
 
   const returnAmadeusSearch = useCallback(async () => {
-    const from = form.getValues('fromCode');
-    const to = form.getValues('toCode');
+    const from = form.getValues('toCode');
+    const to = form.getValues('fromCode');
     const startDate = form.getValues('endDate');
     const adults = 2;
 

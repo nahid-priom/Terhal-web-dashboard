@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form';
 
 import type { IUserSchema } from '@/apis/users';
 import { FloatingInput } from '@/components/common/floatingInput';
-import { FloatingTextArea } from '@/components/common/floatingTextArea';
+import { toast } from '@/components/hooks/common/use-toast';
 import EditAgencySchema from '@/validations/EditAgencySchema';
 
 import { Button } from '../common/button';
@@ -17,7 +17,12 @@ import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 
-export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserSchema; locale: string }) {
+interface UpdateAgenciesFormProps {
+  agency?: IUserSchema;
+  locale: string;
+}
+
+export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFormProps) {
   const { loading, onUpdateAgency } = useAgency(); // Use the update function
   const router = useRouter();
   const { uploadSingle } = useFileUpload();
@@ -55,14 +60,23 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
       username: agency?.username,
       description: agency?.description,
       banner: agency?.banner,
-      whatsappPhone: agency?.whatsappPhone,
+      phone: agency?.phone,
     },
   });
 
   const onSubmit = async (data: any) => {
     const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
-    await onUpdateAgency(agency!.id, _data); // Use the update function
-    router.push(`/${locale}/panel/agencies`);
+    try {
+      await onUpdateAgency(agency!.id, _data);
+      router.push(`/${locale}/panel/agencies`);
+    }
+    catch (error: any) {
+      toast({
+        variant: 'error',
+        description: error,
+      });
+      // Optionally, show a toast or error message
+    }
   };
 
   return (
@@ -185,39 +199,32 @@ export default function UpdateAgenciesForm({ agency, locale }: { agency?: IUserS
             />
           </div>
 
-          {/* <div className="relative mb-4"> */}
-          {/*  <Label>{t('password')}</Label> */}
-          {/*  <Input */}
-          {/*    {...register('password')} */}
-          {/*    error={errors.password} */}
-          {/*    type={showPassword ? 'text' : 'password'} */}
-          {/*    placeholder="password" */}
-          {/*  /> */}
-          {/*  <span */}
-          {/*    onClick={() => setShowPassword(!showPassword)} */}
-          {/*    className="absolute right-3 top-10 cursor-pointer text-gray-600" */}
-          {/*  > */}
-          {/*    {showPassword ? <EyeOff /> : <Eye />} */}
-          {/*  </span> */}
-          {/* </div> */}
-
           <div className="mb-4">
             <FloatingInput
               label={t('components.table.fields.whatsapp_number')}
-              error={errors?.whatsappPhone?.message}
-              {...register('whatsappPhone')}
+              error={errors?.phone?.message}
+              {...register('phone')}
               placeholder={t('components.table.fields.whatsapp_number')}
               type="text"
             />
           </div>
 
           <div className="mb-4">
-            <FloatingTextArea
-              label={t('components.table.fields.description')}
+
+            <textarea
               {...register('description')}
               placeholder={t('components.table.fields.description')}
-              className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+              className="w-full
+                          rounded-[10px]
+                          border
+                        border-[#D0D5DD]
+                          bg-transparent
+                          p-3
+                          font-medium
+                        text-[#667085]"
+              rows={5}
             />
+
           </div>
         </div>
       </form>

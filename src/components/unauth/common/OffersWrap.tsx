@@ -28,7 +28,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
   useEffect(() => {
     const fetchInitialData = async () => {
       setInitialLoading(true);
-      await getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
+      await getOffers({ page: 1, take: meta.take, infinite: false, category, agency, status: 'active' });
       setInitialLoading(false);
     };
     getCategories();
@@ -39,7 +39,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
   useEffect(() => {
     const fetchCategoryData = async () => {
       setInitialLoading(true);
-      await getOffers({ page: 1, take: meta.take, infinite: false, category, agency });
+      await getOffers({ page: 1, take: meta.take, infinite: false, category, agency, status: 'active' });
       setInitialLoading(false);
     };
     fetchCategoryData();
@@ -51,7 +51,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
       async ([entry]) => {
         if (entry && entry.isIntersecting && meta.hasNextPage && !isFetchingMore) {
           setIsFetchingMore(true);
-          await getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category, agency });
+          await getOffers({ page: meta.page + 1, take: meta.take, infinite: true, category, agency, status: 'active' });
           setIsFetchingMore(false);
         }
       },

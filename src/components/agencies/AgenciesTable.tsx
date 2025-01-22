@@ -1,11 +1,14 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 
 import { useAgency } from '../hooks/agencies/useAgency';
 import useAgencyColumns from '../hooks/agencies/useColumnAgency';
 import BaseTable from '../panel/BaseTable';
 
-export default function AgenciesTable({ locale }: { locale: string }) {
+interface AgenciesTableProps {
+  locale: string;
+}
+export default function AgenciesTable({ locale }: AgenciesTableProps) {
   const { agencies, getAgencies, meta } = useAgency();
   const columns = useAgencyColumns(locale);
 
@@ -13,17 +16,17 @@ export default function AgenciesTable({ locale }: { locale: string }) {
     getAgencies({ page: meta.page, take: meta.take });
   }, []);
 
-  const handleNextPage = () => {
+  const handleNextPage = useCallback(() => {
     if (meta.hasNextPage) {
       getAgencies({ page: meta.page + 1, take: meta.take });
     }
-  };
+  }, [meta, getAgencies]);
 
-  const handlePreviousPage = () => {
+  const handlePreviousPage = useCallback(() => {
     if (meta.hasPreviousPage) {
       getAgencies({ page: meta.page - 1, take: meta.take });
     }
-  };
+  }, [meta, getAgencies]);
 
   return (
     <div className="px-6 py-9">

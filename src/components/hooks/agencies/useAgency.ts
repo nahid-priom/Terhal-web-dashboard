@@ -51,6 +51,14 @@ export const useAgency = () => {
   const users = new Users(axiosInstance);
   const a = useTranslations('translations');
 
+  const handleError = (error: any) => {
+    toast({
+      variant: 'error',
+      type: 'foreground',
+      description: error?.response?.data?.message || error.message,
+    });
+  };
+
   const onCreateAgency = async (data: ICreateUser) => {
     try {
       setLoading(true);
@@ -61,12 +69,7 @@ export const useAgency = () => {
       });
     }
     catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      handleError(error);
     }
     finally {
       setLoading(false);
@@ -96,12 +99,7 @@ export const useAgency = () => {
       setMeta(resp.data.meta); // Store the `meta` data for pagination
     }
     catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      handleError(error);
     }
     finally {
       setLoading(false);
@@ -115,12 +113,7 @@ export const useAgency = () => {
       setAgency(resp.data.data);
     }
     catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      handleError(error);
     }
     finally {
       setLoading(false);
@@ -133,12 +126,7 @@ export const useAgency = () => {
       setAgency(resp.data.data);
     }
     catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      handleError(error);
     }
     finally {
       setLoading(false);
@@ -155,12 +143,7 @@ export const useAgency = () => {
       });
     }
     catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      handleError(error);
     }
     finally {
       setLoading(false);
@@ -177,12 +160,7 @@ export const useAgency = () => {
       });
     }
     catch (error: any) {
-      console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      handleError(error);
     }
     finally {
       setLoading(false);

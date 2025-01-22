@@ -1,18 +1,23 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
+import { Header } from '@/components/common/header';
 import { useOffers } from '@/components/hooks/offers/useOffers';
-import { Back } from '@/components/icons';
 import EditResponseForm from '@/components/requests/EditResponseForm';
+
+interface EditResponsePageProps {
+  params: {
+    locale: string;
+    responseId: string;
+    requestId: string;
+  };
+}
 
 export default function EditResponsePage({
   params: { locale, responseId, requestId },
-}: {
-  params: { locale: string; responseId: string; requestId: string };
-}) {
+}: EditResponsePageProps) {
   const { getOfferById, offer } = useOffers();
   const t = useTranslations('translations');
 
@@ -21,20 +26,15 @@ export default function EditResponsePage({
   }, []);
 
   return (
-    <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <div className="cursor-pointer">
-          <Link href={`/${locale}/panel/requests/${requestId}`} className="">
-            <div className={locale === 'ar' ? 'rotate-180' : ''}>
-              <Back />
-            </div>
-          </Link>
-        </div>
-        <div className="">
-          <p className="text-xl font-medium">{t('pages.offer.edit_offer')}</p>
-        </div>
-      </div>
+    <>
+      <Header
+        title={t('pages.offer.edit_offer')}
+        locale={locale}
+        backLink={`/${locale}/panel/requests/${requestId}`}
+        type="back"
+      />
+
       <div className="w-full px-6 py-[28px]">{offer && <EditResponseForm offer={offer} locale={locale} requestId={requestId} getResponseById={getOfferById} />}</div>
-    </div>
+    </>
   );
 }

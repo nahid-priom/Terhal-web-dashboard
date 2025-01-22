@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FloatingInput } from '@/components/common/floatingInput';
-import { FloatingTextArea } from '@/components/common/floatingTextArea';
 import CreateAgencySchema from '@/validations/CreateAgencySchema';
 
 import { Button } from '../common/button';
@@ -194,7 +193,7 @@ export default function CreateAgenciesForm(props: any) {
           <div className="mb-4">
             <FloatingInput
               label={t('components.table.fields.whatsapp_number')}
-              {...register('whatsappPhone')}
+              {...register('phone')}
               error={errors?.password?.message}
               type="text"
               locale={locale}
@@ -202,10 +201,18 @@ export default function CreateAgenciesForm(props: any) {
           </div>
 
           <div className="mb-4">
-            <FloatingTextArea
-              label={t('components.table.fields.description')}
+            <textarea
               {...register('description')}
-              className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm"
+              placeholder={t('components.table.fields.description')}
+              className="w-full
+             rounded-[10px]
+             border
+              border-[#D0D5DD]
+               bg-transparent
+               p-3
+                 font-medium
+                  text-[#667085]"
+              rows={5}
             />
           </div>
         </div>
