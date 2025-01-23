@@ -119,7 +119,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
               <AgencyInfoCard title={t('components.table.fields.agency_name')} message={agency?.agencyName ?? ''} />
               <AgencyInfoCard title={t('components.table.fields.agency_username')} message={agency?.username ?? ''} />
               <AgencyInfoCard title={t('components.table.fields.email')} message={agency?.email ?? ''} />
-              <AgencyInfoCard title={t('components.table.fields.whatsapp_number')} message={agency?.phone ?? ''} />
+              <AgencyInfoCard title={t('components.table.fields.phoneNumber')} message={agency?.phone ?? ''} />
               <AgencyInfoCard title={t('components.table.fields.description')} message={agency?.description ?? ''} />
             </div>
           </div>

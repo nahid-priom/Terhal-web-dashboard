@@ -201,10 +201,10 @@ export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFor
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.whatsapp_number')}
+              label={t('components.table.fields.phoneNumber')}
               error={errors?.phone?.message}
               {...register('phone')}
-              placeholder={t('components.table.fields.whatsapp_number')}
+              placeholder={t('components.table.fields.phoneNumber')}
               type="text"
             />
           </div>

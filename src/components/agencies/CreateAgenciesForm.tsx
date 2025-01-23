@@ -192,7 +192,7 @@ export default function CreateAgenciesForm(props: any) {
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.whatsapp_number')}
+              label={t('components.table.fields.phoneNumber')}
               {...register('phone')}
               error={errors?.password?.message}
               type="text"
