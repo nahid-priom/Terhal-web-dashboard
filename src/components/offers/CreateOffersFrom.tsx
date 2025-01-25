@@ -1,8 +1,9 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Checkbox } from '@/components/common/checkbox';
@@ -10,28 +11,34 @@ import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
 import SelectOption from '@/components/common/selectOption';
+import { useAgencies } from '@/components/hooks/agencies';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import DestinationSelect from '@/components/offers/DestinationSelect';
-import FlightSection from '@/components/offers/FlightSection';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Button } from '../common/button';
 import { Form } from '../common/form';
 import { Label } from '../common/label';
-import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
+
+const FlightSection = dynamic(
+  () => import('@/components/offers/FlightSection'),
+  {
+    ssr: false,
+  },
+);
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
   const { loading, createOffer } = useOffers();
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
-  const { getAgencies, agencies } = useAgency();
+  const { data: agencies } = useAgencies();
   const { getCategories, categories } = useCategories();
   const { getHotelsByCity, hotels } = useHotels();
   const { cities, getCities } = useCities();
@@ -140,7 +147,6 @@ export default function CreateOfferForm(props: any) {
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency'); // Fallback role if `role` is not set
-    getAgencies({});
     getCategories();
   }, []);
 
@@ -165,84 +171,55 @@ export default function CreateOfferForm(props: any) {
     [toast, t, uploadSingle],
   );
 
-  const handleContainerClick = () => {
+  const handleContainerClick = useCallback(() => {
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
-  };
+  }, []);
 
-  const onSubmit = async (data: any) => {
-    try {
-      delete data.fromCode;
-      delete data.toCode;
-      if (!data?.servicesIncluded?.hotel?.data) {
-        delete data?.servicesIncluded.hotel;
-      }
-      const { ...rest } = { ...data, images: avatars };
-      // const [from, to] = data.destination.split('/');
-      await createOffer({ ...rest });
-      router.push(`/${locale}/panel/offers`);
-      toast({
-        variant: 'success',
-        description: 'Offer created successfully!',
-      });
-    }
-    catch (error: any) {
-      console.error('Error creating offer:', error);
+  const mapSegments = useCallback((segments: any[]) => {
+    return segments.map((segment: any, index: number) => ({
+      segmentNumber: index + 1,
+      flightNumber: segment.flightNumber || '',
+      airline: segment?.airline?.id || '',
+      luggageKG: segment.luggageKG || 0,
+      from: {
+        airport: segment?.from?.airport?.id || null,
+        city: segment?.from?.city?.id || '',
+        date: segment?.from?.date || '',
+        hour: segment?.from?.hour || '',
+      },
+      to: {
+        airport: segment?.to?.airport?.id || null,
+        city: segment?.to?.city?.id || '',
+        date: segment?.to?.date || '',
+        hour: segment?.to?.hour || '',
+      },
+      durationMinutes: segment.durationMinutes || 0,
+      class: segment?.class || '',
+    }));
+  }, []);
 
-      // Provide user-friendly feedback
-      toast({
-        variant: 'error',
-        description: error?.message || 'Something went wrong while creating the offer.',
-      });
-    }
-  };
+  const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
+    if (!selectedFlight) { return; }
 
-  const handleDelete = (image: any) => {
-    setImages(prevImages => prevImages.filter(img => img !== image));
-  };
+    form.setValue(
+      `servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any,
+      {
+        flightType,
+        flightNumber: selectedFlight?.flightNumber || '',
+        segments: mapSegments(selectedFlight?.segments || []),
+        class: selectedFlight?.class || 'Economic',
+      },
+    );
 
-  const handleFlightSelection = (selectedFlight: any, flightType: string) => {
-    if (!selectedFlight) {
-      return;
-    }
-
-    const mapSegments = (segments: any[]) =>
-      segments.map((segment: any, index: number) => ({
-        segmentNumber: index + 1,
-        flightNumber: segment.flightNumber || '',
-        airline: segment?.airline?.id || '',
-        luggageKG: segment.luggageKG || 0,
-        from: {
-          airport: segment?.from?.airport?.id || null,
-          city: segment?.from?.city?.id || '',
-          date: segment?.from?.date || '',
-          hour: segment?.from?.hour || '',
-        },
-        to: {
-          airport: segment?.to?.airport?.id || null,
-          city: segment?.to?.city?.id || '',
-          date: segment?.to?.date || '',
-          hour: segment?.to?.hour || '',
-        },
-        durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || '',
-      }));
-
-    // Update only the departure flight
-    form.setValue(`servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any, {
-      flightType,
-      flightNumber: selectedFlight?.flightNumber || '',
-      segments: mapSegments(selectedFlight?.segments || []),
-      class: selectedFlight?.class || 'Economic',
-    });
     if (flightType === 'departure') {
       setSelectedDepartureFlight(selectedFlight);
     }
     else {
       setSelectedReturnFlight(selectedFlight);
     }
-  };
+  }, [form, mapSegments]);
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
@@ -267,19 +244,19 @@ export default function CreateOfferForm(props: any) {
 
     try {
       await getFlights(new URLSearchParams(params).toString());
-      return toast({
+      toast({
         variant: 'success',
         description: 'flight fetched successfully',
       });
     }
     catch (error) {
       console.error('Error fetching flights:', error);
-      return toast({
+      toast({
         variant: 'error',
         description: 'error fetching data',
       });
     }
-  }, [form, getFlights, toast]);
+  }, [form, getFlights, toast, t]);
 
   const returnAmadeusSearch = useCallback(async () => {
     const from = form.getValues('toCode');
@@ -312,11 +289,43 @@ export default function CreateOfferForm(props: any) {
         description: 'error fetching data',
       });
     }
-  }, [form, getReturnFlights, toast]);
+  }, [form, getReturnFlights, toast, t]);
 
-  const fetchHotelsByCity = async (cityCode: string) => {
+  const fetchHotelsByCity = useCallback(async (cityCode: string) => {
     await getHotelsByCity(cityCode);
-  };
+  }, [getHotelsByCity]);
+
+  const handleDelete = useCallback((image: string) => {
+    setImages(prevImages => prevImages.filter(img => img !== image));
+  }, []);
+
+  const onSubmit = useCallback(async (data: any) => {
+    try {
+      // Clean up extra fields
+      delete data.fromCode;
+      delete data.toCode;
+      if (!data?.servicesIncluded?.hotel?.data) {
+        delete data?.servicesIncluded.hotel;
+      }
+
+      const { ...rest } = { ...data, images: avatars };
+
+      await createOffer({ ...rest });
+      router.push(`/${locale}/panel/offers`);
+
+      toast({
+        variant: 'success',
+        description: 'Offer created successfully!',
+      });
+    }
+    catch (error: any) {
+      console.error('Error creating offer:', error);
+      toast({
+        variant: 'error',
+        description: error?.message || 'Something went wrong while creating the offer.',
+      });
+    }
+  }, [avatars, createOffer, locale, router, toast]);
 
   useEffect(() => {
     if (isDepartureModalOpen) {
@@ -330,19 +339,25 @@ export default function CreateOfferForm(props: any) {
     }
   }, [isReturnModalOpen]);
 
-  const packageOptions = [
-    { value: 'fullPackage', label: t('components.table.fields.full_package') },
-    { value: 'flightOnly', label: t('components.table.fields.only_flight') },
-    { value: 'hotelOnly', label: t('components.table.fields.only_hotel') },
-  ];
+  const packageOptions = useMemo(
+    () => [
+      { value: 'fullPackage', label: t('components.table.fields.full_package') },
+      { value: 'flightOnly', label: t('components.table.fields.only_flight') },
+      { value: 'hotelOnly', label: t('components.table.fields.only_hotel') },
+    ],
+    [t],
+  );
 
-  const roomTypes = [
-    { value: 'single', label: 'Single' },
-    { value: 'double', label: 'Double' },
-    { value: 'suite', label: 'Suite' },
-    { value: 'deluxe', label: 'Deluxe' },
-  ];
-
+  // If these don't rely on 't', they can be fully outside the component.
+  const roomTypes = useMemo(
+    () => [
+      { value: 'single', label: 'Single' },
+      { value: 'double', label: 'Double' },
+      { value: 'suite', label: 'Suite' },
+      { value: 'deluxe', label: 'Deluxe' },
+    ],
+    [],
+  );
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="pb-6">
@@ -442,7 +457,7 @@ export default function CreateOfferForm(props: any) {
                           form={form}
                           name="agency"
                           label={t('components.table.fields.agency')}
-                          options={agencies}
+                          options={agencies?.data || []}
                           displayValue={agency => (
                             <div className="flex items-center gap-2">
                               <img

@@ -22,7 +22,7 @@ export default function NewAgencyPage({ params: { locale } }: NewAgencyPageProps
       />
 
       <div className="w-full px-6 py-[28px]">
-        <CreateAgenciesForm props={locale} />
+        <CreateAgenciesForm locale={locale} />
       </div>
     </>
   );

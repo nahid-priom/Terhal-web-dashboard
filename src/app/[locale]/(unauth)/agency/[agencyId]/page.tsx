@@ -2,14 +2,25 @@ import React from 'react';
 
 import AgencyDetail from '@/components/unauth/common/AgencyDetail';
 
-export default async function OfferDetailPage({
-  params: { agencyId, locale },
-  searchParams: { offerId },
-
-}: {
+interface AgenciesProps {
   params: { agencyId: string; locale: string };
   searchParams: { offerId?: string };
+}
 
-}) {
-  return <AgencyDetail agencyId={agencyId} locale={locale} offerId={offerId} />;
+export async function generateMetadata({ params }: { params: { agencyId: string } }) {
+  return {
+    title: `Agency Details - ${params.agencyId}`,
+    description: 'View details of the selected agency.',
+  };
+}
+
+export default async function Agencies({
+  params: { agencyId, locale },
+  searchParams: { offerId },
+}: AgenciesProps) {
+  if (!agencyId || !locale) {
+    return <div>Error: Missing required parameters</div>;
+  }
+
+  return <AgencyDetail agencyId={agencyId} offerId={offerId} locale={locale} />;
 }

@@ -1,7 +1,15 @@
+import dynamic from 'next/dynamic';
+
 import { Button } from '@/components/common/button';
 import { Departure, Plus, Return } from '@/components/icons';
-import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
+
+const AmadeusFlightDrawer = dynamic(
+  () => import('@/components/offers/AmadeusFlightDrawer'),
+  {
+    ssr: false,
+  },
+);
 
 interface FlightSectionProps {
   title: string; // Explicitly type the title

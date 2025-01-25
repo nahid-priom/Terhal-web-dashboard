@@ -3,34 +3,33 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { IUserSchema } from '@/apis/users';
 import { FloatingInput } from '@/components/common/floatingInput';
+import { useAgency, useUpdateAgency } from '@/components/hooks/agencies';
 import { toast } from '@/components/hooks/common/use-toast';
 import EditAgencySchema from '@/validations/EditAgencySchema';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
-import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 
 interface UpdateAgenciesFormProps {
-  agency?: IUserSchema;
+  agencyId: string;
   locale: string;
 }
 
-export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFormProps) {
-  const { loading, onUpdateAgency } = useAgency(); // Use the update function
+export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesFormProps) {
+  const { data: agency, refetch: refetchAgency } = useAgency(agencyId);
+  const updateAgency = useUpdateAgency();
   const router = useRouter();
   const { uploadSingle } = useFileUpload();
-  const [image, setImage] = useState(agency?.avatar ?? '');
-  const [avatar, setAvatar] = useState(agency?.avatar ?? '');
-  const [banner, setBanner] = useState(agency?.banner ?? '');
-  const [bannerImage, setBannerImage] = useState(agency?.banner ?? '');
-  // const [showPassword, setShowPassword] = useState(false);
+  const [image, setImage] = useState('');
+  const [avatar, setAvatar] = useState('');
+  const [banner, setBanner] = useState('');
+  const [bannerImage, setBannerImage] = useState('');
   const t = useTranslations('translations');
 
   const uploadFile = async (
@@ -51,6 +50,7 @@ export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFor
     register,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm({
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
@@ -64,18 +64,47 @@ export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFor
     },
   });
 
+  useEffect(() => {
+    if (agency) {
+      reset({
+        agencyName: agency.agencyName || '',
+        avatar: agency.avatar || '',
+        email: agency.email || '',
+        username: agency.username || '',
+        description: agency.description || '',
+        banner: agency.banner || '',
+        phone: agency.phone || '',
+      });
+      setImage(agency.avatar || '');
+      setAvatar(agency.avatar || '');
+      setBanner(agency.banner || '');
+      setBannerImage(agency.banner || '');
+    }
+  }, [agency, reset]);
+
   const onSubmit = async (data: any) => {
     const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
+
     try {
-      await onUpdateAgency(agency!.id, _data);
-      router.push(`/${locale}/panel/agencies`);
+      await updateAgency.mutateAsync({
+        id: agencyId,
+        data: _data,
+      });
+
+      toast({
+        variant: 'success',
+        description: t('common.message.item_updated'),
+      });
+
+      await refetchAgency();
+
+      router.push(`/${locale}/panel/agencies/${agencyId}`);
     }
     catch (error: any) {
       toast({
         variant: 'error',
-        description: error,
+        description: error?.message || 'Failed to update agency details.',
       });
-      // Optionally, show a toast or error message
     }
   };
 
@@ -92,12 +121,12 @@ export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFor
           <div className="flex gap-3">
             <Button
               variant="outline"
-              onClick={() => router.push(`/${locale}/panel/agencies`)}
+              type="button"
+              onClick={() => router.push(`/${locale}/panel/agencies/${agencyId}`)}
             >
               {t('common.buttons.cancel')}
             </Button>
             <Button
-              disabled={loading}
               type="submit"
             >
               {t('common.buttons.update')}
@@ -201,16 +230,15 @@ export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFor
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.whatsapp_number')}
+              label={t('components.table.fields.phoneNumber')}
               error={errors?.phone?.message}
               {...register('phone')}
-              placeholder={t('components.table.fields.whatsapp_number')}
+              placeholder={t('components.table.fields.phoneNumber')}
               type="text"
             />
           </div>
 
           <div className="mb-4">
-
             <textarea
               {...register('description')}
               placeholder={t('components.table.fields.description')}
@@ -224,7 +252,6 @@ export default function UpdateAgenciesForm({ agency, locale }: UpdateAgenciesFor
                         text-[#667085]"
               rows={5}
             />
-
           </div>
         </div>
       </form>
