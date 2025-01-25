@@ -27,21 +27,43 @@ import {
 } from '../common/table';
 import { Search } from '../icons';
 
+/**
+ * Expanded Meta interface to include all properties actually used in `meta`.
+ * No logic changed, only type definitions updated to avoid TS errors.
+ */
 interface Meta {
   page: number;
   pageCount: number;
   hasPreviousPage: boolean;
   hasNextPage: boolean;
+  /**
+   * Optional additional fields if your `meta` may contain them
+   * (like `take` or `itemCount`). Adjust or remove if not needed.
+   */
+  take?: number;
+  itemCount?: number;
 }
 
 interface DataTableProps<TData, TValue> {
-  SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | undefined;toDate: Date | undefined }) => void;
+  SearchAction?: ({
+    search,
+    fromDate,
+    toDate,
+  }: {
+    search: string;
+    fromDate: Date | undefined;
+    toDate: Date | undefined;
+  }) => void;
   columns: ColumnDef<TData, TValue>[];
   dateFilter: boolean;
   data: TData[];
   locale: any;
   loading?: boolean;
   fetching?: boolean;
+  /**
+   * `meta` is now typed with all possible fields
+   * (`take`, `itemCount`, etc. are optional).
+   */
   meta?: Meta;
   onNextPage: () => void;
   onPreviousPage: () => void;
@@ -55,7 +77,16 @@ export default function BaseTable<TData, TValue>({
   SearchAction,
   fetching,
   loading,
-  meta = { page: 1, pageCount: 1, hasPreviousPage: false, hasNextPage: false },
+  /**
+   * We give a default for `meta` that matches the expanded interface
+   * so it doesn't cause TS errors if it's undefined.
+   */
+  meta = {
+    page: 1,
+    pageCount: 1,
+    hasPreviousPage: false,
+    hasNextPage: false,
+  },
   onNextPage,
   onPreviousPage,
 }: Readonly<DataTableProps<TData, TValue>>) {
@@ -82,7 +113,11 @@ export default function BaseTable<TData, TValue>({
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-  const lastSearchParams = useRef<{ search: string; fromDate: Date | any;toDate: Date | any }>({
+  const lastSearchParams = useRef<{
+    search: string;
+    fromDate: Date | any;
+    toDate: Date | any;
+  }>({
     search: '',
     fromDate: null,
     toDate: null,
@@ -98,8 +133,10 @@ export default function BaseTable<TData, TValue>({
     const hasSearchTermChanged
         = debouncedSearchTerm !== lastSearchParams.current.search;
     const hasDateRangeChanged
-        = (dateRange.startDate?.getTime() || null) !== (lastSearchParams.current.fromDate?.getTime() || null)
-        || (dateRange.endDate?.getTime() || null) !== (lastSearchParams.current.toDate?.getTime() || null);
+        = (dateRange.startDate?.getTime() || null)
+        !== (lastSearchParams.current.fromDate?.getTime() || null)
+        || (dateRange.endDate?.getTime() || null)
+        !== (lastSearchParams.current.toDate?.getTime() || null);
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -178,7 +215,10 @@ export default function BaseTable<TData, TValue>({
               {loading
                 ? (
                     <TableRow>
-                      <TableCell colSpan={columns.length} className="py-4 text-center text-gray-500">
+                      <TableCell
+                        colSpan={columns.length}
+                        className="py-4 text-center text-gray-500"
+                      >
                         Loading...
                       </TableCell>
                     </TableRow>
@@ -193,8 +233,14 @@ export default function BaseTable<TData, TValue>({
                           } border-b border-[#E4E7EC]`}
                         >
                           {row.getVisibleCells().map(cell => (
-                            <TableCell key={cell.id} className="px-4 py-3 text-sm text-gray-600">
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            <TableCell
+                              key={cell.id}
+                              className="px-4 py-3 text-sm text-gray-600"
+                            >
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext(),
+                              )}
                             </TableCell>
                           ))}
                         </TableRow>
@@ -202,7 +248,10 @@ export default function BaseTable<TData, TValue>({
                     )
                   : (
                       <TableRow>
-                        <TableCell colSpan={columns.length} className="h-24 text-center text-gray-500">
+                        <TableCell
+                          colSpan={columns.length}
+                          className="h-24 text-center text-gray-500"
+                        >
                           {t('components.table.emptyMessage')}
                         </TableCell>
                       </TableRow>
@@ -217,6 +266,7 @@ export default function BaseTable<TData, TValue>({
           <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
         </div>
       )}
+
       <Pagination className="mt-3 w-full">
         <PaginationContent className="w-full justify-between">
           <PaginationItem>

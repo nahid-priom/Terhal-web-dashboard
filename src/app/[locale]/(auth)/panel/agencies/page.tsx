@@ -5,11 +5,11 @@ import AgenciesTable from '@/components/agencies/AgenciesTable';
 import { Header } from '@/components/common/header';
 import { Plus } from '@/components/icons';
 
-export default function AgenciesListPage({
-  params: { locale },
-}: {
+interface AgenciesListPageProps {
   params: { locale: string };
-}) {
+}
+
+export default function AgenciesListPage({ params: { locale } }: AgenciesListPageProps) {
   const t = useTranslations('translations');
 
   return (

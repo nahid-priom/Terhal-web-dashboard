@@ -1,5 +1,7 @@
 import type { AxiosInstance } from 'axios';
 
+import type { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
+
 export interface IGetMeResp {
   data: {
     id: string;
@@ -45,6 +47,18 @@ export interface ICreateUserResp {
     updatedAt: string;
   };
   message: string;
+}
+
+export interface IGetUserListResp {
+  data: UserListDataSchema[];
+  meta: {
+    page: number;
+    take: number;
+    itemCount: number;
+    pageCount: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+  };
 }
 
 export interface IUserSchema {

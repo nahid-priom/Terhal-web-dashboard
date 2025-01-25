@@ -13,6 +13,7 @@ import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
 import SelectOption from '@/components/common/selectOption';
+import { useAgencies } from '@/components/hooks/agencies';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { toast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
@@ -25,7 +26,6 @@ import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Form } from '../common/form';
 import { Label } from '../common/label';
-import { useAgency } from '../hooks/agencies/useAgency';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
@@ -35,7 +35,7 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
   const { loading, updateOffer } = useOffers();
   const router = useRouter();
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
-  const { getAgencies, agencies } = useAgency();
+  const { data: agencies } = useAgencies();
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
   const { getHotelsByCity, hotels } = useHotels();
@@ -115,7 +115,6 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
-    getAgencies({});
     getCategories();
     getCities('from');
     getCities('to');
@@ -378,20 +377,23 @@ export default function EditOfferForm({ offer, locale, getOfferById }: { offer: 
                       form={form}
                       name="agency"
                       label={t('components.table.fields.agency')}
-                      options={agencies}
-                      displayValue={agency => (
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={agency.avatar || ''}
-                            alt=""
-                            className="size-8 rounded-full border"
-                          />
-                          <div>
-                            <p className="font-medium">{agency.username}</p>
-                            <p className="text-sm text-gray-500">{agency.email}</p>
+                      options={agencies?.data || []}
+                      displayValue={(agency) => {
+                        if (!agency) { return null; }
+                        return (
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={agency.avatar || '/images/no-image-placeholder.jpg'} // Fallback to default avatar
+                              alt={agency.username || 'Agency'}
+                              className="size-8 rounded-full border"
+                            />
+                            <div>
+                              <p className="font-medium">{agency.username || 'Unknown'}</p>
+                              <p className="text-sm text-gray-500">{agency.email || 'No email'}</p>
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      }}
                       valueKey="id"
                     />
                   </div>

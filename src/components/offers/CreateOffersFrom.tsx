@@ -11,6 +11,7 @@ import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
 import SelectOption from '@/components/common/selectOption';
+import { useAgencies } from '@/components/hooks/agencies';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
@@ -23,7 +24,6 @@ import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { Button } from '../common/button';
 import { Form } from '../common/form';
 import { Label } from '../common/label';
-import { useAgency } from '../hooks/agencies/useAgency';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { useOffers } from '../hooks/offers/useOffers';
 
@@ -38,7 +38,7 @@ export default function CreateOfferForm(props: any) {
   const locale = props.props;
   const { loading, createOffer } = useOffers();
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
-  const { getAgencies, agencies } = useAgency();
+  const { data: agencies } = useAgencies();
   const { getCategories, categories } = useCategories();
   const { getHotelsByCity, hotels } = useHotels();
   const { cities, getCities } = useCities();
@@ -147,7 +147,6 @@ export default function CreateOfferForm(props: any) {
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency'); // Fallback role if `role` is not set
-    getAgencies({});
     getCategories();
   }, []);
 
@@ -458,7 +457,7 @@ export default function CreateOfferForm(props: any) {
                           form={form}
                           name="agency"
                           label={t('components.table.fields.agency')}
-                          options={agencies}
+                          options={agencies?.data || []}
                           displayValue={agency => (
                             <div className="flex items-center gap-2">
                               <img

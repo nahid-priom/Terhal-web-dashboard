@@ -7,26 +7,29 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FloatingInput } from '@/components/common/floatingInput';
+import { useCreateAgency } from '@/components/hooks/agencies';
+import { useFileUpload } from '@/components/hooks/files/useUpload';
 import CreateAgencySchema from '@/validations/CreateAgencySchema';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
-import { useAgency } from '../hooks/agencies/useAgency';
-import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera, Eye, EyeOff } from '../icons';
 
-export default function CreateAgenciesForm(props: any) {
-  const locale = props.props;
+interface CreateAgenciesFormProps {
+  locale: string;
+}
 
-  const { loading, onCreateAgency } = useAgency();
+export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) {
+  const createAgency = useCreateAgency(); // New hook for creating an agency
   const router = useRouter();
-  const { uploadSingle } = useFileUpload();
+
   const [image, setImage] = useState('');
   const [avatar, setAvatar] = useState('');
   const [banner, setBanner] = useState('');
   const [bannerImage, setBannerImage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const t = useTranslations('translations');
+  const { uploadSingle } = useFileUpload();
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -50,10 +53,22 @@ export default function CreateAgenciesForm(props: any) {
     resolver: yupResolver(CreateAgencySchema(t)),
   });
 
-  const onSubmit = async (data: any) => {
-    const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
-    await onCreateAgency(_data);
-    router.push(`/${locale}/panel/agencies`);
+  const onSubmit = async (formValues: any) => {
+    const dataToSend = {
+      ...formValues,
+      avatar,
+      banner,
+      firstName: '',
+      lastName: '',
+    };
+
+    try {
+      await createAgency.mutateAsync(dataToSend); // Using new `useCreateAgency` hook
+      router.push(`/${locale}/panel/agencies`);
+    }
+    catch (error: any) {
+      console.error('Failed to create agency:', error?.message || error);
+    }
   };
 
   return (
@@ -73,7 +88,6 @@ export default function CreateAgenciesForm(props: any) {
               {t('common.buttons.cancel')}
             </Button>
             <Button
-              disabled={loading}
               type="submit"
             >
               {t('common.buttons.create')}
@@ -97,7 +111,6 @@ export default function CreateAgenciesForm(props: any) {
               hidden
               id="avatar-image"
               className="hidden"
-              size={500000}
               accept="image/png, image/jpeg"
             />
             <Label
@@ -132,7 +145,6 @@ export default function CreateAgenciesForm(props: any) {
               hidden
               id="banner-image"
               className="hidden"
-              size={500000}
               accept="image/png, image/jpeg"
             />
             <Label
@@ -184,7 +196,7 @@ export default function CreateAgenciesForm(props: any) {
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-6 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
+              className="absolute top-6 cursor-pointer text-gray-600 ltr:right-3 rtl:left-3"
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>
@@ -194,7 +206,7 @@ export default function CreateAgenciesForm(props: any) {
             <FloatingInput
               label={t('components.table.fields.phoneNumber')}
               {...register('phone')}
-              error={errors?.password?.message}
+              error={errors?.phone?.message}
               type="text"
               locale={locale}
             />
@@ -204,14 +216,7 @@ export default function CreateAgenciesForm(props: any) {
             <textarea
               {...register('description')}
               placeholder={t('components.table.fields.description')}
-              className="w-full
-             rounded-[10px]
-             border
-              border-[#D0D5DD]
-               bg-transparent
-               p-3
-                 font-medium
-                  text-[#667085]"
+              className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
               rows={5}
             />
           </div>

@@ -1,10 +1,8 @@
-'use client';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import UpdateAgenciesForm from '@/components/agencies/EditAgencisForm';
 import { Header } from '@/components/common/header';
-import { useAgency } from '@/components/hooks/agencies/useAgency';
 
 interface EditAgencyPageProps {
   params: {
@@ -14,12 +12,7 @@ interface EditAgencyPageProps {
 }
 
 export default function EditAgencyPage({ params: { locale, agencyId } }: EditAgencyPageProps) {
-  const { getAgency, agency } = useAgency();
   const t = useTranslations('translations');
-
-  useEffect(() => {
-    getAgency(agencyId);
-  }, []);
 
   return (
     <>
@@ -30,7 +23,7 @@ export default function EditAgencyPage({ params: { locale, agencyId } }: EditAge
         type="back"
       />
       <div className="w-full px-6 py-[28px]">
-        {agency && <UpdateAgenciesForm agency={agency} locale={locale} />}
+        <UpdateAgenciesForm agencyId={agencyId} locale={locale} />
       </div>
     </>
   );
