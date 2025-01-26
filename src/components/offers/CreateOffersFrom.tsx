@@ -19,6 +19,8 @@ import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
+import { PackageOptions } from '@/types/packageOptionsEnum';
+import { RoomTypes } from '@/types/roomTypesEnum';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -144,11 +146,11 @@ export default function CreateOfferForm(props: any) {
   useEffect(() => {
     getCities('from');
     getCities('to');
-  }, []); // Ensures it only runs when necessary.
+  }, []);
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
-    setRole(storedRole || 'agency'); // Fallback role if `role` is not set
+    setRole(storedRole || 'agency');
     getCategories();
   }, []);
 
@@ -343,23 +345,23 @@ export default function CreateOfferForm(props: any) {
 
   const packageOptions = useMemo(
     () => [
-      { value: 'fullPackage', label: t('components.table.fields.full_package') },
-      { value: 'flightOnly', label: t('components.table.fields.only_flight') },
-      { value: 'hotelOnly', label: t('components.table.fields.only_hotel') },
-    ],
-    [t],
-  );
-
-  // If these don't rely on 't', they can be fully outside the component.
-  const roomTypes = useMemo(
-    () => [
-      { value: 'single', label: 'Single' },
-      { value: 'double', label: 'Double' },
-      { value: 'suite', label: 'Suite' },
-      { value: 'deluxe', label: 'Deluxe' },
+      { value: PackageOptions.FULL_PACKAGE, label: t('components.table.fields.full_package') },
+      { value: PackageOptions.FLIGHT_ONLY, label: t('components.table.fields.only_flight') },
+      { value: PackageOptions.HOTEL_ONLY, label: t('components.table.fields.only_hotel') },
     ],
     [],
   );
+
+  const roomTypes = useMemo(
+    () => [
+      { value: RoomTypes.SINGLE, label: t('components.table.fields.single') },
+      { value: RoomTypes.DOUBLE, label: t('components.table.fields.double') },
+      { value: RoomTypes.SUITE, label: t('components.table.fields.suite') },
+      { value: RoomTypes.DELUXE, label: t('components.table.fields.deluxe') },
+    ],
+    [],
+  );
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="pb-6">
