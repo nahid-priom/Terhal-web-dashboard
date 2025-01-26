@@ -23,7 +23,6 @@ export function useCreateAgency() {
         variant: 'success',
         description: t('common.message.item_created'),
       });
-      // Invalidate agencies list to refetch data
       queryClient.invalidateQueries({ queryKey: ['agencies'] });
     },
   });

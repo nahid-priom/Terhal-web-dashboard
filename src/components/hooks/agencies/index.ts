@@ -1,5 +1,3 @@
-// hooks/agencies/index.ts
-
 export * from './useAgencies';
 export * from './useAgency';
 export * from './useCreateAgency';

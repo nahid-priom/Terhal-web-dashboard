@@ -1,12 +1,24 @@
 import type { AxiosInstance } from 'axios';
 
-import type { ICreateOffer, ICreateOfferResp, IOfferDetail } from '@/apis/offers';
+import type { ICreateOffer, ICreateOfferResp } from '@/apis/offers';
 
 export interface IRequest {
   id: string;
   name: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface IRequestDetail {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IGetRequestById {
+  data: IRequestSchema;
+  message: string;
 }
 
 interface LocationDetails {
@@ -79,11 +91,11 @@ export default class Requests {
   }
 
   async getDetail(id: string) {
-    return this.axiosInstance.get<IRequest>(`/requests/${id}`);
+    return this.axiosInstance.get<IGetRequestById>(`/requests/${id}`);
   }
 
   async getResponses(id: string) {
-    return this.axiosInstance.get<IOfferDetail[]>(`/requests/${id}/response`);
+    return this.axiosInstance.get<{ data: [] }>(`/requests/${id}/response`);
   }
 
   async update(id: string, payload: Partial<ICreateOffer>) {
@@ -91,7 +103,7 @@ export default class Requests {
   }
 
   async getList(payload: IRequestListPayload) {
-    return this.axiosInstance.post<{ data: IRequest[];meta: any }>(
+    return this.axiosInstance.post<{ data: [];meta: any }>(
       '/requests/list',
       payload,
     );

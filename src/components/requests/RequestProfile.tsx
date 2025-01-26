@@ -1,9 +1,9 @@
 'use client';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React from 'react';
 
-import { useRequests } from '@/components/hooks/requests/useRequest';
+import { useRequest } from '@/components/hooks/requests/useRequest';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import {
@@ -18,11 +18,7 @@ export default function RequestProfile({
   locale: string;
 }) {
   const t = useTranslations('translations');
-  const { request, getRequestById } = useRequests();
-
-  useEffect(() => {
-    getRequestById(requestId);
-  }, []);
+  const { data: request } = useRequest(requestId);
 
   return (
     <div className="mb-8 flex flex-col justify-between rounded-xl bg-[#F9FAFB] p-3 lg:flex-row lg:px-5 lg:py-3">

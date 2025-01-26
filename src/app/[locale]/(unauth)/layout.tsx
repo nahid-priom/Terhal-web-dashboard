@@ -6,6 +6,7 @@ import { unstable_setRequestLocale } from 'next-intl/server';
 
 import { Button } from '@/components/common/button';
 import LanguageSwitcher from '@/components/common/languageSwitcher';
+import ReactQueryProvider from '@/components/common/ReactQueryProvider';
 
 export default function Layout(props: {
   children: React.ReactNode;
@@ -15,7 +16,7 @@ export default function Layout(props: {
   const t = useTranslations('translations');
 
   return (
-    <div>
+    <ReactQueryProvider>
       <div className="relative px-5 text-xl lg:px-0 [&_p]:my-6">
         <div
           className="border-b-solid sticky top-0 z-30  h-[73px]  border-b border-b-[#E4E7EC] bg-white"
@@ -49,8 +50,10 @@ export default function Layout(props: {
             </div>
           </div>
         </div>
-        <div>{props.children}</div>
+        <div>
+          {props.children}
+        </div>
       </div>
-    </div>
+    </ReactQueryProvider>
   );
 }

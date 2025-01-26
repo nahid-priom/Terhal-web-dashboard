@@ -1,27 +1,55 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 
 import useOfferColumns from '../hooks/offers/useColumnOffers';
 import { useOffers } from '../hooks/offers/useOffers';
 import BaseTable from '../panel/BaseTable';
 
 export default function OffersTable({ locale }: { locale: string }) {
-  const { offers, getOffers, meta, loading } = useOffers();
+  const [pagination, setPagination] = useState({ page: 1, take: 10 });
+  const [searchParams, setSearchParams] = useState<{
+    searchTerm: string;
+    fromDate: Date | null;
+    toDate: Date | null;
+  }>({
+    searchTerm: '',
+    fromDate: null,
+    toDate: null,
+  });
+
+  const { data: offersData, isLoading } = useOffers({
+    page: pagination.page,
+    take: pagination.take,
+    searchTerm: searchParams.searchTerm,
+    fromDate: searchParams.fromDate,
+    toDate: searchParams.toDate,
+  });
+
   const columns = useOfferColumns(locale);
-  useEffect(() => {
-    getOffers({ page: meta.page, take: meta.take });
-  }, []);
 
   const handleNextPage = () => {
-    if (meta.hasNextPage) {
-      getOffers({ page: meta.page + 1, take: meta.take });
+    if (offersData?.meta?.hasNextPage) {
+      setPagination(prev => ({ ...prev, page: prev.page + 1 }));
     }
   };
 
   const handlePreviousPage = () => {
-    if (meta.hasPreviousPage) {
-      getOffers({ page: meta.page - 1, take: meta.take });
+    if (offersData?.meta?.hasPreviousPage) {
+      setPagination(prev => ({ ...prev, page: prev.page - 1 }));
     }
+  };
+
+  const handleSearch = ({
+    search,
+    fromDate,
+    toDate,
+  }: {
+    search: string;
+    fromDate: Date | null;
+    toDate: Date | null;
+  }) => {
+    setSearchParams({ searchTerm: search, fromDate, toDate });
+    setPagination(prev => ({ ...prev, page: 1 })); // Reset to the first page
   };
 
   return (
@@ -29,13 +57,18 @@ export default function OffersTable({ locale }: { locale: string }) {
       <BaseTable
         columns={columns}
         dateFilter={true}
-        data={offers}
-        meta={meta}
+        data={offersData?.data || []}
+        meta={offersData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
         locale={locale}
-        loading={loading}
+        loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search, fromDate, toDate }) => getOffers({ page: 1, take: meta.take, searchTerm: search, fromDate, toDate })}
+        SearchAction={({ search, fromDate, toDate }) =>
+          handleSearch({
+            search,
+            fromDate: fromDate || null,
+            toDate: toDate || null,
+          })}
       />
     </div>
   );

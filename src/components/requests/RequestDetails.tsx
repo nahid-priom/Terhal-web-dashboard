@@ -12,8 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/common/dialog';
-import { useOffers } from '@/components/hooks/offers/useOffers';
-import { useRequests } from '@/components/hooks/requests/useRequest';
+import { useRemoveOffer } from '@/components/hooks/offers';
+import { useRequest } from '@/components/hooks/requests/useRequest';
+import { useResponse } from '@/components/hooks/requests/useResponse';
 import RequestInfoCard from '@/components/requests/RequestInfoCard';
 import RequestProfile from '@/components/requests/RequestProfile';
 import { dateFormatterWithMonthLocale, dateWithMonthFormatterLocale } from '@/utils/locale-date';
@@ -42,28 +43,35 @@ export default function RequestDetails({
   locale: string;
 }) {
   const t = useTranslations('translations');
-  const { request, getRequestById, getResponsesById, responses } = useRequests();
 
-  const { deleteOffer } = useOffers();
+  const { data: request } = useRequest(requestId);
+  const { data: responses, refetch } = useResponse(requestId);
+
+  const { mutate: removeOffer } = useRemoveOffer();
   const [selectedResponseId, setSelectedResponseId] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
   }, []);
-  useEffect(() => {
-    getRequestById(requestId);
-    getResponsesById(requestId);
-  }, []);
 
   const handleConfirmDelete = async () => {
-    if (!selectedResponseId) { return; }
-    await deleteOffer(selectedResponseId);
-    await getResponsesById(requestId);
+    if (!selectedResponseId) {
+      return;
+    }
+    await removeOffer(selectedResponseId, {
+      onSuccess: () => {
+        refetch();
+      },
+      onError: (error) => {
+        console.error('Error deleting response:', error);
+      },
+    });
+
+    // Close the modal
     setSelectedResponseId(null);
   };
 
-  // Pass the ID of the response we want to delete instead of forcing null
   const openDeleteModal = (responseId: string) => {
     setSelectedResponseId(responseId);
   };
@@ -76,7 +84,7 @@ export default function RequestDetails({
             {t('components.table.fields.customerRequest')}
           </div>
 
-          {(!responses || responses.length === 0 && role === 'agency') && (
+          {((!responses || responses.length === 0) && role === 'agency') && (
             <Link href={`/${locale}/panel/requests/${requestId}/response/new`}>
               <Button className="bg-[#497D83]">
                 {t('components.table.fields.response')}
@@ -90,7 +98,7 @@ export default function RequestDetails({
         </div>
       </div>
 
-      {(!responses || responses.length === 0 && role === 'agency') && (
+      {((!responses || responses.length === 0) && role === 'agency') && (
         <div className="my-3">
           <div className="rounded-xl bg-[#F9FAFB] p-5">
             <div className="flex flex-col items-center justify-center gap-3">
@@ -122,8 +130,8 @@ export default function RequestDetails({
           </div>
         </div>
       )}
-      {(responses && responses.length > 0) && responses.map(response => (
-        <>
+      {(responses && responses.length > 0) && responses.map((response: any) => (
+        <React.Fragment key={response.id}>
           <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
             <div>
               Your Response
@@ -131,18 +139,18 @@ export default function RequestDetails({
             {
               role === 'agency' && (
                 <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-                  <Link href={`/${locale}/panel/requests/${requestId}/response/${response.id}`}>
+                  <Link href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}>
                     <Edit />
                   </Link>
 
-                  <div onClick={() => openDeleteModal(response.id)}>
+                  <div onClick={() => openDeleteModal(response?.id)}>
                     <TrashIcon borderColor="#667085" />
                   </div>
                 </div>
               )
             }
           </div>
-          <div className="mb-10 rounded-2xl border	border-[#F2F4F7] bg-white p-4">
+          <div className="mb-10 rounded-2xl border border-[#F2F4F7] bg-white p-4">
             <div className="mb-6">
               <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
                 {t('components.table.fields.travel_destination')}
@@ -151,13 +159,13 @@ export default function RequestDetails({
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
                     title={t('components.table.fields.from_where')}
-                    message={locale === 'ar' ? response?.from.labelAr : response?.from.label}
+                    message={locale === 'ar' ? response?.from?.labelAr : response?.from?.label}
                   />
                 </div>
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
                     title={t('components.table.fields.to_where')}
-                    message={locale === 'ar' ? response?.to.labelAr : response?.to.label}
+                    message={locale === 'ar' ? response?.to?.labelAr : response?.to?.label}
                   />
                 </div>
               </div>
@@ -198,7 +206,7 @@ export default function RequestDetails({
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={t('components.table.fields.numberOfAdults')}
-                      message={`${request?.travelers.adult} ${t('components.table.fields.adult_type')}`}
+                      message={`${request?.travelers?.adult} ${t('components.table.fields.adult_type')}`}
                     />
                   </div>
                 )}
@@ -207,7 +215,7 @@ export default function RequestDetails({
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={t('components.table.fields.numberOfChildren')}
-                      message={`${request?.travelers.children} ${t('components.table.fields.children_type')}`}
+                      message={`${request?.travelers?.children} ${t('components.table.fields.children_type')}`}
                     />
                   </div>
                 )}
@@ -216,7 +224,7 @@ export default function RequestDetails({
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={t('components.table.fields.numberOfInfant')}
-                      message={`${request?.travelers.infant} ${t('components.table.fields.infant_type')}`}
+                      message={`${request?.travelers?.infant} ${t('components.table.fields.infant_type')}`}
                     />
                   </div>
                 )}
@@ -231,7 +239,7 @@ export default function RequestDetails({
                 <div className="w-full lg:w-1/4">
                   <RequestInfoCard
                     title={t('components.table.fields.price')}
-                    message={response.totalPrice}
+                    message={response?.totalPrice}
                   />
                 </div>
               </div>
@@ -244,7 +252,7 @@ export default function RequestDetails({
                   {t('components.table.fields.airline_company')}
                 </div>
 
-                {response.servicesIncluded.flights.map(flight => (
+                {response?.servicesIncluded?.flights.map((flight: any) => (
                   <div className="w-full py-3 lg:w-1/2" key={flight.id}>
                     <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
                       {flight.flightType === 'departure' ? t('components.table.fields.departure_flight') : t('components.table.fields.inbound_flight')}
@@ -334,7 +342,7 @@ export default function RequestDetails({
 
                       <div className="px-3 py-4">
                         {flight.segments.map((segment: any, index: any) => (
-                          <div>
+                          <React.Fragment key={index}>
                             <div className="mb-3">
                               <div className="text-xs font-normal text-[#888888]">
                                 {dateFormatterWithMonthLocale(
@@ -386,7 +394,7 @@ export default function RequestDetails({
                                 {/* </div> */}
                               </div>
                             )}
-                          </div>
+                          </React.Fragment>
                         ))}
                       </div>
                     </div>
@@ -521,7 +529,7 @@ export default function RequestDetails({
               </div>
             </div>
           </div>
-        </>
+        </React.Fragment>
       ))}
 
       <Dialog open={!!selectedResponseId} onOpenChange={() => setSelectedResponseId(null)}>

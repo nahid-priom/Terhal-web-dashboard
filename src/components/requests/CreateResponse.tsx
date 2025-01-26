@@ -13,7 +13,8 @@ import SelectOption from '@/components/common/selectOption';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
-import { useRequests } from '@/components/hooks/requests/useRequest';
+import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
+import { useRequest } from '@/components/hooks/requests';
 import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import RequestCard from '@/components/requests/RequestCard';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
@@ -23,17 +24,16 @@ import CreateResponseSchema from '@/validations/CreateResponseSchema';
 import { Button } from '../common/button';
 import { Form } from '../common/form';
 import { Label } from '../common/label';
-import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, Return } from '../icons';
 
 export default function CreateResponse({ requestId, locale }: { requestId: string;locale: string }) {
-  const { loading, createOffer } = useOffers();
+  const createOffer = useCreateOffer();
   const { getHotelsByCity, hotels } = useHotels();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
-  const { request, getRequestById } = useRequests();
+  const { data: request } = useRequest(requestId);
 
   const router = useRouter();
   const { toast } = useToast();
@@ -46,11 +46,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     resolver: yupResolver(CreateResponseSchema()),
   });
 
-  useEffect(() => {
-    if (requestId) {
-      getRequestById(requestId);
-    }
-  }, [requestId]);
   useEffect(() => {
     if (request?.to?.code) {
       getHotelsByCity(request.to.code);
@@ -95,7 +90,8 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     }
 
     try {
-      await createOffer(payload);
+      await createOffer.mutateAsync(payload);
+
       router.push(`/${locale}/panel/requests/${requestId}`);
       toast({
         variant: 'success',
@@ -253,7 +249,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>Create Response</div>
               <Button
-                disabled={loading}
                 type="submit"
               >
                 {t('common.buttons.create')}

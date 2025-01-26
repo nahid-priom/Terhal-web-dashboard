@@ -22,6 +22,31 @@ export interface ICreateOffer {
   request: any;
 }
 
+export interface ICreateOfferResp {
+  data: {
+    name: string;
+    price: {
+      adult: number;
+      children: number;
+      infant: number;
+    };
+    from: string;
+    to: string;
+    startDate: any;
+    endDate: any;
+    expiredHours: number;
+    totalPrice: number;
+    description: any;
+    offerType: any;
+    agency?: string;
+    images: string[];
+    status: 'active' | 'deactive';
+    servicesIncluded: any;
+    request: any;
+  };
+  message: string;
+}
+
 export interface IOfferSchema {
   id: string;
   name: string;
@@ -239,6 +264,12 @@ export interface IOfferDetail {
     };
   };
 }
+
+export interface IGetOfferById {
+  data: IOfferDetail;
+  message: string;
+}
+
 interface IOfferListPayload {
   pagination?: {
     page: number;
@@ -265,7 +296,7 @@ export default class Offers {
   }
 
   async getDetail(id: string) {
-    return this.axiosInstance.get<IOfferDetail>(`/offers/${id}`);
+    return this.axiosInstance.get<IGetOfferById>(`/offers/${id}`);
   }
 
   async update(id: string, payload: Partial<ICreateOffer>) {
@@ -273,7 +304,11 @@ export default class Offers {
   }
 
   async getList(payload: IOfferListPayload) {
-    return this.axiosInstance.post<{ data: IOfferDetail[];meta: any }>(
+    return this.axiosInstance.post<{
+      length: number;
+      data: IOfferDetail[];
+      meta: any;
+    }>(
       '/offers/list',
       payload,
     );

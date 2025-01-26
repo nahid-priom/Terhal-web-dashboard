@@ -8,7 +8,7 @@ const usersApi = new Users(axiosInstance);
 
 export function usePublicAgency(id?: string) {
   return useQuery<IUserSchema, Error, IUserSchema, readonly [string, string | undefined]>({
-    queryKey: ['public-agency', id] as const,
+    queryKey: ['agency', id] as const,
     queryFn: async () => {
       if (!id) {
         throw new Error('No agency ID provided');

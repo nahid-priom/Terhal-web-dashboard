@@ -1,10 +1,7 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Header } from '@/components/common/header';
-import { useOffers } from '@/components/hooks/offers/useOffers';
 import EditResponseForm from '@/components/requests/EditResponseForm';
 
 interface EditResponsePageProps {
@@ -18,12 +15,7 @@ interface EditResponsePageProps {
 export default function EditResponsePage({
   params: { locale, responseId, requestId },
 }: EditResponsePageProps) {
-  const { getOfferById, offer } = useOffers();
   const t = useTranslations('translations');
-
-  useEffect(() => {
-    getOfferById(responseId);
-  }, []);
 
   return (
     <>
@@ -34,7 +26,9 @@ export default function EditResponsePage({
         type="back"
       />
 
-      <div className="w-full px-6 py-[28px]">{offer && <EditResponseForm offer={offer} locale={locale} requestId={requestId} getResponseById={getOfferById} />}</div>
+      <div className="w-full px-6 py-[28px]">
+        <EditResponseForm responseId={responseId} locale={locale} requestId={requestId} />
+      </div>
     </>
   );
 }
