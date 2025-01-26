@@ -17,6 +17,7 @@ import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
+import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
@@ -25,7 +26,6 @@ import { Button } from '../common/button';
 import { Form } from '../common/form';
 import { Label } from '../common/label';
 import { useFileUpload } from '../hooks/files/useUpload';
-import { useOffers } from '../hooks/offers/useOffers';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -36,7 +36,9 @@ const FlightSection = dynamic(
 
 export default function CreateOfferForm(props: any) {
   const locale = props.props;
-  const { loading, createOffer } = useOffers();
+
+  const createOffer = useCreateOffer();
+
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { data: agencies } = useAgencies();
   const { getCategories, categories } = useCategories();
@@ -308,9 +310,9 @@ export default function CreateOfferForm(props: any) {
         delete data?.servicesIncluded.hotel;
       }
 
-      const { ...rest } = { ...data, images: avatars };
+      const payload = { ...data, images: avatars };
+      await createOffer.mutateAsync(payload);
 
-      await createOffer({ ...rest });
       router.push(`/${locale}/panel/offers`);
 
       toast({
@@ -371,7 +373,6 @@ export default function CreateOfferForm(props: any) {
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
               <Button
-                disabled={loading}
                 type="submit"
                 variant="default"
                 size="default"

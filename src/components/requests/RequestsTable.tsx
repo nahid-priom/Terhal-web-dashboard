@@ -1,6 +1,7 @@
 'use client';
+
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { Button } from '@/components/common/button';
 import {
@@ -12,19 +13,29 @@ import {
   DialogTitle,
 } from '@/components/common/dialog';
 import { StatusFilter } from '@/components/common/statusFilter';
+import { toast } from '@/components/hooks/common/use-toast';
 import useRequestColumns from '@/components/hooks/requests/useColumnRequest';
-import { useRequests } from '@/components/hooks/requests/useRequest';
+import { useRemoveRequest } from '@/components/hooks/requests/useRemoveRequest';
+import { useRequests } from '@/components/hooks/requests/useRequests';
 
 import BaseTable from '../panel/BaseTable';
 
 export default function RequestsTable({ locale }: { locale: string }) {
-  const { requests, getRequests, meta, deleteRequest } = useRequests();
   const t = useTranslations('translations');
+  const [status, setStatus] = useState('');
+  const [pagination, setPagination] = useState({ page: 1, take: 10 });
+  const [searchParams, setSearchParams] = useState<{
+    searchTerm: string;
+    fromDate: Date | null;
+    toDate: Date | null;
+  }>({
+    searchTerm: '',
+    fromDate: null,
+    toDate: null,
+  });
 
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
-  const [status, setStatus] = useState('');
 
-  // Define filter options
   const statusOptions = [
     { label: 'All', value: '' },
     { label: 'Responded', value: 'responded' },
@@ -32,38 +43,60 @@ export default function RequestsTable({ locale }: { locale: string }) {
     { label: 'Expired', value: 'expired' },
   ];
 
-  const columns = useRequestColumns(locale, (requestId) => {
-    setSelectedRequestId(requestId);
+  const { mutate: removeRequest } = useRemoveRequest();
+
+  const { data: requestsData, isLoading } = useRequests({
+    page: pagination.page,
+    take: pagination.take,
+    searchTerm: searchParams.searchTerm,
+    fromDate: searchParams.fromDate,
+    toDate: searchParams.toDate,
+    status,
   });
 
-  useEffect(() => {
-    getRequests({ page: meta.page, take: meta.take });
-  }, []);
+  const columns = useRequestColumns(locale, setSelectedRequestId);
 
   const handleNextPage = () => {
-    if (meta.hasNextPage) {
-      getRequests({ page: meta.page + 1, take: meta.take });
+    if (requestsData?.meta?.hasNextPage) {
+      setPagination(prev => ({ ...prev, page: prev.page + 1 }));
     }
   };
 
   const handlePreviousPage = () => {
-    if (meta.hasPreviousPage) {
-      getRequests({ page: meta.page - 1, take: meta.take });
+    if (requestsData?.meta?.hasPreviousPage) {
+      setPagination(prev => ({ ...prev, page: prev.page - 1 }));
     }
+  };
+
+  const handleSearch = ({
+    search,
+    fromDate,
+    toDate,
+  }: {
+    search: string;
+    fromDate: Date | null;
+    toDate: Date | null;
+  }) => {
+    setSearchParams({ searchTerm: search, fromDate, toDate });
+    setPagination(prev => ({ ...prev, page: 1 }));
   };
 
   const handleConfirmDelete = async () => {
     if (!selectedRequestId) { return; }
 
-    await deleteRequest(selectedRequestId);
-    setSelectedRequestId(null);
+    removeRequest(selectedRequestId, {
+      onSuccess: () => {
+        toast({ variant: 'success', description: t('common.message.item_removed') });
+      },
+      onError: (error: any) => {
+        console.error('Error deleting request:', error);
+      },
+    });
 
-    getRequests({ page: meta.page, take: meta.take });
+    setSelectedRequestId(null);
+    await requestsData;
   };
 
-  useEffect(() => {
-    getRequests({ page: meta.page, take: meta.take, status });
-  }, [status]);
   return (
     <div className="px-6 py-9">
       <StatusFilter
@@ -71,27 +104,25 @@ export default function RequestsTable({ locale }: { locale: string }) {
         setStatus={setStatus}
         options={statusOptions}
       />
+
       <BaseTable
         columns={columns}
         dateFilter={true}
-        data={requests}
+        data={requestsData?.data || []}
+        meta={requestsData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
         locale={locale}
-        meta={meta}
+        loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search }) => getRequests({
-          page: 1,
-          take: meta.take,
-          searchTerm: search,
-          status,
-        })}
+        SearchAction={({ search, fromDate, toDate }) =>
+          handleSearch({
+            search,
+            fromDate: fromDate || null,
+            toDate: toDate || null,
+          })}
       />
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog
-        open={!!selectedRequestId}
-        onOpenChange={() => setSelectedRequestId(null)}
-      >
+      <Dialog open={!!selectedRequestId} onOpenChange={() => setSelectedRequestId(null)}>
         <DialogContent className="bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold">
@@ -99,12 +130,11 @@ export default function RequestsTable({ locale }: { locale: string }) {
             </DialogTitle>
             <DialogDescription>
               <p className="text-sm">{t('common.message.delete_des')}</p>
-
-              <div className="mt-6 flex w-full flex-col space-y-3">
+              <div className="mt-6 flex flex-col space-y-3">
                 <DialogClose className="w-full">
                   <Button
                     variant="outline"
-                    className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
+                    className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
                     onClick={handleConfirmDelete}
                   >
                     {t('common.buttons.delete')}
@@ -113,7 +143,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
                 <DialogClose className="w-full">
                   <Button
                     variant="outline"
-                    className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
+                    className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB]"
                   >
                     {t('common.buttons.cancel')}
                   </Button>

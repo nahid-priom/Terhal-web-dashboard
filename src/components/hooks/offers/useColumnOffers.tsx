@@ -6,13 +6,20 @@ import { useMemo } from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
 import { Switch } from '@/components/common/switch';
+import { useUpdateOffer } from '@/components/hooks/offers/useUpdateOffer';
 import { Eye } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { useOffers } from './useOffers';
 
 export default function useOfferColumns(locale: string) {
-  const { updateOffer, getOffers, meta, offers } = useOffers();
+  const updateOffer = useUpdateOffer();
+
+  const offersQuery = useOffers({
+    page: 1,
+    take: 10,
+  });
+
   const t = useTranslations('translations');
 
   const columns = useMemo(
@@ -35,7 +42,6 @@ export default function useOfferColumns(locale: string) {
         {
           accessorKey: 'startDate',
           header: t('components.table.fields.date'),
-
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(row.original.startDate as unknown as Date, locale)}
@@ -74,13 +80,20 @@ export default function useOfferColumns(locale: string) {
             <Switch
               checked={row.original.status === 'active'}
               onCheckedChange={async () => {
-                // Toggle status in the UI immediately
-                row.original.status = row.original.status === 'active' ? 'deactive' : 'active';
-                await updateOffer(row.original.id, {
-                  status: row.original.status,
-                });
-                // Refresh data
-                await getOffers({ page: meta.page, take: meta.take });
+                try {
+                  // Optimistically update the status in the UI
+                  const newStatus = row.original.status === 'active' ? 'deactive' : 'active';
+
+                  await updateOffer.mutateAsync({
+                    id: row.original.id,
+                    data: { status: newStatus },
+                  });
+
+                  offersQuery.refetch();
+                }
+                catch (error: any) {
+                  console.error('Error updating offer status:', error);
+                }
               }}
             />
           ),
@@ -97,7 +110,7 @@ export default function useOfferColumns(locale: string) {
           ),
         },
       ] as ColumnDef<IOfferDetail>[],
-    [locale, updateOffer, getOffers, meta.page, meta.take, offers], // Updated dependencies
+    [locale, updateOffer, offersQuery, t], // Dependencies
   );
 
   return columns;

@@ -12,7 +12,6 @@ export function useRemoveAgency() {
   const t = useTranslations('translations');
   const queryClient = useQueryClient();
 
-  // UseMutation with proper generics
   return useMutation<void, Error, string>({
     mutationFn: async (id: string): Promise<void> => {
       await usersApi.removeAgency(id);
@@ -22,11 +21,7 @@ export function useRemoveAgency() {
         variant: 'success',
         description: t('common.message.item_removed'),
       });
-      // Invalidate the 'agencies' query to refresh data
       queryClient.invalidateQueries({ queryKey: ['agencies'] });
     },
-    // onError: (error: Error) => {
-    //   handleReactQueryError(error, toast, t('common.message.error_occurred'));
-    // },
   });
 }

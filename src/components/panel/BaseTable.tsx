@@ -27,21 +27,13 @@ import {
 } from '../common/table';
 import { Search } from '../icons';
 
-/**
- * Expanded Meta interface to include all properties actually used in `meta`.
- * No logic changed, only type definitions updated to avoid TS errors.
- */
 interface Meta {
   page: number;
+  take?: number;
+  itemCount?: number;
   pageCount: number;
   hasPreviousPage: boolean;
   hasNextPage: boolean;
-  /**
-   * Optional additional fields if your `meta` may contain them
-   * (like `take` or `itemCount`). Adjust or remove if not needed.
-   */
-  take?: number;
-  itemCount?: number;
 }
 
 interface DataTableProps<TData, TValue> {
@@ -60,10 +52,6 @@ interface DataTableProps<TData, TValue> {
   locale: any;
   loading?: boolean;
   fetching?: boolean;
-  /**
-   * `meta` is now typed with all possible fields
-   * (`take`, `itemCount`, etc. are optional).
-   */
   meta?: Meta;
   onNextPage: () => void;
   onPreviousPage: () => void;

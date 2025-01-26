@@ -27,11 +27,7 @@ export function useUpdateAgency() {
         variant: 'success',
         description: t('common.message.item_updated'),
       });
-      // Invalidate the 'agencies' query to refresh data
       queryClient.invalidateQueries({ queryKey: ['agencies'] });
     },
-    // onError: (error: Error) => {
-    //   handleReactQueryError(error, toast, t('common.message.error_occurred'));
-    // },
   });
 }

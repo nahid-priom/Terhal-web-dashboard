@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { Skeleton } from '@/components/common/skeleton';
 import { useCategories } from '@/components/hooks/categories/useCategories';
-import { useOffers } from '@/components/hooks/offers/useOffers';
+import { usePublicOffers } from '@/components/hooks/offers/usePublicOffer';
 
 import CategoryCard from './CategoryCard';
 import OfferCard from './OfferCard';
@@ -15,7 +15,7 @@ interface OffersWrapProps {
 }
 
 export default function OffersWrap({ agency, locale }: OffersWrapProps) {
-  const { offers, getOffers, meta, loading: globalLoading } = useOffers();
+  const { offers, getOffers, meta, loading: globalLoading } = usePublicOffers();
   const { getCategories, categories, loading: categoryLoading } = useCategories();
 
   const observerRef = useRef<HTMLDivElement | null>(null);

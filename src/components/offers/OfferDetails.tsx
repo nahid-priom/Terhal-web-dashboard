@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
+import { useOffer } from '@/components/hooks/offers/useOffer';
+import { useRemoveOffer } from '@/components/hooks/offers/useRemoveOffer';
+import { useUpdateOffer } from '@/components/hooks/offers/useUpdateOffer';
 import { dateFormatterWithMonthLocale, dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { Button } from '../common/button';
@@ -19,7 +22,6 @@ import {
   DialogTrigger,
 } from '../common/dialog';
 import { Switch } from '../common/switch';
-import { useOffers } from '../hooks/offers/useOffers';
 import { Airplane, AirplaneOutline, Edit } from '../icons';
 import { TrashIcon } from '../icons/Icons';
 import OfferInfoCard from './OfferInfoCard';
@@ -31,7 +33,9 @@ export default function OfferDetails({
   offerId: string;
   locale: string;
 }) {
-  const { offer, getOfferById, deleteOffer, loading, updateOffer } = useOffers();
+  const { data: offer, isLoading: offerLoading } = useOffer(offerId);
+  const { mutateAsync: updateOffer } = useUpdateOffer();
+  const { mutate: removeOffer } = useRemoveOffer();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -41,19 +45,37 @@ export default function OfferDetails({
     setSelectedImage(image);
   };
 
+  const handleStatusToggle = async () => {
+    if (!offer) { return; }
+    await updateOffer({
+      id: offerId,
+      data: { status: offer.status === 'active' ? 'deactive' : 'active' },
+    });
+  };
+
+  const handleDeleteOffer = () => {
+    removeOffer(offerId, {
+      onSuccess: () => {
+        router.push(`/${locale}/panel/offers`);
+      },
+      onError: (error: any) => {
+        console.error('Error deleting offer:', error);
+      },
+    });
+  };
+
   const closeModal = () => {
     setSelectedImage(null);
   };
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
-    getOfferById(offerId);
   }, []);
 
   return (
     <Dialog>
-      <div className="rounded-2xl border border-[#F2F4F7]	bg-[#FCFCFD]">
-        <div className="flex items-center justify-between border-b	border-[#F2F4F7] px-6 py-3">
+      <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
+        <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
           <div>
             {' '}
             {offer?.name ?? ''}
@@ -69,28 +91,17 @@ export default function OfferDetails({
             </Link>
             <DialogTrigger>
               <Button
-                disabled={loading}
                 variant="dangerOutline"
+                disabled={offerLoading}
               >
                 <TrashIcon borderColor="#F04438" />
                 {t('common.buttons.delete')}
               </Button>
             </DialogTrigger>
 
-            <Button
-              variant="outline"
-            >
-              {offer?.status && offer?.status === 'active' ? t('common.buttons.active') : t('common.buttons.deactive')}
-              <Switch
-                checked={offer?.status === 'active'}
-                onCheckedChange={async () => {
-                  await updateOffer(offerId, {
-                    status: offer?.status === 'active' ? 'deactive' : 'active',
-                  });
-
-                  await getOfferById(offerId);
-                }}
-              />
+            <Button variant="outline">
+              {offer?.status === 'active' ? t('common.buttons.active') : t('common.buttons.deactive')}
+              <Switch checked={offer?.status === 'active'} onCheckedChange={handleStatusToggle} />
             </Button>
           </div>
         </div>
@@ -452,10 +463,7 @@ export default function OfferDetails({
             <div className="mt-[24px] w-full space-y-3">
               <DialogClose className="w-full">
                 <Button
-                  onClick={() => {
-                    deleteOffer(offerId);
-                    router.push(`/${locale}/panel/offers`);
-                  }}
+                  onClick={handleDeleteOffer}
                   variant="dangerOutline"
                   className="w-full"
                 >

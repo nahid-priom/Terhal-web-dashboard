@@ -1,9 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 
-import { usePublicAgency } from '@/components/hooks/agencies/usePublicAgency'; // Updated hook
+import { usePublicAgency } from '@/components/hooks/agencies';
 import { Left, Share } from '@/components/icons';
 import OffersWrap from '@/components/unauth/common/OffersWrap';
 
@@ -14,13 +13,10 @@ interface AgencyDetailProps {
 }
 
 export default function AgencyDetail({ agencyId, locale, offerId }: AgencyDetailProps) {
-  const { data: agency, refetch: refetchAgency } = usePublicAgency(agencyId);
+  const { data: agency } = usePublicAgency(agencyId);
+
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
-
-  useEffect(() => {
-    refetchAgency();
-  }, []);
 
   return (
     <div className="relative">

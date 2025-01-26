@@ -3,14 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
-import { useOffers } from '@/components/hooks/offers/useOffers';
+import { usePublicOffers } from '@/components/hooks/offers/usePublicOffer';
 import Footer from '@/components/unauth/common/landing/Footer';
 import HeroSection from '@/components/unauth/common/landing/HeroSection';
 import JoinUsSection from '@/components/unauth/common/landing/JoinUsSection';
 import OffersSection from '@/components/unauth/common/landing/OffersSection';
 
 export default function LandingWrap({ locale }: { locale: string }) {
-  const { offers, getOffers, loading } = useOffers();
+  const { offers, getOffers, loading } = usePublicOffers();
   const t = useTranslations('translations');
 
   useEffect(() => {

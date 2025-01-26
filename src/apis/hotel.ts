@@ -12,8 +12,6 @@ export interface IHotel {
   updatedAt: string;
 }
 
-// src/apis/hotel.ts
-
 export default class Hotels {
   private axiosInstance: AxiosInstance;
 
@@ -21,7 +19,6 @@ export default class Hotels {
     this.axiosInstance = axiosInstance;
   }
 
-  // Fetch a list of hotels with optional pagination and filters
   async getHotelsList() {
     return this.axiosInstance.get<IHotel[]>('/hotels');
   }
