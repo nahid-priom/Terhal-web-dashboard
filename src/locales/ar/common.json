@@ -225,7 +225,11 @@
           "foods": "Foods",
           "ticket_details" : "Ticket details",
           "departure_details" : "Departure details",
-          "arrival_details" : "Arrival details"
+          "arrival_details" : "Arrival details",
+          "single": "فردي",
+          "double": "مزدوج",
+          "suite": "جناح",
+          "deluxe": "فاخر"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
