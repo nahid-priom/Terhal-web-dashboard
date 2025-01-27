@@ -1,86 +1,56 @@
 'use client';
+import React from 'react';
 
-import { useTranslations } from 'next-intl';
-import React, { useCallback } from 'react';
-
-import { Button } from '@/components/common/button';
-import { Header } from '@/components/common/header';
 import { Spinner } from '@/components/common/loading';
 import { useMe } from '@/components/hooks/auth/useMe';
 import RequestsTable from '@/components/requests/RequestsTable';
 
-interface RequestsListPageProps {
-  params: {
-    locale: string;
-  };
-}
-
-interface OnlineStateProps {
-  t: any;
-  handleChangeToOffline: () => void;
-  locale: string;
-}
-
-const OnlineState = ({ t, handleChangeToOffline, locale }: OnlineStateProps) => (
-  <>
-    <Header
-      title={t('pages.request.title')}
-      locale={locale}
-      buttonLabel=" Change to Offline"
-      onButtonClick={handleChangeToOffline}
-    />
-
-    <div className="w-full">
-      <RequestsTable locale={locale} />
-    </div>
-  </>
+const Header = ({
+  onChangeStatus,
+}: {
+  onChangeStatus: () => void;
+}) => (
+  <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
+    <p className="text-xl font-medium">Requests</p>
+    <button
+      className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
+      onClick={onChangeStatus}
+    >
+      Change to Offline
+    </button>
+  </div>
 );
 
-interface OfflineStateProps {
-  t: any;
-  handleChangeToOnline: () => void;
-}
-
-const OfflineState = ({ t, handleChangeToOnline }: OfflineStateProps) => (
+const OfflinePrompt = ({
+  onChangeStatus,
+}: {
+  onChangeStatus: () => void;
+}) => (
   <div className="flex h-[70vh] items-center justify-center">
     <div className="flex flex-col items-center gap-3">
-      <Button variant="default" onClick={handleChangeToOnline}>
+      <button
+        className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
+        onClick={onChangeStatus}
+      >
         Change to Online
-      </Button>
-      <p>{t('pages.request.offline_message')}</p>
+      </button>
+      <div>To see the requests, you should be online.</div>
     </div>
   </div>
 );
 
-const debounce = <T extends (...args: any[]) => any>(func: T, delay: number) => {
-  let timer: NodeJS.Timeout;
-  return (...args: Parameters<T>): void => {
-    clearTimeout(timer);
-    timer = setTimeout(() => func(...args), delay);
-  };
-};
-
-export default function RequestsListPage({ params: { locale } }: RequestsListPageProps) {
-  const t = useTranslations('translations');
+export default function RequestsListPage({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
   const { me, onUpdateUser, loading } = useMe(locale);
 
-  const handleChangeToOnline = useCallback(
-    debounce(async () => {
-      if (me?.id) {
-        await onUpdateUser(me.id, { isOnline: true });
-      }
-    }, 300),
-    [me, onUpdateUser],
-  );
-
-  const handleChangeToOffline = useCallback(
-    debounce(async () => {
-      if (me?.id) {
-        await onUpdateUser(me.id, { isOnline: false });
-      }
-    }, 300),
-    [me, onUpdateUser],
-  );
+  const handleStatusChange = async (isOnline: boolean) => {
+    if (me?.id) {
+      await onUpdateUser(me.id, { isOnline });
+    }
+  };
 
   if (loading) {
     return (
@@ -90,22 +60,19 @@ export default function RequestsListPage({ params: { locale } }: RequestsListPag
     );
   }
 
-  if (!me) {
-    return (
-      <div className="flex h-[70vh] items-center justify-center">
-        <p>User not found</p>
-      </div>
-    );
-  }
-
   return (
     <div>
-      {me.isOnline
+      {me?.isOnline
         ? (
-            <OnlineState t={t} handleChangeToOffline={handleChangeToOffline} locale={locale} />
+            <>
+              <Header onChangeStatus={() => handleStatusChange(false)} />
+              <div className="w-full">
+                <RequestsTable locale={locale} />
+              </div>
+            </>
           )
         : (
-            <OfflineState t={t} handleChangeToOnline={handleChangeToOnline} />
+            <OfflinePrompt onChangeStatus={() => handleStatusChange(true)} />
           )}
     </div>
   );
