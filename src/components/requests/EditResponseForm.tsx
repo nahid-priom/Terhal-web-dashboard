@@ -27,9 +27,10 @@ import { Departure, Edit, Return } from '../icons';
 export default function EditResponseForm({ responseId, locale, requestId }: { responseId: string; locale: string;requestId: string }) {
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
-
+  const { data: hotels } = useHotels(
+    offer?.to?.code || '',
+  );
   const router = useRouter();
-  const { getHotelsByCity, hotels } = useHotels();
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
@@ -38,12 +39,6 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
   const t = useTranslations('translations');
 
   const flights = offer?.servicesIncluded?.flights || [];
-
-  useEffect(() => {
-    if (offer?.to?.code) {
-      getHotelsByCity(offer.to.code);
-    }
-  }, [offer?.to?.code]);
 
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
@@ -347,7 +342,7 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
                     form={form}
                     name="servicesIncluded.hotel.data"
                     label={t('components.table.fields.hotel_name')}
-                    options={hotels}
+                    options={hotels || []}
                     displayValue={hotel => hotel.name}
                     valueKey="id"
                     placeholder="Search for a hotel"
@@ -360,7 +355,6 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
           )}
 
           {(offer?.offerType === 'fullPackage' || offer?.offerType === 'flightOnly') && (
-
             <div>
               <div
                 className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
