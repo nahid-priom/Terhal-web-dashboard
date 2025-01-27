@@ -229,7 +229,8 @@
           "single": "فردي",
           "double": "مزدوج",
           "suite": "جناح",
-          "deluxe": "فاخر"
+          "deluxe": "فاخر",
+          "messages": "رسائل"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

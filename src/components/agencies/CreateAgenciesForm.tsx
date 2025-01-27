@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 
 import { FloatingInput } from '@/components/common/floatingInput';
 import { useCreateAgency } from '@/components/hooks/agencies';
+import { useToast } from '@/components/hooks/common/use-toast';
 import { useFileUpload } from '@/components/hooks/files/useUpload';
 import CreateAgencySchema from '@/validations/CreateAgencySchema';
 
@@ -22,6 +23,7 @@ interface CreateAgenciesFormProps {
 export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) {
   const createAgency = useCreateAgency(); // New hook for creating an agency
   const router = useRouter();
+  const { toast } = useToast();
 
   const [image, setImage] = useState('');
   const [avatar, setAvatar] = useState('');
@@ -67,7 +69,10 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
       router.push(`/${locale}/panel/agencies`);
     }
     catch (error: any) {
-      console.error('Failed to create agency:', error?.message || error);
+      toast({
+        variant: 'error',
+        description: error?.response?.data?.error,
+      });
     }
   };
 

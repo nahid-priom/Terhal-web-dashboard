@@ -229,7 +229,8 @@
           "single": "Single",
           "double": "Double",
           "suite": "Suite",
-          "deluxe": "Deluxe"
+          "deluxe": "Deluxe",
+          "messages": "Messages"
         },
         "emptyMessage": "No data available"
       }
