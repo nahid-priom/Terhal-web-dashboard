@@ -97,7 +97,6 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       });
 
       await refetchAgency();
-
       router.push(`/${locale}/panel/agencies/${agencyId}`);
     }
     catch (error: any) {
@@ -128,6 +127,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </Button>
             <Button
               type="submit"
+              disabled={!banner || !avatar}
             >
               {t('common.buttons.update')}
             </Button>
