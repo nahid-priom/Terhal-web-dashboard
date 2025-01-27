@@ -28,13 +28,14 @@ import { Departure, Plus, Return } from '../icons';
 
 export default function CreateResponse({ requestId, locale }: { requestId: string;locale: string }) {
   const createOffer = useCreateOffer();
-  const { getHotelsByCity, hotels } = useHotels();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const { data: request } = useRequest(requestId);
-
+  const { data: hotels } = useHotels(
+    request?.to?.code || '',
+  );
   const router = useRouter();
   const { toast } = useToast();
   const t = useTranslations('translations');
@@ -46,11 +47,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     resolver: yupResolver(CreateResponseSchema()),
   });
 
-  useEffect(() => {
-    if (request?.to?.code) {
-      getHotelsByCity(request.to.code);
-    }
-  }, [request?.to?.code]);
   const onSubmit = async (data: any) => {
     const { from, to, startDate, endDate, offerType } = request || {};
     const { description, expiredHours, totalPrice, servicesIncluded } = data;
@@ -298,7 +294,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                           form={form}
                           name="servicesIncluded.hotel.data"
                           label={t('components.table.fields.hotel_name')}
-                          options={hotels}
+                          options={hotels || []}
                           displayValue={hotel => hotel.name}
                           valueKey="id"
                           placeholder="Search for a hotel"

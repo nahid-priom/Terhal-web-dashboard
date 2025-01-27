@@ -61,7 +61,6 @@ export const useEmployee = () => {
       });
     }
     catch (error: any) {
-      console.error(error);
       toast({
         variant: 'error',
         type: 'foreground',

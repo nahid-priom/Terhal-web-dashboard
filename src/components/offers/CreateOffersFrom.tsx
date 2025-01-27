@@ -44,7 +44,6 @@ export default function CreateOfferForm(props: any) {
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { data: agencies } = useAgencies();
   const { getCategories, categories } = useCategories();
-  const { getHotelsByCity, hotels } = useHotels();
   const { cities, getCities } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
@@ -153,6 +152,10 @@ export default function CreateOfferForm(props: any) {
     setRole(storedRole || 'agency');
     getCategories();
   }, []);
+
+  const { data: hotels } = useHotels(
+    form.watch('toCode') || '',
+  );
 
   const uploadFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -294,10 +297,6 @@ export default function CreateOfferForm(props: any) {
       });
     }
   }, [form, getReturnFlights, toast, t]);
-
-  const fetchHotelsByCity = useCallback(async (cityCode: string) => {
-    await getHotelsByCity(cityCode);
-  }, [getHotelsByCity]);
 
   const handleDelete = useCallback((image: string) => {
     setImages(prevImages => prevImages.filter(img => img !== image));
@@ -529,7 +528,6 @@ export default function CreateOfferForm(props: any) {
                         cities={cities.to || []}
                         locale={locale}
                         getCities={(search: any) => getCities('to', search)}
-                        getHotelsByCity={fetchHotelsByCity}
                         label={t('components.table.fields.to_where')}
                       />
                     </div>
@@ -624,7 +622,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="servicesIncluded.hotel.data"
                         label={t('components.table.fields.hotel_name')}
-                        options={hotels}
+                        options={hotels || []}
                         displayValue={hotel => hotel.name}
                         valueKey="id"
                         placeholder="Search for a hotel"

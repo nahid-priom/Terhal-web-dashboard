@@ -43,7 +43,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { data: agencies } = useAgencies();
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
-  const { getHotelsByCity, hotels } = useHotels();
   const { getFlights, updateFlight, flights: amadeusFlights, loading: flightLoading } = useFlights();
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
 
@@ -102,9 +101,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     setImagesId(prev => prev.filter((_, idx) => idx !== index));
   };
 
-  const fetchHotelsByCity = async (cityCode: string) => {
-    await getHotelsByCity(cityCode);
-  };
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema(t)),
     defaultValues: {
@@ -223,6 +219,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       setImagesId(offer.imagesId || []);
     }
   }, [offer, form]);
+
+  const { data: hotels } = useHotels(
+    form.watch('toCode') || '',
+  );
 
   const amadeusSearch = async (flightType: string = 'departure') => {
     if (lastAmadeusData === flightType) {
@@ -494,7 +494,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   cities={cities.to || []}
                   locale={locale}
                   getCities={(search: string) => getCities('to', search)}
-                  getHotelsByCity={fetchHotelsByCity}
                   label={t('components.table.fields.to_where')}
                 />
               </div>
@@ -570,7 +569,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     form={form}
                     name="servicesIncluded.hotel.data"
                     label={t('components.table.fields.hotel_name')}
-                    options={hotels}
+                    options={hotels || []}
                     displayValue={hotel => hotel.name}
                     valueKey="id"
                     placeholder="Search for a hotel"
