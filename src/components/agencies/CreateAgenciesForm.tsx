@@ -65,8 +65,10 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
     };
 
     try {
-      await createAgency.mutateAsync(dataToSend); // Using new `useCreateAgency` hook
-      router.push(`/${locale}/panel/agencies`);
+      if (avatar && banner) {
+        await createAgency.mutateAsync(dataToSend);
+        router.push(`/${locale}/panel/agencies`);
+      }
     }
     catch (error: any) {
       toast({
@@ -94,6 +96,7 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
             </Button>
             <Button
               type="submit"
+              disabled={!banner || !avatar}
             >
               {t('common.buttons.create')}
             </Button>
