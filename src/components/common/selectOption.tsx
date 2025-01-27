@@ -13,7 +13,7 @@ import {
 } from '../common/select';
 
 interface SelectOptionProps<T> {
-  form: UseFormReturn<any>;
+  form?: UseFormReturn<any>;
   name: string;
   label?: string;
   options: T[];
@@ -44,7 +44,7 @@ const SelectOption = <T,>({
   const t = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useRef<string>('');
-  const error: any = form.formState.errors[name];
+  const error: any = form?.formState.errors[name];
 
   // Debounced search logic
   useEffect(() => {
@@ -69,7 +69,7 @@ const SelectOption = <T,>({
   return (
     <div>
       <FormField
-        control={form.control}
+        control={form?.control}
         name={name}
         render={({ field }) => (
           <FormItem>
