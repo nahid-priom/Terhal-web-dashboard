@@ -99,7 +99,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
               active={category === ''}
             />
           </div>
-          {categories.map(cat => (
+          {categories?.map(cat => (
             <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
               <CategoryCard
                 image={cat.icon}

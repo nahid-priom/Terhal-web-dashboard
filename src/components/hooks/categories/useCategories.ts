@@ -1,33 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import type { ICategory } from '@/apis/categories';
 import Categories from '@/apis/categories';
 import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
 
+const category = new Categories(axiosInstance);
+
 export function useCategories() {
-  const [categories, setCategories] = useState<ICategory[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const category = new Categories(axiosInstance);
+  const {
+    data: categories = [],
+    isLoading: loading,
+    isError,
+    error,
+    refetch: getCategories,
+  } = useQuery({
+    queryKey: ['categories'], // Unique query key
+    queryFn: async () => {
+      const response = await category.getCategoryList();
+      return extractData<ICategory[]>(response);
+    },
+    staleTime: 1000 * 60 * 5,
+  });
 
-  const getCategories = async () => {
-    setLoading(true);
-    try {
-      const response = await category.getCategoryList(); // Adjust the endpoint as needed
-      const extractedCategories = extractData<ICategory[]>(response);
-      setCategories(extractedCategories);
-    }
-    catch (error) {
-      console.error('Failed to fetch categories:', error);
-    }
-    finally {
-      setLoading(false);
-    }
+  return {
+    categories,
+    loading,
+    isError,
+    error,
+    getCategories,
   };
-
-  useEffect(() => {
-    getCategories();
-  }, []);
-
-  return { categories, loading, getCategories };
 }

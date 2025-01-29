@@ -30,6 +30,7 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
   const [banner, setBanner] = useState('');
   const [bannerImage, setBannerImage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const t = useTranslations('translations');
   const { uploadSingle } = useFileUpload();
 
@@ -39,11 +40,20 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
     setPathCallback: (path: string) => void,
   ) => {
     if (e.target.files?.[0]) {
-      const formData = new FormData();
-      formData.append('file', e.target.files[0]);
-      setImageCallback(URL.createObjectURL(e.target.files[0]));
-      const uploadResp = await uploadSingle(formData);
-      setPathCallback(uploadResp!.id);
+      try {
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        const uploadResp = await uploadSingle(formData);
+        setPathCallback(uploadResp!.id);
+      }
+      catch (error) {
+        console.error(error);
+      }
+      finally {
+        setIsUploading(false);
+      }
     }
   };
 
@@ -96,7 +106,7 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
             </Button>
             <Button
               type="submit"
-              disabled={!banner || !avatar}
+              disabled={isUploading}
             >
               {t('common.buttons.create')}
             </Button>
