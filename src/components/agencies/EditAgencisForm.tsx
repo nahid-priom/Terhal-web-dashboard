@@ -30,6 +30,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   const [avatar, setAvatar] = useState('');
   const [banner, setBanner] = useState('');
   const [bannerImage, setBannerImage] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+
   const t = useTranslations('translations');
 
   const uploadFile = async (
@@ -38,11 +40,20 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     setPathCallback: (path: string) => void,
   ) => {
     if (e.target.files?.[0]) {
-      const formData = new FormData();
-      formData.append('file', e.target.files[0]);
-      setImageCallback(URL.createObjectURL(e.target.files[0]));
-      const uploadResp = await uploadSingle(formData);
-      setPathCallback(uploadResp!.id);
+      try {
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        const uploadResp = await uploadSingle(formData);
+        setPathCallback(uploadResp!.id);
+      }
+      catch (error) {
+        console.error(error);
+      }
+      finally {
+        setIsUploading(false);
+      }
     }
   };
 
@@ -127,7 +138,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </Button>
             <Button
               type="submit"
-              disabled={!banner || !avatar}
+              disabled={isUploading}
             >
               {t('common.buttons.update')}
             </Button>
