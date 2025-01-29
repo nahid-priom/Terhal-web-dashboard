@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -36,16 +37,18 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
                 </div>
               </div>
 
-              <div>
+              <div className=" flex items-center justify-between gap-3">
                 <LanguageSwitcher locale={props.params.locale} />
-              </div>
-              <div className="hidden items-center justify-between gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
+                <div className="hidden size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
                   <Bell />
                 </div>
-                <div className="flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
-                  <Chat />
-                </div>
+                <Link href={`/${props.params.locale}/panel/chat`}>
+                  <div
+                    className="flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]"
+                  >
+                    <Chat />
+                  </div>
+                </Link>
               </div>
             </div>
             {props.children}
