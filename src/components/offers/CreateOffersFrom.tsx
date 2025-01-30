@@ -231,7 +231,7 @@ export default function CreateOfferForm(props: any) {
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
-    const startDate = form.getValues('endDate');
+    const startDate = form.getValues('startDate');
     const adults = 2;
 
     if (!from || !to || !startDate) {
@@ -243,8 +243,8 @@ export default function CreateOfferForm(props: any) {
     }
 
     const params = {
-      originLocationCode: to,
-      destinationLocationCode: from,
+      originLocationCode: from,
+      destinationLocationCode: to,
       departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
     };
