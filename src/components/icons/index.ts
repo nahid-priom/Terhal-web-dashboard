@@ -45,6 +45,7 @@ export { default as Plus } from './svgs/plus.svg';
 export { default as PlusOutline } from './svgs/plus-outline.svg';
 export { default as Request } from './svgs/request.svg';
 export { default as Return } from './svgs/return.svg';
+export { default as RoundTrip } from './svgs/round-trip.svg';
 export { default as Search } from './svgs/search.svg';
 export { default as SendMessage } from './svgs/send.svg';
 export { default as Settings } from './svgs/settings.svg';

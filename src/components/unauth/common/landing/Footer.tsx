@@ -41,8 +41,16 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
                 <div>
                   <div className="mb-5 text-base text-black">{t('landing.support.title')}</div>
                   <ul>
-                    <li className="mb-3 text-sm text-black">{t('landing.support.contactUs')}</li>
-                    <li className="mb-3 text-sm text-black">{t('landing.support.privacyPolicy')}</li>
+                    <li className="mb-3 text-sm text-black">
+                      <Link href={`/${locale}/contact-us`}>
+                        {t('landing.support.contactUs')}
+                      </Link>
+                    </li>
+                    <li className="mb-3 text-sm text-black">
+                      <Link href={`/${locale}/privacy-policy`}>
+                        {t('landing.support.privacyPolicy')}
+                      </Link>
+                    </li>
                     <li className="mb-3 text-sm text-black">{t('landing.support.termsOfService')}</li>
                   </ul>
                 </div>
