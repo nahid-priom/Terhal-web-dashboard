@@ -307,6 +307,7 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
             <div className="flex gap-3">
               <Button
                 variant="outline"
+                type="button"
                 onClick={() => router.push(`/${locale}/panel/requests/${requestId}`)}
               >
                 <p>{t('common.buttons.cancel')}</p>

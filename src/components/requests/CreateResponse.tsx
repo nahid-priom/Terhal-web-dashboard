@@ -45,7 +45,12 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
+    defaultValues: {
+    },
   });
+  const {
+    formState: { errors },
+  } = form;
 
   const onSubmit = async (data: any) => {
     const { from, to, startDate, endDate, offerType } = request || {};
@@ -366,7 +371,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                     <div className="my-3 h-px w-full bg-[#497D83]"></div>
 
                     {/* Return Modal */}
-                    {selectedDepartureFlight && (
+                    {request.roundTrip && selectedDepartureFlight && (
                       <div>
                         <div className="my-4 flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -411,14 +416,14 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
                   <Label>{t('components.table.fields.total_price')}</Label>
-                  <Input placeholder={t('components.table.fields.enterPrice')} {...form.register('totalPrice')} />
+                  <Input placeholder={t('components.table.fields.enterPrice')} {...form.register('totalPrice')} error={errors.totalPrice} />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
                   <Label>{t('components.table.fields.expiration_hours')}</Label>
-                  <Input placeholder="24 hours" {...form.register('expiredHours')} />
+                  <Input placeholder="24 hours" {...form.register('expiredHours')} error={errors.expiredHours} />
                 </div>
               </div>
 
