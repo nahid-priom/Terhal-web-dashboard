@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 import type { IRequestSchema } from '@/apis/request';
-import { Eye, NarrowRight, Trash } from '@/components/icons';
+import { Airplane, Eye, RoundTrip, Trash } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 export default function useRequestColumns(
@@ -26,9 +26,15 @@ export default function useRequestColumns(
           accessorKey: 'destination',
           header: t('components.table.fields.destination'),
           cell: ({ row }) => (
-            <div className="flex gap-2">
+            <div className="flex items-center justify-between gap-2">
               {locale === 'ar' ? row.original.from.labelAr : row.original.from.label}
-              <NarrowRight />
+              {row.original.roundTrip
+                ? (
+                    <RoundTrip />
+                  )
+                : (
+                    <Airplane />
+                  )}
               {locale === 'ar' ? row.original.to.labelAr : row.original.to.label}
             </div>
           ),
@@ -140,7 +146,13 @@ export default function useRequestColumns(
         },
         {
           accessorKey: 'description',
+          size: 200,
           header: t('components.table.fields.customerNote'),
+          cell: ({ row }) => (
+            <div className="max-w-[200px] truncate" title={row.original.description}>
+              {row.original.description}
+            </div>
+          ),
         },
         {
           id: 'actions',

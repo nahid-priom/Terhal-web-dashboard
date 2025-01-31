@@ -142,6 +142,19 @@ export default function BaseTable<TData, TValue>({
 
   const t = useTranslations('translations');
 
+  const clearDateFilter = () => {
+    setDateRange({ startDate: undefined, endDate: undefined });
+    setIsDateRangeSet(false);
+
+    if (SearchAction) {
+      SearchAction({
+        search: debouncedSearchTerm,
+        fromDate: undefined,
+        toDate: undefined,
+      });
+    }
+  };
+
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
@@ -160,7 +173,16 @@ export default function BaseTable<TData, TValue>({
         )}
 
         {dateFilter && (
-          <div className="flex w-full justify-end lg:w-1/4">
+          <div className="flex w-full justify-end gap-3 lg:w-1/3">
+            {isDateRangeSet && (
+              <Button
+                variant="outline"
+                className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                onClick={clearDateFilter}
+              >
+                Clear Date Range
+              </Button>
+            )}
             <RangeDatePicker
               locale={locale}
               name="dateRange"
@@ -168,6 +190,7 @@ export default function BaseTable<TData, TValue>({
               setValue={handleDateRangeChange}
               isDateRangeSet={isDateRangeSet}
             />
+
           </div>
         )}
       </div>
