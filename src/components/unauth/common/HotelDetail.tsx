@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useState } from 'react';
+import { WhatsappShareButton } from 'react-share';
 import ReactStars from 'react-stars';
 
+import { Dialog, DialogContent, DialogOverlay, DialogPortal } from '@/components/common/dialog';
 import { Left, Share } from '@/components/icons';
 import AmenityCard from '@/components/unauth/common/AmenityCard';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
@@ -14,11 +16,15 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/mock-map.png';
   const t = useTranslations('translations');
+
+  // State to manage the Dialog visibility
+  const [open, setOpen] = useState(false);
+  console.log('hotel', hotel);
   return (
     <div>
-      <div className=" relative">
+      <div className="relative">
         <div
-          className="absolute z-20   h-[250px] w-full  bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
+          className="absolute z-20 h-[250px] w-full bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
           style={{ backgroundImage: `url('https://picsum.photos/200/300')` }}
         >
           <div className="z-10 flex h-full items-start justify-between p-5">
@@ -32,9 +38,9 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
             <div
               className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
             >
-              <div className="text-white">
+              <WhatsappShareButton url={typeof window !== 'undefined' ? window.location.href : ''}>
                 <Share />
-              </div>
+              </WhatsappShareButton>
             </div>
           </div>
         </div>
@@ -46,7 +52,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           <div className="relative">
             <div className="flex items-center gap-2">
               <div className="size-[48px] rounded-full bg-white">
-                <img src={hotel?.avatar} className="size-full rounded-full" />
+                <img src={hotel?.avatar} alt="avatar" className="size-full rounded-full" />
               </div>
               <div>
                 <div className="text-base font-medium text-[#353535]">
@@ -72,21 +78,25 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
         <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.what_includes')}</div>
 
         <div className="mb-8 flex gap-2">
-          {hotel.amenities.map((amenity: any) => (
-            <AmenityCard title={amenity.title} titleAr={amenity.titleAr} icon={amenity.icon} locale={locale} />
+          {hotel.amenities.map((amenity: any, index: number) => (
+            <AmenityCard key={index} title={amenity.title} titleAr={amenity.titleAr} icon={amenity.icon} locale={locale} />
           ))}
         </div>
 
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">{t('components.table.fields.images_of_hotel')}</div>
 
-          <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
+          {/* Button to open Dialog */}
+          <div
+            className="gap-2 text-sm font-medium text-[#5F9AA5] hover:cursor-pointer"
+            onClick={() => setOpen(true)}
+          >
             {t('components.table.fields.see_all_images')}
           </div>
         </div>
 
         <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-          {hotel.images.map((src: any, index: any) => (
+          {hotel.images.slice(0, 6).map((src: string, index: number) => (
             <div key={index} className="relative h-60 w-full">
               <img
                 src={src}
@@ -97,10 +107,26 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           ))}
         </div>
 
+        {/* Dialog for All Images */}
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogPortal>
+            <DialogOverlay className="fixed inset-0 bg-black/50 backdrop-blur-md" />
+            <DialogContent className="fixed left-1/2 top-1/2 w-[90%] max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-lg">
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {hotel.images.map((src: string, index: number) => (
+                  <div key={index} className="relative h-48 w-full">
+                    <img src={src} alt={`Image ${index + 1}`} className="size-full rounded-lg object-cover" />
+                  </div>
+                ))}
+              </div>
+            </DialogContent>
+          </DialogPortal>
+        </Dialog>
+
         <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.where_is_your_hotel')}</div>
 
         <div className="mb-5 rounded-2xl">
-          <img src={DEFAULT_IMAGE} className="h-72 w-full rounded-2xl object-cover" />
+          <img src={DEFAULT_IMAGE} alt="" className="h-72 w-full rounded-2xl object-cover" />
         </div>
 
         <div className="mb-5 flex items-center justify-between">
@@ -120,13 +146,12 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           </Link>
         </div>
 
-        <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 ">
-          {hotel.reviews.map((review: any) => (
-            <ReviewCard data={review} locale={locale} />
+        <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {hotel.reviews.map((review: any, index: number) => (
+            <ReviewCard key={index} data={review} locale={locale} />
           ))}
         </div>
       </div>
-
     </div>
   );
 }

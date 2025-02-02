@@ -5,8 +5,8 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
   return (
     <footer>
       <div className="container mx-auto pt-20">
-        <div className="flex flex-col px-5 pb-5 lg:flex-row lg:px-0">
-          <div className="w-1/2">
+        <div className="flex flex-col-reverse gap-5 px-5 pb-5 lg:flex-row lg:px-0">
+          <div className="w-full lg:w-1/2">
             <Link href={`/${locale}`}>
               <img
                 src="/images/logo.svg"
@@ -23,7 +23,7 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
               </div>
               <div className="flex items-center gap-2">
                 <PhoneIcon />
-                <span className="text-sm text-black">+965 411 36225</span>
+                <span className="ltr text-sm text-black" dir="ltr">{t('landing.phone')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <PinIcon />
@@ -36,7 +36,7 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
               </Link>
             </div>
           </div>
-          <div className="flex w-1/2 flex-col lg:items-end">
+          <div className="flex w-full flex-col lg:w-1/2 lg:items-end">
             <div className="w-full lg:w-1/3">
               <div className="flex justify-between gap-4">
                 <div>

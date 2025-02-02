@@ -20,11 +20,11 @@ export default function OffersSection({ locale, offers, loading, bestOfferText, 
             {seeMoreText}
           </Link>
         </div>
-        <div className="flex flex-col gap-3 lg:flex-row">
+        <div className="flex flex-col gap-3 md:flex-row">
           {loading
             ? Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} className="h-[504px] w-full rounded-xl bg-gray-200" />
-              ))
+              <div key={idx} className="h-[504px] w-full rounded-xl bg-gray-200" />
+            ))
             : offers.map(offer => <OfferCard key={offer.id} offer={offer} locale={locale} />)}
         </div>
       </div>

@@ -127,7 +127,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
       )}
 
       {/* Offers List */}
-      <div className=" mt-3 flex flex-wrap items-start justify-start ">
+      <div className="mt-3 flex flex-wrap items-start justify-start ">
         {!initialLoading
         && offers.map(itm => (
           <OfferCard key={itm.id} offer={itm} locale={locale} />

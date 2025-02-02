@@ -106,7 +106,7 @@ export default function OfferCard({
                         {/*    20% {t('discount')} */}
                         {/* </div> */}
                         <div
-                          className="my-3 flex size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"
+                          className="my-3 hidden size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"
                         >
                           <Heart className="text-white" />
                         </div>
