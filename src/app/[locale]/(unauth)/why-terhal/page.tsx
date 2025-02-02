@@ -20,16 +20,18 @@ const WhyTerhal = (props: { params: { locale: string } }) => {
   // const t = useTranslations('About');
 
   return (
-    <div>
-      <div className="m-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
+    <div className="container mx-auto block w-full">
+      <div className="my-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
         {props.params.locale === 'en' && (
           <div>
             <h1>Why Terhal :</h1>
 
             <ul className="list-outside">
               <li>
-                "Terhal is your one-stop platform for discovering and customizing offers from trusted agencies.
-                Whether you’re looking for a quick solution or a tailored deal, Terhal connects you with the best
+                "Terhal is your one-stop platform for discovering and customizing offers from trusted
+                agencies.
+                Whether you’re looking for a quick solution or a tailored deal, Terhal connects you with
+                the best
                 options. Here’s why users love us:
               </li>
               <li>
@@ -58,7 +60,8 @@ const WhyTerhal = (props: { params: { locale: string } }) => {
 
             <ul className="list-outside">
               <li>
-                ترحال هو منصتك الشاملة لاكتشاف وتخصيص العروض من الوكالات الموثوقة. سواء كنت تبحث عن حل سريع أو عرض
+                ترحال هو منصتك الشاملة لاكتشاف وتخصيص العروض من الوكالات الموثوقة. سواء كنت تبحث عن حل
+                سريع أو عرض
                 مخصص، ترحال يوصلك بأفضل الخيارات. إليك لماذا يحب المستخدمون ترحال:
 
               </li>

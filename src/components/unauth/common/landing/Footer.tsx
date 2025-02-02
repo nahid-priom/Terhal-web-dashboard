@@ -52,15 +52,26 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
                         {t('landing.support.privacyPolicy')}
                       </Link>
                     </li>
-                    <li className="mb-3 text-sm text-black">{t('landing.support.termsOfService')}</li>
+                    <li className="mb-3 text-sm text-black">
+                      <Link href={`/${locale}/terms-conditions`}>
+                        {t('landing.support.termsOfService')}
+                      </Link>
+                    </li>
                   </ul>
                 </div>
                 <div>
                   <div className="mb-5 text-base text-black">{t('landing.company.title')}</div>
                   <ul>
-                    <li className="mb-3 text-sm text-black">{t('landing.company.features')}</li>
-                    <li className="mb-3 text-sm text-black">{t('landing.company.whyTerhal')}</li>
-                    <li className="mb-3 text-sm text-black">{t('landing.company.blog')}</li>
+                    <li className="mb-3 text-sm text-black">
+                      <Link href={`/${locale}/features`}>
+                        {t('landing.company.features')}
+                      </Link>
+                    </li>
+                    <li className="mb-3 text-sm text-black">
+                      <Link href={`/${locale}/why-terhal`}>
+                        {t('landing.company.whyTerhal')}
+                      </Link>
+                    </li>
                   </ul>
                 </div>
               </div>

@@ -325,7 +325,17 @@
         "blog": "Blog",
         "tryAsAgency": "Try Terhal As Agency"
       },
-      "footer": "Terhal All rights reserved."
+      "footer": "Terhal All rights reserved.",
+      "features" : {
+        "title": "Features",
+        "des": "Terhal is packed with features designed to make your experience seamless and rewarding:",
+        "feature1" : "Offer Marketplace: Browse a variety of pre-designed offers from trusted agencies.",
+        "feature2" : "Custom Request: Need something specific? Request a tailored offer in just a few clicks.\n",
+        "feature3" : "Easy Comparison: Compare offers to find the best fit.\n",
+        "feature4" : "Secure Transactions: Enjoy a safe and reliable process from start to finish.\n",
+        "feature5" : "Real-Time Updates: Stay informed with instant notifications about your requests.\n",
+        "feature6" : "User Reviews: Read feedback from other users to make informed decisions.\n"
+      }
     }
   }
 }
