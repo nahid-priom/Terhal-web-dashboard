@@ -705,7 +705,11 @@ function DatePickerField({ label, name, form, locale }: DatePickerFieldProps) {
         date={form.getValues(name) as Date}
         name={name}
         error={error}
-        setValue={(name: string, date: Date) => form.setValue(name, date)}
+        setValue={(name: string, date?: Date) => {
+          if (date) {
+            form.setValue(name, date);
+          }
+        }}
       />
     </div>
   );

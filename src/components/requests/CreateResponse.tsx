@@ -60,8 +60,8 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
       name: 'offer',
       from: from?.id ?? '',
       to: to?.id ?? '',
-      startDate: startDate ?? new Date(),
-      endDate: endDate ?? new Date(),
+      startDate: startDate ?? form.getValues('startDate'),
+      endDate: endDate ?? form.getValues('endDate'),
       expiredHours: Number(expiredHours) ?? {},
       totalPrice: Number(totalPrice) ?? {},
       description: description ?? '',
@@ -268,6 +268,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                       name="startDate"
                       form={form}
                       locale={locale}
+                      minDate={new Date()}
                     />
                   )}
                 </div>
@@ -280,6 +281,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                       name="endDate"
                       form={form}
                       locale={locale}
+                      minDate={form.watch('startDate') || new Date()}
                     />
                   )}
                 </div>
@@ -337,14 +339,23 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                           <Departure />
                           <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.departure')}</div>
                         </div>
-
                         <Button
                           type="button"
-                          onClick={() => setIsDepartureModalOpen(true)}
+                          onClick={() => {
+                            if (!form.getValues('startDate') || !form.getValues('endDate')) {
+                              toast({
+                                variant: 'error',
+                                description: t('validationMessages.please_fill_all_fields'),
+                              });
+                              return;
+                            }
+                            setIsDepartureModalOpen(true);
+                          }}
                         >
                           {t('common.buttons.addFlight')}
                           <Plus />
                         </Button>
+
                       </div>
                       {selectedDepartureFlight && (
                         <AmadeusAirlineCard
