@@ -245,6 +245,8 @@ export default function CreateOfferForm(props: any) {
   }, []);
 
   const onSubmit = useCallback(async (data: any) => {
+    console.log('Form Submitted Data:', data);
+
     if (data.fromCode === data.toCode) {
       toast({
         variant: 'error',
