@@ -1,4 +1,4 @@
-import { InstagramIcon, LinkedinIcon, MailIcon, PhoneIcon, PinIcon } from 'lucide-react';
+import { LinkedinIcon, MailIcon, PhoneIcon, PinIcon } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Footer({ locale, t }: { locale: string; t: any }) {
@@ -19,11 +19,11 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
             <div className="mt-5 flex flex-col gap-3">
               <div className="flex items-center gap-2">
                 <MailIcon />
-                <span className="text-sm text-black">emailexample@gmail.com</span>
+                <span className="text-sm text-black">customerservice@terhal.app</span>
               </div>
               <div className="flex items-center gap-2">
                 <PhoneIcon />
-                <span className="text-sm text-black">+965 555 55555</span>
+                <span className="text-sm text-black">+965 411 36225</span>
               </div>
               <div className="flex items-center gap-2">
                 <PinIcon />
@@ -31,8 +31,9 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
               </div>
             </div>
             <div className="my-3 flex gap-3">
-              <InstagramIcon />
-              <LinkedinIcon />
+              <Link href="https://www.linkedin.com/in/terhal-app-91044834a?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" target="_blank">
+                <LinkedinIcon />
+              </Link>
             </div>
           </div>
           <div className="flex w-1/2 flex-col lg:items-end">

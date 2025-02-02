@@ -15,7 +15,7 @@ export async function generateMetadata(props: { params: { locale: string } }) {
   };
 }
 
-const PrivacyPolicy = (props: { params: { locale: string } }) => {
+const ContactUs = (props: { params: { locale: string } }) => {
   unstable_setRequestLocale(props.params.locale);
   return (
     <div className="m-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
@@ -56,4 +56,4 @@ const PrivacyPolicy = (props: { params: { locale: string } }) => {
   );
 };
 
-export default PrivacyPolicy;
+export default ContactUs;

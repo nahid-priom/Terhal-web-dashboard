@@ -330,11 +330,9 @@ export default function CreateOfferForm(props: any) {
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="pb-6">
         <Form {...form}>
-          <form
-            className="w-full"
-            onSubmit={form.handleSubmit(
-              onSubmit,
-            )}
+          <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
+            console.log('Form Validation Errors:', errors);
+          })}
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
