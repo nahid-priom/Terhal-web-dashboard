@@ -21,6 +21,7 @@ interface IDatePicker {
   name: string;
   locale?: string;
   error?: any;
+  minDate?: Date;
 }
 
 export default function FloatingDatePicker({
@@ -29,6 +30,7 @@ export default function FloatingDatePicker({
   name,
   locale,
   error,
+  minDate,
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
   const [displayDate, setDisplayDate] = useState<Date>(date);
@@ -68,7 +70,7 @@ export default function FloatingDatePicker({
           'z-50 p-2',
         )}
       >
-        <Calendar date={displayDate} onChange={onChange} />
+        <Calendar date={displayDate} onChange={onChange} minDate={minDate} />
       </PopoverContent>
       {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
 

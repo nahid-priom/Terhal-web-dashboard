@@ -58,10 +58,16 @@ export default function CreateOfferForm(props: any) {
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
 
+  useEffect(() => {
+    const storedRole = localStorage.getItem('role');
+    setRole(storedRole || 'agency');
+    getCategories();
+  }, []);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
-    resolver: yupResolver(CreateOfferSchema(t)),
+    resolver: yupResolver(CreateOfferSchema(t, role)),
     defaultValues: {
       name: '',
       returnHour: '0',
@@ -75,64 +81,6 @@ export default function CreateOfferForm(props: any) {
       },
       servicesIncluded: {
         flights: [
-          {
-            flightNumber: 'dsfds',
-            flightType: 'departure',
-            segments: [
-              {
-                segmentNumber: 1,
-                flightNumber: 'sdfd',
-                airline: '',
-                luggageKG: 0,
-                from: {
-                  city: '',
-                  date: '',
-                  hour: '',
-                },
-                to: {
-                  city: '',
-                  date: '',
-                  hour: '',
-                },
-                durationMinutes: 120,
-                class: '',
-              },
-            ],
-            carryOnIncluded: true,
-            baggageIncluded: false,
-            nonExchangeable: true,
-            nonRefundable: true,
-            class: 'Business',
-          },
-          {
-            flightNumber: 'sfdsf',
-            flightType: 'inbound',
-            segments: [
-              {
-                segmentNumber: 1,
-                flightNumber: 'sdfsdf',
-                airline: '',
-                luggageKG: 0,
-                from: {
-                  city: '',
-                  date: '',
-                  hour: '',
-                },
-                to: {
-                  city: '',
-                  date: '',
-                  hour: '',
-                },
-                durationMinutes: 120,
-                class: '',
-              },
-            ],
-            carryOnIncluded: true,
-            baggageIncluded: false,
-            nonExchangeable: true,
-            nonRefundable: true,
-            class: 'Business',
-          },
         ],
         hotel: {
           data: '',
@@ -145,12 +93,6 @@ export default function CreateOfferForm(props: any) {
   useEffect(() => {
     getCities('from');
     getCities('to');
-  }, []);
-
-  useEffect(() => {
-    const storedRole = localStorage.getItem('role');
-    setRole(storedRole || 'agency');
-    getCategories();
   }, []);
 
   const { data: hotels } = useHotels(
@@ -280,8 +222,8 @@ export default function CreateOfferForm(props: any) {
     }
 
     const params = {
-      originLocationCode: to,
-      destinationLocationCode: from,
+      originLocationCode: from,
+      destinationLocationCode: to,
       departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
     };
@@ -303,6 +245,14 @@ export default function CreateOfferForm(props: any) {
   }, []);
 
   const onSubmit = useCallback(async (data: any) => {
+    if (data.fromCode === data.toCode) {
+      toast({
+        variant: 'error',
+        description: 'Destination are same',
+      });
+      return;
+    }
+
     try {
       // Clean up extra fields
       delete data.fromCode;
@@ -360,6 +310,21 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
+
+  useEffect(() => {
+    const from = form.watch('fromCode');
+    const to = form.watch('toCode');
+
+    if (from && to && from === to) {
+      form.setError('toCode', {
+        type: 'manual',
+        message: 'Destination are same, Please change it',
+      });
+    }
+    else {
+      form.clearErrors('toCode');
+    }
+  }, [form.watch('fromCode'), form.watch('toCode')]);
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -525,11 +490,12 @@ export default function CreateOfferForm(props: any) {
                       <DestinationSelect
                         form={form}
                         name="toCode"
-                        cities={cities.to || []}
+                        cities={cities.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                         locale={locale}
                         getCities={(search: any) => getCities('to', search)}
                         label={t('components.table.fields.to_where')}
                       />
+
                     </div>
                   </div>
                 </div>
@@ -548,6 +514,7 @@ export default function CreateOfferForm(props: any) {
                         name="startDate"
                         form={form}
                         locale={locale}
+                        minDate={new Date()}
                       />
                     </div>
                     <div className="w-full lg:w-1/4">
@@ -556,6 +523,7 @@ export default function CreateOfferForm(props: any) {
                         name="endDate"
                         form={form}
                         locale={locale}
+                        minDate={form.watch('startDate') || new Date()}
                       />
                     </div>
                   </div>
@@ -599,7 +567,8 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-              {form.watch('fromCode') && form.watch('toCode') && (
+
+              {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
                 <div>
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
@@ -645,7 +614,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
 
-              {form.watch('fromCode') && form.watch('toCode') && (
+              {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
                 <div>
                   <div
                     className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
