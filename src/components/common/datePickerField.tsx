@@ -9,9 +9,10 @@ interface DatePickerFieldProps {
   name: string;
   form: UseFormReturn<any>;
   locale?: any;
+  minDate?: Date;
 }
 
-const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, locale }) => {
+const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, locale, minDate }) => {
   const error = getNestedError(form.formState.errors, name);
 
   return (
@@ -26,6 +27,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, lo
         name={name}
         error={error}
         setValue={(fieldName: string, date: Date) => form.setValue(fieldName, date)}
+        minDate={minDate}
       />
       {error && <span className="text-sm text-red-500">{error.message}</span>}
     </div>

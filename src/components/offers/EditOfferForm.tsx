@@ -102,7 +102,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   };
 
   const form = useForm({
-    resolver: yupResolver(CreateOfferSchema(t)),
+    resolver: yupResolver(CreateOfferSchema(t, role)),
     defaultValues: {
       endDate: offer?.endDate,
       name: offer?.name,
@@ -232,6 +232,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
+    const endDate = form.getValues('endDate');
     const adults = 2;
 
     if (!from || !to || !startDate) {
@@ -250,7 +251,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
-        departureDate: dateFormatter(startDate as Date),
+        departureDate: dateFormatter(endDate as Date),
         adults: adults.toString(),
       };
     }
@@ -312,6 +313,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   };
 
   const onSubmit = async (data: any) => {
+    if (data.fromCode === data.toCode) {
+      toast({
+        variant: 'error',
+        description: 'Destination are same',
+      });
+      return;
+    }
     try {
       delete data.fromCode;
       delete data.toCode;
@@ -339,6 +347,36 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       });
     }
   };
+
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      if (values.fromCode && values.toCode && values.fromCode === values.toCode) {
+        form.setError('toCode', {
+          type: 'manual',
+          message: 'Destination are the same, Please change it',
+        });
+      }
+      else {
+        form.clearErrors('toCode');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
+
+  useEffect(() => {
+    const subscription = form.watch((_, { name }) => {
+      if (name && ['fromCode', 'toCode', 'startDate', 'endDate'].includes(name)) {
+        form.setValue('servicesIncluded.flights', []); // Reset flights
+        toast({
+          variant: 'error',
+          description: 'Flights have been reset. Please select new flights based on updated selections.',
+        });
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   if (!offer) {
     return <div>Loading...</div>;
@@ -491,7 +529,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <DestinationSelect
                   form={form}
                   name="toCode"
-                  cities={cities.to || []}
+                  cities={cities.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                   locale={locale}
                   getCities={(search: string) => getCities('to', search)}
                   label={t('components.table.fields.to_where')}
@@ -507,10 +545,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
             <div className="flex flex-wrap gap-4">
               <div className="w-full lg:w-1/4">
-                <DatePickerField label={t('components.table.fields.start_date')} name="startDate" form={form} locale={locale} />
+                <DatePickerField label={t('components.table.fields.start_date')} name="startDate" form={form} locale={locale} minDate={new Date()} />
               </div>
               <div className="w-full lg:w-1/4">
-                <DatePickerField label={t('components.table.fields.end_date')} name="endDate" form={form} locale={locale} />
+                <DatePickerField
+                  label={t('components.table.fields.end_date')}
+                  name="endDate"
+                  form={form}
+                  locale={locale}
+                  minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
+                />
               </div>
             </div>
           </div>
@@ -550,7 +594,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           </div>
 
           {/* Hotel Section */}
-          {form.watch('fromCode') && form.watch('toCode') && (
+          {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
                 {t('components.table.fields.hotel')}
@@ -592,7 +636,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           )}
 
           {/* Flight Section */}
-          {form.watch('fromCode') && form.watch('toCode') && (
+          {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
                 {t('components.table.fields.flight')}

@@ -18,18 +18,8 @@ const CreateResponseSchema = () =>
       .notRequired(),
     category: Yup.string().optional(),
     offerType: Yup.string().optional(),
-    expiredHours: Yup.number()
-      .transform((value, originalValue) => {
-        return originalValue.trim() === '' ? undefined : value;
-      })
-      .typeError('Expired Hours must be a valid number')
-      .required('Expired Hours  is required'),
-    totalPrice: Yup.number()
-      .transform((value, originalValue) => {
-        return originalValue.trim() === '' ? undefined : value;
-      })
-      .typeError('Total price must be a valid number')
-      .required('Total price is required'),
+    expiredHours: Yup.number().optional(),
+    totalPrice: Yup.number().optional(),
     price: Yup.object().shape({
       adult: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))

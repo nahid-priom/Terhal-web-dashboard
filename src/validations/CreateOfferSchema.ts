@@ -1,6 +1,6 @@
 import * as Yup from 'yup';
 
-const CreateOfferSchema = (v: (key: any) => any) =>
+const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
   Yup.object().shape({
     name: Yup.string().required(v('validationMessages.nameIsRequired')),
     price: Yup.object().shape({
@@ -9,15 +9,20 @@ const CreateOfferSchema = (v: (key: any) => any) =>
         .required(v('validationMessages.priceForAdultIsRequired')),
       children: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
-        .optional(),
+        .required(v('validationMessages.priceForChildrenIsRequired')),
       infant: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
-        .optional(),
+        .required(v('validationMessages.priceForInfantIsRequired')),
     }),
     status: Yup.string().optional().default('active'),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
     endDate: Yup.date().required(v('validationMessages.endDateIsRequired')),
-    agency: Yup.string().optional(),
+    agency: Yup.string()
+      .when([], {
+        is: () => role === 'admin', // Only required if role is "admin"
+        then: schema => schema.required(v('validationMessages.agencyIsRequired')),
+        otherwise: schema => schema.optional(),
+      }),
     category: Yup.string().required(v('validationMessages.categoryIsRequired')),
     from: Yup.string().required(v('validationMessages.fromWhereIsRequired')),
     fromCode: Yup.string().optional(),
