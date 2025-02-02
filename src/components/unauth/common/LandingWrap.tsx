@@ -29,7 +29,7 @@ export default function LandingWrap({ locale }: { locale: string }) {
         bestOfferText={t('landing.bestOffer')}
         seeMoreText={t('landing.seeMore')}
       />
-      <JoinUsSection joinUsText={t('landing.joinUs')} />
+      <JoinUsSection joinUsText={t('landing.joinUs')} des={t('landing.substitute')} />
       <Footer locale={locale} t={t} />
     </>
   );
