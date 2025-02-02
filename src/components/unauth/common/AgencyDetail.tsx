@@ -1,6 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import React from 'react';
+import { WhatsappShareButton } from 'react-share';
 
 import { usePublicAgency } from '@/components/hooks/agencies';
 import { Left, Share } from '@/components/icons';
@@ -34,9 +36,9 @@ export default function AgencyDetail({ agencyId, locale, offerId }: AgencyDetail
             </div>
           </div>
           <div className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
-            <div className="text-white">
+            <WhatsappShareButton url={window.location.href}>
               <Share />
-            </div>
+            </WhatsappShareButton>
           </div>
         </div>
       </div>

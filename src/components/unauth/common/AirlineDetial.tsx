@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
+import { WhatsappShareButton } from 'react-share';
 
 import { Airplane, AirplaneOutline, CloseCircle, Left, Share, TickCircle } from '@/components/icons';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
@@ -27,9 +28,9 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
           <div
             className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
           >
-            <div className="text-white">
+            <WhatsappShareButton url={window.location.href}>
               <Share />
-            </div>
+            </WhatsappShareButton>
           </div>
         </div>
       </div>

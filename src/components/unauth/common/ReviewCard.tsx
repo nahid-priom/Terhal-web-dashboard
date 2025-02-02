@@ -10,12 +10,14 @@ export default function ReviewCard({
   data: any;
   locale: any;
 }) {
+  const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
+
   return (
     <div className="rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
       <div className="mb-4 flex items-start justify-between">
         <div className="flex items-center gap-2">
           <div className="size-[38px] rounded-full">
-            <img className="size-full rounded-full" src={data?.user?.avatar} alt="" />
+            <img className="size-full rounded-full" src={data?.user?.avatar || DEFAULT_IMAGE} alt="" />
           </div>
           <div>
             <div className="text-sm font-medium text-[#353535]">

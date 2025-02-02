@@ -19,7 +19,6 @@ export default async function OfferDetailPage({
 
     // Use extractData to safely extract the nested data
     const data = extractData(resp);
-
     return <HotelDetail hotel={data} locale={locale} offerId={offerId} />;
   }
   catch (error) {

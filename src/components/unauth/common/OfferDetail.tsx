@@ -12,6 +12,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React from 'react';
+import { WhatsappShareButton } from 'react-share';
 
 import {
   Avatar,
@@ -281,9 +282,11 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </Link>
               <div className="flex gap-3">
                 <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
-                  <Share />
+                  <WhatsappShareButton url={window.location.href}>
+                    <Share />
+                  </WhatsappShareButton>
                 </div>
-                <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
+                <div className="hidden size-11 items-center justify-center rounded-full bg-[#00000066]">
                   <Heart className="text-white" />
                 </div>
               </div>
