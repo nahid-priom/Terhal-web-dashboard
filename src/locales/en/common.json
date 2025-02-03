@@ -297,7 +297,7 @@
       "toWhereIsRequired": "To Where is Required",
       "offerTypeIsRequired": "Offer Type is Required",
       "typeOfPackageIsRequired": "Type of Package is Required",
-      "please_fill_all_fields": "Please fill all fields (from, to, start date)",
+      "please_fill_all_fields": "Please fill fields (From, To, Start Date)",
       "invalidPhoneNumber": "The phone number is invalid.",
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",

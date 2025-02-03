@@ -26,7 +26,11 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, lo
         date={form.getValues(name) as Date}
         name={name}
         error={error}
-        setValue={(fieldName: string, date: Date) => form.setValue(fieldName, date)}
+        setValue={(fieldName: string, date?: Date) => {
+          if (date) {
+            form.setValue(fieldName, date);
+          }
+        }}
         minDate={minDate}
       />
       {error && <span className="text-sm text-red-500">{error.message}</span>}
