@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { ICreateUser, IGetMeResp } from '@/apis/users';
 import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
+import useAuthStore from '@/store/authStore';
 
 import { useToast } from '../common/use-toast';
 
@@ -22,6 +23,7 @@ export const useMe = (locale: string) => {
     try {
       const resp = await usersApi.getMe();
       setMe(resp.data.data);
+      useAuthStore.getState().setUserId(resp?.data?.data?.id);
     }
     catch (error: any) {
       console.error('Failed to fetch user data:', error);

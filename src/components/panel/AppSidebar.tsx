@@ -12,6 +12,7 @@ import {
   Offer,
   Request,
 } from '@/components/icons';
+import useAuthStore from '@/store/authStore';
 
 import { useMe } from '../hooks/auth/useMe';
 import { useRefreshToken } from '../hooks/auth/useRefresh';
@@ -153,6 +154,8 @@ export function AppSidebar(props: { params: { locale: any } }) {
                 onClick={() => {
                   localStorage.removeItem('accessToken');
                   localStorage.removeItem('refreshToken');
+                  useAuthStore.getState().setUserId(null);
+                  useAuthStore.getState().setPhoneNumber('');
                   router.push(`/${props.params.locale}/sign-in`);
                 }}
               >

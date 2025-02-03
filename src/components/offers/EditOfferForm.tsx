@@ -316,10 +316,45 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (data.fromCode === data.toCode) {
       toast({
         variant: 'error',
-        description: 'Destination are same',
+        description: 'Destination are same, Please change To (city)',
       });
       return;
     }
+
+    if (data.offerType === 'hotelOnly' && !data.servicesIncluded?.hotel?.data) {
+      toast({
+        variant: 'error',
+        description: 'Hotel data is required for hotel-only offers.',
+      });
+      return;
+    }
+
+    if (data.offerType === 'flightOnly' && (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0)) {
+      toast({
+        variant: 'error',
+        description: 'At least one flight is required for flight-only offers.',
+      });
+      return;
+    }
+
+    if (data.offerType === 'fullPackage') {
+      if (!data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'Hotel data is required for full-package offers.',
+        });
+        return;
+      }
+
+      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
+        toast({
+          variant: 'error',
+          description: 'At least one flight is required for full-package offers.',
+        });
+        return;
+      }
+    }
+
     try {
       delete data.fromCode;
       delete data.toCode;

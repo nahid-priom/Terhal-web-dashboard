@@ -26,10 +26,10 @@ import { Departure, Edit, Return } from '../icons';
 
 export default function EditResponseForm({ responseId, locale, requestId }: { responseId: string; locale: string;requestId: string }) {
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
-  const { mutateAsync: updateOffer } = useUpdateOffer();
   const { data: hotels } = useHotels(
     offer?.to?.code || '',
   );
+  const { mutateAsync: updateOffer } = useUpdateOffer();
   const router = useRouter();
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
@@ -98,8 +98,9 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
       },
     },
   });
+
   useEffect(() => {
-    if (offer) {
+    if (offer && hotels && hotels.length > 0) {
       form.reset({
         name: offer?.name || '',
         description: offer?.description,
@@ -151,12 +152,14 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
               class: segment.class || '', // Assuming class is required
             })),
           })),
-          hotel: { data: offer?.servicesIncluded?.hotel?.data?.id, roomType: offer?.servicesIncluded?.hotel?.roomType,
+          hotel: {
+            data: offer?.servicesIncluded?.hotel?.data?.id,
+            roomType: offer?.servicesIncluded?.hotel?.roomType,
           },
         },
       });
     }
-  }, [offer, form]);
+  }, [offer, hotels]);
 
   const amadeusSearch = async (flightType: string = 'departure') => {
     if (lastAmadeusData === flightType) {
@@ -212,34 +215,6 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
     }
   };
 
-  const onSubmit = async (data: any) => {
-    const { offerType, servicesIncluded } = data;
-
-    if (offerType === 'flightOnly') {
-      delete servicesIncluded.hotel;
-    }
-    else if (offerType === 'hotelOnly') {
-      delete servicesIncluded.flights;
-    }
-    const updatedServicesIncluded = {
-      ...servicesIncluded,
-      flights: servicesIncluded?.flights?.map((f: any) => f.id),
-    };
-
-    const { ...rest } = {
-      ...data,
-      servicesIncluded: updatedServicesIncluded,
-    };
-
-    const payload = {
-      ...rest,
-      request: requestId,
-    };
-    await updateOffer({ id: offer?.id, data: payload });
-
-    router.push(`/${locale}/panel/requests/${requestId}`);
-  };
-
   const handleEditFlight = async (index: number) => {
     setEditingFlightIndex(index);
     setIsFlightModalOpen(true);
@@ -292,6 +267,34 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
       setEditingFlightIndex(null);
       setIsFlightModalOpen(false);
     }
+  };
+
+  const onSubmit = async (data: any) => {
+    const { offerType, servicesIncluded } = data;
+
+    if (offerType === 'flightOnly') {
+      delete servicesIncluded.hotel;
+    }
+    else if (offerType === 'hotelOnly') {
+      delete servicesIncluded.flights;
+    }
+    const updatedServicesIncluded = {
+      ...servicesIncluded,
+      flights: servicesIncluded?.flights?.map((f: any) => f.id),
+    };
+
+    const { ...rest } = {
+      ...data,
+      servicesIncluded: updatedServicesIncluded,
+    };
+
+    const payload = {
+      ...rest,
+      request: requestId,
+    };
+    await updateOffer({ id: offer?.id, data: payload });
+
+    router.push(`/${locale}/panel/requests/${requestId}`);
   };
 
   return (
