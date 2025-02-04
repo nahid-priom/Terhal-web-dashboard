@@ -465,6 +465,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       const payload = {
         ...data,
+        images: imagesId,
         servicesIncluded: updatedServices,
       };
 
