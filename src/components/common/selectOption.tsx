@@ -24,7 +24,7 @@ interface SelectOptionProps<T> {
   searchKey?: keyof T;
   onSearch?: (search: string) => void;
   onSelect?: (value: string, selectedItem: T | undefined) => void;
-  onFetchAdditionalData?: (value: string, selectedItem: T | undefined) => void; // Fetch additional data (like hotels)
+  onFetchAdditionalData?: (value: string, selectedItem: T | undefined) => void;
 }
 
 const SelectOption = <T,>({
@@ -50,7 +50,7 @@ const SelectOption = <T,>({
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (onSearch && debouncedSearchTerm.current !== searchTerm) {
-        onSearch(searchTerm); // Fetch options dynamically
+        onSearch(searchTerm);
         debouncedSearchTerm.current = searchTerm;
       }
     }, 300);
@@ -82,7 +82,7 @@ const SelectOption = <T,>({
             <FormControl>
               <Select
                 onValueChange={(value) => {
-                  field.onChange(value); // Update form value
+                  field.onChange(value);
                   const selectedItem = options.find(item => String(item[valueKey]) === value);
 
                   if (onSelect) {
