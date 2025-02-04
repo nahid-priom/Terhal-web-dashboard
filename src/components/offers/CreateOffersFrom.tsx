@@ -295,6 +295,13 @@ export default function CreateOfferForm(props: any) {
         delete data?.servicesIncluded.hotel;
       }
 
+      if (data.offerType === 'hotelOnly') {
+        delete data.servicesIncluded.flights;
+      }
+      else if (data.offerType === 'flightOnly') {
+        delete data.servicesIncluded.hotel;
+      }
+
       const payload = { ...data, images: avatars };
       await createOffer.mutateAsync(payload);
 

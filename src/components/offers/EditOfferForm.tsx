@@ -358,9 +358,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     try {
       delete data.fromCode;
       delete data.toCode;
+
       if (!data?.servicesIncluded?.hotel?.data) {
         delete data?.servicesIncluded.hotel;
       }
+
+      if (data.offerType === 'hotelOnly') {
+        delete data.servicesIncluded.flights;
+      }
+      else if (data.offerType === 'flightOnly') {
+        delete data.servicesIncluded.hotel;
+      }
+
       // Convert flight references to IDs
       const flightIDs = data.servicesIncluded.flights.map((f: any) => f.id);
       const payload = {
