@@ -13,16 +13,18 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
   const policies: Record<'en' | 'ar', {
     title: string;
     effectiveDate: string;
-    intro: string;
     sections: { heading: string; content: string; list?: string[] }[];
   }> = {
     en: {
       title: 'Privacy Policy',
       effectiveDate: 'Effective Date: Dec 24, 2024',
-      intro: 'At Terhal, your privacy is our priority. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform, including our website and mobile application. By using Terhal, you agree to the terms outlined in this policy.',
       sections: [
         {
-          heading: '1. Information We Collect',
+          heading: '1. Introduction',
+          content: 'At Terhal, your privacy is our priority. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform, including our website and mobile application. By using Terhal, you agree to the terms outlined in this policy.',
+        },
+        {
+          heading: '2. Information We Collect',
           content: 'We may collect the following types of information:',
           list: [
             'Personal Information: Name, email address, phone number, and payment details.',
@@ -32,7 +34,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '2. How We Use Your Information',
+          heading: '3. How We Use Your Information',
           content: 'We use your information for the following purposes:',
           list: [
             'To provide and maintain our services.',
@@ -43,7 +45,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '3. Sharing Your Information',
+          heading: '4. Sharing Your Information',
           content: 'We may share your information with:',
           list: [
             'Agencies: To fulfill your requests for offers or customized services.',
@@ -51,11 +53,11 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '4. Data Security',
+          heading: '5. Data Security',
           content: 'We implement industry-standard security measures to protect your information. However, no method of transmission over the internet is 100% secure, and we cannot guarantee absolute security.',
         },
         {
-          heading: '5. Your Rights',
+          heading: '6. Your Rights',
           content: 'You have the right to:',
           list: [
             'Access, update, or delete your personal information.',
@@ -64,7 +66,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '6. Changes to This Policy',
+          heading: '7. Changes to This Policy',
           content: 'We may update this Privacy Policy from time to time. Any changes will be posted on this page, and the "Last Updated" date will be revised.',
         },
       ],
@@ -72,10 +74,13 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
     ar: {
       title: 'سياسة الخصوصية',
       effectiveDate: 'تاريخ السريان: 24 ديسمبر 2024',
-      intro: 'في تطبيق ترحال، خصوصيتك هي أولويتنا. تشرح سياسة الخصوصية هذه كيفية جمع معلوماتك واستخدامها والإفصاح عنها وحمايتها عند استخدامك لمنصتنا، بما في ذلك موقعنا الإلكتروني وتطبيق الهاتف المحمول. باستخدام Terhal، فإنك توافق على الشروط الموضحة في هذه السياسة.',
       sections: [
         {
-          heading: '1. المعلومات التي نجمعها',
+          heading: '۱. المقدمة',
+          content: 'في تطبيق ترحال، خصوصيتك هي أولويتنا. تشرح سياسة الخصوصية هذه كيفية جمع معلوماتك واستخدامها والإفصاح عنها وحمايتها عند استخدامك لمنصتنا، بما في ذلك موقعنا الإلكتروني وتطبيق الهاتف المحمول. باستخدام Terhal، فإنك توافق على الشروط الموضحة في هذه السياسة.',
+        },
+        {
+          heading: '۲. المعلومات التي نجمعها',
           content: 'قد نجمع الأنواع التالية من المعلومات:',
           list: [
             'المعلومات الشخصية: الاسم وعنوان البريد الإلكتروني ورقم الهاتف وتفاصيل الدفع.',
@@ -85,7 +90,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '2. كيف نستخدم معلوماتك',
+          heading: '۳. كيف نستخدم معلوماتك',
           content: 'نستخدم معلوماتك للأغراض التالية:',
           list: [
             'لتوفير خدماتنا وصيانتها.',
@@ -96,7 +101,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '3. مشاركة معلوماتك',
+          heading: '۴. مشاركة معلوماتك',
           content: 'قد نشارك معلوماتك مع:',
           list: [
             'الوكالات: لتلبية طلباتك الخاصة بالعروض أو الخدمات المخصصة.',
@@ -104,11 +109,11 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '4. أمان البيانات',
+          heading: '۵. أمان البيانات',
           content: 'نطبق تدابير أمنية قياسية في الصناعة لحماية معلوماتك. ومع ذلك، لا توجد طريقة نقل عبر الإنترنت آمنة بنسبة 100%، ولا يمكننا ضمان الأمان المطلق.',
         },
         {
-          heading: '5. حقوقك',
+          heading: '۶. حقوقك',
           content: 'لديك الحق في:',
           list: [
             'الوصول إلى معلوماتك الشخصية أو تحديثها أو حذفها.',
@@ -117,7 +122,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
           ],
         },
         {
-          heading: '6. التغييرات على هذه السياسة',
+          heading: '۷. التغييرات على هذه السياسة',
           content: 'قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر. سيتم نشر أي تغييرات على هذه الصفحة، وسيتم مراجعة تاريخ "آخر تحديث".',
         },
       ],
@@ -131,9 +136,7 @@ const PrivacyPolicy = ({ params: { locale } }: { params: { locale: 'en' | 'ar' }
       <div className="my-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
         <div className="text-3xl font-semibold">{policy.title}</div>
         <div className="text-base">{policy.effectiveDate}</div>
-        <hr />
-        <br />
-        <p>{policy.intro}</p>
+        <div className="my-4 h-px w-full bg-gray-500"></div>
         {policy.sections.map((section, index) => (
           <div className="mb-5" key={index}>
             <h2 className="font-bold">{section.heading}</h2>

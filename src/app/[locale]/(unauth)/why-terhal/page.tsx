@@ -26,9 +26,9 @@ const WhyTerhal = (props: { params: { locale: string } }) => {
           <div>
             <h1>Why Terhal :</h1>
 
-            <ul className="list-outside">
+            <ul className="list-inside list-disc">
               <li>
-                "Terhal is your one-stop platform for discovering and customizing offers from trusted
+                Terhal is your one-stop platform for discovering and customizing offers from trusted
                 agencies.
                 Whether you’re looking for a quick solution or a tailored deal, Terhal connects you with
                 the best
@@ -47,7 +47,7 @@ const WhyTerhal = (props: { params: { locale: string } }) => {
                 Trusted Agencies: We partner only with reliable and verified providers.
               </li>
               <li>
-                Seamless Experience: From discovery to delivery, Terhal makes it easy."
+                Seamless Experience: From discovery to delivery, Terhal makes it easy.
               </li>
             </ul>
 
@@ -56,9 +56,9 @@ const WhyTerhal = (props: { params: { locale: string } }) => {
 
         {props.params.locale === 'ar' && (
           <div>
-            <h1>سياسة الخصوصية</h1>
+            <h1>لماذا ترحال؟</h1>
 
-            <ul className="list-outside">
+            <ul className="list-inside list-disc">
               <li>
                 ترحال هو منصتك الشاملة لاكتشاف وتخصيص العروض من الوكالات الموثوقة. سواء كنت تبحث عن حل
                 سريع أو عرض

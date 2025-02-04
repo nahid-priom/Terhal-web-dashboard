@@ -26,7 +26,12 @@ const TermsConditions = ({ params: { locale } }: { params: { locale: 'en' | 'ar'
         },
         {
           heading: '4. Offers and Customized Requests',
-          content: 'Terhal acts as a platform to connect users with agencies offering services. We do not guarantee the quality, accuracy, or availability of any offers. Customized requests are subject to agency approval and may incur additional fees.',
+          content: '',
+          list: [
+            'Terhal acts as a platform to connect users with agencies offering services.',
+            'We do not guarantee the quality, accuracy, or availability of any offers.',
+            ' Customized requests are subject to agency approval and may incur additional fees.',
+          ],
         },
         {
           heading: '5. Payments and Refunds',
@@ -77,7 +82,12 @@ const TermsConditions = ({ params: { locale } }: { params: { locale: 'en' | 'ar'
         },
         {
           heading: '4. العروض والطلبات المخصصة',
-          content: 'يعمل ترحال كمنصة لربط المستخدمين بالوكالات التي تقدم الخدمات. نحن لا نضمن جودة أو دقة أو توفر أي عروض. تخضع الطلبات المخصصة لموافقة الوكالة وقد تتطلب رسومًا إضافية.',
+          content: '',
+          list: [
+            'يعمل ترحال كمنصة لربط المستخدمين بالوكالات التي تقدم الخدمات.',
+            'نحن لا نضمن جودة أو دقة أو توفر أي عروض.',
+            'تخضع الطلبات المخصصة لموافقة الوكالة وقد تتطلب رسومًا إضافية.',
+          ],
         },
         {
           heading: '5. المدفوعات والمبالغ المستردة',

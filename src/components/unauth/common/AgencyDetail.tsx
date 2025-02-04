@@ -20,6 +20,7 @@ export default function AgencyDetail({ agencyId, locale, offerId }: AgencyDetail
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
 
+  console.log(window.location);
   return (
     <div className="relative">
       <div

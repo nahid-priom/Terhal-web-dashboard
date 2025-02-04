@@ -19,7 +19,6 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
 
   // State to manage the Dialog visibility
   const [open, setOpen] = useState(false);
-  console.log('hotel', hotel);
   return (
     <div>
       <div className="relative">
@@ -87,12 +86,14 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           <div className="text-lg font-medium text-[#3D3D3D] ">{t('components.table.fields.images_of_hotel')}</div>
 
           {/* Button to open Dialog */}
-          <div
-            className="gap-2 text-sm font-medium text-[#5F9AA5] hover:cursor-pointer"
-            onClick={() => setOpen(true)}
-          >
-            {t('components.table.fields.see_all_images')}
-          </div>
+          {hotel.images.length > 0 && (
+            <div
+              className="gap-2 text-sm font-medium text-[#5F9AA5] hover:cursor-pointer"
+              onClick={() => setOpen(true)}
+            >
+              {t('components.table.fields.see_all_images')}
+            </div>
+          )}
         </div>
 
         <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
