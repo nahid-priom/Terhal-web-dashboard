@@ -1,6 +1,7 @@
 // import Link from 'next/link';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
 
 import AuthStatus from '@/app/[locale]/(unauth)/AuthStatus';
@@ -13,6 +14,8 @@ export default function Layout(props: {
   params: { locale: string };
 }) {
   unstable_setRequestLocale(props.params.locale);
+  const t = useTranslations('translations');
+
   return (
     <ReactQueryProvider>
       <div className="relative px-5 text-xl lg:px-0 [&_p]:my-6">
@@ -40,7 +43,7 @@ export default function Layout(props: {
               >
                 <Button>Sign up</Button>
               </div>
-              <AuthStatus locale={props.params.locale} />
+              <AuthStatus locale={props.params.locale} title={t('rootLayout.sign_in_link')} />
 
             </div>
           </div>

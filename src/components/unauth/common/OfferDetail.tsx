@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { WhatsappShareButton } from 'react-share';
@@ -266,6 +267,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
     }
   }
 
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+
   return (
     <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
@@ -282,7 +287,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </Link>
               <div className="flex gap-3">
                 <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
-                  <WhatsappShareButton url={window.location.href}>
+                  <WhatsappShareButton url={currentUrl}>
                     <Share />
                   </WhatsappShareButton>
                 </div>

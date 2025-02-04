@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
 import useAuthStore from '@/store/authStore';
 
-export default function AuthStatus({ locale }: { locale: string }) {
+export default function AuthStatus({ locale, title }: { locale: string; title: string }) {
   const { userId } = useAuthStore();
   const t = useTranslations('translations');
 
@@ -17,7 +17,7 @@ export default function AuthStatus({ locale }: { locale: string }) {
         ? (
             <Link href={`/${locale}/sign-in`}>
               <Button>
-                {t('rootLayout.sign_in_link')}
+                {title}
               </Button>
             </Link>
           )

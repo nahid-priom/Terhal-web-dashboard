@@ -218,7 +218,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       setImages(offer.images || []);
       setImagesId(offer.imagesId || []);
     }
-  }, [offer, form]);
+  }, [offer]);
 
   const { data: hotels } = useHotels(
     form.watch('toCode') || '',
@@ -371,13 +371,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
 
       // Convert flight references to IDs
-      const flightIDs = data.servicesIncluded.flights.map((f: any) => f.id);
+      const flightIDs = data.servicesIncluded.flights?.map((f: any) => f.id);
       const payload = {
         ...data,
         images: imagesId,
         servicesIncluded: {
           ...data.servicesIncluded,
-          flights: flightIDs,
+          flights: data.offerType === 'flightOnly' || data.offerType === 'fullPackage' ? flightIDs : undefined,
         },
       };
       await updateOffer({ id: offerId, data: payload });
