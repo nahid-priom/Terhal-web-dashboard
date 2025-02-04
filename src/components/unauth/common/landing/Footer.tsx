@@ -76,7 +76,9 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
                 </div>
               </div>
               <div className="mt-3 w-full rounded-xl bg-[#5E9EA6] p-2 text-center text-sm text-white">
-                {t('landing.company.tryAsAgency')}
+                <Link href={`/${locale}/sign-in`}>
+                  {t('landing.company.tryAsAgency')}
+                </Link>
               </div>
             </div>
           </div>
