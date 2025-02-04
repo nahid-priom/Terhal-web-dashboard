@@ -366,7 +366,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     else {
       setSelectedReturnFlight(selectedFlight);
     }
-  }, [form, mapSegments]);
+  }, []);
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
@@ -403,7 +403,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         description: 'error fetching data',
       });
     }
-  }, [form, getFlights, toast, t]);
+  }, []);
 
   const returnAmadeusSearch = useCallback(async () => {
     const from = form.getValues('toCode');
@@ -436,31 +436,61 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         description: 'error fetching data',
       });
     }
-  }, [form, getReturnFlights, toast, t]);
+  }, []);
 
   const onSubmit = async (data: any) => {
+    if (data.offerType === 'hotelOnly') {
+      if (!data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'Hotel data is required for hotel-only offers.',
+        });
+        delete data.servicesIncluded.flights;
+        return;
+      }
+      if (data.servicesIncluded?.flights?.length > 0) {
+        delete data.servicesIncluded.flights;
+      }
+    }
+
+    if (data.offerType === 'flightOnly') {
+      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
+        toast({
+          variant: 'error',
+          description: 'At least one flight is required for flight-only offers.',
+        });
+        delete data.servicesIncluded.hotel;
+        return;
+      }
+      if (data.servicesIncluded?.hotel?.data) {
+        delete data.servicesIncluded.hotel;
+      }
+    }
+
+    if (data.offerType === 'fullPackage') {
+      if (!data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'Hotel data is required for full-package offers.',
+        });
+        return;
+      }
+      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
+        toast({
+          variant: 'error',
+          description: 'At least one flight is required for full-package offers.',
+        });
+        return;
+      }
+    }
     try {
       const updatedServices = { ...data.servicesIncluded };
-      const previousOfferType = offer?.offerType;
-      const newOfferType = data.offerType;
 
-      if (previousOfferType !== newOfferType) {
-        if (newOfferType === 'flightOnly') {
-          delete updatedServices.hotel;
-        }
-        else if (newOfferType === 'hotelOnly') {
-          delete updatedServices.flights;
-        }
-        else if (newOfferType === 'fullPackage') {
-          if (!updatedServices.hotel) {
-            toast({ variant: 'error', description: 'Hotel data is required for full-package offers.' });
-            return;
-          }
-          if (!updatedServices.flights || updatedServices.flights.length === 0) {
-            toast({ variant: 'error', description: 'At least one flight is required for full-package offers.' });
-            return;
-          }
-        }
+      if (data.offerType === 'hotelOnly') {
+        delete data.servicesIncluded.flights;
+      }
+      else if (data.offerType === 'flightOnly') {
+        delete data.servicesIncluded.hotel;
       }
 
       const payload = {
@@ -492,21 +522,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     });
 
     return () => subscription.unsubscribe();
-  }, [form]);
-
-  useEffect(() => {
-    const subscription = form.watch((_, { name }) => {
-      if (name && ['fromCode', 'toCode', 'startDate', 'endDate'].includes(name)) {
-        form.setValue('servicesIncluded.flights', []); // Reset flights
-        toast({
-          variant: 'error',
-          description: 'Flights have been reset. Please select new flights based on updated selections.',
-        });
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [form]);
+  }, []);
 
   useEffect(() => {
     if (isDepartureModalOpen) {

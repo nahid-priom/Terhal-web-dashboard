@@ -64,7 +64,7 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
           </div>
         ))}
         <div
-          className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC]"
+          className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] hover:cursor-pointer"
           onClick={onContainerClick}
         >
           <input
