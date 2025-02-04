@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { Checkbox } from '@/components/common/checkbox';
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
@@ -26,7 +25,6 @@ import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Button } from '../common/button';
 import { Form } from '../common/form';
-import { Label } from '../common/label';
 import { useFileUpload } from '../hooks/files/useUpload';
 
 const FlightSection = dynamic(
@@ -253,20 +251,38 @@ export default function CreateOfferForm(props: any) {
       return;
     }
 
-    if (data.offerType === 'hotelOnly' && !data.servicesIncluded?.hotel?.data) {
-      toast({
-        variant: 'error',
-        description: 'Hotel data is required for hotel-only offers.',
-      });
-      return;
+    if (data.offerType === 'hotelOnly') {
+      if (!data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'Hotel data is required for hotel-only offers.',
+        });
+        return;
+      }
+      if (data.servicesIncluded?.flights?.length > 0) {
+        toast({
+          variant: 'error',
+          description: 'Hotel-only offers should not include flights.',
+        });
+        return;
+      }
     }
 
-    if (data.offerType === 'flightOnly' && (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0)) {
-      toast({
-        variant: 'error',
-        description: 'At least one flight is required for flight-only offers.',
-      });
-      return;
+    if (data.offerType === 'flightOnly') {
+      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
+        toast({
+          variant: 'error',
+          description: 'At least one flight is required for flight-only offers.',
+        });
+        return;
+      }
+      if (data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'Flight-only offers should not include a hotel.',
+        });
+        return;
+      }
     }
 
     if (data.offerType === 'fullPackage') {
@@ -277,7 +293,6 @@ export default function CreateOfferForm(props: any) {
         });
         return;
       }
-
       if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
         toast({
           variant: 'error',
@@ -616,14 +631,14 @@ export default function CreateOfferForm(props: any) {
                   </div>
 
                   <div className="w-full lg:w-2/4 lg:min-w-[450px]">
-                    <div
-                      className="mb-5 flex items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal"
-                    >
-                      <Checkbox name="withoutHotel" />
-                      <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                        {t('components.table.fields.without_hotel')}
-                      </Label>
-                    </div>
+                    {/* <div */}
+                    {/*  className="mb-5 flex items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal" */}
+                    {/* > */}
+                    {/*  <Checkbox name="withoutHotel" /> */}
+                    {/*  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2"> */}
+                    {/*    {t('components.table.fields.without_hotel')} */}
+                    {/*  </Label> */}
+                    {/* </div> */}
 
                     <div className="mb-4 w-full">
                       <SelectOption
@@ -661,14 +676,14 @@ export default function CreateOfferForm(props: any) {
                     {t('components.table.fields.flight')}
                   </div>
 
-                  <div
-                    className="mb-5 flex  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-                  >
-                    <Checkbox name="withoutHotel" />
-                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t('components.table.fields.without_flight')}
-                    </Label>
-                  </div>
+                  {/* <div */}
+                  {/*  className="mb-5 flex  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2" */}
+                  {/* > */}
+                  {/*  <Checkbox name="withoutHotel" /> */}
+                  {/*  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2"> */}
+                  {/*    {t('components.table.fields.without_flight')} */}
+                  {/*  </Label> */}
+                  {/* </div> */}
                   <div className="w-full lg:w-1/2">
                     {/* Departure Modal */}
 

@@ -83,24 +83,27 @@ const SelectOption = <T,>({
               <Select
                 onValueChange={(value) => {
                   field.onChange(value); // Update form value
-                  const selectedItem = options.find(
-                    item => String(item[valueKey]) === value,
-                  );
+                  const selectedItem = options.find(item => String(item[valueKey]) === value);
+
                   if (onSelect) {
-                    onSelect(value, selectedItem); // Trigger onSelect callback
+                    onSelect(value, selectedItem);
                   }
                   if (onFetchAdditionalData) {
-                    onFetchAdditionalData(value, selectedItem); // Fetch additional data if applicable
+                    onFetchAdditionalData(value, selectedItem);
                   }
                 }}
-                defaultValue={field.value}
+                value={String(field.value || '')}
               >
                 <SelectTrigger
-                  className={`h-14 ${
-                    error ? 'border-red-500 focus:ring-red-500' : ''
-                  }`}
+                  className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''}`}
                 >
-                  <SelectValue placeholder={placeholder || t('common.buttons.select_option')} />
+                  <SelectValue
+                    placeholder={placeholder || t('common.buttons.select_option')}
+                  >
+                    {options.find(item => String(item[valueKey]) === String(field.value))
+                      ? displayValue(options.find(item => String(item[valueKey]) === String(field.value))!)
+                      : placeholder || t('common.buttons.select_option')}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {searchable && (
@@ -124,6 +127,7 @@ const SelectOption = <T,>({
                   ))}
                 </SelectContent>
               </Select>
+
             </FormControl>
             {error && (
               <p className="mt-1 text-start text-xs text-red-500">

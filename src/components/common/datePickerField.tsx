@@ -10,9 +10,10 @@ interface DatePickerFieldProps {
   form: UseFormReturn<any>;
   locale?: any;
   minDate?: Date;
+  maxDate?: Date;
 }
 
-const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, locale, minDate }) => {
+const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, locale, minDate, maxDate }) => {
   const error = getNestedError(form.formState.errors, name);
 
   return (
@@ -32,6 +33,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, lo
           }
         }}
         minDate={minDate}
+        maxDate={maxDate}
       />
       {error && <span className="text-sm text-red-500">{error.message}</span>}
     </div>
