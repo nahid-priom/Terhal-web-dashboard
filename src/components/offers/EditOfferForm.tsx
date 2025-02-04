@@ -7,7 +7,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/common/button';
-import { Checkbox } from '@/components/common/checkbox';
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
@@ -27,7 +26,6 @@ import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Form } from '../common/form';
-import { Label } from '../common/label';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
@@ -55,8 +53,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const [images, setImages] = useState<string[]>(offer?.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer?.imagesId ?? []);
-
-  console.log(imagesId);
   const flights = offer?.servicesIncluded?.flights || [];
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
@@ -765,12 +761,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
 
               <div className="w-full lg:w-2/4 lg:min-w-[450px]">
-                <div className="mb-5 flex items-center rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal">
-                  <Checkbox name="withoutHotel" />
-                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                    {t('components.table.fields.without_hotel')}
-                  </Label>
-                </div>
 
                 <div className="mb-4 w-full">
                   <SelectOption
@@ -804,12 +794,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
                 {t('components.table.fields.flight')}
-              </div>
-              <div className="mb-5 flex w-full items-center rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
-                <Checkbox name="withoutFlight" />
-                <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                  {t('components.table.fields.without_flight')}
-                </Label>
               </div>
 
               {/* Existing flights */}
