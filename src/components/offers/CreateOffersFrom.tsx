@@ -248,7 +248,7 @@ export default function CreateOfferForm(props: any) {
     if (data.fromCode === data.toCode) {
       toast({
         variant: 'error',
-        description: 'Destination are same, Please change To (city)',
+        description: 'Destination cannot be same as origin',
       });
       return;
     }
@@ -352,7 +352,7 @@ export default function CreateOfferForm(props: any) {
     if (from && to && from === to) {
       form.setError('toCode', {
         type: 'manual',
-        message: 'Destination are same, Please change it',
+        message: 'Destination cannot be same as origin',
       });
     }
     else {
