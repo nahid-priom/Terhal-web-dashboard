@@ -143,11 +143,13 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
             </span>
           </div>
 
-          <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
-            <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
-              {t('components.table.fields.see_all_reviews')}
-            </div>
-          </Link>
+          {hotel.reviews.length > 0 && (
+            <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
+              <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
+                {t('components.table.fields.see_all_reviews')}
+              </div>
+            </Link>
+          )}
         </div>
 
         <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
