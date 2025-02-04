@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
 import { WhatsappShareButton } from 'react-share';
 
@@ -20,7 +20,10 @@ export default function AgencyDetail({ agencyId, locale, offerId }: AgencyDetail
   const router = useRouter();
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
 
-  console.log(window.location);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+
   return (
     <div className="relative">
       <div
@@ -37,7 +40,7 @@ export default function AgencyDetail({ agencyId, locale, offerId }: AgencyDetail
             </div>
           </div>
           <div className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]">
-            <WhatsappShareButton url={window.location.href}>
+            <WhatsappShareButton url={currentUrl}>
               <Share />
             </WhatsappShareButton>
           </div>

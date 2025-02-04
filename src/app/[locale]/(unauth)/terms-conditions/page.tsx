@@ -35,7 +35,11 @@ const TermsConditions = ({ params: { locale } }: { params: { locale: 'en' | 'ar'
         },
         {
           heading: '5. Payments and Refunds',
-          content: 'All payments are processed through secure third-party payment gateways. Refund policies are determined by the individual agencies and are not the responsibility of Terhal.',
+          content: '',
+          list: [
+            'All payments are processed through secure third-party payment gateways. ',
+            'Refund policies are determined by the individual agencies and are not the responsibility of Terhal.',
+          ],
         },
         {
           heading: '6. Intellectual Property',
@@ -91,7 +95,11 @@ const TermsConditions = ({ params: { locale } }: { params: { locale: 'en' | 'ar'
         },
         {
           heading: '5. المدفوعات والمبالغ المستردة',
-          content: 'تتم معالجة جميع المدفوعات من خلال بوابات دفع آمنة تابعة لجهات خارجية. يتم تحديد سياسات استرداد الأموال من قبل الوكالات الفردية وليست من مسؤولية ترحال.',
+          content: '',
+          list: [
+            ' يتم تحديد سياسات استرداد الأموال من قبل الوكالات الفردية وليست من مسؤولية ترحال.',
+            'تتم معالجة جميع المدفوعات من خلال بوابات دفع آمنة تابعة لجهات خارجية.',
+          ],
         },
         {
           heading: '6. الملكية الفكرية',

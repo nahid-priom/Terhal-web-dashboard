@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { WhatsappShareButton } from 'react-share';
@@ -17,6 +17,9 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
   const DEFAULT_IMAGE = '/images/mock-map.png';
   const t = useTranslations('translations');
 
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
   // State to manage the Dialog visibility
   const [open, setOpen] = useState(false);
   return (
@@ -37,7 +40,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
             <div
               className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
             >
-              <WhatsappShareButton url={typeof window !== 'undefined' ? window.location.href : ''}>
+              <WhatsappShareButton url={currentUrl}>
                 <Share />
               </WhatsappShareButton>
             </div>

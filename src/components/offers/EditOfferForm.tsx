@@ -218,7 +218,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       setImages(offer.images || []);
       setImagesId(offer.imagesId || []);
     }
-  }, [offer, form]);
+  }, [offer]);
 
   const { data: hotels } = useHotels(
     form.watch('toCode') || '',
@@ -316,7 +316,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (data.fromCode === data.toCode) {
       toast({
         variant: 'error',
-        description: 'Destination are same, Please change To (city)',
+        description: 'Destination cannot be same as origin',
       });
       return;
     }
@@ -358,17 +358,26 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     try {
       delete data.fromCode;
       delete data.toCode;
+
       if (!data?.servicesIncluded?.hotel?.data) {
         delete data?.servicesIncluded.hotel;
       }
+
+      if (data.offerType === 'hotelOnly') {
+        delete data.servicesIncluded.flights;
+      }
+      else if (data.offerType === 'flightOnly') {
+        delete data.servicesIncluded.hotel;
+      }
+
       // Convert flight references to IDs
-      const flightIDs = data.servicesIncluded.flights.map((f: any) => f.id);
+      const flightIDs = data.servicesIncluded.flights?.map((f: any) => f.id);
       const payload = {
         ...data,
         images: imagesId,
         servicesIncluded: {
           ...data.servicesIncluded,
-          flights: flightIDs,
+          flights: data.offerType === 'flightOnly' || data.offerType === 'fullPackage' ? flightIDs : undefined,
         },
       };
       await updateOffer({ id: offerId, data: payload });
@@ -388,7 +397,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (values.fromCode && values.toCode && values.fromCode === values.toCode) {
         form.setError('toCode', {
           type: 'manual',
-          message: 'Destination are the same, Please change it',
+          message: 'Destination cannot be same as origin',
         });
       }
       else {

@@ -1,6 +1,8 @@
 import { LinkedinIcon, MailIcon, PhoneIcon, PinIcon } from 'lucide-react';
 import Link from 'next/link';
 
+import AuthStatus from '@/app/[locale]/(unauth)/AuthStatus';
+
 export default function Footer({ locale, t }: { locale: string; t: any }) {
   return (
     <footer>
@@ -75,10 +77,8 @@ export default function Footer({ locale, t }: { locale: string; t: any }) {
                   </ul>
                 </div>
               </div>
-              <div className="mt-3 w-full rounded-xl bg-[#5E9EA6] p-2 text-center text-sm text-white">
-                <Link href={`/${locale}/sign-in`}>
-                  {t('landing.company.tryAsAgency')}
-                </Link>
+              <div className=" w-full">
+                <AuthStatus locale={locale} title={t('landing.company.tryAsAgency')} />
               </div>
             </div>
           </div>

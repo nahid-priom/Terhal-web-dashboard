@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { WhatsappShareButton } from 'react-share';
@@ -12,6 +12,9 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
   const router = useRouter();
   const t = useTranslations('translations');
 
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
   return (
     <div className=" relative">
       <div
@@ -28,7 +31,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
           <div
             className="flex size-11 items-center justify-center rounded-full border-2 border-[rgba(255,255,255,0.2)] bg-[rgba(0,0,0,0.4)] p-2 backdrop-blur-[20px]"
           >
-            <WhatsappShareButton url={window.location.href}>
+            <WhatsappShareButton url={currentUrl}>
               <Share />
             </WhatsappShareButton>
           </div>

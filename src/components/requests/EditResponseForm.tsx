@@ -25,17 +25,16 @@ import { Label } from '../common/label';
 import { Departure, Edit, Return } from '../icons';
 
 export default function EditResponseForm({ responseId, locale, requestId }: { responseId: string; locale: string;requestId: string }) {
-  const { data: offer, refetch: refetchOffer } = useOffer(responseId);
-  const { data: hotels } = useHotels(
-    offer?.to?.code || '',
-  );
   const { mutateAsync: updateOffer } = useUpdateOffer();
   const router = useRouter();
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight } = useFlights();
-
+  const { data: offer, refetch: refetchOffer } = useOffer(responseId);
+  const { data: hotels } = useHotels(
+    offer?.to?.code || '',
+  );
   const t = useTranslations('translations');
 
   const flights = offer?.servicesIncluded?.flights || [];
