@@ -53,7 +53,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const [images, setImages] = useState<string[]>(offer?.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer?.imagesId ?? []);
-  const flights = offer?.servicesIncluded?.flights || [];
+  const [flights, setFlights] = useState<any[]>(offer?.servicesIncluded?.flights || []);
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
@@ -133,7 +133,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       category: offer?.category?.id,
       offerType: offer?.offerType,
       servicesIncluded: {
-        flights: flights.map(flight => ({
+        flights: flights?.map(flight => ({
           id: flight.id || undefined,
           flightId: flight.id || undefined,
           class: flight.class || undefined,
@@ -142,7 +142,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           nonExchangeable: flight.nonExchangeable,
           nonRefundable: flight.nonRefundable,
           flightType: flight.flightType || '',
-          segments: flight.segments?.map(segment => ({
+          segments: flight.segments?.map((segment: any) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || '',
@@ -200,7 +200,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             nonExchangeable: flight.nonExchangeable,
             nonRefundable: flight.nonRefundable,
             flightType: flight.flightType || '',
-            segments: flight.segments?.map(segment => ({
+            segments: flight.segments?.map((segment: any) => ({
               segmentNumber: segment.segmentNumber || undefined,
               flightNumber: segment.flightNumber || undefined,
               airline: segment.airline?.id || '',
@@ -440,6 +440,76 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, []);
 
+  const toWatch = form.watch('toCode');
+
+  // Use a ref to store previous values
+  const previousValuesRef = useRef({
+    toCode: offer?.to?.code,
+  });
+
+  useEffect(() => {
+    const { toCode } = previousValuesRef.current;
+
+    // Check if To city of the watched field changed
+    if (
+      toWatch !== toCode
+    ) {
+      toast({ variant: 'error', description: 'To city has changed!' });
+      setTimeout(() => {
+        toast({ variant: 'error', description: 'You should add new hotel' });
+      }, 100);
+
+      form.setValue('servicesIncluded.hotel.data', undefined);
+
+      // Update previous values
+      previousValuesRef.current = {
+        toCode: toWatch,
+      };
+    }
+  }, [toWatch]);
+
+  const fromCityWatch = form.watch('fromCode');
+  const toCityWatch = form.watch('toCode');
+  const startDateWatch = form.watch('startDate');
+  const endDateWatch = form.watch('endDate');
+
+  // Keep a ref for old values
+  const previousValuesRefFlight = useRef({
+    fromCode: offer?.from?.code,
+    toCode: offer?.to?.code,
+    startDate: offer?.startDate,
+    endDate: offer?.endDate,
+  });
+
+  useEffect(() => {
+    const { fromCode, toCode, startDate, endDate } = previousValuesRefFlight.current;
+
+    // Check if ANY changed
+    const somethingChanged
+        = fromCityWatch !== fromCode
+        || toCityWatch !== toCode
+        || startDateWatch !== startDate
+        || endDateWatch !== endDate;
+
+    if (somethingChanged) {
+      // Show only one toast
+      toast({ variant: 'error', description: 'From or To city or Start Date or End Date has changed!' });
+      setTimeout(() => {
+        toast({ variant: 'error', description: 'You should add new flight' });
+      }, 2000);
+
+      setFlights([]);
+      form.setValue('servicesIncluded.flights', []);
+      // Update the ref
+      previousValuesRefFlight.current = {
+        fromCode: fromCityWatch,
+        toCode: toCityWatch,
+        startDate: startDateWatch,
+        endDate: endDateWatch,
+      };
+    }
+  }, [fromCityWatch, toCityWatch, startDateWatch, endDateWatch]);
+
   const onSubmit = async (data: any) => {
     if (data.offerType === 'hotelOnly') {
       if (!data.servicesIncluded?.hotel?.data) {
@@ -502,7 +572,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       };
 
       await updateOffer({ id: offerId, data: payload });
-      router.push(`/${locale}/panel/offers`);
+      router.push(`/${locale}/panel/offers/${offerId}`);
     }
     catch (error: any) {
       console.error('Error updating offer:', error);
@@ -549,7 +619,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t('pages.offer.edit_offer')}</div>
             <div className="flex gap-3">
-              <Button variant="outline" onClick={() => router.push(`/${locale}/panel/offers`)}>
+              <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/offers/${offer.id}`)}>
                 {t('common.buttons.cancel')}
               </Button>
               <Button type="submit">
@@ -705,7 +775,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
             <div className="flex flex-wrap gap-4">
               <div className="w-full lg:w-1/4">
-                <DatePickerField label={t('components.table.fields.start_date')} name="startDate" form={form} locale={locale} minDate={new Date()} />
+                <DatePickerField
+                  label={t('components.table.fields.start_date')}
+                  name="startDate"
+                  form={form}
+                  locale={locale}
+                  minDate={new Date()}
+                  maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : new Date()}
+                />
               </div>
               <div className="w-full lg:w-1/4">
                 <DatePickerField
@@ -798,7 +875,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
               {/* Existing flights */}
               <div className="w-full lg:w-1/2">
-                {flights.map((flight: any, index: number) => (
+                {flights?.map((flight: any, index: number) => (
                   <div className="mb-3" key={flight.id}>
                     <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
                       {flight.flightType === 'departure' && (
@@ -844,8 +921,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               )}
 
               {/* new flight */}
-
-              {flights.length === 0 && form.watch('offerType') !== 'hotelOnly' && (
+              {flights?.length === 0 && form.watch('offerType') !== 'hotelOnly' && (
                 <div className="w-full lg:w-1/2">
                   <FlightSection
                     title={t('components.table.fields.departure')}

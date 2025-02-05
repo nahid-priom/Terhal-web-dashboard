@@ -252,6 +252,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     if (data.offerType === 'hotelOnly') {
+      delete data.servicesIncluded.flights;
       if (!data.servicesIncluded?.hotel?.data) {
         toast({
           variant: 'error',
@@ -269,6 +270,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     if (data.offerType === 'flightOnly') {
+      delete data.servicesIncluded.hotel;
       if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
         toast({
           variant: 'error',
@@ -306,6 +308,7 @@ export default function CreateOfferForm(props: any) {
       // Clean up extra fields
       delete data.fromCode;
       delete data.toCode;
+
       if (!data?.servicesIncluded?.hotel?.data) {
         delete data?.servicesIncluded.hotel;
       }

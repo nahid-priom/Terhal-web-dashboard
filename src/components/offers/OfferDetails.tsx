@@ -404,8 +404,8 @@ export default function OfferDetails({
                       </div>
 
                       <div className="px-3 py-4">
-                        {flight.segments.map((segment: any, index: any) => (
-                          <div>
+                        {flight?.segments?.map((segment: any, index: any) => (
+                          <div key={index}>
                             <div className="mb-3">
                               <div className="text-xs font-normal text-[#888888]">
                                 {dateFormatterWithMonthLocale(
