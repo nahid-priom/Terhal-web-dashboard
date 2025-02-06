@@ -580,6 +580,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         return;
       }
     }
+
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && !data.servicesIncluded?.hotel?.roomType) {
+      toast({
+        variant: 'error',
+        description: 'Room type is required',
+      });
+      return;
+    }
+
     try {
       const updatedServices = { ...data.servicesIncluded };
 
@@ -886,6 +895,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     displayValue={room => room.label}
                     valueKey="value"
                   />
+
                 </div>
               </div>
             </div>

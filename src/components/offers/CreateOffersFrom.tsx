@@ -304,6 +304,14 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && !data.servicesIncluded?.hotel?.roomType) {
+      toast({
+        variant: 'error',
+        description: 'Room type is required',
+      });
+      return;
+    }
+
     try {
       // Clean up extra fields
       delete data.fromCode;

@@ -71,7 +71,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         data: Yup.string().optional(),
         roomType: Yup.string().when('offerType', {
           is: (offerType: string) => offerType === 'hotel' || offerType === 'full package',
-          then: schema => schema.required(v('validationMessages.roomTypeIsRequired')),
+          then: schema => schema.required('Room type is required'),
           otherwise: schema => schema.optional(),
         }),
       }),
