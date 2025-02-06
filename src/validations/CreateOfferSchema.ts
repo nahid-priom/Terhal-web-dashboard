@@ -69,7 +69,11 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       ),
       hotel: Yup.object().shape({
         data: Yup.string().optional(),
-        roomType: Yup.string().optional(),
+        roomType: Yup.string().when('offerType', {
+          is: (offerType: string) => offerType === 'hotel' || offerType === 'full package',
+          then: schema => schema.required(v('validationMessages.roomTypeIsRequired')),
+          otherwise: schema => schema.optional(),
+        }),
       }),
     }),
   });
