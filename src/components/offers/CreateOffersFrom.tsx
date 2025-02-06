@@ -313,7 +313,6 @@ export default function CreateOfferForm(props: any) {
     }
 
     try {
-      // Clean up extra fields
       delete data.fromCode;
       delete data.toCode;
 
