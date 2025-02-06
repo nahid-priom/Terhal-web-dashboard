@@ -440,33 +440,33 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, []);
 
-  const toWatch = form.watch('toCode');
-
   // Use a ref to store previous values
   const previousValuesRef = useRef({
     toCode: offer?.to?.code,
   });
 
   useEffect(() => {
-    const { toCode } = previousValuesRef.current;
+    const toCodePrevious = previousValuesRef.current.toCode;
+    const toCodeCurrent = form.watch('toCode');
+    const offerType = form.watch('offerType');
 
-    // Check if To city of the watched field changed
-    if (
-      toWatch !== toCode
-    ) {
+    if (toCodePrevious !== toCodeCurrent) {
+      if (offerType === 'flightOnly') {
+        // Prevent wrong hotel message when offerType is flightOnly
+        previousValuesRef.current.toCode = toCodeCurrent;
+        return;
+      }
+
       toast({ variant: 'error', description: 'To city has changed!' });
       setTimeout(() => {
         toast({ variant: 'error', description: 'You should add new hotel' });
       }, 100);
 
       form.setValue('servicesIncluded.hotel.data', undefined);
-
-      // Update previous values
-      previousValuesRef.current = {
-        toCode: toWatch,
-      };
     }
-  }, [toWatch]);
+
+    previousValuesRef.current.toCode = toCodeCurrent;
+  }, [form.watch('toCode')]);
 
   const fromCityWatch = form.watch('fromCode');
   const toCityWatch = form.watch('toCode');
@@ -483,31 +483,56 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   useEffect(() => {
     const { fromCode, toCode, startDate, endDate } = previousValuesRefFlight.current;
+    const currentFlights = form.getValues('servicesIncluded.flights') || [];
+    const hasDepartureFlight = currentFlights.some((flight: any) => flight.flightType === 'departure');
+    const hasReturnFlight = currentFlights.some((flight: any) => flight.flightType === 'inbound');
 
-    // Check if ANY changed
-    const somethingChanged
-        = fromCityWatch !== fromCode
-        || toCityWatch !== toCode
-        || startDateWatch !== startDate
-        || endDateWatch !== endDate;
+    // Detect changes
+    const fromChanged = fromCityWatch !== fromCode;
+    const toChanged = toCityWatch !== toCode;
+    const startDateChanged = startDateWatch !== startDate;
+    const endDateChanged = endDateWatch !== endDate;
 
-    if (somethingChanged) {
-      // Show only one toast
-      toast({ variant: 'error', description: 'From or To city or Start Date or End Date has changed!' });
-      setTimeout(() => {
-        toast({ variant: 'error', description: 'You should add new flight' });
-      }, 2000);
+    // Flight deletion logic
+    if (fromChanged || toChanged || startDateChanged || endDateChanged) {
+      if (form.watch('offerType') === 'hotelOnly') {
+        // Hotel only: No need for the "add new flight" message
+        previousValuesRefFlight.current = { fromCode: fromCityWatch, toCode: toCityWatch, startDate: startDateWatch, endDate: endDateWatch };
+        return;
+      }
 
-      setFlights([]);
-      form.setValue('servicesIncluded.flights', []);
-      // Update the ref
-      previousValuesRefFlight.current = {
-        fromCode: fromCityWatch,
-        toCode: toCityWatch,
-        startDate: startDateWatch,
-        endDate: endDateWatch,
-      };
+      if (startDateChanged && hasDepartureFlight) {
+        // Only start date changed -> Remove departure flight
+        setFlights(prevFlights => prevFlights.filter(f => f.flightType !== 'departure'));
+        form.setValue('servicesIncluded.flights', currentFlights.filter(f => f.flightType !== 'departure'));
+
+        toast({ variant: 'error', description: 'Start date changed, departure flight removed!' });
+      }
+
+      if (endDateChanged && hasReturnFlight) {
+        // Only end date changed -> Remove return flight
+        setFlights(prevFlights => prevFlights.filter(f => f.flightType !== 'inbound'));
+        form.setValue('servicesIncluded.flights', currentFlights.filter(f => f.flightType !== 'inbound'));
+
+        toast({ variant: 'error', description: 'End date changed, return flight removed!' });
+      }
+
+      if ((fromChanged || toChanged) && (hasDepartureFlight || hasReturnFlight)) {
+        // If either 'from' or 'to' changes, remove all flights
+        setFlights([]);
+        form.setValue('servicesIncluded.flights', []);
+
+        toast({ variant: 'error', description: 'From/To changed, all flights removed!' });
+      }
     }
+
+    // Update previous values
+    previousValuesRefFlight.current = {
+      fromCode: fromCityWatch,
+      toCode: toCityWatch,
+      startDate: startDateWatch,
+      endDate: endDateWatch,
+    };
   }, [fromCityWatch, toCityWatch, startDateWatch, endDateWatch]);
 
   const onSubmit = async (data: any) => {
@@ -921,26 +946,31 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               )}
 
               {/* new flight */}
-              {flights?.length === 0 && form.watch('offerType') !== 'hotelOnly' && (
+              {form.watch('offerType') !== 'hotelOnly' && (
                 <div className="w-full lg:w-1/2">
-                  <FlightSection
-                    title={t('components.table.fields.departure')}
-                    isOpen={isDepartureModalOpen}
-                    setIsOpen={setIsDepartureModalOpen}
-                    selectedFlight={selectedDepartureFlight}
-                    onFlightSelect={(flight: any) => handleFlightSelection(flight, 'departure')}
-                    flights={amadeusFlights}
-                    flightLoading={flightLoading}
-                    handleSearch={departureAmadeusSearch}
-                    type="departure"
-                    locale={locale}
-                  />
+                  {/* Show Departure Flight Section if there's no departure flight */}
+                  {!flights?.some(flight => flight.flightType === 'departure') && (
+                    <FlightSection
+                      title={t('components.table.fields.departure')}
+                      isOpen={isDepartureModalOpen}
+                      setIsOpen={setIsDepartureModalOpen}
+                      selectedFlight={selectedDepartureFlight}
+                      onFlightSelect={(flight: any) => handleFlightSelection(flight, 'departure')}
+                      flights={amadeusFlights}
+                      flightLoading={flightLoading}
+                      handleSearch={departureAmadeusSearch}
+                      type="departure"
+                      locale={locale}
+                    />
+                  )}
 
-                  {/* Divider */}
-                  <div className="my-3 h-px w-full bg-[#497D83]"></div>
-
-                  {/* Return Modal */}
-                  {selectedDepartureFlight && (
+                  {/* Divider (only if both sections exist) */}
+                  {!flights?.some(flight => flight.flightType === 'departure')
+                  && !flights?.some(flight => flight.flightType === 'inbound') && (
+                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
+                  )}
+                  {/* Show Return Flight Section if there's no return flight */}
+                  {!flights?.some(flight => flight.flightType === 'inbound') && (
                     <FlightSection
                       title={t('components.table.fields.return')}
                       isOpen={isReturnModalOpen}
