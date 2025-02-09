@@ -1,3 +1,4 @@
+import AuthLayoutClient from '@/app/[locale]/(auth)/AuthLayoutClient';
 import ReactQueryProvider from '@/components/common/ReactQueryProvider';
 
 export default function AuthLayout(props: {
@@ -7,7 +8,9 @@ export default function AuthLayout(props: {
   return (
     <>
       <ReactQueryProvider>
-        {props.children}
+        <AuthLayoutClient>
+          {props.children}
+        </AuthLayoutClient>
       </ReactQueryProvider>
     </>
   );
