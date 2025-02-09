@@ -3,7 +3,9 @@ interface MessageProps {
   sender?: string;
   message?: string;
   timestamp?: string;
-  status?: boolean; // Explicitly define the type for 'status'
+  avatar?: string;
+  status?: boolean;
+  onclick?: () => void;
 }
 
 export default function Message({
@@ -11,13 +13,17 @@ export default function Message({
   sender = '',
   message = '',
   timestamp = '',
+  avatar = '',
   status,
+  onclick,
 }: MessageProps) {
   return (
-    <div className="flex items-start justify-between border-b border-[#E4E7EC] py-3">
+    <div className="flex items-start justify-between border-b border-[#E4E7EC] py-3" onClick={onclick}>
       <div className="flex items-start space-x-2">
         <div className="relative">
-          <div className={avatarClass}></div>
+          <div className={avatarClass}>
+            <img src={avatar} className="size-full rounded-full" />
+          </div>
           <div className={`absolute bottom-0 right-0 size-3.5 rounded-full border border-white ${status ? 'bg-[#17B26A]' : 'bg-[#D0D5DD]'}`}></div>
         </div>
         <div>

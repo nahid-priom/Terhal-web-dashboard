@@ -1,12 +1,12 @@
 import '@/styles/global.css';
 
 import type { Metadata } from 'next';
+import Head from 'next/head';
 import { NextIntlClientProvider, useMessages } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
 
 import { Toaster } from '@/components/common/toaster';
 import { AppConfig } from '@/utils/AppConfig';
-import Head from "next/head";
 
 export const metadata: Metadata = {
   title: 'Terhal',
@@ -46,11 +46,11 @@ export default function RootLayout(props: {
   const messages = useMessages();
 
   return (
-    <html  lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
-    <Head>
-      <title>Terhal</title>
-      <meta name="description" content="Terhal" />
-    </Head>
+    <html lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
+      <Head>
+        <title>Terhal</title>
+        <meta name="description" content="Terhal" />
+      </Head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider
           locale={props.params.locale}
