@@ -14,9 +14,9 @@ export function useMessageByGroup(params: {
 }) {
   const body: IGetMessageListProps = {
     pagination: { page: params.page || 1, take: params.take || 10 },
-    sort: { sortBy: 'createdAt', order: 'ASC' as const },
+    // sort: { sortBy: 'createdAt', order: 'ASC' as const },
     searchTerm: params.searchTerm || '',
-    filters: params.groupId ? [{ field: 'groupId', operation: 'equal', value: params.groupId }] : [],
+    // filters: params.groupId ? [{ field: 'groupId', operation: 'equal', value: params.groupId }] : [],
   };
 
   return useQuery({
