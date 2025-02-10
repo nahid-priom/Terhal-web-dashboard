@@ -100,6 +100,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
   return (
     <div className="px-6 py-9">
       <StatusFilter
+        title={t('components.table.fields.filter_by_status')}
         status={status}
         setStatus={setStatus}
         options={statusOptions}

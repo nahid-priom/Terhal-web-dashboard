@@ -23,15 +23,16 @@ const filterButtonVariants = cva(
 interface StatusFilterProps
   extends React.ComponentPropsWithoutRef<'div'>,
   VariantProps<typeof filterButtonVariants> {
+  title: string;
   status: string;
   setStatus: (status: string) => void;
   options: { label: string; value: string }[];
 }
 
 const StatusFilter = React.forwardRef<HTMLDivElement, StatusFilterProps>(
-  ({ status, setStatus, options, className, ...props }, ref) => (
+  ({ title, status, setStatus, options, className, ...props }, ref) => (
     <div className={cn('filter-section', className)} ref={ref} {...props}>
-      <div className="mb-3 text-sm">Filter By Status</div>
+      <div className="mb-3 text-sm">{title}</div>
       <div className="mb-3 flex gap-2">
         {options.map(({ label, value }) => (
           <div

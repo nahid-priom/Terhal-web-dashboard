@@ -44,8 +44,11 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
                 </div>
                 <Link href={`/${props.params.locale}/panel/chat`}>
                   <div
-                    className="flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]"
+                    className="relative flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]"
                   >
+                    <div className="absolute right-[-3px] top-[-9px]   rounded-full border border-[#F9FAFB] bg-[#B3261E] p-1 text-xxs  text-[#FFFFFF]">
+                      12
+                    </div>
                     <Chat />
                   </div>
                 </Link>

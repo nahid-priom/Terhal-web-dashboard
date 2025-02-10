@@ -97,6 +97,15 @@
         "title": "الموظف",
         "inviteEmployee": "دعوة الموظف",
         "sendInvitation": "إرسال دعوة إلى بريد الموظف الإلكتروني وإضافته إلى الملف"
+      },
+      "chat": {
+        "no_conversation": "لم يتم تحديد محادثة",
+        "loading_messages": "جارٍ تحميل المزيد من الرسائل...",
+        "no_messages": "لا توجد رسائل",
+        "all": "الكل",
+        "seen": "تمت المشاهدة",
+        "unseen": "غير مقروء",
+        "start_conversation": "ابدأ المحادثة"
       }
     },
     "components": {
@@ -234,7 +243,8 @@
           "double": "مزدوج",
           "suite": "جناح",
           "deluxe": "فاخر",
-          "messages": "رسائل"
+          "messages": "رسائل",
+          "filter_by_status": "تصفية حسب الحالة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
