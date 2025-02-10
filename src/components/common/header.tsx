@@ -64,6 +64,14 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       )}
 
+      {type === 'back' && onButtonClick && (
+        <div className="cursor-pointer" onClick={onButtonClick}>
+          <div className={locale === 'ar' ? 'rotate-180' : ''}>
+            <Back />
+          </div>
+        </div>
+      )}
+
       <div className="text-center">
         <p className="text-xl font-medium">{title}</p>
       </div>

@@ -97,6 +97,15 @@
         "title": "Employee",
         "inviteEmployee": "Invite Employee",
         "sendInvitation": "Send an invitation to the employee's email address and add it to the file"
+      },
+      "chat": {
+        "no_conversation": "No conversation selected",
+        "loading_messages": "Loading more messages...",
+        "no_messages": "No messages",
+        "all": "All",
+        "seen": "Seen",
+        "unseen": "UnSeen",
+        "start_conversation": "Start conversation"
       }
     },
     "components": {
@@ -234,7 +243,8 @@
           "double": "Double",
           "suite": "Suite",
           "deluxe": "Deluxe",
-          "messages": "Messages"
+          "messages": "Messages",
+          "filter_by_status": "Filter By Status"
         },
         "emptyMessage": "No data available"
       }
