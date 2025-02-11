@@ -170,6 +170,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
       const firstConversation = leftConversations[0]?.lastMessage?.group;
       if (firstConversation) {
         setCurrentUserMessage(firstConversation);
+        setMembers(leftConversations[0]?.members);
       }
     }
   }, [leftConversations, currentUserMessage]);
