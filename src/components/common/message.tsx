@@ -41,7 +41,6 @@ export default function Message({
         <div className=" text-right text-xs font-normal text-[#667085] rtl:text-left">
           {timestamp}
         </div>
-
         {unreadMessageCount > 0 && (
           <div className="flex size-7  items-center justify-center rounded-full bg-[#5E9EA6] p-1 text-sm text-white">
             {unreadMessageCount}
