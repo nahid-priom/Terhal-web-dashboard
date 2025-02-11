@@ -1,0 +1,229 @@
+import { useTranslations } from 'next-intl';
+import React, { useMemo, useState } from 'react';
+
+import { Button } from '@/components/common/button';
+import { Spinner } from '@/components/common/loading';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
+import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
+
+interface DrawerProps {
+  isOpen: boolean;
+  onClose: (open: boolean) => void;
+  position?: 'left' | 'right';
+  title?: string;
+  locale: string;
+  flights: any[];
+  flightLoading: boolean;
+  handleSearch?: () => void;
+  onFlightSelect: (flight: any) => void;
+}
+
+const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
+  isOpen,
+  onClose,
+  position,
+  title,
+  locale,
+  flights,
+  flightLoading,
+  onFlightSelect,
+}) => {
+  const [airlineCode, setAirlineCode] = useState<string>('ALL');
+  const [hour, setHour] = useState<string>('ALL');
+  const [selectedFlight, setSelectedFlight] = useState<any>(null); // State for selected flight
+  const t = useTranslations('translations');
+
+  const handleSave = () => {
+    if (selectedFlight) {
+      onFlightSelect(selectedFlight); // Pass selected flight to parent
+      onClose(false); // Close the drawer
+    }
+  };
+  // Memoized Filtered Flights
+  const filteredFlights = useMemo(() => {
+    return flights.filter(flight =>
+      flight.segments.some((segment: any) => {
+        const matchesAirline = airlineCode !== 'ALL' ? segment.airline.iataCode === airlineCode : true;
+        const matchesHour = hour !== 'ALL' ? segment.from.hour === hour : true;
+        return matchesAirline && matchesHour;
+      }),
+    );
+  }, [flights, airlineCode, hour]);
+
+  const uniqueAirlines = useMemo(() => {
+    return Array.from(
+      new Map(
+        flights.flatMap(flight =>
+          flight.segments.map((segment: any) => [segment.airline.iataCode, segment.airline]),
+        ),
+      ).values(),
+    );
+  }, [flights]);
+
+  // Memoized Unique Hours
+  const flightHours = useMemo(() => {
+    return Array.from(
+      new Set(
+        filteredFlights.flatMap((flight: any) =>
+          flight.segments.map((segment: any) => segment.from.hour),
+        ),
+      ),
+    ).sort();
+  }, [filteredFlights]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex">
+      {/* Overlay */}
+      <div
+        className="fixed inset-0 bg-black bg-opacity-50"
+        onClick={() => onClose(false)}
+      />
+      {/* Drawer Content */}
+      <div
+        className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+      >
+        <div className="flex flex-col justify-between p-6">
+          <div>
+            {title && <div className="mb-4 text-lg font-medium">{title}</div>}
+            {!flightLoading && (
+              <div>
+                <div className="my-4 flex w-full gap-3">
+                  <div className="w-1/2 lg:w-4/5">
+                    <AirlineSelect
+                      airlines={uniqueAirlines}
+                      locale={locale}
+                      value={airlineCode}
+                      onChange={setAirlineCode}
+                    />
+                  </div>
+                  <div className="w-1/2 lg:w-1/5">
+                    <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="my-3">
+              {flightLoading
+                ? (
+                    <div className="relative">
+                      <Spinner />
+                    </div>
+                  )
+                : (
+                    <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
+                      {filteredFlights.map((flight: any) => (
+                        <AmadeusAirlineCard
+                          key={flight?.id}
+                          data={flight}
+                          locale={locale}
+                          isSelected={selectedFlight?.id === flight.id}
+                          onClick={() => setSelectedFlight(flight)}
+                        />
+                      ))}
+                    </div>
+                  )}
+            </div>
+          </div>
+
+          {selectedFlight && (
+            <Button
+              type="button"
+              className="w-full"
+              size="xl"
+              onClick={handleSave}
+            >
+              {t('common.buttons.save')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Airline Select Component
+interface AirlineSelectProps {
+  airlines: any[];
+  locale: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps) {
+  const t = useTranslations('translations');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredAirlines = airlines.filter(airline =>
+    airline.name.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+
+  return (
+    <div>
+      <label className="ml-0 text-sm font-medium text-[#344054]">
+        {t('components.table.fields.airline_company')}
+      </label>
+      <Select onValueChange={onChange} defaultValue={value}>
+        <SelectTrigger className="h-14">
+          <SelectValue placeholder={t('common.buttons.search')} />
+        </SelectTrigger>
+        <SelectContent className="bg-white">
+          <div className="p-2">
+            <input
+              type="text"
+              placeholder={t('common.buttons.search')}
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+            />
+          </div>
+          <SelectItem key="all-airlines" value="ALL">
+            {t('components.table.fields.all')}
+          </SelectItem>
+          {filteredAirlines.map(airline => (
+            <SelectItem key={airline.id} value={airline.iataCode}>
+              {locale === 'ar' ? airline.nameAr : airline.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+// Hours Select Component
+interface HoursSelectRangeProps {
+  hours: string[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function HoursSelectRange({ hours, value, onChange }: HoursSelectRangeProps) {
+  const t = useTranslations('translations');
+
+  return (
+    <div>
+      <label className="ml-0 text-sm font-medium text-[#344054]">
+        {t('components.table.fields.hours')}
+      </label>
+      <Select onValueChange={onChange} defaultValue={value}>
+        <SelectTrigger>
+          <SelectValue placeholder={t('components.table.fields.all')} />
+        </SelectTrigger>
+        <SelectContent className="bg-white">
+          <SelectItem value="ALL">{t('components.table.fields.all')}</SelectItem>
+          {hours.map(hour => (
+            <SelectItem key={hour} value={hour}>
+              {hour}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+export default AmadeusFlightDrawer;

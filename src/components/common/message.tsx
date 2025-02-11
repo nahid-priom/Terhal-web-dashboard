@@ -3,6 +3,7 @@ interface MessageProps {
   sender?: string;
   message?: string;
   timestamp?: string;
+  unreadMessageCount?: any;
   avatar?: string;
   status?: boolean;
   onclick?: () => void;
@@ -13,6 +14,7 @@ export default function Message({
   sender = '',
   message = '',
   timestamp = '',
+  unreadMessageCount = '',
   avatar = '',
   status,
   onclick,
@@ -35,8 +37,16 @@ export default function Message({
           </div>
         </div>
       </div>
-      <div className="w-1/5 text-right text-xs font-normal text-[#667085] rtl:text-left">
-        {timestamp}
+      <div className="flex w-1/5 flex-col items-end gap-2">
+        <div className=" text-right text-xs font-normal text-[#667085] rtl:text-left">
+          {timestamp}
+        </div>
+
+        {unreadMessageCount < 0 && (
+          <div className="flex size-7 items-center justify-center rounded-full bg-[#5E9EA6] p-1 text-sm text-white">
+            {unreadMessageCount}
+          </div>
+        )}
       </div>
     </div>
   );
