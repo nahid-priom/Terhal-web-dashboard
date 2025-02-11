@@ -1,0 +1,347 @@
+'use client';
+
+import 'moment/locale/ar';
+
+import { useQueryClient } from '@tanstack/react-query';
+import moment from 'moment';
+import { useTranslations } from 'next-intl';
+import React, { useEffect, useRef, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
+
+import { Header } from '@/components/common/header';
+import Message from '@/components/common/message';
+import { StatusFilter } from '@/components/common/statusFilter';
+import { useMe } from '@/components/hooks/auth/useMe';
+import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
+import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
+import { useMessages } from '@/components/hooks/message/useMessages';
+import { NoConversation, NoMessage, SendMessage } from '@/components/icons';
+
+interface ChatPageProps {
+  params: { locale: string };
+}
+
+export default function ChatPage({ params: { locale } }: ChatPageProps) {
+  const t = useTranslations('translations');
+  const queryClient = useQueryClient();
+  const { mutate: createMessage } = useCreateMessage();
+
+  // ---------------------- Right Column State (Messages) ----------------------
+  const [input, setInput] = useState('');
+  const [currentUserMessage, setCurrentUserMessage] = useState<string | undefined>(undefined);
+
+  const [page, setPage] = useState(1);
+  const [allMessages, setAllMessages] = useState<any[]>([]);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadedMessageIds, setLoadedMessageIds] = useState<Set<string>>(new Set());
+
+  // ---------------------- Left Column State (Conversations) ----------------------
+  const [conversationPage, setConversationPage] = useState(1);
+  const [leftConversations, setLeftConversations] = useState<any[]>([]);
+  const [loadedConversationIds, setLoadedConversationIds] = useState<Set<string>>(new Set());
+  const [hasMoreConversations, setHasMoreConversations] = useState(true);
+  // Status filter for conversation list
+  const [status, setStatus] = useState('');
+
+  // ---------------------- Left Column: Use Messages Hook ----------------------
+  // Pass conversationPage to your hook; adjust as needed
+  const {
+    data: messageData,
+    isFetching: isFetchingConversations,
+    refetch: refetchConversations,
+  } = useMessages({ page: conversationPage, take: 10 });
+
+  useEffect(() => {
+    if (messageData?.data) {
+      if (conversationPage === 1) {
+        setLeftConversations(messageData.data);
+        setLoadedConversationIds(new Set(messageData.data.map((msg: any) => msg.id)));
+      }
+      else {
+        const newConversations = messageData.data.filter(
+          (msg: any) => !loadedConversationIds.has(msg.id),
+        );
+        if (newConversations.length > 0) {
+          setLeftConversations(prev => [...prev, ...newConversations]);
+          setLoadedConversationIds(
+            new Set([...Array.from(loadedConversationIds), ...newConversations.map((msg: any) => msg.id)]),
+          );
+        }
+      }
+      // Assume if the returned count equals the take value there might be more.
+      setHasMoreConversations(messageData.data.length === 10);
+    }
+  }, [messageData, conversationPage]);
+
+  // Filter the left conversations by status
+  const filteredGroups = leftConversations.filter((message: any) => {
+    if (status === 'unseen') { return message.unreadMessageCount > 0; }
+    if (status === 'seen') { return message.unreadMessageCount === 0; }
+    return true;
+  });
+
+  // ---------------------- Left Column: Intersection Observer Setup ----------------------
+  const leftScrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [leftContainer, setLeftContainer] = useState<HTMLDivElement | null>(null);
+  // Use a callback ref to set the left container element
+  const setLeftContainerRef = (el: HTMLDivElement | null) => {
+    leftScrollContainerRef.current = el;
+    if (el) {
+      setLeftContainer(el);
+    }
+  };
+
+  const { ref: leftLoadingRef, inView: leftInView } = useInView({
+    threshold: 0.1,
+    root: leftContainer,
+  });
+
+  useEffect(() => {
+    if (leftInView && hasMoreConversations && !isFetchingConversations) {
+      setConversationPage(prev => prev + 1);
+    }
+  }, [leftInView, hasMoreConversations, isFetchingConversations]);
+
+  // ---------------------- Right Column: Intersection Observer Setup ----------------------
+  const messageContainerRef = useRef<HTMLDivElement | null>(null);
+  const [scrollContainer, setScrollContainer] = useState<HTMLDivElement | null>(null);
+  const setMessageContainer = (el: HTMLDivElement | null) => {
+    messageContainerRef.current = el;
+    if (el) {
+      setScrollContainer(el);
+    }
+  };
+
+  const prevScrollHeightRef = useRef<number>(0);
+  const { ref: loadingRef, inView } = useInView({
+    threshold: 0.1,
+    root: scrollContainer,
+  });
+
+  const { me } = useMe(locale);
+  const currentUserId = me?.id;
+
+  const { data: messagesData, isFetching, refetch } = useMessageByGroup({
+    groupId: currentUserMessage || undefined,
+    page,
+    take: 15,
+  });
+
+  useEffect(() => {
+    if (messagesData?.data) {
+      const fetchedMessages = [...messagesData.data].reverse();
+      if (page === 1) {
+        setAllMessages(fetchedMessages);
+        setLoadedMessageIds(new Set(fetchedMessages.map(msg => msg.id)));
+      }
+      else {
+        const newMessages = fetchedMessages.filter(msg => !loadedMessageIds.has(msg.id));
+        if (newMessages.length > 0) {
+          setAllMessages(prev => [...newMessages, ...prev]);
+          setLoadedMessageIds(prev => new Set([...prev, ...newMessages.map(msg => msg.id)]));
+        }
+      }
+      setHasMore(messagesData.meta?.take ? fetchedMessages.length === messagesData.meta.take : false);
+    }
+  }, [messagesData, page]);
+
+  useEffect(() => {
+    if (inView && hasMore && !isFetching) {
+      prevScrollHeightRef.current = messageContainerRef.current?.scrollHeight || 0;
+      setPage(prev => prev + 1);
+    }
+  }, [inView, hasMore, isFetching]);
+
+  useEffect(() => {
+    if (!messageContainerRef.current) { return; }
+    if (page === 1) {
+      messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
+    }
+    else {
+      const diff = messageContainerRef.current.scrollHeight - prevScrollHeightRef.current;
+      messageContainerRef.current.scrollTop += diff;
+    }
+  }, [allMessages, page]);
+
+  // When no conversation is selected, pick the first one from leftConversations
+  useEffect(() => {
+    if (!currentUserMessage && leftConversations.length > 0) {
+      const firstConversation = leftConversations[0]?.lastMessage?.group;
+      if (firstConversation) {
+        setCurrentUserMessage(firstConversation);
+      }
+    }
+  }, [leftConversations, currentUserMessage]);
+
+  const getCurrentUserMessages = (id: string) => {
+    if (!id || currentUserMessage === id) { return; }
+    setCurrentUserMessage(id);
+    setPage(1);
+    setAllMessages([]);
+    setLoadedMessageIds(new Set());
+  };
+
+  const sendMessages = () => {
+    if (!input.trim() || !currentUserMessage) { return; }
+    createMessage(
+      { content: input.trim(), group: currentUserMessage },
+      {
+        onSuccess: () => {
+          setInput('');
+          refetch();
+          queryClient.invalidateQueries({ queryKey: ['messages'] });
+          refetchConversations();
+          // Scroll to bottom after sending a message.
+          setTimeout(() => {
+            messageContainerRef.current?.scrollTo({
+              top: messageContainerRef.current.scrollHeight,
+              behavior: 'smooth',
+            });
+          }, 100);
+        },
+      },
+    );
+  };
+
+  const statusOptions = [
+    { label: t('pages.chat.all'), value: '' },
+    { label: t('pages.chat.seen'), value: 'seen' },
+    { label: t('pages.chat.unseen'), value: 'unseen' },
+  ];
+
+  moment.locale(locale === 'ar' ? 'ar' : 'en');
+
+  return (
+    <div className="flex h-[calc(100vh-83px)] w-full">
+      {/* ---------------------- Left Column: Conversation List ---------------------- */}
+      <div className="w-2/5">
+        <Header
+          title={t('components.table.fields.messages')}
+          locale={locale}
+          className="border-b border-[#F2F4F7] bg-white"
+          type={currentUserMessage ? 'back' : undefined}
+          onButtonClick={() => {
+            setCurrentUserMessage(undefined);
+            setAllMessages([]);
+            setPage(1);
+            setLoadedMessageIds(new Set());
+          }}
+        />
+
+        <div className="my-4 px-6">
+          <StatusFilter
+            title={t('components.table.fields.filter_by_status')}
+            status={status}
+            setStatus={setStatus}
+            options={statusOptions}
+          />
+        </div>
+
+        {/* The conversation list container uses its own ref and observer */}
+        <div ref={setLeftContainerRef} className="h-[75vh] w-full overflow-auto px-6 py-[28px]">
+          {filteredGroups && filteredGroups.length > 0
+            ? (
+                filteredGroups.map((message: any) => (
+                  <Message
+                    key={message.lastMessage.id}
+                    sender={
+                      message?.members[1].isDeleted
+                        ? 'Deleted User'
+                        : `${message?.members[1].firstName} ${message?.members[1].lastName}`
+                    }
+                    message={message?.lastMessage.content}
+                    timestamp={moment(message.lastMessage.createdAt).fromNow()}
+                    avatar={message?.members[1]?.avatar}
+                    status={message?.members[1].isOnline}
+                    onclick={() => getCurrentUserMessages(message.lastMessage.group)}
+                    unreadMessageCount={message?.unreadMessageCount || 0}
+                  />
+                ))
+              )
+            : (
+                <div className="flex h-full flex-col items-center justify-center gap-2 p-5">
+                  <NoMessage />
+                  <div className="text-2xl font-semibold text-[#1A1A1E]">
+                    {t('pages.chat.no_messages')}
+                  </div>
+                </div>
+              )}
+          {hasMoreConversations && !isFetchingConversations && (
+            <div ref={leftLoadingRef} className="text-center text-sm text-gray-500">
+              {t('pages.chat.loading_messages')}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ---------------------- Right Column: Active Conversation ---------------------- */}
+      <div className="w-3/5">
+        {allMessages.length > 0 ? (
+          <div className="flex h-[calc(100vh-88px)] flex-col bg-[#F9FAFB]">
+            <div className="flex items-center justify-between border-b border-[#F2F4F7] bg-white px-6 py-3">
+              <div className="flex items-center gap-2">
+                <img src={allMessages[0]?.user.avatar} alt="avatar" className="size-10 rounded-full" />
+                <div className="text-lg font-semibold text-[#344054]">
+                  {allMessages[0]?.user.firstName}
+                  {' '}
+                  {allMessages[0]?.user.lastName}
+                </div>
+              </div>
+            </div>
+
+            {/* The messages container uses its own ref and observer */}
+            <div ref={setMessageContainer} className="flex-1 overflow-y-auto px-6 py-4">
+              {hasMore && !isFetching && (
+                <div ref={loadingRef} className="text-center text-sm text-gray-500">
+                  {t('pages.chat.loading_messages')}
+                </div>
+              )}
+              {allMessages.map((message, index) => {
+                const messageDate = moment(message.createdAt).format('YYYY-MM-DD');
+                const prevMessageDate
+                        = index > 0 ? moment(allMessages[index - 1].createdAt).format('YYYY-MM-DD') : null;
+                const showDateSeparator = messageDate !== prevMessageDate;
+                return (
+                  <React.Fragment key={message.id}>
+                    {showDateSeparator && (
+                      <div className="mb-3 text-center text-sm text-gray-500">
+                        {moment(message.createdAt).format('LL')}
+                      </div>
+                    )}
+                    <div className={`flex w-full ${message.user.id === currentUserId ? 'justify-end' : 'justify-start'}`}>
+                      <div
+                        className={`mb-3 max-w-64 rounded-lg p-2 text-base font-normal ${
+                          message.user.id === currentUserId ? 'bg-[#5E9EA6] text-white' : 'bg-[#F2F4F7] text-[#667085]'
+                        }`}
+                      >
+                        {message.content}
+                      </div>
+                    </div>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+
+            <div className="flex w-full gap-3 bg-white px-6 py-4">
+              <input
+                type="text"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                placeholder={t('pages.chat.start_conversation')}
+                className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
+              />
+              <button onClick={sendMessages} className="bg-white py-4 rtl:rotate-180">
+                <SendMessage />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center bg-[#F9FAFB]">
+            <NoConversation />
+            <div className="text-base font-normal text-[#475467]">{t('pages.chat.no_conversation')}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

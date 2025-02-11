@@ -1,0 +1,81 @@
+import * as Yup from 'yup';
+
+const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
+  Yup.object().shape({
+    name: Yup.string().required(v('validationMessages.nameIsRequired')),
+    price: Yup.object().shape({
+      adult: Yup.number()
+        .transform(value => (Number.isNaN(value) ? undefined : value))
+        .required(v('validationMessages.priceForAdultIsRequired')),
+      children: Yup.number()
+        .transform(value => (Number.isNaN(value) ? undefined : value))
+        .required(v('validationMessages.priceForChildrenIsRequired')),
+      infant: Yup.number()
+        .transform(value => (Number.isNaN(value) ? undefined : value))
+        .required(v('validationMessages.priceForInfantIsRequired')),
+    }),
+    status: Yup.string().optional().default('active'),
+    startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
+    endDate: Yup.date().required(v('validationMessages.endDateIsRequired')),
+    agency: Yup.string()
+      .when([], {
+        is: () => role === 'admin', // Only required if role is "admin"
+        then: schema => schema.required(v('validationMessages.agencyIsRequired')),
+        otherwise: schema => schema.optional(),
+      }),
+    category: Yup.string().required(v('validationMessages.categoryIsRequired')),
+    from: Yup.string().optional(),
+    fromCode: Yup.string().required(v('validationMessages.fromWhereIsRequired')),
+    hour: Yup.string().optional(),
+    returnHour: Yup.string().optional(),
+    toCode: Yup.string().required(v('validationMessages.toWhereIsRequired')),
+    to: Yup.string().optional(),
+    offerType: Yup.string().required(v('validationMessages.typeOfPackageIsRequired')),
+    airlineCode: Yup.string().optional(),
+    returnAirlineCode: Yup.string().optional(),
+    servicesIncluded: Yup.object().optional().shape({
+      flights: Yup.array().of(
+        Yup.object().shape({
+          id: Yup.string().optional(),
+          flightId: Yup.string().optional(),
+          flightNumber: Yup.string().optional(),
+          class: Yup.string().optional(),
+          carryOnIncluded: Yup.boolean().optional(),
+          baggageIncluded: Yup.boolean().optional(),
+          nonExchangeable: Yup.boolean().optional(),
+          nonRefundable: Yup.boolean().optional(),
+          flightType: Yup.string().optional(),
+          segments: Yup.array().of(
+            Yup.object().shape({
+              segmentNumber: Yup.number().optional(),
+              flightNumber: Yup.string().optional(),
+              airline: Yup.string().optional(),
+              luggageKG: Yup.number().optional(),
+              from: Yup.object().shape({
+                city: Yup.string().optional(),
+                date: Yup.string().optional(),
+                hour: Yup.string().optional(),
+              }),
+              to: Yup.object().shape({
+                city: Yup.string().optional(),
+                date: Yup.string().optional(),
+                hour: Yup.string().optional(),
+              }),
+              durationMinutes: Yup.number().optional(),
+              class: Yup.string().optional(),
+            }),
+          ),
+        }),
+      ),
+      hotel: Yup.object().shape({
+        data: Yup.string().optional(),
+        roomType: Yup.string().when('offerType', {
+          is: (offerType: string) => offerType === 'hotel' || offerType === 'full package',
+          then: schema => schema.required('Room type is required'),
+          otherwise: schema => schema.optional(),
+        }),
+      }),
+    }),
+  });
+
+export default CreateOfferSchema;
