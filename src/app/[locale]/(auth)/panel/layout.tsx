@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import ChatLink from '@/components/common/chatLink';
 import LanguageSwitcher from '@/components/common/languageSwitcher';
-import { Bell, Chat } from '@/components/icons';
+import { Bell } from '@/components/icons';
 import { AppSidebar } from '@/components/panel/AppSidebar';
 import { SidebarProvider, SidebarTrigger } from '@/components/panel/Sidebar';
 
@@ -49,16 +49,8 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
                 <div className="hidden size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
                   <Bell />
                 </div>
-                <Link href={`/${props.params.locale}/panel/chat`}>
-                  <div
-                    className="relative flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]"
-                  >
-                    {/* <div className="absolute right-[-3px] top-[-9px]   rounded-full border border-[#F9FAFB] bg-[#B3261E] p-1 text-xxs  text-[#FFFFFF]"> */}
-                    {/*  12 */}
-                    {/* </div> */}
-                    <Chat />
-                  </div>
-                </Link>
+
+                <ChatLink locale={props.params.locale} />
               </div>
             </div>
             {props.children}
