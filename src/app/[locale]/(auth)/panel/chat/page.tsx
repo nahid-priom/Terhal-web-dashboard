@@ -26,6 +26,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const queryClient = useQueryClient();
   const { mutate: createMessage } = useCreateMessage();
 
+  const [members, setMembers] = useState<any[]>([]);
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
   const [currentUserMessage, setCurrentUserMessage] = useState<string | undefined>(undefined);
@@ -173,9 +174,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     }
   }, [leftConversations, currentUserMessage]);
 
-  const getCurrentUserMessages = (id: string) => {
-    if (!id || currentUserMessage === id) { return; }
-    setCurrentUserMessage(id);
+  const getCurrentUserMessages = (data: any) => {
+    setCurrentUserMessage(data.lastMessage.group);
+    setMembers(data.members);
+    if (!data.lastMessage.group || currentUserMessage === data.lastMessage.group) { return; }
     setPage(1);
     setAllMessages([]);
     setLoadedMessageIds(new Set());
@@ -253,7 +255,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     timestamp={moment(message.lastMessage.createdAt).fromNow()}
                     avatar={message?.members[1]?.avatar}
                     status={message?.members[1].isOnline}
-                    onclick={() => getCurrentUserMessages(message.lastMessage.group)}
+                    onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
                   />
                 ))
@@ -280,11 +282,11 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
           <div className="flex h-[calc(100vh-88px)] flex-col bg-[#F9FAFB]">
             <div className="flex items-center justify-between border-b border-[#F2F4F7] bg-white px-6 py-3">
               <div className="flex items-center gap-2">
-                <img src={allMessages[0]?.user.avatar} alt="avatar" className="size-10 rounded-full" />
+                <img src={members[1]?.avatar} alt="avatar" className="size-10 rounded-full" />
                 <div className="text-lg font-semibold text-[#344054]">
-                  {allMessages[0]?.user.firstName}
+                  {members[1]?.firstName}
                   {' '}
-                  {allMessages[0]?.user.lastName}
+                  {members[1]?.lastName}
                 </div>
               </div>
             </div>
