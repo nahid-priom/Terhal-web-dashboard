@@ -1,5 +1,6 @@
 'use client';
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
+import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -35,6 +36,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
   const t = useTranslations('translations');
   useRefreshToken();
   const { me } = useMe(props.params.locale);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role') || 'agency';
@@ -157,6 +159,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                   useAuthStore.getState().setUserId(null);
                   useAuthStore.getState().setPhoneNumber('');
                   router.push(`/${props.params.locale}/sign-in`);
+                  queryClient.clear();
                 }}
               >
                 <Logout />

@@ -44,12 +44,13 @@
         "delete_des": "إذا قمت بحذف هذا العنصر، فلن تتمكن من استعادته.",
         "unansweredRequest": "لم يتم الرد على هذا الطلب. كن سريعًا في الرد على طلب العميل.",
         "messageSent": "تم إرسال رسالة إلى العميل. إذا قبل العميل ردك، سيتم إعلامك. يمكنك تعديل أو حذف الرد حتى يراه العميل.",
-        "item_created": "Item is created.",
-        "item_updated": "Item updated.",
-        "item_removed": "Item removed.",
-        "file_uploaded": "File has been uploaded",
-        "no_requests_yet" : "No requests yet",
-        "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers."
+        "item_created": "تم إنشاء العنصر.",
+        "item_updated": "تم تحديث العنصر.",
+        "item_removed": "تمت إزالة العنصر.",
+        "file_uploaded": "تم رفع الملف.",
+        "no_requests_yet": "لا توجد طلبات حتى الآن.",
+        "no_requests_description": "لا توجد طلبات حاليًا. يرجى إضافة طلب رحلة إلى وكالات السفر لتلقي العروض المناسبة.",
+        "message_send": "تم إرسال الرسالة بنجاح."
       },
       "pagination": {
         "next": "التالي",

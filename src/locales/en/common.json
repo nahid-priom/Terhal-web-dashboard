@@ -49,7 +49,8 @@
         "item_removed": "Item removed.",
         "file_uploaded": "File has been uploaded",
         "no_requests_yet" : "No requests yet",
-        "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers."
+        "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
+        "message_send": "Message Send Successfully."
       },
       "pagination": {
         "next": "Next",

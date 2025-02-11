@@ -1,6 +1,7 @@
+'use client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import LanguageSwitcher from '@/components/common/languageSwitcher';
@@ -17,6 +18,13 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
   const layoutClass = isRTL ? 'rtl' : 'ltr';
 
   const t = useTranslations('translations');
+
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('role');
+    setRole(storedRole || 'agency');
+  }, []);
 
   return (
     <ProtectedRoute locale={locale}>
@@ -42,16 +50,18 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
                 <div className="hidden size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
                   <Bell />
                 </div>
-                <Link href={`/${props.params.locale}/panel/chat`}>
-                  <div
-                    className="relative flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]"
-                  >
-                    <div className="absolute right-[-3px] top-[-9px]   rounded-full border border-[#F9FAFB] bg-[#B3261E] p-1 text-xxs  text-[#FFFFFF]">
-                      12
+                {role === 'agency' && (
+                  <Link href={`/${props.params.locale}/panel/chat`}>
+                    <div
+                      className="relative flex size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]"
+                    >
+                      {/* <div className="absolute right-[-3px] top-[-9px]   rounded-full border border-[#F9FAFB] bg-[#B3261E] p-1 text-xxs  text-[#FFFFFF]"> */}
+                      {/*  12 */}
+                      {/* </div> */}
+                      <Chat />
                     </div>
-                    <Chat />
-                  </div>
-                </Link>
+                  </Link>
+                )}
               </div>
             </div>
             {props.children}
