@@ -40,7 +40,7 @@ export default function CreateOfferForm(props: any) {
   const createOffer = useCreateOffer();
 
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
-  const { data: agencies } = useAgencies();
+  const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();

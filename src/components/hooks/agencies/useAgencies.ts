@@ -10,23 +10,25 @@ interface UseAgenciesOptions {
   page?: number;
   take?: number;
   searchTerm?: string;
+  all?: boolean;
 }
 
 export function useAgencies({
   page = 1,
   take = 10,
   searchTerm = '',
+  all = false,
 }: UseAgenciesOptions = {}) {
   return useQuery<
     IGetUserListResp,
     Error,
     IGetUserListResp,
-    readonly [string, number, number, string]
+    readonly [string, number, number, string, boolean]
   >({
-    queryKey: ['agencies', page, take, searchTerm] as const,
+    queryKey: ['agencies', page, take, searchTerm, all] as const,
     queryFn: async () => {
       const body: any = {
-        pagination: { page, take },
+        pagination: { page, take, all },
         filters: [{ field: 'role', operation: 'equal', value: 'agency' }],
       };
       if (searchTerm) {

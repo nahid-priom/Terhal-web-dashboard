@@ -39,7 +39,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { data: offer, refetch: refetchOffer } = useOffer(offerId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
   const router = useRouter();
-  const { data: agencies } = useAgencies();
+  const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
 
