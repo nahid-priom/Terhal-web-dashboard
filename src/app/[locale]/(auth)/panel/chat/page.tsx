@@ -376,14 +376,24 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                       }`}
                     >
                       <div
-                        className={`mb-3 max-w-64 rounded-lg p-2 text-base font-normal ${
+                        className={`mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${
                           message.user.id === currentUserId
                             ? 'bg-[#5E9EA6] text-white'
                             : 'bg-[#F2F4F7] text-[#667085]'
                         }`}
                       >
-                        {message.content}
+                        <div>
+                          {message.content}
+                        </div>
+
+                        <div className={`mt-2 text-xxs ltr:text-right rtl:text-left ${message.user.id === currentUserId
+                          ? ' text-white'
+                          : ' text-[#969696]'}`}
+                        >
+                          {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
                       </div>
+
                     </div>
                   </React.Fragment>
                 );
