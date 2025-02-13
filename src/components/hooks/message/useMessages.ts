@@ -9,6 +9,7 @@ export function useMessages(params: {
   page?: number;
   take?: number;
   searchTerm?: string;
+  status?: string;
 }) {
   const body: any = {
     pagination: { page: params.page || 1, take: params.take || 10 },
@@ -16,7 +17,7 @@ export function useMessages(params: {
   };
 
   return useQuery({
-    queryKey: ['Messages', body],
-    queryFn: () => messagesService.getMessageList(body).then(res => res.data),
+    queryKey: ['Messages', body, params.status],
+    queryFn: () => messagesService.getMessageList(body, params.status).then(res => res.data),
   });
 }
