@@ -2,7 +2,6 @@ import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 import { create } from 'zustand';
 
-import { toast } from '@/components/hooks/common/use-toast';
 import { AppConfig } from '@/utils/AppConfig';
 
 interface SocketState {
@@ -36,17 +35,17 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
     newSocket.on('connect', () => {
       set({ isConnected: true });
-      console.log('Socket connected:', newSocket.id);
+      // console.log('Socket connected:', newSocket.id);
     });
 
     newSocket.on('disconnect', () => {
       set({ isConnected: false });
-      console.log('Socket disconnected');
+      // console.log('Socket disconnected');
     });
 
     newSocket.on('newMessage', (message: any) => {
-      toast({ variant: 'success', title: message?.content });
-      console.log('Received newMessage:', message);
+      // toast({ variant: 'success', title: message?.content });
+      // console.log('Received newMessage:', message);
 
       // Use the stored message handler function to update UI
       const messageHandler = get().messageHandler;
@@ -55,7 +54,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
       }
     });
     newSocket.on('myGroups', (group: any) => {
-      console.log('Received Group:', group);
+      // console.log('Received Group:', group);
 
       // Use the stored message handler function to update UI
       const groupHandler = get().groupHandler;
