@@ -5,7 +5,7 @@ import 'moment/locale/ar';
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 
 import { Header } from '@/components/common/header';
@@ -44,9 +44,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const [hasMoreConversations, setHasMoreConversations] = useState(true);
   // Status filter for conversation list
   const [status, setStatus] = useState('');
-  const { connectSocket, setMessageHandler } = useSocketStore(); // Get store functions
+  const { setMessageHandler, setGroupHandler } = useSocketStore(); // Get store functions
 
-  console.log(connectSocket);
   // ---------------------- Left Column: Use Messages Hook ----------------------
   // Pass conversationPage to your hook; adjust as needed
   const {
@@ -79,8 +78,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   // Filter the left conversations by status
   const filteredGroups = leftConversations.filter((message: any) => {
-    if (status === 'unseen') { return message.unreadMessageCount > 0; }
-    if (status === 'seen') { return message.unreadMessageCount === 0; }
+    if (status === 'unseen') {
+      return message.unreadMessageCount > 0;
+    }
+    if (status === 'seen') {
+      return message.unreadMessageCount === 0;
+    }
     return true;
   });
 
@@ -157,7 +160,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   }, [inView, hasMore, isFetching]);
 
   useEffect(() => {
-    if (!messageContainerRef.current) { return; }
+    if (!messageContainerRef.current) {
+      return;
+    }
     if (page === 1) {
       messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
     }
@@ -172,6 +177,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     if (!currentUserMessage && leftConversations.length > 0) {
       const firstConversation = leftConversations[0]?.lastMessage?.group;
       if (firstConversation) {
+        // Optionally, you can set the first conversation as active here.
         // setCurrentUserMessage(firstConversation);
         // setMembers(leftConversations[0]?.members);
       }
@@ -181,14 +187,18 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const getCurrentUserMessages = (data: any) => {
     setCurrentUserMessage(data.lastMessage.group);
     setMembers(data.members);
-    if (!data.lastMessage.group || currentUserMessage === data.lastMessage.group) { return; }
+    if (!data.lastMessage.group || currentUserMessage === data.lastMessage.group) {
+      return;
+    }
     setPage(1);
     setAllMessages([]);
     setLoadedMessageIds(new Set());
   };
 
   const sendMessages = () => {
-    if (!input.trim() || !currentUserMessage) { return; }
+    if (!input.trim() || !currentUserMessage) {
+      return;
+    }
     createMessage(
       { content: input.trim(), group: currentUserMessage },
       {
@@ -217,36 +227,51 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   moment.locale(locale === 'ar' ? 'ar' : 'en');
 
-  const handleNewMessage = (newMessage: any) => {
-    setLeftConversations((prevConversations) => {
-      const updatedConversations = [...prevConversations];
-      const groupIndex = updatedConversations.findIndex(conv => conv.lastMessage.group === newMessage.group);
-
-      if (groupIndex !== -1) {
-        // Move the group to the top
-        updatedConversations[groupIndex] = {
-          ...updatedConversations[groupIndex],
-          lastMessage: newMessage,
-          unreadMessageCount: updatedConversations[groupIndex].unreadMessageCount + 1,
-        };
-        return [updatedConversations[groupIndex], ...updatedConversations.slice(0, groupIndex), ...updatedConversations.slice(groupIndex + 1)];
+  // Updated message handler using useCallback to capture currentUserMessage
+  const handleNewMessage = useCallback(
+    (newMessage: any) => {
+      // If the open chat is the same as the new message's group, append the new message to the messages list
+      if (newMessage.group.id === currentUserMessage) {
+        setAllMessages(prevMessages => [...prevMessages, newMessage]);
       }
+    },
+    [currentUserMessage],
+  );
 
-      // If the group doesn't exist, add a new conversation
-      return [
-        {
-          lastMessage: newMessage,
-          members: newMessage.members || [],
-          unreadMessageCount: 1,
-        },
-        ...updatedConversations,
-      ];
-    });
-  };
+  // Register the updated message handler so that it always uses the latest currentUserMessage
+  useEffect(() => {
+    setMessageHandler(handleNewMessage);
+  }, [handleNewMessage, setMessageHandler]);
+
+  const handelGroupMessage = useCallback(
+    (group: any) => {
+      console.log('group', group);
+      // Update the conversation list (leftConversations)
+      setLeftConversations((prevConversations) => {
+        const groupIndex = prevConversations.findIndex(
+          conv => conv.lastMessage.group === group.id,
+        );
+        if (groupIndex !== -1) {
+          // Remove the existing conversation and update it with the new message info
+          return [
+            group,
+            ...prevConversations.slice(0, groupIndex),
+            ...prevConversations.slice(groupIndex + 1),
+          ];
+        }
+        // If the group doesn't exist, add a new conversation at the top
+        return [
+          group,
+          ...prevConversations,
+        ];
+      });
+    },
+    [],
+  );
 
   useEffect(() => {
-    setMessageHandler(handleNewMessage); // Register the message handler
-  }, []);
+    setGroupHandler(handelGroupMessage);
+  }, [handelGroupMessage, setGroupHandler]);
 
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
@@ -345,10 +370,16 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                         {moment(message.createdAt).format('LL')}
                       </div>
                     )}
-                    <div className={`flex w-full ${message.user.id === currentUserId ? 'justify-end' : 'justify-start'}`}>
+                    <div
+                      className={`flex w-full ${
+                        message.user.id === currentUserId ? 'justify-end' : 'justify-start'
+                      }`}
+                    >
                       <div
                         className={`mb-3 max-w-64 rounded-lg p-2 text-base font-normal ${
-                          message.user.id === currentUserId ? 'bg-[#5E9EA6] text-white' : 'bg-[#F2F4F7] text-[#667085]'
+                          message.user.id === currentUserId
+                            ? 'bg-[#5E9EA6] text-white'
+                            : 'bg-[#F2F4F7] text-[#667085]'
                         }`}
                       >
                         {message.content}
@@ -365,8 +396,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) { // Prevents sending when pressing Shift+Enter
-                    e.preventDefault(); // Prevents line breaks in the input field
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    // Prevents sending when pressing Shift+Enter
+                    e.preventDefault();
+                    // Prevents line breaks in the input field
                     sendMessages();
                   }
                 }}
@@ -381,7 +414,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
         ) : (
           <div className="flex h-full flex-col items-center justify-center bg-[#F9FAFB]">
             <NoConversation />
-            <div className="text-base font-normal text-[#475467]">{t('pages.chat.no_conversation')}</div>
+            <div className="text-base font-normal text-[#475467]">
+              {t('pages.chat.no_conversation')}
+            </div>
           </div>
         )}
       </div>
