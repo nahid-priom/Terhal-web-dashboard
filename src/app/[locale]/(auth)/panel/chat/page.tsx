@@ -364,6 +364,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                 type="text"
                 value={input}
                 onChange={e => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) { // Prevents sending when pressing Shift+Enter
+                    e.preventDefault(); // Prevents line breaks in the input field
+                    sendMessages();
+                  }
+                }}
                 placeholder={t('pages.chat.start_conversation')}
                 className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
               />
