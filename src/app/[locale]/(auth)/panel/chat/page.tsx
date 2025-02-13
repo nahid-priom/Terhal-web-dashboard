@@ -16,6 +16,7 @@ import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
 import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
 import { useMessages } from '@/components/hooks/message/useMessages';
 import { NoConversation, NoMessage, SendMessage } from '@/components/icons';
+import useSocketStore from '@/store/useSocketStore';
 
 interface ChatPageProps {
   params: { locale: string };
@@ -43,7 +44,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const [hasMoreConversations, setHasMoreConversations] = useState(true);
   // Status filter for conversation list
   const [status, setStatus] = useState('');
+  const { connectSocket, setMessageHandler } = useSocketStore(); // Get store functions
 
+  console.log(connectSocket);
   // ---------------------- Left Column: Use Messages Hook ----------------------
   // Pass conversationPage to your hook; adjust as needed
   const {
@@ -214,6 +217,37 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   moment.locale(locale === 'ar' ? 'ar' : 'en');
 
+  const handleNewMessage = (newMessage: any) => {
+    setLeftConversations((prevConversations) => {
+      const updatedConversations = [...prevConversations];
+      const groupIndex = updatedConversations.findIndex(conv => conv.lastMessage.group === newMessage.group);
+
+      if (groupIndex !== -1) {
+        // Move the group to the top
+        updatedConversations[groupIndex] = {
+          ...updatedConversations[groupIndex],
+          lastMessage: newMessage,
+          unreadMessageCount: updatedConversations[groupIndex].unreadMessageCount + 1,
+        };
+        return [updatedConversations[groupIndex], ...updatedConversations.slice(0, groupIndex), ...updatedConversations.slice(groupIndex + 1)];
+      }
+
+      // If the group doesn't exist, add a new conversation
+      return [
+        {
+          lastMessage: newMessage,
+          members: newMessage.members || [],
+          unreadMessageCount: 1,
+        },
+        ...updatedConversations,
+      ];
+    });
+  };
+
+  useEffect(() => {
+    setMessageHandler(handleNewMessage); // Register the message handler
+  }, []);
+
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
@@ -246,16 +280,16 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
             ? (
                 filteredGroups.map((message: any) => (
                   <Message
-                    key={message.lastMessage.id}
+                    key={message?.lastMessage?.id}
                     sender={
-                      message?.members[1].isDeleted
+                      message?.members[1]?.isDeleted
                         ? 'Deleted User'
-                        : `${message?.members[1].firstName} ${message?.members[1].lastName}`
+                        : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
                     }
-                    message={message?.lastMessage.content}
-                    timestamp={moment(message.lastMessage.createdAt).fromNow()}
+                    message={message?.lastMessage?.content}
+                    timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
                     avatar={message?.members[1]?.avatar}
-                    status={message?.members[1].isOnline}
+                    status={message?.members[1]?.isOnline}
                     onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
                   />
@@ -330,6 +364,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                 type="text"
                 value={input}
                 onChange={e => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) { // Prevents sending when pressing Shift+Enter
+                    e.preventDefault(); // Prevents line breaks in the input field
+                    sendMessages();
+                  }
+                }}
                 placeholder={t('pages.chat.start_conversation')}
                 className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
               />

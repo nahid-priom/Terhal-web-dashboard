@@ -8,14 +8,17 @@ import { AppConfig } from '@/utils/AppConfig';
 interface SocketState {
   socket: Socket | null;
   isConnected: boolean;
+  messageHandler: ((message: any) => void) | null;
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
+  setMessageHandler: (handler: (message: any) => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
   socket: null,
   isConnected: false,
+  messageHandler: null, // Store the message handler function
 
   connectSocket: ({ userId }) => {
     if (get().socket || !userId) { return; }
@@ -39,6 +42,12 @@ const useSocketStore = create<SocketState>((set, get) => ({
     newSocket.on('newMessage', (message: any) => {
       toast({ variant: 'success', title: message?.content });
       console.log('Received newMessage:', message);
+
+      // Use the stored message handler function to update UI
+      const messageHandler = get().messageHandler;
+      if (messageHandler) {
+        messageHandler(message);
+      }
     });
 
     set({ socket: newSocket });
@@ -51,6 +60,8 @@ const useSocketStore = create<SocketState>((set, get) => ({
       set({ socket: null, isConnected: false });
     }
   },
+
+  setMessageHandler: handler => set({ messageHandler: handler }), // Set the message handler
 }));
 
 export default useSocketStore;
