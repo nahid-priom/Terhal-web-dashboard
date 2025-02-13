@@ -79,13 +79,13 @@ export default class Messages {
     return this.axiosInstance.post<ICreateMessageResp>('/message', payload);
   }
 
-  async getMessageList(payload: IGetMessageListProps) {
+  async getMessageList(payload: IGetMessageListProps, status?: string) {
     return this.axiosInstance.post<{
       length: number;
       data: IMessageDetail[];
       meta: { total: number; page: number; take: number };
     }>(
-      '/message/list',
+      `/message/list?status=${status}`,
       payload,
     );
   }

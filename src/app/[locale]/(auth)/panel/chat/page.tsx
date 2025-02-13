@@ -53,7 +53,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     data: messageData,
     isFetching: isFetchingConversations,
     refetch: refetchConversations,
-  } = useMessages({ page: conversationPage, take: 10 });
+  } = useMessages({ page: conversationPage, take: 10, status });
 
   useEffect(() => {
     if (messageData?.data) {
