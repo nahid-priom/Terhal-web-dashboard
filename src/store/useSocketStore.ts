@@ -9,19 +9,24 @@ interface SocketState {
   socket: Socket | null;
   isConnected: boolean;
   messageHandler: ((message: any) => void) | null;
+  groupHandler: ((group: any) => void) | null;
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
   setMessageHandler: (handler: (message: any) => void) => void;
+  setGroupHandler: (handler: (group: any) => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
   socket: null,
   isConnected: false,
   messageHandler: null, // Store the message handler function
+  groupHandler: null, // Store the group handler function
 
   connectSocket: ({ userId }) => {
-    if (get().socket || !userId) { return; }
+    if (get().socket || !userId) {
+      return;
+    }
     const accessToken = localStorage.getItem('accessToken');
 
     const newSocket = io(AppConfig.baseURL, {
@@ -49,6 +54,15 @@ const useSocketStore = create<SocketState>((set, get) => ({
         messageHandler(message);
       }
     });
+    newSocket.on('myGroups', (group: any) => {
+      console.log('Received Group:', group);
+
+      // Use the stored message handler function to update UI
+      const groupHandler = get().groupHandler;
+      if (groupHandler) {
+        groupHandler(group);
+      }
+    });
 
     set({ socket: newSocket });
   },
@@ -62,6 +76,8 @@ const useSocketStore = create<SocketState>((set, get) => ({
   },
 
   setMessageHandler: handler => set({ messageHandler: handler }), // Set the message handler
+
+  setGroupHandler: handler => set({ groupHandler: handler }), // Set the group handler
 }));
 
 export default useSocketStore;
