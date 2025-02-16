@@ -311,7 +311,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                         ? 'Deleted User'
                         : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
                     }
-                    message={message?.lastMessage?.content}
+                    message={message?.lastMessage?.user?.id === me?.id ? `you: ${message?.lastMessage?.content}` : message?.lastMessage?.content}
                     timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
                     avatar={message?.members[1]?.avatar}
                     status={message?.members[1]?.isOnline}
