@@ -12,12 +12,21 @@ export default function ChatLink({ locale }: { locale: string }) {
   const { setMessageStatsHandler } = useSocketStore();
 
   // State to hold unread messages count
-  const [totalUnreadMessages, setTotalUnreadMessages] = useState(messageStats.totalUnreadMessage);
+  const [totalUnreadMessages, setTotalUnreadMessages] = useState(0); // Start with 0 instead of undefined
 
+  // Fetch initial unread messages count
   useEffect(() => {
     getMessageStats();
   }, [getMessageStats]);
 
+  // Update state when messageStats changes
+  useEffect(() => {
+    if (messageStats?.totalUnreadMessage !== undefined) {
+      setTotalUnreadMessages(messageStats.totalUnreadMessage);
+    }
+  }, [messageStats]);
+
+  // Listen for real-time updates via WebSocket
   useEffect(() => {
     setMessageStatsHandler((newStats) => {
       setTotalUnreadMessages(newStats.totalUnreadMessage);
