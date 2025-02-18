@@ -28,6 +28,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { mutate: createMessage } = useCreateMessage();
 
   const [members, setMembers] = useState<any[]>([]);
+
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
   const [currentUserMessage, setCurrentUserMessage] = useState<string | undefined>(undefined);

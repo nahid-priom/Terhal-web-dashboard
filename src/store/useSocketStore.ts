@@ -9,11 +9,13 @@ interface SocketState {
   isConnected: boolean;
   messageHandler: ((message: any) => void) | null;
   groupHandler: ((group: any) => void) | null;
+  messageStatsHandler: ((group: any) => void) | null;
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
   setMessageHandler: (handler: (message: any) => void) => void;
   setGroupHandler: (handler: (group: any) => void) => void;
+  setMessageStatsHandler: (handler: (group: any) => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
@@ -21,6 +23,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
   isConnected: false,
   messageHandler: null, // Store the message handler function
   groupHandler: null, // Store the group handler function
+  messageStatsHandler: null, // Store the messageStats handler function
 
   connectSocket: ({ userId }) => {
     if (get().socket || !userId) {
@@ -44,22 +47,22 @@ const useSocketStore = create<SocketState>((set, get) => ({
     });
 
     newSocket.on('newMessage', (message: any) => {
-      // toast({ variant: 'success', title: message?.content });
-      // console.log('Received newMessage:', message);
-
-      // Use the stored message handler function to update UI
       const messageHandler = get().messageHandler;
       if (messageHandler) {
         messageHandler(message);
       }
     });
     newSocket.on('myGroups', (group: any) => {
-      // console.log('Received Group:', group);
-
-      // Use the stored message handler function to update UI
       const groupHandler = get().groupHandler;
       if (groupHandler) {
         groupHandler(group);
+      }
+    });
+
+    newSocket.on('messageStats', (stats: any) => {
+      const messageStatsHandler = get().messageStatsHandler;
+      if (messageStatsHandler) {
+        messageStatsHandler(stats);
       }
     });
 
@@ -77,6 +80,8 @@ const useSocketStore = create<SocketState>((set, get) => ({
   setMessageHandler: handler => set({ messageHandler: handler }), // Set the message handler
 
   setGroupHandler: handler => set({ groupHandler: handler }), // Set the group handler
+
+  setMessageStatsHandler: handler => set({ messageStatsHandler: handler }), // Set the message stats handler
 }));
 
 export default useSocketStore;

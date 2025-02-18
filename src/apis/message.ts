@@ -100,4 +100,8 @@ export default class Messages {
       payload,
     );
   }
+
+  async getMessage() {
+    return this.axiosInstance.get('/message/stats');
+  }
 }
