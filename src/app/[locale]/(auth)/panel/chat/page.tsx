@@ -15,6 +15,7 @@ import { useMe } from '@/components/hooks/auth/useMe';
 import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
 import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
 import { useMessages } from '@/components/hooks/message/useMessages';
+import { useMessagesStats } from '@/components/hooks/message/useMessagesStats';
 import { NoConversation, NoMessage, SendMessage } from '@/components/icons';
 import useSocketStore from '@/store/useSocketStore';
 
@@ -28,6 +29,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { mutate: createMessage } = useCreateMessage();
 
   const [members, setMembers] = useState<any[]>([]);
+  const { getMessageStats } = useMessagesStats();
+  const { setMessageHandler, setGroupHandler, setMessageStatsHandler } = useSocketStore(); // Get store functions
 
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
@@ -45,7 +48,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const [hasMoreConversations, setHasMoreConversations] = useState(true);
   // Status filter for conversation list
   const [status, setStatus] = useState('');
-  const { setMessageHandler, setGroupHandler } = useSocketStore(); // Get store functions
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
   // Pass conversationPage to your hook; adjust as needed
@@ -274,6 +276,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
 
+  useEffect(() => {
+    setMessageStatsHandler(() => {
+      getMessageStats();
+    });
+  }, [setMessageStatsHandler, getMessageStats]);
+
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
@@ -315,7 +323,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     message={message?.lastMessage?.user?.id === me?.id ? `you: ${message?.lastMessage?.content}` : message?.lastMessage?.content}
                     timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
                     avatar={message?.members[1]?.avatar}
-                    status={message?.members[1]?.isOnline}
+                    status={message?.members[1]?.isConnected}
                     onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
                   />
