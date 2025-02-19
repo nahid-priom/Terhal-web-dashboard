@@ -24,6 +24,7 @@ export { default as Buliding } from './svgs/buliding.svg';
 export { default as Camera } from './svgs/camera.svg';
 export { default as Chat } from './svgs/chat.svg';
 export { default as CloseCircle } from './svgs/close-circle.svg';
+export { default as Delete } from './svgs/delete.svg';
 export { default as Departure } from './svgs/departure.svg';
 export { default as DotsVertical } from './svgs/dots-vertical.svg';
 export { default as Edit } from './svgs/edit.svg';
