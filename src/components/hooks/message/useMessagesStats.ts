@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import Messages from '@/apis/message';
 import axiosInstance from '@/libs/axiosInstance';
+import { extractData } from '@/utils/apiUtils';
 
 const messagesService = new Messages(axiosInstance);
 
@@ -16,7 +17,7 @@ export function useMessagesStats() {
     queryKey: ['messagesStats'],
     queryFn: async () => {
       const response = await messagesService.getMessage();
-      return (response.data);
+      return extractData<any>(response);
     },
     staleTime: 1000 * 60 * 5,
   });
