@@ -104,4 +104,12 @@ export default class Messages {
   async getMessage() {
     return this.axiosInstance.get('/message/stats');
   }
+
+  async removeGroup(id: string) {
+    return this.axiosInstance.delete(`/message/group/${id}`);
+  }
+
+  async removeGroupMessage(id: string) {
+    return this.axiosInstance.delete(`/message/${id}`);
+  }
 }

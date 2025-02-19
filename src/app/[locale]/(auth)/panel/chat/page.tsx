@@ -2,6 +2,7 @@
 
 import 'moment/locale/ar';
 
+import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment';
 import { useTranslations } from 'next-intl';
@@ -15,7 +16,9 @@ import { useMe } from '@/components/hooks/auth/useMe';
 import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
 import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
 import { useMessages } from '@/components/hooks/message/useMessages';
-import { NoConversation, NoMessage, SendMessage } from '@/components/icons';
+import { useRemoveGroup } from '@/components/hooks/message/useRemoveGroup';
+import { useRemoveGroupMessage } from '@/components/hooks/message/useRemoveGroupMessage';
+import { Delete, NoConversation, NoMessage, SendMessage } from '@/components/icons';
 import useSocketStore from '@/store/useSocketStore';
 
 interface ChatPageProps {
@@ -28,7 +31,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { mutate: createMessage } = useCreateMessage();
 
   const [members, setMembers] = useState<any[]>([]);
-  const { setMessageHandler, setGroupHandler } = useSocketStore(); // Get store functions
+  const { setMessageHandler, setGroupHandler, setDeleteGroupHandler, setDeleteGroupMessageHandler } = useSocketStore(); // Get store functions
+  const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
+  const { mutate: removeGroupMessage } = useRemoveGroupMessage();
 
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
@@ -38,6 +43,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const [allMessages, setAllMessages] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loadedMessageIds, setLoadedMessageIds] = useState<Set<string>>(new Set());
+  const { mutate: removeGroup } = useRemoveGroup();
 
   // ---------------------- Left Column State (Conversations) ----------------------
   const [conversationPage, setConversationPage] = useState(1);
@@ -274,6 +280,46 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
 
+  const handleDeleteConversation = () => {
+    if (!deleteGroupId) { return; }
+
+    removeGroup(deleteGroupId);
+    setDeleteGroupId(null);
+  };
+
+  useEffect(() => {
+    const handleDeleteGroup = (groupDelete: any) => {
+      setLeftConversations(prev => prev.filter(conv => conv.lastMessage.group !== groupDelete.id));
+
+      // If the deleted group was the active chat, reset it
+      if (currentUserMessage === groupDelete.id) {
+        setCurrentUserMessage(undefined);
+        setAllMessages([]);
+      }
+    };
+
+    setDeleteGroupHandler(handleDeleteGroup);
+  }, [currentUserMessage, setDeleteGroupHandler]);
+
+  const handleDeleteMessage = (messageId: string) => {
+    removeGroupMessage(messageId, {
+      onSuccess: () => {
+        setAllMessages(prev => prev.filter(msg => msg.id !== messageId));
+
+        // Emit socket event to notify others of the deletion
+        useSocketStore.getState().socket?.emit('deleteMessage', { messageId });
+      },
+    });
+  };
+
+  useEffect(() => {
+    const handleDeleteGroupMessage = (deletedMessage: any) => {
+      setAllMessages(prev => prev.filter(msg => msg.id !== deletedMessage.id));
+    };
+
+    setDeleteGroupMessageHandler(handleDeleteGroupMessage);
+  }, [setDeleteGroupMessageHandler]);
+
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
@@ -291,13 +337,55 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
           }}
         />
 
-        <div className="my-4 px-6">
+        <div className="my-4 flex items-center justify-between px-6">
           <StatusFilter
             title={t('components.table.fields.filter_by_status')}
             status={status}
             setStatus={setStatus}
             options={statusOptions}
           />
+
+          {currentUserMessage && (
+            <AlertDialog.Root>
+              <AlertDialog.Trigger asChild>
+                <div
+                  className="flex size-12 items-center justify-center rounded-lg bg-[#F9FAFB] hover:cursor-pointer"
+                  onClick={() => setDeleteGroupId(currentUserMessage)}
+                >
+                  <Delete />
+                </div>
+              </AlertDialog.Trigger>
+
+              <AlertDialog.Portal>
+                <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+                <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+                  <AlertDialog.Title className="text-lg font-semibold text-gray-800">
+                    Confirm Deletion
+                  </AlertDialog.Title>
+                  <AlertDialog.Description className="mt-2 text-sm text-gray-600">
+                    Are you sure you want to delete this conversation? This action cannot be undone.
+                  </AlertDialog.Description>
+
+                  <div className="mt-4 flex justify-end gap-2">
+                    <AlertDialog.Cancel asChild>
+                      <button className="rounded-md bg-gray-200 px-4 py-2 text-gray-600 hover:bg-gray-300">
+                        Cancel
+                      </button>
+                    </AlertDialog.Cancel>
+                    <AlertDialog.Action asChild>
+                      <button
+                        onClick={handleDeleteConversation}
+                        className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+                      >
+                        Delete
+                      </button>
+                    </AlertDialog.Action>
+                  </div>
+                </AlertDialog.Content>
+              </AlertDialog.Portal>
+            </AlertDialog.Root>
+          )}
+
         </div>
 
         {/* The conversation list container uses its own ref and observer */}
@@ -377,7 +465,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                       }`}
                     >
                       <div
-                        className={`mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${
+                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${
                           message.user.id === currentUserId
                             ? 'bg-[#5E9EA6] text-white'
                             : 'bg-[#F2F4F7] text-[#667085]'
@@ -393,6 +481,16 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                         >
                           {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
+
+                        {message.user.id === currentUserId && (
+                          <div
+                            className="deleteMessage absolute bottom-0 right-0 flex h-full items-end bg-[#ffffff66] p-1 hover:cursor-pointer"
+                            onClick={() => handleDeleteMessage(message.id)}
+                          >
+                            <Delete />
+                          </div>
+                        )}
+
                       </div>
 
                     </div>

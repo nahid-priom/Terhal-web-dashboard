@@ -165,3 +165,21 @@ html[dir='ltr'] {
 /*  background-size: cover;*/
 /*  z-index: -1;*/
 /*}*/
+
+
+.messageBox{
+  &:hover{
+    .deleteMessage{
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .deleteMessage{
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(5px);
+    transition: visibility 0s linear 0.2s, opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+  }
+}
