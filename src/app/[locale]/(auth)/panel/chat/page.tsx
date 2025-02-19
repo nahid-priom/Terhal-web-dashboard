@@ -15,7 +15,6 @@ import { useMe } from '@/components/hooks/auth/useMe';
 import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
 import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
 import { useMessages } from '@/components/hooks/message/useMessages';
-import { useMessagesStats } from '@/components/hooks/message/useMessagesStats';
 import { NoConversation, NoMessage, SendMessage } from '@/components/icons';
 import useSocketStore from '@/store/useSocketStore';
 
@@ -29,8 +28,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { mutate: createMessage } = useCreateMessage();
 
   const [members, setMembers] = useState<any[]>([]);
-  const { getMessageStats } = useMessagesStats();
-  const { setMessageHandler, setGroupHandler, setMessageStatsHandler } = useSocketStore(); // Get store functions
+  const { setMessageHandler, setGroupHandler } = useSocketStore(); // Get store functions
 
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
@@ -275,12 +273,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   useEffect(() => {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
-
-  useEffect(() => {
-    setMessageStatsHandler(() => {
-      getMessageStats();
-    });
-  }, [setMessageStatsHandler, getMessageStats]);
 
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
