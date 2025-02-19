@@ -1,18 +1,25 @@
 'use client';
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { useMessagesStats } from '@/components/hooks/message/useMessagesStats';
 import { Chat } from '@/components/icons';
 import useSocketStore from '@/store/useSocketStore';
 
 export default function ChatLink({ locale }: { locale: string }) {
-  const role = localStorage.getItem('role');
+  const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
   const { getMessageStats, messageStats } = useMessagesStats();
   const { setMessageStatsHandler } = useSocketStore();
 
   // State to hold unread messages count
-  const [totalUnreadMessages, setTotalUnreadMessages] = useState(0); // Start with 0 instead of undefined
+  const [totalUnreadMessages, setTotalUnreadMessages] = useState(0);
+
+  // Handle real-time updates from WebSocket
+  const handleMessageStats = useCallback((newStats: any) => {
+    if (newStats) {
+      setTotalUnreadMessages(newStats.totalUnreadMessage);
+    }
+  }, []);
 
   // Fetch initial unread messages count
   useEffect(() => {
@@ -28,10 +35,8 @@ export default function ChatLink({ locale }: { locale: string }) {
 
   // Listen for real-time updates via WebSocket
   useEffect(() => {
-    setMessageStatsHandler((newStats) => {
-      setTotalUnreadMessages(newStats.totalUnreadMessage);
-    });
-  }, [setMessageStatsHandler]);
+    setMessageStatsHandler(handleMessageStats);
+  }, [setMessageStatsHandler, handleMessageStats]);
 
   return (
     <>

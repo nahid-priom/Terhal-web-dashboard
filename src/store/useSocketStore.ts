@@ -9,13 +9,13 @@ interface SocketState {
   isConnected: boolean;
   messageHandler: ((message: any) => void) | null;
   groupHandler: ((group: any) => void) | null;
-  messageStatsHandler: ((group: any) => void) | null;
+  messageStatsHandler: ((stats: any) => void) | null;
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
   setMessageHandler: (handler: (message: any) => void) => void;
   setGroupHandler: (handler: (group: any) => void) => void;
-  setMessageStatsHandler: (handler: (group: any) => void) => void;
+  setMessageStatsHandler: (handler: (stats: any) => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
