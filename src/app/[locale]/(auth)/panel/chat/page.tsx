@@ -252,25 +252,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   const handelGroupMessage = useCallback(
     (group: any) => {
-      console.log('group', group);
-      // Update the conversation list (leftConversations)
       setLeftConversations((prevConversations) => {
-        const groupIndex = prevConversations.findIndex(
-          conv => conv.lastMessage.group === group.id,
+        return prevConversations.map(conv =>
+          conv.lastMessage.group === group.id ? group : conv,
         );
-        if (groupIndex !== -1) {
-          // Remove the existing conversation and update it with the new message info
-          return [
-            group,
-            ...prevConversations.slice(0, groupIndex),
-            ...prevConversations.slice(groupIndex + 1),
-          ];
-        }
-        // If the group doesn't exist, add a new conversation at the top
-        return [
-          group,
-          ...prevConversations,
-        ];
       });
     },
     [],
@@ -281,20 +266,36 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   }, [handelGroupMessage, setGroupHandler]);
 
   const handleDeleteConversation = () => {
-    if (!deleteGroupId) { return; }
+    if (!deleteGroupId) {
+      return;
+    }
 
-    removeGroup(deleteGroupId);
-    setDeleteGroupId(null);
+    removeGroup(deleteGroupId, {
+      onSuccess: () => {
+        setLeftConversations(prev => prev.filter(conv => conv.lastMessage.group !== deleteGroupId));
+
+        // Ensure state resets correctly
+        if (currentUserMessage === deleteGroupId) {
+          setCurrentUserMessage(undefined);
+          setAllMessages([]);
+          setPage(1);
+          setLoadedMessageIds(new Set());
+        }
+
+        setDeleteGroupId(null);
+      },
+    });
   };
 
   useEffect(() => {
     const handleDeleteGroup = (groupDelete: any) => {
       setLeftConversations(prev => prev.filter(conv => conv.lastMessage.group !== groupDelete.id));
 
-      // If the deleted group was the active chat, reset it
       if (currentUserMessage === groupDelete.id) {
         setCurrentUserMessage(undefined);
         setAllMessages([]);
+        setPage(1);
+        setLoadedMessageIds(new Set());
       }
     };
 
@@ -400,13 +401,19 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                         ? 'Deleted User'
                         : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
                     }
-                    message={message?.lastMessage?.user?.id === me?.id ? `you: ${message?.lastMessage?.content}` : message?.lastMessage?.content}
+                    message={
+                      message?.lastMessage?.user?.id === me?.id
+                        ? `you: ${message?.lastMessage?.content}`
+                        : message?.lastMessage?.content
+                    }
                     timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
                     avatar={message?.members[1]?.avatar}
                     status={message?.members[1]?.isConnected}
                     onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
+                    isActive={currentUserMessage === message?.lastMessage?.group} // Highlight active conversation
                   />
+
                 ))
               )
             : (
