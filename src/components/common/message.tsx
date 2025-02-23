@@ -7,6 +7,7 @@ interface MessageProps {
   avatar?: string;
   status?: boolean;
   onclick?: () => void;
+  isActive?: boolean;
 }
 
 export default function Message({
@@ -18,15 +19,23 @@ export default function Message({
   avatar = '',
   status,
   onclick,
+  isActive,
 }: MessageProps) {
   return (
-    <div className="flex w-full items-start justify-between border-b border-[#E4E7EC] py-3 hover:cursor-pointer" onClick={onclick}>
+    <div
+      className={`flex w-full items-start justify-between border-b border-[#E4E7EC] px-2 py-3 hover:cursor-pointer
+    ${isActive ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
+      onClick={onclick}
+    >
       <div className="flex w-4/5 items-start gap-2 space-x-2">
         <div className="relative">
           <div className={avatarClass}>
             <img src={avatar} className="size-full rounded-full" />
           </div>
-          <div className={`absolute bottom-0 size-3.5 rounded-full border border-white ltr:right-0 rtl:left-0 ${status ? 'bg-[#17B26A]' : 'bg-[#D0D5DD]'}`}></div>
+          <div
+            className={`absolute bottom-0 size-3.5 rounded-full border border-white ltr:right-0 rtl:left-0 ${status ? 'bg-[#17B26A]' : 'bg-[#D0D5DD]'}`}
+          >
+          </div>
         </div>
         <div>
           <div className="text-sm font-semibold text-[#101828]">
@@ -42,7 +51,9 @@ export default function Message({
           {timestamp}
         </div>
         {unreadMessageCount > 0 && (
-          <div className="flex size-7  items-center justify-center rounded-full bg-[#5E9EA6] p-1 text-sm text-white">
+          <div
+            className="flex size-7  items-center justify-center rounded-full bg-[#5E9EA6] p-1 text-sm text-white"
+          >
             {unreadMessageCount}
           </div>
         )}

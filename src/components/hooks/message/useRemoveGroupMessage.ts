@@ -17,7 +17,7 @@ export function useRemoveGroupMessage() {
     onSuccess: () => {
       toast({
         variant: 'success',
-        description: 'Group Message removed successfully.',
+        description: 'Message removed successfully.',
       });
       queryClient.invalidateQueries({ queryKey: ['messageByGroupId'] });
     },
