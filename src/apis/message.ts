@@ -5,6 +5,7 @@ export interface ICreateMessage {
   mediaUrl?: string;
   agency?: string;
   group: string;
+  mediaFiles?: any[];
 }
 
 export interface ICreateMessageResp {

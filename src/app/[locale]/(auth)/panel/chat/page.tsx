@@ -3,6 +3,7 @@
 import 'moment/locale/ar';
 
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
+import { CloseIcon } from '@storybook/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment';
 import { useTranslations } from 'next-intl';
@@ -13,12 +14,15 @@ import { Header } from '@/components/common/header';
 import Message from '@/components/common/message';
 import { StatusFilter } from '@/components/common/statusFilter';
 import { useMe } from '@/components/hooks/auth/useMe';
+import { toast } from '@/components/hooks/common/use-toast';
 import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
 import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
 import { useMessages } from '@/components/hooks/message/useMessages';
 import { useRemoveGroup } from '@/components/hooks/message/useRemoveGroup';
 import { useRemoveGroupMessage } from '@/components/hooks/message/useRemoveGroupMessage';
 import { Delete, NoConversation, NoMessage, SendMessage } from '@/components/icons';
+import { useFileUpload } from '@/src/components/hooks/files/useUpload';
+import { AttachFile } from '@/src/components/icons';
 import useSocketStore from '@/store/useSocketStore';
 
 interface ChatPageProps {
@@ -35,6 +39,99 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
   const { mutate: removeGroupMessage } = useRemoveGroupMessage();
   const [userStatus, setUserStatus] = useState<Record<string, boolean>>({});
+  const [mediaFiles, setMediaFiles] = useState<{ id: string; filePath: string; mimeType: string }[]>([]);
+  const { uploadSingle } = useFileUpload();
+  const [uploading, setUploading] = useState(false);
+
+  const uploadFile = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files) {
+        const files = Array.from(e.target.files);
+        setUploading(true); // Start loading state
+
+        for (const file of files) {
+          if (file.size >= 1048576) {
+            toast({ description: t('common.message.file_size_exceeds') });
+            continue;
+          }
+
+          const formData = new FormData();
+          formData.append('file', file);
+
+          try {
+            const uploadResp = await uploadSingle(formData);
+
+            if (uploadResp?.id) {
+              setMediaFiles(prev => [
+                ...prev,
+                {
+                  id: uploadResp.id,
+                  filePath: URL.createObjectURL(file), // Show local preview before sending
+                  mimeType: file.type,
+                },
+              ]);
+            }
+          }
+          catch (error: any) {
+            console.error('Upload error:', error);
+            toast({ description: t('common.message.file_uploaded') });
+          }
+        }
+
+        setUploading(false); // Stop loading state
+      }
+    },
+    [toast, t, uploadSingle],
+  );
+
+  const removeFile = (fileId: string) => {
+    setMediaFiles(prev => prev.filter(file => file.id !== fileId));
+  };
+
+  const ALLOWED_MIME_TYPES = {
+    images: [
+      'image/jpg',
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/gif',
+      'image/bmp',
+      'image/tiff',
+      'image/svg+xml',
+    ],
+    videos: [
+      'video/mp4',
+      'video/mpeg',
+      'video/ogg',
+      'video/webm',
+      'video/3gpp',
+      'video/quicktime',
+      'video/x-msvideo',
+    ],
+    audio: [
+      'audio/mpeg',
+      'audio/wav',
+      'audio/ogg',
+      'audio/webm',
+      'audio/aac',
+    ],
+    documents: [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'text/plain',
+      'text/csv',
+    ],
+    compressed: [
+      'application/zip',
+      'application/x-7z-compressed',
+      'application/x-rar-compressed',
+    ],
+  };
 
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
@@ -202,29 +299,52 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setAllMessages([]);
     setLoadedMessageIds(new Set());
   };
-
+  const scrollToBottom = () => {
+    setTimeout(() => {
+      messageContainerRef.current?.scrollTo({
+        top: messageContainerRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }, 100);
+  };
   const sendMessages = () => {
-    if (!input.trim() || !currentUserMessage) {
+    if ((!input.trim() && mediaFiles.length === 0) || !currentUserMessage) {
       return;
     }
-    createMessage(
-      { content: input.trim(), group: currentUserMessage },
-      {
-        onSuccess: () => {
-          setInput('');
-          refetch();
-          queryClient.invalidateQueries({ queryKey: ['messages'] });
-          refetchConversations();
-          // Scroll to bottom after sending a message.
-          setTimeout(() => {
-            messageContainerRef.current?.scrollTo({
-              top: messageContainerRef.current.scrollHeight,
-              behavior: 'smooth',
-            });
-          }, 100);
+
+    const fileIds = mediaFiles.map(file => file.id);
+
+    if (input.trim()) {
+      createMessage(
+        { content: input.trim(), group: currentUserMessage, mediaFiles: fileIds },
+        {
+          onSuccess: () => {
+            setInput('');
+            setMediaFiles([]);
+            refetch();
+            queryClient.invalidateQueries({ queryKey: ['messages'] });
+            refetchConversations();
+            scrollToBottom();
+          },
         },
-      },
-    );
+      );
+    }
+    else {
+      fileIds.forEach((fileId) => {
+        createMessage(
+          { content: '', group: currentUserMessage, mediaFiles: [fileId] },
+          {
+            onSuccess: () => {
+              setMediaFiles(prev => prev.filter(file => file.id !== fileId));
+              refetch();
+              queryClient.invalidateQueries({ queryKey: ['messages'] });
+              refetchConversations();
+              scrollToBottom();
+            },
+          },
+        );
+      });
+    }
   };
 
   const statusOptions = [
@@ -490,9 +610,99 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                             : 'bg-[#F2F4F7] text-[#667085]'
                         }`}
                       >
-                        <div>
-                          {message.content}
+                        <div className="whitespace-pre-line">
+                          {message.content.replace(/\//g, '\n')}
                         </div>
+
+                        {message.mediaFiles?.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {message.mediaFiles.map((item: any) => {
+                              const { mimeType, filePath } = item;
+
+                              if (ALLOWED_MIME_TYPES.images.includes(mimeType)) {
+                                // Show Images
+                                return (
+                                  <img
+                                    key={filePath}
+                                    src={filePath}
+                                    alt="Uploaded file"
+                                    className="size-20 rounded object-cover"
+                                  />
+                                );
+                              }
+                              else if (ALLOWED_MIME_TYPES.videos.includes(mimeType)) {
+                                // Show Videos
+                                return (
+                                  <video
+                                    key={filePath}
+                                    controls
+                                    className="size-40 rounded object-cover"
+                                  >
+                                    <source src={filePath} type={mimeType} />
+                                    Your browser does not support the video tag.
+                                  </video>
+                                );
+                              }
+                              else if (ALLOWED_MIME_TYPES.audio.includes(mimeType)) {
+                                // Show Audio Files
+                                return (
+                                  <audio key={filePath} controls className="mt-2">
+                                    <source src={filePath} type={mimeType} />
+                                    Your browser does not support the audio element.
+                                  </audio>
+                                );
+                              }
+                              else if (ALLOWED_MIME_TYPES.documents.includes(mimeType)) {
+                                // Show Documents & Text Files
+                                return (
+                                  <a
+                                    key={filePath}
+                                    href={filePath}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200"
+                                  >
+                                    📄
+                                    {' '}
+                                    {filePath.split('/').pop()}
+                                  </a>
+                                );
+                              }
+                              else if (ALLOWED_MIME_TYPES.compressed.includes(mimeType)) {
+                                // Show Compressed Files
+                                return (
+                                  <a
+                                    key={filePath}
+                                    href={filePath}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200"
+                                  >
+                                    📦
+                                    {' '}
+                                    {filePath.split('/').pop()}
+                                  </a>
+                                );
+                              }
+                              else {
+                                // Show Unsupported File Types
+                                return (
+                                  <a
+                                    key={filePath}
+                                    href={filePath}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center rounded-md border bg-red-100 p-2 text-red-600 hover:bg-red-200"
+                                  >
+                                    ❌ Unsupported File:
+                                    {' '}
+                                    {filePath.split('/').pop()}
+                                  </a>
+                                );
+                              }
+                            })}
+                          </div>
+                        )}
 
                         <div className={`mt-2 text-xxs ltr:text-right rtl:text-left ${message.user.id === currentUserId
                           ? ' text-white'
@@ -518,25 +728,108 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
               })}
             </div>
 
-            <div className="flex w-full gap-3 bg-white px-6 py-4">
-              <input
-                type="text"
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    // Prevents sending when pressing Shift+Enter
-                    e.preventDefault();
-                    // Prevents line breaks in the input field
-                    sendMessages();
-                  }
-                }}
-                placeholder={t('pages.chat.start_conversation')}
-                className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
-              />
-              <button onClick={sendMessages} className="bg-white py-4 rtl:rotate-180">
-                <SendMessage />
-              </button>
+            <div className="flex w-full gap-3 bg-white">
+              {/* File Previews Section (Inserted Above Input Box) */}
+              {mediaFiles.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2 px-6">
+                  {mediaFiles.map(({ id, filePath, mimeType }) => (
+                    <div key={id} className="relative">
+                      {/* Display Images */}
+                      {mimeType.startsWith('image/') && (
+                        <img src={filePath} alt="Preview" className="size-20 rounded object-cover" />
+                      )}
+
+                      {/* Display Videos */}
+                      {mimeType.startsWith('video/') && (
+                        <video controls className="size-40 rounded">
+                          <source src={filePath} type={mimeType} />
+                        </video>
+                      )}
+
+                      {/* Display Audio */}
+                      {mimeType.startsWith('audio/') && (
+                        <audio controls className="mt-2">
+                          <source src={filePath} type={mimeType} />
+                        </audio>
+                      )}
+
+                      {/* Display Documents */}
+                      {mimeType.includes('pdf') || mimeType.includes('msword') || mimeType.includes('spreadsheet') || mimeType.includes('presentation') || mimeType.includes('text')
+                        ? (
+                            <a href={filePath} target="_blank" rel="noopener noreferrer" className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200">
+                              📄
+                              {' '}
+                              {filePath.split('/').pop()}
+                            </a>
+                          )
+                        : null}
+
+                      {/* Delete Button */}
+                      <button
+                        onClick={() => removeFile(id)}
+                        className="absolute right-0 top-0 rounded-full bg-red-500 p-1 text-white"
+                      >
+                        <CloseIcon />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Message Input Section */}
+              {/* px-6 py-4 */}
+              <div className="flex w-full gap-3 bg-white px-6 py-4">
+                <textarea
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault(); // Prevents Shift+Enter from sending
+                      sendMessages();
+                    }
+                  }}
+                  placeholder={t('pages.chat.start_conversation')}
+                  className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
+                  rows={1}
+                />
+
+                {/* Show loading spinner inside input field */}
+                {uploading && (
+                  <div className="absolute right-14 top-1/2 -translate-y-1/2">
+                    <svg className="size-5 animate-spin text-gray-400" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                    </svg>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="fileUpload"
+                    className="flex size-8 items-center justify-center rounded-md hover:cursor-pointer hover:bg-gray-50"
+                  >
+                    <AttachFile />
+                  </label>
+                  <input
+                    type="file"
+                    id="fileUpload"
+                    multiple
+                    className="hidden"
+                    onChange={uploadFile}
+                  />
+                  <button onClick={sendMessages} className="bg-white py-4 rtl:rotate-180" disabled={uploading}>
+                    {uploading
+                      ? (
+                          <svg className="size-5 animate-spin text-gray-400" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                          </svg>
+                        )
+                      : (
+                          <SendMessage />
+                        )}
+                  </button>
+                </div>
+              </div>
+
             </div>
           </div>
         ) : (
