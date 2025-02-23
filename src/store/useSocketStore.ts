@@ -12,6 +12,7 @@ interface SocketState {
   messageStatsHandler: ((stats: any) => void) | null;
   deleteGroupHandler: ((groupDelete: any) => void) | null;
   deleteGroupMessageHandler: ((stats: any) => void) | null;
+  userStatusChangedHandler: ((status: any) => void) | null;
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
@@ -20,6 +21,7 @@ interface SocketState {
   setMessageStatsHandler: (handler: (stats: any) => void) => void;
   setDeleteGroupHandler: (handler: (groupDelete: any) => void) => void;
   setDeleteGroupMessageHandler: (handler: (stats: any) => void) => void;
+  setUserStatusChangedHandler: (handler: (status: any) => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
@@ -30,6 +32,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
   messageStatsHandler: null, // Store the messageStats handler function
   deleteGroupHandler: null, // Store the delete group handler function
   deleteGroupMessageHandler: null, // Store the delete group message handler function
+  userStatusChangedHandler: null, // Store the user status handler function
 
   connectSocket: ({ userId }) => {
     if (get().socket || !userId) {
@@ -86,6 +89,13 @@ const useSocketStore = create<SocketState>((set, get) => ({
       }
     });
 
+    newSocket.on('userStatusChanged', (status: { user: string; isConnected: boolean }) => {
+      const userStatusChangedHandler = get().userStatusChangedHandler;
+      if (userStatusChangedHandler) {
+        userStatusChangedHandler(status);
+      }
+    });
+
     set({ socket: newSocket });
   },
 
@@ -103,9 +113,11 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
   setMessageStatsHandler: handler => set({ messageStatsHandler: handler }), // Set the message stats handler
 
-  setDeleteGroupHandler: handler => set({ deleteGroupHandler: handler }), // Set the message stats handler
+  setDeleteGroupHandler: handler => set({ deleteGroupHandler: handler }), // Set the group delete handler
 
-  setDeleteGroupMessageHandler: handler => set({ deleteGroupMessageHandler: handler }), // Set the message stats handler
+  setDeleteGroupMessageHandler: handler => set({ deleteGroupMessageHandler: handler }), // Set the delete group message handler
+
+  setUserStatusChangedHandler: handler => set({ userStatusChangedHandler: handler }), // Set the user status handler
 }));
 
 export default useSocketStore;

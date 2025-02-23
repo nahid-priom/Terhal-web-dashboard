@@ -31,9 +31,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { mutate: createMessage } = useCreateMessage();
 
   const [members, setMembers] = useState<any[]>([]);
-  const { setMessageHandler, setGroupHandler, setDeleteGroupHandler, setDeleteGroupMessageHandler } = useSocketStore(); // Get store functions
+  const { setMessageHandler, setGroupHandler, setDeleteGroupHandler, setDeleteGroupMessageHandler, setUserStatusChangedHandler } = useSocketStore(); // Get store functions
   const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
   const { mutate: removeGroupMessage } = useRemoveGroupMessage();
+  const [userStatus, setUserStatus] = useState<Record<string, boolean>>({});
 
   // ---------------------- Right Column State (Messages) ----------------------
   const [input, setInput] = useState('');
@@ -321,6 +322,17 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setDeleteGroupMessageHandler(handleDeleteGroupMessage);
   }, [setDeleteGroupMessageHandler]);
 
+  useEffect(() => {
+    const handleUserStatusChanged = (status: { user: string; isConnected: boolean }) => {
+      setUserStatus(prevStatus => ({
+        ...prevStatus,
+        [status.user]: status.isConnected, // Update user status in state
+      }));
+    };
+
+    setUserStatusChangedHandler(handleUserStatusChanged);
+  }, [setUserStatusChangedHandler]);
+
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
@@ -408,7 +420,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     }
                     timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
                     avatar={message?.members[1]?.avatar}
-                    status={message?.members[1]?.isConnected}
+                    status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
                     onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
                     isActive={currentUserMessage === message?.lastMessage?.group} // Highlight active conversation
