@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 
+import { Dialog, DialogContent } from '@/components/common/dialog';
 import { Header } from '@/components/common/header';
 import Message from '@/components/common/message';
 import { StatusFilter } from '@/components/common/statusFilter';
@@ -131,6 +132,14 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
       'application/x-7z-compressed',
       'application/x-rar-compressed',
     ],
+  };
+
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+
+  const openImageDialog = (imageUrl: string) => {
+    setSelectedImage(imageUrl);
+    setIsImageDialogOpen(true);
   };
 
   // ---------------------- Right Column State (Messages) ----------------------
@@ -622,12 +631,23 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                               if (ALLOWED_MIME_TYPES.images.includes(mimeType)) {
                                 // Show Images
                                 return (
-                                  <img
-                                    key={filePath}
-                                    src={filePath}
-                                    alt="Uploaded file"
-                                    className="size-20 rounded object-cover"
-                                  />
+                                  <div>
+                                    <img
+                                      key={filePath}
+                                      src={filePath}
+                                      alt="Uploaded file"
+                                      className="size-20 rounded object-cover"
+                                      onClick={() => openImageDialog(filePath)}
+                                    />
+
+                                    <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
+                                      <DialogContent className="fixed left-1/2 top-1/2 z-50 w-auto max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-4 shadow-lg">
+                                        {selectedImage && (
+                                          <img src={selectedImage} alt="Full view" className="max-h-[80vh] max-w-full rounded-lg" />
+                                        )}
+                                      </DialogContent>
+                                    </Dialog>
+                                  </div>
                                 );
                               }
                               else if (ALLOWED_MIME_TYPES.videos.includes(mimeType)) {
