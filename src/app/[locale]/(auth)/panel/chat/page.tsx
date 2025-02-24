@@ -12,6 +12,7 @@ import { useInView } from 'react-intersection-observer';
 
 import { Dialog, DialogContent } from '@/components/common/dialog';
 import { Header } from '@/components/common/header';
+import { Spinner } from '@/components/common/loading';
 import Message from '@/components/common/message';
 import { StatusFilter } from '@/components/common/statusFilter';
 import { useMe } from '@/components/hooks/auth/useMe';
@@ -134,12 +135,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     ],
   };
 
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<{ url: string; type: string } | null>(null);
+  const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
 
-  const openImageDialog = (imageUrl: string) => {
-    setSelectedImage(imageUrl);
-    setIsImageDialogOpen(true);
+  const openMediaDialog = (mediaUrl: string, mimeType: string) => {
+    setSelectedMedia({ url: mediaUrl, type: mimeType });
+    setIsMediaDialogOpen(true);
   };
 
   // ---------------------- Right Column State (Messages) ----------------------
@@ -323,7 +324,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
     const fileIds = mediaFiles.map(file => file.id);
 
-    if (input.trim()) {
+    // Send text + media in one message if both exist
+    if (input.trim() || fileIds.length > 0) {
       createMessage(
         { content: input.trim(), group: currentUserMessage, mediaFiles: fileIds },
         {
@@ -337,22 +339,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
           },
         },
       );
-    }
-    else {
-      fileIds.forEach((fileId) => {
-        createMessage(
-          { content: '', group: currentUserMessage, mediaFiles: [fileId] },
-          {
-            onSuccess: () => {
-              setMediaFiles(prev => prev.filter(file => file.id !== fileId));
-              refetch();
-              queryClient.invalidateQueries({ queryKey: ['messages'] });
-              refetchConversations();
-              scrollToBottom();
-            },
-          },
-        );
-      });
     }
   };
 
@@ -629,7 +615,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                               const { mimeType, filePath } = item;
 
                               if (ALLOWED_MIME_TYPES.images.includes(mimeType)) {
-                                // Show Images
                                 return (
                                   <div>
                                     <img
@@ -637,13 +622,54 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                       src={filePath}
                                       alt="Uploaded file"
                                       className="size-20 rounded object-cover"
-                                      onClick={() => openImageDialog(filePath)}
+                                      onClick={() => openMediaDialog(filePath, mimeType)}
                                     />
-
-                                    <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
+                                    <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
                                       <DialogContent className="fixed left-1/2 top-1/2 z-50 w-auto max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-4 shadow-lg">
-                                        {selectedImage && (
-                                          <img src={selectedImage} alt="Full view" className="max-h-[80vh] max-w-full rounded-lg" />
+                                        {selectedMedia && (
+                                          selectedMedia.type.startsWith('image/')
+                                            ? (
+                                                <img src={selectedMedia.url} alt="Full view" className="max-h-[80vh] max-w-full rounded-lg" />
+                                              )
+                                            : selectedMedia.type.startsWith('video/')
+                                              ? (
+                                                  <video controls className="max-h-[80vh] max-w-full rounded-lg">
+                                                    <source src={selectedMedia.url} type={selectedMedia.type} />
+                                                  </video>
+                                                )
+                                              : null
+                                        )}
+                                      </DialogContent>
+                                    </Dialog>
+
+                                  </div>
+                                );
+                              }
+                              else if (ALLOWED_MIME_TYPES.videos.includes(mimeType)) {
+                                return (
+                                  <div>
+                                    <video
+                                      key={filePath}
+                                      controls
+                                      className="size-40 rounded object-cover"
+                                      onClick={() => openMediaDialog(filePath, mimeType)}
+                                    >
+                                      <source src={filePath} type={mimeType} />
+                                    </video>
+                                    <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
+                                      <DialogContent className="fixed left-1/2 top-1/2 z-50 w-auto max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-4 shadow-lg">
+                                        {selectedMedia && (
+                                          selectedMedia.type.startsWith('image/')
+                                            ? (
+                                                <img src={selectedMedia.url} alt="Full view" className="max-h-[80vh] max-w-full rounded-lg" />
+                                              )
+                                            : selectedMedia.type.startsWith('video/')
+                                              ? (
+                                                  <video controls className="max-h-[80vh] max-w-full rounded-lg">
+                                                    <source src={selectedMedia.url} type={selectedMedia.type} />
+                                                  </video>
+                                                )
+                                              : null
                                         )}
                                       </DialogContent>
                                     </Dialog>
@@ -748,54 +774,65 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
               })}
             </div>
 
+            {/* File Previews Section (Inserted Above Input Box) */}
+            {mediaFiles.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-2 bg-gray-50 p-2">
+                {mediaFiles.map(({ id, filePath, mimeType }) => (
+                  <div key={id} className="relative flex flex-col items-center">
+                    {/* Display Images */}
+                    {mimeType.startsWith('image/') && (
+                      <img src={filePath} alt="Preview" className="size-20 cursor-pointer rounded object-cover transition duration-200 hover:opacity-75" />
+                    )}
+
+                    {/* Display Videos */}
+                    {mimeType.startsWith('video/') && (
+                      <video controls className="size-40 rounded">
+                        <source src={filePath} type={mimeType} />
+                      </video>
+                    )}
+
+                    {/* Display Audio */}
+                    {mimeType.startsWith('audio/') && (
+                      <audio controls className="mt-2">
+                        <source src={filePath} type={mimeType} />
+                      </audio>
+                    )}
+
+                    {/* Display Documents */}
+                    {mimeType.includes('pdf') || mimeType.includes('msword') || mimeType.includes('spreadsheet') || mimeType.includes('presentation') || mimeType.includes('text')
+                      ? (
+                          <a href={filePath} target="_blank" rel="noopener noreferrer" className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200">
+                            📄
+                            {' '}
+                            {filePath.split('/').pop()}
+                          </a>
+                        )
+                      : null}
+
+                    {/* Display ZIP & Compressed Files */}
+                    {mimeType.includes('zip') || mimeType.includes('x-7z-compressed') || mimeType.includes('x-rar-compressed')
+                      ? (
+                          <a href={filePath} target="_blank" rel="noopener noreferrer" className="flex items-center rounded-md border bg-blue-100 p-2 hover:bg-blue-200">
+                            📦
+                            {' '}
+                            {filePath.split('/').pop()}
+                          </a>
+                        )
+                      : null}
+
+                    {/* Delete Button */}
+                    <button
+                      onClick={() => removeFile(id)}
+                      className="absolute right-0 top-0 rounded-full bg-red-500 p-1 text-white"
+                    >
+                      <CloseIcon />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="flex w-full gap-3 bg-white">
-              {/* File Previews Section (Inserted Above Input Box) */}
-              {mediaFiles.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2 px-6">
-                  {mediaFiles.map(({ id, filePath, mimeType }) => (
-                    <div key={id} className="relative">
-                      {/* Display Images */}
-                      {mimeType.startsWith('image/') && (
-                        <img src={filePath} alt="Preview" className="size-20 rounded object-cover" />
-                      )}
-
-                      {/* Display Videos */}
-                      {mimeType.startsWith('video/') && (
-                        <video controls className="size-40 rounded">
-                          <source src={filePath} type={mimeType} />
-                        </video>
-                      )}
-
-                      {/* Display Audio */}
-                      {mimeType.startsWith('audio/') && (
-                        <audio controls className="mt-2">
-                          <source src={filePath} type={mimeType} />
-                        </audio>
-                      )}
-
-                      {/* Display Documents */}
-                      {mimeType.includes('pdf') || mimeType.includes('msword') || mimeType.includes('spreadsheet') || mimeType.includes('presentation') || mimeType.includes('text')
-                        ? (
-                            <a href={filePath} target="_blank" rel="noopener noreferrer" className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200">
-                              📄
-                              {' '}
-                              {filePath.split('/').pop()}
-                            </a>
-                          )
-                        : null}
-
-                      {/* Delete Button */}
-                      <button
-                        onClick={() => removeFile(id)}
-                        className="absolute right-0 top-0 rounded-full bg-red-500 p-1 text-white"
-                      >
-                        <CloseIcon />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               {/* Message Input Section */}
               {/* px-6 py-4 */}
               <div className="flex w-full gap-3 bg-white px-6 py-4">
@@ -812,15 +849,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                   className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
                   rows={1}
                 />
-
-                {/* Show loading spinner inside input field */}
-                {uploading && (
-                  <div className="absolute right-14 top-1/2 -translate-y-1/2">
-                    <svg className="size-5 animate-spin text-gray-400" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                    </svg>
-                  </div>
-                )}
 
                 <div className="flex items-center gap-2">
                   <label
@@ -839,9 +867,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                   <button onClick={sendMessages} className="bg-white py-4 rtl:rotate-180" disabled={uploading}>
                     {uploading
                       ? (
-                          <svg className="size-5 animate-spin text-gray-400" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                          </svg>
+                          <Spinner />
                         )
                       : (
                           <SendMessage />
