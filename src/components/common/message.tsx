@@ -27,7 +27,7 @@ export default function Message({
     ${isActive ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
       onClick={onclick}
     >
-      <div className="flex w-4/5 items-start gap-2 space-x-2">
+      <div className="flex w-3/5 items-start gap-2 space-x-2">
         <div className="relative">
           <div className={avatarClass}>
             <img src={avatar} className="size-full rounded-full" />
@@ -46,7 +46,7 @@ export default function Message({
           </div>
         </div>
       </div>
-      <div className="flex w-1/5 flex-col items-end gap-2">
+      <div className="flex w-2/5 flex-col items-end gap-2">
         <div className=" text-right text-xs font-normal text-[#667085] rtl:text-left">
           {timestamp}
         </div>

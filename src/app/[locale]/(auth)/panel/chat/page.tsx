@@ -213,7 +213,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     }
   };
 
-  const { ref: leftLoadingRef, inView: leftInView } = useInView({
+  // ref: leftLoadingRef,
+  const { inView: leftInView } = useInView({
     threshold: 0.1,
     root: leftContainer,
   });
@@ -518,42 +519,38 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
         {/* The conversation list container uses its own ref and observer */}
         <div ref={setLeftContainerRef} className="h-[75vh] w-full overflow-auto px-6 py-[28px]">
-          {filteredGroups && filteredGroups.length > 0
-            ? (
-                filteredGroups.map((message: any) => (
-                  <Message
-                    key={message?.lastMessage?.id}
-                    sender={
-                      message?.members[1]?.isDeleted
-                        ? 'Deleted User'
-                        : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
-                    }
-                    message={
-                      message?.lastMessage?.user?.id === me?.id
-                        ? `you: ${message?.lastMessage?.content}`
-                        : message?.lastMessage?.content
-                    }
-                    timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
-                    avatar={message?.members[1]?.avatar}
-                    status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
-                    onclick={() => getCurrentUserMessages(message)}
-                    unreadMessageCount={message?.unreadMessageCount}
-                    isActive={currentUserMessage === message?.lastMessage?.group} // Highlight active conversation
-                  />
-
-                ))
-              )
-            : (
-                <div className="flex h-full flex-col items-center justify-center gap-2 p-5">
-                  <NoMessage />
-                  <div className="text-2xl font-semibold text-[#1A1A1E]">
-                    {t('pages.chat.no_messages')}
-                  </div>
-                </div>
-              )}
-          {hasMoreConversations && !isFetchingConversations && (
-            <div ref={leftLoadingRef} className="text-center text-sm text-gray-500">
-              {t('pages.chat.loading_messages')}
+          {isFetchingConversations ? (
+            <div className="flex justify-center py-4">
+              <Spinner />
+            </div>
+          ) : filteredGroups.length > 0 ? (
+            filteredGroups.map((message: any) => (
+              <Message
+                key={message?.lastMessage?.id}
+                sender={
+                  message?.members[1]?.isDeleted
+                    ? 'Deleted User'
+                    : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                }
+                message={
+                  message?.lastMessage?.user?.id === me?.id
+                    ? `you: ${message?.lastMessage?.content}`
+                    : message?.lastMessage?.content
+                }
+                timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
+                avatar={message?.members[1]?.avatar}
+                status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
+                onclick={() => getCurrentUserMessages(message)}
+                unreadMessageCount={message?.unreadMessageCount}
+                isActive={currentUserMessage === message?.lastMessage?.group} // Highlight active conversation
+              />
+            ))
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-5">
+              <NoMessage />
+              <div className="text-2xl font-semibold text-[#1A1A1E]">
+                {t('pages.chat.no_messages')}
+              </div>
             </div>
           )}
         </div>
