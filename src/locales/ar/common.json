@@ -64,7 +64,8 @@
         "agencies_label": "وكالات",
         "employee_label": "الموظف",
         "request_label": "الطلبات",
-        "settings_label": "الإعدادات"
+        "settings_label": "الإعدادات",
+        "payment_label": "المدفوعات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -107,6 +108,9 @@
         "seen": "تمت المشاهدة",
         "unseen": "غير مقروء",
         "start_conversation": "ابدأ المحادثة"
+      },
+      "payments": {
+        "title": "جميع المدفوعات"
       }
     },
     "components": {

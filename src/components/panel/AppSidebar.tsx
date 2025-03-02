@@ -10,6 +10,7 @@ import {
   Agencies,
   Employee,
   Logout,
+  Money,
   Offer,
   Request,
 } from '@/components/icons';
@@ -74,6 +75,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
       title: t('common.sidebar.employee_label'),
       url: `/${props.params.locale}/panel/employees`,
       icon: Employee,
+    },
+    {
+      access: ['admin', 'agency'],
+      title: 'Payments',
+      url: `/${props.params.locale}/panel/payments`,
+      icon: Money,
     },
   ];
 
