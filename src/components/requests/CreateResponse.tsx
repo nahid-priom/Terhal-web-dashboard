@@ -90,6 +90,12 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
       delete payload.servicesIncluded.flights;
     }
 
+    if (payload.price) {
+      delete (payload.price as Partial<typeof payload.price>).adult;
+      delete (payload.price as Partial<typeof payload.price>).children;
+      delete (payload.price as Partial<typeof payload.price>).infant;
+    }
+
     try {
       await createOffer.mutateAsync(payload);
 
