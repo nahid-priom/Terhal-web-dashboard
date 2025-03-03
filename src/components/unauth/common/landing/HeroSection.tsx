@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 
 interface HeroSectionProps {
@@ -13,24 +14,42 @@ export default function HeroSection({ titleLine1, titleLine2, description }: Her
     <div className="bg-gradient-to-b from-[#DDEDF0] to-[#FFFFFF]">
       <div className="container mx-auto px-5 py-20 lg:px-0">
         <div className="flex flex-col items-center lg:flex-row">
-          <div className="w-full lg:w-1/2">
+          {/* Left Text Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+            className="w-full lg:w-1/2"
+          >
             <div className="flex w-[85%] rtl:w-[75%]">
-              <div className="text-4xl font-extrabold leading-none text-[#353535] lg:text-[72px]">
+              <h1 className="text-4xl font-extrabold leading-none text-[#353535] lg:text-[72px]">
                 {titleLine1}
-                {' '}
-                <span className="text-4xl font-extrabold leading-none text-[#5E9EA6] lg:text-[72px]">
+                <span className="text-[#5E9EA6]">
                   {' '}
                   {titleLine2}
+                  {' '}
                 </span>
-              </div>
+              </h1>
             </div>
-            <div className="mt-4 text-sm text-[#888888]">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.3 }}
+              className="mt-4 text-sm text-[#888888]"
+            >
               {description}
-            </div>
-          </div>
-          <div className="w-full lg:w-1/2">
+            </motion.p>
+          </motion.div>
+
+          {/* Right Image Section */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: 'easeOut' }}
+            className="w-full lg:w-1/2"
+          >
             <Image src={HERO_IMAGE} alt="hero image" className="w-full" width={600} height={400} />
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>

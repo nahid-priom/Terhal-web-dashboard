@@ -249,7 +249,11 @@
           "suite": "جناح",
           "deluxe": "فاخر",
           "messages": "رسائل",
-          "filter_by_status": "تصفية حسب الحالة"
+          "filter_by_status": "تصفية حسب الحالة",
+          "transactionID": "معرف المعاملة",
+          "amount": "كمية",
+          "customer": "عميل",
+          "status": "حالة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

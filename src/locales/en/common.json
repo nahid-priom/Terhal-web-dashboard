@@ -249,7 +249,11 @@
           "suite": "Suite",
           "deluxe": "Deluxe",
           "messages": "Messages",
-          "filter_by_status": "Filter By Status"
+          "filter_by_status": "Filter By Status",
+          "transactionID": "Transaction ID",
+          "amount": "Amount",
+          "customer": "Customer",
+          "status": "Status"
         },
         "emptyMessage": "No data available"
       }

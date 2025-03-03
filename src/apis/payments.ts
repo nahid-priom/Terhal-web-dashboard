@@ -2,6 +2,7 @@ import type { AxiosInstance } from 'axios';
 
 export interface IPaymentSchema {
   id: string;
+  status: any;
 }
 
 export interface IGetPaymentById {
