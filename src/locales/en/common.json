@@ -64,7 +64,8 @@
         "agencies_label": "Agencies",
         "employee_label": "Employee",
         "request_label": "Request",
-        "settings_label": "Settings"
+        "settings_label": "Settings",
+        "payment_label": "Payments"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -107,6 +108,9 @@
         "seen": "Seen",
         "unseen": "UnSeen",
         "start_conversation": "Start conversation"
+      },
+      "payments": {
+        "title": "All Payments"
       }
     },
     "components": {
@@ -245,7 +249,11 @@
           "suite": "Suite",
           "deluxe": "Deluxe",
           "messages": "Messages",
-          "filter_by_status": "Filter By Status"
+          "filter_by_status": "Filter By Status",
+          "transactionID": "Transaction ID",
+          "amount": "Amount",
+          "customer": "Customer",
+          "status": "Status"
         },
         "emptyMessage": "No data available"
       }

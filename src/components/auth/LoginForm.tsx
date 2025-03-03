@@ -40,7 +40,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
         </Link>
       </div>
       <div className="text-center">
-        <h1 className="text-[30px]  font-[600]">
+        <h1 className="text-xl font-[600]   lg:text-[30px]">
           {t('auth.signIn.title')}
         </h1>
         <p className="text-[16px] font-[400]">

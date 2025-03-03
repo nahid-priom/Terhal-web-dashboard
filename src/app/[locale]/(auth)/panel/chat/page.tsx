@@ -621,7 +621,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                         }`}
                       >
                         <div className="whitespace-pre-line">
-                          {message.content.replace(/\//g, '\n')}
+                          {message?.content?.replace(/\//g, '\n')}
                         </div>
 
                         {message.mediaFiles?.length > 0 && (
