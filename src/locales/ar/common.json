@@ -109,8 +109,9 @@
         "unseen": "غير مقروء",
         "start_conversation": "ابدأ المحادثة"
       },
-      "payments": {
-        "title": "جميع المدفوعات"
+      "transaction": {
+        "title": "جميع المدفوعات",
+        "transactionID": "Transaction"
       }
     },
     "components": {

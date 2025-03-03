@@ -109,8 +109,9 @@
         "unseen": "UnSeen",
         "start_conversation": "Start conversation"
       },
-      "payments": {
-        "title": "All Payments"
+      "transaction": {
+        "title": "All Payments",
+        "transactionID": "Transaction"
       }
     },
     "components": {

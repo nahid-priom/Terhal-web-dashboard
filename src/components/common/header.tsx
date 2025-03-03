@@ -8,7 +8,7 @@ import { Button } from '@/components/common/button';
 import { Back } from '@/components/icons';
 import { cn } from '@/libs/utils';
 
-const headerVariants = cva('flex  w-full items-center justify-between px-6 py-4', {
+const headerVariants = cva('flex w-full items-center justify-between px-6 py-4', {
   variants: {
     background: {
       light: 'bg-[#F9FAFB]',
@@ -36,6 +36,7 @@ interface HeaderProps extends VariantProps<typeof headerVariants> {
   buttonIcon?: React.ReactNode;
   onButtonClick?: () => void;
   className?: any;
+  extraContent?: React.ReactNode; // Add extra content prop
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -50,6 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   background,
   size,
   className,
+  extraContent, // Accept extra content
   ...props
 }) => {
   return (
@@ -86,6 +88,9 @@ export const Header: React.FC<HeaderProps> = ({
           </Link>
         </div>
       )}
+
+      {/* Render extra content if provided */}
+      {extraContent && <div className="w-full">{extraContent}</div>}
     </div>
   );
 };
