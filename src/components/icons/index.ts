@@ -60,6 +60,7 @@ export { default as TickCircle } from './svgs/tick-circle.svg';
 export { default as Ticket } from './svgs/ticket.svg';
 export { default as TicketHotel } from './svgs/ticket-hotel.svg';
 export { default as Timer } from './svgs/timer.svg';
+export { default as Translate } from './svgs/translate.svg';
 export { default as Trash } from './svgs/trash.svg';
 export { default as UserPlus } from './svgs/user-plus.svg';
 export { default as Warning } from './svgs/warning.svg';

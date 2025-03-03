@@ -5,17 +5,12 @@ import 'flag-icons/css/flag-icons.min.css';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { Translate } from '@/components/icons';
+
 const LanguageSwitcher = ({ locale }: { locale: string }) => {
   const router = useRouter();
 
-  // State to manage the current language
   const [currentLang, setCurrentLang] = useState(locale);
-
-  // Map of languages and corresponding flags
-  const languages = {
-    en: { flag: 'fi fi-us', label: 'English' },
-    ar: { flag: 'fi fi-kw', label: 'Arabic' },
-  };
 
   const changeLanguage = (newLang: string) => {
     if (newLang === currentLang) {
@@ -40,24 +35,16 @@ const LanguageSwitcher = ({ locale }: { locale: string }) => {
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <button
+      <div
+        className="flex items-center justify-center gap-1.5 rounded-xl border-[#E2E0DF] bg-[#F4F3F2] px-5 py-2 hover:cursor-pointer"
         onClick={() =>
           changeLanguage(currentLang === 'en' ? 'ar' : 'en')}
-        style={{
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
       >
-        <span
-          className={languages[currentLang === 'en' ? 'ar' : 'en'].flag}
-          style={{ fontSize: '24px' }}
-        >
-        </span>
-      </button>
+        <Translate />
+        <div className="text-base font-medium text-[#4D4646]">
+          {currentLang === 'ar' ? 'English' : 'Arabic'}
+        </div>
+      </div>
     </div>
   );
 };
