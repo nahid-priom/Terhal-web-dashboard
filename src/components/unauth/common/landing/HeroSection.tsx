@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import Image from 'next/image';
+import { useRef } from 'react';
 
 interface HeroSectionProps {
   titleLine1: string;
@@ -10,14 +11,18 @@ interface HeroSectionProps {
 export default function HeroSection({ titleLine1, titleLine2, description }: HeroSectionProps) {
   const HERO_IMAGE = '/images/hero.svg';
 
+  // Create a reference for the container div
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: false, margin: '-100px' });
+
   return (
     <div className="bg-gradient-to-b from-[#DDEDF0] to-[#FFFFFF]">
       <div className="container mx-auto px-5 py-20 lg:px-0">
-        <div className="flex flex-col items-center lg:flex-row">
+        <div ref={ref} className="flex flex-col items-center lg:flex-row">
           {/* Left Text Section */}
           <motion.div
             initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
             transition={{ duration: 0.8, ease: 'easeOut' }}
             className="w-full lg:w-1/2"
           >
@@ -33,7 +38,7 @@ export default function HeroSection({ titleLine1, titleLine2, description }: Her
             </div>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 1, delay: 0.3 }}
               className="mt-4 text-sm text-[#888888]"
             >
@@ -44,7 +49,7 @@ export default function HeroSection({ titleLine1, titleLine2, description }: Her
           {/* Right Image Section */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
+            animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
             transition={{ duration: 1, ease: 'easeOut' }}
             className="w-full lg:w-1/2"
           >
