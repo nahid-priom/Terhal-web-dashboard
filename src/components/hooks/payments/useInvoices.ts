@@ -26,7 +26,7 @@ export function useInvoices(params: {
   }
 
   if (params.agencyId) {
-    body.filters.push({ field: 'agencyId', operation: 'equal', value: params.agencyId });
+    body.filters.push({ field: 'agency', operation: 'equal', value: params.agencyId });
   }
   return useQuery({
     queryKey: ['invoices', body],
