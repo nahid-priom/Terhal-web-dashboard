@@ -33,7 +33,7 @@ const StatusFilter = React.forwardRef<HTMLDivElement, StatusFilterProps>(
   ({ title, status, setStatus, options, className, ...props }, ref) => (
     <div className={cn('filter-section', className)} ref={ref} {...props}>
       <div className="mb-3 text-sm">{title}</div>
-      <div className="mb-3 flex gap-2">
+      <div className="mb-3 flex flex-wrap gap-2">
         {options.map(({ label, value }) => (
           <div
             key={value}

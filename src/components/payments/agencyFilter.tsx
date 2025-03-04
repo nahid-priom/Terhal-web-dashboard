@@ -7,18 +7,15 @@ import { Button } from '@/components/common/button';
 import { useAgencies } from '@/components/hooks/agencies';
 import AgencySelect from '@/components/payments/AgencySelect';
 
-function AgencyFilters() {
+function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const { data: agencies } = useAgencies({ all: true });
 
   const [selectedAgency, setSelectedAgency] = useState<any | null>(null);
 
-  const handleAgencySelect = (agency: any) => {
-    setSelectedAgency(agency);
-  };
-
-  const handleReset = () => {
-    setSelectedAgency(null);
+  const handleApply = () => {
+    onChange(selectedAgency?.id || '');
+    setIsPopoverOpen(false);
   };
 
   return (
@@ -43,15 +40,15 @@ function AgencyFilters() {
               <div className="mb-3 text-sm">Filter By Agency</div>
               <AgencySelect
                 agencies={agencies?.data || []}
-                onSelect={handleAgencySelect}
+                onSelect={setSelectedAgency}
                 selectedAgency={selectedAgency}
               />
             </div>
             <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
-              <Button variant="secondary" className="w-full" onClick={handleReset}>
+              <Button variant="secondary" className="w-full" onClick={() => setSelectedAgency(null)}>
                 Reset
               </Button>
-              <Button className="w-full" onClick={() => setIsPopoverOpen(false)}>
+              <Button className="w-full" onClick={handleApply}>
                 Apply
               </Button>
             </div>

@@ -1,7 +1,96 @@
 import type { AxiosInstance } from 'axios';
 
+export interface IInvoiceSchema {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gatewayInvoiceId: string;
+  paymentUrl: string;
+}
+
+export interface IInvoice {
+  id: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+    agencyName: string;
+    role: string;
+    password: string;
+    status: string;
+    avatar: IImage;
+    banner: IImage;
+    description: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    isOnline: boolean;
+    isConnected: boolean;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  amount: number;
+  currency: string;
+  status: string;
+  gateway: string;
+  travelers: {
+    id: string;
+    adult: number;
+    children: number;
+    infant: number;
+  };
+  offer: {
+    id: string;
+    name: string;
+    price: {
+      id: string;
+      adult: number;
+      children: number;
+      infant: number;
+    };
+    from: IImage;
+    to: IImage;
+    category: IImage;
+    startDate: string;
+    endDate: string;
+    images: IImage[];
+    imagesId: string[];
+    agency: IImage;
+    servicesIncluded: {
+      id: string;
+      flights: any[];
+      activities: any[];
+      hotel: {
+        data: IImage;
+        roomType: string;
+      };
+    };
+    offerType: string;
+    status: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  request: any | null;
+  isDeleted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IImage {
+  id: string;
+  buffer: Record<string, number>;
+}
+
 export interface ICreateInvoice {
-  name: string;
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gatewayInvoiceId: string;
+  paymentUrl: string;
 }
 
 export interface ICreateInvoiceResp {
@@ -13,7 +102,11 @@ export interface ICreateInvoiceResp {
 
 export interface IInvoiceSchema {
   id: string;
-  name: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gatewayInvoiceId: string;
+  paymentUrl: string;
 }
 
 export interface ICreateInvoiceResp extends IInvoiceSchema {
@@ -22,7 +115,11 @@ export interface ICreateInvoiceResp extends IInvoiceSchema {
 
 export interface IInvoiceDetail {
   id: string;
-  name?: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gatewayInvoiceId: string;
+  paymentUrl: string;
 }
 
 export interface IGetInvoiceById {
@@ -66,7 +163,7 @@ export default class Invoices {
   }
 
   async getDetail(id: string) {
-    return this.axiosInstance.get<IGetInvoiceById>(`/invoices/${id}`);
+    return this.axiosInstance.get<IInvoiceDetail>(`/invoices/${id}`);
   }
 
   async update(id: string, payload: Partial<ICreateInvoice>) {
@@ -76,7 +173,7 @@ export default class Invoices {
   async getList(payload: IInvoiceListPayload) {
     return this.axiosInstance.post<{
       length: number;
-      data: IInvoiceDetail[];
+      data: IInvoice[];
       meta: any;
     }>(
       '/invoices/list',
