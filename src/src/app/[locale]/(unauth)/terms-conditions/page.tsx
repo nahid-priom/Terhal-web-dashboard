@@ -37,7 +37,7 @@ const TermsConditions = ({ params: { locale } }: { params: { locale: 'en' | 'ar'
           heading: '5. Payments and Refunds',
           content: '',
           list: [
-            'All payments are processed through secure third-party payment gateways. ',
+            'All invoices are processed through secure third-party payment gateways. ',
             'Refund policies are determined by the individual agencies and are not the responsibility of Terhal.',
           ],
         },

@@ -78,8 +78,8 @@ export function AppSidebar(props: { params: { locale: any } }) {
     },
     {
       access: ['admin', 'agency'],
-      title: 'Payments',
-      url: `/${props.params.locale}/panel/payments`,
+      title: 'Invoices',
+      url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
     },
   ];

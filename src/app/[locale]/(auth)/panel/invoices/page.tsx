@@ -6,7 +6,7 @@ import React from 'react';
 import { Header } from '@/components/common/header';
 import PaymentsTable from '@/components/payments/PaymentsTable';
 
-export default function PaymentsListPage({
+export default function InvoicesListPage({
   params: { locale },
 }: {
   params: { locale: string };
@@ -16,7 +16,7 @@ export default function PaymentsListPage({
   return (
     <>
       <Header
-        title="Payments"
+        title="Invoices"
         locale={locale}
         buttonLabel={t('components.table.fields.invite')}
         extraContent={(
