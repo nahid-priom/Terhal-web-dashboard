@@ -1,13 +1,7 @@
+import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../common/select';
 
 interface Agency {
   id: string;
@@ -18,7 +12,7 @@ interface Agency {
 }
 
 interface AgencySelectProps {
-  agencies: any;
+  agencies: Agency[];
   onSelect?: (selectedAgency: Agency) => void;
   selectedAgency?: Agency | null;
   placeholder?: string;
@@ -28,6 +22,7 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, se
   const t = useTranslations('translations');
   const [internalSelected, setInternalSelected] = useState<Agency | null>(selectedAgency ?? null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     setInternalSelected(selectedAgency ?? null);
@@ -42,18 +37,11 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, se
   );
 
   return (
-    <Select
-      onValueChange={(value) => {
-        const agency = agencies.find((a: any) => String(a.id) === value);
-        if (agency) {
-          setInternalSelected(agency);
-          onSelect?.(agency);
-        }
-      }}
-      value={internalSelected ? String(internalSelected.id) : ''}
-    >
-      <SelectTrigger className="h-14">
-        <SelectValue placeholder={placeholder || t('common.buttons.select_option')}>
+    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Trigger asChild>
+        <button
+          className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left focus:outline-none"
+        >
           {internalSelected
             ? (
                 <div className="flex items-center gap-2">
@@ -65,42 +53,56 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, se
                 </div>
               )
             : (
-                placeholder || t('common.buttons.select_option')
+                <span className="text-gray-500">{placeholder || t('common.buttons.select_option')}</span>
               )}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {/* Search Input */}
-        <div className="p-2">
-          <input
-            type="text"
-            placeholder="Search agency..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full rounded-md border px-3 py-2 focus:outline-none"
-          />
-        </div>
+          <ChevronDown />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          className="mt-2 w-full rounded-xl border bg-white p-4 shadow-lg"
+          align="end"
+          side="bottom"
+        >
+          {/* Search Input - No Focus Loss */}
+          <div className="p-2">
+            <input
+              type="text"
+              placeholder="Search agency..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className="w-full rounded-md border px-3 py-2 focus:outline-none"
+              autoFocus
+            />
+          </div>
 
-        {/* Agency List */}
-        {filteredAgencies.length > 0
-          ? (
-              filteredAgencies.map((agency: any) => (
-                <SelectItem key={agency.id} value={String(agency.id)}>
-                  <div className="flex items-center gap-2">
-                    <img src={agency.avatar || ''} alt="" className="size-8 rounded-full border" />
-                    <div>
-                      <p className="font-medium">{agency.agencyName}</p>
-                      <p className="text-sm text-gray-500">{agency.email}</p>
-                    </div>
+          {/* Agency List */}
+          {filteredAgencies.length > 0 ? (
+            <div className="max-h-60 overflow-y-auto">
+              {filteredAgencies.map((agency: any) => (
+                <div
+                  key={agency.id}
+                  onClick={() => {
+                    setInternalSelected(agency);
+                    onSelect?.(agency);
+                    setIsOpen(false); // Close dropdown after selection
+                  }}
+                  className="flex cursor-pointer items-center gap-2 p-2 hover:bg-gray-100"
+                >
+                  <img src={agency.avatar || ''} alt="" className="size-8 rounded-full border" />
+                  <div>
+                    <p className="font-medium">{agency.agencyName}</p>
+                    <p className="text-sm text-gray-500">{agency.email}</p>
                   </div>
-                </SelectItem>
-              ))
-            )
-          : (
-              <div className="p-3 text-center text-gray-500">No agencies found</div>
-            )}
-      </SelectContent>
-    </Select>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-3 text-center text-gray-500">No agencies found</div>
+          )}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 };
 
