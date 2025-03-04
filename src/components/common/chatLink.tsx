@@ -21,22 +21,26 @@ export default function ChatLink({ locale }: { locale: string }) {
     }
   }, []);
 
-  // Fetch initial unread messages count
+  // Fetch initial unread messages count only for agency role
   useEffect(() => {
-    getMessageStats();
-  }, [getMessageStats]);
+    if (role === 'agency') {
+      getMessageStats();
+    }
+  }, [getMessageStats, role]);
 
   // Update state when messageStats changes
   useEffect(() => {
-    if (messageStats?.totalUnreadMessage !== undefined) {
+    if (role === 'agency' && messageStats?.totalUnreadMessage !== undefined) {
       setTotalUnreadMessages(messageStats.totalUnreadMessage);
     }
-  }, [messageStats]);
+  }, [messageStats, role]);
 
-  // Listen for real-time updates via WebSocket
+  // Listen for real-time updates via WebSocket only for agencies
   useEffect(() => {
-    setMessageStatsHandler(handleMessageStats);
-  }, [setMessageStatsHandler, handleMessageStats]);
+    if (role === 'agency') {
+      setMessageStatsHandler(handleMessageStats);
+    }
+  }, [setMessageStatsHandler, handleMessageStats, role]);
 
   return (
     <>

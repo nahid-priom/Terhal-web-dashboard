@@ -18,7 +18,7 @@ function StatusFilters() {
     { label: 'Refund', value: 'refund' },
   ];
   return (
-    <Popover.Root onOpenChange={setIsPopoverOpen}>
+    <Popover.Root onOpenChange={setIsPopoverOpen} open={isPopoverOpen}>
       <Popover.Trigger asChild>
         <button
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors
@@ -43,10 +43,10 @@ function StatusFilters() {
               options={statusOptions}
             />
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-50 pt-4">
-              <Button variant="secondary" className="w-full">
+              <Button variant="secondary" className="w-full" onClick={() => setStatus('')}>
                 Reset
               </Button>
-              <Button className="w-full">
+              <Button className="w-full" onClick={() => setIsPopoverOpen(false)}>
                 Apply
               </Button>
             </div>
