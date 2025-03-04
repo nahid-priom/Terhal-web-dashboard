@@ -323,16 +323,27 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
       return;
     }
 
-    const fileIds = mediaFiles.map(file => file.id);
-
-    // Send text + media in one message if both exist
-    if (input.trim() || fileIds.length > 0) {
+    const sendFileMessage = (fileId: string) => {
       createMessage(
-        { content: input.trim(), group: currentUserMessage, mediaFiles: fileIds },
+        { content: '', group: currentUserMessage as string, mediaFiles: [fileId] },
+        {
+          onSuccess: () => {
+            refetch();
+            queryClient.invalidateQueries({ queryKey: ['messages'] });
+            refetchConversations();
+            scrollToBottom();
+          },
+        },
+      );
+    };
+
+    // Send the text message if there is input
+    if (input.trim()) {
+      createMessage(
+        { content: input.trim(), group: currentUserMessage as string, mediaFiles: [] },
         {
           onSuccess: () => {
             setInput('');
-            setMediaFiles([]);
             refetch();
             queryClient.invalidateQueries({ queryKey: ['messages'] });
             refetchConversations();
@@ -341,6 +352,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
         },
       );
     }
+
+    // Send each media file as a separate message
+    mediaFiles.forEach(file => sendFileMessage(file.id));
+
+    // Clear mediaFiles state after sending
+    setMediaFiles([]);
   };
 
   const statusOptions = [
