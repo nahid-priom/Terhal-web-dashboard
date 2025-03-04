@@ -21,7 +21,7 @@ export default function useColumnPayment(locale: string) {
       [
         {
           accessorKey: 'id',
-          header: 'Transaction ID',
+          header: 'Invoice ID',
         },
         {
           accessorKey: 'amount',
