@@ -1,59 +1,24 @@
-'use client';
+import { unstable_setRequestLocale } from 'next-intl/server';
+import { Suspense } from 'react';
 
-import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import PaymentLayout from '@/components/unauth/common/Payment';
 
-import { Button } from '@/components/common/button';
-import { useCreateInvoice } from '@/components/hooks/payments/useGetStatus';
-
-const PaymentResponse = ({ params: { locale } }: { params: { locale: 'en' | 'ar' } }) => {
+export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
   console.log(locale);
-  const searchParams = useSearchParams();
 
-  const paymentId = searchParams.get('paymentId');
-  const Id = searchParams.get('Id');
+  return {
+    title: 'Terhal',
+  };
+}
 
-  const { mutate: createInvoice } = useCreateInvoice();
-
-  useEffect(() => {
-    if (paymentId && Id) {
-      createInvoice({ gateway: Id, paymentId });
-    }
-  }, [paymentId, Id, createInvoice]);
+const PaymentResponse = (props: { params: { locale: string } }) => {
+  unstable_setRequestLocale(props.params.locale);
 
   return (
     <div className="container mx-auto block w-full">
-      <div className="my-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
-        {locale === 'en'
-          ? (
-              <div className="mx-auto flex w-1/4 flex-col items-center justify-center gap-3">
-                <div>
-                  Payment Successful!
-                </div>
-                <div>
-                  Your payment has been completed.
-                </div>
-
-                <Button className="">
-                  Back to site
-                </Button>
-              </div>
-            )
-          : (
-              <div className="mx-auto flex w-1/4 flex-col items-center justify-center gap-3">
-                <div>
-                  Payment Successful!
-                </div>
-                <div>
-                  Your payment has been completed.
-                </div>
-
-                <Button className="">
-                  Back to site
-                </Button>
-              </div>
-            )}
-      </div>
+      <Suspense fallback={<div>Loading...</div>}>
+        <PaymentLayout locale={props.params.locale} />
+      </Suspense>
     </div>
   );
 };
