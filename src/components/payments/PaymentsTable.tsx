@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import useColumnPayment from '@/components/hooks/payments/useColumnPayment';
 import { usePayment } from '@/components/hooks/payments/usePayment';
@@ -11,9 +11,15 @@ import BaseTable from '../panel/BaseTable';
 export default function PaymentsTable({ locale }: { locale: string }) {
   const { payments, getPayments, meta } = usePayment();
   const columns = useColumnPayment(locale);
+  const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
     getPayments({ page: meta.page, take: meta.take });
+  }, []);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('role');
+    setRole(storedRole || 'agency');
   }, []);
 
   return (
@@ -30,7 +36,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
         FiltersComponent={(
           <div className="flex gap-3">
             <StatusFilters />
-            <AgencyFilters />
+            {role === 'admin' && <AgencyFilters />}
           </div>
         )}
       />

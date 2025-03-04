@@ -1,4 +1,4 @@
-'use client'; // Add this at the top for Next.js if inside `app` directory (React Server Components)
+'use client';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown } from 'lucide-react';
 import React, { useState } from 'react';
@@ -14,7 +14,7 @@ function AgencyFilters() {
     console.log('Selected Agency:', agency);
   };
   return (
-    <Popover.Root onOpenChange={setIsPopoverOpen}>
+    <Popover.Root onOpenChange={setIsPopoverOpen} open={isPopoverOpen}>
       <Popover.Trigger asChild>
         <button
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors
@@ -40,7 +40,7 @@ function AgencyFilters() {
               <Button variant="secondary" className="w-full">
                 Reset
               </Button>
-              <Button className="w-full">
+              <Button className="w-full" onClick={() => setIsPopoverOpen(false)}>
                 Apply
               </Button>
             </div>

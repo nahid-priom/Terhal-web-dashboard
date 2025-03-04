@@ -1,10 +1,10 @@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
 import type { ColumnDef } from '@tanstack/react-table';
+import { MoreVertical } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 import type { IPaymentSchema } from '@/apis/payments';
-import { Button } from '@/components/common/button';
 
 export default function useColumnPayment(locale: string) {
   const t = useTranslations('translations');
@@ -13,7 +13,7 @@ export default function useColumnPayment(locale: string) {
   const handleStatusChange = (id: string, newStatus: string) => {
     setStatuses(prev => ({ ...prev, [id]: newStatus }));
   };
-  const dropdownStyles = 'bg-white border border-gray-300 shadow-md rounded-md p-1';
+  const dropdownStyles = 'bg-white z-10 border border-gray-300 shadow-md rounded-md p-1';
   const dropdownItemStyles = 'px-4 py-2 hover:bg-gray-100 cursor-pointer rounded-md';
 
   const columns = useMemo(
@@ -52,11 +52,10 @@ export default function useColumnPayment(locale: string) {
           header: '',
           cell: ({ row }) => {
             const payment = row.original;
-            const currentStatus = statuses[payment.id] || payment.status;
             return (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline">{currentStatus}</Button>
+                  <MoreVertical />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className={dropdownStyles}>
                   <DropdownMenuItem className={dropdownItemStyles} onClick={() => handleStatusChange(payment.id, 'pay')}>
