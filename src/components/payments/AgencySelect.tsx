@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   Select,
@@ -19,37 +19,40 @@ interface Agency {
 
 interface AgencySelectProps {
   agencies: any;
-  onSelect?: (selectedAgency: any) => void;
+  onSelect?: (selectedAgency: Agency) => void;
+  selectedAgency?: Agency | null;
+  onReset?: () => void;
   placeholder?: string;
 }
 
-const AgencySelect: React.FC<AgencySelectProps> = ({ agencies, onSelect, placeholder }) => {
+const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, selectedAgency, placeholder }) => {
   const t = useTranslations('translations');
-  const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
+  const [internalSelected, setInternalSelected] = useState<Agency | null>(selectedAgency || null);
 
-  // Ensure `agencies` is always an array
-  const agencyList = Array.isArray(agencies) ? agencies : [];
+  useEffect(() => {
+    setInternalSelected(selectedAgency ?? null); // Ensures undefined is converted to null
+  }, [selectedAgency]);
 
   return (
     <Select
       onValueChange={(value) => {
-        const agency = agencyList.find(a => String(a.id) === value);
+        const agency = agencies.find((a: any) => String(a.id) === value);
         if (agency) {
-          setSelectedAgency(agency);
-          if (onSelect) { onSelect(agency); }
+          setInternalSelected(agency);
+          onSelect?.(agency);
         }
       }}
-      value={selectedAgency ? String(selectedAgency.id) : ''}
+      value={internalSelected ? String(internalSelected.id) : ''}
     >
       <SelectTrigger className="h-14">
         <SelectValue placeholder={placeholder || t('common.buttons.select_option')}>
-          {selectedAgency
+          {internalSelected
             ? (
                 <div className="flex items-center gap-2">
-                  <img src={selectedAgency.avatar || ''} alt="" className="size-8 rounded-full border" />
+                  <img src={internalSelected.avatar || ''} alt="" className="size-8 rounded-full border" />
                   <div>
-                    <p className="font-medium">{selectedAgency.agencyName}</p>
-                    <p className="text-sm text-gray-500">{selectedAgency.email}</p>
+                    <p className="font-medium">{internalSelected.agencyName}</p>
+                    <p className="text-sm text-gray-500">{internalSelected.email}</p>
                   </div>
                 </div>
               )
@@ -59,9 +62,9 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies, onSelect, placeho
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {agencyList.length > 0
+        {agencies.length > 0
           ? (
-              agencyList.map(agency => (
+              agencies.map((agency: any) => (
                 <SelectItem key={agency.id} value={String(agency.id)}>
                   <div className="flex items-center gap-2">
                     <img src={agency.avatar || ''} alt="" className="size-8 rounded-full border" />
@@ -74,7 +77,7 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies, onSelect, placeho
               ))
             )
           : (
-              <div className="p-3 text-center text-gray-500">No agencies available</div>
+              <div className="p-3 text-center text-gray-500">No agencies found</div>
             )}
       </SelectContent>
     </Select>

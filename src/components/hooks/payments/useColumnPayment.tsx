@@ -55,7 +55,9 @@ export default function useColumnPayment(locale: string) {
             return (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <MoreVertical />
+                  <div className="hover:cursor-pointer">
+                    <MoreVertical />
+                  </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className={dropdownStyles}>
                   <DropdownMenuItem className={dropdownItemStyles} onClick={() => handleStatusChange(payment.id, 'pay')}>
