@@ -7,23 +7,30 @@ import React, { useState } from 'react';
 import { Button } from '@/components/common/button';
 import { StatusFilter } from '@/components/common/statusFilter';
 
-function StatusFilters() {
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false); // Track Popover state
+function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [status, setStatus] = useState('');
   const t = useTranslations('translations');
 
   const statusOptions = [
     { label: 'All', value: '' },
-    { label: 'Pay', value: 'pay' },
-    { label: 'Refund', value: 'refund' },
+    { label: 'Pending', value: 'PENDING' },
+    { label: 'Partially paid', value: 'PARTIALLY_PAID' },
+    { label: 'Cancelled', value: 'CANCELLED' },
+    { label: 'Refunded', value: 'REFUNDED' },
   ];
+
+  const handleApply = () => {
+    onChange(status);
+    setIsPopoverOpen(false);
+  };
+
   return (
     <Popover.Root onOpenChange={setIsPopoverOpen} open={isPopoverOpen}>
       <Popover.Trigger asChild>
-        <button
-          className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors
-            ${isPopoverOpen ? 'bg-secondary text-primary border-primary' : 'bg-gray text-gray-text border-gray-100'}
-          `}
+        <button className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors
+          ${isPopoverOpen ? 'bg-secondary text-primary border-primary' : 'bg-gray text-gray-text border-gray-100'}
+        `}
         >
           Status
           <ChevronDown />
@@ -31,7 +38,7 @@ function StatusFilters() {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          className="mt-2 w-96 rounded-xl border border-[#E2E0DF] bg-white p-4 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]"
+          className="mt-2 w-96 rounded-xl border bg-white p-4 shadow-lg"
           side="bottom"
           align="center"
         >
@@ -42,11 +49,11 @@ function StatusFilters() {
               setStatus={setStatus}
               options={statusOptions}
             />
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-50 pt-4">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
               <Button variant="secondary" className="w-full" onClick={() => setStatus('')}>
                 Reset
               </Button>
-              <Button className="w-full" onClick={() => setIsPopoverOpen(false)}>
+              <Button className="w-full" onClick={handleApply}>
                 Apply
               </Button>
             </div>
