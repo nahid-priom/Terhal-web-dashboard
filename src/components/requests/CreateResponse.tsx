@@ -94,6 +94,11 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
       delete (payload.price as Partial<typeof payload.price>).adult;
       delete (payload.price as Partial<typeof payload.price>).children;
       delete (payload.price as Partial<typeof payload.price>).infant;
+
+      // Check if price object is now empty
+      if (Object.keys(payload.price).length === 0) {
+        (payload as Partial<typeof payload>).price = undefined;
+      }
     }
 
     try {
