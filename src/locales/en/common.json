@@ -62,8 +62,8 @@
         "home_label": "Home",
         "offers_label": "Offers",
         "agencies_label": "Agencies",
-        "employee_label": "Employee",
-        "request_label": "Request",
+        "employee_label": "Employees",
+        "request_label": "Requests",
         "settings_label": "Settings",
         "payment_label": "Payments"
       },
