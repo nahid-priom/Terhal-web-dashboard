@@ -55,6 +55,7 @@ interface DataTableProps<TData, TValue> {
   meta?: Meta;
   onNextPage: () => void;
   onPreviousPage: () => void;
+  FiltersComponent?: React.ReactNode; // New prop for custom filters
 }
 
 export default function BaseTable<TData, TValue>({
@@ -77,6 +78,7 @@ export default function BaseTable<TData, TValue>({
   },
   onNextPage,
   onPreviousPage,
+  FiltersComponent,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -158,41 +160,50 @@ export default function BaseTable<TData, TValue>({
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
-        {SearchAction && (
-          <form action="" className="w-full min-w-[200px] lg:w-1/3">
-            <Input
-              name="search"
-              placeholder={t('common.buttons.search')}
-              Icon={Search}
-              IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
-              className="ltr:pl-10 rtl:pr-10"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-            />
-          </form>
-        )}
+        <div className="flex w-full items-center justify-between">
+          {SearchAction && (
+            <form action="" className="w-full min-w-[200px] lg:w-1/3">
+              <Input
+                name="search"
+                placeholder={t('common.buttons.search')}
+                Icon={Search}
+                IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
+                className="ltr:pl-10 rtl:pr-10"
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+              />
+            </form>
+          )}
 
-        {dateFilter && (
-          <div className="flex w-full justify-end gap-3 lg:w-1/3">
-            {isDateRangeSet && (
-              <Button
-                variant="outline"
-                className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
-                onClick={clearDateFilter}
-              >
-                Clear Date Range
-              </Button>
-            )}
-            <RangeDatePicker
-              locale={locale}
-              name="dateRange"
-              range={dateRange}
-              setValue={handleDateRangeChange}
-              isDateRangeSet={isDateRangeSet}
-            />
+          {FiltersComponent && (
+            <div className="mt-3">
+              {FiltersComponent}
+            </div>
+          )}
 
-          </div>
-        )}
+          {dateFilter && (
+            <div className="flex w-full justify-end gap-3 lg:w-1/3">
+              {isDateRangeSet && (
+                <Button
+                  variant="outline"
+                  className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                  onClick={clearDateFilter}
+                >
+                  Clear Date Range
+                </Button>
+              )}
+              <RangeDatePicker
+                locale={locale}
+                name="dateRange"
+                range={dateRange}
+                setValue={handleDateRangeChange}
+                isDateRangeSet={isDateRangeSet}
+              />
+
+            </div>
+          )}
+        </div>
+
       </div>
 
       {loading && <Spinner />}

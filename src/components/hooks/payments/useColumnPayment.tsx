@@ -36,6 +36,14 @@ export default function useColumnPayment(locale: string) {
           header: t('components.table.fields.agency'),
         },
         {
+          accessorKey: 'date',
+          header: 'Date',
+        },
+        {
+          accessorKey: 'offer',
+          header: 'Offer',
+        },
+        {
           accessorKey: 'status',
           header: 'Status',
         },

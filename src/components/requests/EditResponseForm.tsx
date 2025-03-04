@@ -277,6 +277,7 @@ export default function EditResponseForm({ responseId, locale, requestId }: { re
     else if (offerType === 'hotelOnly') {
       delete servicesIncluded.flights;
     }
+
     const updatedServicesIncluded = {
       ...servicesIncluded,
       flights: servicesIncluded?.flights?.map((f: any) => f.id),
