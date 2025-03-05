@@ -18,6 +18,7 @@ export { default as Agencies } from './svgs/agencies.svg';
 export { default as Airplane } from './svgs/airplane.svg';
 export { default as AirplaneOutline } from './svgs/airplane-outline.svg';
 export { default as ArrowRight } from './svgs/arrow-right.svg';
+export { default as AttachFile } from './svgs/attach-file.svg';
 export { default as Back } from './svgs/back.svg';
 export { default as Bell } from './svgs/bell.svg';
 export { default as Buliding } from './svgs/buliding.svg';

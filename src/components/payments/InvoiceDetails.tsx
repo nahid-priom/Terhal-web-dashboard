@@ -1,34 +1,32 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { useInvoice } from '@/components/hooks/payments/useInvoice';
 
 // Define Payment Status Enum
-enum PaymentStatus {
-  PENDING = 'PENDING',
-  PARTIALLY_PAID = 'PARTIALLY_PAID',
-  PAID = 'PAID',
-  CANCELLED = 'CANCELLED',
-  REFUNDED = 'REFUNDED',
-}
+// enum PaymentStatus {
+//   PENDING = 'PENDING',
+//   PAID = 'PAID',
+//   CANCELLED = 'CANCELLED',
+//   REFUNDED = 'REFUNDED',
+// }
 
 // Function to get status styles
-const getStatusStyles = (status?: string) => {
-  switch (status) {
-    case PaymentStatus.PENDING:
-      return { bg: 'bg-yellow-100', text: 'text-yellow-800' };
-    case PaymentStatus.PARTIALLY_PAID:
-      return { bg: 'bg-orange-100', text: 'text-orange-800' };
-    case PaymentStatus.PAID:
-      return { bg: 'bg-green-100', text: 'text-green-800' };
-    case PaymentStatus.CANCELLED:
-      return { bg: 'bg-red-100', text: 'text-red-800' };
-    case PaymentStatus.REFUNDED:
-      return { bg: 'bg-blue-100', text: 'text-blue-800' };
-    default:
-      return { bg: 'bg-gray-100', text: 'text-gray-800' }; // Fallback for unknown statuses
-  }
-};
+// const getStatusStyles = (status?: string) => {
+//   switch (status) {
+//     case PaymentStatus.PENDING:
+//       return { bg: 'bg-yellow-100', text: 'text-yellow-800' };
+//     case PaymentStatus.PAID:
+//       return { bg: 'bg-green-100', text: 'text-green-800' };
+//     case PaymentStatus.CANCELLED:
+//       return { bg: 'bg-red-100', text: 'text-red-800' };
+//     case PaymentStatus.REFUNDED:
+//       return { bg: 'bg-blue-100', text: 'text-blue-800' };
+//     default:
+//       return { bg: 'bg-gray-100', text: 'text-gray-800' }; // Fallback for unknown statuses
+//   }
+// };
 
 export default function InvoiceDetails({
   invoiceId,
@@ -39,7 +37,8 @@ export default function InvoiceDetails({
 }) {
   const { data: invoice } = useInvoice(invoiceId);
 
-  const { bg, text } = getStatusStyles(invoice?.status);
+  // const { bg, text } = getStatusStyles(invoice?.status);
+  const t = useTranslations('translations');
 
   console.log(locale);
   return (
@@ -53,25 +52,113 @@ export default function InvoiceDetails({
 
       <div className="px-6 pb-6 pt-8">
         <div className="mb-4 w-full space-y-4">
-          <div className="w-full min-w-[100px] lg:w-1/4">
-            <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-              <div>
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Amount</p>
+          <p className="text-base font-medium text-[#1A1A1E]">{t('components.table.fields.customer')}</p>
+          <hr className="w-full bg-[#F2F4F7]" />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Full Name</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.amount ?? ''}
-                  {' '}
-                  {invoice?.currency}
+                  {invoice?.user?.fullname}
                 </p>
               </div>
+            </div>
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Date of birth</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  1997/11/16
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Passport Number</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  14878478
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Expiration Date</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  2025/01/01
+                </p>
+              </div>
+            </div>
 
-              <div>
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Status</p>
-                <span className={`rounded-full px-3 py-2 text-sm font-medium ${bg} ${text}`}>
-                  {invoice?.status ?? 'UNKNOWN'}
-                </span>
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Phone</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.user.phone}
+                </p>
+              </div>
+            </div>
+
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Email</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.user.email}
+                </p>
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="mb-4 w-full space-y-4">
+          <p className="text-base font-medium text-[#1A1A1E]">Payment Info</p>
+          <hr className="w-full bg-[#F2F4F7]" />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Payment Method</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  Apply Pay
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Amount</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.amount}
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div className="mb-4 w-full space-y-4">
+          <p className="text-base font-medium text-[#1A1A1E]">Offer</p>
+          <hr className="w-full bg-[#F2F4F7]" />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Offer Name</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.offer.name}
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">Agency Name</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.offer.agency.id}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-4 w-full space-y-4">
+          <p className="text-base font-medium text-[#1A1A1E]">Invoices</p>
+          <hr className="w-full bg-[#F2F4F7]" />
+
         </div>
       </div>
     </div>

@@ -22,9 +22,8 @@ import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup'
 import { useMessages } from '@/components/hooks/message/useMessages';
 import { useRemoveGroup } from '@/components/hooks/message/useRemoveGroup';
 import { useRemoveGroupMessage } from '@/components/hooks/message/useRemoveGroupMessage';
-import { Delete, NoConversation, NoMessage, SendMessage } from '@/components/icons';
-import { useFileUpload } from '@/src/components/hooks/files/useUpload';
-import { AttachFile } from '@/src/components/icons';
+import {AttachFile, Delete, NoConversation, NoMessage, SendMessage} from '@/components/icons';
+import { useFileUpload } from '@/components/hooks/files/useUpload';
 import useSocketStore from '@/store/useSocketStore';
 
 interface ChatPageProps {

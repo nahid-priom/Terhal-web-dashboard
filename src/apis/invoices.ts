@@ -115,11 +115,73 @@ export interface ICreateInvoiceResp extends IInvoiceSchema {
 
 export interface IInvoiceDetail {
   id: string;
+  user: {
+    id: string;
+    username: string;
+    fullname: string;
+    email: string;
+    agencyName: string;
+    role: string;
+    password: string;
+    status: string;
+    avatar: IImage;
+    banner: IImage;
+    description: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    isOnline: boolean;
+    isConnected: boolean;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
   amount: number;
   currency: string;
   status: string;
-  gatewayInvoiceId: string;
-  paymentUrl: string;
+  gateway: string;
+  travelers: {
+    id: string;
+    adult: number;
+    children: number;
+    infant: number;
+  };
+  offer: {
+    id: string;
+    name: string;
+    price: {
+      id: string;
+      adult: number;
+      children: number;
+      infant: number;
+    };
+    from: IImage;
+    to: IImage;
+    category: IImage;
+    startDate: string;
+    endDate: string;
+    images: IImage[];
+    imagesId: string[];
+    agency: IImage;
+    servicesIncluded: {
+      id: string;
+      flights: any[];
+      activities: any[];
+      hotel: {
+        data: IImage;
+        roomType: string;
+      };
+    };
+    offerType: string;
+    status: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  request: any | null;
+  isDeleted: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IGetInvoiceById {

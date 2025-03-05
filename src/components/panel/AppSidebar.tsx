@@ -78,7 +78,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
     },
     {
       access: ['admin', 'agency'],
-      title: 'Invoices',
+      title: t('common.sidebar.invoice_label'),
       url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
     },

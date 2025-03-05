@@ -20,6 +20,8 @@
         "create": "إنشاء",
         "update": "تحديث",
         "edit": "تعديل",
+        "reset": "إعادة تعيين",
+        "apply": "تطبيق",
         "select_date": "اختر التاريخ",
         "search": "بحث",
         "kd": "دينار كويتي",
@@ -36,7 +38,7 @@
         "book_now": "احجز الآن",
         "loading_more": "جاري التحميل...",
         "scroll_to_load_more": "مرر للأسفل لتحميل المزيد",
-        "select_option" : "select option"
+        "select_option": "اختر خيارًا"
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
@@ -65,7 +67,7 @@
         "employee_label": "الموظف",
         "request_label": "الطلبات",
         "settings_label": "الإعدادات",
-        "payment_label": "المدفوعات"
+        "invoice_label": "فاتورة"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -76,6 +78,12 @@
         "welcomeMessage": "مرحبًا، {username}",
         "notifications": "الإشعارات",
         "logout": "تسجيل الخروج"
+      },
+      "status":{
+        "pending": "قيد الانتظار",
+        "paid": "مدفوع",
+        "cancelled": "ملغى",
+        "refunded": "مسترد"
       }
     },
     "pages": {
@@ -109,8 +117,10 @@
         "unseen": "غير مقروء",
         "start_conversation": "ابدأ المحادثة"
       },
-      "payments": {
-        "title": "جميع المدفوعات"
+      "invoice": {
+        "title": "الفواتير",
+        "wallet": "المحفظة",
+        "kw": "ك.و"
       }
     },
     "components": {
@@ -250,10 +260,12 @@
           "deluxe": "فاخر",
           "messages": "رسائل",
           "filter_by_status": "تصفية حسب الحالة",
+          "filter_by_agency": "تصفية حسب الوكالة",
           "transactionID": "معرف المعاملة",
-          "amount": "كمية",
-          "customer": "عميل",
-          "status": "حالة"
+          "amount": "المبلغ",
+          "customer": "العميل",
+          "status": "الحالة",
+          "invoiceID": "معرف الفاتورة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
