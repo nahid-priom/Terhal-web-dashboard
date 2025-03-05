@@ -12,19 +12,36 @@ import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 // Define Payment Status Enum
 enum PaymentStatus {
   PENDING = 'PENDING',
-  PARTIALLY_PAID = 'PARTIALLY_PAID',
   PAID = 'PAID',
   CANCELLED = 'CANCELLED',
   REFUNDED = 'REFUNDED',
 }
+
+// Function to get localized status text based on the locale
+const getLocalizedStatus = (status: PaymentStatus, locale: string) => {
+  const statusTranslations: Record<string, Record<PaymentStatus, string>> = {
+    en: {
+      PENDING: 'Pending',
+      PAID: 'Paid',
+      CANCELLED: 'Cancelled',
+      REFUNDED: 'Refunded',
+    },
+    ar: {
+      PENDING: 'معلق',
+      PAID: 'مدفوع',
+      CANCELLED: 'ملغى',
+      REFUNDED: 'مسترد',
+    },
+  };
+
+  return statusTranslations[locale] ? statusTranslations[locale][status] : status;
+};
 
 // Function to get status styles
 const getStatusStyles = (status: PaymentStatus) => {
   switch (status) {
     case PaymentStatus.PENDING:
       return { bg: 'bg-yellow-100', text: 'text-yellow-800' };
-    case PaymentStatus.PARTIALLY_PAID:
-      return { bg: 'bg-orange-100', text: 'text-orange-800' };
     case PaymentStatus.PAID:
       return { bg: 'bg-green-100', text: 'text-green-800' };
     case PaymentStatus.CANCELLED:
@@ -52,80 +69,62 @@ export default function useColumnPayment(locale: string) {
       [
         {
           accessorKey: 'id',
-          header: 'Invoice ID',
+          header: t('components.table.fields.invoiceID'),
         },
         {
           accessorKey: 'amount',
-          header: 'Amount',
-          cell: ({ row }) => {
-            return (
-              <>
-                {row.original.amount}
-                {' '}
-                {row.original.currency}
-              </>
-            );
-          },
+          header: t('components.table.fields.amount'),
+          cell: ({ row }) => (
+            <>
+              {row.original.amount}
+              {' '}
+              {row.original.currency}
+            </>
+          ),
         },
         {
           accessorKey: 'customer',
-          header: 'Customer',
-          cell: ({ row }) => {
-            return (
-              <>
-                {row?.original?.user?.firstName}
-                {' '}
-                {row?.original?.user?.lastName}
-              </>
-            );
-          },
+          header: t('components.table.fields.customer'),
+          cell: ({ row }) => (
+            <>
+              {row?.original?.user?.firstName}
+              {' '}
+              {row?.original?.user?.lastName}
+            </>
+          ),
         },
         {
           accessorKey: 'agency',
           header: t('components.table.fields.agency'),
-          cell: ({ row }) => {
-            return (
-              <>
-                {row?.original?.user?.agencyName}
-              </>
-            );
-          },
+          cell: ({ row }) => <>{row?.original?.agency?.agencyName}</>,
         },
         {
           accessorKey: 'date',
-          header: 'Date',
+          header: t('components.table.fields.date'),
           cell: ({ row }) => (
-            <div>
-              {dateWithMonthFormatterLocale(row?.original?.createdAt as unknown as Date, locale)}
-            </div>
+            <div>{dateWithMonthFormatterLocale(row?.original?.createdAt as unknown as Date, locale)}</div>
           ),
         },
         {
           accessorKey: 'offer',
-          header: 'Offer',
-          cell: ({ row }) => {
-            return (
-              <>
-                {row?.original?.offer?.name}
-              </>
-            );
-          },
+          header: t('pages.offer.title'),
+          cell: ({ row }) => <>{row?.original?.offer?.name}</>,
         },
         {
           accessorKey: 'status',
-          header: 'Status',
+          header: t('components.table.fields.status'),
           cell: ({ row }) => {
             const status = (statuses[row.original.id] || row.original.status) as PaymentStatus;
             const { bg, text } = getStatusStyles(status);
+            const localizedStatus = getLocalizedStatus(status, locale);
 
             return (
               <span className={`rounded-full px-3 py-2 text-sm font-medium ${bg} ${text}`}>
-                {status}
+                {localizedStatus}
               </span>
             );
           },
         },
-
         {
           accessorKey: 'actions',
           header: '',
@@ -144,19 +143,13 @@ export default function useColumnPayment(locale: string) {
                       className={dropdownItemStyles}
                       onClick={() => handleStatusChange(payment.id, PaymentStatus.PAID)}
                     >
-                      Mark as Paid
+                      {locale === 'ar' ? 'تحديد كمدفوع' : 'Mark as Paid'}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className={dropdownItemStyles}
                       onClick={() => handleStatusChange(payment.id, PaymentStatus.REFUNDED)}
                     >
-                      Refund
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className={dropdownItemStyles}
-                      onClick={() => handleStatusChange(payment.id, PaymentStatus.CANCELLED)}
-                    >
-                      Cancel
+                      {locale === 'ar' ? 'استرداد' : 'Refund'}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

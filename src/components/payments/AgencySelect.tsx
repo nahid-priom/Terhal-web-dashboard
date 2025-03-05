@@ -68,7 +68,7 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, se
           <div className="p-2">
             <input
               type="text"
-              placeholder="Search agency..."
+              placeholder={t('common.buttons.search')}
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="w-full rounded-md border px-3 py-2 focus:outline-none"

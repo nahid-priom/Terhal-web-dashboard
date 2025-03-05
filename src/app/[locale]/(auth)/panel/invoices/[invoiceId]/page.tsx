@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Header } from '@/components/common/header';
@@ -13,10 +14,12 @@ interface InvoiceDetailsPageProps {
 export default function InvoiceDetailsPage({
   params: { invoiceId, locale },
 }: InvoiceDetailsPageProps) {
+  const t = useTranslations('translations');
+
   return (
     <>
       <Header
-        title="Invoice Detail"
+        title={t('components.table.fields.invoiceDetail')}
         locale={locale}
         backLink={`/${locale}/panel/invoices`}
         type="back"

@@ -1,6 +1,7 @@
 'use client';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
 import { Button } from '@/components/common/button';
@@ -12,6 +13,7 @@ function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
   const { data: agencies } = useAgencies({ all: true });
 
   const [selectedAgency, setSelectedAgency] = useState<any | null>(null);
+  const t = useTranslations('translations');
 
   const handleApply = () => {
     onChange(selectedAgency?.id || '');
@@ -25,7 +27,7 @@ function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
           ${isPopoverOpen ? 'bg-secondary text-primary border-primary' : 'bg-gray text-gray-text border-gray-100'}
         `}
         >
-          Agency
+          {t('components.table.fields.agency')}
           <ChevronDown />
         </button>
       </Popover.Trigger>
@@ -37,7 +39,7 @@ function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
         >
           <div className="flex flex-col gap-3">
             <div className="relative w-full">
-              <div className="mb-3 text-sm">Filter By Agency</div>
+              <div className="mb-3 text-sm">{t('components.table.fields.filter_by_agency')}</div>
               <AgencySelect
                 agencies={agencies?.data || []}
                 onSelect={setSelectedAgency}
@@ -46,10 +48,10 @@ function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
             </div>
             <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
               <Button variant="secondary" className="w-full" onClick={() => setSelectedAgency(null)}>
-                Reset
+                {t('common.buttons.reset')}
               </Button>
               <Button className="w-full" onClick={handleApply}>
-                Apply
+                {t('common.buttons.apply')}
               </Button>
             </div>
           </div>

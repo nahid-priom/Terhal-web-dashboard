@@ -13,11 +13,11 @@ function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
   const t = useTranslations('translations');
 
   const statusOptions = [
-    { label: 'All', value: '' },
-    { label: 'Pending', value: 'PENDING' },
-    { label: 'Partially paid', value: 'PARTIALLY_PAID' },
-    { label: 'Cancelled', value: 'CANCELLED' },
-    { label: 'Refunded', value: 'REFUNDED' },
+    { label: t('components.table.fields.all'), value: '' },
+    { label: t('common.status.pending'), value: 'PENDING' },
+    { label: t('common.status.paid'), value: 'PAID' },
+    { label: t('common.status.cancelled'), value: 'CANCELLED' },
+    { label: t('common.status.refunded'), value: 'REFUNDED' },
   ];
 
   const handleApply = () => {
@@ -32,7 +32,7 @@ function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
           ${isPopoverOpen ? 'bg-secondary text-primary border-primary' : 'bg-gray text-gray-text border-gray-100'}
         `}
         >
-          Status
+          {t('components.table.fields.status')}
           <ChevronDown />
         </button>
       </Popover.Trigger>
@@ -51,10 +51,10 @@ function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
             />
             <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
               <Button variant="secondary" className="w-full" onClick={() => setStatus('')}>
-                Reset
+                {t('common.buttons.reset')}
               </Button>
               <Button className="w-full" onClick={handleApply}>
-                Apply
+                {t('common.buttons.apply')}
               </Button>
             </div>
           </div>

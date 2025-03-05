@@ -20,6 +20,8 @@
         "create": "Create",
         "update": "Update",
         "edit": "Edit",
+        "reset": "Reset",
+        "apply": "Apply",
         "select_date": "Select Date",
         "search": "Search",
         "kd": "KD",
@@ -65,7 +67,7 @@
         "employee_label": "Employees",
         "request_label": "Requests",
         "settings_label": "Settings",
-        "payment_label": "Payments"
+        "invoice_label": "Invoice"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -76,6 +78,12 @@
         "welcomeMessage": "Welcome, {username}",
         "notifications": "Notifications",
         "logout": "Logout"
+      },
+      "status":{
+        "pending" : "Pending",
+        "paid" : "Paid",
+        "cancelled" : "Cancelled",
+        "refunded" : "Refunded"
       }
     },
     "pages": {
@@ -109,8 +117,10 @@
         "unseen": "UnSeen",
         "start_conversation": "Start conversation"
       },
-      "payments": {
-        "title": "All Payments"
+      "invoice": {
+        "title": "Invoices",
+        "wallet": "Wallet",
+        "kw": "kw"
       }
     },
     "components": {
@@ -250,10 +260,20 @@
           "deluxe": "Deluxe",
           "messages": "Messages",
           "filter_by_status": "Filter By Status",
+          "filter_by_agency": "Filter By Agency",
           "transactionID": "Transaction ID",
           "amount": "Amount",
           "customer": "Customer",
-          "status": "Status"
+          "status": "Status",
+          "invoiceID" : "Invoice ID",
+          "invoice" : "Invoice",
+          "fullName" : "Full Name",
+          "birthDate" : "Date Of Birth",
+          "passportNumber" : "Passport Number",
+          "expirationDate" : "Expiration Date",
+          "paymentInfo": "Payment Info",
+          "paymentMethod" : "Payment Method",
+          "invoiceDetail" : "Invoice Detail"
         },
         "emptyMessage": "No data available"
       }

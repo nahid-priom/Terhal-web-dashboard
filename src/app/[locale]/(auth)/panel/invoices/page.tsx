@@ -16,14 +16,14 @@ export default function InvoicesListPage({
   return (
     <>
       <Header
-        title="Invoices"
+        title={t('pages.invoice.title')}
         locale={locale}
         buttonLabel={t('components.table.fields.invite')}
         extraContent={(
           <div className="flex items-center justify-end gap-2">
-            <span className="text-sm font-bold">Wallet</span>
+            <span className="text-sm font-bold">{t('pages.invoice.wallet')}</span>
             <div className="rounded-lg bg-gray-200 p-2 text-xl font-semibold">6000</div>
-            <span className="text-sm font-semibold">KD</span>
+            <span className="text-sm font-semibold">{t('pages.invoice.kw')}</span>
           </div>
         )}
       />
