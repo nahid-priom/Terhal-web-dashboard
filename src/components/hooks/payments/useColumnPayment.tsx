@@ -96,7 +96,7 @@ export default function useColumnPayment(locale: string) {
         {
           accessorKey: 'agency',
           header: t('components.table.fields.agency'),
-          cell: ({ row }) => <>{row?.original?.user?.agencyName}</>,
+          cell: ({ row }) => <>{row?.original?.agency?.agencyName}</>,
         },
         {
           accessorKey: 'date',

@@ -45,7 +45,11 @@ export default function InvoiceDetails({
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
         <div>
-          <span>Invoice #</span>
+          <span>
+            {t('components.table.fields.invoice')}
+            {' '}
+            #
+          </span>
           {invoice?.id ?? ''}
         </div>
       </div>
@@ -56,32 +60,32 @@ export default function InvoiceDetails({
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="grid grid-cols-3 gap-4">
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Full Name</p>
+              <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.fullName')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   {invoice?.user?.fullname}
                 </p>
               </div>
             </div>
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Date of birth</p>
+              <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.birthDate')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   1997/11/16
                 </p>
               </div>
             </div>
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Passport Number</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.passportNumber')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   14878478
                 </p>
               </div>
             </div>
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Expiration Date</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.expirationDate')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   2025/01/01
                 </p>
@@ -89,8 +93,8 @@ export default function InvoiceDetails({
             </div>
 
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Phone</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.phoneNumber')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   {invoice?.user.phone}
                 </p>
@@ -98,8 +102,8 @@ export default function InvoiceDetails({
             </div>
 
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Email</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.email')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   {invoice?.user.email}
                 </p>
@@ -109,20 +113,20 @@ export default function InvoiceDetails({
         </div>
 
         <div className="mb-4 w-full space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">Payment Info</p>
+          <p className="text-base font-medium text-[#1A1A1E]">{t('components.table.fields.paymentInfo')}</p>
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="grid grid-cols-3 gap-4">
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Payment Method</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.paymentMethod')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   Apply Pay
                 </p>
               </div>
             </div>
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Amount</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.amount')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   {invoice?.amount}
                 </p>
@@ -133,20 +137,20 @@ export default function InvoiceDetails({
         </div>
 
         <div className="mb-4 w-full space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">Offer</p>
+          <p className="text-base font-medium text-[#1A1A1E]">{t('pages.offer.title')}</p>
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="grid grid-cols-3 gap-4">
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Offer Name</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.offer_name')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   {invoice?.offer.name}
                 </p>
               </div>
             </div>
             <div className="w-full">
-              <div className="flex w-full justify-between rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">Agency Name</p>
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.agency_name')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
                   {invoice?.offer.agency.id}
                 </p>
@@ -156,7 +160,7 @@ export default function InvoiceDetails({
         </div>
 
         <div className="mb-4 w-full space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">Invoices</p>
+          <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p>
           <hr className="w-full bg-[#F2F4F7]" />
 
         </div>

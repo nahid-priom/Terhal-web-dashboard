@@ -265,7 +265,15 @@
           "amount": "Amount",
           "customer": "Customer",
           "status": "Status",
-          "invoiceID" : "Invoice ID"
+          "invoiceID" : "Invoice ID",
+          "invoice" : "Invoice",
+          "fullName" : "Full Name",
+          "birthDate" : "Date Of Birth",
+          "passportNumber" : "Passport Number",
+          "expirationDate" : "Expiration Date",
+          "paymentInfo": "Payment Info",
+          "paymentMethod" : "Payment Method",
+          "invoiceDetail" : "Invoice Detail"
         },
         "emptyMessage": "No data available"
       }

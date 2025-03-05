@@ -57,7 +57,7 @@ export interface IInvoice {
     endDate: string;
     images: IImage[];
     imagesId: string[];
-    agency: IImage;
+    agency: IAgency;
     servicesIncluded: {
       id: string;
       flights: any[];
@@ -77,13 +77,16 @@ export interface IInvoice {
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
+  agency: IAgency;
 }
 
 export interface IImage {
   id: string;
   buffer: Record<string, number>;
 }
-
+export interface IAgency {
+  agencyName: string;
+}
 export interface ICreateInvoice {
   id: string;
   amount: number;
