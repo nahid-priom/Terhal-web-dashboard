@@ -6,7 +6,7 @@ import { extractData } from '@/utils/apiUtils';
 
 const messagesService = new Messages(axiosInstance);
 
-export function useMessagesStats() {
+export function useMessagesStats(role: string | null) {
   const {
     data: messageStats = {},
     isLoading: loading,
@@ -20,6 +20,7 @@ export function useMessagesStats() {
       return extractData<any>(response);
     },
     staleTime: 1000 * 60 * 5,
+    enabled: role === 'agency',
   });
 
   return {
