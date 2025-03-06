@@ -8,7 +8,7 @@ import useSocketStore from '@/store/useSocketStore';
 
 export default function ChatLink({ locale }: { locale: string }) {
   const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
-  const { getMessageStats, messageStats } = useMessagesStats();
+  const { getMessageStats, messageStats } = useMessagesStats(role);
   const { setMessageStatsHandler } = useSocketStore();
 
   // State to hold unread messages count
@@ -41,6 +41,10 @@ export default function ChatLink({ locale }: { locale: string }) {
       setMessageStatsHandler(handleMessageStats);
     }
   }, [setMessageStatsHandler, handleMessageStats, role]);
+
+  if (role !== 'agency') {
+    return null;
+  }
 
   return (
     <>
