@@ -207,12 +207,12 @@ interface IInvoiceListPayload {
 }
 
 interface IInvoiceStatus {
-  paymentId: string;
+  invoiceId: string;
   gateway: string;
 }
 
 export interface IInvoiceGetStatus {
-  paymentId: string;
+  invoiceId: string;
   gateway: string;
 }
 
