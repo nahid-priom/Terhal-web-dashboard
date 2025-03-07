@@ -44,7 +44,7 @@ export default function PaymentLayout({ locale }: { locale: string }) {
   // Function to send message to Flutter
   const sendMessageToFlutter = () => {
     if (window.FlutterChannel) {
-      window.FlutterChannel.postMessage('Hello from JavaScript!');
+      window.FlutterChannel.postMessage(status ? 'success' : 'failure');
     }
     else {
       console.log('FlutterChannel not available');
