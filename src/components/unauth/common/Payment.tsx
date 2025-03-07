@@ -18,17 +18,16 @@ declare global {
 export default function PaymentLayout({ locale }: { locale: string }) {
   const searchParams = useSearchParams();
 
-  const paymentId = searchParams.get('paymentId');
-  const Id = searchParams.get('Id');
+  const invoiceId = searchParams.get('invoiceId');
 
   const { mutate: createInvoice } = useCreateInvoice();
 
   const [status, setStatus] = useState(false);
 
   useEffect(() => {
-    if (paymentId && Id) {
+    if (invoiceId) {
       createInvoice(
-        { gateway: 'myfatoorah', paymentId },
+        { gateway: 'myfatoorah', invoiceId },
         {
           onSuccess: (response: any) => {
             setStatus(!!response); // Set status based on response
@@ -39,7 +38,7 @@ export default function PaymentLayout({ locale }: { locale: string }) {
         },
       );
     }
-  }, [paymentId, Id, createInvoice]);
+  }, [invoiceId, createInvoice]);
 
   // Function to send message to Flutter
   const sendMessageToFlutter = () => {
