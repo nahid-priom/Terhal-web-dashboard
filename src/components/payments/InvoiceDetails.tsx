@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { useInvoice } from '@/components/hooks/payments/useInvoice';
+import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 // Define Payment Status Enum
 // enum PaymentStatus {
@@ -63,7 +64,7 @@ export default function InvoiceDetails({
               <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.fullName')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user?.fullname}
+                  {invoice?.user?.passport.fullName}
                 </p>
               </div>
             </div>
@@ -71,7 +72,11 @@ export default function InvoiceDetails({
               <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.birthDate')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  1997/11/16
+                  {dateWithMonthFormatterLocale(
+                    (invoice?.user?.passport?.birthDate
+                      ?? new Date().toString()) as unknown as Date,
+                    locale,
+                  )}
                 </p>
               </div>
             </div>
@@ -79,7 +84,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.passportNumber')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  14878478
+                  {invoice?.user.passport.passportNumber}
                 </p>
               </div>
             </div>
@@ -87,7 +92,11 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.expirationDate')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  2025/01/01
+                  {dateWithMonthFormatterLocale(
+                    (invoice?.user?.passport?.expirationDate
+                      ?? new Date().toString()) as unknown as Date,
+                    locale,
+                  )}
                 </p>
               </div>
             </div>
@@ -152,7 +161,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.agency_name')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.offer.agency.id}
+                  {invoice?.agency?.agencyName}
                 </p>
               </div>
             </div>
