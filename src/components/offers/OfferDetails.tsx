@@ -223,11 +223,11 @@ export default function OfferDetails({
                   className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
                 >
                   <Image
-                    src={image || ''}
+                    src={image?.filePath || ''}
                     alt={offer?.name || ''}
                     width={100}
                     height={100}
-                    className="size-full object-contain"
+                    className="size-full rounded-[10px] object-cover"
                     unoptimized
                   />
                 </div>

@@ -84,6 +84,13 @@ export interface IImage {
   id: string;
   buffer: Record<string, number>;
 }
+
+export interface IPassport {
+  birthDate: string;
+  expirationDate: string;
+  fullName: string;
+  passportNumber: string;
+}
 export interface IAgency {
   agencyName: string;
 }
@@ -138,6 +145,7 @@ export interface IInvoiceDetail {
     isDeleted: boolean;
     createdAt: string;
     updatedAt: string;
+    passport: IPassport;
   };
   amount: number;
   currency: string;
@@ -185,6 +193,7 @@ export interface IInvoiceDetail {
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
+  agency: IAgency;
 }
 
 export interface IGetInvoiceById {
