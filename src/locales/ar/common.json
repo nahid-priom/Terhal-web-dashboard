@@ -89,6 +89,7 @@
     "pages": {
       "offer": {
         "title": "جميع العروض",
+        "offer_info": "معلومات العرض",
         "edit_offer": "تعديل العرض",
         "create_offer": "إنشاء عرض"
       },

@@ -67,7 +67,7 @@
         "employee_label": "Employees",
         "request_label": "Requests",
         "settings_label": "Settings",
-        "invoice_label": "Invoice"
+        "invoice_label": "Invoices"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -89,6 +89,7 @@
     "pages": {
       "offer": {
         "title": "All Offers",
+        "offer_info": "Offer Info",
         "edit_offer": "Edit Offer",
         "create_offer": "Create Offer"
       },
