@@ -41,7 +41,6 @@ export default function InvoiceDetails({
   // const { bg, text } = getStatusStyles(invoice?.status);
   const t = useTranslations('translations');
 
-  console.log(locale);
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
@@ -146,7 +145,7 @@ export default function InvoiceDetails({
         </div>
 
         <div className="mb-4 w-full space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">{t('pages.offer.title')}</p>
+          <p className="text-base font-medium text-[#1A1A1E]">{t('pages.offer.offer_info')}</p>
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="grid grid-cols-3 gap-4">
             <div className="w-full">
@@ -168,11 +167,11 @@ export default function InvoiceDetails({
           </div>
         </div>
 
-        <div className="mb-4 w-full space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p>
-          <hr className="w-full bg-[#F2F4F7]" />
+        {/* <div className="mb-4 w-full space-y-4"> */}
+        {/*  <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p> */}
+        {/*  <hr className="w-full bg-[#F2F4F7]" /> */}
 
-        </div>
+        {/* </div> */}
       </div>
     </div>
   );
