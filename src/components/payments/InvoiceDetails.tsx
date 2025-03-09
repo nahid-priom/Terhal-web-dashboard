@@ -70,6 +70,39 @@ export default function InvoiceDetails({
               </div>
             </div>
             <div className="w-full">
+              <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.birthDate')}</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {dateWithMonthFormatterLocale(
+                    (invoice?.user?.passport?.birthDate
+                      ?? new Date().toString()) as unknown as Date,
+                    locale,
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.passportNumber')}</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.user?.passport?.passportNumber}
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.expirationDate')}</p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {dateWithMonthFormatterLocale(
+                    (invoice?.user?.passport?.expirationDate
+                      ?? new Date().toString()) as unknown as Date,
+                    locale,
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="w-full">
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.phoneNumber')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
