@@ -1,9 +1,7 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
 import type { ColumnDef } from '@tanstack/react-table';
-import { MoreVertical } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import type { IInvoice } from '@/apis/invoices';
 import { Eye } from '@/components/icons';
@@ -55,14 +53,6 @@ const getStatusStyles = (status: PaymentStatus) => {
 
 export default function useColumnPayment(locale: string) {
   const t = useTranslations('translations');
-  const [statuses, setStatuses] = useState<Record<string, PaymentStatus>>({});
-
-  const handleStatusChange = (id: string, newStatus: PaymentStatus) => {
-    setStatuses(prev => ({ ...prev, [id]: newStatus }));
-  };
-
-  const dropdownStyles = 'bg-white z-10 border border-gray-300 shadow-md rounded-md p-1';
-  const dropdownItemStyles = 'px-4 py-2 hover:bg-gray-100 cursor-pointer rounded-md';
 
   const columns = useMemo(
     () =>
@@ -114,7 +104,7 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'status',
           header: t('components.table.fields.status'),
           cell: ({ row }) => {
-            const status = (statuses[row.original.id] || row.original.status) as PaymentStatus;
+            const status = (row.original.status) as PaymentStatus;
             const { bg, text } = getStatusStyles(status);
             const localizedStatus = getLocalizedStatus(status, locale);
 
@@ -129,40 +119,18 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'actions',
           header: '',
           cell: ({ row }) => {
-            const payment = row.original;
             return (
               <div className="flex items-center gap-3">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <div className="hover:cursor-pointer">
-                      <MoreVertical />
-                    </div>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className={dropdownStyles}>
-                    <DropdownMenuItem
-                      className={dropdownItemStyles}
-                      onClick={() => handleStatusChange(payment.id, PaymentStatus.PAID)}
-                    >
-                      {locale === 'ar' ? 'تحديد كمدفوع' : 'Mark as Paid'}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className={dropdownItemStyles}
-                      onClick={() => handleStatusChange(payment.id, PaymentStatus.REFUNDED)}
-                    >
-                      {locale === 'ar' ? 'استرداد' : 'Refund'}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
                 <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
                   <Eye />
                 </Link>
               </div>
             );
           },
+          enableSorting: false,
         },
       ] as ColumnDef<IInvoice>[],
-    [locale, statuses],
+    [locale],
   );
 
   return columns;
