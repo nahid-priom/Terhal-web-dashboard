@@ -27,14 +27,13 @@ export default function useRequestColumns(
           header: t('components.table.fields.destination'),
           cell: ({ row }) => (
             <div className="flex items-center justify-between gap-2">
-              {locale === 'ar' ? row?.original?.from?.labelAr : row?.original?.from?.label}
-              {row?.original?.roundTrip
-                ? (
-                    <RoundTrip />
-                  )
-                : (
-                    <Airplane />
-                  )}
+              {(row.original.offerType === 'flightOnly' || row.original.offerType === 'fullPackage') && (
+                <>
+                  {locale === 'ar' ? row?.original?.from?.labelAr : row?.original?.from?.label}
+                  {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
+                </>
+              )}
+
               {locale === 'ar' ? row?.original?.to?.labelAr : row?.original?.to?.label}
             </div>
           ),

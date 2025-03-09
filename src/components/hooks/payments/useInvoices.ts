@@ -11,10 +11,13 @@ export function useInvoices(params: {
   searchTerm?: string;
   status?: string;
   agencyId?: string;
+  sortBy?: string;
+  order?: 'ASC' | 'DESC';
 }) {
   const body: any = {
     pagination: { page: params.page || 1, take: params.take || 10 },
     filters: [],
+    sort: params.sortBy ? { sortBy: params.sortBy, order: params.order || 'ASC' } : undefined,
   };
 
   if (params.searchTerm) {
@@ -28,6 +31,7 @@ export function useInvoices(params: {
   if (params.agencyId) {
     body.filters.push({ field: 'agency', operation: 'equal', value: params.agencyId });
   }
+
   return useQuery({
     queryKey: ['invoices', body],
     queryFn: () => invoicesService.getList(body).then(res => res.data),

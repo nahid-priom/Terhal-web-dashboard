@@ -24,6 +24,7 @@ export const useMe = (locale: string) => {
       const resp = await usersApi.getMe();
       setMe(resp.data.data);
       useAuthStore.getState().setUserId(resp?.data?.data?.id);
+      useAuthStore.getState().setAgencyBalance(resp?.data?.data?.agencyBalance);
     }
     catch (error: any) {
       console.error('Failed to fetch user data:', error);

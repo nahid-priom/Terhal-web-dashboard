@@ -30,8 +30,10 @@ export interface IInvoice {
     isDeleted: boolean;
     createdAt: string;
     updatedAt: string;
+    passport: IPassport;
   };
   amount: number;
+  invoiceId: any;
   currency: string;
   status: string;
   gateway: string;
@@ -125,6 +127,7 @@ export interface ICreateInvoiceResp extends IInvoiceSchema {
 
 export interface IInvoiceDetail {
   id: string;
+  invoiceId: string;
   user: {
     id: string;
     username: string;
@@ -148,6 +151,7 @@ export interface IInvoiceDetail {
     passport: IPassport;
   };
   amount: number;
+  paymentMethod: number;
   currency: string;
   status: string;
   gateway: string;

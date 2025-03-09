@@ -93,34 +93,37 @@ export default function RequestProfile({
       <div className="flex w-full flex-col  gap-3.5">
         {/* Origin & Destination */}
         <div className="flex items-center gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+          {(request?.offerType === 'flightOnly' || request?.offerType === 'fullPackage') && (
+            <div>
+              <div className="text-base font-medium text-[#1A1A1E]">
+                {request?.from?.code}
+              </div>
+              <div className="text-base font-normal text-[#51525C]">
+                {locale === 'ar' ? request?.from?.labelAr : request?.from?.label}
+              </div>
+            </div>
+          )}
+
+          {(request?.offerType === 'flightOnly' || request?.offerType === 'fullPackage') && (
+            <div className="rtl:rotate-180">
+              {
+                request?.roundTrip
+                  ? (
+                      <RoundTrip />
+                    )
+                  : (
+                      <Departure />
+                    )
+              }
+            </div>
+          )}
+
           <div>
             <div className="text-base font-medium text-[#1A1A1E]">
-              {request?.from.code}
+              {request?.to?.code}
             </div>
             <div className="text-base font-normal text-[#51525C]">
-              {locale === 'ar' ? request?.from.labelAr : request?.from.label}
-            </div>
-          </div>
-
-          <div className="rtl:rotate-180">
-            {
-              request?.roundTrip
-                ? (
-                    <RoundTrip />
-                  )
-                : (
-                    <Departure />
-                  )
-            }
-
-          </div>
-
-          <div>
-            <div className="text-base font-medium text-[#1A1A1E]">
-              {request?.to.code}
-            </div>
-            <div className="text-base font-normal text-[#51525C]">
-              {locale === 'ar' ? request?.to.labelAr : request?.to.label}
+              {locale === 'ar' ? request?.to?.labelAr : request?.to?.label}
             </div>
           </div>
         </div>

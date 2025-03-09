@@ -1,5 +1,6 @@
-import type { ColumnDef } from '@tanstack/react-table';
-import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import type { ColumnDef, SortingState } from '@tanstack/react-table';
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -50,6 +51,8 @@ interface DataTableProps<TData, TValue> {
   dateFilter: boolean;
   data: TData[];
   locale: any;
+  sorting?: SortingState;
+  onSortingChange?: (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => void;
   loading?: boolean;
   fetching?: boolean;
   meta?: Meta;
@@ -63,13 +66,11 @@ export default function BaseTable<TData, TValue>({
   dateFilter,
   data,
   locale,
+  sorting,
+  onSortingChange,
   SearchAction,
   fetching,
   loading,
-  /**
-   * We give a default for `meta` that matches the expanded interface
-   * so it doesn't cause TS errors if it's undefined.
-   */
   meta = {
     page: 1,
     pageCount: 1,
@@ -113,10 +114,24 @@ export default function BaseTable<TData, TValue>({
     toDate: null,
   });
 
+  const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
+    if (onSortingChange) {
+      const safeSorting = sorting ?? [];
+
+      onSortingChange(typeof updaterOrValue === 'function' ? updaterOrValue(safeSorting) : updaterOrValue);
+    }
+  };
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    state: {
+      sorting: sorting ?? [],
+    },
+    onSortingChange: handleSortingChange,
+    manualSorting: true,
   });
 
   useEffect(() => {
@@ -217,11 +232,26 @@ export default function BaseTable<TData, TValue>({
                   {headerGroup.headers.map(header => (
                     <TableHead
                       key={header.id}
-                      className="px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
+                      className="cursor-pointer select-none px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
+                      onClick={() => header.column.toggleSorting(header.column.getIsSorted() === 'asc')}
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                      <div className="flex items-center gap-2">
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+
+                        {header.column.getCanSort() && (
+                          header.column.getIsSorted() === 'asc'
+                            ? (
+                                <ArrowUp size={16} />
+                              )
+                            : header.column.getIsSorted() === 'desc'
+                              ? (
+                                  <ArrowDown size={16} />
+                                )
+                              : (
+                                  <ArrowUpDown size={16} className="text-gray-400" />
+                                )
+                        )}
+                      </div>
                     </TableHead>
                   ))}
                 </TableRow>
