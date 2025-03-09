@@ -30,6 +30,7 @@ export interface IInvoice {
     isDeleted: boolean;
     createdAt: string;
     updatedAt: string;
+    passport: IPassport;
   };
   amount: number;
   currency: string;
@@ -148,6 +149,7 @@ export interface IInvoiceDetail {
     passport: IPassport;
   };
   amount: number;
+  paymentMethod: number;
   currency: string;
   status: string;
   gateway: string;

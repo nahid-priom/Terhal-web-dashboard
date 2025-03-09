@@ -87,9 +87,7 @@ export default function useColumnPayment(locale: string) {
           header: t('components.table.fields.customer'),
           cell: ({ row }) => (
             <>
-              {row?.original?.user?.firstName}
-              {' '}
-              {row?.original?.user?.lastName}
+              {row?.original?.user?.passport?.fullName}
             </>
           ),
         },

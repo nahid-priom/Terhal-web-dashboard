@@ -63,7 +63,7 @@ export default function InvoiceDetails({
               <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.fullName')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user?.passport.fullName}
+                  {invoice?.user?.passport?.fullName}
                 </p>
               </div>
             </div>
@@ -83,7 +83,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.passportNumber')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user.passport.passportNumber}
+                  {invoice?.user?.passport?.passportNumber}
                 </p>
               </div>
             </div>
@@ -104,7 +104,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.phoneNumber')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user.phone}
+                  {invoice?.user?.phone}
                 </p>
               </div>
             </div>
@@ -113,7 +113,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.email')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user.email}
+                  {invoice?.user?.email}
                 </p>
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.paymentMethod')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  Apply Pay
+                  {invoice?.paymentMethod}
                 </p>
               </div>
             </div>
@@ -152,7 +152,7 @@ export default function InvoiceDetails({
               <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
                 <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.offer_name')}</p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.offer.name}
+                  {invoice?.offer?.name}
                 </p>
               </div>
             </div>
