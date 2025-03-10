@@ -37,6 +37,7 @@ export default function InvoiceDetails({
   locale: string;
 }) {
   const { data: invoice } = useInvoice(invoiceId);
+  // const { data: transactions } = useTransactions(invoiceId);
 
   // const { bg, text } = getStatusStyles(invoice?.status);
   const t = useTranslations('translations');
@@ -224,6 +225,9 @@ export default function InvoiceDetails({
         {/*  <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p> */}
         {/*  <hr className="w-full bg-[#F2F4F7]" /> */}
 
+        {/*  /!*<div>*!/ */}
+        {/*  /!*  {transactions}*!/ */}
+        {/*  /!*</div>*!/ */}
         {/* </div> */}
       </div>
     </div>

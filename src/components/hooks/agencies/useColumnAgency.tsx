@@ -27,15 +27,18 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
       {
         accessorKey: 'agencyName',
         header: t('components.table.fields.agency_name'),
+        enableSorting: false,
       },
       {
         accessorKey: 'username',
         header: t('components.table.fields.agency_username'),
+        enableSorting: false,
       },
       {
         accessorKey: 'numberOfOffers',
         header: t('components.table.fields.number_of_offers'),
         cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
+        enableSorting: false,
       },
       {
         accessorKey: 'status',
@@ -66,6 +69,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
             />
           );
         },
+        enableSorting: false,
       },
       {
         id: 'actions',
@@ -77,6 +81,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
             </Link>
           </div>
         ),
+        enableSorting: false,
       },
     ],
     [t, locale, updateAgency, agenciesQuery, toast],

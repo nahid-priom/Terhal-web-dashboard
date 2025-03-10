@@ -19,14 +19,17 @@ export default function useEmployeeColumns(
         {
           accessorKey: 'employee',
           header: t('pages.employee.title'),
+          enableSorting: false,
         },
         {
           accessorKey: 'email',
           header: t('components.table.fields.email'),
+          enableSorting: false,
         },
         {
           accessorKey: 'phoneNumber',
           header: t('components.table.fields.phoneNumber'),
+          enableSorting: false,
         },
         {
           id: 'actions',
@@ -47,6 +50,7 @@ export default function useEmployeeColumns(
               </Button>
             </div>
           ),
+          enableSorting: false,
         },
       ] as ColumnDef<IAgencySchema>[],
     [locale, setSelectedEmployee, setEditEmployee],

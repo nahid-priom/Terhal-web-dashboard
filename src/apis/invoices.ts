@@ -244,6 +244,10 @@ export default class Invoices {
     return this.axiosInstance.get<IInvoiceDetail>(`/invoices/${id}`);
   }
 
+  async getTransactions(id: string) {
+    return this.axiosInstance.get<IInvoiceDetail>(`/invoices/${id}/transactions`);
+  }
+
   async update(id: string, payload: Partial<ICreateInvoice>) {
     return this.axiosInstance.patch<ICreateInvoiceResp>(`/invoices/${id}`, payload);
   }
