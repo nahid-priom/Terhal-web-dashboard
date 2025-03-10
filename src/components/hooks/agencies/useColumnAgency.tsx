@@ -8,7 +8,7 @@ import { useAgencies } from '@/components/hooks/agencies/useAgencies';
 import { useUpdateAgency } from '@/components/hooks/agencies/useUpdateAgency';
 import { useToast } from '@/components/hooks/common/use-toast';
 import type { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
-import { Eye } from '@/components/icons';
+import { Eye, WalletMoney } from '@/components/icons';
 
 interface UseAgencyColumnsProps {
   locale: string;
@@ -75,7 +75,11 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
         id: 'actions',
         header: () => <div className="text-left" />,
         cell: ({ row }) => (
-          <div>
+          <div className="flex items-center gap-3">
+            <Link href={`/${locale}/panel/agencies/${row.original.id}/subscription`}>
+              <WalletMoney />
+            </Link>
+
             <Link href={`/${locale}/panel/agencies/${row.original.id}`}>
               <Eye />
             </Link>
