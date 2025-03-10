@@ -82,11 +82,13 @@ export default function useColumnPayment(locale: string) {
               {row?.original?.user?.lastName}
             </>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'agency',
           header: t('components.table.fields.agency'),
           cell: ({ row }) => <>{row?.original?.agency?.agencyName}</>,
+          enableSorting: false,
         },
         {
           accessorKey: 'date',
@@ -99,6 +101,7 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'offer',
           header: t('pages.offer.title'),
           cell: ({ row }) => <>{row?.original?.offer?.name}</>,
+          enableSorting: false,
         },
         {
           accessorKey: 'status',
