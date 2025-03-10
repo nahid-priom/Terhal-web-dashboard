@@ -24,11 +24,11 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
             {data?.user?.lastName}
           </div>
           <div className="flex items-center gap-2">
-            <div className="text-base font-medium text-[#667085]">{locale === 'ar' ? data?.from.labelAr : data?.from.label}</div>
+            <div className="text-base font-medium text-[#667085]">{locale === 'ar' ? data?.from?.labelAr : data?.from?.label}</div>
             <div className="rtl:rotate-180">
               <ArrowRight />
             </div>
-            <div className="text-base font-medium text-[#667085]">{locale === 'ar' ? data?.to.labelAr : data?.to.label}</div>
+            <div className="text-base font-medium text-[#667085]">{locale === 'ar' ? data?.to?.labelAr : data?.to?.label}</div>
           </div>
         </div>
       </div>
@@ -36,15 +36,15 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
       <div className="lg:q-[65%] mt-4 w-full lg:mt-0">
         <div className="mb-3.5 flex  items-center gap-3">
           <div>
-            <div className="text-base font-medium text-[#1A1A1E]">{data?.from.code}</div>
-            <div className="text-base font-normal text-[#51525C]">{locale === 'ar' ? data?.from.labelAr : data?.from.label}</div>
+            <div className="text-base font-medium text-[#1A1A1E]">{data?.from?.code}</div>
+            <div className="text-base font-normal text-[#51525C]">{locale === 'ar' ? data?.from?.labelAr : data?.from?.label}</div>
           </div>
           <div className="rtl:rotate-180">
             <ArrowRight />
           </div>
           <div>
-            <div className="text-base font-medium text-[#1A1A1E]">{data?.to.code}</div>
-            <div className="text-base font-normal text-[#51525C]">{locale === 'ar' ? data?.to.labelAr : data?.to.label}</div>
+            <div className="text-base font-medium text-[#1A1A1E]">{data?.to?.code}</div>
+            <div className="text-base font-normal text-[#51525C]">{locale === 'ar' ? data?.to?.labelAr : data?.to?.label}</div>
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:flex-row">
@@ -54,7 +54,7 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
               {data?.startDate
                 ? (
                     dateWithMonthFormatterLocale(
-                      new Date(data.startDate ?? new Date().toString()),
+                      new Date(data?.startDate ?? new Date().toString()),
                       locale,
                     )
                   )
@@ -69,7 +69,7 @@ export default function RequestCard({ data, locale }: { data: any;locale: string
               {data?.endDate
                 ? (
                     dateWithMonthFormatterLocale(
-                      new Date(data.endDate ?? new Date().toString()),
+                      new Date(data?.endDate ?? new Date().toString()),
                       locale,
                     )
                   )

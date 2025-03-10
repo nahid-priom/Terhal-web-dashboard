@@ -200,6 +200,13 @@ export interface IInvoiceDetail {
   agency: IAgency;
 }
 
+export interface ITransaction {
+  id: string;
+  gatewayTransactionId: string;
+  amount: number;
+  status: string;
+}
+
 export interface IGetInvoiceById {
   data: IInvoiceDetail;
   message: string;
@@ -242,6 +249,10 @@ export default class Invoices {
 
   async getDetail(id: string) {
     return this.axiosInstance.get<IInvoiceDetail>(`/invoices/${id}`);
+  }
+
+  async getTransactions(id: string) {
+    return this.axiosInstance.get<IGetInvoiceById>(`/invoices/${id}/transactions`);
   }
 
   async update(id: string, payload: Partial<ICreateInvoice>) {

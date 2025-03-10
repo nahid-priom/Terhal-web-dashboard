@@ -121,6 +121,7 @@
       "invoice": {
         "title": "Invoices",
         "wallet": "Wallet",
+        "transactions" : "Transactions",
         "kw": "kw"
       }
     },

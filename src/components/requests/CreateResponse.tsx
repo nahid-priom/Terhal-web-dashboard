@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import type { ICreateOffer } from '@/apis/offers';
 import { Checkbox } from '@/components/common/checkbox';
 import DatePickerField from '@/components/common/datePickerField';
+import DateRangePicker from '@/components/common/dateRangePicker';
 import { Input } from '@/components/common/input';
 import SelectOption from '@/components/common/selectOption';
 import { useToast } from '@/components/hooks/common/use-toast';
@@ -42,7 +43,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
-
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
     defaultValues: {
@@ -60,8 +60,8 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
       name: 'offer',
       from: from?.id ?? '',
       to: to?.id ?? '',
-      startDate: startDate ?? form.getValues('startDate'),
-      endDate: endDate ?? form.getValues('endDate'),
+      startDate: request?.dateOption === 'MONTH_DURATION' ? form.getValues('startDate') : startDate,
+      endDate: request?.dateOption === 'MONTH_DURATION' ? form.getValues('endDate') : endDate,
       expiredHours: Number(expiredHours) ?? {},
       totalPrice: Number(totalPrice) ?? {},
       description: description ?? '',
@@ -101,6 +101,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
       }
     }
 
+    console.log(payload);
     try {
       await createOffer.mutateAsync(payload);
 
@@ -271,31 +272,50 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
               <RequestCard data={request} locale={locale} />
 
               <div className="mt-5 flex w-full gap-4 lg:w-1/2">
-
                 <div className="w-1/2">
-                  {!request?.startDate && (
-                    <DatePickerField
-                      label={t('components.table.fields.start_date')}
-                      name="startDate"
-                      form={form}
-                      locale={locale}
-                      minDate={new Date()}
-                    />
+                  {request?.dateOption === 'MONTH_DURATION' && request?.month && request?.durationInDays && (
+                    <DateRangePicker request={request} form={form} />
                   )}
+
+                  {/* Log or use the selected dates elsewhere */}
+                  {/* <p> */}
+                  {/*  Start Date: */}
+                  {/*  {form.watch('startDate')} */}
+                  {/* </p> */}
+                  {/* <p> */}
+                  {/*  End Date: */}
+                  {/*  {form.watch('endDate')} */}
+                  {/* </p> */}
                 </div>
 
-                <div className="w-1/2">
+                {request?.dateOption === 'EXACT_DATES' && (
+                  <>
+                    <div className="w-1/2">
+                      {!request?.startDate && (
+                        <DatePickerField
+                          label={t('components.table.fields.start_date')}
+                          name="startDate"
+                          form={form}
+                          locale={locale}
+                          minDate={new Date()}
+                        />
+                      )}
+                    </div>
 
-                  {!request?.endDate && (
-                    <DatePickerField
-                      label={t('components.table.fields.end_date')}
-                      name="endDate"
-                      form={form}
-                      locale={locale}
-                      minDate={form.watch('startDate') || new Date()}
-                    />
-                  )}
-                </div>
+                    <div className="w-1/2">
+
+                      {!request?.endDate && (
+                        <DatePickerField
+                          label={t('components.table.fields.end_date')}
+                          name="endDate"
+                          form={form}
+                          locale={locale}
+                          minDate={form.watch('startDate') || new Date()}
+                        />
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
 
               {(request?.offerType === 'fullPackage' || request?.offerType === 'hotelOnly') && (

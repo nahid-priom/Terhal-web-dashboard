@@ -3,31 +3,33 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { useInvoice } from '@/components/hooks/payments/useInvoice';
+import { useTransactions } from '@/components/hooks/payments/useTransactions';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
-// Define Payment Status Enum
-// enum PaymentStatus {
-//   PENDING = 'PENDING',
-//   PAID = 'PAID',
-//   CANCELLED = 'CANCELLED',
-//   REFUNDED = 'REFUNDED',
-// }
+enum PaymentStatus {
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  CANCELLED = 'CANCELLED',
+  REFUNDED = 'REFUNDED',
+  SUCCESS = 'SUCCESS',
+}
 
-// Function to get status styles
-// const getStatusStyles = (status?: string) => {
-//   switch (status) {
-//     case PaymentStatus.PENDING:
-//       return { bg: 'bg-yellow-100', text: 'text-yellow-800' };
-//     case PaymentStatus.PAID:
-//       return { bg: 'bg-green-100', text: 'text-green-800' };
-//     case PaymentStatus.CANCELLED:
-//       return { bg: 'bg-red-100', text: 'text-red-800' };
-//     case PaymentStatus.REFUNDED:
-//       return { bg: 'bg-blue-100', text: 'text-blue-800' };
-//     default:
-//       return { bg: 'bg-gray-100', text: 'text-gray-800' }; // Fallback for unknown statuses
-//   }
-// };
+const getStatusStyles = (status?: string) => {
+  switch (status) {
+    case PaymentStatus.PENDING:
+      return { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-400' };
+    case PaymentStatus.PAID:
+      return { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-400' };
+    case PaymentStatus.CANCELLED:
+      return { bg: 'bg-red-100', text: 'text-red-800', border: 'border-red-400' };
+    case PaymentStatus.REFUNDED:
+      return { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-400' };
+    case PaymentStatus.SUCCESS:
+      return { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-400' };
+    default:
+      return { bg: 'bg-gray-100', text: 'text-gray-800', border: 'border-gray-400' };
+  }
+};
 
 export default function InvoiceDetails({
   invoiceId,
@@ -37,6 +39,7 @@ export default function InvoiceDetails({
   locale: string;
 }) {
   const { data: invoice } = useInvoice(invoiceId);
+  const { data: transactions } = useTransactions(invoiceId);
 
   // const { bg, text } = getStatusStyles(invoice?.status);
   const t = useTranslations('translations');
@@ -66,38 +69,6 @@ export default function InvoiceDetails({
                   {invoice?.user?.firstName}
                   {' '}
                   {invoice?.user?.lastName}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.birthDate')}</p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {dateWithMonthFormatterLocale(
-                    (invoice?.user?.passport?.birthDate
-                      ?? new Date().toString()) as unknown as Date,
-                    locale,
-                  )}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.passportNumber')}</p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user?.passport?.passportNumber}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.expirationDate')}</p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {dateWithMonthFormatterLocale(
-                    (invoice?.user?.passport?.expirationDate
-                      ?? new Date().toString()) as unknown as Date,
-                    locale,
-                  )}
                 </p>
               </div>
             </div>
@@ -220,11 +191,46 @@ export default function InvoiceDetails({
           </div>
         </div>
 
-        {/* <div className="mb-4 w-full space-y-4"> */}
-        {/*  <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p> */}
-        {/*  <hr className="w-full bg-[#F2F4F7]" /> */}
+        <div className="mb-4 w-full space-y-4 ">
+          <p className="text-base font-medium text-[#1A1A1E]">{t('pages.invoice.transactions')}</p>
+          <hr className="w-full bg-[#F2F4F7]" />
 
-        {/* </div> */}
+          <div className="w-full lg:w-1/2">
+            {transactions && transactions.length > 0
+              ? (
+                  <div className="w-full overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                    <table className="w-full border-collapse text-left">
+                      <thead>
+                        <tr className="bg-gray-100 text-gray-700">
+                          <th className="border-b px-4 py-3">{t('components.table.fields.transactionID')}</th>
+                          <th className="border-b px-4 py-3">{t('components.table.fields.amount')}</th>
+                          <th className="border-b px-4 py-3">{t('components.table.fields.status')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {transactions.map((item) => {
+                          const { bg, text, border } = getStatusStyles(item?.status);
+                          return (
+                            <tr key={item?.id} className="border-b last:border-none hover:bg-gray-50">
+                              <td className="px-4 py-3">{item?.gatewayTransactionId}</td>
+                              <td className="px-4 py-3">{item?.amount}</td>
+                              <td className="px-4 py-3">
+                                <span className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}>
+                                  {item?.status}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              : (
+                  <p className="mt-2 text-gray-500">No transactions available.</p>
+                )}
+          </div>
+        </div>
       </div>
     </div>
   );

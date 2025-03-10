@@ -56,6 +56,9 @@ export interface IRequestSchema {
   to: LocationDetails;
   roundTrip: boolean;
   offerType: string;
+  dateOption: string;
+  month: any;
+  durationInDays: any;
   startDate: string;
   endDate: string;
   travelers: Travelers;

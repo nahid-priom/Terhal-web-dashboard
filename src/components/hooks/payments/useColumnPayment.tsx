@@ -58,7 +58,7 @@ export default function useColumnPayment(locale: string) {
     () =>
       [
         {
-          accessorKey: 'id',
+          accessorKey: 'invoiceId',
           header: t('components.table.fields.invoiceID'),
         },
         {
@@ -82,14 +82,16 @@ export default function useColumnPayment(locale: string) {
               {row?.original?.user?.lastName}
             </>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'agency',
           header: t('components.table.fields.agency'),
           cell: ({ row }) => <>{row?.original?.agency?.agencyName}</>,
+          enableSorting: false,
         },
         {
-          accessorKey: 'date',
+          accessorKey: 'createdAt',
           header: t('components.table.fields.date'),
           cell: ({ row }) => (
             <div>{dateWithMonthFormatterLocale(row?.original?.createdAt as unknown as Date, locale)}</div>
@@ -99,6 +101,7 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'offer',
           header: t('pages.offer.title'),
           cell: ({ row }) => <>{row?.original?.offer?.name}</>,
+          enableSorting: false,
         },
         {
           accessorKey: 'status',
