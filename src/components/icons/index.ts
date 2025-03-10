@@ -64,4 +64,5 @@ export { default as Timer } from './svgs/timer.svg';
 export { default as Translate } from './svgs/translate.svg';
 export { default as Trash } from './svgs/trash.svg';
 export { default as UserPlus } from './svgs/user-plus.svg';
+export { default as WalletMoney } from './svgs/wallet-money.svg';
 export { default as Warning } from './svgs/warning.svg';

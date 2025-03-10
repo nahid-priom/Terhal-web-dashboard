@@ -67,7 +67,8 @@
         "employee_label": "الموظف",
         "request_label": "الطلبات",
         "settings_label": "الإعدادات",
-        "invoice_label": "فاتورة"
+        "invoice_label": "فاتورة",
+        "subscription_label": "الاشتراكات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -96,7 +97,8 @@
       "agency": {
         "add_agencies": "إضافة وكالات",
         "edit_agencies": "تعديل الوكالات",
-        "agency_detail": "تفاصيل الوكالة"
+        "agency_detail": "تفاصيل الوكالة",
+        "agency_profile": "الملف التعريفي للوكالة"
       },
       "request": {
         "title": "الطلبات",
@@ -123,6 +125,16 @@
         "wallet": "المحفظة",
         "kw": "ك.و",
         "transactions" : "المعاملات"
+      },
+      "subscription" : {
+        "title" : "الاشتراكات",
+        "create_subscription": "إنشاء اشتراك",
+        "subscription_detail": "تفاصيل الاشتراك",
+        "your_current_subscription": "اشتراكك الحالي",
+        "days_remaining": "الأيام المتبقية",
+        "days_ago": "منذ أيام",
+        "expires_today": "ينتهي اليوم",
+        "subscription_History": "تاريخ الاشتراك"
       }
     },
     "components": {
@@ -154,7 +166,7 @@
           "from_where": "من",
           "to_where": "إلى",
           "travel_date": "تاريخ السفر",
-          "start_date": "تاريخ البدء*",
+          "start_date": "تاريخ البدء",
           "end_date": "تاريخ الانتهاء",
           "images": "الصور",
           "package": "الباقة",

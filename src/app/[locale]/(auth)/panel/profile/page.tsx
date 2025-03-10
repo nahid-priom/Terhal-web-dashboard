@@ -1,0 +1,29 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import React from 'react';
+
+import { Header } from '@/components/common/header';
+import SubscriptionDetails from '@/components/subscriptions/SubscriptionDetails';
+
+export default function ProfilePage({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
+  const t = useTranslations('translations');
+
+  return (
+    <>
+      <Header
+        title={t('pages.agency.agency_profile')}
+        locale={locale}
+        type="default"
+      />
+
+      <div className="w-full px-6 py-9">
+        <SubscriptionDetails locale={locale} />
+      </div>
+    </>
+  );
+}

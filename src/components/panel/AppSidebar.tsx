@@ -2,6 +2,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
 import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -13,6 +14,8 @@ import {
   Money,
   Offer,
   Request,
+  Settings,
+  WalletMoney,
 } from '@/components/icons';
 import useAuthStore from '@/store/authStore';
 
@@ -82,6 +85,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
       url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
     },
+    {
+      access: ['admin'],
+      title: t('common.sidebar.subscription_label'),
+      url: `/${props.params.locale}/panel/subscriptions`,
+      icon: WalletMoney,
+    },
   ];
 
   return (
@@ -127,15 +136,17 @@ export function AppSidebar(props: { params: { locale: any } }) {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            {/* <SidebarMenuButton asChild> */}
-            {/*  <a */}
-            {/*    href="" */}
-            {/*    className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6" */}
-            {/*  > */}
-            {/*    <Settings /> */}
-            {/*    <p className="">{t('settings_label')}</p> */}
-            {/*  </a> */}
-            {/* </SidebarMenuButton> */}
+            <SidebarMenuButton asChild>
+              {role === 'agency' && (
+                <Link
+                  href={`/${props.params.locale}/panel/profile`}
+                  className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
+                >
+                  <Settings />
+                  <p className="">{t('common.sidebar.settings_label')}</p>
+                </Link>
+              )}
+            </SidebarMenuButton>
 
             <hr className="my-3 w-full" />
             <div className="flex items-center justify-start ">

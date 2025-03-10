@@ -67,7 +67,8 @@
         "employee_label": "Employees",
         "request_label": "Requests",
         "settings_label": "Settings",
-        "invoice_label": "Invoices"
+        "invoice_label": "Invoices",
+        "subscription_label": "Subscriptions"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -96,7 +97,8 @@
       "agency": {
         "add_agencies": "Add Agencies",
         "edit_agencies": "Edit Agencies",
-        "agency_detail": "Agency Detail"
+        "agency_detail": "Agency Detail",
+        "agency_profile": "Agency Profile"
       },
       "request": {
         "title": "Requests",
@@ -123,6 +125,16 @@
         "wallet": "Wallet",
         "transactions" : "Transactions",
         "kw": "kw"
+      },
+      "subscription" : {
+        "title" : "Subscriptions",
+        "create_subscription": "Create Subscription",
+        "subscription_detail" : "Subscription Detail",
+        "your_current_subscription" : "Your Current Subscription",
+        "days_remaining": "days remaining",
+        "days_ago": "days ago",
+        "expires_today": "Expires today",
+        "subscription_History": "Subscription History"
       }
     },
     "components": {
@@ -154,7 +166,7 @@
           "from_where": "From",
           "to_where": "To",
           "travel_date": "Travel Date",
-          "start_date": "Start Date*",
+          "start_date": "Start Date",
           "end_date": "End Date",
           "images": "Images",
           "package": "Package",
