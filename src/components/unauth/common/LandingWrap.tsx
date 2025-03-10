@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 
 import { usePublicOffers } from '@/components/hooks/offers/usePublicOffer';
 import Footer from '@/components/unauth/common/landing/Footer';
+import HeaderSite from '@/components/unauth/common/landing/Header';
 import HeroSection from '@/components/unauth/common/landing/HeroSection';
 import JoinUsSection from '@/components/unauth/common/landing/JoinUsSection';
 import OffersSection from '@/components/unauth/common/landing/OffersSection';
@@ -21,7 +22,12 @@ export default function LandingWrap({ locale }: { locale: string }) {
 
   return (
     <>
-      <HeroSection titleLine1={t('landing.titleLine1')} titleLine2={t('landing.titleLine2')} description={t('landing.description')} />
+      <HeaderSite locale={locale} />
+      <HeroSection
+        titleLine1={t('landing.titleLine1')}
+        titleLine2={t('landing.titleLine2')}
+        description={t('landing.description')}
+      />
       <OffersSection
         locale={locale}
         offers={topOffers}

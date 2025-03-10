@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { useInvoice } from '@/components/hooks/payments/useInvoice';
+import { useTransactions } from '@/components/hooks/payments/useTransactions';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 // Define Payment Status Enum
@@ -37,7 +38,7 @@ export default function InvoiceDetails({
   locale: string;
 }) {
   const { data: invoice } = useInvoice(invoiceId);
-  // const { data: transactions } = useTransactions(invoiceId);
+  const { data: transactions } = useTransactions(invoiceId);
 
   // const { bg, text } = getStatusStyles(invoice?.status);
   const t = useTranslations('translations');
@@ -67,38 +68,6 @@ export default function InvoiceDetails({
                   {invoice?.user?.firstName}
                   {' '}
                   {invoice?.user?.lastName}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.birthDate')}</p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {dateWithMonthFormatterLocale(
-                    (invoice?.user?.passport?.birthDate
-                      ?? new Date().toString()) as unknown as Date,
-                    locale,
-                  )}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.passportNumber')}</p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.user?.passport?.passportNumber}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">{t('components.table.fields.expirationDate')}</p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {dateWithMonthFormatterLocale(
-                    (invoice?.user?.passport?.expirationDate
-                      ?? new Date().toString()) as unknown as Date,
-                    locale,
-                  )}
                 </p>
               </div>
             </div>
@@ -221,14 +190,39 @@ export default function InvoiceDetails({
           </div>
         </div>
 
-        {/* <div className="mb-4 w-full space-y-4"> */}
-        {/*  <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p> */}
-        {/*  <hr className="w-full bg-[#F2F4F7]" /> */}
+        <div className="mb-4 w-full space-y-4">
+          <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p>
+          <hr className="w-full bg-[#F2F4F7]" />
 
-        {/*  /!*<div>*!/ */}
-        {/*  /!*  {transactions}*!/ */}
-        {/*  /!*</div>*!/ */}
-        {/* </div> */}
+          <div>
+            {transactions && transactions.length > 0
+              ? (
+                  transactions.map((item, index) => (
+                    <div key={item.id}>
+                      <p>
+                        Transaction
+                        {index + 1}
+                      </p>
+                      <p>
+                        ID:
+                        {item.id}
+                      </p>
+                      <p>
+                        Amount:
+                        {item.amount}
+                      </p>
+                      <p>
+                        Status:
+                        {item.status}
+                      </p>
+                    </div>
+                  ))
+                )
+              : (
+                  <p>No transactions available.</p>
+                )}
+          </div>
+        </div>
       </div>
     </div>
   );
