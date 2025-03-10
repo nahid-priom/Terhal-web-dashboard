@@ -273,6 +273,8 @@
           "passportNumber" : "Passport Number",
           "expirationDate" : "Expiration Date",
           "paymentInfo": "Payment Info",
+          "customerInfo": "Customer Info",
+          "passportInfo": "Passport Info",
           "paymentMethod" : "Payment Method",
           "invoiceDetail" : "Invoice Detail"
         },

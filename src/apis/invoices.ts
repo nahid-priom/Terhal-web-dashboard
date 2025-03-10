@@ -33,6 +33,7 @@ export interface IInvoice {
     passport: IPassport;
   };
   amount: number;
+  invoiceId: any;
   currency: string;
   status: string;
   gateway: string;
@@ -126,6 +127,7 @@ export interface ICreateInvoiceResp extends IInvoiceSchema {
 
 export interface IInvoiceDetail {
   id: string;
+  invoiceId: string;
   user: {
     id: string;
     username: string;

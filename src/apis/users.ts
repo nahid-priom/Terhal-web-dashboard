@@ -5,6 +5,7 @@ import type { UserListDataSchema } from '@/components/hooks/employees/useEmploye
 export interface IGetMeResp {
   data: {
     id: string;
+    agencyBalance: string;
     username: string;
     email: string;
     agencyName: string;

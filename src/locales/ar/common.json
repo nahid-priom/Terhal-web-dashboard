@@ -273,6 +273,8 @@
           "passportNumber": "رقم جواز السفر",
           "expirationDate": "تاريخ الانتهاء",
           "paymentInfo": "معلومات الدفع",
+          "customerInfo": "معلومات العميل",
+          "passportInfo": "معلومات جواز السفر",
           "paymentMethod": "طريقة الدفع",
           "invoiceDetail" : "تفاصيل الفاتورة"
 

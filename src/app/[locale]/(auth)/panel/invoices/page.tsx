@@ -5,6 +5,7 @@ import React from 'react';
 
 import { Header } from '@/components/common/header';
 import PaymentsTable from '@/components/payments/PaymentsTable';
+import useAuthStore from '@/store/authStore';
 
 export default function InvoicesListPage({
   params: { locale },
@@ -12,6 +13,7 @@ export default function InvoicesListPage({
   params: { locale: string };
 }) {
   const t = useTranslations('translations');
+  const { agencyBalance } = useAuthStore();
 
   return (
     <>
@@ -22,7 +24,7 @@ export default function InvoicesListPage({
         extraContent={(
           <div className="flex items-center justify-end gap-2">
             <span className="text-sm font-bold">{t('pages.invoice.wallet')}</span>
-            <div className="rounded-lg bg-gray-200 p-2 text-xl font-semibold">6000</div>
+            <div className="rounded-lg bg-gray-200 p-2 text-xl font-semibold">{agencyBalance}</div>
             <span className="text-sm font-semibold">{t('pages.invoice.kw')}</span>
           </div>
         )}

@@ -1,4 +1,5 @@
 'use client';
+import type { SortingState } from '@tanstack/react-table';
 import React, { useEffect, useState } from 'react';
 
 import useColumnPayment from '@/components/hooks/payments/useColumnPayment';
@@ -16,12 +17,20 @@ export default function PaymentsTable({ locale }: { locale: string }) {
     agencyId: '',
   });
 
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  // Convert sorting to API format (asc/desc → ASC/DESC)
+  const apiSortBy = (sorting as SortingState)?.[0]?.id;
+  const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? 'DESC' : 'ASC';
+
   const { data: invoicesData } = useInvoices({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
     status: searchParams.status,
     agencyId: searchParams.agencyId,
+    sortBy: apiSortBy,
+    order: apiSortOrder,
   });
   const handleNextPage = () => {
     if (invoicesData?.meta?.hasNextPage) {
@@ -47,6 +56,12 @@ export default function PaymentsTable({ locale }: { locale: string }) {
     setSearchParams(prev => ({ ...prev, searchTerm: search }));
     setPagination(prev => ({ ...prev, page: 1 }));
   };
+  const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
+    setSorting(prevSorting =>
+      typeof updaterOrValue === 'function' ? updaterOrValue(prevSorting) : updaterOrValue,
+    );
+    setPagination(prev => ({ ...prev, page: 1 }));
+  };
 
   const handleStatusChange = (status: string) => {
     setSearchParams(prev => ({ ...prev, status }));
@@ -63,6 +78,8 @@ export default function PaymentsTable({ locale }: { locale: string }) {
         columns={columns}
         dateFilter={false}
         data={invoicesData?.data || []}
+        sorting={sorting}
+        onSortingChange={handleSortingChange}
         locale={locale}
         meta={invoicesData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
         onNextPage={handleNextPage}
