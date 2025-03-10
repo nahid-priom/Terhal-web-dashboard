@@ -121,7 +121,8 @@
       "invoice": {
         "title": "الفواتير",
         "wallet": "المحفظة",
-        "kw": "ك.و"
+        "kw": "ك.و",
+        "transactions" : "المعاملات"
       }
     },
     "components": {

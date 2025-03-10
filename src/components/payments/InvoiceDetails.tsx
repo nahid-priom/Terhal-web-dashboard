@@ -192,7 +192,7 @@ export default function InvoiceDetails({
         </div>
 
         <div className="mb-4 w-full space-y-4 ">
-          <p className="text-base font-medium text-[#1A1A1E]">{t('common.sidebar.invoice_label')}</p>
+          <p className="text-base font-medium text-[#1A1A1E]">{t('pages.invoice.transactions')}</p>
           <hr className="w-full bg-[#F2F4F7]" />
 
           <div className="w-full lg:w-1/2">
