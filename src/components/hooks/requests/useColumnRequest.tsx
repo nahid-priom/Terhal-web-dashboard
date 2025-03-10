@@ -37,6 +37,7 @@ export default function useRequestColumns(
               {locale === 'ar' ? row?.original?.to?.labelAr : row?.original?.to?.label}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'responseStatus',
@@ -64,6 +65,7 @@ export default function useRequestColumns(
               </div>
             );
           },
+          enableSorting: false,
         },
         {
           accessorKey: 'requestDate',
@@ -76,6 +78,7 @@ export default function useRequestColumns(
               )}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'offerType',
@@ -99,6 +102,7 @@ export default function useRequestColumns(
               )}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'travelers',
@@ -142,6 +146,7 @@ export default function useRequestColumns(
                 : null}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'description',
@@ -152,6 +157,7 @@ export default function useRequestColumns(
               {row.original.description}
             </div>
           ),
+          enableSorting: false,
         },
         {
           id: 'actions',
@@ -173,9 +179,9 @@ export default function useRequestColumns(
                   <Trash />
                 </div>
               )}
-
             </div>
           ),
+          enableSorting: false,
         },
       ] as ColumnDef<IRequestSchema>[],
     [locale, onDelete], // Add dependencies
