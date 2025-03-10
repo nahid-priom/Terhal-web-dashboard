@@ -58,7 +58,7 @@ export default function useColumnPayment(locale: string) {
     () =>
       [
         {
-          accessorKey: 'id',
+          accessorKey: 'invoiceId',
           header: t('components.table.fields.invoiceID'),
         },
         {
@@ -91,7 +91,7 @@ export default function useColumnPayment(locale: string) {
           enableSorting: false,
         },
         {
-          accessorKey: 'date',
+          accessorKey: 'createdAt',
           header: t('components.table.fields.date'),
           cell: ({ row }) => (
             <div>{dateWithMonthFormatterLocale(row?.original?.createdAt as unknown as Date, locale)}</div>
