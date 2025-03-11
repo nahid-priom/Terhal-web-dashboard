@@ -26,7 +26,7 @@
         "search": "Search",
         "kd": "KD",
         "active": "Active",
-        "deactive": "deactive",
+        "deactive": "Deactivate",
         "deactivate": "Deactivate",
         "click_to_upload_banner": "Click to upload banner",
         "respondToIt": "Respond to it",
@@ -97,7 +97,7 @@
       "agency": {
         "add_agencies": "Add Agencies",
         "edit_agencies": "Edit Agencies",
-        "agency_detail": "Agency Detail",
+        "agency_detail": "Agency Details",
         "agency_profile": "Agency Profile"
       },
       "request": {

@@ -9,13 +9,13 @@ import { useEffect, useState } from 'react';
 
 import {
   Agencies,
+  Dollar,
   Employee,
   Logout,
   Money,
   Offer,
   Request,
   Settings,
-  WalletMoney,
 } from '@/components/icons';
 import useAuthStore from '@/store/authStore';
 
@@ -89,7 +89,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
       access: ['admin'],
       title: t('common.sidebar.subscription_label'),
       url: `/${props.params.locale}/panel/subscriptions`,
-      icon: WalletMoney,
+      icon: Dollar,
     },
   ];
 

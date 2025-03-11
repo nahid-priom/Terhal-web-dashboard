@@ -17,7 +17,7 @@ export default function AgencySubscriptionPage({
       <Header
         title="Agency subscription"
         locale={locale}
-        backLink={`/${locale}/panel/agencies`}
+        backLink={`/${locale}/panel/agencies/${agencyId}`}
         type="back"
       />
       <div className="w-full bg-white px-6 py-[28px]">
