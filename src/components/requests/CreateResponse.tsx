@@ -5,14 +5,17 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { IHotel } from '@/apis/hotel';
 import type { ICreateOffer } from '@/apis/offers';
 import { Checkbox } from '@/components/common/checkbox';
+import DatePickerField from '@/components/common/datePickerField';
+import DateRangePicker from '@/components/common/dateRangePicker';
 import { Input } from '@/components/common/input';
+import SelectOption from '@/components/common/selectOption';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotels } from '@/components/hooks/hotels/useHotels';
-import { useRequests } from '@/components/hooks/requests/useRequest';
+import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
+import { useRequest } from '@/components/hooks/requests';
 import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import RequestCard from '@/components/requests/RequestCard';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
@@ -20,67 +23,45 @@ import { dateFormatter } from '@/utils/date';
 import CreateResponseSchema from '@/validations/CreateResponseSchema';
 
 import { Button } from '../common/button';
-import { Form, FormControl, FormField, FormItem } from '../common/form';
+import { Form } from '../common/form';
 import { Label } from '../common/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../common/select';
-import { useOffers } from '../hooks/offers/useOffers';
 import { Departure, Plus, Return } from '../icons';
 
 export default function CreateResponse({ requestId, locale }: { requestId: string;locale: string }) {
-  const { loading, createOffer } = useOffers();
-  const { getHotelsByCity, hotels } = useHotels();
+  const createOffer = useCreateOffer();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
-  const { request, getRequestById } = useRequests();
-
+  const { data: request } = useRequest(requestId);
+  const { data: hotels } = useHotels(
+    request?.to?.code || '',
+  );
   const router = useRouter();
   const { toast } = useToast();
-  const a = useTranslations('Actions');
-  const v = useTranslations('ValidationMessages');
-  const t = useTranslations('Offer');
-  const r = useTranslations('Request');
+  const t = useTranslations('translations');
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
-
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
+    defaultValues: {
+    },
   });
+  const {
+    formState: { errors },
+  } = form;
 
-  useEffect(() => {
-    if (requestId) {
-      getRequestById(requestId);
-    }
-  }, [requestId]);
-  useEffect(() => {
-    if (request?.to?.code) {
-      getHotelsByCity(request.to.code);
-    }
-  }, [request?.to?.code]);
   const onSubmit = async (data: any) => {
     const { from, to, startDate, endDate, offerType } = request || {};
-
-    const {
-      description,
-      expiredHours,
-      totalPrice,
-      servicesIncluded,
-    } = data;
+    const { description, expiredHours, totalPrice, servicesIncluded } = data;
 
     const payload: ICreateOffer = {
       name: 'offer',
       from: from?.id ?? '',
       to: to?.id ?? '',
-      startDate: startDate ?? new Date(),
-      endDate: endDate ?? new Date(),
+      startDate: request?.dateOption === 'MONTH_DURATION' ? form.getValues('startDate') : startDate,
+      endDate: request?.dateOption === 'MONTH_DURATION' ? form.getValues('endDate') : endDate,
       expiredHours: Number(expiredHours) ?? {},
       totalPrice: Number(totalPrice) ?? {},
       description: description ?? '',
@@ -90,23 +71,40 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
         infant: Number(totalPrice) ?? {},
       },
       offerType,
-      servicesIncluded: { ...servicesIncluded, hotel: { data: servicesIncluded.hotel.data, roomType: 'single' } },
+      servicesIncluded: {
+        ...servicesIncluded,
+        hotel: {
+          data: servicesIncluded.hotel?.data,
+          roomType: 'single',
+        },
+      },
       images: [],
       status: 'active',
       request: requestId,
     };
 
-    try {
-      await createOffer(payload);
+    if (offerType === 'flightOnly') {
+      delete payload.servicesIncluded.hotel;
+    }
+    else if (offerType === 'hotelOnly') {
+      delete payload.servicesIncluded.flights;
+    }
 
-      // delete data.fromCode;
-      // delete data.toCode;
-      // if (!data?.servicesIncluded?.hotel?.data) {
-      //   delete data?.servicesIncluded.hotel;
-      // }
-      // const { ...rest } = { ...data, request: requestId };
-      // const [from, to] = data.destination.split('/');
-      // await createOffer({ ...rest });
+    if (payload.price) {
+      delete (payload.price as Partial<typeof payload.price>).adult;
+      delete (payload.price as Partial<typeof payload.price>).children;
+      delete (payload.price as Partial<typeof payload.price>).infant;
+
+      // Check if price object is now empty
+      if (Object.keys(payload.price).length === 0) {
+        (payload as Partial<typeof payload>).price = undefined;
+      }
+    }
+
+    console.log(payload);
+    try {
+      await createOffer.mutateAsync(payload);
+
       router.push(`/${locale}/panel/requests/${requestId}`);
       toast({
         variant: 'success',
@@ -115,8 +113,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     }
     catch (error: any) {
       console.error('Error creating Response:', error);
-
-      // Provide user-friendly feedback
       toast({
         variant: 'error',
         description: error?.message || 'Something went wrong while creating the Response.',
@@ -169,22 +165,22 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   const departureAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.startDate;
-    const endDate = request?.endDate;
+    const startDate = request?.startDate || form.getValues('startDate');
+    const endDate = request?.endDate || form.getValues('endDate');
     const adults = 2;
 
     // Validate required fields and date order
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
     if (endDate && new Date(startDate) > new Date(endDate)) {
       toast({
         variant: 'error',
-        description: v('start_date_must_be_before_end_date'),
+        description: t('validationMessages.start_date_must_be_before_end_date'),
       });
       return;
     }
@@ -211,13 +207,13 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   const returnAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.endDate;
+    const startDate = request?.endDate || form.getValues('endDate');
     const adults = 2;
 
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
-        description: v('please_fill_all_fields'),
+        description: t('validationMessages.please_fill_all_fields'),
       });
       return;
     }
@@ -266,153 +262,219 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>Create Response</div>
               <Button
-                disabled={loading}
                 type="submit"
-                className=" w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
               >
-                {t('create')}
+                {t('common.buttons.create')}
               </Button>
             </div>
 
             <div className="px-6">
               <RequestCard data={request} locale={locale} />
 
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('hotel')}
+              <div className="mt-5 flex w-full gap-4 lg:w-1/2">
+                <div className="w-1/2">
+                  {request?.dateOption === 'MONTH_DURATION' && request?.month && request?.durationInDays && (
+                    <DateRangePicker request={request} form={form} />
+                  )}
+
+                  {/* Log or use the selected dates elsewhere */}
+                  {/* <p> */}
+                  {/*  Start Date: */}
+                  {/*  {form.watch('startDate')} */}
+                  {/* </p> */}
+                  {/* <p> */}
+                  {/*  End Date: */}
+                  {/*  {form.watch('endDate')} */}
+                  {/* </p> */}
                 </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <HotelSelect form={form} hotels={hotels} name="servicesIncluded.hotel.data" />
+
+                {request?.dateOption === 'EXACT_DATES' && (
+                  <>
+                    <div className="w-1/2">
+                      {!request?.startDate && (
+                        <DatePickerField
+                          label={t('components.table.fields.start_date')}
+                          name="startDate"
+                          form={form}
+                          locale={locale}
+                          minDate={new Date()}
+                        />
+                      )}
                     </div>
-                  </div>
-                </div>
+
+                    <div className="w-1/2">
+
+                      {!request?.endDate && (
+                        <DatePickerField
+                          label={t('components.table.fields.end_date')}
+                          name="endDate"
+                          form={form}
+                          locale={locale}
+                          minDate={form.watch('startDate') || new Date()}
+                        />
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
 
-              <div className="">
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('flight')}
-                </div>
-
-                <div
-                  className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-                >
-                  <Checkbox name="withoutHotel" />
-                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                    {t('without_flight')}
-                  </Label>
-                </div>
-
-                <div className="w-full lg:w-1/2">
-                  {/* Departure Modal */}
-                  <div>
-                    <div className="my-4 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]">{t('departure')}</div>
+              {(request?.offerType === 'fullPackage' || request?.offerType === 'hotelOnly') && (
+                <div>
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('components.table.fields.hotel')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/4">
+                        <SelectOption
+                          form={form}
+                          name="servicesIncluded.hotel.data"
+                          label={t('components.table.fields.hotel_name')}
+                          options={hotels || []}
+                          displayValue={hotel => hotel.name}
+                          valueKey="id"
+                          placeholder="Search for a hotel"
+                          searchable
+                          searchKey="name"
+                        />
                       </div>
-
-                      <Button
-                        className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
-                        type="button"
-                        onClick={() => setIsDepartureModalOpen(true)}
-                      >
-                        <Plus />
-
-                        {t('addFlight')}
-                      </Button>
                     </div>
-                    {selectedDepartureFlight && (
-                      <AmadeusAirlineCard
-                        key={selectedDepartureFlight?.id}
-                        data={selectedDepartureFlight}
-                        locale={locale}
-                      />
-                    )}
+                  </div>
+                </div>
+              )}
 
-                    <AmadeusFlightDrawer
-                      isOpen={isDepartureModalOpen}
-                      onClose={setIsDepartureModalOpen}
-                      position={locale === 'ar' ? 'left' : 'right'}
-                      title={a('searchByAmadeus')}
-                      locale={locale}
-                      flights={amadeusFlights}
-                      flightLoading={flightLoading}
-                      handleSearch={departureAmadeusSearch}
-                      onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
-                    />
+              {(request?.offerType === 'fullPackage' || request?.offerType === 'flightOnly') && (
+                <div className="">
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('components.table.fields.flight')}
                   </div>
 
-                  {/* Divider */}
-                  <div className="my-3 h-px w-full bg-[#497D83]"></div>
+                  <div
+                    className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
+                  >
+                    <Checkbox name="withoutHotel" />
+                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                      {t('components.table.fields.without_flight')}
+                    </Label>
+                  </div>
 
-                  {/* Return Modal */}
-                  {selectedDepartureFlight && (
+                  <div className="w-full lg:w-1/2">
+                    {/* Departure Modal */}
                     <div>
                       <div className="my-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]">{t('return')}</div>
+                          <Departure />
+                          <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.departure')}</div>
                         </div>
-
                         <Button
-                          className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                           type="button"
-                          onClick={() => setIsReturnModalOpen(true)}
+                          onClick={() => {
+                            if (!form.getValues('startDate') || !form.getValues('endDate')) {
+                              toast({
+                                variant: 'error',
+                                description: t('validationMessages.please_fill_all_fields'),
+                              });
+                              return;
+                            }
+                            setIsDepartureModalOpen(true);
+                          }}
                         >
+                          {t('common.buttons.addFlight')}
                           <Plus />
-
-                          {t('addFlight')}
                         </Button>
+
                       </div>
-                      {selectedReturnFlight && (
+                      {selectedDepartureFlight && (
                         <AmadeusAirlineCard
-                          key={selectedReturnFlight?.id}
-                          data={selectedReturnFlight}
+                          key={selectedDepartureFlight?.id}
+                          data={selectedDepartureFlight}
                           locale={locale}
                         />
                       )}
+
                       <AmadeusFlightDrawer
-                        isOpen={isReturnModalOpen}
-                        onClose={setIsReturnModalOpen}
+                        isOpen={isDepartureModalOpen}
+                        onClose={setIsDepartureModalOpen}
                         position={locale === 'ar' ? 'left' : 'right'}
-                        title={a('searchByAmadeus')}
+                        title={t('common.buttons.searchByAmadeus')}
                         locale={locale}
-                        flights={amadeusReturnFlights}
-                        flightLoading={returnFlightLoading}
-                        handleSearch={returnAmadeusSearch}
-                        onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                        flights={amadeusFlights}
+                        flightLoading={flightLoading}
+                        handleSearch={departureAmadeusSearch}
+                        onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
                       />
                     </div>
-                  )}
+
+                    {/* Divider */}
+                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
+
+                    {/* Return Modal */}
+                    {request.roundTrip && selectedDepartureFlight && (
+                      <div>
+                        <div className="my-4 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Return />
+                            <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.return')}</div>
+                          </div>
+
+                          <Button
+                            className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
+                            type="button"
+                            onClick={() => setIsReturnModalOpen(true)}
+                          >
+                            <Plus />
+
+                            {t('common.buttons.addFlight')}
+                          </Button>
+                        </div>
+                        {selectedReturnFlight && (
+                          <AmadeusAirlineCard
+                            key={selectedReturnFlight?.id}
+                            data={selectedReturnFlight}
+                            locale={locale}
+                          />
+                        )}
+                        <AmadeusFlightDrawer
+                          isOpen={isReturnModalOpen}
+                          onClose={setIsReturnModalOpen}
+                          position={locale === 'ar' ? 'left' : 'right'}
+                          title={t('common.buttons.searchByAmadeus')}
+                          locale={locale}
+                          flights={amadeusReturnFlights}
+                          flightLoading={returnFlightLoading}
+                          handleSearch={returnAmadeusSearch}
+                          onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="my-4 w-full lg:w-1/4">
+                <div className="w-full">
+                  <Label>{t('components.table.fields.total_price')}</Label>
+                  <Input placeholder={t('components.table.fields.enterPrice')} {...form.register('totalPrice')} error={errors.totalPrice} />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{r('total_price')}</Label>
-                  <Input placeholder={r('enterPrice')} {...form.register('totalPrice')} />
-                </div>
-              </div>
-
-              <div className="my-4 w-full lg:w-1/4">
-                <div className="w-full">
-                  <Label>{r('expiration_hours')}</Label>
-                  <Input placeholder="24 hours" {...form.register('expiredHours')} />
+                  <Label>{t('components.table.fields.expiration_hours')}</Label>
+                  <Input placeholder="24 hours" {...form.register('expiredHours')} error={errors.expiredHours} />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/2 ">
                 <Label>
-                  {r('specialNote')}
+                  {t('components.table.fields.specialNote')}
                 </Label>
                 <textarea
-                  placeholder={r('enterDescription')}
+                  placeholder={t('components.table.fields.description')}
                   rows={5}
                   {...form.register('description')}
                   className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm "
@@ -423,69 +485,6 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
           </form>
         </Form>
       </div>
-    </div>
-  );
-}
-
-interface HotelSelectProps {
-  form: any;
-  hotels: IHotel[];
-  name: string;
-}
-
-function HotelSelect({ form, hotels, name }: HotelSelectProps) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
-  const [searchTerm, setSearchTerm] = useState('');
-  const filteredHotels = hotels?.filter((hotel: any) =>
-    hotel.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  ) || [];
-  return (
-    <div>
-      <FormField
-        control={form.control}
-        name={name}
-        render={({ field }) => (
-          <FormItem>
-            <Label className="ml-0 text-sm font-medium text-[#344054]">
-              {t('hotel_name')}
-            </Label>
-            <FormControl>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder={t('select_hotel')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {/* Search input */}
-                  <div className="p-2">
-                    <input
-                      type="text"
-                      placeholder={a('search')}
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
-                    />
-                  </div>
-                  {/* Filtered items */}
-                  {filteredHotels?.length > 0
-                    ? (
-                        filteredHotels.map((hotel: any) => (
-                          <SelectItem key={hotel.id} value={hotel.id}>
-                            {hotel.name}
-                          </SelectItem>
-                        ))
-                      )
-                    : (
-                        <div className="p-2 text-center text-sm text-gray-500">
-                          {a('no_results_found')}
-                        </div>
-                      )}
-                </SelectContent>
-              </Select>
-            </FormControl>
-          </FormItem>
-        )}
-      />
     </div>
   );
 }

@@ -6,37 +6,45 @@ import { useMemo } from 'react';
 
 import type { IOfferDetail } from '@/apis/offers';
 import { Switch } from '@/components/common/switch';
+import { useUpdateOffer } from '@/components/hooks/offers/useUpdateOffer';
 import { Eye } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { useOffers } from './useOffers';
 
 export default function useOfferColumns(locale: string) {
-  const { updateOffer, getOffers, meta, offers } = useOffers();
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
+  const updateOffer = useUpdateOffer();
+
+  const offersQuery = useOffers({
+    page: 1,
+    take: 10,
+  });
+
+  const t = useTranslations('translations');
 
   const columns = useMemo(
     () =>
       [
         {
           accessorKey: 'name',
-          header: t('offer_name'),
+          header: t('components.table.fields.offer_name'),
+          enableSorting: false,
         },
         {
           accessorKey: 'agencyName',
-          header: t('agency_name'),
+          header: t('components.table.fields.agency_name'),
           cell: ({ row }) => <p>{row.original.agency.username}</p>,
+          enableSorting: false,
         },
         {
           accessorKey: 'to',
-          header: t('destination'),
+          header: t('components.table.fields.destination'),
           cell: ({ row }) => <p>{locale === 'ar' ? row.original.to.labelAr : row.original.to.label}</p>,
+          enableSorting: false,
         },
         {
           accessorKey: 'startDate',
-          header: t('date'),
-
+          header: t('components.table.fields.date'),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(row.original.startDate as unknown as Date, locale)}
@@ -45,10 +53,11 @@ export default function useOfferColumns(locale: string) {
               {dateWithMonthFormatterLocale(row.original.endDate as unknown as Date, locale)}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'createdAt',
-          header: t('created_at'),
+          header: t('components.table.fields.created_at'),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
@@ -57,34 +66,44 @@ export default function useOfferColumns(locale: string) {
               )}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'price',
-          header: t('price'),
+          header: t('components.table.fields.price'),
           cell: ({ row }) => (
             <div>
               {row.original.price.adult}
-              {a('kd')}
+              {t('common.buttons.kd')}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'status',
-          header: t('visibility'),
+          header: t('components.table.fields.visibility'),
           cell: ({ row }) => (
             <Switch
               checked={row.original.status === 'active'}
               onCheckedChange={async () => {
-                // Toggle status in the UI immediately
-                row.original.status = row.original.status === 'active' ? 'deactive' : 'active';
-                await updateOffer(row.original.id, {
-                  status: row.original.status,
-                });
-                // Refresh data
-                await getOffers({ page: meta.page, take: meta.take });
+                try {
+                  // Optimistically update the status in the UI
+                  const newStatus = row.original.status === 'active' ? 'deactive' : 'active';
+
+                  await updateOffer.mutateAsync({
+                    id: row.original.id,
+                    data: { status: newStatus },
+                  });
+
+                  offersQuery.refetch();
+                }
+                catch (error: any) {
+                  console.error('Error updating offer status:', error);
+                }
               }}
             />
           ),
+          enableSorting: false,
         },
         {
           id: 'actions',
@@ -96,9 +115,10 @@ export default function useOfferColumns(locale: string) {
               </Link>
             </div>
           ),
+          enableSorting: false,
         },
       ] as ColumnDef<IOfferDetail>[],
-    [locale, updateOffer, getOffers, meta.page, meta.take, offers], // Updated dependencies
+    [locale, updateOffer, offersQuery, t], // Dependencies
   );
 
   return columns;

@@ -12,15 +12,16 @@ import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
-// Define default date outside of the component to avoid recreating it on each render
-const DEFAULT_DATE = new Date();
+const DEFAULT_DATE = undefined; // Set default to undefined
 
 interface IDatePicker {
   date?: Date;
-  setValue: (name: string, date: Date) => void;
+  setValue: (name: string, date?: Date) => void;
   name: string;
   locale?: string;
   error?: any;
+  minDate?: Date;
+  maxDate?: Date;
 }
 
 export default function FloatingDatePicker({
@@ -29,12 +30,14 @@ export default function FloatingDatePicker({
   name,
   locale,
   error,
+  minDate,
+  maxDate,
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
-  const [displayDate, setDisplayDate] = useState<Date>(date);
-  const a = useTranslations('Actions');
+  const [displayDate, setDisplayDate] = useState<Date | undefined>(date);
+  const t = useTranslations('translations');
 
-  function onChange(selectedDate: Date) {
+  function onChange(selectedDate?: Date) {
     setValue(name, selectedDate);
     setOpen(false);
     setDisplayDate(selectedDate);
@@ -54,12 +57,8 @@ export default function FloatingDatePicker({
         >
           <CalendarIcon />
           {displayDate
-            ? dateWithMonthFormatterLocale(
-              (displayDate
-                ?? new Date().toString()) as unknown as Date,
-              locale,
-            )
-            : <span>{a('choose_date')}</span>}
+            ? dateWithMonthFormatterLocale(displayDate, locale)
+            : <span>{t('common.buttons.select_date')}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -68,10 +67,9 @@ export default function FloatingDatePicker({
           'z-50 p-2',
         )}
       >
-        <Calendar date={displayDate} onChange={onChange} />
+        <Calendar date={displayDate} onChange={onChange} minDate={minDate} maxDate={maxDate} />
       </PopoverContent>
       {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
-
     </Popover>
   );
 }

@@ -1,0 +1,43 @@
+import React from 'react';
+import type { UseFormReturn } from 'react-hook-form';
+
+import FloatingDatePicker from '@/components/common/floatingDatePicker';
+import getNestedError from '@/utils/getNestedError';
+
+interface DatePickerFieldProps {
+  label: string;
+  name: string;
+  form: UseFormReturn<any>;
+  locale?: any;
+  minDate?: Date;
+  maxDate?: Date;
+}
+
+const DatePickerField: React.FC<DatePickerFieldProps> = ({ label, name, form, locale, minDate, maxDate }) => {
+  const error = getNestedError(form.formState.errors, name);
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <label htmlFor={name} className="text-sm font-medium">
+        {label}
+      </label>
+
+      <FloatingDatePicker
+        locale={locale}
+        date={form.getValues(name) as Date}
+        name={name}
+        error={error}
+        setValue={(fieldName: string, date?: Date) => {
+          if (date) {
+            form.setValue(fieldName, date);
+          }
+        }}
+        minDate={minDate}
+        maxDate={maxDate}
+      />
+      {error && <span className="text-sm text-red-500">{error.message}</span>}
+    </div>
+  );
+};
+
+export default DatePickerField;

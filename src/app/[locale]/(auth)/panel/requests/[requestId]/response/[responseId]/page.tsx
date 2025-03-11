@@ -1,40 +1,34 @@
-'use client';
-
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React from 'react';
 
-import { useOffers } from '@/components/hooks/offers/useOffers';
-import { Back } from '@/components/icons';
+import { Header } from '@/components/common/header';
 import EditResponseForm from '@/components/requests/EditResponseForm';
 
-export default function EditOfferPage({
-  params: { locale, responseId, requestId },
-}: {
-  params: { locale: string; responseId: string; requestId: string };
-}) {
-  const { getOfferById, offer } = useOffers();
-  const t = useTranslations('Offer');
+interface EditResponsePageProps {
+  params: {
+    locale: string;
+    responseId: string;
+    requestId: string;
+  };
+}
 
-  useEffect(() => {
-    getOfferById(responseId);
-  }, []);
+export default function EditResponsePage({
+  params: { locale, responseId, requestId },
+}: EditResponsePageProps) {
+  const t = useTranslations('translations');
 
   return (
-    <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <div className="cursor-pointer">
-          <Link href={`/${locale}/panel/requests/${requestId}`} className="">
-            <div className={locale === 'ar' ? 'rotate-180' : ''}>
-              <Back />
-            </div>
-          </Link>
-        </div>
-        <div className="">
-          <p className="text-xl font-medium">{t('edit_offer')}</p>
-        </div>
+    <>
+      <Header
+        title={t('pages.offer.edit_offer')}
+        locale={locale}
+        backLink={`/${locale}/panel/requests/${requestId}`}
+        type="back"
+      />
+
+      <div className="w-full px-6 py-[28px]">
+        <EditResponseForm responseId={responseId} locale={locale} requestId={requestId} />
       </div>
-      <div className="w-full px-6 py-[28px]">{offer && <EditResponseForm offer={offer} locale={locale} requestId={requestId} getResponseById={getOfferById} />}</div>
-    </div>
+    </>
   );
 }

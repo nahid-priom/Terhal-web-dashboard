@@ -9,10 +9,10 @@ export default {
       //   serif: ['Merriweather', 'serif'],
       // },
       fontFamily: {
-        arabic: ['Arabic-Light', 'sans-serif'],
+        'arabic': ['Arabic-Light', 'sans-serif'],
         'arabic-bold': ['Arabic-Bold', 'sans-serif'],
         'arabic-medium': ['Arabic-Medium', 'sans-serif'],
-        english: ['English-Light', 'sans-serif'],
+        'english': ['English-Light', 'sans-serif'],
         'english-bold': ['English-Bold', 'sans-serif'],
         'english-medium': ['English-Medium', 'sans-serif'],
       },
@@ -27,6 +27,34 @@ export default {
         '3xl': '28px',
       },
       colors: {
+        'base': {
+          white: '#FFFFFF',
+          black: '#000000',
+        },
+        'primary': {
+          50: '#F2F9F9',
+          100: '#DDEDF0',
+          200: '#BFDDE2',
+          300: '#7EB9C4',
+          400: '#5F9AA5',
+          hover: '#F9FAFB',
+        },
+        'secondary': {
+          500: '#344054',
+        },
+        'text': {
+          primary: {
+            900: '#101828',
+          },
+        },
+        'gray': {
+          50: '#F6F6F6',
+          100: '#E7E7E7',
+          200: '#D1D1D1',
+          300: '#888888',
+          400: '#5D5D5D',
+          500: '#3D3D3D',
+        },
         'background': 'var(--background)',
         'foreground': 'var(--foreground)',
         '122': {

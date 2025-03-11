@@ -7,29 +7,32 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FloatingInput } from '@/components/common/floatingInput';
-import { FloatingTextArea } from '@/components/common/floatingTextArea';
+import { useCreateAgency } from '@/components/hooks/agencies';
+import { useToast } from '@/components/hooks/common/use-toast';
+import { useFileUpload } from '@/components/hooks/files/useUpload';
 import CreateAgencySchema from '@/validations/CreateAgencySchema';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
-import { useAgency } from '../hooks/agencies/useAgency';
-import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera, Eye, EyeOff } from '../icons';
 
-export default function CreateAgenciesForm(props: any) {
-  const locale = props.props;
+interface CreateAgenciesFormProps {
+  locale: string;
+}
 
-  const { loading, onCreateAgency } = useAgency();
+export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) {
+  const createAgency = useCreateAgency(); // New hook for creating an agency
   const router = useRouter();
-  const { uploadSingle } = useFileUpload();
+  const { toast } = useToast();
+
   const [image, setImage] = useState('');
   const [avatar, setAvatar] = useState('');
   const [banner, setBanner] = useState('');
   const [bannerImage, setBannerImage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const t = useTranslations('Agency');
-  const a = useTranslations('Actions');
-  const v = useTranslations('ValidationMessages');
+  const [isUploading, setIsUploading] = useState(false);
+  const t = useTranslations('translations');
+  const { uploadSingle } = useFileUpload();
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -37,11 +40,20 @@ export default function CreateAgenciesForm(props: any) {
     setPathCallback: (path: string) => void,
   ) => {
     if (e.target.files?.[0]) {
-      const formData = new FormData();
-      formData.append('file', e.target.files[0]);
-      setImageCallback(URL.createObjectURL(e.target.files[0]));
-      const uploadResp = await uploadSingle(formData);
-      setPathCallback(uploadResp!.id);
+      try {
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        const uploadResp = await uploadSingle(formData);
+        setPathCallback(uploadResp!.id);
+      }
+      catch (error) {
+        console.error(error);
+      }
+      finally {
+        setIsUploading(false);
+      }
     }
   };
 
@@ -50,13 +62,30 @@ export default function CreateAgenciesForm(props: any) {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(CreateAgencySchema(v)),
+    resolver: yupResolver(CreateAgencySchema(t)),
   });
 
-  const onSubmit = async (data: any) => {
-    const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
-    await onCreateAgency(_data);
-    router.push(`/${locale}/panel/agencies`);
+  const onSubmit = async (formValues: any) => {
+    const dataToSend = {
+      ...formValues,
+      avatar,
+      banner,
+      firstName: '',
+      lastName: '',
+    };
+
+    try {
+      if (avatar && banner) {
+        await createAgency.mutateAsync(dataToSend);
+        router.push(`/${locale}/panel/agencies`);
+      }
+    }
+    catch (error: any) {
+      toast({
+        variant: 'error',
+        description: error?.response?.data?.error,
+      });
+    }
   };
 
   return (
@@ -67,20 +96,19 @@ export default function CreateAgenciesForm(props: any) {
         onSubmit={handleSubmit(onSubmit)}
       >
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-          <div>{t('add_agencies')}</div>
+          <div>{t('pages.agency.add_agencies')}</div>
           <div className="flex gap-3">
             <Button
-              className="rounded-[12px] border border-solid border-[#D0D5DD] text-[16px] font-[600]"
+              variant="outline"
               onClick={() => router.push(`/${locale}/panel/agencies`)}
             >
-              {a('cancel')}
+              {t('common.buttons.cancel')}
             </Button>
             <Button
-              disabled={loading}
               type="submit"
-              className="rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+              disabled={isUploading}
             >
-              {a('create')}
+              {t('common.buttons.create')}
             </Button>
           </div>
         </div>
@@ -101,7 +129,6 @@ export default function CreateAgenciesForm(props: any) {
               hidden
               id="avatar-image"
               className="hidden"
-              size={500000}
               accept="image/png, image/jpeg"
             />
             <Label
@@ -126,7 +153,7 @@ export default function CreateAgenciesForm(props: any) {
                 )
               : (
                   <div className="flex size-full items-center justify-center text-gray-500">
-                    {a('click_to_upload_banner')}
+                    {t('common.buttons.click_to_upload_banner')}
                   </div>
                 )}
             <input
@@ -136,7 +163,6 @@ export default function CreateAgenciesForm(props: any) {
               hidden
               id="banner-image"
               className="hidden"
-              size={500000}
               accept="image/png, image/jpeg"
             />
             <Label
@@ -149,7 +175,7 @@ export default function CreateAgenciesForm(props: any) {
 
           <div className="mb-4">
             <FloatingInput
-              label={t('agency_name')}
+              label={t('components.table.fields.agency_name')}
               error={errors?.agencyName?.message}
               {...register('agencyName')}
               type="text"
@@ -159,7 +185,7 @@ export default function CreateAgenciesForm(props: any) {
 
           <div className="mb-4">
             <FloatingInput
-              label={t('agency_username')}
+              label={t('components.table.fields.agency_username')}
               {...register('username')}
               error={errors?.username?.message}
               type="text"
@@ -169,7 +195,7 @@ export default function CreateAgenciesForm(props: any) {
 
           <div className="mb-4">
             <FloatingInput
-              label={t('email')}
+              label={t('components.table.fields.email')}
               {...register('email')}
               error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
@@ -180,7 +206,7 @@ export default function CreateAgenciesForm(props: any) {
 
           <div className="relative mb-4">
             <FloatingInput
-              label={t('password')}
+              label={t('components.table.fields.password_label')}
               {...register('password')}
               error={errors?.password?.message}
               type={showPassword ? 'text' : 'password'}
@@ -188,7 +214,7 @@ export default function CreateAgenciesForm(props: any) {
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-6 cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
+              className="absolute top-6 cursor-pointer text-gray-600 ltr:right-3 rtl:left-3"
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>
@@ -196,19 +222,20 @@ export default function CreateAgenciesForm(props: any) {
 
           <div className="mb-4">
             <FloatingInput
-              label={t('whatsapp_number')}
-              {...register('whatsappPhone')}
-              error={errors?.password?.message}
+              label={t('components.table.fields.phoneNumber')}
+              {...register('phone')}
+              error={errors?.phone?.message}
               type="text"
               locale={locale}
             />
           </div>
 
           <div className="mb-4">
-            <FloatingTextArea
-              label={t('description')}
+            <textarea
               {...register('description')}
-              className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm"
+              placeholder={t('components.table.fields.description')}
+              className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
+              rows={5}
             />
           </div>
         </div>

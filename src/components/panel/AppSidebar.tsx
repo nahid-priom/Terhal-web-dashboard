@@ -1,17 +1,23 @@
 'use client';
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
+import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import {
   Agencies,
+  Dollar,
   Employee,
   Logout,
+  Money,
   Offer,
   Request,
+  Settings,
 } from '@/components/icons';
+import useAuthStore from '@/store/authStore';
 
 import { useMe } from '../hooks/auth/useMe';
 import { useRefreshToken } from '../hooks/auth/useRefresh';
@@ -31,9 +37,10 @@ export function AppSidebar(props: { params: { locale: any } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>('agency');
-  const t = useTranslations('Sidebar');
-  useRefreshToken(props.params.locale);
+  const t = useTranslations('translations');
+  useRefreshToken();
   const { me } = useMe(props.params.locale);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role') || 'agency';
@@ -50,27 +57,39 @@ export function AppSidebar(props: { params: { locale: any } }) {
     // },
     {
       access: ['agency', 'admin'],
-      title: t('offers_label'),
+      title: t('common.sidebar.offers_label'),
       url: `/${props.params.locale}/panel/offers`,
       icon: Offer,
     },
     {
       access: ['admin'],
-      title: t('agencies_label'),
+      title: t('common.sidebar.agencies_label'),
       url: `/${props.params.locale}/panel/agencies`,
       icon: Agencies,
     },
     {
       access: ['agency', 'admin'],
-      title: t('request_label'),
+      title: t('common.sidebar.request_label'),
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
     },
     {
       access: ['admin'],
-      title: t('employee_label'),
+      title: t('common.sidebar.employee_label'),
       url: `/${props.params.locale}/panel/employees`,
       icon: Employee,
+    },
+    {
+      access: ['admin', 'agency'],
+      title: t('common.sidebar.invoice_label'),
+      url: `/${props.params.locale}/panel/invoices`,
+      icon: Money,
+    },
+    {
+      access: ['admin'],
+      title: t('common.sidebar.subscription_label'),
+      url: `/${props.params.locale}/panel/subscriptions`,
+      icon: Dollar,
     },
   ];
 
@@ -117,15 +136,17 @@ export function AppSidebar(props: { params: { locale: any } }) {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            {/* <SidebarMenuButton asChild> */}
-            {/*  <a */}
-            {/*    href="" */}
-            {/*    className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6" */}
-            {/*  > */}
-            {/*    <Settings /> */}
-            {/*    <p className="">{t('settings_label')}</p> */}
-            {/*  </a> */}
-            {/* </SidebarMenuButton> */}
+            <SidebarMenuButton asChild>
+              {role === 'agency' && (
+                <Link
+                  href={`/${props.params.locale}/panel/profile`}
+                  className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
+                >
+                  <Settings />
+                  <p className="">{t('common.sidebar.settings_label')}</p>
+                </Link>
+              )}
+            </SidebarMenuButton>
 
             <hr className="my-3 w-full" />
             <div className="flex items-center justify-start ">
@@ -153,7 +174,10 @@ export function AppSidebar(props: { params: { locale: any } }) {
                 onClick={() => {
                   localStorage.removeItem('accessToken');
                   localStorage.removeItem('refreshToken');
+                  useAuthStore.getState().setUserId(null);
+                  useAuthStore.getState().setPhoneNumber('');
                   router.push(`/${props.params.locale}/sign-in`);
+                  queryClient.clear();
                 }}
               >
                 <Logout />

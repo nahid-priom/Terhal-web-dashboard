@@ -3,62 +3,88 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
-import type { IAgencySchema } from '@/apis/users';
 import { Switch } from '@/components/common/switch';
-import { useAgency } from '@/components/hooks/agencies/useAgency';
+import { useAgencies } from '@/components/hooks/agencies/useAgencies';
+import { useUpdateAgency } from '@/components/hooks/agencies/useUpdateAgency';
+import { useToast } from '@/components/hooks/common/use-toast';
+import type { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
 import { Eye } from '@/components/icons';
 
-export default function useAgencyColumns(locale: string) {
-  const { onUpdateAgency, getAgencies, meta } = useAgency();
-  const t = useTranslations('Agency');
+interface UseAgencyColumnsProps {
+  locale: string;
+}
 
-  const columns = useMemo(
-    () =>
-      [
-        {
-          accessorKey: 'agencyName',
-          header: t('agency_name'),
-        },
-        {
-          accessorKey: 'username',
-          header: t('agency_username'),
-        },
-        {
-          accessorKey: 'numberOfOffers',
-          header: t('number_of_offers'),
-          cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
-        },
-        {
-          accessorKey: 'status',
-          header: t('visibility'),
-          cell: ({ row }) => (
+export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
+  const t = useTranslations('translations');
+  const { toast } = useToast();
+
+  const updateAgency = useUpdateAgency();
+
+  const agenciesQuery = useAgencies();
+
+  const columns = useMemo<ColumnDef<UserListDataSchema>[]>(
+    () => [
+      {
+        accessorKey: 'agencyName',
+        header: t('components.table.fields.agency_name'),
+        enableSorting: false,
+      },
+      {
+        accessorKey: 'username',
+        header: t('components.table.fields.agency_username'),
+        enableSorting: false,
+      },
+      {
+        accessorKey: 'numberOfOffers',
+        header: t('components.table.fields.number_of_offers'),
+        cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
+        enableSorting: false,
+      },
+      {
+        accessorKey: 'status',
+        header: t('components.table.fields.visibility'),
+        cell: ({ row }) => {
+          const isActive = row.original.status === 'active';
+          return (
             <Switch
-              checked={row.original.status === 'active'}
+              checked={isActive}
               onCheckedChange={async () => {
-                // Optimistically update status
-                row.original.status = row.original.status === 'active' ? 'deactive' : 'active';
-                await onUpdateAgency(row.original.id, {
-                  status: row.original.status,
-                });
-                // Refresh agencies data
-                await getAgencies({ page: meta.page, take: meta.take });
+                try {
+                  const newStatus = isActive ? 'deactive' : 'active';
+                  row.original.status = newStatus;
+                  await updateAgency.mutateAsync({
+                    id: row.original.id,
+                    data: { status: newStatus },
+                  });
+                  agenciesQuery.refetch();
+                }
+                catch (error: any) {
+                  row.original.status = isActive ? 'active' : 'deactive';
+                  toast({
+                    variant: 'error',
+                    description: error?.message || 'Failed to update agency status.',
+                  });
+                }
               }}
             />
-          ),
+          );
         },
-        {
-          id: 'actions',
-          header: () => <div className="text-left"></div>,
-          cell: ({ row }) => (
-            <div>
-              <Link href={`/${locale}/panel/agencies/${row.original.id}`}>
-                <Eye />
-              </Link>
-            </div>
-          ),
-        },
-      ] as ColumnDef<IAgencySchema>[],
-    [locale,onUpdateAgency, getAgencies, meta.page, meta.take], // Add dependencies
+        enableSorting: false,
+      },
+      {
+        id: 'actions',
+        header: () => <div className="text-left" />,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-3">
+            <Link href={`/${locale}/panel/agencies/${row.original.id}`}>
+              <Eye />
+            </Link>
+          </div>
+        ),
+        enableSorting: false,
+      },
+    ],
+    [t, locale, updateAgency, agenciesQuery, toast],
   );
 
   return columns;

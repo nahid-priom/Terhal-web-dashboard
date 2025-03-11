@@ -1,5 +1,6 @@
-import type { ColumnDef } from '@tanstack/react-table';
-import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import type { ColumnDef, SortingState } from '@tanstack/react-table';
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -29,22 +30,35 @@ import { Search } from '../icons';
 
 interface Meta {
   page: number;
+  take?: number;
+  itemCount?: number;
   pageCount: number;
   hasPreviousPage: boolean;
   hasNextPage: boolean;
 }
 
 interface DataTableProps<TData, TValue> {
-  SearchAction?: ({ search, fromDate, toDate }: { search: string; fromDate: Date | undefined;toDate: Date | undefined }) => void;
+  SearchAction?: ({
+    search,
+    fromDate,
+    toDate,
+  }: {
+    search: string;
+    fromDate: Date | undefined;
+    toDate: Date | undefined;
+  }) => void;
   columns: ColumnDef<TData, TValue>[];
   dateFilter: boolean;
   data: TData[];
   locale: any;
+  sorting?: SortingState;
+  onSortingChange?: (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => void;
   loading?: boolean;
   fetching?: boolean;
   meta?: Meta;
   onNextPage: () => void;
   onPreviousPage: () => void;
+  FiltersComponent?: React.ReactNode; // New prop for custom filters
 }
 
 export default function BaseTable<TData, TValue>({
@@ -52,12 +66,20 @@ export default function BaseTable<TData, TValue>({
   dateFilter,
   data,
   locale,
+  sorting,
+  onSortingChange,
   SearchAction,
   fetching,
   loading,
-  meta = { page: 1, pageCount: 1, hasPreviousPage: false, hasNextPage: false },
+  meta = {
+    page: 1,
+    pageCount: 1,
+    hasPreviousPage: false,
+    hasNextPage: false,
+  },
   onNextPage,
   onPreviousPage,
+  FiltersComponent,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -82,24 +104,44 @@ export default function BaseTable<TData, TValue>({
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-  const lastSearchParams = useRef<{ search: string; fromDate: Date | any;toDate: Date | any }>({
+  const lastSearchParams = useRef<{
+    search: string;
+    fromDate: Date | any;
+    toDate: Date | any;
+  }>({
     search: '',
     fromDate: null,
     toDate: null,
   });
 
+  const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
+    if (onSortingChange) {
+      const safeSorting = sorting ?? [];
+
+      onSortingChange(typeof updaterOrValue === 'function' ? updaterOrValue(safeSorting) : updaterOrValue);
+    }
+  };
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    state: {
+      sorting: sorting ?? [],
+    },
+    onSortingChange: handleSortingChange,
+    manualSorting: true,
   });
 
   useEffect(() => {
     const hasSearchTermChanged
         = debouncedSearchTerm !== lastSearchParams.current.search;
     const hasDateRangeChanged
-        = (dateRange.startDate?.getTime() || null) !== (lastSearchParams.current.fromDate?.getTime() || null)
-        || (dateRange.endDate?.getTime() || null) !== (lastSearchParams.current.toDate?.getTime() || null);
+        = (dateRange.startDate?.getTime() || null)
+        !== (lastSearchParams.current.fromDate?.getTime() || null)
+        || (dateRange.endDate?.getTime() || null)
+        !== (lastSearchParams.current.toDate?.getTime() || null);
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -115,36 +157,68 @@ export default function BaseTable<TData, TValue>({
     }
   }, [debouncedSearchTerm, dateRange, SearchAction]);
 
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
+
+  const clearDateFilter = () => {
+    setDateRange({ startDate: undefined, endDate: undefined });
+    setIsDateRangeSet(false);
+
+    if (SearchAction) {
+      SearchAction({
+        search: debouncedSearchTerm,
+        fromDate: undefined,
+        toDate: undefined,
+      });
+    }
+  };
 
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
-        {SearchAction && (
-          <form action="" className="w-full min-w-[200px] lg:w-1/3">
-            <Input
-              name="search"
-              placeholder={a('search')}
-              Icon={Search}
-              IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
-              className="ltr:pl-10 rtl:pr-10"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-            />
-          </form>
-        )}
+        <div className="flex w-full items-center justify-between">
+          {SearchAction && (
+            <form action="" className="w-full min-w-[200px] lg:w-1/3">
+              <Input
+                name="search"
+                placeholder={t('common.buttons.search')}
+                Icon={Search}
+                IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
+                className="ltr:pl-10 rtl:pr-10"
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+              />
+            </form>
+          )}
 
-        {dateFilter && (
-          <div className="flex w-full justify-end lg:w-1/4">
-            <RangeDatePicker
-              locale={locale}
-              name="dateRange"
-              range={dateRange}
-              setValue={handleDateRangeChange}
-              isDateRangeSet={isDateRangeSet}
-            />
-          </div>
-        )}
+          {FiltersComponent && (
+            <div className="mt-3">
+              {FiltersComponent}
+            </div>
+          )}
+
+          {dateFilter && (
+            <div className="flex w-full justify-end gap-3 lg:w-1/3">
+              {isDateRangeSet && (
+                <Button
+                  variant="outline"
+                  className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                  onClick={clearDateFilter}
+                >
+                  Clear Date Range
+                </Button>
+              )}
+              <RangeDatePicker
+                locale={locale}
+                name="dateRange"
+                range={dateRange}
+                setValue={handleDateRangeChange}
+                isDateRangeSet={isDateRangeSet}
+              />
+
+            </div>
+          )}
+        </div>
+
       </div>
 
       {loading && <Spinner />}
@@ -158,11 +232,26 @@ export default function BaseTable<TData, TValue>({
                   {headerGroup.headers.map(header => (
                     <TableHead
                       key={header.id}
-                      className="px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
+                      className="cursor-pointer select-none px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
+                      onClick={() => header.column.toggleSorting(header.column.getIsSorted() === 'asc')}
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                      <div className="flex items-center gap-2">
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+
+                        {header.column.getCanSort() && (
+                          header.column.getIsSorted() === 'asc'
+                            ? (
+                                <ArrowUp size={16} />
+                              )
+                            : header.column.getIsSorted() === 'desc'
+                              ? (
+                                  <ArrowDown size={16} />
+                                )
+                              : (
+                                  <ArrowUpDown size={16} className="text-gray-400" />
+                                )
+                        )}
+                      </div>
                     </TableHead>
                   ))}
                 </TableRow>
@@ -178,7 +267,10 @@ export default function BaseTable<TData, TValue>({
               {loading
                 ? (
                     <TableRow>
-                      <TableCell colSpan={columns.length} className="py-4 text-center text-gray-500">
+                      <TableCell
+                        colSpan={columns.length}
+                        className="py-4 text-center text-gray-500"
+                      >
                         Loading...
                       </TableCell>
                     </TableRow>
@@ -193,8 +285,14 @@ export default function BaseTable<TData, TValue>({
                           } border-b border-[#E4E7EC]`}
                         >
                           {row.getVisibleCells().map(cell => (
-                            <TableCell key={cell.id} className="px-4 py-3 text-sm text-gray-600">
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            <TableCell
+                              key={cell.id}
+                              className="px-4 py-3 text-sm text-gray-600"
+                            >
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext(),
+                              )}
                             </TableCell>
                           ))}
                         </TableRow>
@@ -202,8 +300,11 @@ export default function BaseTable<TData, TValue>({
                     )
                   : (
                       <TableRow>
-                        <TableCell colSpan={columns.length} className="h-24 text-center text-gray-500">
-                          No data to display
+                        <TableCell
+                          colSpan={columns.length}
+                          className="h-24 text-center text-gray-500"
+                        >
+                          {t('components.table.emptyMessage')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -214,9 +315,10 @@ export default function BaseTable<TData, TValue>({
 
       {!loading && data.length === 0 && (
         <div className="flex h-10 w-full items-center justify-center">
-          <p className="text-gray-500">{a('no_data_found')}</p>
+          <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
         </div>
       )}
+
       <Pagination className="mt-3 w-full">
         <PaginationContent className="w-full justify-between">
           <PaginationItem>
@@ -231,11 +333,11 @@ export default function BaseTable<TData, TValue>({
           </PaginationItem>
           <PaginationItem>
             <PaginationLink href="#">
-              {a('page')}
+              {t('common.pagination.page')}
               {' '}
               {meta.page}
               {' '}
-              {a('of')}
+              {t('common.pagination.of')}
               {' '}
               {meta.pageCount}
             </PaginationLink>

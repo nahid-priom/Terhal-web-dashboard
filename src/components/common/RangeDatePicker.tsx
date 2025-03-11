@@ -37,7 +37,7 @@ export default function RangeDatePicker({
     }
   }
 
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
 
   function formatDateRange(startDate: Date, endDate: Date): string {
     if (format(startDate, 'MMMM') === format(endDate, 'MMMM')) {
@@ -54,7 +54,7 @@ export default function RangeDatePicker({
       >
         {isDateRangeSet
           ? formatDateRange(range.startDate!, range.endDate!)
-          : `${a('select_date')}`}
+          : `${a('common.buttons.select_date')}`}
       </button>
       {open && (
         <div

@@ -19,7 +19,6 @@ export default class Cities {
     this.axiosInstance = axiosInstance;
   }
 
-  // Fetch a list of categories with optional pagination and filters
   async getCityList(search?: any) {
     return this.axiosInstance.get<ICity[]>(`/location/cities?${search}`);
   }

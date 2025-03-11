@@ -10,8 +10,10 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
+import { WhatsappShareButton } from 'react-share';
 
 import {
   Avatar,
@@ -26,8 +28,7 @@ import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
-  const t = useTranslations('Offer');
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   function ImagesGrid(props: any) {
     const length = props?.data.length;
@@ -178,7 +179,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   <Button
                     className="w-[160px] rounded-xl bg-[#5E9EA6] px-4 text-base font-[600] text-white"
                   >
-                    {a('show_all_photos')}
+                    {t('common.buttons.show_all_photos')}
                   </Button>
                 </DialogTrigger>
               </div>
@@ -266,6 +267,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
     }
   }
 
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+
   return (
     <div className="relative my-3">
       <div className=" w-full overflow-hidden"></div>
@@ -282,9 +287,11 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </Link>
               <div className="flex gap-3">
                 <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
-                  <Share />
+                  <WhatsappShareButton url={currentUrl}>
+                    <Share />
+                  </WhatsappShareButton>
                 </div>
-                <div className="flex size-11 items-center justify-center rounded-full bg-[#00000066]">
+                <div className="hidden size-11 items-center justify-center rounded-full bg-[#00000066]">
                   <Heart className="text-white" />
                 </div>
               </div>
@@ -312,7 +319,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             >
               <div className="flex items-center justify-start gap-3">
                 <h4 className="text-[14px] font-normal">
-                  {t('price')}
+                  {t('components.table.fields.price')}
                   {' '}
                   :
                   {' '}
@@ -321,7 +328,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   {' '}
                   {offer.price.adult}
                   {' '}
-                  {a('kd')}
+                  {t('common.buttons.kd')}
                 </h6>
               </div>
               {/* <div>|</div> */}
@@ -391,10 +398,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="my-8 w-full border border-solid border-[#F6F6F6]"></div>
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('agency')}</h4>
+              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.agency')}</h4>
               <Link href={`/${locale}/agency/${offer.agency.id}?offerId=${offer.id}`}>
                 <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('details')}
+                  {t('components.table.fields.details')}
                   <div className="rtl:rotate-180">
                     <ChevronRight />
                   </div>
@@ -440,10 +447,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           </div>
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('airline_details')}</h4>
+              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.airline_details')}</h4>
               <Link href={`/${locale}/airline/${offer.id}?offerId=${offer.id}`}>
                 <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('details')}
+                  {t('components.table.fields.details')}
                   <div className="rtl:rotate-180">
                     <ChevronRight />
                   </div>
@@ -459,10 +466,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           </div>
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('hotel_details')}</h4>
+              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.hotel_details')}</h4>
               <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}?offerId=${offer.id}`}>
                 <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('details')}
+                  {t('components.table.fields.details')}
                   <div className="rtl:rotate-180">
                     <ChevronRight />
                   </div>
@@ -483,7 +490,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div
             className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]"
           >
-            {a('book_now')}
+            {t('common.buttons.book_now')}
 
             <div className="rtl:rotate-180">
               <ArrowRight />

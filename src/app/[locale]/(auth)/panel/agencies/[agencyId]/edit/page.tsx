@@ -1,42 +1,30 @@
-'use client';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import UpdateAgenciesForm from '@/components/agencies/EditAgencisForm';
-import { useAgency } from '@/components/hooks/agencies/useAgency';
-import { Back } from '@/components/icons';
+import { Header } from '@/components/common/header';
 
-export default function EditAgencyPage({
-  params: { locale, agencyId },
-}: {
-  params: { locale: string; agencyId: string };
-}) {
-  const { getAgency, agency } = useAgency();
-  const t = useTranslations('Agency');
+interface EditAgencyPageProps {
+  params: {
+    locale: string;
+    agencyId: string;
+  };
+}
 
-  useEffect(() => {
-    getAgency(agencyId);
-  }, []);
+export default function EditAgencyPage({ params: { locale, agencyId } }: EditAgencyPageProps) {
+  const t = useTranslations('translations');
 
   return (
-    <div>
-      <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-        <div className="cursor-pointer">
-          <Link href={`/${locale}/panel/agencies`} className="">
-            <div className={locale === 'ar' ? 'rotate-180' : ''}>
-              <Back />
-            </div>
-          </Link>
-
-        </div>
-        <div className="">
-          <p className="text-xl font-medium">{t('edit_agencies')}</p>
-        </div>
-      </div>
+    <>
+      <Header
+        title={t('pages.agency.edit_agencies')}
+        locale={locale}
+        backLink={`/${locale}/panel/agencies/${agencyId}`}
+        type="back"
+      />
       <div className="w-full px-6 py-[28px]">
-        {agency && <UpdateAgenciesForm agency={agency} locale={locale} />}
+        <UpdateAgenciesForm agencyId={agencyId} locale={locale} />
       </div>
-    </div>
+    </>
   );
 }

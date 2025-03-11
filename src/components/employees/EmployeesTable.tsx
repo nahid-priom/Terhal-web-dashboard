@@ -23,8 +23,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
   const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null); // Manage selected employee for deletion
   const [editEmployee, setEditEmployee] = useState<any | null>(null); // Manage employee for editing
   const columns = useEmployeeColumns(locale, setSelectedEmployee, setEditEmployee); // Pass setters to the columns hook
-  const t = useTranslations('Employee');
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   useEffect(() => {
     getEmployees({ page: meta.page, take: meta.take });
@@ -46,7 +45,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
 
   };
   return (
-    <div className="px-[24px] py-[40px]">
+    <div className="px-6 py-9">
       <BaseTable
         columns={columns}
         dateFilter={false}
@@ -63,9 +62,9 @@ export default function EmployeesTable({ locale }: { locale: string }) {
         <Dialog open={!!selectedEmployee} onOpenChange={() => setSelectedEmployee(null)}>
           <DialogContent className="bg-white">
             <DialogHeader>
-              <DialogTitle className="text-lg font-[600] rtl:text-right">{t('delete_title')}</DialogTitle>
+              <DialogTitle className="text-lg font-[600] rtl:text-right">{t('common.message.delete_title')}</DialogTitle>
               <DialogDescription className="w-full">
-                <p className="text-[14px] font-[400] rtl:text-right">{t('delete_des')}</p>
+                <p className="text-[14px] font-[400] rtl:text-right">{t('common.message.delete_des')}</p>
                 <div className="mt-[24px] w-full space-y-3">
                   <DialogClose className="w-full">
                     <Button
@@ -73,7 +72,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
                       className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-center text-[#F04438]"
                       onClick={handleConfirmDelete}
                     >
-                      {a('delete')}
+                      {t('common.buttons.delete')}
                     </Button>
                   </DialogClose>
                   <DialogClose className="w-full">
@@ -81,7 +80,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
                       variant="outline"
                       className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
                     >
-                      {a('cancel')}
+                      {t('common.buttons.cancel')}
                     </Button>
                   </DialogClose>
                 </div>
@@ -96,7 +95,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
         <Dialog open={!!editEmployee} onOpenChange={() => setEditEmployee(null)}>
           <DialogContent className="bg-white">
             <DialogHeader>
-              <DialogTitle className="text-lg font-[600] rtl:text-right">{t('editList')}</DialogTitle>
+              <DialogTitle className="text-lg font-[600] rtl:text-right">{t('common.buttons.editList')}</DialogTitle>
               <DialogDescription className="w-full">
 
                 <div className="my-4 flex items-center gap-4">
@@ -126,7 +125,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
                   <Button
                     className="w-full bg-[#5E9EA6] text-white"
                   >
-                    {a('save')}
+                    {t('common.buttons.save')}
                   </Button>
                 </div>
               </DialogDescription>

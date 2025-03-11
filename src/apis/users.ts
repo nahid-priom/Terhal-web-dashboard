@@ -1,8 +1,11 @@
 import type { AxiosInstance } from 'axios';
 
+import type { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
+
 export interface IGetMeResp {
   data: {
     id: string;
+    agencyBalance: string;
     username: string;
     email: string;
     agencyName: string;
@@ -47,6 +50,18 @@ export interface ICreateUserResp {
   message: string;
 }
 
+export interface IGetUserListResp {
+  data: UserListDataSchema[];
+  meta: {
+    page: number;
+    take: number;
+    itemCount: number;
+    pageCount: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+  };
+}
+
 export interface IUserSchema {
   id: string;
   username: string;
@@ -59,6 +74,7 @@ export interface IUserSchema {
   description: string;
   createdAt: string;
   whatsappPhone: string;
+  phone: string;
 }
 
 export interface IAgencySchema extends IUserSchema {

@@ -12,9 +12,9 @@ export default function TicketDetail({
   request: any;
   locale: any;
 }) {
-  const t = useTranslations('Request');
-  console.log(locale);
+  const t = useTranslations('translations');
   console.log(request);
+  console.log(locale);
   return (
     <div className="p-4">
       <div className="flex items-center justify-between">
@@ -26,7 +26,7 @@ export default function TicketDetail({
           </div>
         </div>
         <div className="text-lg font-medium text-[#353535]">
-          {t('ticket_details')}
+          {t('components.table.fields.ticket_details')}
         </div>
         <div
           className="flex items-center gap-2 rounded-full border-2 border-[#FFFFFF] bg-[rgba(255,255,255,0.8)] px-4 py-2 text-sm font-medium text-[#353535] backdrop-blur-[20px]"
@@ -50,7 +50,7 @@ export default function TicketDetail({
       </div>
 
       <div className="my-5 text-lg font-medium text-[#3D3D3D]">
-        {t('departure_details')}
+        {t('components.table.fields.departure_details')}
       </div>
 
       <div className="rounded-xl border  border-[#E7E7E7] bg-white p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">

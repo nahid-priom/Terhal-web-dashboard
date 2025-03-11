@@ -5,21 +5,26 @@ import { useEffect, useState } from 'react';
 import type { ICreateUser, IGetMeResp } from '@/apis/users';
 import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
+import useAuthStore from '@/store/authStore';
 
 import { useToast } from '../common/use-toast';
 
-export const useMe = (locale: any) => {
+export const useMe = (locale: string) => {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const [me, setMe] = useState<IGetMeResp['data'] | null>(null);
-  const users = new Users(axiosInstance);
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
-  const getMe = async () => {
+  const [me, setMe] = useState<IGetMeResp['data'] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const usersApi = new Users(axiosInstance);
+
+  const fetchMe = async () => {
+    setLoading(true);
     try {
-      const resp = await users.getMe();
+      const resp = await usersApi.getMe();
       setMe(resp.data.data);
+      useAuthStore.getState().setUserId(resp?.data?.data?.id);
+      useAuthStore.getState().setAgencyBalance(resp?.data?.data?.agencyBalance);
     }
     catch (error: any) {
       console.error('Failed to fetch user data:', error);
@@ -30,17 +35,20 @@ export const useMe = (locale: any) => {
       });
       router.push(`/${locale}/sign-in`);
     }
+    finally {
+      setLoading(false);
+    }
   };
 
   const onUpdateUser = async (id: string, data: Partial<ICreateUser>) => {
+    setLoading(true);
     try {
-      setLoading(true);
-      await users.updateUser(id, data);
-      await getMe();
+      await usersApi.updateUser(id, data);
+      await fetchMe();
 
       toast({
         variant: 'success',
-        description: a('item_updated'),
+        description: t('common.message.item_updated'),
       });
     }
     catch (error: any) {
@@ -57,8 +65,9 @@ export const useMe = (locale: any) => {
   };
 
   useEffect(() => {
-    if (localStorage.getItem('accessToken')) {
-      getMe();
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      void fetchMe();
     }
     else {
       router.push(`/${locale}/sign-in`);

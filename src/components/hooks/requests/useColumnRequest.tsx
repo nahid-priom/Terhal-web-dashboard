@@ -4,15 +4,14 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 import type { IRequestSchema } from '@/apis/request';
-import { Eye, NarrowRight, Trash } from '@/components/icons';
+import { Airplane, Eye, RoundTrip, Trash } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 export default function useRequestColumns(
   locale: string,
   onDelete?: (id: string) => void,
 ) {
-  const t = useTranslations('Request');
-  const o = useTranslations('Offer');
+  const t = useTranslations('translations');
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,34 +24,52 @@ export default function useRequestColumns(
       [
         {
           accessorKey: 'destination',
-          header: t('destination'),
+          header: t('components.table.fields.destination'),
           cell: ({ row }) => (
-            <div className="flex gap-2">
-              {locale === 'ar' ? row.original.from.labelAr : row.original.from.label}
-              <NarrowRight />
-              {locale === 'ar' ? row.original.to.labelAr : row.original.to.label}
+            <div className="flex items-center justify-between gap-2">
+              {(row.original.offerType === 'flightOnly' || row.original.offerType === 'fullPackage') && (
+                <>
+                  {locale === 'ar' ? row?.original?.from?.labelAr : row?.original?.from?.label}
+                  {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
+                </>
+              )}
+
+              {locale === 'ar' ? row?.original?.to?.labelAr : row?.original?.to?.label}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'responseStatus',
-          header: t('responseStatus'),
-          cell: ({ row }) => (
-            <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium  text-[#344054]">
-              <div
-                className={`size-1.5 rounded-full ${
-                  row.original.status === 'not-responded' ? 'bg-[#5E9EA6]' : 'bg-[#12284A]'
-                }`}
-              >
+          header: t('components.table.fields.responseStatus'),
+          cell: ({ row }) => {
+            const { status } = row.original;
 
+            let bgColor = 'bg-[#12284A]'; // Default for "responded"
+            let label = t('components.table.fields.responded');
+
+            if (status === 'not-responded') {
+              bgColor = 'bg-[#5E9EA6]';
+              label = t('components.table.fields.not-responded');
+            }
+            else if (status === 'expired') {
+              // Use whatever color you'd like for "expired"
+              bgColor = 'bg-red-500';
+              label = t('components.table.fields.expired');
+            }
+
+            return (
+              <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium text-[#344054]">
+                <div className={`size-1.5 rounded-full ${bgColor}`} />
+                {label}
               </div>
-              {row.original.status === 'not-responded' ? `${t('not-responded')}` : `${t('responded')}`}
-            </div>
-          ),
+            );
+          },
+          enableSorting: false,
         },
         {
           accessorKey: 'requestDate',
-          header: t('requestDate'),
+          header: t('components.table.fields.requestDate'),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
@@ -61,33 +78,35 @@ export default function useRequestColumns(
               )}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'offerType',
-          header: t('packageType'),
+          header: t('components.table.fields.package_type'),
           cell: ({ row }) => (
             <div>
               {row.original.offerType === 'hotelOnly' && (
                 <div>
-                  {o('only_hotel')}
+                  {t('components.table.fields.only_hotel')}
                 </div>
               )}
               {row.original.offerType === 'flightOnly' && (
                 <div>
-                  {o('only_flight')}
+                  {t('components.table.fields.only_flight')}
                 </div>
               )}
               {row.original.offerType === 'fullPackage' && (
                 <div>
-                  {o('full_package')}
+                  {t('components.table.fields.full_package')}
                 </div>
               )}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'travelers',
-          header: t('travelers'),
+          header: t('components.table.fields.travelers'),
           cell: ({ row }) => (
             <div className="flex gap-2">
               {row.original.travelers.adult && row.original.travelers.adult > 0
@@ -97,7 +116,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.adult}
                       {' '}
-                      {o('adult_type')}
+                      {t('components.table.fields.adult_type')}
                     </div>
                   )
                 : null}
@@ -109,7 +128,7 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.children}
                       {' '}
-                      {o('children_type')}
+                      {t('components.table.fields.children_type')}
                     </div>
                   )
                 : null}
@@ -121,16 +140,24 @@ export default function useRequestColumns(
                     >
                       {row.original.travelers.infant}
                       {' '}
-                      {o('infant_type')}
+                      {t('components.table.fields.infant_type')}
                     </div>
                   )
                 : null}
             </div>
           ),
+          enableSorting: false,
         },
         {
           accessorKey: 'description',
-          header: t('customerNote'),
+          size: 200,
+          header: t('components.table.fields.customerNote'),
+          cell: ({ row }) => (
+            <div className="max-w-[200px] truncate" title={row.original.description}>
+              {row.original.description}
+            </div>
+          ),
+          enableSorting: false,
         },
         {
           id: 'actions',
@@ -152,9 +179,9 @@ export default function useRequestColumns(
                   <Trash />
                 </div>
               )}
-
             </div>
           ),
+          enableSorting: false,
         },
       ] as ColumnDef<IRequestSchema>[],
     [locale, onDelete], // Add dependencies

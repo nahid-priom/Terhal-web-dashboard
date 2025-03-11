@@ -1,0 +1,141 @@
+import type { AxiosInstance } from 'axios';
+
+export interface IGetSubscriptionResp {
+  data: {
+    id: string;
+    user: {
+      id: string;
+      username: string;
+      email: string;
+    };
+    startDate: string;
+    endDate: string;
+    price: number;
+    status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+    notes?: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  message: string;
+}
+
+export interface ICreateSubscription {
+  id: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+  };
+  startDate: string;
+  endDate: string;
+  price: number;
+  status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+  notes?: string;
+  isDeleted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ICreateSubscriptionResp {
+  data: {
+    id: string;
+    user: {
+      id: string;
+      username: string;
+      email: string;
+    };
+    startDate: string;
+    endDate: string;
+    price: number;
+    status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+    notes?: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  message: string;
+}
+
+export interface SubscriptionListDataSchema {
+  startDate: string;
+  endDate: string;
+  price: number;
+  notes?: string;
+}
+
+export interface IGetSubscriptionListResp {
+  data: SubscriptionListDataSchema[];
+  meta: {
+    page: number;
+    take: number;
+    itemCount: number;
+    pageCount: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+  };
+}
+
+export interface ISubscriptionSchema {
+  id: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+  };
+  startDate: string;
+  endDate: string;
+  price: number;
+  status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+  notes?: string;
+  isDeleted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IGetSubscriptionSchema {
+  data: ISubscriptionSchema[];
+  meta: any;
+}
+
+interface IGetSubscriptionListProps {
+  pagination?: {
+    page: number;
+    take: number;
+  };
+  filters?: [
+    {
+      field: string;
+      operation: string;
+      value: any;
+    },
+  ];
+}
+
+export default class Subscriptions {
+  private axiosInstance: AxiosInstance;
+
+  constructor(axiosInstance: AxiosInstance) {
+    this.axiosInstance = axiosInstance;
+  }
+
+  async getSubscriptionList(payload: IGetSubscriptionListProps) {
+    return this.axiosInstance.post<IGetSubscriptionSchema>('/subscriptions/list', payload);
+  }
+
+  async createSubscription(payload: ICreateSubscription, userId: string) {
+    return this.axiosInstance.post<ICreateSubscriptionResp>(`/subscriptions/${userId}`, payload);
+  }
+
+  async getActiveSubscription() {
+    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/active`);
+  }
+
+  async getHistorySubscription() {
+    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/history`);
+  }
+
+  async getAgencyHistorySubscription(userId: string) {
+    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/history`);
+  }
+}

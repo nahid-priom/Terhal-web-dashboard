@@ -24,7 +24,7 @@ interface IGetFileResp {
 
 export const useFileUpload = () => {
   const { toast } = useToast();
-  const a = useTranslations('Actions');
+  const a = useTranslations('translations');
 
   const file = new File(axiosInstance);
   const [loading, setLoading] = useState(false);
@@ -41,7 +41,7 @@ export const useFileUpload = () => {
 
       toast({
         variant: 'success',
-        description: a('file_uploaded'),
+        description: a('common.message.file_uploaded'),
       });
 
       return uploadedFile;

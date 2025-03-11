@@ -17,7 +17,6 @@ export default class Flights {
     this.axiosInstance = axiosInstance;
   }
 
-  // Fetch a list of airlines with optional pagination and filters
   async getFlightsList(params?: any) {
     return this.axiosInstance.get<IFlight[]>(`/flights?${params}`);
   }

@@ -9,9 +9,13 @@ const CreateResponseSchema = () =>
     to: Yup.string().optional(),
     fromCode: Yup.string().optional(),
     description: Yup.string().optional(),
-    startDate: Yup.date().optional(),
+    startDate: Yup.date()
+      .nullable()
+      .notRequired(),
     agency: Yup.string().optional(),
-    endDate: Yup.date().optional(),
+    endDate: Yup.date()
+      .nullable()
+      .notRequired(),
     category: Yup.string().optional(),
     offerType: Yup.string().optional(),
     expiredHours: Yup.number().optional(),

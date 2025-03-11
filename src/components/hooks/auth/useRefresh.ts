@@ -7,8 +7,7 @@ import { extractData } from '@/utils/apiUtils';
 
 import { useToast } from '../common/use-toast';
 
-export const useRefreshToken = ({ locale }: { locale: string }) => {
-  console.log(locale);
+export const useRefreshToken = () => {
   const router = useRouter();
   const { toast } = useToast();
   const auth = new Auth(axiosInstance);
@@ -31,7 +30,6 @@ export const useRefreshToken = ({ locale }: { locale: string }) => {
         if (accessToken && newRefreshToken) {
           localStorage.setItem('accessToken', accessToken);
           localStorage.setItem('refreshToken', newRefreshToken);
-          console.log('New tokens saved:', { accessToken, newRefreshToken });
         }
         else {
           throw new Error('Tokens are missing in the response');

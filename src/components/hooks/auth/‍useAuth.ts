@@ -1,6 +1,7 @@
+import { useMutation } from '@tanstack/react-query';
+import type { AxiosResponse } from 'axios';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 
 import type { ILogin } from '@/apis/auth';
 import Auth from '@/apis/auth';
@@ -8,8 +9,7 @@ import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
 
-// Helper function for safe data extraction
-const extractData = (response: any): any => {
+const extractData = (response: AxiosResponse<any>): any => {
   if (response?.data?.data) {
     return response.data.data;
   }
@@ -19,9 +19,8 @@ const extractData = (response: any): any => {
 export const useAuth = () => {
   const router = useRouter();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
   const auth = new Auth(axiosInstance);
-  const r = useTranslations('RootLayout');
+  const t = useTranslations('translations');
 
   const saveUserSession = (data: { accessToken: string; refreshToken: string; role: string }) => {
     const { accessToken, refreshToken, role } = data;
@@ -33,44 +32,42 @@ export const useAuth = () => {
   };
 
   const handleSuccess = (locale: string) => {
-    // Navigate to the user's panel
     router.push(`/${locale}/panel/offers`);
-
-    // Show success toast
     toast({
       variant: 'success',
-      description: r('welcome_to_panel'),
+      description: t('rootLayout.welcome_to_panel'),
     });
   };
 
-  const loginSubmit = async (data: Readonly<ILogin>, locale: string = 'en') => {
-    try {
-      setLoading(true);
-
-      // Make the login request
-      const resp = await auth.login(data);
-
-      // Extract data using the helper
-      const userData = extractData(resp);
-
-      // Save user session and handle success
+  const mutation = useMutation({
+    mutationFn: async ({ data, locale }: { data: Readonly<ILogin>; locale: string }) => {
+      const response = await auth.login(data); // Call the login API
+      return { response, locale }; // Return both response and locale
+    },
+    onSuccess: ({ response, locale }) => {
+      const userData = extractData(response);
       saveUserSession(userData);
       handleSuccess(locale);
-    }
-    catch (error: any) {
+    },
+    onError: (error: any) => {
       console.error(error);
-
-      // Show error toast
       toast({
         variant: 'error',
         type: 'foreground',
-        description: error.response?.data?.message || error.message || 'An error occurred',
+        description:
+            error.response?.data?.message
+            || error.message
+            || 'An error occurred',
       });
-    }
-    finally {
-      setLoading(false);
-    }
+    },
+  });
+
+  const loginSubmit = (data: Readonly<ILogin>, locale: string = 'en') => {
+    mutation.mutate({ data, locale });
   };
 
-  return { loginSubmit, loading };
+  return {
+    loginSubmit,
+    loading: mutation.status === 'pending', // Use "pending" instead of "loading"
+  };
 };

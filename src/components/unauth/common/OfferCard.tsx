@@ -36,7 +36,7 @@ export default function OfferCard({
   //     Autoplay({delay: 2000, stopOnInteraction: true})
   // );
   const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
-  const a = useTranslations('Actions');
+  const t = useTranslations('translations');
 
   React.useEffect(() => {
     if (!api) {
@@ -58,7 +58,7 @@ export default function OfferCard({
   }
 
   return (
-    <div className="relative w-full p-2">
+    <div className="relative w-full p-2 md:w-1/2 lg:w-1/3 xl:w-1/4">
       <div
         className="hover:cursor-pointer"
         onClick={(e) => {
@@ -106,7 +106,7 @@ export default function OfferCard({
                         {/*    20% {t('discount')} */}
                         {/* </div> */}
                         <div
-                          className="my-3 flex size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"
+                          className="my-3 hidden size-8 items-center justify-center rounded-full bg-[#00000066] p-1.5"
                         >
                           <Heart className="text-white" />
                         </div>
@@ -179,7 +179,7 @@ export default function OfferCard({
 
                   {' '}
 
-                  {a('kd')}
+                  {t('common.buttons.kd')}
 
                 </div>
               </div>

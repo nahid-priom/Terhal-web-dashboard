@@ -14,7 +14,7 @@ export default function AmadeusAirlineCard({
   isSelected?: boolean;
   onClick?: (data: any) => void;
 }) {
-  const t = useTranslations('Airline');
+  const t = useTranslations('translations');
 
   return (
     <div
@@ -39,7 +39,7 @@ export default function AmadeusAirlineCard({
             <div className="text-xs font-normal text-[#5D5D5D]">
               {data?.segments?.length}
               {' '}
-              {t('layovers')}
+              {t('components.table.fields.layovers')}
             </div>
           </div>
         </div>
@@ -57,7 +57,7 @@ export default function AmadeusAirlineCard({
       {data?.segments.map((segment: any) => (
         <div className="flex w-full items-center">
           <div className="w-1/3">
-            <div className="text-xs font-normal text-[#888888]">{t('from')}</div>
+            <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
             <div className="text-sm font-medium text-[#353535] lg:text-base">
               {locale === 'ar' ? segment?.from?.city?.labelAr : segment?.from?.city?.label}
             </div>
@@ -83,7 +83,7 @@ export default function AmadeusAirlineCard({
           </div>
 
           <div className="w-1/3">
-            <div className="text-xs font-normal text-[#888888]">{t('to')}</div>
+            <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
             <div className="text-sm font-medium text-[#353535] lg:text-base">
               {locale === 'ar' ? segment?.to?.city?.labelAr : segment?.to?.city?.label}
             </div>
