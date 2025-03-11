@@ -75,7 +75,7 @@ export default function CreateAgenciesForm({ agencyId, locale }: CreateSubscript
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                onClick={() => router.push(`/${locale}/panel/agencies`)}
+                onClick={() => router.push(`/${locale}/panel/agencies/${agencyId}`)}
               >
                 {t('common.buttons.cancel')}
               </Button>
