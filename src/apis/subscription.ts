@@ -123,6 +123,10 @@ export default class Subscriptions {
     return this.axiosInstance.post<IGetSubscriptionSchema>('/subscriptions/list', payload);
   }
 
+  async getAgencySubscriptionList(payload: IGetSubscriptionListProps, userId: string) {
+    return this.axiosInstance.post<IGetSubscriptionSchema>(`/subscriptions/${userId}/history`, payload);
+  }
+
   async createSubscription(payload: ICreateSubscription, userId: string) {
     return this.axiosInstance.post<ICreateSubscriptionResp>(`/subscriptions/${userId}`, payload);
   }
@@ -135,9 +139,7 @@ export default class Subscriptions {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/history`);
   }
 
-  async getAgencyHistorySubscription(userId: string) {
-    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/history`);
-  }
+  
 
   async updateSubscription(id: string) {
     return this.axiosInstance.patch<any>(`/subscriptions/${id}/approve`);
