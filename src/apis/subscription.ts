@@ -138,4 +138,8 @@ export default class Subscriptions {
   async getAgencyHistorySubscription(userId: string) {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/history`);
   }
+
+  async updateSubscription(id: string) {
+    return this.axiosInstance.patch<any>(`/subscriptions/${id}/approve`);
+  }
 }

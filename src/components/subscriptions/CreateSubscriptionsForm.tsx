@@ -39,7 +39,7 @@ export default function CreateAgenciesForm({ agencyId, locale }: CreateSubscript
 
     try {
       await createSubscription.mutateAsync(dataToSend);
-      router.push(`/${locale}/panel/agencies`);
+      router.push(`/${locale}/panel/agencies/${agencyId}`);
     }
     catch (error: any) {
       toast({

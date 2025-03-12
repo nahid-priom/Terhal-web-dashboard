@@ -7,7 +7,7 @@ export interface ICreateOffer {
     children: number;
     infant: number;
   };
-  from: string;
+  from?: string;
   to: string;
   startDate: any;
   endDate: any;

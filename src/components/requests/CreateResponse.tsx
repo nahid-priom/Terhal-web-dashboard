@@ -88,6 +88,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     }
     else if (offerType === 'hotelOnly') {
       delete payload.servicesIncluded.flights;
+      delete payload.from;
     }
 
     if (payload.price) {
