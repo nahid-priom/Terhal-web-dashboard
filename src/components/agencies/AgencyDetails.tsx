@@ -9,6 +9,7 @@ import React from 'react';
 import { useAgency, useRemoveAgency, useUpdateAgency } from '@/components/hooks/agencies';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useAgencyHistorySubscription } from '@/components/hooks/subscriptions/useAgencyHistorySubscription';
+import { useUpdateSubscription } from '@/components/hooks/subscriptions/useUpdateSubscription';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { Button } from '../common/button';
@@ -94,6 +95,22 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
     }
   };
 
+  const updateSubscription = useUpdateSubscription();
+
+  const handleApproveSubscription = async (id: string) => {
+    try {
+      await updateSubscription.mutateAsync({
+        id,
+      });
+    }
+    catch (error: any) {
+      toast({
+        variant: 'error',
+        description: error?.message || 'Failed to approve subscription.',
+      });
+    }
+  };
+
   return (
     <>
       <Dialog>
@@ -136,7 +153,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
           </div>
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="flex flex-col space-y-4 p-4">
-            <div className="relative  size-[120px]">
+            <div className="relative  size-[120px] rounded-full border border-gray-200">
               <Image
                 src={agency?.avatar || '/images/no-image-placeholder.jpg'}
                 alt="Agency Avatar"
@@ -147,7 +164,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
                 priority
               />
             </div>
-            <div className="relative  h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+            <div className="relative  h-[200px] w-full rounded-xl border border-gray-200 bg-gray-200">
               {agency?.banner
                 ? (
                     <Image
@@ -213,6 +230,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
                               <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.note')}</th>
                               <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.status')}</th>
                               <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]"></th>
+                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]"></th>
                             </tr>
                           </thead>
                           <tbody>
@@ -242,6 +260,16 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
                                     >
                                       {item?.status}
                                     </span>
+                                  </td>
+                                  <td>
+                                    {item.status === 'PENDING' && (
+                                      <Button
+                                        variant="outline"
+                                        onClick={() => handleApproveSubscription(item.id)}
+                                      >
+                                        Approve
+                                      </Button>
+                                    )}
                                   </td>
                                   <td>
                                     <MoreVertical />
