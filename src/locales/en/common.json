@@ -21,6 +21,7 @@
         "update": "Update",
         "edit": "Edit",
         "reset": "Reset",
+        "approve": "Approve",
         "apply": "Apply",
         "select_date": "Select Date",
         "search": "Search",
@@ -289,7 +290,9 @@
           "customerInfo": "Customer Info",
           "passportInfo": "Passport Info",
           "paymentMethod" : "Payment Method",
-          "invoiceDetail" : "Invoice Detail"
+          "invoiceDetail" : "Invoice Detail",
+          "month" : "Month",
+          "durationInDays" : "Duration in Days"
         },
         "emptyMessage": "No data available"
       }

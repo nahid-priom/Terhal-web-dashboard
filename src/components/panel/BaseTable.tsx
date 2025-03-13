@@ -1,15 +1,20 @@
-import type { ColumnDef, SortingState } from '@tanstack/react-table';
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import {
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
+import React, { useEffect, useRef, useState } from "react";
 
-import { Spinner } from '@/components/common/loading';
-import RangeDatePicker from '@/components/common/RangeDatePicker';
-import { useDebounce } from '@/components/hooks/common/use-debounce';
+import { Spinner } from "@/components/common/loading";
+import RangeDatePicker from "@/components/common/RangeDatePicker";
+import { useDebounce } from "@/components/hooks/common/use-debounce";
 
-import { Button } from '../common/button';
-import { Input } from '../common/input';
+import { Button } from "../common/button";
+import { Input } from "../common/input";
 import {
   Pagination,
   PaginationContent,
@@ -17,7 +22,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from '../common/pagination';
+} from "../common/pagination";
 import {
   Table,
   TableBody,
@@ -25,8 +30,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../common/table';
-import { Search } from '../icons';
+} from "../common/table";
+import { Search } from "../icons";
 
 interface Meta {
   page: number;
@@ -52,7 +57,9 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   locale: any;
   sorting?: SortingState;
-  onSortingChange?: (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => void;
+  onSortingChange?: (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
+  ) => void;
   loading?: boolean;
   fetching?: boolean;
   meta?: Meta;
@@ -81,7 +88,7 @@ export default function BaseTable<TData, TValue>({
   onPreviousPage,
   FiltersComponent,
 }: Readonly<DataTableProps<TData, TValue>>) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -95,7 +102,7 @@ export default function BaseTable<TData, TValue>({
 
   const handleDateRangeChange = (
     name: any,
-    range: { startDate: Date | undefined; endDate: Date | undefined },
+    range: { startDate: Date | undefined; endDate: Date | undefined }
   ) => {
     console.log(name);
     setDateRange(range);
@@ -109,16 +116,22 @@ export default function BaseTable<TData, TValue>({
     fromDate: Date | any;
     toDate: Date | any;
   }>({
-    search: '',
+    search: "",
     fromDate: null,
     toDate: null,
   });
 
-  const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
+  const handleSortingChange = (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
+  ) => {
     if (onSortingChange) {
       const safeSorting = sorting ?? [];
 
-      onSortingChange(typeof updaterOrValue === 'function' ? updaterOrValue(safeSorting) : updaterOrValue);
+      onSortingChange(
+        typeof updaterOrValue === "function"
+          ? updaterOrValue(safeSorting)
+          : updaterOrValue
+      );
     }
   };
 
@@ -135,13 +148,13 @@ export default function BaseTable<TData, TValue>({
   });
 
   useEffect(() => {
-    const hasSearchTermChanged
-        = debouncedSearchTerm !== lastSearchParams.current.search;
-    const hasDateRangeChanged
-        = (dateRange.startDate?.getTime() || null)
-        !== (lastSearchParams.current.fromDate?.getTime() || null)
-        || (dateRange.endDate?.getTime() || null)
-        !== (lastSearchParams.current.toDate?.getTime() || null);
+    const hasSearchTermChanged =
+      debouncedSearchTerm !== lastSearchParams.current.search;
+    const hasDateRangeChanged =
+      (dateRange.startDate?.getTime() || null) !==
+        (lastSearchParams.current.fromDate?.getTime() || null) ||
+      (dateRange.endDate?.getTime() || null) !==
+        (lastSearchParams.current.toDate?.getTime() || null);
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -157,7 +170,7 @@ export default function BaseTable<TData, TValue>({
     }
   }, [debouncedSearchTerm, dateRange, SearchAction]);
 
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
 
   const clearDateFilter = () => {
     setDateRange({ startDate: undefined, endDate: undefined });
@@ -176,25 +189,21 @@ export default function BaseTable<TData, TValue>({
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
         <div className="flex w-full items-center justify-between">
-          {SearchAction && (
+          {data.length > 0 && SearchAction && (
             <form action="" className="w-full min-w-[200px] lg:w-1/3">
               <Input
                 name="search"
-                placeholder={t('common.buttons.search')}
+                placeholder={t("common.buttons.search")}
                 Icon={Search}
                 IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
                 className="ltr:pl-10 rtl:pr-10"
                 value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </form>
           )}
 
-          {FiltersComponent && (
-            <div className="mt-3">
-              {FiltersComponent}
-            </div>
-          )}
+          {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
           {dateFilter && (
             <div className="flex w-full justify-end gap-3 lg:w-1/3">
@@ -214,11 +223,9 @@ export default function BaseTable<TData, TValue>({
                 setValue={handleDateRangeChange}
                 isDateRangeSet={isDateRangeSet}
               />
-
             </div>
           )}
         </div>
-
       </div>
 
       {loading && <Spinner />}
@@ -227,30 +234,32 @@ export default function BaseTable<TData, TValue>({
           <Table className="w-full">
             {/* Table Header */}
             <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
-              {table.getHeaderGroups().map(headerGroup => (
+              {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
+                  {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
                       className="cursor-pointer select-none px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
-                      onClick={() => header.column.toggleSorting(header.column.getIsSorted() === 'asc')}
+                      onClick={() =>
+                        header.column.toggleSorting(
+                          header.column.getIsSorted() === "asc"
+                        )
+                      }
                     >
                       <div className="flex items-center gap-2">
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-
-                        {header.column.getCanSort() && (
-                          header.column.getIsSorted() === 'asc'
-                            ? (
-                                <ArrowUp size={16} />
-                              )
-                            : header.column.getIsSorted() === 'desc'
-                              ? (
-                                  <ArrowDown size={16} />
-                                )
-                              : (
-                                  <ArrowUpDown size={16} className="text-gray-400" />
-                                )
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
                         )}
+
+                        {header.column.getCanSort() &&
+                          (header.column.getIsSorted() === "asc" ? (
+                            <ArrowUp size={16} />
+                          ) : header.column.getIsSorted() === "desc" ? (
+                            <ArrowDown size={16} />
+                          ) : (
+                            <ArrowUpDown size={16} className="text-gray-400" />
+                          ))}
                       </div>
                     </TableHead>
                   ))}
@@ -264,50 +273,46 @@ export default function BaseTable<TData, TValue>({
                 <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90"></div>
               )}
 
-              {loading
-                ? (
-                    <TableRow>
+              {loading ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-4 text-center text-gray-500"
+                  >
+                    Loading...
+                  </TableCell>
+                </TableRow>
+              ) : table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row, rowIndex) => (
+                  <TableRow
+                    key={row.id}
+                    className={`${
+                      rowIndex % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"
+                    } border-b border-[#E4E7EC]`}
+                  >
+                    {row.getVisibleCells().map((cell) => (
                       <TableCell
-                        colSpan={columns.length}
-                        className="py-4 text-center text-gray-500"
+                        key={cell.id}
+                        className="px-4 py-3 text-sm text-gray-600"
                       >
-                        Loading...
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
                       </TableCell>
-                    </TableRow>
-                  )
-                : table.getRowModel().rows?.length
-                  ? (
-                      table.getRowModel().rows.map((row, rowIndex) => (
-                        <TableRow
-                          key={row.id}
-                          className={`${
-                            rowIndex % 2 === 0 ? 'bg-[#F9FAFB]' : 'bg-white'
-                          } border-b border-[#E4E7EC]`}
-                        >
-                          {row.getVisibleCells().map(cell => (
-                            <TableCell
-                              key={cell.id}
-                              className="px-4 py-3 text-sm text-gray-600"
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      ))
-                    )
-                  : (
-                      <TableRow>
-                        <TableCell
-                          colSpan={columns.length}
-                          className="h-24 text-center text-gray-500"
-                        >
-                          {t('components.table.emptyMessage')}
-                        </TableCell>
-                      </TableRow>
-                    )}
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center text-gray-500"
+                  >
+                    {t("components.table.emptyMessage")}
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
@@ -315,45 +320,42 @@ export default function BaseTable<TData, TValue>({
 
       {!loading && data.length === 0 && (
         <div className="flex h-10 w-full items-center justify-center">
-          <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
+          <p className="text-gray-500">{t("components.table.emptyMessage")}</p>
         </div>
       )}
 
-      <Pagination className="mt-3 w-full">
-        <PaginationContent className="w-full justify-between">
-          <PaginationItem>
-            <Button
-              variant="outline"
-              className="rounded-[12px]"
-              onClick={onPreviousPage}
-              disabled={!meta.hasPreviousPage}
-            >
-              <PaginationPrevious href="#" />
-            </Button>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#">
-              {t('common.pagination.page')}
-              {' '}
-              {meta.page}
-              {' '}
-              {t('common.pagination.of')}
-              {' '}
-              {meta.pageCount}
-            </PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <Button
-              variant="outline"
-              className="rounded-[12px]"
-              onClick={onNextPage}
-              disabled={!meta.hasNextPage}
-            >
-              <PaginationNext href="#" />
-            </Button>
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
+      {data.length > 0 && (
+        <Pagination className="mt-3 w-full">
+          <PaginationContent className="w-full justify-between">
+            <PaginationItem>
+              <Button
+                variant="outline"
+                className="rounded-[12px]"
+                onClick={onPreviousPage}
+                disabled={!meta.hasPreviousPage}
+              >
+                <PaginationPrevious href="#" />
+              </Button>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink href="#">
+                {t("common.pagination.page")} {meta.page}{" "}
+                {t("common.pagination.of")} {meta.pageCount}
+              </PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <Button
+                variant="outline"
+                className="rounded-[12px]"
+                onClick={onNextPage}
+                disabled={!meta.hasNextPage}
+              >
+                <PaginationNext href="#" />
+              </Button>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
     </div>
   );
 }
