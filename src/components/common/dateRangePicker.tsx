@@ -1,11 +1,8 @@
-import 'react-date-range/dist/styles.css';
-import 'react-date-range/dist/theme/default.css';
-
 import { addDays, endOfMonth, isBefore, startOfMonth } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { DateRange } from 'react-date-range';
 import type { UseFormReturn } from 'react-hook-form';
-
+import './customDateRange.css';
 interface RequestData {
   month: number;
   durationInDays: number;
@@ -23,8 +20,8 @@ export default function DateRangePicker({ request, form }: DateRangePickerProps)
   const today = new Date();
 
   // Define month start and end within the selected month
-  const monthStart = startOfMonth(new Date(currentYear, month - 1));
-  const monthEnd = endOfMonth(new Date(currentYear, month - 1));
+  const monthStart = startOfMonth(new Date(currentYear, month - 1)); // 0-indexed month
+  const monthEnd = endOfMonth(new Date(currentYear, month - 1)); // 0-indexed month
 
   // Ensure users can't pick dates before today
   const minSelectableDate = isBefore(monthStart, today) ? today : monthStart;
@@ -46,7 +43,9 @@ export default function DateRangePicker({ request, form }: DateRangePickerProps)
   const handleSelect = (ranges: any) => {
     const selectedStart = ranges.selection.startDate;
 
-    if (!selectedStart) { return; }
+    if (!selectedStart) {
+      return;
+    }
 
     const calculatedEnd = addDays(selectedStart, durationInDays - 1);
 
@@ -62,8 +61,7 @@ export default function DateRangePicker({ request, form }: DateRangePickerProps)
 
       form.setValue('startDate', selectedStart.toISOString());
       form.setValue('endDate', calculatedEnd.toISOString());
-    }
-    else {
+    } else {
       alert(`You can only select a range of ${durationInDays} days within the month.`);
     }
   };
@@ -71,14 +69,16 @@ export default function DateRangePicker({ request, form }: DateRangePickerProps)
   return (
     <div>
       <label className="font-semibold">Select Date Range</label>
-      <DateRange
-        ranges={range}
-        onChange={handleSelect}
-        minDate={minSelectableDate}
-        maxDate={monthEnd}
-        moveRangeOnFirstSelection={false}
-        rangeColors={['#497D83']}
-      />
+    <DateRange
+      className="customDateRange"
+  ranges={range}
+  onChange={handleSelect}
+  minDate={minSelectableDate}
+  maxDate={monthEnd}
+  moveRangeOnFirstSelection={false}
+  rangeColors={['#497D83']}
+  shownDate={monthStart} 
+/>
     </div>
   );
 }

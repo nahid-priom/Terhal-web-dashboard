@@ -21,6 +21,7 @@
         "update": "تحديث",
         "edit": "تعديل",
         "reset": "إعادة تعيين",
+        "approve": "موافقة",
         "apply": "تطبيق",
         "select_date": "اختر التاريخ",
         "search": "بحث",
@@ -289,8 +290,9 @@
           "customerInfo": "معلومات العميل",
           "passportInfo": "معلومات جواز السفر",
           "paymentMethod": "طريقة الدفع",
-          "invoiceDetail" : "تفاصيل الفاتورة"
-
+          "invoiceDetail" : "تفاصيل الفاتورة",
+          "month" : "الشهر",
+          "durationInDays" : "المدة المتبقية"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
