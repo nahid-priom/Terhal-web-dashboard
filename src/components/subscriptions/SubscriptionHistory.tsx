@@ -1,12 +1,9 @@
 import { useTranslations } from "next-intl";
 import React from "react";
-
-import useAuthStore from "@/store/authStore";
 import AgencySubscriptionsTable from "../agencies/AgencySubscriptionsTable";
 
 export default function SubscriptionHistory({ locale }: { locale: string }) {
   const t = useTranslations("translations");
-  const { userId } = useAuthStore();
 
   return (
     <div className="mt-5 w-full lg:w-1/2">
@@ -18,7 +15,7 @@ export default function SubscriptionHistory({ locale }: { locale: string }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        <AgencySubscriptionsTable locale={locale} agencyId={userId} />
+        <AgencySubscriptionsTable locale={locale} />
       </div>
     </div>
   );

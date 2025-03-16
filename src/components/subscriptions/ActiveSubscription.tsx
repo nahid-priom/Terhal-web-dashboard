@@ -1,14 +1,12 @@
 import { useTranslations } from "next-intl";
 import React from "react";
 
-import { useActiveSubscription } from "@/components/hooks/subscriptions/useActiveSubscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-import useAuthStore from "@/store/authStore";
+import { useCurrentAgencyActiveSubscription } from "../hooks/subscriptions/useCurrentAgencyActiveSubscription";
 
 export default function ActiveSubscription({ locale }: { locale: string }) {
   const t = useTranslations("translations");
-  const { userId } = useAuthStore();
-  const { data: activeSubscription } = useActiveSubscription(userId);
+  const { data: activeSubscription } = useCurrentAgencyActiveSubscription();
 
   const getDaysDifference = (endDate: string) => {
     const today = new Date();

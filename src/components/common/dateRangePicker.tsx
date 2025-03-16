@@ -1,84 +1,99 @@
-import { addDays, endOfMonth, isBefore, startOfMonth } from 'date-fns';
-import { useEffect, useState } from 'react';
-import { DateRange } from 'react-date-range';
-import type { UseFormReturn } from 'react-hook-form';
-import './customDateRange.css';
-interface RequestData {
-  month: number;
-  durationInDays: number;
-  dateOption: string;
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { DateRange } from "react-date-range";
+import { addDays, startOfMonth, endOfMonth, isSameDay } from "date-fns";
+import "react-date-range/dist/styles.css";
+import "react-date-range/dist/theme/default.css";
+
+interface CustomDatePickerProps {
+  selectedMonth: number; // 1-12 (January-December)
+  duration: number; // Number of days
+  onChange: (range: { startDate: Date; endDate: Date }) => void;
 }
 
-interface DateRangePickerProps {
-  request: RequestData;
-  form: UseFormReturn<any>;
-}
-
-export default function DateRangePicker({ request, form }: DateRangePickerProps) {
-  const { month, durationInDays } = request || {};
-  const currentYear = new Date().getFullYear();
+const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
+  selectedMonth,
+  duration,
+  onChange,
+}) => {
   const today = new Date();
+  const year = today.getFullYear();
+  const startDate = startOfMonth(new Date(year, selectedMonth - 1));
 
-  // Define month start and end within the selected month
-  const monthStart = startOfMonth(new Date(currentYear, month - 1)); // 0-indexed month
-  const monthEnd = endOfMonth(new Date(currentYear, month - 1)); // 0-indexed month
+  let tempEndDate = addDays(startDate, duration - 1);
+  let monthEnd = endOfMonth(startDate);
 
-  // Ensure users can't pick dates before today
-  const minSelectableDate = isBefore(monthStart, today) ? today : monthStart;
+  if (tempEndDate > monthEnd) {
+    const extraDays = duration - 1 - (monthEnd.getDate() - startDate.getDate());
+    tempEndDate = addDays(monthEnd, extraDays);
+  }
 
-  // Initially, no dates are selected (use undefined instead of null)
   const [range, setRange] = useState([
     {
-      startDate: undefined as Date | undefined,
-      endDate: undefined as Date | undefined,
-      key: 'selection',
+      startDate,
+      endDate: tempEndDate,
+      key: "selection",
     },
   ]);
 
+  const [key, setKey] = useState(0); // Unique key to force re-render
   useEffect(() => {
-    form.setValue('startDate', undefined);
-    form.setValue('endDate', undefined);
-  }, [month, durationInDays]);
+    const newStartDate = range[0]?.startDate;
+    if (!newStartDate) return;
 
-  const handleSelect = (ranges: any) => {
-    const selectedStart = ranges.selection.startDate;
+    let newEndDate = addDays(newStartDate, duration - 1);
+    let monthEnd = endOfMonth(newStartDate);
 
-    if (!selectedStart) {
-      return;
+    if (newEndDate > monthEnd) {
+      const extraDays =
+        duration - 1 - (monthEnd.getDate() - newStartDate.getDate());
+      newEndDate = addDays(monthEnd, extraDays);
     }
 
-    const calculatedEnd = addDays(selectedStart, durationInDays - 1);
-
-    // Ensure the selected end date does not exceed the month's limit
-    if (isBefore(calculatedEnd, monthEnd)) {
+    if (range[0]?.endDate && !isSameDay(range[0].endDate, newEndDate)) {
       setRange([
-        {
-          startDate: selectedStart,
-          endDate: calculatedEnd,
-          key: 'selection',
-        },
+        { startDate: newStartDate, endDate: newEndDate, key: "selection" },
       ]);
-
-      form.setValue('startDate', selectedStart.toISOString());
-      form.setValue('endDate', calculatedEnd.toISOString());
-    } else {
-      alert(`You can only select a range of ${durationInDays} days within the month.`);
+      setKey((prevKey) => prevKey + 1); // Force re-render
+      onChange({ startDate: newStartDate, endDate: newEndDate });
     }
-  };
+  }, [selectedMonth, duration]);
+
+  const handleDateChange = useCallback(
+    (item: any) => {
+      const newStartDate = item.selection.startDate!;
+      let newEndDate = addDays(newStartDate, duration - 1);
+      let monthEnd = endOfMonth(newStartDate);
+
+      if (newEndDate > monthEnd) {
+        const extraDays =
+          duration - 1 - (monthEnd.getDate() - newStartDate.getDate());
+        newEndDate = addDays(monthEnd, extraDays);
+      }
+
+      setRange([]); // Temporary reset to force re-render
+      setTimeout(() => {
+        setRange([
+          { startDate: newStartDate, endDate: newEndDate, key: "selection" },
+        ]);
+        setKey((prevKey) => prevKey + 1); // Force re-render
+        onChange({ startDate: newStartDate, endDate: newEndDate });
+      }, 0);
+    },
+    [duration, onChange]
+  );
 
   return (
-    <div>
-      <label className="font-semibold">Select Date Range</label>
-    <DateRange
-      className="customDateRange"
-  ranges={range}
-  onChange={handleSelect}
-  minDate={minSelectableDate}
-  maxDate={monthEnd}
-  moveRangeOnFirstSelection={false}
-  rangeColors={['#497D83']}
-  shownDate={monthStart} 
-/>
+    <div className="w-full">
+      <DateRange
+        key={key} // Unique key forces component to update properly
+        ranges={range}
+        onChange={handleDateChange}
+        moveRangeOnFirstSelection={false}
+      />
     </div>
   );
-}
+};
+
+export default CustomDatePicker;
