@@ -148,8 +148,8 @@ export interface IInvoiceDetail {
     isDeleted: boolean;
     createdAt: string;
     updatedAt: string;
-    passport: IPassport;
   };
+  passport: IPassport[];
   amount: number;
   paymentMethod: number;
   currency: string;

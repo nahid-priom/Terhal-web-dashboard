@@ -135,8 +135,12 @@ export default class Subscriptions {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/active`);
   }
 
-  async getHistorySubscription() {
-    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/history`);
+  async getCurrentAgencyActiveSubscription() {
+    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/active`);
+  }
+
+  async getHistorySubscription(payload: IGetSubscriptionListProps) {
+    return this.axiosInstance.post<IGetSubscriptionSchema>(`/subscriptions/history`, payload);
   }
 
   async updateSubscription(id: string) {

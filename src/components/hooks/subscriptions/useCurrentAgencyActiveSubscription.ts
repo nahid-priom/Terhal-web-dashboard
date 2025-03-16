@@ -5,11 +5,11 @@ import axiosInstance from '@/libs/axiosInstance';
 
 const subscriptionService = new Subscriptions(axiosInstance);
 
-export function useHistorySubscription() {
+export function useCurrentAgencyActiveSubscription() {
   return useQuery<any>({
-    queryKey: ['historySubscription'],
+    queryKey: ['currentAgencyActiveSubscription'],
     queryFn: async () => {
-      const resp = await subscriptionService.getHistorySubscription();
+      const resp = await subscriptionService.getCurrentAgencyActiveSubscription();
       return resp.data.data;
     },
   });

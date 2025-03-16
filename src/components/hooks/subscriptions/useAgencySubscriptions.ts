@@ -13,7 +13,7 @@ export function useAgencySubscriptions(params: {
   agencyId?: string;
   sortBy?: string;
   order?: 'ASC' | 'DESC';
-  userId: string;
+  userId?: string;
 }) {
   const body: any = {
     pagination: { page: params.page || 1, take: params.take || 10 },
@@ -26,7 +26,10 @@ export function useAgencySubscriptions(params: {
   }
 
   return useQuery({
-    queryKey: ['invoices', body],
-    queryFn: () => subscriptionService.getAgencySubscriptionList(body, params.userId).then(res => res.data),
+    queryKey: ['invoices', body, params.userId],
+    queryFn: () => 
+      params.userId 
+        ? subscriptionService.getAgencySubscriptionList(body, params.userId).then(res => res.data)
+        : subscriptionService.getHistorySubscription(body).then(res => res.data),
   });
 }
