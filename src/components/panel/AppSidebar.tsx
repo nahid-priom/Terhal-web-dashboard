@@ -156,7 +156,9 @@ export function AppSidebar(props: { params: { locale: any } }) {
                 <Avatar className="flex size-8 items-center justify-center overflow-hidden rounded-full ring-1 ">
                   <AvatarImage
                     className="size-full rounded-full object-cover"
-                    src={me ? me.avatar : "https://github.com/shadcn.png"}
+                    src={
+                      me ? me.avatar?.filePath : "https://github.com/shadcn.png"
+                    }
                   />
                   <AvatarFallback>
                     {me?.username?.substring(0, 1) || "N/A"}

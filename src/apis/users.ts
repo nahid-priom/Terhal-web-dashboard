@@ -11,13 +11,17 @@ export interface IGetMeResp {
     agencyName: string;
     role: string;
     status: 'active' | 'deactive';
-    avatar: string;
+    avatar: IAvatar;
     createdAt: string;
     isOnline: boolean;
   };
   message: string;
 }
 
+export interface IAvatar {
+  filePath: string;
+  id: string;
+}
 export interface ICreateUser {
   firstName: string;
   lastName: string;

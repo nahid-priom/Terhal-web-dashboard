@@ -19,7 +19,7 @@ export function TopOffers() {
   const maxScore = Math.max(...offers.map((offer) => offer.score));
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm h-full">
+    <div className="bg-white p-6 rounded-xl shadow-sm h-full border border-[#E4E7EC]">
       <h2 className="text-xl font-semibold mb-2">Top offers</h2>
       <p className="text-gray-500 text-sm mb-8">
         Here is an indicator of the rings considered for the top countries

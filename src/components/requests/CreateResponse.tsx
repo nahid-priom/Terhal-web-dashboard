@@ -307,16 +307,6 @@ export default function CreateResponse({
                       }}
                     />
                   )}
-
-                  {/* Log or use the selected dates elsewhere */}
-                  {/* <p> */}
-                  {/*  Start Date: */}
-                  {/*  {form.watch('startDate')} */}
-                  {/* </p> */}
-                  {/* <p> */}
-                  {/*  End Date: */}
-                  {/*  {form.watch('endDate')} */}
-                  {/* </p> */}
                 </div>
 
                 {request?.dateOption === "EXACT_DATES" && (

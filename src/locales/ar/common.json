@@ -39,7 +39,10 @@
         "book_now": "احجز الآن",
         "loading_more": "جاري التحميل...",
         "scroll_to_load_more": "مرر للأسفل لتحميل المزيد",
-        "select_option": "اختر خيارًا"
+        "select_option": "اختر خيارًا",
+        "make_trend": "جعل متجه",
+        "make_newly": "جعل جديد",
+        "details": "التفاصيل"
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
@@ -304,6 +307,7 @@
         "title": "تسجيل الدخول إلى حسابك",
         "description": "مرحبًا بعودتك! يرجى إدخال بياناتك.",
         "username_label": "اسم المستخدم",
+        "email_label": "البريد الإلكتروني",
         "password_label": "كلمة المرور",
         "remember_me_label": "تذكرني لمدة 30 يومًا",
         "forget_password_text": "نسيت كلمة المرور",

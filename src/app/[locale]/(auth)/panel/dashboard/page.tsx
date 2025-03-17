@@ -9,6 +9,8 @@ import { MetricCard } from "@/components/dashboard/MetricCard";
 import { Users, FileText, Building } from "lucide-react";
 import { CompletedResponses } from "@/components/dashboard/CompletedResponses";
 import { TopOffers } from "@/components/dashboard/TopOffers";
+import { OffersStatus } from "@/components/dashboard/OffersStatus";
+import { TabSection } from "@/components/dashboard/TabSection";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -76,6 +78,21 @@ export default function DashboardPage({
           </motion.div>
           <motion.div {...fadeInUp} transition={{ delay: 0.5 }}>
             <TopOffers />
+          </motion.div>
+        </div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <motion.div
+            className="lg:col-span-2"
+            {...fadeInUp}
+            transition={{ delay: 0.4 }}
+          >
+            <TabSection offersCount={235} requestsCount={340} />
+          </motion.div>
+          <motion.div {...fadeInUp} transition={{ delay: 0.5 }}>
+            <OffersStatus />
           </motion.div>
         </div>
       </div>

@@ -1,22 +1,22 @@
-'use client';
-import { yupResolver } from '@hookform/resolvers/yup';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+"use client";
+import { yupResolver } from "@hookform/resolvers/yup";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
 
-import { Eye, EyeOff } from '@/components/icons';
-import LoginSchema from '@/validations/loginSchema';
+import { Eye, EyeOff } from "@/components/icons";
+import LoginSchema from "@/validations/loginSchema";
 
-import { Button } from '../common/button';
-import { Checkbox } from '../common/checkbox';
-import { Input } from '../common/input';
-import { Label } from '../common/label';
-import { useAuth } from '../hooks/auth/‍useAuth';
+import { Button } from "../common/button";
+import { Checkbox } from "../common/checkbox";
+import { Input } from "../common/input";
+import { Label } from "../common/label";
+import { useAuth } from "../hooks/auth/‍useAuth";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const {
     register,
     handleSubmit,
@@ -30,7 +30,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   };
 
   const [showPassword, setShowPassword] = useState(false);
-  const DEFAULT_IMAGE = '/images/logo.svg';
+  const DEFAULT_IMAGE = "/images/logo.svg";
 
   return (
     <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px]">
@@ -41,11 +41,9 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
       </div>
       <div className="text-center">
         <h1 className="text-xl font-[600]   lg:text-[30px]">
-          {t('auth.signIn.title')}
+          {t("auth.signIn.title")}
         </h1>
-        <p className="text-[16px] font-[400]">
-          {t('auth.signIn.description')}
-        </p>
+        <p className="text-[16px] font-[400]">{t("auth.signIn.description")}</p>
       </div>
       <div className="mt-[24px]">
         <form
@@ -53,22 +51,18 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
           className="flex flex-col items-start justify-center gap-[20px]"
         >
           <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">
-              {t('auth.signIn.username_label')}
-            </Label>
+            <Label className="mb-2">{t("auth.signIn.email_label")}</Label>
             <Input
-              {...register('username')}
-              error={errors.username}
+              {...register("identifier")}
+              error={errors.identifier}
               className="w-full"
             />
           </div>
           <div className="relative flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">
-              {t('auth.signIn.password_label')}
-            </Label>
+            <Label className="mb-2">{t("auth.signIn.password_label")}</Label>
             <Input
-              {...register('password')}
-              type={showPassword ? 'text' : 'password'}
+              {...register("password")}
+              type={showPassword ? "text" : "password"}
               error={errors.password}
             />
             <span
@@ -81,15 +75,20 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
           <div className="mt-[32px] flex w-full items-center justify-between">
             <div className="flex items-center">
               <Checkbox name="rememberMe" />
-              <Label className={'mt-[3px] text-[14px] font-[500] text-[#344054] ' + `${params.locale === 'en' ? 'ml-2' : 'mr-2'}`}>
-                {t('auth.signIn.remember_me_label')}
+              <Label
+                className={
+                  "mt-[3px] text-[14px] font-[500] text-[#344054] " +
+                  `${params.locale === "en" ? "ml-2" : "mr-2"}`
+                }
+              >
+                {t("auth.signIn.remember_me_label")}
               </Label>
             </div>
             <Link
               href="/forget-password"
               className="text-[14px] font-[600]  text-7cb-500"
             >
-              {t('auth.signIn.forget_password_text')}
+              {t("auth.signIn.forget_password_text")}
             </Link>
           </div>
           <Button
@@ -97,7 +96,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
             type="submit"
             className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
           >
-            {t('auth.signIn.sign_in_button_text')}
+            {t("auth.signIn.sign_in_button_text")}
           </Button>
         </form>
       </div>
