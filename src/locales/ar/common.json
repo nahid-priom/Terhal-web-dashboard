@@ -138,7 +138,9 @@
         "days_remaining": "الأيام المتبقية",
         "days_ago": "منذ أيام",
         "expires_today": "ينتهي اليوم",
-        "subscription_History": "تاريخ الاشتراك"
+        "subscription_History": "تاريخ الاشتراك",
+        "no_active_subscription": "ليس لديك أي اشتراك حالي",
+        "no_subscription": "ليس لديك أي اشتراك"
       }
     },
     "components": {
