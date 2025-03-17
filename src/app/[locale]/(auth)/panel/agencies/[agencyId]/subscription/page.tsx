@@ -1,7 +1,7 @@
-import React from 'react';
+import React from "react";
 
-import { Header } from '@/components/common/header';
-import CreateAgenciesForm from '@/components/subscriptions/CreateSubscriptionsForm';
+import { Header } from "@/components/common/header";
+import CreateAgenciesSubscriptionForm from "@/components/subscriptions/CreateSubscriptionsForm";
 
 interface AgencySubscriptionPageProps {
   params: {
@@ -21,7 +21,7 @@ export default function AgencySubscriptionPage({
         type="back"
       />
       <div className="w-full bg-white px-6 py-[28px]">
-        <CreateAgenciesForm agencyId={agencyId} locale={locale} />
+        <CreateAgenciesSubscriptionForm agencyId={agencyId} locale={locale} />
       </div>
     </>
   );

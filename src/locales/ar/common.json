@@ -133,12 +133,15 @@
       "subscription" : {
         "title" : "الاشتراكات",
         "create_subscription": "إنشاء اشتراك",
+        "edit_subscription": "تعديل الاشتراك",
         "subscription_detail": "تفاصيل الاشتراك",
         "your_current_subscription": "اشتراكك الحالي",
         "days_remaining": "الأيام المتبقية",
         "days_ago": "منذ أيام",
         "expires_today": "ينتهي اليوم",
-        "subscription_History": "تاريخ الاشتراك"
+        "subscription_History": "تاريخ الاشتراك",
+        "no_active_subscription": "ليس لديك أي اشتراك حالي",
+        "no_subscription": "ليس لديك أي اشتراك"
       }
     },
     "components": {
@@ -295,7 +298,8 @@
           "paymentMethod": "طريقة الدفع",
           "invoiceDetail" : "تفاصيل الفاتورة",
           "month" : "الشهر",
-          "durationInDays" : "المدة المتبقية"
+          "durationInDays" : "المدة المتبقية",
+          "passenger": "المسافر"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
@@ -403,3 +407,4 @@
     }
   }
 }
+

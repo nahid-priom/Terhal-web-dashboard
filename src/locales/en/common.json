@@ -133,12 +133,15 @@
       "subscription" : {
         "title" : "Subscriptions",
         "create_subscription": "Create Subscription",
+        "edit_subscription": "Edit Subscription",
         "subscription_detail" : "Subscription Detail",
         "your_current_subscription" : "Your Current Subscription",
         "days_remaining": "days remaining",
         "days_ago": "days ago",
         "expires_today": "Expires today",
-        "subscription_History": "Subscription History"
+        "subscription_History": "Subscription History",
+        "no_active_subscription": "You don't have any active subscription",
+        "no_subscription": "You don't have any subscription"
       }
     },
     "components": {
@@ -295,7 +298,8 @@
           "paymentMethod" : "Payment Method",
           "invoiceDetail" : "Invoice Detail",
           "month" : "Month",
-          "durationInDays" : "Duration in Days"
+          "durationInDays" : "Duration in Days",
+          "passenger": "Passenger"
         },
         "emptyMessage": "No data available"
       }
@@ -373,7 +377,7 @@
       "bestOffer": "Best Offer For You",
       "seeMore": "See More",
       "joinUs": "Join us in App",
-      "substitute" : "Download the Terhal app today and explore a world of exclusive offers from top agencies. Whether you’re looking for ready-made deals or a customized solution, Terhal has you covered. Available on the App Store and Google Play.",
+      "substitute" : "Download the Terhal app today and explore a world of exclusive offers from top agencies. Whether you're looking for ready-made deals or a customized solution, Terhal has you covered. Available on the App Store and Google Play.",
       "country": "Kuwait",
       "phone": "+965 411 36225",
       "support": {
