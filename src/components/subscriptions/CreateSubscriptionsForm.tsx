@@ -19,7 +19,7 @@ interface CreateSubscriptionsFormProps {
   locale: string;
 }
 
-export default function CreateAgenciesForm({
+export default function CreateAgenciesSubscriptionForm({
   agencyId,
   locale,
 }: CreateSubscriptionsFormProps) {

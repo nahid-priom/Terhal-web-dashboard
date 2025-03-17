@@ -133,6 +133,7 @@
       "subscription" : {
         "title" : "Subscriptions",
         "create_subscription": "Create Subscription",
+        "edit_subscription": "Edit Subscription",
         "subscription_detail" : "Subscription Detail",
         "your_current_subscription" : "Your Current Subscription",
         "days_remaining": "days remaining",

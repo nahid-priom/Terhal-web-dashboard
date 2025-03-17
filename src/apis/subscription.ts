@@ -135,6 +135,10 @@ export default class Subscriptions {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/active`);
   }
 
+   async getCurrentSubscription(userId: string) {
+    return this.axiosInstance.get<ICreateSubscriptionResp>(`/subscriptions/${userId}`);
+  }
+
   async getCurrentAgencyActiveSubscription() {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/active`);
   }
@@ -145,5 +149,9 @@ export default class Subscriptions {
 
   async updateSubscription(id: string) {
     return this.axiosInstance.put<any>(`/subscriptions/${id}/approve`);
+  }
+
+   async updateCurrentSubscription(id: string, payload: ICreateSubscription) {
+    return this.axiosInstance.put<any>(`/subscriptions/${id}`, payload);
   }
 }

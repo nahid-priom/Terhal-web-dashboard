@@ -6,6 +6,8 @@ import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Button } from "@/components/common/button";
 import { useUpdateSubscription } from "./useUpdateSubscription";
+import { Edit } from "@/components/icons";
+import Link from "next/link";
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -118,7 +120,14 @@ export default function useColumnSubscription(locale: string) {
           id: "actions",
           header: () => <div className="text-left" />,
           cell: ({ row }) => (
-            <div>
+            <div className="flex items-center gap-3">
+              <Link
+                href={`/${locale}/panel/agencies/${row.original.id}/subscription/edit`}
+                className="cursor-pointer"
+              >
+                <Edit />
+              </Link>
+
               {row.original.status === PaymentStatus.PENDING && (
                 <Button
                   variant="outline"
