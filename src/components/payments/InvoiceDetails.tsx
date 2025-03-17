@@ -126,9 +126,12 @@ export default function InvoiceDetails({
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
 
-            {invoice?.passports?.map((item) => {
+            {invoice?.passports?.map((item, index) => {
               return (
                 <>
+                  <p className="text-base font-medium text-[#1A1A1E] mb-2">
+                    {t("components.table.fields.passenger")} {index + 1}
+                  </p>
                   <div className="grid grid-cols-3 gap-4">
                     <div className="w-full">
                       <div className=" w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">

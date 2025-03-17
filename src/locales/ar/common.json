@@ -297,7 +297,8 @@
           "paymentMethod": "طريقة الدفع",
           "invoiceDetail" : "تفاصيل الفاتورة",
           "month" : "الشهر",
-          "durationInDays" : "المدة المتبقية"
+          "durationInDays" : "المدة المتبقية",
+          "passenger": "المسافر"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
@@ -405,3 +406,4 @@
     }
   }
 }
+

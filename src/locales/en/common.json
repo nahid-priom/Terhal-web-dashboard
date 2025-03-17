@@ -297,7 +297,8 @@
           "paymentMethod" : "Payment Method",
           "invoiceDetail" : "Invoice Detail",
           "month" : "Month",
-          "durationInDays" : "Duration in Days"
+          "durationInDays" : "Duration in Days",
+          "passenger": "Passenger"
         },
         "emptyMessage": "No data available"
       }
