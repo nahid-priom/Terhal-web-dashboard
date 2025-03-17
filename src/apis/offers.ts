@@ -303,6 +303,11 @@ export default class Offers {
     return this.axiosInstance.patch<ICreateOfferResp>(`/offers/${id}`, payload);
   }
 
+   async updateFlag(id: string, payload: any) {
+    return this.axiosInstance.patch<any>(`/offers/${id}/flag`, payload);
+  }
+
+
   async getList(payload: IOfferListPayload) {
     return this.axiosInstance.post<{
       length: number;

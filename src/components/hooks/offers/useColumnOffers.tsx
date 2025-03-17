@@ -6,20 +6,22 @@ import { useMemo } from "react";
 
 import type { IOfferDetail } from "@/apis/offers";
 import { Switch } from "@/components/common/switch";
-import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
-import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-
-import { useOffers } from "./useOffers";
-import { MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@radix-ui/react-dropdown-menu";
+import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
+import { useUpdateOfferFlag } from "@/components/hooks/offers/useUpdateOfferFlag";
+import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { MoreVertical } from "lucide-react";
+
+import { useOffers } from "./useOffers";
 
 export default function useOfferColumns(locale: string) {
   const updateOffer = useUpdateOffer();
+  const { setTrend, setNewly } = useUpdateOfferFlag();
 
   const offersQuery = useOffers({
     page: 1,
@@ -127,22 +129,34 @@ export default function useOfferColumns(locale: string) {
           header: () => <div className="text-left"></div>,
           cell: ({ row }) => (
             <DropdownMenu>
-              <DropdownMenuTrigger>
-                <MoreVertical className="h-5 w-5 cursor-pointer" />
+              <DropdownMenuTrigger asChild>
+                <button className="h-5 w-5 cursor-pointer">
+                  <MoreVertical />
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white p-1 shadow-md">
-                <DropdownMenuItem className="flex cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100">
-                  Make as Trend
+                <DropdownMenuItem asChild>
+                  <button
+                    className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                    onClick={() => setTrend(row.original.id)}
+                  >
+                    {t("common.buttons.make_trend")}
+                  </button>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="flex cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100">
-                  Make as Newly
+                <DropdownMenuItem asChild>
+                  <button
+                    className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                    onClick={() => setNewly(row.original.id)}
+                  >
+                    {t("common.buttons.make_newly")}
+                  </button>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="flex cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100">
+                <DropdownMenuItem asChild>
                   <Link
                     href={`/${locale}/panel/offers/${row.original.id}`}
-                    className="flex items-center"
+                    className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                   >
-                    View Details
+                    {t("common.buttons.details")}
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -151,7 +165,7 @@ export default function useOfferColumns(locale: string) {
           enableSorting: false,
         },
       ] as ColumnDef<IOfferDetail>[],
-    [locale, updateOffer, offersQuery, t] // Dependencies
+    [locale, updateOffer, offersQuery, t, setTrend, setNewly]
   );
 
   return columns;

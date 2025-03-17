@@ -12,7 +12,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   value,
 }) => {
   return (
-    <div className="group relative overflow-hidden rounded-xl bg-white p-6 shadow-sm transition-all duration-200 hover:shadow-md">
+    <div className="group relative overflow-hidden border border-[#E4E7EC] rounded-xl bg-white p-6 shadow-sm transition-all duration-200 hover:shadow-md">
       <div className="flex items-start justify-between">
         <div className="flex flex-col gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 transition-colors duration-200 group-hover:bg-primary/20">
