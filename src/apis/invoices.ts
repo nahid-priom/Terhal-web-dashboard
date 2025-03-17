@@ -149,7 +149,7 @@ export interface IInvoiceDetail {
     createdAt: string;
     updatedAt: string;
   };
-  passport: IPassport[];
+  passports: IPassport[];
   amount: number;
   paymentMethod: number;
   currency: string;
