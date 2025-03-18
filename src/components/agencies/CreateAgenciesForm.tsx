@@ -1,57 +1,57 @@
-'use client';
-import { yupResolver } from '@hookform/resolvers/yup';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+"use client";
+import { yupResolver } from "@hookform/resolvers/yup";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
 
-import { FloatingInput } from '@/components/common/floatingInput';
-import { useCreateAgency } from '@/components/hooks/agencies';
-import { useToast } from '@/components/hooks/common/use-toast';
-import { useFileUpload } from '@/components/hooks/files/useUpload';
-import CreateAgencySchema from '@/validations/CreateAgencySchema';
+import { FloatingInput } from "@/components/common/floatingInput";
+import { useCreateAgency } from "@/components/hooks/agencies";
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useFileUpload } from "@/components/hooks/files/useUpload";
+import CreateAgencySchema from "@/validations/CreateAgencySchema";
 
-import { Button } from '../common/button';
-import { Label } from '../common/label';
-import { Camera, Eye, EyeOff } from '../icons';
+import { Button } from "../common/button";
+import { Label } from "../common/label";
+import { Camera, Eye, EyeOff } from "../icons";
 
 interface CreateAgenciesFormProps {
   locale: string;
 }
 
-export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) {
+export default function CreateAgenciesForm({
+  locale,
+}: CreateAgenciesFormProps) {
   const createAgency = useCreateAgency(); // New hook for creating an agency
   const router = useRouter();
   const { toast } = useToast();
 
-  const [image, setImage] = useState('');
-  const [avatar, setAvatar] = useState('');
-  const [banner, setBanner] = useState('');
-  const [bannerImage, setBannerImage] = useState('');
+  const [image, setImage] = useState("");
+  const [avatar, setAvatar] = useState("");
+  const [banner, setBanner] = useState("");
+  const [bannerImage, setBannerImage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const { uploadSingle } = useFileUpload();
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setImageCallback: (imageUrl: string) => void,
-    setPathCallback: (path: string) => void,
+    setPathCallback: (path: string) => void
   ) => {
     if (e.target.files?.[0]) {
       try {
         setIsUploading(true);
         const formData = new FormData();
-        formData.append('file', e.target.files[0]);
+        formData.append("file", e.target.files[0]);
         setImageCallback(URL.createObjectURL(e.target.files[0]));
         const uploadResp = await uploadSingle(formData);
         setPathCallback(uploadResp!.id);
-      }
-      catch (error) {
+      } catch (error) {
         console.error(error);
-      }
-      finally {
+      } finally {
         setIsUploading(false);
       }
     }
@@ -70,8 +70,8 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
       ...formValues,
       avatar,
       banner,
-      firstName: '',
-      lastName: '',
+      firstName: "",
+      lastName: "",
     };
 
     try {
@@ -79,10 +79,9 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
         await createAgency.mutateAsync(dataToSend);
         router.push(`/${locale}/panel/agencies`);
       }
-    }
-    catch (error: any) {
+    } catch (error: any) {
       toast({
-        variant: 'error',
+        variant: "error",
         description: error?.response?.data?.error,
       });
     }
@@ -96,19 +95,16 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
         onSubmit={handleSubmit(onSubmit)}
       >
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-          <div>{t('pages.agency.add_agencies')}</div>
+          <div>{t("pages.agency.add_agencies")}</div>
           <div className="flex gap-3">
             <Button
               variant="outline"
               onClick={() => router.push(`/${locale}/panel/agencies`)}
             >
-              {t('common.buttons.cancel')}
+              {t("common.buttons.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isUploading}
-            >
-              {t('common.buttons.create')}
+            <Button type="submit" disabled={isUploading || !avatar || !banner}>
+              {t("common.buttons.create")}
             </Button>
           </div>
         </div>
@@ -116,14 +112,14 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
           {/* Avatar Upload */}
           <div className="relative mb-6 size-[120px]">
             <Image
-              src={image || '/images/upload.svg'}
+              src={image || "/images/upload.svg"}
               alt="upload"
               height={100}
               width={100}
               className="size-full rounded-full border border-[#E7E7E7] object-cover"
             />
             <input
-              onChange={e => uploadFile(e, setImage, setAvatar)}
+              onChange={(e) => uploadFile(e, setImage, setAvatar)}
               type="file"
               name="file-upload-avatar"
               hidden
@@ -141,23 +137,21 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           {/* Banner Upload */}
           <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
-            {bannerImage
-              ? (
-                  <Image
-                    src={bannerImage}
-                    alt="banner upload"
-                    layout="fill"
-                    objectFit="cover"
-                    className="rounded-lg"
-                  />
-                )
-              : (
-                  <div className="flex size-full items-center justify-center text-gray-500">
-                    {t('common.buttons.click_to_upload_banner')}
-                  </div>
-                )}
+            {bannerImage ? (
+              <Image
+                src={bannerImage}
+                alt="banner upload"
+                layout="fill"
+                objectFit="cover"
+                className="rounded-lg"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-gray-500">
+                {t("common.buttons.click_to_upload_banner")}
+              </div>
+            )}
             <input
-              onChange={e => uploadFile(e, setBannerImage, setBanner)}
+              onChange={(e) => uploadFile(e, setBannerImage, setBanner)}
               type="file"
               name="file-upload-banner"
               hidden
@@ -175,9 +169,9 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.agency_name')}
+              label={t("components.table.fields.agency_name")}
               error={errors?.agencyName?.message}
-              {...register('agencyName')}
+              {...register("agencyName")}
               type="text"
               locale={locale}
             />
@@ -185,8 +179,8 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.agency_username')}
-              {...register('username')}
+              label={t("components.table.fields.agency_username")}
+              {...register("username")}
               error={errors?.username?.message}
               type="text"
               locale={locale}
@@ -195,8 +189,8 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.email')}
-              {...register('email')}
+              label={t("components.table.fields.email")}
+              {...register("email")}
               error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
               type="email"
@@ -206,10 +200,10 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           <div className="relative mb-4">
             <FloatingInput
-              label={t('components.table.fields.password_label')}
-              {...register('password')}
+              label={t("components.table.fields.password_label")}
+              {...register("password")}
               error={errors?.password?.message}
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               locale={locale}
             />
             <span
@@ -222,8 +216,8 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.phoneNumber')}
-              {...register('phone')}
+              label={t("components.table.fields.phoneNumber")}
+              {...register("phone")}
               error={errors?.phone?.message}
               type="text"
               locale={locale}
@@ -232,8 +226,8 @@ export default function CreateAgenciesForm({ locale }: CreateAgenciesFormProps) 
 
           <div className="mb-4">
             <textarea
-              {...register('description')}
-              placeholder={t('components.table.fields.description')}
+              {...register("description")}
+              placeholder={t("components.table.fields.description")}
               className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
               rows={5}
             />
