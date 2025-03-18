@@ -15,12 +15,12 @@ import { Button } from "../common/button";
 import { useUpdateCurrentSubscription } from "../hooks/subscriptions/useUpdateCurrentSubscription";
 
 interface EditSubscriptionsFormProps {
-  agencyId: string;
+  subscriptionId: string;
   locale: string;
 }
 
 export default function EditAgenciesSubscriptionForm({
-  agencyId,
+  subscriptionId,
   locale,
 }: EditSubscriptionsFormProps) {
   const { updateSubscription } = useUpdateCurrentSubscription();
@@ -44,7 +44,7 @@ export default function EditAgenciesSubscriptionForm({
     };
     try {
       await updateSubscription.mutateAsync({
-        id: agencyId,
+        id: subscriptionId,
         payload: dataToSend,
       });
       router.push(`/${locale}/panel/subscriptions`);
@@ -99,8 +99,9 @@ export default function EditAgenciesSubscriptionForm({
             <div className="flex gap-3">
               <Button
                 variant="outline"
+                type="button"
                 onClick={() =>
-                  router.push(`/${locale}/panel/agencies/${agencyId}`)
+                  router.push(`/${locale}/panel/subscriptions`)
                 }
               >
                 {t("common.buttons.cancel")}

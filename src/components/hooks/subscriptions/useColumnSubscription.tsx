@@ -122,7 +122,7 @@ export default function useColumnSubscription(locale: string) {
           cell: ({ row }) => (
             <div className="flex items-center gap-3">
               <Link
-                href={`/${locale}/panel/agencies/${row.original.id}/subscription/edit`}
+                href={`/${locale}/panel/subscriptions/${row.original.id}/edit`}
                 className="cursor-pointer"
               >
                 <Edit />
