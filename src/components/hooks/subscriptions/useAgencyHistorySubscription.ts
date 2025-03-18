@@ -5,12 +5,29 @@ import axiosInstance from '@/libs/axiosInstance';
 
 const subscriptionService = new Subscriptions(axiosInstance);
 
-export function useAgencyHistorySubscription(userId: string) {
-  return useQuery<any>({
-    queryKey: ['historySubscription'],
-    queryFn: async () => {
-      const resp = await subscriptionService.getAgencyHistorySubscription(userId);
-      return resp.data.data;
-    },
+
+export function useAgencyHistorySubscription(params: {
+  page?: number;
+  take?: number;
+  searchTerm?: string;
+  status?: string;
+  agencyId?: string;
+  sortBy?: string;
+  order?: 'ASC' | 'DESC';
+  userId: string;
+}) {
+  const body: any = {
+    pagination: { page: params.page || 1, take: params.take || 10 },
+    filters: [],
+    sort: params.sortBy ? { sortBy: params.sortBy, order: params.order || 'ASC' } : undefined,
+  };
+
+  if (params.searchTerm) {
+    body.searchTerm = params.searchTerm;
+  }
+
+  return useQuery({
+    queryKey: ['invoices', body],
+    queryFn: () => subscriptionService.getAgencySubscriptionList(body, params.userId).then(res => res.data),
   });
 }

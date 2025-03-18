@@ -1,46 +1,60 @@
-'use client';
+"use client";
 
-import 'moment/locale/ar';
+import "moment/locale/ar";
 
-import * as AlertDialog from '@radix-ui/react-alert-dialog';
-import { CloseIcon } from '@storybook/icons';
-import { useQueryClient } from '@tanstack/react-query';
-import moment from 'moment';
-import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useInView } from 'react-intersection-observer';
+import * as AlertDialog from "@radix-ui/react-alert-dialog";
+import { CloseIcon } from "@storybook/icons";
+import { useQueryClient } from "@tanstack/react-query";
+import moment from "moment";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useInView } from "react-intersection-observer";
 
-import { Dialog, DialogContent } from '@/components/common/dialog';
-import { Header } from '@/components/common/header';
-import { Spinner } from '@/components/common/loading';
-import Message from '@/components/common/message';
-import { StatusFilter } from '@/components/common/statusFilter';
-import { useMe } from '@/components/hooks/auth/useMe';
-import { toast } from '@/components/hooks/common/use-toast';
-import { useFileUpload } from '@/components/hooks/files/useUpload';
-import { useCreateMessage } from '@/components/hooks/message/useCreateMessage';
-import { useMessageByGroup } from '@/components/hooks/message/useMessageByGroup';
-import { useMessages } from '@/components/hooks/message/useMessages';
-import { useRemoveGroup } from '@/components/hooks/message/useRemoveGroup';
-import { useRemoveGroupMessage } from '@/components/hooks/message/useRemoveGroupMessage';
-import { AttachFile, Delete, NoConversation, NoMessage, SendMessage } from '@/components/icons';
-import useSocketStore from '@/store/useSocketStore';
+import { Dialog, DialogContent } from "@/components/common/dialog";
+import { Header } from "@/components/common/header";
+import { Spinner } from "@/components/common/loading";
+import Message from "@/components/common/message";
+import { StatusFilter } from "@/components/common/statusFilter";
+import { useMe } from "@/components/hooks/auth/useMe";
+import { toast } from "@/components/hooks/common/use-toast";
+import { useFileUpload } from "@/components/hooks/files/useUpload";
+import { useCreateMessage } from "@/components/hooks/message/useCreateMessage";
+import { useMessageByGroup } from "@/components/hooks/message/useMessageByGroup";
+import { useMessages } from "@/components/hooks/message/useMessages";
+import { useRemoveGroup } from "@/components/hooks/message/useRemoveGroup";
+import { useRemoveGroupMessage } from "@/components/hooks/message/useRemoveGroupMessage";
+import {
+  AttachFile,
+  Delete,
+  NoConversation,
+  NoMessage,
+  SendMessage,
+} from "@/components/icons";
+import useSocketStore from "@/store/useSocketStore";
 
 interface ChatPageProps {
   params: { locale: string };
 }
 
 export default function ChatPage({ params: { locale } }: ChatPageProps) {
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const queryClient = useQueryClient();
   const { mutate: createMessage } = useCreateMessage();
 
   const [members, setMembers] = useState<any[]>([]);
-  const { setMessageHandler, setGroupHandler, setDeleteGroupHandler, setDeleteGroupMessageHandler, setUserStatusChangedHandler } = useSocketStore(); // Get store functions
+  const {
+    setMessageHandler,
+    setGroupHandler,
+    setDeleteGroupHandler,
+    setDeleteGroupMessageHandler,
+    setUserStatusChangedHandler,
+  } = useSocketStore(); // Get store functions
   const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
   const { mutate: removeGroupMessage } = useRemoveGroupMessage();
   const [userStatus, setUserStatus] = useState<Record<string, boolean>>({});
-  const [mediaFiles, setMediaFiles] = useState<{ id: string; filePath: string; mimeType: string }[]>([]);
+  const [mediaFiles, setMediaFiles] = useState<
+    { id: string; filePath: string; mimeType: string }[]
+  >([]);
   const { uploadSingle } = useFileUpload();
   const [uploading, setUploading] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -53,18 +67,18 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
         for (const file of files) {
           if (file.size >= 1048576) {
-            toast({ description: t('common.message.file_size_exceeds') });
+            toast({ description: t("common.message.file_size_exceeds") });
             continue;
           }
 
           const formData = new FormData();
-          formData.append('file', file);
+          formData.append("file", file);
 
           try {
             const uploadResp = await uploadSingle(formData);
 
             if (uploadResp?.id) {
-              setMediaFiles(prev => [
+              setMediaFiles((prev) => [
                 ...prev,
                 {
                   id: uploadResp.id,
@@ -73,69 +87,65 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                 },
               ]);
             }
-          }
-          catch (error: any) {
-            console.error('Upload error:', error);
-            toast({ description: t('common.message.file_uploaded') });
+          } catch (error: any) {
+            console.error("Upload error:", error);
+            toast({ description: t("common.message.file_uploaded") });
           }
         }
 
         setUploading(false); // Stop loading state
       }
     },
-    [toast, t, uploadSingle],
+    [toast, t, uploadSingle]
   );
 
   const removeFile = (fileId: string) => {
-    setMediaFiles(prev => prev.filter(file => file.id !== fileId));
+    setMediaFiles((prev) => prev.filter((file) => file.id !== fileId));
   };
 
   const ALLOWED_MIME_TYPES = {
     images: [
-      'image/jpg',
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/gif',
-      'image/bmp',
-      'image/tiff',
-      'image/svg+xml',
+      "image/jpg",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/bmp",
+      "image/tiff",
+      "image/svg+xml",
     ],
     videos: [
-      'video/mp4',
-      'video/mpeg',
-      'video/ogg',
-      'video/webm',
-      'video/3gpp',
-      'video/quicktime',
-      'video/x-msvideo',
+      "video/mp4",
+      "video/mpeg",
+      "video/ogg",
+      "video/webm",
+      "video/3gpp",
+      "video/quicktime",
+      "video/x-msvideo",
     ],
-    audio: [
-      'audio/mpeg',
-      'audio/wav',
-      'audio/ogg',
-      'audio/webm',
-      'audio/aac',
-    ],
+    audio: ["audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/aac"],
     documents: [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.ms-powerpoint',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-      'text/plain',
-      'text/csv',
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "text/plain",
+      "text/csv",
     ],
     compressed: [
-      'application/zip',
-      'application/x-7z-compressed',
-      'application/x-rar-compressed',
+      "application/zip",
+      "application/x-7z-compressed",
+      "application/x-rar-compressed",
     ],
   };
 
-  const [selectedMedia, setSelectedMedia] = useState<{ url: string; type: string } | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{
+    url: string;
+    type: string;
+  } | null>(null);
   const [isMediaDialogOpen, setIsMediaDialogOpen] = useState(false);
 
   const openMediaDialog = (mediaUrl: string, mimeType: string) => {
@@ -144,22 +154,28 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   };
 
   // ---------------------- Right Column State (Messages) ----------------------
-  const [input, setInput] = useState('');
-  const [currentUserMessage, setCurrentUserMessage] = useState<string | undefined>(undefined);
+  const [input, setInput] = useState("");
+  const [currentUserMessage, setCurrentUserMessage] = useState<
+    string | undefined
+  >(undefined);
 
   const [page, setPage] = useState(1);
   const [allMessages, setAllMessages] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
-  const [loadedMessageIds, setLoadedMessageIds] = useState<Set<string>>(new Set());
+  const [loadedMessageIds, setLoadedMessageIds] = useState<Set<string>>(
+    new Set()
+  );
   const { mutate: removeGroup } = useRemoveGroup();
 
   // ---------------------- Left Column State (Conversations) ----------------------
   const [conversationPage, setConversationPage] = useState(1);
   const [leftConversations, setLeftConversations] = useState<any[]>([]);
-  const [loadedConversationIds, setLoadedConversationIds] = useState<Set<string>>(new Set());
+  const [loadedConversationIds, setLoadedConversationIds] = useState<
+    Set<string>
+  >(new Set());
   const [hasMoreConversations, setHasMoreConversations] = useState(true);
   // Status filter for conversation list
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState("");
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
   // Pass conversationPage to your hook; adjust as needed
@@ -173,16 +189,20 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     if (messageData?.data) {
       if (conversationPage === 1) {
         setLeftConversations(messageData.data);
-        setLoadedConversationIds(new Set(messageData.data.map((msg: any) => msg.id)));
-      }
-      else {
+        setLoadedConversationIds(
+          new Set(messageData.data.map((msg: any) => msg.id))
+        );
+      } else {
         const newConversations = messageData.data.filter(
-          (msg: any) => !loadedConversationIds.has(msg.id),
+          (msg: any) => !loadedConversationIds.has(msg.id)
         );
         if (newConversations.length > 0) {
-          setLeftConversations(prev => [...prev, ...newConversations]);
+          setLeftConversations((prev) => [...prev, ...newConversations]);
           setLoadedConversationIds(
-            new Set([...Array.from(loadedConversationIds), ...newConversations.map((msg: any) => msg.id)]),
+            new Set([
+              ...Array.from(loadedConversationIds),
+              ...newConversations.map((msg: any) => msg.id),
+            ])
           );
         }
       }
@@ -193,10 +213,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   // Filter the left conversations by status
   const filteredGroups = leftConversations.filter((message: any) => {
-    if (status === 'unseen') {
+    if (status === "unseen") {
       return message.unreadMessageCount > 0;
     }
-    if (status === 'seen') {
+    if (status === "seen") {
       return message.unreadMessageCount === 0;
     }
     return true;
@@ -204,7 +224,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   // ---------------------- Left Column: Intersection Observer Setup ----------------------
   const leftScrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const [leftContainer, setLeftContainer] = useState<HTMLDivElement | null>(null);
+  const [leftContainer, setLeftContainer] = useState<HTMLDivElement | null>(
+    null
+  );
   // Use a callback ref to set the left container element
   const setLeftContainerRef = (el: HTMLDivElement | null) => {
     leftScrollContainerRef.current = el;
@@ -220,13 +242,15 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   useEffect(() => {
     if (leftInView && hasMoreConversations && !isFetchingConversations) {
-      setConversationPage(prev => prev + 1);
+      setConversationPage((prev) => prev + 1);
     }
   }, [leftInView, hasMoreConversations, isFetchingConversations]);
 
   // ---------------------- Right Column: Intersection Observer Setup ----------------------
   const messageContainerRef = useRef<HTMLDivElement | null>(null);
-  const [scrollContainer, setScrollContainer] = useState<HTMLDivElement | null>(null);
+  const [scrollContainer, setScrollContainer] = useState<HTMLDivElement | null>(
+    null
+  );
   const setMessageContainer = (el: HTMLDivElement | null) => {
     messageContainerRef.current = el;
     if (el) {
@@ -243,7 +267,11 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { me } = useMe(locale);
   const currentUserId = me?.id;
 
-  const { data: messagesData, isFetching, refetch } = useMessageByGroup({
+  const {
+    data: messagesData,
+    isFetching,
+    refetch,
+  } = useMessageByGroup({
     groupId: currentUserMessage || undefined,
     page,
     take: 15,
@@ -254,23 +282,31 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
       const fetchedMessages = [...messagesData.data].reverse();
       if (page === 1) {
         setAllMessages(fetchedMessages);
-        setLoadedMessageIds(new Set(fetchedMessages.map(msg => msg.id)));
-      }
-      else {
-        const newMessages = fetchedMessages.filter(msg => !loadedMessageIds.has(msg.id));
+        setLoadedMessageIds(new Set(fetchedMessages.map((msg) => msg.id)));
+      } else {
+        const newMessages = fetchedMessages.filter(
+          (msg) => !loadedMessageIds.has(msg.id)
+        );
         if (newMessages.length > 0) {
-          setAllMessages(prev => [...newMessages, ...prev]);
-          setLoadedMessageIds(prev => new Set([...prev, ...newMessages.map(msg => msg.id)]));
+          setAllMessages((prev) => [...newMessages, ...prev]);
+          setLoadedMessageIds(
+            (prev) => new Set([...prev, ...newMessages.map((msg) => msg.id)])
+          );
         }
       }
-      setHasMore(messagesData.meta?.take ? fetchedMessages.length === messagesData.meta.take : false);
+      setHasMore(
+        messagesData.meta?.take
+          ? fetchedMessages.length === messagesData.meta.take
+          : false
+      );
     }
   }, [messagesData, page]);
 
   useEffect(() => {
     if (inView && hasMore && !isFetching) {
-      prevScrollHeightRef.current = messageContainerRef.current?.scrollHeight || 0;
-      setPage(prev => prev + 1);
+      prevScrollHeightRef.current =
+        messageContainerRef.current?.scrollHeight || 0;
+      setPage((prev) => prev + 1);
     }
   }, [inView, hasMore, isFetching]);
 
@@ -279,10 +315,11 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
       return;
     }
     if (page === 1) {
-      messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
-    }
-    else {
-      const diff = messageContainerRef.current.scrollHeight - prevScrollHeightRef.current;
+      messageContainerRef.current.scrollTop =
+        messageContainerRef.current.scrollHeight;
+    } else {
+      const diff =
+        messageContainerRef.current.scrollHeight - prevScrollHeightRef.current;
       messageContainerRef.current.scrollTop += diff;
     }
   }, [allMessages, page]);
@@ -302,7 +339,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const getCurrentUserMessages = (data: any) => {
     setCurrentUserMessage(data.lastMessage.group);
     setMembers(data.members);
-    if (!data.lastMessage.group || currentUserMessage === data.lastMessage.group) {
+    if (
+      !data.lastMessage.group ||
+      currentUserMessage === data.lastMessage.group
+    ) {
       return;
     }
     setPage(1);
@@ -313,7 +353,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setTimeout(() => {
       messageContainerRef.current?.scrollTo({
         top: messageContainerRef.current.scrollHeight,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }, 100);
   };
@@ -324,58 +364,66 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
     const sendFileMessage = (fileId: string) => {
       createMessage(
-        { content: '', group: currentUserMessage as string, mediaFiles: [fileId] },
+        {
+          content: "",
+          group: currentUserMessage as string,
+          mediaFiles: [fileId],
+        },
         {
           onSuccess: () => {
             refetch();
-            queryClient.invalidateQueries({ queryKey: ['messages'] });
+            queryClient.invalidateQueries({ queryKey: ["messages"] });
             refetchConversations();
             scrollToBottom();
           },
-        },
+        }
       );
     };
 
     // Send the text message if there is input
     if (input.trim()) {
       createMessage(
-        { content: input.trim(), group: currentUserMessage as string, mediaFiles: [] },
+        {
+          content: input.trim(),
+          group: currentUserMessage as string,
+          mediaFiles: [],
+        },
         {
           onSuccess: () => {
-            setInput('');
+            setInput("");
             refetch();
-            queryClient.invalidateQueries({ queryKey: ['messages'] });
+            queryClient.invalidateQueries({ queryKey: ["messages"] });
             refetchConversations();
             scrollToBottom();
           },
-        },
+        }
       );
     }
 
     // Send each media file as a separate message
-    mediaFiles.forEach(file => sendFileMessage(file.id));
+    mediaFiles.forEach((file) => sendFileMessage(file.id));
 
     // Clear mediaFiles state after sending
     setMediaFiles([]);
   };
 
   const statusOptions = [
-    { label: t('pages.chat.all'), value: '' },
-    { label: t('pages.chat.seen'), value: 'seen' },
-    { label: t('pages.chat.unseen'), value: 'unseen' },
+    { label: t("pages.chat.all"), value: "" },
+    { label: t("pages.chat.seen"), value: "seen" },
+    { label: t("pages.chat.unseen"), value: "unseen" },
   ];
 
-  moment.locale(locale === 'ar' ? 'ar' : 'en');
+  moment.locale(locale === "ar" ? "ar" : "en");
 
   // Updated message handler using useCallback to capture currentUserMessage
   const handleNewMessage = useCallback(
     (newMessage: any) => {
       // If the open chat is the same as the new message's group, append the new message to the messages list
-      if (newMessage.group.id === currentUserMessage) {
-        setAllMessages(prevMessages => [...prevMessages, newMessage]);
+      if (newMessage.group === currentUserMessage) {
+        setAllMessages((prevMessages) => [...prevMessages, newMessage]);
       }
     },
-    [currentUserMessage],
+    [currentUserMessage]
   );
 
   // Register the updated message handler so that it always uses the latest currentUserMessage
@@ -383,16 +431,13 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setMessageHandler(handleNewMessage);
   }, [handleNewMessage, setMessageHandler]);
 
-  const handelGroupMessage = useCallback(
-    (group: any) => {
-      setLeftConversations((prevConversations) => {
-        return prevConversations.map(conv =>
-          conv.lastMessage.group === group.id ? group : conv,
-        );
-      });
-    },
-    [],
-  );
+  const handelGroupMessage = useCallback((group: any) => {
+    setLeftConversations((prevConversations) => {
+      return prevConversations.map((conv) =>
+        conv.lastMessage.group === group.id ? group : conv
+      );
+    });
+  }, []);
 
   useEffect(() => {
     setGroupHandler(handelGroupMessage);
@@ -405,7 +450,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
     removeGroup(deleteGroupId, {
       onSuccess: () => {
-        setLeftConversations(prev => prev.filter(conv => conv.lastMessage.group !== deleteGroupId));
+        setLeftConversations((prev) =>
+          prev.filter((conv) => conv.lastMessage.group !== deleteGroupId)
+        );
 
         // Ensure state resets correctly
         if (currentUserMessage === deleteGroupId) {
@@ -422,7 +469,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   useEffect(() => {
     const handleDeleteGroup = (groupDelete: any) => {
-      setLeftConversations(prev => prev.filter(conv => conv.lastMessage.group !== groupDelete.id));
+      setLeftConversations((prev) =>
+        prev.filter((conv) => conv.lastMessage.group !== groupDelete.id)
+      );
 
       if (currentUserMessage === groupDelete.id) {
         setCurrentUserMessage(undefined);
@@ -438,25 +487,30 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const handleDeleteMessage = (messageId: string) => {
     removeGroupMessage(messageId, {
       onSuccess: () => {
-        setAllMessages(prev => prev.filter(msg => msg.id !== messageId));
+        setAllMessages((prev) => prev.filter((msg) => msg.id !== messageId));
 
         // Emit socket event to notify others of the deletion
-        useSocketStore.getState().socket?.emit('deleteMessage', { messageId });
+        useSocketStore.getState().socket?.emit("deleteMessage", { messageId });
       },
     });
   };
 
   useEffect(() => {
     const handleDeleteGroupMessage = (deletedMessage: any) => {
-      setAllMessages(prev => prev.filter(msg => msg.id !== deletedMessage.id));
+      setAllMessages((prev) =>
+        prev.filter((msg) => msg.id !== deletedMessage.id)
+      );
     };
 
     setDeleteGroupMessageHandler(handleDeleteGroupMessage);
   }, [setDeleteGroupMessageHandler]);
 
   useEffect(() => {
-    const handleUserStatusChanged = (status: { user: string; isConnected: boolean }) => {
-      setUserStatus(prevStatus => ({
+    const handleUserStatusChanged = (status: {
+      user: string;
+      isConnected: boolean;
+    }) => {
+      setUserStatus((prevStatus) => ({
         ...prevStatus,
         [status.user]: status.isConnected, // Update user status in state
       }));
@@ -475,10 +529,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
       <div className="w-2/5">
         <Header
-          title={t('components.table.fields.messages')}
+          title={t("components.table.fields.messages")}
           locale={locale}
           className="border-b border-[#F2F4F7] bg-white"
-          type={currentUserMessage ? 'back' : undefined}
+          type={currentUserMessage ? "back" : undefined}
           onButtonClick={() => {
             setCurrentUserMessage(undefined);
             setAllMessages([]);
@@ -489,7 +543,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
         <div className="my-4 flex items-center justify-between px-6">
           <StatusFilter
-            title={t('components.table.fields.filter_by_status')}
+            title={t("components.table.fields.filter_by_status")}
             status={status}
             setStatus={setStatus}
             options={statusOptions}
@@ -513,7 +567,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     Confirm Deletion
                   </AlertDialog.Title>
                   <AlertDialog.Description className="mt-2 text-sm text-gray-600">
-                    Are you sure you want to delete this conversation? This action cannot be undone.
+                    Are you sure you want to delete this conversation? This
+                    action cannot be undone.
                   </AlertDialog.Description>
 
                   <div className="mt-4 flex justify-end gap-2">
@@ -535,54 +590,59 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
               </AlertDialog.Portal>
             </AlertDialog.Root>
           )}
-
         </div>
 
         {/* The conversation list container uses its own ref and observer */}
-        <div ref={setLeftContainerRef} className="h-[75vh] w-full overflow-auto px-6 py-[28px]">
+        <div
+          ref={setLeftContainerRef}
+          className="h-[75vh] w-full overflow-auto px-6 py-[28px]"
+        >
           {isFiltering ? (
             <div>
               <Spinner />
             </div>
           ) : (
             <div>
-
-              {filteredGroups && filteredGroups.length > 0
-                ? (
-                    filteredGroups.map((message: any) => (
-                      <Message
-                        key={message?.lastMessage?.id}
-                        sender={
-                          message?.members[1]?.isDeleted
-                            ? 'Deleted User'
-                            : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
-                        }
-                        message={
-                          message?.lastMessage?.user?.id === me?.id
-                            ? `you: ${message?.lastMessage?.content}`
-                            : message?.lastMessage?.content
-                        }
-                        timestamp={moment(message?.lastMessage?.createdAt).fromNow()}
-                        avatar={message?.members[1]?.avatar}
-                        status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
-                        onclick={() => getCurrentUserMessages(message)}
-                        unreadMessageCount={message?.unreadMessageCount}
-                        isActive={currentUserMessage === message?.lastMessage?.group} // Highlight active conversation
-                      />
-
-                    ))
-                  )
-                : (
-                    <div className="flex h-full flex-col items-center justify-center gap-2 p-5">
-                      <NoMessage />
-                      <div className="text-2xl font-semibold text-[#1A1A1E]">
-                        {t('pages.chat.no_messages')}
-                      </div>
-                    </div>
-                  )}
+              {filteredGroups && filteredGroups.length > 0 ? (
+                filteredGroups.map((message: any) => (
+                  <Message
+                    key={message?.lastMessage?.id}
+                    sender={
+                      message?.members[1]?.isDeleted
+                        ? "Deleted User"
+                        : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                    }
+                    message={
+                      message?.lastMessage?.user?.id === me?.id
+                        ? `you: ${message?.lastMessage?.content}`
+                        : message?.lastMessage?.content
+                    }
+                    timestamp={moment(
+                      message?.lastMessage?.createdAt
+                    ).fromNow()}
+                    avatar={message?.members[1]?.avatar}
+                    status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
+                    onclick={() => getCurrentUserMessages(message)}
+                    unreadMessageCount={message?.unreadMessageCount}
+                    isActive={
+                      currentUserMessage === message?.lastMessage?.group
+                    } // Highlight active conversation
+                  />
+                ))
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-2 p-5">
+                  <NoMessage />
+                  <div className="text-2xl font-semibold text-[#1A1A1E]">
+                    {t("pages.chat.no_messages")}
+                  </div>
+                </div>
+              )}
               {hasMoreConversations && !isFetchingConversations && (
-                <div ref={leftLoadingRef} className="text-center text-sm text-gray-500">
-                  {t('pages.chat.loading_messages')}
+                <div
+                  ref={leftLoadingRef}
+                  className="text-center text-sm text-gray-500"
+                >
+                  {t("pages.chat.loading_messages")}
                 </div>
               )}
             </div>
@@ -596,48 +656,64 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
           <div className="flex h-[calc(100vh-88px)] flex-col bg-[#F9FAFB]">
             <div className="flex items-center justify-between border-b border-[#F2F4F7] bg-white px-6 py-3">
               <div className="flex items-center gap-2">
-                <img src={members[1]?.avatar} alt="avatar" className="size-10 rounded-full" />
+                <img
+                  src={members[1]?.avatar}
+                  alt="avatar"
+                  className="size-10 rounded-full"
+                />
                 <div className="text-lg font-semibold text-[#344054]">
-                  {members[1]?.firstName}
-                  {' '}
-                  {members[1]?.lastName}
+                  {members[1]?.firstName} {members[1]?.lastName}
                 </div>
               </div>
             </div>
 
             {/* The messages container uses its own ref and observer */}
-            <div ref={setMessageContainer} className="flex-1 overflow-y-auto px-6 py-4">
+            <div
+              ref={setMessageContainer}
+              className="flex-1 overflow-y-auto px-6 py-4"
+            >
               {hasMore && !isFetching && (
-                <div ref={loadingRef} className="text-center text-sm text-gray-500">
-                  {t('pages.chat.loading_messages')}
+                <div
+                  ref={loadingRef}
+                  className="text-center text-sm text-gray-500"
+                >
+                  {t("pages.chat.loading_messages")}
                 </div>
               )}
               {allMessages.map((message, index) => {
-                const messageDate = moment(message.createdAt).format('YYYY-MM-DD');
-                const prevMessageDate
-                        = index > 0 ? moment(allMessages[index - 1].createdAt).format('YYYY-MM-DD') : null;
+                const messageDate = moment(message.createdAt).format(
+                  "YYYY-MM-DD"
+                );
+                const prevMessageDate =
+                  index > 0
+                    ? moment(allMessages[index - 1].createdAt).format(
+                        "YYYY-MM-DD"
+                      )
+                    : null;
                 const showDateSeparator = messageDate !== prevMessageDate;
                 return (
                   <React.Fragment key={message.id}>
                     {showDateSeparator && (
                       <div className="mb-3 text-center text-sm text-gray-500">
-                        {moment(message.createdAt).format('LL')}
+                        {moment(message.createdAt).format("LL")}
                       </div>
                     )}
                     <div
                       className={`flex w-full ${
-                        message.user.id === currentUserId ? 'justify-end' : 'justify-start'
+                        message.user.id === currentUserId
+                          ? "justify-end"
+                          : "justify-start"
                       }`}
                     >
                       <div
                         className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${
                           message.user.id === currentUserId
-                            ? 'bg-[#5E9EA6] text-white'
-                            : 'bg-[#F2F4F7] text-[#667085]'
+                            ? "bg-[#5E9EA6] text-white"
+                            : "bg-[#F2F4F7] text-[#667085]"
                         }`}
                       >
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/\//g, '\n')}
+                          {message?.content?.replace(/\//g, "\n")}
                         </div>
 
                         {message.mediaFiles?.length > 0 && (
@@ -645,7 +721,9 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                             {message.mediaFiles.map((item: any) => {
                               const { mimeType, filePath } = item;
 
-                              if (ALLOWED_MIME_TYPES.images.includes(mimeType)) {
+                              if (
+                                ALLOWED_MIME_TYPES.images.includes(mimeType)
+                              ) {
                                 return (
                                   <div>
                                     <img
@@ -653,61 +731,90 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                       src={filePath}
                                       alt="Uploaded file"
                                       className="size-20 rounded object-cover"
-                                      onClick={() => openMediaDialog(filePath, mimeType)}
+                                      onClick={() =>
+                                        openMediaDialog(filePath, mimeType)
+                                      }
                                     />
-                                    <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
+                                    <Dialog
+                                      open={isMediaDialogOpen}
+                                      onOpenChange={setIsMediaDialogOpen}
+                                    >
                                       <DialogContent className="fixed left-1/2 top-1/2 z-50 w-auto max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-4 shadow-lg">
-                                        {selectedMedia && (
-                                          selectedMedia.type.startsWith('image/')
-                                            ? (
-                                                <img src={selectedMedia.url} alt="Full view" className="max-h-[80vh] max-w-full rounded-lg" />
-                                              )
-                                            : selectedMedia.type.startsWith('video/')
-                                              ? (
-                                                  <video controls className="max-h-[80vh] max-w-full rounded-lg">
-                                                    <source src={selectedMedia.url} type={selectedMedia.type} />
-                                                  </video>
-                                                )
-                                              : null
-                                        )}
+                                        {selectedMedia &&
+                                          (selectedMedia.type.startsWith(
+                                            "image/"
+                                          ) ? (
+                                            <img
+                                              src={selectedMedia.url}
+                                              alt="Full view"
+                                              className="max-h-[80vh] max-w-full rounded-lg"
+                                            />
+                                          ) : selectedMedia.type.startsWith(
+                                              "video/"
+                                            ) ? (
+                                            <video
+                                              controls
+                                              className="max-h-[80vh] max-w-full rounded-lg"
+                                            >
+                                              <source
+                                                src={selectedMedia.url}
+                                                type={selectedMedia.type}
+                                              />
+                                            </video>
+                                          ) : null)}
                                       </DialogContent>
                                     </Dialog>
-
                                   </div>
                                 );
-                              }
-                              else if (ALLOWED_MIME_TYPES.videos.includes(mimeType)) {
+                              } else if (
+                                ALLOWED_MIME_TYPES.videos.includes(mimeType)
+                              ) {
                                 return (
                                   <div>
                                     <video
                                       key={filePath}
                                       controls
                                       className="size-40 rounded object-cover"
-                                      onClick={() => openMediaDialog(filePath, mimeType)}
+                                      onClick={() =>
+                                        openMediaDialog(filePath, mimeType)
+                                      }
                                     >
                                       <source src={filePath} type={mimeType} />
                                     </video>
-                                    <Dialog open={isMediaDialogOpen} onOpenChange={setIsMediaDialogOpen}>
+                                    <Dialog
+                                      open={isMediaDialogOpen}
+                                      onOpenChange={setIsMediaDialogOpen}
+                                    >
                                       <DialogContent className="fixed left-1/2 top-1/2 z-50 w-auto max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-4 shadow-lg">
-                                        {selectedMedia && (
-                                          selectedMedia.type.startsWith('image/')
-                                            ? (
-                                                <img src={selectedMedia.url} alt="Full view" className="max-h-[80vh] max-w-full rounded-lg" />
-                                              )
-                                            : selectedMedia.type.startsWith('video/')
-                                              ? (
-                                                  <video controls className="max-h-[80vh] max-w-full rounded-lg">
-                                                    <source src={selectedMedia.url} type={selectedMedia.type} />
-                                                  </video>
-                                                )
-                                              : null
-                                        )}
+                                        {selectedMedia &&
+                                          (selectedMedia.type.startsWith(
+                                            "image/"
+                                          ) ? (
+                                            <img
+                                              src={selectedMedia.url}
+                                              alt="Full view"
+                                              className="max-h-[80vh] max-w-full rounded-lg"
+                                            />
+                                          ) : selectedMedia.type.startsWith(
+                                              "video/"
+                                            ) ? (
+                                            <video
+                                              controls
+                                              className="max-h-[80vh] max-w-full rounded-lg"
+                                            >
+                                              <source
+                                                src={selectedMedia.url}
+                                                type={selectedMedia.type}
+                                              />
+                                            </video>
+                                          ) : null)}
                                       </DialogContent>
                                     </Dialog>
                                   </div>
                                 );
-                              }
-                              else if (ALLOWED_MIME_TYPES.videos.includes(mimeType)) {
+                              } else if (
+                                ALLOWED_MIME_TYPES.videos.includes(mimeType)
+                              ) {
                                 // Show Videos
                                 return (
                                   <video
@@ -719,17 +826,24 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                     Your browser does not support the video tag.
                                   </video>
                                 );
-                              }
-                              else if (ALLOWED_MIME_TYPES.audio.includes(mimeType)) {
+                              } else if (
+                                ALLOWED_MIME_TYPES.audio.includes(mimeType)
+                              ) {
                                 // Show Audio Files
                                 return (
-                                  <audio key={filePath} controls className="mt-2">
+                                  <audio
+                                    key={filePath}
+                                    controls
+                                    className="mt-2"
+                                  >
                                     <source src={filePath} type={mimeType} />
-                                    Your browser does not support the audio element.
+                                    Your browser does not support the audio
+                                    element.
                                   </audio>
                                 );
-                              }
-                              else if (ALLOWED_MIME_TYPES.documents.includes(mimeType)) {
+                              } else if (
+                                ALLOWED_MIME_TYPES.documents.includes(mimeType)
+                              ) {
                                 // Show Documents & Text Files
                                 return (
                                   <a
@@ -739,13 +853,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                     rel="noopener noreferrer"
                                     className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200"
                                   >
-                                    📄
-                                    {' '}
-                                    {filePath.split('/').pop()}
+                                    📄 {filePath.split("/").pop()}
                                   </a>
                                 );
-                              }
-                              else if (ALLOWED_MIME_TYPES.compressed.includes(mimeType)) {
+                              } else if (
+                                ALLOWED_MIME_TYPES.compressed.includes(mimeType)
+                              ) {
                                 // Show Compressed Files
                                 return (
                                   <a
@@ -755,13 +868,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                     rel="noopener noreferrer"
                                     className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200"
                                   >
-                                    📦
-                                    {' '}
-                                    {filePath.split('/').pop()}
+                                    📦 {filePath.split("/").pop()}
                                   </a>
                                 );
-                              }
-                              else {
+                              } else {
                                 // Show Unsupported File Types
                                 return (
                                   <a
@@ -771,9 +881,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                     rel="noopener noreferrer"
                                     className="flex items-center rounded-md border bg-red-100 p-2 text-red-600 hover:bg-red-200"
                                   >
-                                    ❌ Unsupported File:
-                                    {' '}
-                                    {filePath.split('/').pop()}
+                                    ❌ Unsupported File:{" "}
+                                    {filePath.split("/").pop()}
                                   </a>
                                 );
                               }
@@ -781,11 +890,17 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                           </div>
                         )}
 
-                        <div className={`mt-2 text-xxs ltr:text-right rtl:text-left ${message.user.id === currentUserId
-                          ? ' text-white'
-                          : ' text-[#969696]'}`}
+                        <div
+                          className={`mt-2 text-xxs ltr:text-right rtl:text-left ${
+                            message.user.id === currentUserId
+                              ? " text-white"
+                              : " text-[#969696]"
+                          }`}
                         >
-                          {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(message.createdAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                         </div>
 
                         {message.user.id === currentUserId && (
@@ -796,9 +911,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                             <Delete />
                           </div>
                         )}
-
                       </div>
-
                     </div>
                   </React.Fragment>
                 );
@@ -811,45 +924,57 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                 {mediaFiles.map(({ id, filePath, mimeType }) => (
                   <div key={id} className="relative flex flex-col items-center">
                     {/* Display Images */}
-                    {mimeType.startsWith('image/') && (
-                      <img src={filePath} alt="Preview" className="size-20 cursor-pointer rounded object-cover transition duration-200 hover:opacity-75" />
+                    {mimeType.startsWith("image/") && (
+                      <img
+                        src={filePath}
+                        alt="Preview"
+                        className="size-20 cursor-pointer rounded object-cover transition duration-200 hover:opacity-75"
+                      />
                     )}
 
                     {/* Display Videos */}
-                    {mimeType.startsWith('video/') && (
+                    {mimeType.startsWith("video/") && (
                       <video controls className="size-40 rounded">
                         <source src={filePath} type={mimeType} />
                       </video>
                     )}
 
                     {/* Display Audio */}
-                    {mimeType.startsWith('audio/') && (
+                    {mimeType.startsWith("audio/") && (
                       <audio controls className="mt-2">
                         <source src={filePath} type={mimeType} />
                       </audio>
                     )}
 
                     {/* Display Documents */}
-                    {mimeType.includes('pdf') || mimeType.includes('msword') || mimeType.includes('spreadsheet') || mimeType.includes('presentation') || mimeType.includes('text')
-                      ? (
-                          <a href={filePath} target="_blank" rel="noopener noreferrer" className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200">
-                            📄
-                            {' '}
-                            {filePath.split('/').pop()}
-                          </a>
-                        )
-                      : null}
+                    {mimeType.includes("pdf") ||
+                    mimeType.includes("msword") ||
+                    mimeType.includes("spreadsheet") ||
+                    mimeType.includes("presentation") ||
+                    mimeType.includes("text") ? (
+                      <a
+                        href={filePath}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center rounded-md border bg-gray-100 p-2 hover:bg-gray-200"
+                      >
+                        📄 {filePath.split("/").pop()}
+                      </a>
+                    ) : null}
 
                     {/* Display ZIP & Compressed Files */}
-                    {mimeType.includes('zip') || mimeType.includes('x-7z-compressed') || mimeType.includes('x-rar-compressed')
-                      ? (
-                          <a href={filePath} target="_blank" rel="noopener noreferrer" className="flex items-center rounded-md border bg-blue-100 p-2 hover:bg-blue-200">
-                            📦
-                            {' '}
-                            {filePath.split('/').pop()}
-                          </a>
-                        )
-                      : null}
+                    {mimeType.includes("zip") ||
+                    mimeType.includes("x-7z-compressed") ||
+                    mimeType.includes("x-rar-compressed") ? (
+                      <a
+                        href={filePath}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center rounded-md border bg-blue-100 p-2 hover:bg-blue-200"
+                      >
+                        📦 {filePath.split("/").pop()}
+                      </a>
+                    ) : null}
 
                     {/* Delete Button */}
                     <button
@@ -869,14 +994,14 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
               <div className="flex w-full gap-3 bg-white px-6 py-4">
                 <textarea
                   value={input}
-                  onChange={e => setInput(e.target.value)}
+                  onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault(); // Prevents Shift+Enter from sending
                       sendMessages();
                     }
                   }}
-                  placeholder={t('pages.chat.start_conversation')}
+                  placeholder={t("pages.chat.start_conversation")}
                   className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
                   rows={1}
                 />
@@ -895,25 +1020,22 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     className="hidden"
                     onChange={uploadFile}
                   />
-                  <button onClick={sendMessages} className="bg-white py-4 rtl:rotate-180" disabled={uploading}>
-                    {uploading
-                      ? (
-                          <Spinner />
-                        )
-                      : (
-                          <SendMessage />
-                        )}
+                  <button
+                    onClick={sendMessages}
+                    className="bg-white py-4 rtl:rotate-180"
+                    disabled={uploading}
+                  >
+                    {uploading ? <Spinner /> : <SendMessage />}
                   </button>
                 </div>
               </div>
-
             </div>
           </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center bg-[#F9FAFB]">
             <NoConversation />
             <div className="text-base font-normal text-[#475467]">
-              {t('pages.chat.no_conversation')}
+              {t("pages.chat.no_conversation")}
             </div>
           </div>
         )}

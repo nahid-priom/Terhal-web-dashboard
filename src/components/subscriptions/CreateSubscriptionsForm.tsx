@@ -1,34 +1,37 @@
-'use client';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import React from 'react';
-import { useForm } from 'react-hook-form';
+"use client";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import React from "react";
+import { useForm } from "react-hook-form";
 
-import DatePickerField from '@/components/common/datePickerField';
-import FloatingInputField from '@/components/common/floatingInputField';
-import { Form } from '@/components/common/form';
-import { useToast } from '@/components/hooks/common/use-toast';
-import { useCreateSubscription } from '@/components/hooks/subscriptions/useCreateSubscription';
-import CreateSubscriptionSchema from '@/validations/CreateSubscriptionSchema';
+import DatePickerField from "@/components/common/datePickerField";
+import FloatingInputField from "@/components/common/floatingInputField";
+import { Form } from "@/components/common/form";
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useCreateSubscription } from "@/components/hooks/subscriptions/useCreateSubscription";
+import CreateSubscriptionSchema from "@/validations/CreateSubscriptionSchema";
 
-import { Button } from '../common/button';
+import { Button } from "../common/button";
 
 interface CreateSubscriptionsFormProps {
   agencyId: string;
   locale: string;
 }
 
-export default function CreateAgenciesForm({ agencyId, locale }: CreateSubscriptionsFormProps) {
+export default function CreateAgenciesSubscriptionForm({
+  agencyId,
+  locale,
+}: CreateSubscriptionsFormProps) {
   const createSubscription = useCreateSubscription(agencyId);
   const router = useRouter();
   const { toast } = useToast();
 
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
 
   const onSubmit = async (formValues: any) => {
     const formatDate = (date: Date) => {
-      return date.toISOString().split('T')[0];
+      return date.toISOString().split("T")[0];
     };
 
     const dataToSend = {
@@ -39,12 +42,15 @@ export default function CreateAgenciesForm({ agencyId, locale }: CreateSubscript
 
     try {
       await createSubscription.mutateAsync(dataToSend);
-      router.push(`/${locale}/panel/agencies`);
-    }
-    catch (error: any) {
+      router.push(`/${locale}/panel/agencies/${agencyId}`);
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.errors?.[0] ||
+        error?.response?.data?.error ||
+        "An error occurred";
       toast({
-        variant: 'error',
-        description: error?.response?.data?.error,
+        variant: "error",
+        description: errorMessage,
       });
     }
   };
@@ -52,45 +58,55 @@ export default function CreateAgenciesForm({ agencyId, locale }: CreateSubscript
   const form = useForm({
     resolver: yupResolver(CreateSubscriptionSchema(t)),
     defaultValues: {
-      price: undefined,
+      price: null as unknown as number,
       startDate: new Date(),
       endDate: new Date(),
-      notes: '',
+      notes: "",
     },
+    mode: "onChange",
   });
+
+  const startDate = form.watch("startDate");
+
+  const onError = (errors: any) => {
+    const errorMessages = Object.values(errors).map(
+      (error: any) => error.message
+    );
+    if (errorMessages.length > 0) {
+      toast({
+        variant: "error",
+        description: errorMessages[0],
+      });
+    }
+    console.log("Form Validation Errors:", errors);
+  };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
       <Form {...form}>
-
         <form
           action=""
           className="w-full space-y-4 p-6"
-          onSubmit={form.handleSubmit(onSubmit, (errors) => {
-            console.log('Form Validation Errors:', errors);
-          })}
+          onSubmit={form.handleSubmit(onSubmit, onError)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-            <div>{t('pages.subscription.create_subscription')}</div>
+            <div>{t("pages.subscription.create_subscription")}</div>
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                onClick={() => router.push(`/${locale}/panel/agencies/${agencyId}`)}
+                onClick={() =>
+                  router.push(`/${locale}/panel/agencies/${agencyId}`)
+                }
               >
-                {t('common.buttons.cancel')}
+                {t("common.buttons.cancel")}
               </Button>
-              <Button
-                type="submit"
-              >
-                {t('common.buttons.create')}
-              </Button>
+              <Button type="submit">{t("common.buttons.create")}</Button>
             </div>
           </div>
           <div className="w-full lg:w-1/2">
-
             <div className="mb-4">
               <DatePickerField
-                label={t('components.table.fields.start_date')}
+                label={t("components.table.fields.start_date")}
                 name="startDate"
                 form={form}
                 locale={locale}
@@ -100,28 +116,29 @@ export default function CreateAgenciesForm({ agencyId, locale }: CreateSubscript
 
             <div className="mb-4">
               <DatePickerField
-                label={t('components.table.fields.end_date')}
+                label={t("components.table.fields.end_date")}
                 name="endDate"
                 form={form}
                 locale={locale}
-                minDate={new Date()}
+                minDate={startDate}
               />
             </div>
 
             <div className="mb-4">
               <FloatingInputField
-                label={t('components.table.fields.amount')}
+                label={t("components.table.fields.amount")}
                 placeholder=" "
                 form={form}
                 name="price"
                 locale={locale}
+                type="number"
               />
             </div>
 
             <div className="mb-4">
               <textarea
-                {...form.register('notes')}
-                placeholder={t('components.table.fields.note')}
+                {...form.register("notes")}
+                placeholder={t("components.table.fields.note")}
                 className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
                 rows={5}
               />

@@ -1,17 +1,17 @@
-'use client';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import React from 'react';
+"use client";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import React from "react";
 
-import { useRequest } from '@/components/hooks/requests/useRequest';
-import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
+import { useRequest } from "@/components/hooks/requests/useRequest";
+import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 
 import {
   Departure,
   RoundTrip,
   // If you have a round-trip icon, import it here:
   // RoundTripIcon,
-} from '../icons';
+} from "../icons";
 
 export default function RequestProfile({
   requestId,
@@ -20,7 +20,7 @@ export default function RequestProfile({
   requestId: string;
   locale: string;
 }) {
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const { data: request } = useRequest(requestId);
 
   // For traveler types
@@ -35,9 +35,9 @@ export default function RequestProfile({
     travelerLabels.push(
       `${adultCount} ${
         adultCount === 1
-          ? t('components.table.fields.adult_type') // singular
-          : t('components.table.fields.adults_type') // plural (ensure you have this in translations)
-      }`,
+          ? t("components.table.fields.adult_type") // singular
+          : t("components.table.fields.adults_type") // plural (ensure you have this in translations)
+      }`
     );
   }
 
@@ -45,9 +45,9 @@ export default function RequestProfile({
     travelerLabels.push(
       `${childCount} ${
         childCount === 1
-          ? t('components.table.fields.child_type') // singular
-          : t('components.table.fields.children_type') // plural
-      }`,
+          ? t("components.table.fields.child_type") // singular
+          : t("components.table.fields.children_type") // plural
+      }`
     );
   }
 
@@ -55,19 +55,17 @@ export default function RequestProfile({
     travelerLabels.push(
       `${infantCount} ${
         infantCount === 1
-          ? t('components.table.fields.infant_type') // singular
-          : t('components.table.fields.infants_type') // plural
-      }`,
+          ? t("components.table.fields.infant_type") // singular
+          : t("components.table.fields.infants_type") // plural
+      }`
     );
   }
 
   return (
     <div className="mb-8 flex flex-col justify-between rounded-xl bg-[#F9FAFB] p-3 lg:flex-row lg:px-5 lg:py-3">
-      <div
-        className="flex w-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3 lg:w-1/5  lg:flex-col lg:justify-center"
-      >
+      <div className="flex w-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3 lg:w-1/5  lg:flex-col lg:justify-center">
         <Image
-          src={request?.user?.avatar || '/images/no-image-placeholder.jpg'}
+          src={request?.user?.avatar || "/images/no-image-placeholder.jpg"}
           alt="upload"
           height={100}
           width={100}
@@ -75,9 +73,7 @@ export default function RequestProfile({
         />
         <div>
           <div className="text-center text-lg font-medium text-[#344054] lg:mb-3 lg:mt-2">
-            {request?.user.firstName}
-            {' '}
-            {request?.user.lastName}
+            {request?.user.firstName} {request?.user.lastName}
           </div>
           <div className="flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
             <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
@@ -93,28 +89,24 @@ export default function RequestProfile({
       <div className="flex w-full flex-col  gap-3.5">
         {/* Origin & Destination */}
         <div className="flex items-center gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
-          {(request?.offerType === 'flightOnly' || request?.offerType === 'fullPackage') && (
+          {(request?.offerType === "flightOnly" ||
+            request?.offerType === "fullPackage") && (
             <div>
               <div className="text-base font-medium text-[#1A1A1E]">
                 {request?.from?.code}
               </div>
               <div className="text-base font-normal text-[#51525C]">
-                {locale === 'ar' ? request?.from?.labelAr : request?.from?.label}
+                {locale === "ar"
+                  ? request?.from?.labelAr
+                  : request?.from?.label}
               </div>
             </div>
           )}
 
-          {(request?.offerType === 'flightOnly' || request?.offerType === 'fullPackage') && (
+          {(request?.offerType === "flightOnly" ||
+            request?.offerType === "fullPackage") && (
             <div className="rtl:rotate-180">
-              {
-                request?.roundTrip
-                  ? (
-                      <RoundTrip />
-                    )
-                  : (
-                      <Departure />
-                    )
-              }
+              {request?.roundTrip ? <RoundTrip /> : <Departure />}
             </div>
           )}
 
@@ -123,63 +115,88 @@ export default function RequestProfile({
               {request?.to?.code}
             </div>
             <div className="text-base font-normal text-[#51525C]">
-              {locale === 'ar' ? request?.to?.labelAr : request?.to?.label}
+              {locale === "ar" ? request?.to?.labelAr : request?.to?.label}
             </div>
           </div>
         </div>
 
         {/* Dates & Traveler info */}
         <div className="grid grid-cols-4 lg:gap-4">
+          {request?.dateOption === "MONTH_DURATION" && (
+            <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+              <div className="mb-1 text-base font-normal text-[#667085]">
+                {t("components.table.fields.month")}
+              </div>
+              <div className="text-lg font-medium text-[#3F3F46]">
+                {request.month}
+              </div>
+            </div>
+          )}
+
+          {request?.dateOption === "MONTH_DURATION" && (
+            <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+              <div className="mb-1 text-base font-normal text-[#667085]">
+                {t("components.table.fields.durationInDays")}
+              </div>
+              <div className="text-lg font-medium text-[#3F3F46]">
+                {request.durationInDays}
+              </div>
+            </div>
+          )}
+
+          {request?.dateOption === "EXACT_DATES" && (
+            <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+              <div className="mb-1 text-base font-normal text-[#667085]">
+                {t("components.table.fields.start_date")}
+              </div>
+              <div className="text-lg font-medium text-[#3F3F46]">
+                {request?.startDate
+                  ? dateWithMonthFormatterLocale(
+                      new Date(request.startDate ?? new Date().toString()),
+                      locale
+                    )
+                  : "Not Yet"}
+              </div>
+            </div>
+          )}
+          {request?.dateOption === "EXACT_DATES" && (
+            <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+              <div className="mb-1 text-base font-normal text-[#667085]">
+                {t("components.table.fields.end_date")}
+              </div>
+              <div className="text-lg font-medium text-[#3F3F46]">
+                {request?.endDate
+                  ? dateWithMonthFormatterLocale(
+                      new Date(request.endDate ?? new Date().toString()),
+                      locale
+                    )
+                  : "Not Yet"}
+              </div>
+            </div>
+          )}
+
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
             <div className="mb-1 text-base font-normal text-[#667085]">
-              {t('components.table.fields.start_date')}
+              {t("components.table.fields.numberOfTravelers")}
             </div>
             <div className="text-lg font-medium text-[#3F3F46]">
-              {request?.startDate
-                ? dateWithMonthFormatterLocale(
-                  new Date(request.startDate ?? new Date().toString()),
-                  locale,
-                )
-                : 'Not Yet'}
+              {travelerLabels.join(", ")}
             </div>
           </div>
 
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
             <div className="mb-1 text-base font-normal text-[#667085]">
-              {t('components.table.fields.end_date')}
+              {t("components.table.fields.package_type")}
             </div>
             <div className="text-lg font-medium text-[#3F3F46]">
-              {request?.endDate
-                ? dateWithMonthFormatterLocale(
-                  new Date(request.endDate ?? new Date().toString()),
-                  locale,
-                )
-                : 'Not Yet'}
-            </div>
-          </div>
-
-          <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
-            <div className="mb-1 text-base font-normal text-[#667085]">
-              {t('components.table.fields.numberOfTravelers')}
-            </div>
-            <div className="text-lg font-medium text-[#3F3F46]">
-              {travelerLabels.join(', ')}
-            </div>
-          </div>
-
-          <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
-            <div className="mb-1 text-base font-normal text-[#667085]">
-              {t('components.table.fields.package_type')}
-            </div>
-            <div className="text-lg font-medium text-[#3F3F46]">
-              {request?.offerType === 'hotelOnly' && (
-                <div>{t('components.table.fields.only_hotel')}</div>
+              {request?.offerType === "hotelOnly" && (
+                <div>{t("components.table.fields.only_hotel")}</div>
               )}
-              {request?.offerType === 'flightOnly' && (
-                <div>{t('components.table.fields.only_flight')}</div>
+              {request?.offerType === "flightOnly" && (
+                <div>{t("components.table.fields.only_flight")}</div>
               )}
-              {request?.offerType === 'fullPackage' && (
-                <div>{t('components.table.fields.full_package')}</div>
+              {request?.offerType === "fullPackage" && (
+                <div>{t("components.table.fields.full_package")}</div>
               )}
             </div>
           </div>

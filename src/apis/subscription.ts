@@ -123,19 +123,35 @@ export default class Subscriptions {
     return this.axiosInstance.post<IGetSubscriptionSchema>('/subscriptions/list', payload);
   }
 
+  async getAgencySubscriptionList(payload: IGetSubscriptionListProps, userId: string) {
+    return this.axiosInstance.post<IGetSubscriptionSchema>(`/subscriptions/${userId}/history`, payload);
+  }
+
   async createSubscription(payload: ICreateSubscription, userId: string) {
     return this.axiosInstance.post<ICreateSubscriptionResp>(`/subscriptions/${userId}`, payload);
   }
 
-  async getActiveSubscription() {
+  async getActiveSubscription(userId: string) {
+    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/active`);
+  }
+
+   async getCurrentSubscription(userId: string) {
+    return this.axiosInstance.get<ICreateSubscriptionResp>(`/subscriptions/${userId}`);
+  }
+
+  async getCurrentAgencyActiveSubscription() {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/active`);
   }
 
-  async getHistorySubscription() {
-    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/history`);
+  async getHistorySubscription(payload: IGetSubscriptionListProps) {
+    return this.axiosInstance.post<IGetSubscriptionSchema>(`/subscriptions/history`, payload);
   }
 
-  async getAgencyHistorySubscription(userId: string) {
-    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/history`);
+  async updateSubscription(id: string) {
+    return this.axiosInstance.put<any>(`/subscriptions/${id}/approve`);
+  }
+
+   async updateCurrentSubscription(id: string, payload: ICreateSubscription) {
+    return this.axiosInstance.put<any>(`/subscriptions/${id}`, payload);
   }
 }

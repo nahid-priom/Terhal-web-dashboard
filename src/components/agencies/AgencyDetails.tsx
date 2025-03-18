@@ -1,5 +1,4 @@
 'use client';
-import { MoreVertical } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,8 +7,6 @@ import React from 'react';
 
 import { useAgency, useRemoveAgency, useUpdateAgency } from '@/components/hooks/agencies';
 import { useToast } from '@/components/hooks/common/use-toast';
-import { useAgencyHistorySubscription } from '@/components/hooks/subscriptions/useAgencyHistorySubscription';
-import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 import { Button } from '../common/button';
 import {
@@ -25,6 +22,7 @@ import { Switch } from '../common/switch';
 import { Dollar, Edit } from '../icons';
 import { TrashIcon } from '../icons/Icons';
 import AgencyInfoCard from './AgencyInfoCard';
+import AgencySubscriptionsTable from './AgencySubscriptionsTable';
 
 interface AgencyDetailsProps {
   agencyId: string;
@@ -33,7 +31,6 @@ interface AgencyDetailsProps {
 
 export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) {
   const { data: agency, isLoading: agencyLoading } = useAgency(agencyId);
-  const { data: historySubscription } = useAgencyHistorySubscription(agencyId);
 
   const updateAgency = useUpdateAgency();
   const removeAgency = useRemoveAgency();
@@ -41,24 +38,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
   const { toast } = useToast();
   const t = useTranslations('translations');
 
-  enum PaymentStatus {
-    PENDING = 'PENDING',
-    EXPIRED = 'EXPIRED',
-    ACTIVE = 'ACTIVE',
-  }
 
-  const getStatusStyles = (status?: string) => {
-    switch (status) {
-      case PaymentStatus.PENDING:
-        return { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-400' };
-      case PaymentStatus.EXPIRED:
-        return { bg: 'bg-red-100', text: 'text-red-800', border: 'border-red-400' };
-      case PaymentStatus.ACTIVE:
-        return { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-400' };
-      default:
-        return { bg: 'bg-gray-100', text: 'text-gray-800', border: 'border-gray-400' };
-    }
-  };
 
   const handleUpdateStatus = async () => {
     if (agency?.id) {
@@ -93,6 +73,22 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
       });
     }
   };
+
+  // const updateSubscription = useUpdateSubscription();
+
+  // const handleApproveSubscription = async (id: string) => {
+  //   try {
+  //     await updateSubscription.mutateAsync({
+  //       id,
+  //     });
+  //   }
+  //   catch (error: any) {
+  //     toast({
+  //       variant: 'error',
+  //       description: error?.message || 'Failed to approve subscription.',
+  //     });
+  //   }
+  // };
 
   return (
     <>
@@ -136,7 +132,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
           </div>
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="flex flex-col space-y-4 p-4">
-            <div className="relative  size-[120px]">
+            <div className="relative  size-[120px] rounded-full border border-gray-200">
               <Image
                 src={agency?.avatar || '/images/no-image-placeholder.jpg'}
                 alt="Agency Avatar"
@@ -147,7 +143,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
                 priority
               />
             </div>
-            <div className="relative  h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+            <div className="relative  h-[200px] w-full rounded-xl border border-gray-200 bg-gray-200">
               {agency?.banner
                 ? (
                     <Image
@@ -201,59 +197,7 @@ export default function AgencyDetails({ agencyId, locale }: AgencyDetailsProps) 
               <hr className="w-full bg-[#F2F4F7]" />
 
               <div className="flex flex-col gap-3">
-                {historySubscription && historySubscription.length > 0
-                  ? (
-                      <div className="w-full overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
-                        <table className="w-full border-collapse text-left">
-                          <thead>
-                            <tr className="bg-[#F9FAFB] text-gray-700">
-                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.start_date')}</th>
-                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.end_date')}</th>
-                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.amount')}</th>
-                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.note')}</th>
-                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]">{t('components.table.fields.status')}</th>
-                              <th className="border-b px-4 py-3 text-sm font-semibold  text-[#101828]"></th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {historySubscription?.map((item: any) => {
-                              const { bg, text, border } = getStatusStyles(item?.status);
-                              return (
-                                <tr key={item?.id} className="border-b last:border-none hover:bg-gray-50">
-                                  <td className="px-4 py-3 text-sm font-medium text-[#101828]">
-                                    {dateWithMonthFormatterLocale(
-                                      (item?.startDate
-                                        ?? new Date().toString()) as unknown as Date,
-                                      locale,
-                                    )}
-                                  </td>
-                                  <td className="px-4 py-3 text-sm font-medium text-[#101828]">
-                                    {dateWithMonthFormatterLocale(
-                                      (item?.endDate
-                                        ?? new Date().toString()) as unknown as Date,
-                                      locale,
-                                    )}
-                                  </td>
-                                  <td className="px-4 py-3 text-sm font-medium text-[#101828]">{item?.price}</td>
-                                  <td className="px-4 py-3 text-sm font-medium text-[#101828]">{item?.notes}</td>
-                                  <td className="px-4 py-3">
-                                    <span
-                                      className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}
-                                    >
-                                      {item?.status}
-                                    </span>
-                                  </td>
-                                  <td>
-                                    <MoreVertical />
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    )
-                  : ''}
+                <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
               </div>
             </div>
           </div>

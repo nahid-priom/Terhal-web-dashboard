@@ -1,26 +1,27 @@
-'use client';
-import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
-import { useQueryClient } from '@tanstack/react-query';
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+"use client";
+import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
+import { useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 import {
   Agencies,
   Dollar,
   Employee,
+  Home,
   Logout,
   Money,
   Offer,
   Request,
   Settings,
-} from '@/components/icons';
-import useAuthStore from '@/store/authStore';
+} from "@/components/icons";
+import useAuthStore from "@/store/authStore";
 
-import { useMe } from '../hooks/auth/useMe';
-import { useRefreshToken } from '../hooks/auth/useRefresh';
+import { useMe } from "../hooks/auth/useMe";
+import { useRefreshToken } from "../hooks/auth/useRefresh";
 import {
   Sidebar,
   SidebarContent,
@@ -31,63 +32,63 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from './Sidebar';
+} from "./Sidebar";
 
 export function AppSidebar(props: { params: { locale: any } }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [role, setRole] = useState<string>('agency');
-  const t = useTranslations('translations');
+  const [role, setRole] = useState<string>("agency");
+  const t = useTranslations("translations");
   useRefreshToken();
   const { me } = useMe(props.params.locale);
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const storedRole = localStorage.getItem('role') || 'agency';
+    const storedRole = localStorage.getItem("role") || "agency";
     setRole(storedRole);
   }, []);
 
   // Menu items
   const items = [
-    // {
-    //   access: ['agency', 'admin'],
-    //   title: t('home_label'),
-    //   url: `/${props.params.locale}/panel`,
-    //   icon: Home,
-    // },
     {
-      access: ['agency', 'admin'],
-      title: t('common.sidebar.offers_label'),
+      access: ["agency", "admin"],
+      title: t("common.sidebar.home_label"),
+      url: `/${props.params.locale}/panel/dashboard`,
+      icon: Home,
+    },
+    {
+      access: ["agency", "admin"],
+      title: t("common.sidebar.offers_label"),
       url: `/${props.params.locale}/panel/offers`,
       icon: Offer,
     },
     {
-      access: ['admin'],
-      title: t('common.sidebar.agencies_label'),
+      access: ["admin"],
+      title: t("common.sidebar.agencies_label"),
       url: `/${props.params.locale}/panel/agencies`,
       icon: Agencies,
     },
     {
-      access: ['agency', 'admin'],
-      title: t('common.sidebar.request_label'),
+      access: ["agency", "admin"],
+      title: t("common.sidebar.request_label"),
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
     },
     {
-      access: ['admin'],
-      title: t('common.sidebar.employee_label'),
+      access: ["admin"],
+      title: t("common.sidebar.employee_label"),
       url: `/${props.params.locale}/panel/employees`,
       icon: Employee,
     },
     {
-      access: ['admin', 'agency'],
-      title: t('common.sidebar.invoice_label'),
+      access: ["admin", "agency"],
+      title: t("common.sidebar.invoice_label"),
       url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
     },
     {
-      access: ['admin'],
-      title: t('common.sidebar.subscription_label'),
+      access: ["admin"],
+      title: t("common.sidebar.subscription_label"),
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,
     },
@@ -109,12 +110,13 @@ export function AppSidebar(props: { params: { locale: any } }) {
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map(
-                item =>
-                  role && item.access.includes(role) && (
+                (item) =>
+                  role &&
+                  item.access.includes(role) && (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton
                         asChild
-                        className={`h-fit ${pathname.startsWith(item.url) ? 'bg-7cb-50' : ''}`}
+                        className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
                         <a
                           href={item.url}
@@ -127,7 +129,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                         </a>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
-                  ),
+                  )
               )}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -137,13 +139,13 @@ export function AppSidebar(props: { params: { locale: any } }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              {role === 'agency' && (
+              {role === "agency" && (
                 <Link
                   href={`/${props.params.locale}/panel/profile`}
                   className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
                 >
                   <Settings />
-                  <p className="">{t('common.sidebar.settings_label')}</p>
+                  <p className="">{t("common.sidebar.settings_label")}</p>
                 </Link>
               )}
             </SidebarMenuButton>
@@ -154,28 +156,30 @@ export function AppSidebar(props: { params: { locale: any } }) {
                 <Avatar className="flex size-8 items-center justify-center overflow-hidden rounded-full ring-1 ">
                   <AvatarImage
                     className="size-full rounded-full object-cover"
-                    src={me ? me.avatar : 'https://github.com/shadcn.png'}
+                    src={
+                      me ? me.avatar?.filePath : "https://github.com/shadcn.png"
+                    }
                   />
                   <AvatarFallback>
-                    {me?.username?.substring(0, 1) || 'N/A'}
+                    {me?.username?.substring(0, 1) || "N/A"}
                   </AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="text-[16px] font-[600] text-[#344054]">
-                    {me?.username || 'Guest'}
+                    {me?.username || "Guest"}
                   </p>
                   <p className="text-[14px] font-[400] text-[#475467]">
-                    {me?.email || 'guest@example.com'}
+                    {me?.email || "guest@example.com"}
                   </p>
                 </div>
               </div>
               <div
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
-                  localStorage.removeItem('accessToken');
-                  localStorage.removeItem('refreshToken');
+                  localStorage.removeItem("accessToken");
+                  localStorage.removeItem("refreshToken");
                   useAuthStore.getState().setUserId(null);
-                  useAuthStore.getState().setPhoneNumber('');
+                  useAuthStore.getState().setPhoneNumber("");
                   router.push(`/${props.params.locale}/sign-in`);
                   queryClient.clear();
                 }}

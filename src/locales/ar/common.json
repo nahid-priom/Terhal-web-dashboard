@@ -21,6 +21,7 @@
         "update": "تحديث",
         "edit": "تعديل",
         "reset": "إعادة تعيين",
+        "approve": "موافقة",
         "apply": "تطبيق",
         "select_date": "اختر التاريخ",
         "search": "بحث",
@@ -38,7 +39,10 @@
         "book_now": "احجز الآن",
         "loading_more": "جاري التحميل...",
         "scroll_to_load_more": "مرر للأسفل لتحميل المزيد",
-        "select_option": "اختر خيارًا"
+        "select_option": "اختر خيارًا",
+        "make_trend": "جعل متجه",
+        "make_newly": "جعل جديد",
+        "details": "التفاصيل"
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
@@ -129,12 +133,15 @@
       "subscription" : {
         "title" : "الاشتراكات",
         "create_subscription": "إنشاء اشتراك",
+        "edit_subscription": "تعديل الاشتراك",
         "subscription_detail": "تفاصيل الاشتراك",
         "your_current_subscription": "اشتراكك الحالي",
         "days_remaining": "الأيام المتبقية",
         "days_ago": "منذ أيام",
         "expires_today": "ينتهي اليوم",
-        "subscription_History": "تاريخ الاشتراك"
+        "subscription_History": "تاريخ الاشتراك",
+        "no_active_subscription": "ليس لديك أي اشتراك حالي",
+        "no_subscription": "ليس لديك أي اشتراك"
       }
     },
     "components": {
@@ -289,8 +296,10 @@
           "customerInfo": "معلومات العميل",
           "passportInfo": "معلومات جواز السفر",
           "paymentMethod": "طريقة الدفع",
-          "invoiceDetail" : "تفاصيل الفاتورة"
-
+          "invoiceDetail" : "تفاصيل الفاتورة",
+          "month" : "الشهر",
+          "durationInDays" : "المدة المتبقية",
+          "passenger": "المسافر"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
@@ -302,6 +311,7 @@
         "title": "تسجيل الدخول إلى حسابك",
         "description": "مرحبًا بعودتك! يرجى إدخال بياناتك.",
         "username_label": "اسم المستخدم",
+        "email_label": "البريد الإلكتروني",
         "password_label": "كلمة المرور",
         "remember_me_label": "تذكرني لمدة 30 يومًا",
         "forget_password_text": "نسيت كلمة المرور",
@@ -397,3 +407,4 @@
     }
   }
 }
+

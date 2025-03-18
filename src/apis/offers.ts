@@ -7,7 +7,7 @@ export interface ICreateOffer {
     children: number;
     infant: number;
   };
-  from: string;
+  from?: string;
   to: string;
   startDate: any;
   endDate: any;
@@ -302,6 +302,11 @@ export default class Offers {
   async update(id: string, payload: Partial<ICreateOffer>) {
     return this.axiosInstance.patch<ICreateOfferResp>(`/offers/${id}`, payload);
   }
+
+   async updateFlag(id: string, payload: any) {
+    return this.axiosInstance.patch<any>(`/offers/${id}/flag`, payload);
+  }
+
 
   async getList(payload: IOfferListPayload) {
     return this.axiosInstance.post<{

@@ -1,52 +1,64 @@
-'use client';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+"use client";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 
-import type { ICreateOffer } from '@/apis/offers';
-import { Checkbox } from '@/components/common/checkbox';
-import DatePickerField from '@/components/common/datePickerField';
-import DateRangePicker from '@/components/common/dateRangePicker';
-import { Input } from '@/components/common/input';
-import SelectOption from '@/components/common/selectOption';
-import { useToast } from '@/components/hooks/common/use-toast';
-import { useFlights } from '@/components/hooks/flights/useFlights';
-import { useHotels } from '@/components/hooks/hotels/useHotels';
-import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
-import { useRequest } from '@/components/hooks/requests';
-import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
-import RequestCard from '@/components/requests/RequestCard';
-import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import { dateFormatter } from '@/utils/date';
-import CreateResponseSchema from '@/validations/CreateResponseSchema';
+import type { ICreateOffer } from "@/apis/offers";
+import { Checkbox } from "@/components/common/checkbox";
+import DatePickerField from "@/components/common/datePickerField";
+import { Input } from "@/components/common/input";
+import SelectOption from "@/components/common/selectOption";
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useFlights } from "@/components/hooks/flights/useFlights";
+import { useHotels } from "@/components/hooks/hotels/useHotels";
+import { useCreateOffer } from "@/components/hooks/offers/useCreateOffer";
+import { useRequest } from "@/components/hooks/requests";
+import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
+import RequestCard from "@/components/requests/RequestCard";
+import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
+import { dateFormatter } from "@/utils/date";
+import CreateResponseSchema from "@/validations/CreateResponseSchema";
 
-import { Button } from '../common/button';
-import { Form } from '../common/form';
-import { Label } from '../common/label';
-import { Departure, Plus, Return } from '../icons';
+import { Button } from "../common/button";
+import { Form } from "../common/form";
+import { Label } from "../common/label";
+import { Departure, Plus, Return } from "../icons";
+import CustomDatePicker from "@/components/common/dateRangePicker";
 
-export default function CreateResponse({ requestId, locale }: { requestId: string;locale: string }) {
+export default function CreateResponse({
+  requestId,
+  locale,
+}: {
+  requestId: string;
+  locale: string;
+}) {
   const createOffer = useCreateOffer();
-  const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
-  const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
-  const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
+  const {
+    loading: flightLoading,
+    flights: amadeusFlights,
+    getFlights,
+  } = useFlights();
+  const {
+    loading: returnFlightLoading,
+    returnFlights: amadeusReturnFlights,
+    getReturnFlights,
+  } = useFlights();
+  const [selectedDepartureFlight, setSelectedDepartureFlight] =
+    useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const { data: request } = useRequest(requestId);
-  const { data: hotels } = useHotels(
-    request?.to?.code || '',
-  );
+  const { data: hotels } = useHotels(request?.to?.code || "");
   const router = useRouter();
   const { toast } = useToast();
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
-    defaultValues: {
-    },
+    defaultValues: {},
   });
   const {
     formState: { errors },
@@ -57,14 +69,20 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     const { description, expiredHours, totalPrice, servicesIncluded } = data;
 
     const payload: ICreateOffer = {
-      name: 'offer',
-      from: from?.id ?? '',
-      to: to?.id ?? '',
-      startDate: request?.dateOption === 'MONTH_DURATION' ? form.getValues('startDate') : startDate,
-      endDate: request?.dateOption === 'MONTH_DURATION' ? form.getValues('endDate') : endDate,
+      name: "offer",
+      from: from?.id ?? "",
+      to: to?.id ?? "",
+      startDate:
+        request?.dateOption === "MONTH_DURATION"
+          ? form.getValues("startDate")
+          : startDate,
+      endDate:
+        request?.dateOption === "MONTH_DURATION"
+          ? form.getValues("endDate")
+          : endDate,
       expiredHours: Number(expiredHours) ?? {},
       totalPrice: Number(totalPrice) ?? {},
-      description: description ?? '',
+      description: description ?? "",
       price: {
         adult: Number(totalPrice) ?? {},
         children: Number(totalPrice) ?? {},
@@ -75,19 +93,19 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
         ...servicesIncluded,
         hotel: {
           data: servicesIncluded.hotel?.data,
-          roomType: 'single',
+          roomType: "single",
         },
       },
       images: [],
-      status: 'active',
+      status: "active",
       request: requestId,
     };
 
-    if (offerType === 'flightOnly') {
+    if (offerType === "flightOnly") {
       delete payload.servicesIncluded.hotel;
-    }
-    else if (offerType === 'hotelOnly') {
+    } else if (offerType === "hotelOnly") {
       delete payload.servicesIncluded.flights;
+      delete payload.from;
     }
 
     if (payload.price) {
@@ -107,15 +125,15 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
       router.push(`/${locale}/panel/requests/${requestId}`);
       toast({
-        variant: 'success',
-        description: 'Response created successfully!',
+        variant: "success",
+        description: "Response created successfully!",
       });
-    }
-    catch (error: any) {
-      console.error('Error creating Response:', error);
+    } catch (error: any) {
+      console.error("Error creating Response:", error);
       toast({
-        variant: 'error',
-        description: error?.message || 'Something went wrong while creating the Response.',
+        variant: "error",
+        description:
+          error?.message || "Something went wrong while creating the Response.",
       });
     }
   };
@@ -128,36 +146,38 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
         segmentNumber: index + 1,
-        flightNumber: segment.flightNumber || '',
-        airline: segment?.airline?.id || '',
+        flightNumber: segment.flightNumber || "",
+        airline: segment?.airline?.id || "",
         luggageKG: segment.luggageKG || 0,
         from: {
           airport: segment?.from?.airport?.id || null,
-          city: segment?.from?.city?.id || '',
-          date: segment?.from?.date || '',
-          hour: segment?.from?.hour || '',
+          city: segment?.from?.city?.id || "",
+          date: segment?.from?.date || "",
+          hour: segment?.from?.hour || "",
         },
         to: {
           airport: segment?.to?.airport?.id || null,
-          city: segment?.to?.city?.id || '',
-          date: segment?.to?.date || '',
-          hour: segment?.to?.hour || '',
+          city: segment?.to?.city?.id || "",
+          date: segment?.to?.date || "",
+          hour: segment?.to?.hour || "",
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || '',
+        class: segment?.class || "",
       }));
 
     // Update only the departure flight
-    form.setValue(`servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any, {
-      flightType,
-      flightNumber: selectedFlight?.flightNumber || '',
-      segments: mapSegments(selectedFlight?.segments || []),
-      class: selectedFlight?.class || 'Economic',
-    });
-    if (flightType === 'departure') {
+    form.setValue(
+      `servicesIncluded.flights[${flightType === "departure" ? 0 : 1}]` as any,
+      {
+        flightType,
+        flightNumber: selectedFlight?.flightNumber || "",
+        segments: mapSegments(selectedFlight?.segments || []),
+        class: selectedFlight?.class || "Economic",
+      }
+    );
+    if (flightType === "departure") {
       setSelectedDepartureFlight(selectedFlight);
-    }
-    else {
+    } else {
       setSelectedReturnFlight(selectedFlight);
     }
   };
@@ -165,22 +185,22 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   const departureAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.startDate || form.getValues('startDate');
-    const endDate = request?.endDate || form.getValues('endDate');
+    const startDate = request?.startDate || form.getValues("startDate");
+    const endDate = request?.endDate || form.getValues("endDate");
     const adults = 2;
 
     // Validate required fields and date order
     if (!from || !to || !startDate) {
       toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
+        variant: "error",
+        description: t("validationMessages.please_fill_all_fields"),
       });
       return;
     }
     if (endDate && new Date(startDate) > new Date(endDate)) {
       toast({
-        variant: 'error',
-        description: t('validationMessages.start_date_must_be_before_end_date'),
+        variant: "error",
+        description: t("validationMessages.start_date_must_be_before_end_date"),
       });
       return;
     }
@@ -194,12 +214,11 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
     try {
       await getFlights(new URLSearchParams(params).toString());
-    }
-    catch (error) {
-      console.error('Error fetching flights:', error);
+    } catch (error) {
+      console.error("Error fetching flights:", error);
       toast({
-        variant: 'error',
-        description: 'error fetching data',
+        variant: "error",
+        description: "error fetching data",
       });
     }
   };
@@ -207,13 +226,13 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
   const returnAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.endDate || form.getValues('endDate');
+    const startDate = request?.endDate || form.getValues("endDate");
     const adults = 2;
 
     if (!from || !to || !startDate) {
       toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
+        variant: "error",
+        description: t("validationMessages.please_fill_all_fields"),
       });
       return;
     }
@@ -227,12 +246,11 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
     try {
       await getReturnFlights(new URLSearchParams(params).toString());
-    }
-    catch (error) {
-      console.error('Error fetching flights:', error);
+    } catch (error) {
+      console.error("Error fetching flights:", error);
       toast({
-        variant: 'error',
-        description: 'error fetching data',
+        variant: "error",
+        description: "error fetching data",
       });
     }
   };
@@ -249,23 +267,48 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
     }
   }, [isReturnModalOpen]);
 
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    if (
+      request?.dateOption === "MONTH_DURATION" &&
+      request?.month &&
+      request?.durationInDays
+    ) {
+      setIsReady(true);
+    }
+  }, [request]);
+
+  useEffect(() => {
+    if (isReady && request) {
+      const today = new Date();
+      const year = today.getFullYear();
+      const startDate = new Date(year, request.month - 1);
+
+      // If current month, use today as start date, otherwise use first available date of selected month
+      const initialStartDate =
+        request.month === today.getMonth() + 1 ? today : startDate;
+      const initialEndDate = new Date(initialStartDate);
+      initialEndDate.setDate(
+        initialStartDate.getDate() + request.durationInDays - 1
+      );
+
+      form.setValue("startDate", initialStartDate);
+      form.setValue("endDate", initialEndDate);
+    }
+  }, [isReady, request, form]);
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
         <Form {...form}>
           <form
             className="w-full space-y-8"
-            onSubmit={form.handleSubmit(
-              onSubmit,
-            )}
+            onSubmit={form.handleSubmit(onSubmit)}
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>Create Response</div>
-              <Button
-                type="submit"
-              >
-                {t('common.buttons.create')}
-              </Button>
+              <Button type="submit">{t("common.buttons.create")}</Button>
             </div>
 
             <div className="px-6">
@@ -273,27 +316,24 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
               <div className="mt-5 flex w-full gap-4 lg:w-1/2">
                 <div className="w-1/2">
-                  {request?.dateOption === 'MONTH_DURATION' && request?.month && request?.durationInDays && (
-                    <DateRangePicker request={request} form={form} />
+                  {isReady && request && (
+                    <CustomDatePicker
+                      selectedMonth={request?.month}
+                      duration={request?.durationInDays}
+                      onChange={(range) => {
+                        form.setValue("startDate", range.startDate);
+                        form.setValue("endDate", range.endDate);
+                      }}
+                    />
                   )}
-
-                  {/* Log or use the selected dates elsewhere */}
-                  {/* <p> */}
-                  {/*  Start Date: */}
-                  {/*  {form.watch('startDate')} */}
-                  {/* </p> */}
-                  {/* <p> */}
-                  {/*  End Date: */}
-                  {/*  {form.watch('endDate')} */}
-                  {/* </p> */}
                 </div>
 
-                {request?.dateOption === 'EXACT_DATES' && (
+                {request?.dateOption === "EXACT_DATES" && (
                   <>
                     <div className="w-1/2">
                       {!request?.startDate && (
                         <DatePickerField
-                          label={t('components.table.fields.start_date')}
+                          label={t("components.table.fields.start_date")}
                           name="startDate"
                           form={form}
                           locale={locale}
@@ -303,14 +343,13 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                     </div>
 
                     <div className="w-1/2">
-
                       {!request?.endDate && (
                         <DatePickerField
-                          label={t('components.table.fields.end_date')}
+                          label={t("components.table.fields.end_date")}
                           name="endDate"
                           form={form}
                           locale={locale}
-                          minDate={form.watch('startDate') || new Date()}
+                          minDate={form.watch("startDate") || new Date()}
                         />
                       )}
                     </div>
@@ -318,12 +357,11 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                 )}
               </div>
 
-              {(request?.offerType === 'fullPackage' || request?.offerType === 'hotelOnly') && (
+              {(request?.offerType === "fullPackage" ||
+                request?.offerType === "hotelOnly") && (
                 <div>
-                  <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                  >
-                    {t('components.table.fields.hotel')}
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t("components.table.fields.hotel")}
                   </div>
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
@@ -331,9 +369,9 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                         <SelectOption
                           form={form}
                           name="servicesIncluded.hotel.data"
-                          label={t('components.table.fields.hotel_name')}
+                          label={t("components.table.fields.hotel_name")}
                           options={hotels || []}
-                          displayValue={hotel => hotel.name}
+                          displayValue={(hotel) => hotel.name}
                           valueKey="id"
                           placeholder="Search for a hotel"
                           searchable
@@ -345,20 +383,17 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                 </div>
               )}
 
-              {(request?.offerType === 'fullPackage' || request?.offerType === 'flightOnly') && (
+              {(request?.offerType === "fullPackage" ||
+                request?.offerType === "flightOnly") && (
                 <div className="">
-                  <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                  >
-                    {t('components.table.fields.flight')}
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t("components.table.fields.flight")}
                   </div>
 
-                  <div
-                    className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2"
-                  >
+                  <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
                     <Checkbox name="withoutHotel" />
                     <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t('components.table.fields.without_flight')}
+                      {t("components.table.fields.without_flight")}
                     </Label>
                   </div>
 
@@ -368,25 +403,45 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                       <div className="my-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.departure')}</div>
+                          <div className="text-2xl font-semibold text-[#497D83]">
+                            {t("components.table.fields.departure")}
+                          </div>
                         </div>
                         <Button
                           type="button"
                           onClick={() => {
-                            if (!form.getValues('startDate') || !form.getValues('endDate')) {
-                              toast({
-                                variant: 'error',
-                                description: t('validationMessages.please_fill_all_fields'),
-                              });
-                              return;
+                            if (request.dateOption === "EXACT_DATES") {
+                              if (!request?.startDate || !request?.endDate) {
+                                toast({
+                                  variant: "error",
+                                  description: t(
+                                    "validationMessages.please_fill_all_fields"
+                                  ),
+                                });
+                                return;
+                              }
+                            } else if (
+                              request?.dateOption === "MONTH_DURATION"
+                            ) {
+                              if (
+                                !form.getValues("startDate") ||
+                                !form.getValues("endDate")
+                              ) {
+                                toast({
+                                  variant: "error",
+                                  description: t(
+                                    "validationMessages.please_fill_all_fields"
+                                  ),
+                                });
+                                return;
+                              }
                             }
                             setIsDepartureModalOpen(true);
                           }}
                         >
-                          {t('common.buttons.addFlight')}
+                          {t("common.buttons.addFlight")}
                           <Plus />
                         </Button>
-
                       </div>
                       {selectedDepartureFlight && (
                         <AmadeusAirlineCard
@@ -399,13 +454,15 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                       <AmadeusFlightDrawer
                         isOpen={isDepartureModalOpen}
                         onClose={setIsDepartureModalOpen}
-                        position={locale === 'ar' ? 'left' : 'right'}
-                        title={t('common.buttons.searchByAmadeus')}
+                        position={locale === "ar" ? "left" : "right"}
+                        title={t("common.buttons.searchByAmadeus")}
                         locale={locale}
                         flights={amadeusFlights}
                         flightLoading={flightLoading}
                         handleSearch={departureAmadeusSearch}
-                        onFlightSelect={flight => handleFlightSelection(flight, 'departure')}
+                        onFlightSelect={(flight) =>
+                          handleFlightSelection(flight, "departure")
+                        }
                       />
                     </div>
 
@@ -418,7 +475,9 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                         <div className="my-4 flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Return />
-                            <div className="text-2xl font-semibold text-[#497D83]">{t('components.table.fields.return')}</div>
+                            <div className="text-2xl font-semibold text-[#497D83]">
+                              {t("components.table.fields.return")}
+                            </div>
                           </div>
 
                           <Button
@@ -428,7 +487,7 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                           >
                             <Plus />
 
-                            {t('common.buttons.addFlight')}
+                            {t("common.buttons.addFlight")}
                           </Button>
                         </div>
                         {selectedReturnFlight && (
@@ -441,13 +500,15 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
                         <AmadeusFlightDrawer
                           isOpen={isReturnModalOpen}
                           onClose={setIsReturnModalOpen}
-                          position={locale === 'ar' ? 'left' : 'right'}
-                          title={t('common.buttons.searchByAmadeus')}
+                          position={locale === "ar" ? "left" : "right"}
+                          title={t("common.buttons.searchByAmadeus")}
                           locale={locale}
                           flights={amadeusReturnFlights}
                           flightLoading={returnFlightLoading}
                           handleSearch={returnAmadeusSearch}
-                          onFlightSelect={flight => handleFlightSelection(flight, 'inbound')}
+                          onFlightSelect={(flight) =>
+                            handleFlightSelection(flight, "inbound")
+                          }
                         />
                       </div>
                     )}
@@ -457,29 +518,34 @@ export default function CreateResponse({ requestId, locale }: { requestId: strin
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{t('components.table.fields.total_price')}</Label>
-                  <Input placeholder={t('components.table.fields.enterPrice')} {...form.register('totalPrice')} error={errors.totalPrice} />
+                  <Label>{t("components.table.fields.total_price")}</Label>
+                  <Input
+                    placeholder={t("components.table.fields.enterPrice")}
+                    {...form.register("totalPrice")}
+                    error={errors.totalPrice}
+                  />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{t('components.table.fields.expiration_hours')}</Label>
-                  <Input placeholder="24 hours" {...form.register('expiredHours')} error={errors.expiredHours} />
+                  <Label>{t("components.table.fields.expiration_hours")}</Label>
+                  <Input
+                    placeholder="24 hours"
+                    {...form.register("expiredHours")}
+                    error={errors.expiredHours}
+                  />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/2 ">
-                <Label>
-                  {t('components.table.fields.specialNote')}
-                </Label>
+                <Label>{t("components.table.fields.specialNote")}</Label>
                 <textarea
-                  placeholder={t('components.table.fields.description')}
+                  placeholder={t("components.table.fields.description")}
                   rows={5}
-                  {...form.register('description')}
+                  {...form.register("description")}
                   className="mt-3 w-full rounded-lg border border-gray-300 p-3 text-sm "
-                >
-                </textarea>
+                ></textarea>
               </div>
             </div>
           </form>

@@ -77,29 +77,31 @@ const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, se
           </div>
 
           {/* Agency List */}
-          {filteredAgencies.length > 0 ? (
-            <div className="max-h-60 overflow-y-auto">
-              {filteredAgencies.map((agency: any) => (
-                <div
-                  key={agency.id}
-                  onClick={() => {
-                    setInternalSelected(agency);
-                    onSelect?.(agency);
-                    setIsOpen(false); // Close dropdown after selection
-                  }}
-                  className="flex cursor-pointer items-center gap-2 p-2 hover:bg-gray-100"
-                >
-                  <img src={agency.avatar || ''} alt="" className="size-8 rounded-full border" />
-                  <div>
-                    <p className="font-medium">{agency.agencyName}</p>
-                    <p className="text-sm text-gray-500">{agency.email}</p>
-                  </div>
+          {filteredAgencies.length > 0
+            ? (
+                <div className="max-h-60 overflow-y-auto">
+                  {filteredAgencies.map((agency: any) => (
+                    <div
+                      key={agency.id}
+                      onClick={() => {
+                        setInternalSelected(agency);
+                        onSelect?.(agency);
+                        setIsOpen(false);
+                      }}
+                      className="flex cursor-pointer items-center gap-2 p-2 hover:bg-gray-100"
+                    >
+                      <img src={agency.avatar || ''} alt="" className="size-8 rounded-full border" />
+                      <div>
+                        <p className="font-medium">{agency.agencyName}</p>
+                        <p className="text-sm text-gray-500">{agency.email}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-3 text-center text-gray-500">No agencies found</div>
-          )}
+              )
+            : (
+                <div className="p-3 text-center text-gray-500">No agencies found</div>
+              )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
