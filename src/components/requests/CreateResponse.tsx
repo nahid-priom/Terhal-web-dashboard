@@ -279,6 +279,25 @@ export default function CreateResponse({
     }
   }, [request]);
 
+  useEffect(() => {
+    if (isReady && request) {
+      const today = new Date();
+      const year = today.getFullYear();
+      const startDate = new Date(year, request.month - 1);
+
+      // If current month, use today as start date, otherwise use first available date of selected month
+      const initialStartDate =
+        request.month === today.getMonth() + 1 ? today : startDate;
+      const initialEndDate = new Date(initialStartDate);
+      initialEndDate.setDate(
+        initialStartDate.getDate() + request.durationInDays - 1
+      );
+
+      form.setValue("startDate", initialStartDate);
+      form.setValue("endDate", initialEndDate);
+    }
+  }, [isReady, request, form]);
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
@@ -391,17 +410,31 @@ export default function CreateResponse({
                         <Button
                           type="button"
                           onClick={() => {
-                            if (
-                              !form.getValues("startDate") ||
-                              !form.getValues("endDate")
+                            if (request.dateOption === "EXACT_DATES") {
+                              if (!request?.startDate || !request?.endDate) {
+                                toast({
+                                  variant: "error",
+                                  description: t(
+                                    "validationMessages.please_fill_all_fields"
+                                  ),
+                                });
+                                return;
+                              }
+                            } else if (
+                              request?.dateOption === "MONTH_DURATION"
                             ) {
-                              toast({
-                                variant: "error",
-                                description: t(
-                                  "validationMessages.please_fill_all_fields"
-                                ),
-                              });
-                              return;
+                              if (
+                                !form.getValues("startDate") ||
+                                !form.getValues("endDate")
+                              ) {
+                                toast({
+                                  variant: "error",
+                                  description: t(
+                                    "validationMessages.please_fill_all_fields"
+                                  ),
+                                });
+                                return;
+                              }
                             }
                             setIsDepartureModalOpen(true);
                           }}
