@@ -65,11 +65,12 @@ export default function useColumnSubscription(locale: string) {
         {
           accessorKey: "price",
           header: t("components.table.fields.amount"),
-          enableSorting: false,
+          enableSorting: true,
         },
         {
           accessorKey: "startDate",
           header: t("components.table.fields.start_date"),
+
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
@@ -78,7 +79,7 @@ export default function useColumnSubscription(locale: string) {
               )}
             </div>
           ),
-          enableSorting: false,
+          enableSorting: true,
         },
         {
           accessorKey: "endDate",
@@ -91,7 +92,7 @@ export default function useColumnSubscription(locale: string) {
               )}
             </div>
           ),
-          enableSorting: false,
+          enableSorting: true,
         },
         {
           accessorKey: "notes",
@@ -114,7 +115,7 @@ export default function useColumnSubscription(locale: string) {
               </span>
             );
           },
-          enableSorting: false,
+          enableSorting: true,
         },
         {
           id: "actions",
