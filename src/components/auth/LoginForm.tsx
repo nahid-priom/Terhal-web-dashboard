@@ -51,10 +51,10 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
           className="flex flex-col items-start justify-center gap-[20px]"
         >
           <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("auth.signIn.username_label")}</Label>
+            <Label className="mb-2">{t("auth.signIn.email_label")}</Label>
             <Input
-              {...register("username")}
-              error={errors.username}
+              {...register("identifier")}
+              error={errors.identifier}
               className="w-full"
             />
           </div>
