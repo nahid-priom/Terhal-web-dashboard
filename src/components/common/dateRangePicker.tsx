@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { DateRange } from "react-date-range";
-import { addDays, startOfMonth, endOfMonth, isSameDay } from "date-fns";
+import { addDays, startOfMonth, isSameDay } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
@@ -34,14 +34,9 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     selectedMonth === today.getMonth() + 1 ? today : startDate;
 
   let tempEndDate = addDays(initialStartDate, duration - 1);
-  let monthEnd = endOfMonth(startDate);
+  // let monthEnd = endOfMonth(startDate);
 
-  if (tempEndDate > monthEnd) {
-    const extraDays =
-      duration - 1 - (monthEnd.getDate() - initialStartDate.getDate());
-    tempEndDate = addDays(monthEnd, extraDays);
-  }
-
+  // Remove the restriction that prevents end date from going into next month
   const [range, setRange] = useState([
     {
       startDate: initialStartDate,
@@ -56,13 +51,6 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     if (!newStartDate) return;
 
     let newEndDate = addDays(newStartDate, duration - 1);
-    let monthEnd = endOfMonth(newStartDate);
-
-    if (newEndDate > monthEnd) {
-      const extraDays =
-        duration - 1 - (monthEnd.getDate() - newStartDate.getDate());
-      newEndDate = addDays(monthEnd, extraDays);
-    }
 
     if (range[0]?.endDate && !isSameDay(range[0].endDate, newEndDate)) {
       setRange([
@@ -77,13 +65,6 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     (item: any) => {
       const newStartDate = item.selection.startDate!;
       let newEndDate = addDays(newStartDate, duration - 1);
-      let monthEnd = endOfMonth(newStartDate);
-
-      if (newEndDate > monthEnd) {
-        const extraDays =
-          duration - 1 - (monthEnd.getDate() - newStartDate.getDate());
-        newEndDate = addDays(monthEnd, extraDays);
-      }
 
       setRange([]); // Temporary reset to force re-render
       setTimeout(() => {
