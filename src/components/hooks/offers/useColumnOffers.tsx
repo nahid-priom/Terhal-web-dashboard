@@ -2,7 +2,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import type { IOfferDetail } from "@/apis/offers";
 import { Switch } from "@/components/common/switch";
@@ -21,7 +21,13 @@ import { useOffers } from "./useOffers";
 
 export default function useOfferColumns(locale: string) {
   const updateOffer = useUpdateOffer();
-  const { setTrend, setNewly } = useUpdateOfferFlag();
+  const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
+  const [role, setRole] = useState<string>("agency");
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role") || "agency";
+    setRole(storedRole);
+  }, []);
 
   const offersQuery = useOffers({
     page: 1,
@@ -99,6 +105,13 @@ export default function useOfferColumns(locale: string) {
           enableSorting: false,
         },
         {
+          accessorKey: "flag",
+          header: t("components.table.fields.flags"),
+          cell: ({ row }) => (
+            <div className="capitalize">{row.original.flags?.join(", ")}</div>
+          ),
+        },
+        {
           accessorKey: "status",
           header: t("components.table.fields.visibility"),
           cell: ({ row }) => (
@@ -135,22 +148,60 @@ export default function useOfferColumns(locale: string) {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white p-1 shadow-md">
-                <DropdownMenuItem asChild>
-                  <button
-                    className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                    onClick={() => setTrend(row.original.id)}
-                  >
-                    {t("common.buttons.make_trend")}
-                  </button>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <button
-                    className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                    onClick={() => setNewly(row.original.id)}
-                  >
-                    {t("common.buttons.make_newly")}
-                  </button>
-                </DropdownMenuItem>
+                {role === "admin" && (
+                  <>
+                    {row.original.flags?.includes("trend") ? (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await removeTrend(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.remove_trend")}
+                        </button>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await setTrend(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.make_trend")}
+                        </button>
+                      </DropdownMenuItem>
+                    )}
+                    {row.original.flags?.includes("newly") ? (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await removeNewly(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.remove_newly")}
+                        </button>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await setNewly(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.make_newly")}
+                        </button>
+                      </DropdownMenuItem>
+                    )}
+                  </>
+                )}
                 <DropdownMenuItem asChild>
                   <Link
                     href={`/${locale}/panel/offers/${row.original.id}`}
@@ -165,7 +216,17 @@ export default function useOfferColumns(locale: string) {
           enableSorting: false,
         },
       ] as ColumnDef<IOfferDetail>[],
-    [locale, updateOffer, offersQuery, t, setTrend, setNewly]
+    [
+      locale,
+      updateOffer,
+      offersQuery,
+      t,
+      setTrend,
+      setNewly,
+      removeTrend,
+      removeNewly,
+      role,
+    ]
   );
 
   return columns;
