@@ -79,6 +79,7 @@ export interface IUserSchema {
   createdAt: string;
   whatsappPhone: string;
   phone: string;
+    latestSubscriptionStatus: string;
 }
 
 export interface IAgencySchema extends IUserSchema {

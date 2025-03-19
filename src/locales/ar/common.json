@@ -311,7 +311,8 @@
           "balcony": "شرفة",
           "downtown": "وسط المدينة",
           "near_city_centre": "قرب مركز المدينة",
-          "top_rated": "الأعلى تقييماً"
+          "top_rated": "الأعلى تقييماً",
+          "subscription_status": "حالة الاشتراك"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
