@@ -292,6 +292,17 @@ export default function EditResponseForm({
       delete servicesIncluded.flights;
     }
 
+    if (data.price) {
+      delete (data.price as Partial<typeof data.price>).adult;
+      delete (data.price as Partial<typeof data.price>).children;
+      delete (data.price as Partial<typeof data.price>).infant;
+
+      // Check if price object is now empty
+      if (Object.keys(data.price).length === 0) {
+        (data as Partial<typeof data>).price = undefined;
+      }
+    }
+
     const updatedServicesIncluded = {
       ...servicesIncluded,
       flights: servicesIncluded?.flights?.map((f: any) => f.id),
