@@ -147,7 +147,7 @@ export default function useOfferColumns(locale: string) {
                   <MoreVertical />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white p-1 shadow-md">
+              <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
                 {role === "admin" && (
                   <>
                     {row.original.flags?.includes("trend") ? (

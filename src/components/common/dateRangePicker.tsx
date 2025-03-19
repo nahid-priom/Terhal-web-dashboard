@@ -2,7 +2,15 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { DateRange } from "react-date-range";
-import { addDays, startOfMonth, isSameDay } from "date-fns";
+import {
+  addDays,
+  startOfMonth,
+  isSameDay,
+  addMonths,
+  isBefore,
+  getMonth,
+  startOfDay,
+} from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
@@ -17,16 +25,19 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   duration,
   onChange,
 }) => {
-  const today = new Date();
+  const today = startOfDay(new Date());
   const year = today.getFullYear();
   const startDate = startOfMonth(new Date(year, selectedMonth - 1));
+  const nextMonthStart = startOfMonth(
+    addMonths(new Date(year, selectedMonth - 1), 1)
+  );
 
   // Calculate minDate based on selected month
   const minDate =
     selectedMonth === today.getMonth() + 1
       ? today // If current month, disable days before today
       : selectedMonth < today.getMonth() + 1
-        ? undefined // For past months (shouldn't happen in normal usage)
+        ? startDate // For past months, use start of selected month
         : startOfMonth(new Date(year, selectedMonth - 1)); // For future months, disable previous months
 
   // If selected month is current month, ensure startDate is not before today
@@ -34,9 +45,7 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     selectedMonth === today.getMonth() + 1 ? today : startDate;
 
   let tempEndDate = addDays(initialStartDate, duration - 1);
-  // let monthEnd = endOfMonth(startDate);
 
-  // Remove the restriction that prevents end date from going into next month
   const [range, setRange] = useState([
     {
       startDate: initialStartDate,
@@ -66,16 +75,31 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
       const newStartDate = item.selection.startDate!;
       let newEndDate = addDays(newStartDate, duration - 1);
 
-      setRange([]); // Temporary reset to force re-render
-      setTimeout(() => {
-        setRange([
-          { startDate: newStartDate, endDate: newEndDate, key: "selection" },
-        ]);
-        setKey((prevKey) => prevKey + 1); // Force re-render
-        onChange({ startDate: newStartDate, endDate: newEndDate });
-      }, 0);
+      // Ensure we're not setting dates before the minimum allowed date
+      if (isBefore(newStartDate, minDate)) {
+        return;
+      }
+
+      // Create dates in local timezone to prevent conversion issues
+      const selectedDate = new Date(
+        newStartDate.getFullYear(),
+        newStartDate.getMonth(),
+        newStartDate.getDate()
+      );
+
+      const endDate = new Date(
+        newEndDate.getFullYear(),
+        newEndDate.getMonth(),
+        newEndDate.getDate()
+      );
+
+      setRange([
+        { startDate: selectedDate, endDate: endDate, key: "selection" },
+      ]);
+      setKey((prevKey) => prevKey + 1); // Force re-render
+      onChange({ startDate: selectedDate, endDate: endDate });
     },
-    [duration, onChange]
+    [duration, onChange, minDate]
   );
 
   return (
@@ -86,7 +110,25 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         onChange={handleDateChange}
         moveRangeOnFirstSelection={false}
         minDate={minDate}
+        maxDate={nextMonthStart} // Show next month in the view
         showMonthAndYearPickers={false} // Disable month/year pickers to prevent going to previous months
+        disabledDay={(date) => {
+          const dateMonth = getMonth(date) + 1; // Convert to 1-based month
+          const startOfDate = startOfDay(date);
+
+          // For current month
+          if (selectedMonth === today.getMonth() + 1) {
+            // Only disable dates before today
+            return isBefore(startOfDate, today);
+          }
+
+          // For other months (including next month)
+          if (dateMonth !== selectedMonth) {
+            return true; // Disable dates from other months
+          }
+
+          return false; // Enable dates from the selected month
+        }}
       />
     </div>
   );
