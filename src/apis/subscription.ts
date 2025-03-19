@@ -131,6 +131,10 @@ export default class Subscriptions {
     return this.axiosInstance.post<ICreateSubscriptionResp>(`/subscriptions/${userId}`, payload);
   }
 
+  async getSubscription(userId: string) {
+    return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}`);
+  }
+
   async getActiveSubscription(userId: string) {
     return this.axiosInstance.get<IGetSubscriptionSchema>(`/subscriptions/${userId}/active`);
   }

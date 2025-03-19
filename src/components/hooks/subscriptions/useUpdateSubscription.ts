@@ -11,8 +11,6 @@ export function useUpdateSubscription() {
   const queryClient = useQueryClient();
   const t = useTranslations('translations');
 
-
-
   const updateSubscription = useMutation({
     mutationFn: ({ id }: { id: string }) =>
       subscriptionService.updateSubscription(id),
@@ -21,12 +19,15 @@ export function useUpdateSubscription() {
         variant: 'success',
         description: t('common.message.item_updated'),
       });
-      queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
+      queryClient.invalidateQueries({ queryKey: ['invoices'] });
     },
     onError: (error: any) => {
+      const errorMessage = error?.response?.data?.errors?.[0] || 
+                          error?.response?.data?.message || 
+                          error.message;
       toast({
         variant: 'error',
-        description: error?.response?.data?.message || error.message,
+        description: errorMessage,
       });
     },
   });
