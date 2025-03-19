@@ -42,6 +42,8 @@ export default function EditAgencySubscriptionsForm({
     mode: "onChange",
   });
 
+  const startDate = form.watch("startDate");
+
   // Update form values when subscription data is loaded
   React.useEffect(() => {
     if (subscription) {
@@ -76,7 +78,7 @@ export default function EditAgencySubscriptionsForm({
         id: subscriptionId,
         payload: dataToSend,
       });
-      router.push(`/${locale}/panel/subscriptions`);
+      router.push(`/${locale}/panel/agencies/${subscription?.user.id}`);
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.errors?.[0] ||
@@ -141,6 +143,7 @@ export default function EditAgencySubscriptionsForm({
                   name="startDate"
                   form={form}
                   locale={locale}
+                  minDate={new Date()}
                 />
               </div>
 
@@ -150,6 +153,7 @@ export default function EditAgencySubscriptionsForm({
                   name="endDate"
                   form={form}
                   locale={locale}
+                  minDate={startDate}
                 />
               </div>
 

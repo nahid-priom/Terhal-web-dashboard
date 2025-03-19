@@ -141,13 +141,15 @@ export default function useColumnAgencySubscription(locale: string) {
 
             return (
               <div className="flex items-center gap-2">
-                <Link
-                  href={`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`}
-                >
-                  <Button variant="ghost" size="icon">
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                </Link>
+                {isPending && (
+                  <Link
+                    href={`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`}
+                  >
+                    <Button variant="ghost" size="icon">
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                )}
                 {isPending && (
                   <Button
                     variant="outline"

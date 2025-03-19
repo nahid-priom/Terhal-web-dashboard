@@ -60,6 +60,7 @@ export default function EditSubscriptionForm({
 
   const onSubmit = async (formValues: any) => {
     const formatDate = (date: Date) => {
+      if (!date) return undefined;
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
@@ -137,6 +138,7 @@ export default function EditSubscriptionForm({
                   name="startDate"
                   form={form}
                   locale={locale}
+                  minDate={new Date()}
                 />
               </div>
 
@@ -146,6 +148,7 @@ export default function EditSubscriptionForm({
                   name="endDate"
                   form={form}
                   locale={locale}
+                  minDate={form.watch("startDate") || new Date()}
                 />
               </div>
 
