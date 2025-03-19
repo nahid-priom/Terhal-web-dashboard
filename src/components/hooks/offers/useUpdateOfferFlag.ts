@@ -43,9 +43,25 @@ export function useUpdateOfferFlag() {
     });
   };
 
+  const removeTrend = (id: string) => {
+    return mutation.mutateAsync({
+      id,
+      data: { flag: 'trend', remove: true }
+    });
+  };
+
+  const removeNewly = (id: string) => {
+    return mutation.mutateAsync({
+      id,
+      data: { flag: 'newly', remove: true }
+    });
+  };
+
   return {
     setTrend,
     setNewly,
+    removeTrend,
+    removeNewly,
     isLoading: mutation.isPending
   };
 }

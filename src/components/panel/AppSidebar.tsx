@@ -63,7 +63,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
       icon: Offer,
     },
     {
-      access: ["admin"],
+      access: ["admin", "accountant"],
       title: t("common.sidebar.agencies_label"),
       url: `/${props.params.locale}/panel/agencies`,
       icon: Agencies,
@@ -81,13 +81,13 @@ export function AppSidebar(props: { params: { locale: any } }) {
       icon: Employee,
     },
     {
-      access: ["admin", "agency"],
+      access: ["admin", "agency", "accountant"],
       title: t("common.sidebar.invoice_label"),
       url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
     },
     {
-      access: ["admin"],
+      access: ["admin", "accountant"],
       title: t("common.sidebar.subscription_label"),
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,

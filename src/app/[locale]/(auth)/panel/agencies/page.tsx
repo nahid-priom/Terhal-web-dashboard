@@ -1,25 +1,34 @@
-import { useTranslations } from 'next-intl';
-import React from 'react';
+"use client";
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState } from "react";
 
-import AgenciesTable from '@/components/agencies/AgenciesTable';
-import { Header } from '@/components/common/header';
-import { Plus } from '@/components/icons';
+import AgenciesTable from "@/components/agencies/AgenciesTable";
+import { Header } from "@/components/common/header";
+import { Plus } from "@/components/icons";
 
 interface AgenciesListPageProps {
   params: { locale: string };
 }
 
-export default function AgenciesListPage({ params: { locale } }: AgenciesListPageProps) {
-  const t = useTranslations('translations');
+export default function AgenciesListPage({
+  params: { locale },
+}: AgenciesListPageProps) {
+  const t = useTranslations("translations");
+  const [role, setRole] = useState<string>("agency");
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role") || "agency";
+    setRole(storedRole);
+  }, []);
 
   return (
     <>
       <Header
-        title={t('components.table.fields.agencies')}
+        title={t("components.table.fields.agencies")}
         locale={locale}
-        createLink="/panel/agencies/new"
-        buttonLabel={t('common.buttons.create')}
-        buttonIcon={<Plus />}
+        createLink={role === "admin" ? "/panel/agencies/new" : undefined}
+        buttonLabel={role === "admin" ? t("common.buttons.create") : undefined}
+        buttonIcon={role === "admin" ? <Plus /> : undefined}
       />
 
       <div className="w-full">

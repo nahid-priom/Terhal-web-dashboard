@@ -42,7 +42,9 @@
         "select_option": "اختر خيارًا",
         "make_trend": "جعل متجه",
         "make_newly": "جعل جديد",
-        "details": "التفاصيل"
+        "details": "التفاصيل",
+        "remove_trend": "إزالة المتجه",
+        "remove_newly": "إزالة الجديد"
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
@@ -299,7 +301,8 @@
           "invoiceDetail" : "تفاصيل الفاتورة",
           "month" : "الشهر",
           "durationInDays" : "المدة المتبقية",
-          "passenger": "المسافر"
+          "passenger": "المسافر",
+          "flags": "العلامات"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

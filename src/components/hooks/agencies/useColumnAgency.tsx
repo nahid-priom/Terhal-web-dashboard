@@ -1,78 +1,87 @@
-import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import type { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useMemo, useEffect, useState } from "react";
 
-import { Switch } from '@/components/common/switch';
-import { useAgencies } from '@/components/hooks/agencies/useAgencies';
-import { useUpdateAgency } from '@/components/hooks/agencies/useUpdateAgency';
-import { useToast } from '@/components/hooks/common/use-toast';
-import type { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
-import { Eye } from '@/components/icons';
+import { Switch } from "@/components/common/switch";
+import { useAgencies } from "@/components/hooks/agencies/useAgencies";
+import { useUpdateAgency } from "@/components/hooks/agencies/useUpdateAgency";
+import { useToast } from "@/components/hooks/common/use-toast";
+import type { UserListDataSchema } from "@/components/hooks/employees/useEmployee";
+import { Eye } from "@/components/icons";
 
 interface UseAgencyColumnsProps {
   locale: string;
 }
 
 export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const { toast } = useToast();
+  const [role, setRole] = useState<string>("agency");
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role") || "agency";
+    setRole(storedRole);
+  }, []);
 
   const updateAgency = useUpdateAgency();
-
   const agenciesQuery = useAgencies();
 
   const columns = useMemo<ColumnDef<UserListDataSchema>[]>(
     () => [
       {
-        accessorKey: 'agencyName',
-        header: t('components.table.fields.agency_name'),
+        accessorKey: "agencyName",
+        header: t("components.table.fields.agency_name"),
         enableSorting: false,
       },
       {
-        accessorKey: 'username',
-        header: t('components.table.fields.agency_username'),
+        accessorKey: "username",
+        header: t("components.table.fields.agency_username"),
         enableSorting: false,
       },
       {
-        accessorKey: 'numberOfOffers',
-        header: t('components.table.fields.number_of_offers'),
+        accessorKey: "numberOfOffers",
+        header: t("components.table.fields.number_of_offers"),
         cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
         enableSorting: false,
       },
       {
-        accessorKey: 'status',
-        header: t('components.table.fields.visibility'),
+        accessorKey: "status",
+        header: t("components.table.fields.visibility"),
         cell: ({ row }) => {
-          const isActive = row.original.status === 'active';
-          return (
+          const isActive = row.original.status === "active";
+          return role === "admin" ? (
             <Switch
               checked={isActive}
               onCheckedChange={async () => {
                 try {
-                  const newStatus = isActive ? 'deactive' : 'active';
+                  const newStatus = isActive ? "deactive" : "active";
                   row.original.status = newStatus;
                   await updateAgency.mutateAsync({
                     id: row.original.id,
                     data: { status: newStatus },
                   });
                   agenciesQuery.refetch();
-                }
-                catch (error: any) {
-                  row.original.status = isActive ? 'active' : 'deactive';
+                } catch (error: any) {
+                  row.original.status = isActive ? "active" : "deactive";
                   toast({
-                    variant: 'error',
-                    description: error?.message || 'Failed to update agency status.',
+                    variant: "error",
+                    description:
+                      error?.message || "Failed to update agency status.",
                   });
                 }
               }}
             />
+          ) : (
+            <span className={isActive ? "text-green-600" : "text-red-600"}>
+              {isActive ? "Active" : "Inactive"}
+            </span>
           );
         },
         enableSorting: false,
       },
       {
-        id: 'actions',
+        id: "actions",
         header: () => <div className="text-left" />,
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
@@ -84,7 +93,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
         enableSorting: false,
       },
     ],
-    [t, locale, updateAgency, agenciesQuery, toast],
+    [t, locale, updateAgency, agenciesQuery, toast, role]
   );
 
   return columns;

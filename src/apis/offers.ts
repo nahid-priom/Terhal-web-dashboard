@@ -78,6 +78,7 @@ export interface IOfferDetail {
   description?: string;
   expiredHours?: number;
   totalPrice?: number;
+  flags?: string[];
   price: {
     id: string;
     adult: number;

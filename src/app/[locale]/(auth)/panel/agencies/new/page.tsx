@@ -1,8 +1,8 @@
-import { useTranslations } from 'next-intl';
-import React from 'react';
+import { useTranslations } from "next-intl";
+import React from "react";
 
-import CreateAgenciesForm from '@/components/agencies/CreateAgenciesForm';
-import { Header } from '@/components/common/header';
+import CreateAgenciesForm from "@/components/agencies/CreateAgenciesForm";
+import { Header } from "@/components/common/header";
 
 interface NewAgencyPageProps {
   params: {
@@ -10,12 +10,14 @@ interface NewAgencyPageProps {
   };
 }
 
-export default function NewAgencyPage({ params: { locale } }: NewAgencyPageProps) {
-  const t = useTranslations('translations');
+export default function NewAgencyPage({
+  params: { locale },
+}: NewAgencyPageProps) {
+  const t = useTranslations("translations");
   return (
     <>
       <Header
-        title={t('pages.agency.add_agencies')}
+        title={t("pages.agency.add_agencies")}
         locale={locale}
         backLink={`/${locale}/panel/agencies`}
         type="back"

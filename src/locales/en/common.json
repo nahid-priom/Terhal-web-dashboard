@@ -42,7 +42,9 @@
         "select_option" : "select option",
         "make_trend" : "Make Trend",
         "make_newly" : "Make Newly",
-        "details" : "Details"
+        "details" : "Details",
+        "remove_trend" : "Remove Trend",
+        "remove_newly" : "Remove Newly"
       },
       "message": {
         "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
@@ -299,7 +301,8 @@
           "invoiceDetail" : "Invoice Detail",
           "month" : "Month",
           "durationInDays" : "Duration in Days",
-          "passenger": "Passenger"
+          "passenger": "Passenger",
+          "flags": "Flags"
         },
         "emptyMessage": "No data available"
       }
