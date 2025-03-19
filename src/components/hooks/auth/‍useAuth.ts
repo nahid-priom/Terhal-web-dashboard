@@ -32,7 +32,9 @@ export const useAuth = () => {
   };
 
   const handleSuccess = (locale: string) => {
-    router.push(`/${locale}/panel/offers`);
+    const role = localStorage.getItem('role');
+    const redirectPath = role === 'accountant' ? `/${locale}/panel/agencies` : `/${locale}/panel/offers`;
+    router.push(redirectPath);
     toast({
       variant: 'success',
       description: t('rootLayout.welcome_to_panel'),
