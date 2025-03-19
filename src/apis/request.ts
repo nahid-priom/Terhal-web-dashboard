@@ -50,6 +50,14 @@ interface User {
   avatar: any;
 }
 
+interface AccommodationPreferences {
+  hotelStar: string;
+  accommodationType: string;
+  roomPreferences: string[];
+  locationPreferences: string[];
+  hotelRating: string;
+}
+
 export interface IRequestSchema {
   id: string;
   from: LocationDetails;
@@ -65,6 +73,7 @@ export interface IRequestSchema {
   description: string;
   status: string;
   user: User;
+  accommodationPreferences: AccommodationPreferences;
   createdAt: string;
 }
 

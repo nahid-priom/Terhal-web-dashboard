@@ -25,16 +25,10 @@ import {
 import {
   Airplane,
   AirplaneOutline,
-  Car,
-  DoubleBed,
   Edit,
-  Laundry,
-  Lotus,
-  Luggage,
-  Receptionist,
-  ReceptionistBell,
-  SwimmingPool,
-  User,
+  Buliding,
+  Star,
+  Home,
 } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 
@@ -513,73 +507,65 @@ export default function RequestDetails({
                 </div>
               </div>
 
-              <div className="mb-6 hidden">
+              <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
                   {t("components.table.fields.whatIncludesInHotel")}
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <User />
-                    <div className="text-sm font-medium text-[#667085]">
-                      2 {t("components.table.fields.adult_type")}
+                  {request?.accommodationPreferences?.accommodationType && (
+                    <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                      <Buliding />
+                      <div className="text-sm font-medium text-[#667085]">
+                        {t("components.table.fields.type_of_room")}:{" "}
+                        {t(
+                          `components.table.fields.${request.accommodationPreferences.accommodationType}` as any
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <DoubleBed />
-                    <div className="text-sm font-medium text-[#667085]">
-                      2 {t("components.table.fields.bedroom")}
+                  {request?.accommodationPreferences?.hotelStar && (
+                    <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                      <Star />
+                      <div className="text-sm font-medium text-[#667085]">
+                        {t("components.table.fields.hotelRating")}:{" "}
+                        {t(
+                          `components.table.fields.${request.accommodationPreferences.hotelStar}` as any
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <SwimmingPool />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.pool")}
-                    </div>
-                  </div>
+                  {request?.accommodationPreferences?.roomPreferences?.map(
+                    (preference, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2"
+                      >
+                        <Home />
+                        <div className="text-sm font-medium text-[#667085]">
+                          {t("components.table.fields.room")}:{" "}
+                          {t(`components.table.fields.${preference}` as any)}
+                        </div>
+                      </div>
+                    )
+                  )}
 
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <ReceptionistBell />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.breakfast")}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <Lotus />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.gardenView")}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <Laundry />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.laundry")}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <Car />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.freeParkingOnPremises")}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <Luggage />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.luggageDropoffAllowed")}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
-                    <Receptionist />
-                    <div className="text-sm font-medium text-[#667085]">
-                      {t("components.table.fields.buildingStaff")}
-                    </div>
-                  </div>
+                  {request?.accommodationPreferences?.locationPreferences &&
+                    request.accommodationPreferences.locationPreferences
+                      .length > 0 && (
+                      <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                        <Buliding />
+                        <div className="text-sm font-medium text-[#667085]">
+                          {t("components.table.fields.where_is_your_hotel")}:{" "}
+                          {request?.accommodationPreferences.locationPreferences
+                            .map((preference) =>
+                              t(`components.table.fields.${preference}` as any)
+                            )
+                            .join(", ")}
+                        </div>
+                      </div>
+                    )}
                 </div>
               </div>
             </div>

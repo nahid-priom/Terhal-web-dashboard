@@ -81,6 +81,12 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
         enableSorting: false,
       },
       {
+        accessorKey: "latestSubscriptionStatus",
+        header: t("components.table.fields.latestSubscriptionStatus"),
+
+        enableSorting: false,
+      },
+      {
         id: "actions",
         header: () => <div className="text-left" />,
         cell: ({ row }) => (
