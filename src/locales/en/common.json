@@ -303,7 +303,18 @@
           "month" : "Month",
           "durationInDays" : "Duration in Days",
           "passenger": "Passenger",
-          "flags": "Flags"
+          "flags": "Flags",
+          "hotel": "Hotel",
+          "resort": "Resort",
+          "apartment": "Apartment",
+          "4_star": "4 Star",
+          "5_star": "5 Star",
+          "balcony": "Balcony",
+          "downtown": "Downtown",
+          "near_city_centre": "Near City Centre",
+          "top_rated": "Top Rated",
+          "subscription_status": "Subscription Status",
+          "latestSubscriptionStatus": "Latest Subscription Status"
         },
         "emptyMessage": "No data available"
       }
