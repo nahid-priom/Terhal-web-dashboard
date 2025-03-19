@@ -137,7 +137,7 @@ export default function useColumnSubscription(locale: string) {
                     updateSubscription.mutate({ id: row.original.id })
                   }
                 >
-                  {t("common.buttons.approve")}
+                  {t("common.buttons.pay")}
                 </Button>
               )}
             </div>

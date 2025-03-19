@@ -89,6 +89,7 @@ export default function BaseTable<TData, TValue>({
   FiltersComponent,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [hasInitialData, setHasInitialData] = useState(false);
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -170,6 +171,12 @@ export default function BaseTable<TData, TValue>({
     }
   }, [debouncedSearchTerm, dateRange, SearchAction]);
 
+  useEffect(() => {
+    if (data.length > 0 && !hasInitialData) {
+      setHasInitialData(true);
+    }
+  }, [data]);
+
   const t = useTranslations("translations");
 
   const clearDateFilter = () => {
@@ -189,7 +196,7 @@ export default function BaseTable<TData, TValue>({
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
         <div className="flex w-full items-center justify-between">
-          {data.length > 0 && SearchAction && (
+          {SearchAction && hasInitialData && (
             <form action="" className="w-full min-w-[200px] lg:w-1/3">
               <Input
                 name="search"
