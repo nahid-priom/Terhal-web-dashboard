@@ -87,7 +87,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
       icon: Money,
     },
     {
-      access: ["admin", "accountant"],
+      access: ["admin"],
       title: t("common.sidebar.subscription_label"),
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,

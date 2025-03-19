@@ -1,61 +1,65 @@
-import type { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import type { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 
-import type { IRequestSchema } from '@/apis/request';
-import { Airplane, Eye, RoundTrip, Trash } from '@/components/icons';
-import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
+import type { IRequestSchema } from "@/apis/request";
+import { Airplane, Eye, RoundTrip, Trash } from "@/components/icons";
+import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 
 export default function useRequestColumns(
   locale: string,
-  onDelete?: (id: string) => void,
+  onDelete?: (id: string) => void
 ) {
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    const storedRole = localStorage.getItem('role');
-    setRole(storedRole || 'agency'); // Fallback role if `role` is not set
+    const storedRole = localStorage.getItem("role");
+    setRole(storedRole || "agency"); // Fallback role if `role` is not set
   }, []);
 
   const columns = useMemo(
     () =>
       [
         {
-          accessorKey: 'destination',
-          header: t('components.table.fields.destination'),
+          accessorKey: "destination",
+          header: t("components.table.fields.destination"),
           cell: ({ row }) => (
             <div className="flex items-center justify-between gap-2">
-              {(row.original.offerType === 'flightOnly' || row.original.offerType === 'fullPackage') && (
+              {(row.original.offerType === "flightOnly" ||
+                row.original.offerType === "fullPackage") && (
                 <>
-                  {locale === 'ar' ? row?.original?.from?.labelAr : row?.original?.from?.label}
+                  {locale === "ar"
+                    ? row?.original?.from?.labelAr
+                    : row?.original?.from?.label}
                   {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
                 </>
               )}
 
-              {locale === 'ar' ? row?.original?.to?.labelAr : row?.original?.to?.label}
+              {locale === "ar"
+                ? row?.original?.to?.labelAr
+                : row?.original?.to?.label}
             </div>
           ),
           enableSorting: false,
         },
         {
-          accessorKey: 'responseStatus',
-          header: t('components.table.fields.responseStatus'),
+          accessorKey: "responseStatus",
+          header: t("components.table.fields.status"),
           cell: ({ row }) => {
             const { status } = row.original;
 
-            let bgColor = 'bg-[#12284A]'; // Default for "responded"
-            let label = t('components.table.fields.responded');
+            let bgColor = "bg-[#12284A]"; // Default for "responded"
+            let label = t("components.table.fields.responded");
 
-            if (status === 'not-responded') {
-              bgColor = 'bg-[#5E9EA6]';
-              label = t('components.table.fields.not-responded');
-            }
-            else if (status === 'expired') {
+            if (status === "not-responded") {
+              bgColor = "bg-[#5E9EA6]";
+              label = t("components.table.fields.not-responded");
+            } else if (status === "expired") {
               // Use whatever color you'd like for "expired"
-              bgColor = 'bg-red-500';
-              label = t('components.table.fields.expired');
+              bgColor = "bg-red-500";
+              label = t("components.table.fields.expired");
             }
 
             return (
@@ -68,99 +72,84 @@ export default function useRequestColumns(
           enableSorting: false,
         },
         {
-          accessorKey: 'requestDate',
-          header: t('components.table.fields.requestDate'),
+          accessorKey: "requestDate",
+          header: t("components.table.fields.requestDate"),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
                 (row.original.createdAt ?? new Date()) as unknown as Date,
-                locale,
+                locale
               )}
             </div>
           ),
           enableSorting: false,
         },
         {
-          accessorKey: 'offerType',
-          header: t('components.table.fields.package_type'),
+          accessorKey: "offerType",
+          header: t("components.table.fields.package_type"),
           cell: ({ row }) => (
             <div>
-              {row.original.offerType === 'hotelOnly' && (
-                <div>
-                  {t('components.table.fields.only_hotel')}
-                </div>
+              {row.original.offerType === "hotelOnly" && (
+                <div>{t("components.table.fields.only_hotel")}</div>
               )}
-              {row.original.offerType === 'flightOnly' && (
-                <div>
-                  {t('components.table.fields.only_flight')}
-                </div>
+              {row.original.offerType === "flightOnly" && (
+                <div>{t("components.table.fields.only_flight")}</div>
               )}
-              {row.original.offerType === 'fullPackage' && (
-                <div>
-                  {t('components.table.fields.full_package')}
-                </div>
+              {row.original.offerType === "fullPackage" && (
+                <div>{t("components.table.fields.full_package")}</div>
               )}
             </div>
           ),
           enableSorting: false,
         },
         {
-          accessorKey: 'travelers',
-          header: t('components.table.fields.travelers'),
+          accessorKey: "travelers",
+          header: t("components.table.fields.travelers"),
           cell: ({ row }) => (
             <div className="flex gap-2">
-              {row.original.travelers.adult && row.original.travelers.adult > 0
-                ? (
-                    <div
-                      className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]"
-                    >
-                      {row.original.travelers.adult}
-                      {' '}
-                      {t('components.table.fields.adult_type')}
-                    </div>
-                  )
-                : null}
+              {row.original.travelers.adult &&
+              row.original.travelers.adult > 0 ? (
+                <div className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]">
+                  {row.original.travelers.adult}{" "}
+                  {t("components.table.fields.adult_type")}
+                </div>
+              ) : null}
 
-              {row.original.travelers.children && row.original.travelers.children > 0
-                ? (
-                    <div
-                      className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]"
-                    >
-                      {row.original.travelers.children}
-                      {' '}
-                      {t('components.table.fields.children_type')}
-                    </div>
-                  )
-                : null}
+              {row.original.travelers.children &&
+              row.original.travelers.children > 0 ? (
+                <div className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]">
+                  {row.original.travelers.children}{" "}
+                  {t("components.table.fields.children_type")}
+                </div>
+              ) : null}
 
-              {row.original.travelers.infant && row.original.travelers.children > 0
-                ? (
-                    <div
-                      className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]"
-                    >
-                      {row.original.travelers.infant}
-                      {' '}
-                      {t('components.table.fields.infant_type')}
-                    </div>
-                  )
-                : null}
+              {row.original.travelers.infant &&
+              row.original.travelers.children > 0 ? (
+                <div className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]">
+                  {row.original.travelers.infant}{" "}
+                  {t("components.table.fields.infant_type")}
+                </div>
+              ) : null}
             </div>
           ),
           enableSorting: false,
         },
         {
-          accessorKey: 'description',
+          accessorKey: "description",
           size: 200,
-          header: t('components.table.fields.customerNote'),
+          header: t("components.table.fields.customerNote"),
           cell: ({ row }) => (
-            <div className="max-w-[200px] truncate" title={row.original.description}>
+            <div
+              className="max-w-[200px] truncate"
+              title={row.original.description}
+            >
               {row.original.description}
             </div>
           ),
           enableSorting: false,
         },
         {
-          id: 'actions',
+          id: "actions",
           header: () => <div className="text-left"></div>,
           cell: ({ row: { original } }) => (
             <div className="flex gap-2">
@@ -171,7 +160,7 @@ export default function useRequestColumns(
                 <Eye />
               </Link>
 
-              {role === 'admin' && (
+              {role === "admin" && (
                 <div
                   className="text-blue-600 hover:text-blue-800"
                   onClick={() => onDelete?.(original.id)}
@@ -184,7 +173,7 @@ export default function useRequestColumns(
           enableSorting: false,
         },
       ] as ColumnDef<IRequestSchema>[],
-    [locale, onDelete], // Add dependencies
+    [locale, onDelete] // Add dependencies
   );
 
   return columns;

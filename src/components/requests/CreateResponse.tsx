@@ -133,7 +133,9 @@ export default function CreateResponse({
       toast({
         variant: "error",
         description:
-          error?.message || "Something went wrong while creating the Response.",
+          error?.response?.data?.errors?.[0] ||
+          error?.message ||
+          "Something went wrong while creating the Response.",
       });
     }
   };
