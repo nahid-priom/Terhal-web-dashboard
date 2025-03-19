@@ -44,7 +44,8 @@
         "make_newly": "جعل جديد",
         "details": "التفاصيل",
         "remove_trend": "إزالة المتجه",
-        "remove_newly": "إزالة الجديد"
+        "remove_newly": "إزالة الجديد",
+        "pay": "الدفع"
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",

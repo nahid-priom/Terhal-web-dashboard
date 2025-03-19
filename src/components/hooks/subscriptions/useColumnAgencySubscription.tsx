@@ -154,7 +154,7 @@ export default function useColumnAgencySubscription(locale: string) {
                     size="sm"
                     onClick={() => handleApprove(subscription.id)}
                   >
-                    {t("common.buttons.approve")}
+                    {t("common.buttons.pay")}
                   </Button>
                 )}
               </div>
