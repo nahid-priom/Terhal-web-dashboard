@@ -1,27 +1,27 @@
-'use client';
-import type { SortingState } from '@tanstack/react-table';
-import React, { useEffect, useState } from 'react';
+"use client";
+import type { SortingState } from "@tanstack/react-table";
+import React, { useEffect, useState } from "react";
 
-import useColumnPayment from '@/components/hooks/payments/useColumnPayment';
-import { useInvoices } from '@/components/hooks/payments/useInvoices';
-import AgencyFilters from '@/components/payments/agencyFilter';
-import StatusFilters from '@/components/payments/statusFilter';
+import useColumnPayment from "@/components/hooks/payments/useColumnPayment";
+import { useInvoices } from "@/components/hooks/payments/useInvoices";
+import AgencyFilters from "@/components/payments/agencyFilter";
+import StatusFilters from "@/components/payments/statusFilter";
 
-import BaseTable from '../panel/BaseTable';
+import BaseTable from "../panel/BaseTable";
 
 export default function PaymentsTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState({
-    searchTerm: '',
-    status: '',
-    agencyId: '',
+    searchTerm: "",
+    status: "",
+    agencyId: "",
   });
 
   const [sorting, setSorting] = useState<SortingState>([]);
 
   // Convert sorting to API format (asc/desc → ASC/DESC)
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
-  const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? 'DESC' : 'ASC';
+  const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
 
   const { data: invoicesData } = useInvoices({
     page: pagination.page,
@@ -34,13 +34,13 @@ export default function PaymentsTable({ locale }: { locale: string }) {
   });
   const handleNextPage = () => {
     if (invoicesData?.meta?.hasNextPage) {
-      setPagination(prev => ({ ...prev, page: prev.page + 1 }));
+      setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
     }
   };
 
   const handlePreviousPage = () => {
     if (invoicesData?.meta?.hasPreviousPage) {
-      setPagination(prev => ({ ...prev, page: prev.page - 1 }));
+      setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
     }
   };
 
@@ -48,29 +48,33 @@ export default function PaymentsTable({ locale }: { locale: string }) {
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    const storedRole = localStorage.getItem('role');
-    setRole(storedRole || 'agency');
+    const storedRole = localStorage.getItem("role");
+    setRole(storedRole || "agency");
   }, []);
 
   const handleSearch = ({ search }: { search: string }) => {
-    setSearchParams(prev => ({ ...prev, searchTerm: search }));
-    setPagination(prev => ({ ...prev, page: 1 }));
+    setSearchParams((prev) => ({ ...prev, searchTerm: search }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
   };
-  const handleSortingChange = (updaterOrValue: SortingState | ((old: SortingState) => SortingState)) => {
-    setSorting(prevSorting =>
-      typeof updaterOrValue === 'function' ? updaterOrValue(prevSorting) : updaterOrValue,
+  const handleSortingChange = (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
+  ) => {
+    setSorting((prevSorting) =>
+      typeof updaterOrValue === "function"
+        ? updaterOrValue(prevSorting)
+        : updaterOrValue
     );
-    setPagination(prev => ({ ...prev, page: 1 }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
   const handleStatusChange = (status: string) => {
-    setSearchParams(prev => ({ ...prev, status }));
-    setPagination(prev => ({ ...prev, page: 1 }));
+    setSearchParams((prev) => ({ ...prev, status }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
   const handleAgencyChange = (agencyId: string) => {
-    setSearchParams(prev => ({ ...prev, agencyId }));
-    setPagination(prev => ({ ...prev, page: 1 }));
+    setSearchParams((prev) => ({ ...prev, agencyId }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
   };
   return (
     <div className="px-6 py-9">
@@ -81,19 +85,29 @@ export default function PaymentsTable({ locale }: { locale: string }) {
         sorting={sorting}
         onSortingChange={handleSortingChange}
         locale={locale}
-        meta={invoicesData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
+        meta={
+          invoicesData?.meta || {
+            page: 1,
+            take: 10,
+            itemCount: 0,
+            pageCount: 0,
+          }
+        }
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
         SearchAction={({ search }) =>
           handleSearch({
             search,
-          })}
-        FiltersComponent={(
+          })
+        }
+        FiltersComponent={
           <div className="flex gap-3">
             <StatusFilters onChange={handleStatusChange} />
-            {role === 'admin' && <AgencyFilters onChange={handleAgencyChange} />}
+            {(role === "admin" || role === "accountant") && (
+              <AgencyFilters onChange={handleAgencyChange} />
+            )}
           </div>
-        )}
+        }
       />
     </div>
   );
