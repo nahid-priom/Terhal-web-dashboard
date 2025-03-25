@@ -1,43 +1,62 @@
-'use client';
-import React, { useCallback, useState } from 'react';
+"use client";
+import React, { useState } from "react";
+import { SortingState } from "@tanstack/react-table";
 
-import { useAgencies } from '../hooks/agencies/useAgencies';
-import useAgencyColumns from '../hooks/agencies/useColumnAgency';
-import BaseTable from '../panel/BaseTable';
+import { useAgencies } from "../hooks/agencies/useAgencies";
+import useAgencyColumns from "../hooks/agencies/useColumnAgency";
+import BaseTable from "../panel/BaseTable";
 
 interface AgenciesTableProps {
   locale: string;
 }
 
 export default function AgenciesTable({ locale }: AgenciesTableProps) {
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [page, setPage] = useState<number>(1);
-  const take = 10;
+  const [pagination, setPagination] = useState({ page: 1, take: 10 });
+  const [searchParams, setSearchParams] = useState({
+    searchTerm: "",
+  });
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  const apiSortBy = sorting?.[0]?.id;
+  const apiSortOrder = sorting?.[0]?.desc ? "DESC" : "ASC";
 
   const { data: agenciesData, isLoading } = useAgencies({
-    page,
-    take,
-    searchTerm,
+    page: pagination.page,
+    take: pagination.take,
+    searchTerm: searchParams.searchTerm,
+    sortBy: apiSortBy,
+    order: apiSortOrder,
   });
 
   const columns = useAgencyColumns({ locale });
 
-  const handleNextPage = useCallback(() => {
-    if (agenciesData?.meta.hasNextPage) {
-      setPage(prev => prev + 1);
+  const handleNextPage = () => {
+    if (agenciesData?.meta?.hasNextPage) {
+      setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
     }
-  }, [agenciesData]);
+  };
 
-  const handlePreviousPage = useCallback(() => {
-    if (agenciesData?.meta.hasPreviousPage) {
-      setPage(prev => Math.max(prev - 1, 1));
+  const handlePreviousPage = () => {
+    if (agenciesData?.meta?.hasPreviousPage) {
+      setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
     }
-  }, [agenciesData]);
+  };
 
-  const handleSearch = useCallback((search: string) => {
-    setPage(1); // Reset to the first page
-    setSearchTerm(search); // Update search term
-  }, []);
+  const handleSearch = ({ search }: { search: string }) => {
+    setSearchParams((prev) => ({ ...prev, searchTerm: search }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleSortingChange = (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
+  ) => {
+    setSorting((prevSorting) =>
+      typeof updaterOrValue === "function"
+        ? updaterOrValue(prevSorting)
+        : updaterOrValue
+    );
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
 
   return (
     <div className="px-6 py-9">
@@ -45,13 +64,15 @@ export default function AgenciesTable({ locale }: AgenciesTableProps) {
         columns={columns}
         dateFilter={false}
         data={agenciesData?.data || []}
+        sorting={sorting}
+        onSortingChange={handleSortingChange}
         locale={locale}
         meta={
           agenciesData?.meta || {
             page: 1,
-            pageCount: 0,
+            take: 10,
             itemCount: 0,
-            take,
+            pageCount: 0,
             hasPreviousPage: false,
             hasNextPage: false,
           }
@@ -59,7 +80,7 @@ export default function AgenciesTable({ locale }: AgenciesTableProps) {
         loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search }) => handleSearch(search)}
+        SearchAction={({ search }) => handleSearch({ search })}
       />
     </div>
   );
