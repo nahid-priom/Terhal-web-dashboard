@@ -228,6 +228,8 @@
           "responded": "تم الرد",
           "not-responded": "لم يتم الرد",
           "expired": "منتهي الصلاحية",
+          "paid": "مدفوع",
+          "closed": "مغلق",
           "customerRequest": "طلب العميل",
           "response": "الرد",
           "numberOfTravelers": "عدد المسافرين",
@@ -312,7 +314,8 @@
           "downtown": "وسط المدينة",
           "near_city_centre": "قرب مركز المدينة",
           "top_rated": "الأعلى تقييماً",
-          "subscription_status": "حالة الاشتراك"
+          "subscription_status": "حالة الاشتراك",
+          "responseCount": " الردود"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
@@ -381,7 +384,8 @@
       "invalidPhoneNumber": "رقم الهاتف غير صالح.",
       "phoneNumberIsRequired": "رقم الهاتف مطلوب.",
       "invalidOtp": "يجب أن يتكون رمز OTP من 6 أرقام.",
-      "otpIsRequired": "رمز OTP مطلوب."
+      "otpIsRequired": "رمز OTP مطلوب.",
+      "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

@@ -76,7 +76,7 @@ export default function RequestDetails({
             {t("components.table.fields.customerRequest")}
           </div>
 
-          {request?.status !== "expired" && (
+          {request?.status !== "expired" && request?.status !== "closed" && (
             <>
               {(!responses || responses.length === 0) && role === "agency" && (
                 <Link
@@ -96,7 +96,7 @@ export default function RequestDetails({
         </div>
       </div>
 
-      {request?.status !== "expired" && (
+      {request?.status !== "expired" && request?.status !== "closed" && (
         <>
           {(!responses || responses.length === 0) && role === "agency" && (
             <div className="my-3">
@@ -151,19 +151,21 @@ export default function RequestDetails({
           <React.Fragment key={response.id}>
             <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
               <div>Your Response</div>
-              {role === "agency" && request?.status !== "EXPIRED" && (
-                <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-                  <Link
-                    href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
-                  >
-                    <Edit />
-                  </Link>
+              {role === "agency" &&
+                request?.status !== "expired" &&
+                request?.status !== "closed" && (
+                  <div className="flex flex-row flex-wrap items-center justify-center gap-3">
+                    <Link
+                      href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
+                    >
+                      <Edit />
+                    </Link>
 
-                  <div onClick={() => openDeleteModal(response?.id)}>
-                    <TrashIcon borderColor="#667085" />
+                    <div onClick={() => openDeleteModal(response?.id)}>
+                      <TrashIcon borderColor="#667085" />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
             </div>
             <div className="mb-10 rounded-2xl border border-[#F2F4F7] bg-white p-4">
               <div className="mb-6">
