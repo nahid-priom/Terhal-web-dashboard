@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 
 import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
@@ -55,6 +55,14 @@ export default function useColumnAgencySubscription(locale: string) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updateSubscription } = useUpdateSubscription();
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role");
+    if (storedRole) {
+      setRole(storedRole);
+    }
+  }, []);
 
   const handleApprove = async (id: string) => {
     try {
@@ -141,7 +149,7 @@ export default function useColumnAgencySubscription(locale: string) {
 
             return (
               <div className="flex items-center gap-2">
-                {isPending && (
+                {isPending && role === "admin" && (
                   <Link
                     href={`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`}
                   >
@@ -164,7 +172,7 @@ export default function useColumnAgencySubscription(locale: string) {
           },
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, t, handleApprove]
+    [locale, t, handleApprove, role]
   );
 
   return columns;
