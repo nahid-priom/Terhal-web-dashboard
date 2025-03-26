@@ -91,7 +91,8 @@
         "pending" : "Pending",
         "paid" : "Paid",
         "cancelled" : "Cancelled",
-        "refunded" : "Refunded"
+        "refunded" : "Refunded",
+        "expired": "Expired"
       }
     },
     "pages": {
@@ -156,6 +157,7 @@
       },
       "table": {
         "fields": {
+          "all": "All",
           "offer_name": "Offer Name",
           "offer_price": "Offer Price",
           "agency_name": "Agency Name",
@@ -252,7 +254,6 @@
           "buildingStaff": "Building Staff",
           "manualMode": "Manual",
           "amadeusMode": "Amadeus",
-          "all": "All",
           "enterPrice": "Enter Price",
           "expiration_hours" : "Expiration Hours",
           "specialNote": "Do you have a special note?",

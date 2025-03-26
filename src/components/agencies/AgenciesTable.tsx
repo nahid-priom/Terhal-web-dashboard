@@ -1,24 +1,35 @@
 "use client";
 import React, { useState } from "react";
 import { SortingState } from "@tanstack/react-table";
+import { useTranslations } from "next-intl";
 
 import { useAgencies } from "../hooks/agencies/useAgencies";
 import useAgencyColumns from "../hooks/agencies/useColumnAgency";
 import BaseTable from "../panel/BaseTable";
+import { StatusFilter } from "../common/statusFilter";
 
 interface AgenciesTableProps {
   locale: string;
 }
 
 export default function AgenciesTable({ locale }: AgenciesTableProps) {
+  const t = useTranslations("translations");
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
   });
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [status, setStatus] = useState("");
 
   const apiSortBy = sorting?.[0]?.id;
   const apiSortOrder = sorting?.[0]?.desc ? "DESC" : "ASC";
+
+  const statusOptions = [
+    { label: t("components.table.fields.all"), value: "" },
+    { label: t("common.buttons.active"), value: "ACTIVE" },
+    { label: t("common.status.expired"), value: "EXPIRED" },
+    { label: t("common.status.pending"), value: "PENDING" },
+  ];
 
   const { data: agenciesData, isLoading } = useAgencies({
     page: pagination.page,
@@ -26,6 +37,7 @@ export default function AgenciesTable({ locale }: AgenciesTableProps) {
     searchTerm: searchParams.searchTerm,
     sortBy: apiSortBy,
     order: apiSortOrder,
+    status,
   });
 
   const columns = useAgencyColumns({ locale });
@@ -60,6 +72,13 @@ export default function AgenciesTable({ locale }: AgenciesTableProps) {
 
   return (
     <div className="px-6 py-9">
+      <StatusFilter
+        title={t("components.table.fields.filter_by_status")}
+        status={status}
+        setStatus={setStatus}
+        options={statusOptions}
+      />
+
       <BaseTable
         columns={columns}
         dateFilter={false}

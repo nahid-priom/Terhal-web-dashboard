@@ -15,6 +15,7 @@ enum SubscriptionStatus {
   PENDING = "PENDING",
   EXPIRED = "EXPIRED",
   ACTIVE = "ACTIVE",
+  DEACTIVE = "DEACTIVE",
 }
 
 // Function to get localized status text
@@ -27,11 +28,13 @@ const getLocalizedSubscriptionStatus = (
       PENDING: "Pending",
       EXPIRED: "Expired",
       ACTIVE: "Active",
+      DEACTIVE: "Deactive",
     },
     ar: {
       PENDING: "معلق",
       EXPIRED: "منتهي",
       ACTIVE: "نشط",
+      DEACTIVE: "غير نشط",
     },
   };
 
