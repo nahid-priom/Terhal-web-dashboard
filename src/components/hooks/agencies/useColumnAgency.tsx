@@ -10,6 +10,52 @@ import { useToast } from "@/components/hooks/common/use-toast";
 import type { UserListDataSchema } from "@/components/hooks/employees/useEmployee";
 import { Eye } from "@/components/icons";
 
+// Define Subscription Status Enum
+enum SubscriptionStatus {
+  PENDING = "PENDING",
+  EXPIRED = "EXPIRED",
+  ACTIVE = "ACTIVE",
+}
+
+// Function to get localized status text
+const getLocalizedSubscriptionStatus = (
+  status: SubscriptionStatus | null,
+  locale: string
+) => {
+  const translations: Record<string, Record<SubscriptionStatus, string>> = {
+    en: {
+      PENDING: "Pending",
+      EXPIRED: "Expired",
+      ACTIVE: "Active",
+    },
+    ar: {
+      PENDING: "معلق",
+      EXPIRED: "منتهي",
+      ACTIVE: "نشط",
+    },
+  };
+
+  return status && translations[locale]?.[status]
+    ? translations[locale][status]
+    : "-";
+};
+
+// Function to get badge styles
+const getSubscriptionStatusStyles = (
+  status: SubscriptionStatus | null
+): { bg: string; text: string } => {
+  switch (status) {
+    case SubscriptionStatus.PENDING:
+      return { bg: "bg-yellow-100", text: "text-yellow-800" };
+    case SubscriptionStatus.EXPIRED:
+      return { bg: "bg-red-100", text: "text-red-800" };
+    case SubscriptionStatus.ACTIVE:
+      return { bg: "bg-green-100", text: "text-green-800" };
+    default:
+      return { bg: "bg-gray-100", text: "text-gray-800" };
+  }
+};
+
 interface UseAgencyColumnsProps {
   locale: string;
 }
@@ -83,8 +129,21 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
       {
         accessorKey: "latestSubscriptionStatus",
         header: t("components.table.fields.latestSubscriptionStatus"),
+        cell: ({ row }) => {
+          const status = row.original
+            .latestSubscriptionStatus as SubscriptionStatus | null;
+          const { bg, text } = getSubscriptionStatusStyles(status);
+          const label = getLocalizedSubscriptionStatus(status, locale);
 
-        enableSorting: false,
+          return (
+            <span
+              className={`rounded-full px-3 py-1 text-sm font-medium ${bg} ${text}`}
+            >
+              {label}
+            </span>
+          );
+        },
+        enableSorting: true,
       },
       {
         id: "actions",

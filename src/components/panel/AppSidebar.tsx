@@ -164,11 +164,11 @@ export function AppSidebar(props: { params: { locale: any } }) {
                     {me?.username?.substring(0, 1) || "N/A"}
                   </AvatarFallback>
                 </Avatar>
-                <div>
+                <div className="w-[80%]">
                   <p className="text-[16px] font-[600] text-[#344054]">
                     {me?.username || "Guest"}
                   </p>
-                  <p className="text-[14px] font-[400] text-[#475467]">
+                  <p className="text-xs font-[400] text-[#475467] overflow-hidden text-ellipsis">
                     {me?.email || "guest@example.com"}
                   </p>
                 </div>

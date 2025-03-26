@@ -75,6 +75,7 @@ export interface IRequestSchema {
   user: User;
   accommodationPreferences: AccommodationPreferences;
   createdAt: string;
+  responseCount: number;
 }
 
 interface IRequestListPayload {

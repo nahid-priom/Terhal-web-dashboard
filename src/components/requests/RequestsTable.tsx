@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useState } from "react";
 
-import { Button } from '@/components/common/button';
+import { Button } from "@/components/common/button";
 import {
   Dialog,
   DialogClose,
@@ -11,36 +11,40 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/common/dialog';
-import { StatusFilter } from '@/components/common/statusFilter';
-import { toast } from '@/components/hooks/common/use-toast';
-import useRequestColumns from '@/components/hooks/requests/useColumnRequest';
-import { useRemoveRequest } from '@/components/hooks/requests/useRemoveRequest';
-import { useRequests } from '@/components/hooks/requests/useRequests';
+} from "@/components/common/dialog";
+import { StatusFilter } from "@/components/common/statusFilter";
+import { toast } from "@/components/hooks/common/use-toast";
+import useRequestColumns from "@/components/hooks/requests/useColumnRequest";
+import { useRemoveRequest } from "@/components/hooks/requests/useRemoveRequest";
+import { useRequests } from "@/components/hooks/requests/useRequests";
 
-import BaseTable from '../panel/BaseTable';
+import BaseTable from "../panel/BaseTable";
 
 export default function RequestsTable({ locale }: { locale: string }) {
-  const t = useTranslations('translations');
-  const [status, setStatus] = useState('');
+  const t = useTranslations("translations");
+  const [status, setStatus] = useState("");
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState<{
     searchTerm: string;
     fromDate: Date | null;
     toDate: Date | null;
   }>({
-    searchTerm: '',
+    searchTerm: "",
     fromDate: null,
     toDate: null,
   });
 
-  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
+    null
+  );
 
   const statusOptions = [
-    { label: 'All', value: '' },
-    { label: 'Responded', value: 'responded' },
-    { label: 'Not Responded', value: 'not-responded' },
-    { label: 'Expired', value: 'expired' },
+    { label: "All", value: "" },
+    { label: "Responded", value: "responded" },
+    { label: "Not Responded", value: "not-responded" },
+    { label: "Expired", value: "expired" },
+    { label: "Closed", value: "closed" },
+    { label: "Paid", value: "paid" },
   ];
 
   const { mutate: removeRequest } = useRemoveRequest();
@@ -58,13 +62,13 @@ export default function RequestsTable({ locale }: { locale: string }) {
 
   const handleNextPage = () => {
     if (requestsData?.meta?.hasNextPage) {
-      setPagination(prev => ({ ...prev, page: prev.page + 1 }));
+      setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
     }
   };
 
   const handlePreviousPage = () => {
     if (requestsData?.meta?.hasPreviousPage) {
-      setPagination(prev => ({ ...prev, page: prev.page - 1 }));
+      setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
     }
   };
 
@@ -78,18 +82,23 @@ export default function RequestsTable({ locale }: { locale: string }) {
     toDate: Date | null;
   }) => {
     setSearchParams({ searchTerm: search, fromDate, toDate });
-    setPagination(prev => ({ ...prev, page: 1 }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
   const handleConfirmDelete = async () => {
-    if (!selectedRequestId) { return; }
+    if (!selectedRequestId) {
+      return;
+    }
 
     removeRequest(selectedRequestId, {
       onSuccess: () => {
-        toast({ variant: 'success', description: t('common.message.item_removed') });
+        toast({
+          variant: "success",
+          description: t("common.message.item_removed"),
+        });
       },
       onError: (error: any) => {
-        console.error('Error deleting request:', error);
+        console.error("Error deleting request:", error);
       },
     });
 
@@ -100,7 +109,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
   return (
     <div className="px-6 py-9">
       <StatusFilter
-        title={t('components.table.fields.filter_by_status')}
+        title={t("components.table.fields.filter_by_status")}
         status={status}
         setStatus={setStatus}
         options={statusOptions}
@@ -110,7 +119,14 @@ export default function RequestsTable({ locale }: { locale: string }) {
         columns={columns}
         dateFilter={true}
         data={requestsData?.data || []}
-        meta={requestsData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
+        meta={
+          requestsData?.meta || {
+            page: 1,
+            take: 10,
+            itemCount: 0,
+            pageCount: 0,
+          }
+        }
         locale={locale}
         loading={isLoading}
         onNextPage={handleNextPage}
@@ -120,17 +136,21 @@ export default function RequestsTable({ locale }: { locale: string }) {
             search,
             fromDate: fromDate || null,
             toDate: toDate || null,
-          })}
+          })
+        }
       />
 
-      <Dialog open={!!selectedRequestId} onOpenChange={() => setSelectedRequestId(null)}>
+      <Dialog
+        open={!!selectedRequestId}
+        onOpenChange={() => setSelectedRequestId(null)}
+      >
         <DialogContent className="bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold">
-              {t('common.message.delete_title')}
+              {t("common.message.delete_title")}
             </DialogTitle>
             <DialogDescription>
-              <p className="text-sm">{t('common.message.delete_des')}</p>
+              <p className="text-sm">{t("common.message.delete_des")}</p>
               <div className="mt-6 flex flex-col space-y-3">
                 <DialogClose className="w-full">
                   <Button
@@ -138,7 +158,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] border border-[#F04438] bg-[#FEF3F2] text-[#F04438]"
                     onClick={handleConfirmDelete}
                   >
-                    {t('common.buttons.delete')}
+                    {t("common.buttons.delete")}
                   </Button>
                 </DialogClose>
                 <DialogClose className="w-full">
@@ -146,7 +166,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
                     variant="outline"
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB]"
                   >
-                    {t('common.buttons.cancel')}
+                    {t("common.buttons.cancel")}
                   </Button>
                 </DialogClose>
               </div>
