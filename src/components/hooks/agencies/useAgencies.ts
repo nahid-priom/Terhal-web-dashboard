@@ -12,6 +12,7 @@ interface UseAgenciesOptions {
   all?: boolean;
   sortBy?: string;
   order?: 'ASC' | 'DESC';
+  status?: string;
 }
 
 export function useAgencies({
@@ -21,14 +22,15 @@ export function useAgencies({
   all = false,
   sortBy,
   order = 'ASC',
+  status,
 }: UseAgenciesOptions = {}) {
   return useQuery<
     IGetUserListResp,
     Error,
     IGetUserListResp,
-    readonly [string, number, number, string, boolean, string?,string?]
+    readonly [string, number, number, string, boolean, string?, string?, string?]
   >({
-    queryKey: ['agencies', page, take, searchTerm, all, sortBy, order] as const,
+    queryKey: ['agencies', page, take, searchTerm, all, sortBy, order, status] as const,
     queryFn: async () => {
       const body: any = {
         pagination: { page, take, all },
@@ -38,6 +40,10 @@ export function useAgencies({
 
       if (searchTerm) {
         body.searchTerm = searchTerm;
+      }
+
+      if (status) {
+        body.filters.push({ field: 'latestSubscriptionStatus', operation: 'equal', value: status });
       }
 
       const resp = await usersApi.getUserList(body);

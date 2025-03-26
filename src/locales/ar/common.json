@@ -91,7 +91,8 @@
         "pending": "قيد الانتظار",
         "paid": "مدفوع",
         "cancelled": "ملغى",
-        "refunded": "مسترد"
+        "refunded": "مسترد",
+        "expired": "منتهي الصلاحية"
       }
     },
     "pages": {
@@ -156,6 +157,7 @@
       },
       "table": {
         "fields": {
+          "all": "الكل",
           "offer_name": "اسم العرض",
           "offer_price": "سعر العرض",
           "agency_name": "اسم الوكالة",
@@ -252,7 +254,6 @@
           "buildingStaff": "موظفو المبنى",
           "manualMode": "يدوي",
           "amadeusMode": "أميادوس",
-          "all": "الكل",
           "enterPrice": "أدخل السعر",
           "expiration_hours": "ساعات الانتهاء",
           "specialNote": "هل لديك ملاحظة خاصة؟",
