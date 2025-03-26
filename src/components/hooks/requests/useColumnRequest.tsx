@@ -57,9 +57,14 @@ export default function useRequestColumns(
               bgColor = "bg-[#5E9EA6]";
               label = t("components.table.fields.not-responded");
             } else if (status === "expired") {
-              // Use whatever color you'd like for "expired"
               bgColor = "bg-red-500";
               label = t("components.table.fields.expired");
+            } else if (status === "paid") {
+              bgColor = "bg-green-500";
+              label = t("components.table.fields.paid");
+            } else if (status === "closed") {
+              bgColor = "bg-gray-500";
+              label = t("components.table.fields.closed");
             }
 
             return (
@@ -134,6 +139,19 @@ export default function useRequestColumns(
           ),
           enableSorting: false,
         },
+
+        {
+          accessorKey: "responseCount",
+          header: t("components.table.fields.responseCount"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.responseCount > 0
+                ? t("components.table.fields.yes")
+                : t("components.table.fields.no")}
+            </div>
+          ),
+          enableSorting: false,
+        },
         {
           accessorKey: "description",
           size: 200,
@@ -160,14 +178,16 @@ export default function useRequestColumns(
                 <Eye />
               </Link>
 
-              {role === "admin" && (
-                <div
-                  className="text-blue-600 hover:text-blue-800"
-                  onClick={() => onDelete?.(original.id)}
-                >
-                  <Trash />
-                </div>
-              )}
+              {role === "admin" &&
+                original.status !== "expired" &&
+                original.status !== "closed" && (
+                  <div
+                    className="text-blue-600 hover:text-blue-800"
+                    onClick={() => onDelete?.(original.id)}
+                  >
+                    <Trash />
+                  </div>
+                )}
             </div>
           ),
           enableSorting: false,

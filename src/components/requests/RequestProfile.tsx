@@ -2,17 +2,17 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React from "react";
-
 import { useRequest } from "@/components/hooks/requests/useRequest";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-
 import {
+  Buliding,
   Departure,
+  Home,
   RoundTrip,
+  Star,
   // If you have a round-trip icon, import it here:
   // RoundTripIcon,
 } from "../icons";
-
 export default function RequestProfile({
   requestId,
   locale,
@@ -22,15 +22,12 @@ export default function RequestProfile({
 }) {
   const t = useTranslations("translations");
   const { data: request } = useRequest(requestId);
-
   // For traveler types
   const adultCount = request?.travelers?.adult ?? 0;
   const childCount = request?.travelers?.children ?? 0;
   const infantCount = request?.travelers?.infant ?? 0;
-
   // Build an array of traveler-descriptions (e.g. "2 adults", "1 child", "3 infants")
   const travelerLabels: string[] = [];
-
   if (adultCount > 0) {
     travelerLabels.push(
       `${adultCount} ${
@@ -40,7 +37,6 @@ export default function RequestProfile({
       }`
     );
   }
-
   if (childCount > 0) {
     travelerLabels.push(
       `${childCount} ${
@@ -50,7 +46,6 @@ export default function RequestProfile({
       }`
     );
   }
-
   if (infantCount > 0) {
     travelerLabels.push(
       `${infantCount} ${
@@ -60,7 +55,6 @@ export default function RequestProfile({
       }`
     );
   }
-
   return (
     <div className="mb-8 flex flex-col justify-between rounded-xl bg-[#F9FAFB] p-3 lg:flex-row lg:px-5 lg:py-3">
       <div className="flex w-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3 lg:w-1/5  lg:flex-col lg:justify-center">
@@ -83,9 +77,7 @@ export default function RequestProfile({
           </div>
         </div>
       </div>
-
-      <div className="mx-5 hidden h-[174px] w-0.5 bg-[#E4E7EC] lg:block"></div>
-
+      <div className="mx-5 hidden h-[310px] w-0.5 bg-[#E4E7EC] lg:block"></div>
       <div className="flex w-full flex-col  gap-3.5">
         {/* Origin & Destination */}
         <div className="flex items-center gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
@@ -102,14 +94,12 @@ export default function RequestProfile({
               </div>
             </div>
           )}
-
           {(request?.offerType === "flightOnly" ||
             request?.offerType === "fullPackage") && (
             <div className="rtl:rotate-180">
               {request?.roundTrip ? <RoundTrip /> : <Departure />}
             </div>
           )}
-
           <div>
             <div className="text-base font-medium text-[#1A1A1E]">
               {request?.to?.code}
@@ -119,7 +109,6 @@ export default function RequestProfile({
             </div>
           </div>
         </div>
-
         {/* Dates & Traveler info */}
         <div className="grid grid-cols-4 lg:gap-4">
           {request?.dateOption === "MONTH_DURATION" && (
@@ -132,7 +121,6 @@ export default function RequestProfile({
               </div>
             </div>
           )}
-
           {request?.dateOption === "MONTH_DURATION" && (
             <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
               <div className="mb-1 text-base font-normal text-[#667085]">
@@ -143,7 +131,6 @@ export default function RequestProfile({
               </div>
             </div>
           )}
-
           {request?.dateOption === "EXACT_DATES" && (
             <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
               <div className="mb-1 text-base font-normal text-[#667085]">
@@ -174,7 +161,6 @@ export default function RequestProfile({
               </div>
             </div>
           )}
-
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
             <div className="mb-1 text-base font-normal text-[#667085]">
               {t("components.table.fields.numberOfTravelers")}
@@ -183,7 +169,6 @@ export default function RequestProfile({
               {travelerLabels.join(", ")}
             </div>
           </div>
-
           <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
             <div className="mb-1 text-base font-normal text-[#667085]">
               {t("components.table.fields.package_type")}
@@ -198,6 +183,66 @@ export default function RequestProfile({
               {request?.offerType === "fullPackage" && (
                 <div>{t("components.table.fields.full_package")}</div>
               )}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div className="">
+            <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+              {t("components.table.fields.whatIncludesInHotel")}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {request?.accommodationPreferences?.accommodationType && (
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Buliding />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {t("components.table.fields.type_of_room")}:{" "}
+                    {t(
+                      `components.table.fields.${request.accommodationPreferences.accommodationType}` as any
+                    )}
+                  </div>
+                </div>
+              )}
+              {request?.accommodationPreferences?.hotelStar && (
+                <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                  <Star />
+                  <div className="text-sm font-medium text-[#667085]">
+                    {t("components.table.fields.hotelRating")}:{" "}
+                    {t(
+                      `components.table.fields.${request.accommodationPreferences.hotelStar}` as any
+                    )}
+                  </div>
+                </div>
+              )}
+              {request?.accommodationPreferences?.roomPreferences?.map(
+                (preference, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2"
+                  >
+                    <Home />
+                    <div className="text-sm font-medium text-[#667085]">
+                      {t("components.table.fields.room")}:{" "}
+                      {t(`components.table.fields.${preference}` as any)}
+                    </div>
+                  </div>
+                )
+              )}
+              {request?.accommodationPreferences?.locationPreferences &&
+                request.accommodationPreferences.locationPreferences.length >
+                  0 && (
+                  <div className="flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-3 py-2">
+                    <Buliding />
+                    <div className="text-sm font-medium text-[#667085]">
+                      {t("components.table.fields.where_is_your_hotel")}:{" "}
+                      {request?.accommodationPreferences.locationPreferences
+                        .map((preference) =>
+                          t(`components.table.fields.${preference}` as any)
+                        )
+                        .join(", ")}
+                    </div>
+                  </div>
+                )}
             </div>
           </div>
         </div>

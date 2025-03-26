@@ -225,9 +225,11 @@
           "packageType": "Package Type",
           "travelers": "Travelers",
           "customerNote": "Customer Note",
-          "responded" : "Responded",
-          "not-responded" : "Not-responded",
+          "responded": "Responded",
+          "not-responded": "Not-responded",
           "expired": "Expired",
+          "paid": "Paid",
+          "closed": "Closed",
           "customerRequest": "Customer Request",
           "response": "Response",
           "numberOfTravelers": "Number of Travelers",
@@ -314,7 +316,10 @@
           "near_city_centre": "Near City Centre",
           "top_rated": "Top Rated",
           "subscription_status": "Subscription Status",
-          "latestSubscriptionStatus": "Latest Subscription Status"
+          "latestSubscriptionStatus": "Latest Subscription Status",
+          "responseCount": "Responsed",
+          "yes": "Yes",
+          "no": "No"
         },
         "emptyMessage": "No data available"
       }
@@ -383,7 +388,8 @@
       "invalidPhoneNumber": "The phone number is invalid.",
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",
-      "otpIsRequired": "The OTP is required."
+      "otpIsRequired": "The OTP is required.",
+      "endDateMustBeAfterStartDate": "End date must be after start date"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

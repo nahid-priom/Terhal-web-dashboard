@@ -12,7 +12,18 @@ export function useRemoveRequest() {
   const t = useTranslations('translations');
 
   return useMutation({
-    mutationFn: (offerId: string) => requestsService.remove(offerId),
+    mutationFn: async (requestId: string) => {
+      // Get request details first
+      const requestDetails = await requestsService.getDetail(requestId);
+      const request = requestDetails.data.data;
+
+      // Check if request is expired or closed
+      if (request.status === "expired" || request.status === "closed") {
+        throw new Error(t('common.message.delete_des'));
+      }
+
+      return requestsService.remove(requestId);
+    },
     onSuccess: () => {
       toast({
         variant: 'success',
