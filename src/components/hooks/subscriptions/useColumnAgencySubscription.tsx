@@ -149,7 +149,7 @@ export default function useColumnAgencySubscription(locale: string) {
 
             return (
               <div className="flex items-center gap-2">
-                {isPending && role === "admin" && (
+                {isPending && (
                   <Link
                     href={`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`}
                   >
