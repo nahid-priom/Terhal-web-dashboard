@@ -23,29 +23,48 @@ const PrivacyPolicy = ({
       <div className="my-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
         {locale === "en" ? (
           <div>
-            <div className="text-3xl font-semibold">TERHAL PRIVACY POLICY</div>
+            <div className="text-3xl font-semibold  text-center">
+              TERHAL PRIVACY POLICY
+            </div>
+            <hr />
+            <br />
             <div className="mb-5">
-              <div className="my-2 text-base font-bold">
-                This Privacy Policy outlines how Terhal (“we, ” “us, ” or “our”)
+              <div className="my-2 text-base">
+                This{" "}
+                <span className="font-black text-[#2e2e2e]">
+                  Privacy Policy
+                </span>{" "}
+                outlines how Terhal ("
+                <span className="font-black text-[#2e2e2e]">we</span>
+                ", " "<span className="font-black text-[#2e2e2e]">us</span>", "
+                or "<span className="font-black text-[#2e2e2e]">our</span>")
                 collects, uses, discloses, and protects the personal information
-                of users (“you” or “your”) when accessing and using the Terhal
-                mobile application, website, and related services (collectively,
-                the “Platform”). By using the Platform, you agree to the
-                practices described in this Privacy Policy.
+                of users ("
+                <span className="font-black text-[#2e2e2e]">you</span>" or "
+                <span className="font-black text-[#2e2e2e]">your</span>") when
+                accessing and using the Terhal mobile application, website, and
+                related services (collectively, the "
+                <span className="font-black text-[#2e2e2e]">Platform</span>").
+                By using the{" "}
+                <span className="font-black text-[#2e2e2e]">Platform</span>,{" "}
+                <span className="font-black text-[#2e2e2e]">you</span> agree to
+                the practices described in this{" "}
+                <span className="font-black text-[#2e2e2e]">
+                  Privacy Policy
+                </span>
+                .
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">1. Information We Collect</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                1. Information We Collect
+              </h2>
 
-              <div className="my-2 text-base font-bold">
-                We collect various types of information to provide and improve
-                our services:
-              </div>
               <ul className="list-inside list-disc">
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.1 Personal Information:
+                    1.1 Personal Information:
                   </span>{" "}
                   <span className="font-normal">
                     We collect personal details such as your name, contact
@@ -55,7 +74,7 @@ const PrivacyPolicy = ({
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.2 Usage Data:
+                    1.2 Usage Data:
                   </span>{" "}
                   <span className="font-normal">
                     We collect information on how you interact with the
@@ -65,7 +84,7 @@ const PrivacyPolicy = ({
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.3 Cookies and Tracking Technologies:
+                    1.3 Cookies and Tracking Technologies:
                   </span>{" "}
                   <span className="font-normal">
                     We use cookies, web beacons, and other tracking technologies
@@ -76,64 +95,49 @@ const PrivacyPolicy = ({
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">2. How We Use Your Information</h2>
-
-              <div className="my-2 text-base font-bold">
-                We use your information for the following purposes:
-              </div>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                2. HOW WE USE YOUR INFORMATION
+              </h2>
 
               <ul className="list-inside list-disc">
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.1 Service Provision:
-                  </span>{" "}
-                  <span className="font-normal">
-                    To provide, improve, and personalize our services, process
-                    bookings, and manage your account.
+                    2.1 To provide, improve, and personalize our services,
+                    process bookings, and manage your account.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.2 Communication:
-                  </span>{" "}
-                  <span className="font-normal">
-                    To communicate with you regarding your bookings, updates,
-                    promotions, and support inquiries.
+                    2.2 To communicate with you regarding your bookings,
+                    updates, promotions, and support inquiries.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.3 Security and Compliance:
-                  </span>{" "}
-                  <span className="font-normal">
-                    To ensure platform security, prevent fraud, and comply with
-                    legal obligations.
+                    2.3 To ensure platform security, prevent fraud, and comply
+                    with legal obligations.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.4 Analytics:
-                  </span>{" "}
-                  <span className="font-normal">
-                    To analyze user behavior, preferences, and trends to enhance
-                    our Platform and services.
+                    2.4 To analyze user behavior, preferences, and trends to
+                    enhance our Platform and services.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.5 Marketing:
-                  </span>{" "}
-                  <span className="font-normal">
-                    To deliver tailored advertisements and promotional content
-                    based on your interests and usage patterns.
+                    2.5 To deliver tailored advertisements and promotional
+                    content based on your interests and usage patterns.
                   </span>
                 </li>
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">3. Sharing Your Information</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                3. Sharing Your Information
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 We may share your information with:
@@ -176,8 +180,10 @@ const PrivacyPolicy = ({
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">4. Sale of Data</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                4. Sale of Data
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 We may sell aggregated, non-personally identifiable information
@@ -186,8 +192,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">5. Data Security</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                5. Data Security
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 We implement industry-standard security measures to protect your
@@ -197,8 +205,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">6. Your Rights</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                6. Your Rights
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 You have the following rights:
@@ -234,8 +244,10 @@ const PrivacyPolicy = ({
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">7. Third-Party Links</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                7. Third-Party Links
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 Our Platform may contain links to third-party websites. We are
@@ -244,8 +256,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">8. Retention of Data</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                8. Retention of Data
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 We retain your data for as long as necessary to provide our
@@ -254,8 +268,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">9. Changes to This Privacy Policy</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                9. Changes to This Privacy Policy
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 We may update this Privacy Policy periodically. Significant
@@ -265,8 +281,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">10. Contact Us</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold uppercase text-[#2e2e2e]">
+                10. Contact Us
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 For any questions or concerns regarding this Privacy Policy,
@@ -276,78 +294,111 @@ const PrivacyPolicy = ({
           </div>
         ) : (
           <div>
-            <div className="text-3xl font-semibold">
+            <div className="text-3xl font-semibold text-center">
               سياسة الخصوصية – Terhal
             </div>
+            <hr />
+            <br />
             <div className="mb-5">
-              <div className="my-2 text-base font-bold">
-                توضح سياسة الخصوصية هذه كيفية قيام ترحال ("نحن" أو "لنا" أو
-                "خاصتنا") بجمع واستخدام وحماية والكشف عن المعلومات الشخصية
-                للمستخدمين ("أنت" أو "خاصتك") عند الوصول إلى تطبيق ترحال،
-                والموقع الإلكتروني، والخدمات ذات الصلة (يشار إليها مجتمعة بـ
-                "المنصة"). باستخدام المنصة، فإنك توافق على الممارسات الموضحة في
-                هذه السياسة.
+              <div className="my-2 text-base">
+                توضح{" "}
+                <span className="font-bold text-[#2e2e2e]">سياسة الخصوصية</span>{" "}
+                هذه كيفية قيام ترحال ("
+                <span className="font-bold text-[#2e2e2e]">نحن</span>" أو "
+                <span className="font-bold text-[#2e2e2e]">لنا</span>" أو "
+                <span className="font-bold text-[#2e2e2e]">خاصتنا</span>") بجمع
+                واستخدام وحماية والكشف عن المعلومات الشخصية للمستخدمين ("
+                <span className="font-bold text-[#2e2e2e]">أنت</span>" أو "
+                <span className="font-bold text-[#2e2e2e]">خاصتك</span>") عند
+                الوصول إلى تطبيق ترحال، والموقع الإلكتروني، والخدمات ذات الصلة
+                (يشار إليها مجتمعة بـ "
+                <span className="font-bold text-[#2e2e2e]">المنصة</span>").
+                باستخدام{" "}
+                <span className="font-bold text-[#2e2e2e]">المنصة</span>، فإن{" "}
+                <span className="font-bold text-[#2e2e2e]">أنت</span> توافق على
+                الممارسات الموضحة في هذه السياسة.
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">1. كيفية استخدام معلوماتك</h2>
-
-              <div className="my-2 text-base font-bold">
-                نستخدم معلوماتك للأغراض التالية:
-              </div>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">
+                1. المعلومات التي نقوم بجمعها
+              </h2>
 
               <ul className="list-inside list-disc">
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.1 تقديم الخدمات:
+                    1.1 المعلومات الشخصية:
                   </span>{" "}
                   <span className="font-normal">
-                    لتقديم خدماتنا، وتحسينها، وتخصيصها، ومعالجة الحجوزات، وإدارة
-                    حسابك.
+                    نقوم بجمع تفاصيل شخصية مثل الاسم، رقم الهاتف، البريد
+                    الإلكتروني، وتفاصيل الدفع عند إنشاء حساب أو إجراء حجز.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.2 التواصل:
+                    1.2 بيانات الاستخدام:
                   </span>{" "}
                   <span className="font-normal">
-                    للتواصل معك بشأن الحجوزات، والعروض الترويجية، والتحديثات،
-                    والاستفسارات.
+                    نجمع معلومات حول كيفية تفاعلك مع المنصة، بما في ذلك عنوان
+                    IP، نوع المتصفح، الجهاز، بيانات التطبيق، والموقع عند السماح
+                    بذلك.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.3 الأمان والامتثال:
+                    1.3 ملفات تعريف الارتباط وتقنيات التتبع:
                   </span>{" "}
                   <span className="font-normal">
-                    لضمان أمان المنصة، ومنع الاحتيال، والامتثال للالتزامات
+                    نستخدم ملفات تعريف الارتباط، وإشارات الويب، والتقنيات
+                    التتبعية الأخرى لتحسين تجربة المستخدم، وتتبع التفضيلات، وجمع
+                    التحليلات.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">
+                2. كيفية استخدام معلوماتك
+              </h2>
+
+              <ul className="list-inside list-disc">
+                <li className="text-md">
+                  <span className="font-extrabold text-[#2e2e2e]">
+                    2.1 لتقديم خدماتنا، وتحسينها، وتخصيصها، ومعالجة الحجوزات،
+                    وإدارة حسابك.
+                  </span>
+                </li>
+                <li className="text-md">
+                  <span className="font-extrabold text-[#2e2e2e]">
+                    2.2 للتواصل معك بشأن الحجوزات، والعروض الترويجية،
+                    والتحديثات، والاستفسارات.
+                  </span>
+                </li>
+                <li className="text-md">
+                  <span className="font-extrabold text-[#2e2e2e]">
+                    2.3 لضمان أمان المنصة، ومنع الاحتيال، والامتثال للالتزامات
                     القانونية.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.4 التحليلات:
-                  </span>{" "}
-                  <span className="font-normal">
-                    لتحليل سلوك المستخدم وتفضيلاته واتجاهاته لتحسين منصتنا
+                    2.4 لتحليل سلوك المستخدم وتفضيلاته واتجاهاته لتحسين منصتنا
                     وخدماتنا.
                   </span>
                 </li>
                 <li className="text-md">
                   <span className="font-extrabold text-[#2e2e2e]">
-                    2.5 التسويق:
-                  </span>{" "}
-                  <span className="font-normal">
-                    لتقديم محتوى وإعلانات ترويجية مخصصة بناءً على اهتماماتك
+                    2.5 لتقديم محتوى وإعلانات ترويجية مخصصة بناءً على اهتماماتك
                     وأنماط استخدامك.
                   </span>
                 </li>
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">3. مشاركة معلوماتك</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">3. مشاركة معلوماتك</h2>
 
               <div className="my-2 text-base font-bold">
                 قد نشارك معلوماتك مع:
@@ -388,8 +439,8 @@ const PrivacyPolicy = ({
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">4. بيع البيانات</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">4. بيع البيانات</h2>
 
               <div className="my-2 text-base font-bold">
                 قد نقوم ببيع بيانات مجمعة ومجهولة الهوية لأطراف ثالثة لأغراض
@@ -397,8 +448,8 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">5. أمان البيانات</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">5. أمان البيانات</h2>
 
               <div className="my-2 text-base font-bold">
                 نطبق تدابير أمان قياسية لحماية بياناتك من الوصول غير المصرح به،
@@ -407,8 +458,8 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">6. حقوقك</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">6. حقوقك</h2>
 
               <div className="my-2 text-base font-bold">
                 لديك الحقوق التالية:
@@ -444,8 +495,10 @@ const PrivacyPolicy = ({
               </ul>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">7. روابط الطرف الثالث</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">
+                7. روابط الطرف الثالث
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 قد تحتوي منصتنا على روابط لمواقع أطراف ثالثة. لسنا مسؤولين عن
@@ -453,8 +506,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">8. الاحتفاظ بالبيانات</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">
+                8. الاحتفاظ بالبيانات
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 نحتفظ ببياناتك طالما كان ذلك ضروريًا لتقديم خدماتنا، الامتثال
@@ -462,8 +517,10 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">9. التعديلات على سياسة الخصوصية</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">
+                9. التعديلات على سياسة الخصوصية
+              </h2>
 
               <div className="my-2 text-base font-bold">
                 قد نقوم بتحديث هذه السياسة بشكل دوري، وسيتم إبلاغك بأي تغييرات
@@ -472,8 +529,8 @@ const PrivacyPolicy = ({
               </div>
             </div>
 
-            <div className="mb-5">
-              <h2 className="font-bold">10. الاتصال بنا</h2>
+            <div className="mb-5 mx-4">
+              <h2 className="font-bold text-[#2e2e2e]">10. الاتصال بنا</h2>
 
               <div className="my-2 text-base font-bold">
                 لأي استفسارات أو مخاوف بشأن سياسة الخصوصية هذه، يرجى التواصل
