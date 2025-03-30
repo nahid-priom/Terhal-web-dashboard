@@ -60,7 +60,7 @@
         "no_requests_yet" : "No requests yet",
         "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
         "message_send": "Message Send Successfully.",
-        "no_permission": "You don't have permission to perform this action."
+        "no_permission": "You can only edit a pending subscription"
       },
       "pagination": {
         "next": "Next",
