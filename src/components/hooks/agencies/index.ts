@@ -4,4 +4,4 @@ export * from './useCreateAgency';
 export * from './usePublicAgency';
 export * from './useRemoveAgency';
 export * from './useUpdateAgency';
-export * from './useCurrentAgencyPermissions';
+export * from '../subscriptions/useCurrentAgencyPermissions';
