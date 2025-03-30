@@ -9,6 +9,7 @@ import {
   useAgency,
   useRemoveAgency,
   useUpdateAgency,
+  useCurrentAgencyPermissions,
 } from "@/components/hooks/agencies";
 import { useToast } from "@/components/hooks/common/use-toast";
 
@@ -38,6 +39,7 @@ export default function AgencyDetails({
   locale,
 }: AgencyDetailsProps) {
   const { data: agency, isLoading: agencyLoading } = useAgency(agencyId);
+  const { data: permissions } = useCurrentAgencyPermissions(agencyId);
   const [role, setRole] = useState<string>("agency");
 
   useEffect(() => {
@@ -109,13 +111,15 @@ export default function AgencyDetails({
               {agency?.agencyName ?? ""}
             </p>
             <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-              <Link href={`/${locale}/panel/agencies/${agencyId}/subscription`}>
-                <Button variant="outline">
-                  <Dollar />
+
+              {permissions?.canCreate && (
+                <Link href={`/${locale}/panel/agencies/${agencyId}/subscription`}>
+                  <Button variant="outline">
+                    <Dollar />
                   Create Subscription
                 </Button>
               </Link>
-
+              )}
               {role === "admin" && (
                 <>
                   <Link href={`/${locale}/panel/agencies/${agencyId}/edit`}>

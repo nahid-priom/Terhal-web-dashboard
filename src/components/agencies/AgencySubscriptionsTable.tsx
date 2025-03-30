@@ -5,6 +5,7 @@ import BaseTable from "../panel/BaseTable";
 import useColumnAgencySubscription from "../hooks/subscriptions/useColumnAgencySubscription";
 import { useAgencySubscriptions } from "../hooks/subscriptions/useAgencySubscriptions";
 import { SortingState } from "@tanstack/react-table";
+import { useCurrentAgencyPermissions } from "../hooks/agencies";
 
 export default function AgencySubscriptionsTable({
   locale,
@@ -18,6 +19,9 @@ export default function AgencySubscriptionsTable({
     searchTerm: "",
   });
   const [sorting, setSorting] = useState<SortingState>([]);
+
+  // Get permissions for the current agency
+  const { data: permissions } = useCurrentAgencyPermissions(agencyId || "");
 
   // Convert sorting to API format (asc/desc → ASC/DESC)
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
@@ -43,7 +47,7 @@ export default function AgencySubscriptionsTable({
     }
   };
 
-  const columns = useColumnAgencySubscription(locale);
+  const columns = useColumnAgencySubscription(locale, permissions);
 
   const handleSearch = ({ search }: { search: string }) => {
     setSearchParams((prev) => ({ ...prev, searchTerm: search }));
