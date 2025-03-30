@@ -8,6 +8,8 @@ import { Button } from "@/components/common/button";
 import { useUpdateSubscription } from "./useUpdateSubscription";
 import { Edit } from "@/components/icons";
 import Link from "next/link";
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useSubscriptionPermissions } from "./useSubscriptionPermissions";
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -38,39 +40,35 @@ const getLocalizedStatus = (status: PaymentStatus, locale: string) => {
 
 // Function to get status styles
 const getStatusStyles = (status: PaymentStatus) => {
-  switch (status) {
-    case PaymentStatus.PENDING:
-      return { bg: "bg-yellow-100", text: "text-yellow-800" };
-    case PaymentStatus.EXPIRED:
-      return { bg: "bg-red-100", text: "text-red-800" };
-    case PaymentStatus.ACTIVE:
-      return { bg: "bg-green-100", text: "text-green-800" };
-    default:
-      return { bg: "bg-gray-100", text: "text-gray-800" };
-  }
+  const styles: Record<PaymentStatus, { bg: string; text: string }> = {
+    PENDING: {
+      bg: "bg-yellow-50",
+      text: "text-yellow-700",
+    },
+    EXPIRED: {
+      bg: "bg-red-50",
+      text: "text-red-700",
+    },
+    ACTIVE: {
+      bg: "bg-green-50",
+      text: "text-green-700",
+    },
+  };
+
+  return styles[status];
 };
 
 export default function useColumnSubscription(locale: string) {
   const t = useTranslations("translations");
+  const { toast } = useToast();
   const { updateSubscription } = useUpdateSubscription();
 
   const columns = useMemo(
     () =>
       [
         {
-          accessorKey: "user.username",
-          header: t("components.table.fields.agency_username"),
-          enableSorting: false,
-        },
-        {
-          accessorKey: "price",
-          header: t("components.table.fields.amount"),
-          enableSorting: true,
-        },
-        {
           accessorKey: "startDate",
           header: t("components.table.fields.start_date"),
-
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
@@ -95,9 +93,14 @@ export default function useColumnSubscription(locale: string) {
           enableSorting: true,
         },
         {
+          accessorKey: "price",
+          header: t("components.table.fields.amount"),
+          enableSorting: true,
+        },
+        {
           accessorKey: "notes",
           header: t("components.table.fields.note"),
-          enableSorting: false,
+          enableSorting: true,
         },
         {
           accessorKey: "status",
@@ -120,32 +123,53 @@ export default function useColumnSubscription(locale: string) {
         {
           id: "actions",
           header: () => <div className="text-left" />,
-          cell: ({ row }) => (
-            <div className="flex items-center gap-3">
-              <Link
-                href={`/${locale}/panel/subscriptions/${row.original.id}/edit`}
-                className="cursor-pointer"
-              >
-                <Edit />
-              </Link>
+          cell: ({ row }) => {
+            const subscription = row.original;
+            const isPending = subscription.status === PaymentStatus.PENDING;
+            const { data: permissions } = useSubscriptionPermissions(subscription.id);
 
-              {row.original.status === PaymentStatus.PENDING && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    updateSubscription.mutate({ id: row.original.id })
-                  }
+            const handleEditClick = (e: React.MouseEvent) => {
+              if (!permissions?.canEdit) {
+                e.preventDefault();
+                toast({
+                  variant: "error",
+                  description: t("common.message.no_permission"),
+                });
+                return;
+              }
+              // Store the subscription ID in localStorage for use in the edit page
+              localStorage.setItem("currentSubscriptionId", subscription.id);
+            };
+
+            return (
+              <div className="flex items-center gap-3">
+                <Link
+                  href={`/${locale}/panel/subscriptions/${subscription.id}/edit`}
+                  onClick={handleEditClick}
                 >
-                  {t("common.buttons.pay")}
-                </Button>
-              )}
-            </div>
-          ),
+                  <Button variant="ghost" size="icon">
+                    <Edit className="h-4 w-4" />
+                  </Button>
+                </Link>
+
+                {isPending && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      updateSubscription.mutate({ id: subscription.id })
+                    }
+                  >
+                    {t("common.buttons.pay")}
+                  </Button>
+                )}
+              </div>
+            );
+          },
           enableSorting: false,
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, updateSubscription]
+    [locale, updateSubscription, t, toast]
   );
 
   return columns;

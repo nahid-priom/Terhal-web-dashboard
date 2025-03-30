@@ -28,6 +28,7 @@ import { Switch } from "../common/switch";
 import { Airplane, AirplaneOutline, Edit } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 import OfferInfoCard from "./OfferInfoCard";
+import { useCurrentUserAgencyPermissions } from "../hooks/agencies/useCurrentUserAgencyPermissions";
 
 export default function OfferDetails({
   offerId,
@@ -43,6 +44,7 @@ export default function OfferDetails({
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const t = useTranslations("translations");
+  const { data: permissions } = useCurrentUserAgencyPermissions();
 
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
@@ -84,25 +86,26 @@ export default function OfferDetails({
           <div> {offer?.name ?? ""}</div>
           <div className="flex flex-row flex-wrap items-center justify-center gap-3">
             <Link href={`/${locale}/panel/offers/${offerId}/edit`}>
-              <Button variant="outline">
+              <Button variant="outline" disabled={!permissions?.canEditOffers}>
                 <Edit />
                 {t("common.buttons.edit")}
               </Button>
             </Link>
             <DialogTrigger>
-              <Button variant="dangerOutline" disabled={offerLoading}>
+              <Button variant="dangerOutline" disabled={offerLoading || !permissions?.canEditOffers}>
                 <TrashIcon borderColor="#F04438" />
                 {t("common.buttons.delete")}
               </Button>
             </DialogTrigger>
 
-            <Button variant="outline">
+            <Button variant="outline" disabled={!permissions?.canEditOffers}>
               {offer?.status === "active"
                 ? t("common.buttons.active")
                 : t("common.buttons.deactive")}
               <Switch
                 checked={offer?.status === "active"}
                 onCheckedChange={handleStatusToggle}
+                disabled={!permissions?.canEditOffers}
               />
             </Button>
           </div>

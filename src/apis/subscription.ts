@@ -158,4 +158,13 @@ export default class Subscriptions {
    async updateCurrentSubscription(id: string, payload: ICreateSubscription) {
     return this.axiosInstance.put<any>(`/subscriptions/${id}`, payload);
   }
+
+   async getCurrentAgencyPermissions(userId: string, subscriptionId?: string) {
+    return this.axiosInstance.get<any>(`/subscriptions/permissions`, {
+      params: {
+        userId,
+        subscriptionId
+      }
+    });
+  }
 }
