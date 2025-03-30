@@ -51,7 +51,12 @@ const getStatusStyles = (status: PaymentStatus) => {
   }
 };
 
-export default function useColumnAgencySubscription(locale: string) {
+interface AgencyPermissions {
+  canCreate: boolean;
+  canEdit: boolean;
+}
+
+export default function useColumnAgencySubscription(locale: string, permissions?: AgencyPermissions) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updateSubscription } = useUpdateSubscription();
@@ -81,6 +86,18 @@ export default function useColumnAgencySubscription(locale: string) {
         description: errorMessage,
       });
     }
+  };
+
+  const handleEditClick = (subscription: ISubscriptionSchema) => {
+    if (!permissions?.canEdit) {
+      toast({
+        variant: "error",
+        description: t("common.message.no_permission"),
+      });
+      return;
+    }
+    // Store the subscription ID in localStorage for use in the edit page
+    localStorage.setItem("currentSubscriptionId", subscription.id);
   };
 
   const columns = useMemo(
@@ -149,15 +166,22 @@ export default function useColumnAgencySubscription(locale: string) {
 
             return (
               <div className="flex items-center gap-2">
-                {isPending && (
                   <Link
                     href={`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`}
+                    onClick={(e) => {
+                      if (!permissions?.canEdit) {
+                        e.preventDefault();
+                        handleEditClick(subscription);
+                      } else {
+                        handleEditClick(subscription);
+                      }
+                    }}
                   >
                     <Button variant="ghost" size="icon">
                       <Edit className="h-4 w-4" />
                     </Button>
                   </Link>
-                )}
+              
                 {isPending && (
                   <Button
                     variant="outline"
@@ -172,7 +196,7 @@ export default function useColumnAgencySubscription(locale: string) {
           },
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, t, handleApprove, role]
+    [locale, t, handleApprove, role, permissions]
   );
 
   return columns;

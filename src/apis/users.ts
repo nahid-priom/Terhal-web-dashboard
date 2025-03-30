@@ -148,4 +148,8 @@ export default class Users {
   async removeAgency(id: string) {
     return this.axiosInstance.delete(`/users/${id}`);
   }
+
+  async getUserPermissions() {
+    return this.axiosInstance.get<any>(`/users/agency/permissions`);
+  }
 }

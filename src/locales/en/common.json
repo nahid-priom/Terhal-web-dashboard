@@ -59,7 +59,8 @@
         "file_uploaded": "File has been uploaded",
         "no_requests_yet" : "No requests yet",
         "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
-        "message_send": "Message Send Successfully."
+        "message_send": "Message Send Successfully.",
+        "no_permission": "You don't have permission to perform this action."
       },
       "pagination": {
         "next": "Next",
