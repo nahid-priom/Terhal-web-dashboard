@@ -511,7 +511,7 @@ const TermsConditions = ({
               )}
             </div>
             {section.subsections && (
-              <div className="ml-4">
+              <div className="ml-4 rtl:mr-4">
                 {section.subsections.map((subsection, subIndex) => (
                   <div key={subIndex} className="mb-3">
                     <h3 className="font-semibold">{subsection.heading}</h3>

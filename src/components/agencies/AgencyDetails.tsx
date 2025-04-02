@@ -39,6 +39,7 @@ export default function AgencyDetails({
   locale,
 }: AgencyDetailsProps) {
   const { data: agency, isLoading: agencyLoading } = useAgency(agencyId);
+
   const { data: permissions } = useCurrentAgencyPermissions(agencyId);
   const [role, setRole] = useState<string>("agency");
 
@@ -111,15 +112,20 @@ export default function AgencyDetails({
               {agency?.agencyName ?? ""}
             </p>
             <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-
-              {permissions?.canCreate && (
-                <Link href={`/${locale}/panel/agencies/${agencyId}/subscription`}>
-                  <Button variant="outline">
-                    <Dollar />
+              <Button
+                variant="outline"
+                className="disabled:cursor-not-allowed"
+                disabled={!permissions?.canCreate}
+              >
+                <Link
+                  href={`/${locale}/panel/agencies/${agencyId}/subscription`}
+                  className="flex items-center gap-2"
+                >
+                  <Dollar />
                   Create Subscription
-                </Button>
-              </Link>
-              )}
+                </Link>
+              </Button>
+
               {role === "admin" && (
                 <>
                   <Link href={`/${locale}/panel/agencies/${agencyId}/edit`}>
