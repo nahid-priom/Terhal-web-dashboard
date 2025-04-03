@@ -65,11 +65,17 @@ export default function RequestProfile({
           width={100}
           className="size-14 rounded-full border border-[#E7E7E7] object-cover"
         />
-        <div>
-          <div className="text-center text-lg font-medium text-[#344054] lg:mb-3 lg:mt-2">
+        <div className="flex flex-col gap-2">
+          <div className="text-center text-lg font-medium text-[#344054]">
             {request?.user.firstName} {request?.user.lastName}
           </div>
-          <div className="flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
+          <div className="text-center text-sm font-normal text-[#51525C]">
+            {request?.user.email}
+          </div>
+          <div className="text-center text-sm font-normal text-[#51525C]">
+            {request?.user.phone}
+          </div>
+          <div className="flex w-fit mx-auto items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
             <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
             <div className=" text-sm font-medium text-[#344054]">
               {request?.status}

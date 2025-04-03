@@ -141,6 +141,10 @@ export default class Users {
     return this.axiosInstance.post<IGetAgencySchema>('/users/list', payload);
   }
 
+  async getAgencyChats(agencyId: string, payload: any) {
+    return this.axiosInstance.post<any>(`/message/agency/${agencyId}`, payload);
+  }
+
   async updateAgency(id: string, payload: Partial<ICreateUser>) {
     return this.axiosInstance.put(`/users/${id}`, payload);
   }

@@ -76,7 +76,8 @@
         "request_label": "Requests",
         "settings_label": "Settings",
         "invoice_label": "Invoices",
-        "subscription_label": "Subscriptions"
+        "subscription_label": "Subscriptions",
+        "chats_label": "Chats"
       },
       "footer": {
         "copyright": "© 2025 Company Name",

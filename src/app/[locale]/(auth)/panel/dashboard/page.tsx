@@ -24,7 +24,9 @@ export default function DashboardPage({
   params: { locale: string };
 }) {
   const t = useTranslations("translations");
+  // const { dashboardData } = useDashboard();
 
+  // console.log("dashboardData", dashboardData);
   return (
     <>
       <Header
@@ -41,7 +43,7 @@ export default function DashboardPage({
                 <Users className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
               title="Active request"
-              value="2,420"
+              value={"0"}
             />
           </motion.div>
 
@@ -50,8 +52,8 @@ export default function DashboardPage({
               icon={
                 <FileText className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
-              title="Ended response"
-              value="1,210"
+              title="Total responses"
+              value={"0"}
             />
           </motion.div>
 
@@ -61,7 +63,7 @@ export default function DashboardPage({
                 <Building className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
               title="All offers"
-              value="316"
+              value={"0"}
             />
           </motion.div>
         </div>
