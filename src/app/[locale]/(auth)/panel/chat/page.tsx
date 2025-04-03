@@ -30,12 +30,18 @@ import useSocketStore from "@/store/useSocketStore";
 
 interface ChatPageProps {
   params: { locale: string };
+  searchParams: { agencyId?: string };
 }
 
-export default function ChatPage({ params: { locale } }: ChatPageProps) {
+export default function ChatPage({
+  params: { locale },
+  searchParams: { agencyId },
+}: ChatPageProps) {
   const t = useTranslations("translations");
   const queryClient = useQueryClient();
   const { mutate: createMessage } = useCreateMessage();
+  const { me } = useMe(locale);
+  const currentUserId = me?.id;
 
   const [members, setMembers] = useState<any[]>([]);
   const {
@@ -51,6 +57,16 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { uploadSingle } = useFileUpload();
   const [uploading, setUploading] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
+  const [agencyID, setAgencyId] = useState<string | undefined>(undefined);
+
+  // Set currentUserMessage to agencyId if it exists in query params
+  console.log(agencyId);
+  useEffect(() => {
+    if (agencyId) {
+      setAgencyId(agencyId);
+      // You might want to fetch agency details here if needed
+    }
+  }, [agencyId]);
 
   const uploadFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -171,11 +187,17 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
   // Pass conversationPage to your hook; adjust as needed
+
   const {
     data: messageData,
     isFetching: isFetchingConversations,
     refetch: refetchConversations,
-  } = useMessages({ page: conversationPage, take: 10, status });
+  } = useMessages({
+    page: conversationPage,
+    take: 10,
+    status,
+    userId: me?.role === "admin" ? agencyID : undefined,
+  });
 
   useEffect(() => {
     if (messageData?.data) {
@@ -256,9 +278,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     root: scrollContainer,
   });
 
-  const { me } = useMe(locale);
-  const currentUserId = me?.id;
-
   const {
     data: messagesData,
     isFetching,
@@ -267,6 +286,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     groupId: currentUserMessage || undefined,
     page,
     take: 15,
+    userId: me?.role === "admin" ? agencyID : undefined,
   });
 
   useEffect(() => {
@@ -898,14 +918,19 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     }
                   }}
                   placeholder={t("pages.chat.start_conversation")}
-                  className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
+                  className="h-full flex-1 text-sm text-[#667085] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent"
                   rows={1}
+                  disabled={me?.role === "admin"}
                 />
 
                 <div className="flex items-center gap-2">
                   <label
                     htmlFor="fileUpload"
-                    className="flex size-8 items-center justify-center rounded-md hover:cursor-pointer hover:bg-gray-50"
+                    className={`flex size-8 items-center justify-center rounded-md ${
+                      me?.role === "admin"
+                        ? "cursor-not-allowed opacity-50"
+                        : "hover:cursor-pointer hover:bg-gray-50"
+                    }`}
                   >
                     <AttachFile />
                   </label>
@@ -915,11 +940,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     multiple
                     className="hidden"
                     onChange={uploadFile}
+                    disabled={me?.role === "admin"}
                   />
                   <button
                     onClick={sendMessages}
                     className="bg-white py-4 rtl:rotate-180"
-                    disabled={uploading}
+                    disabled={uploading || me?.role === "admin"}
                   >
                     {uploading ? <Spinner /> : <SendMessage />}
                   </button>

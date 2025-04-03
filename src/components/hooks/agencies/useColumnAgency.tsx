@@ -2,6 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { Switch } from "@/components/common/switch";
 import { useAgencies } from "@/components/hooks/agencies/useAgencies";
@@ -9,6 +10,7 @@ import { useUpdateAgency } from "@/components/hooks/agencies/useUpdateAgency";
 import { useToast } from "@/components/hooks/common/use-toast";
 import type { UserListDataSchema } from "@/components/hooks/employees/useEmployee";
 import { Eye } from "@/components/icons";
+import { Chat } from "@/components/icons";
 
 // Define Subscription Status Enum
 enum SubscriptionStatus {
@@ -67,6 +69,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const [role, setRole] = useState<string>("agency");
+  const pathname = usePathname();
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role") || "agency";
@@ -156,12 +159,17 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
             <Link href={`/${locale}/panel/agencies/${row.original.id}`}>
               <Eye />
             </Link>
+            {role === "admin" && (
+              <Link href={`/${locale}/panel/chat/?agencyId=${row.original.id}`}>
+                <Chat />
+              </Link>
+            )}
           </div>
         ),
         enableSorting: false,
       },
     ],
-    [t, locale, updateAgency, agenciesQuery, toast, role]
+    [t, locale, updateAgency, agenciesQuery, toast, role, pathname]
   );
 
   return columns;

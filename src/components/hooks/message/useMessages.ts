@@ -10,14 +10,20 @@ export function useMessages(params: {
   take?: number;
   searchTerm?: string;
   status?: string;
+  userId?: string;
 }) {
   const body: any = {
     pagination: { page: params.page || 1, take: params.take || 10 },
     filters: [],
   };
 
+  console.log("params", params);
+  if (params.userId) {
+    body.filters.push({ field: 'userId', operation: 'equal', value: params.userId });
+  }
+
   return useQuery({
-    queryKey: ['Messages', body, params.status],
-    queryFn: () => messagesService.getMessageList(body, params.status).then(res => res.data),
+    queryKey: ['Messages', body, params.status, params.userId],
+    queryFn: () => messagesService.getMessageList(body, params.status, params.userId).then(res => res.data),
   });
 }
