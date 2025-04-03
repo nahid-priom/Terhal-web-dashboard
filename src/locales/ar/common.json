@@ -76,7 +76,8 @@
         "request_label": "الطلبات",
         "settings_label": "الإعدادات",
         "invoice_label": "فاتورة",
-        "subscription_label": "الاشتراكات"
+        "subscription_label": "الاشتراكات",
+        "chats_label": "المحادثات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",

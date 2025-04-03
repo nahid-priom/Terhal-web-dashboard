@@ -48,6 +48,8 @@ interface User {
   firstName: string;
   lastName: string;
   avatar: any;
+  email: string;
+  phone: string;
 }
 
 interface AccommodationPreferences {
