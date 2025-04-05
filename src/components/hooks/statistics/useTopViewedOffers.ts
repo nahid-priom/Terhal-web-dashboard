@@ -12,7 +12,7 @@ export function useTopViewedOffers() {
     error,
     refetch: getTopViewedOffers,
   } = useQuery({
-    queryKey: ['dashboard'],
+    queryKey: ['topViewedOffers'],
     queryFn: async () => {
       const response = await statistics.getTopViewedOffers();
       return response.data;
