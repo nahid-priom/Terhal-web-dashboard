@@ -7,8 +7,8 @@ import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Button } from "@/components/common/button";
 import { useUpdateSubscription } from "./useUpdateSubscription";
 import { Edit } from "@/components/icons";
-import Link from "next/link";
 import { useToast } from "@/components/hooks/common/use-toast";
+import { useCurrentAgencyPermissions } from "./useCurrentAgencyPermissions";
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -51,16 +51,13 @@ const getStatusStyles = (status: PaymentStatus) => {
   }
 };
 
-interface AgencyPermissions {
-  canCreate: boolean;
-  canEdit: boolean;
-}
 
-export default function useColumnAgencySubscription(locale: string, permissions?: AgencyPermissions) {
+export default function useColumnAgencySubscription(locale: string) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updateSubscription } = useUpdateSubscription();
   const [role, setRole] = useState<string | null>(null);
+  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -86,18 +83,6 @@ export default function useColumnAgencySubscription(locale: string, permissions?
         description: errorMessage,
       });
     }
-  };
-
-  const handleEditClick = (subscription: ISubscriptionSchema) => {
-    if (!permissions?.canEdit) {
-      toast({
-        variant: "error",
-        description: t("common.message.no_permission"),
-      });
-      return;
-    }
-    // Store the subscription ID in localStorage for use in the edit page
-    localStorage.setItem("currentSubscriptionId", subscription.id);
   };
 
   const columns = useMemo(
@@ -164,24 +149,39 @@ export default function useColumnAgencySubscription(locale: string, permissions?
             const subscription = row.original;
             const isPending = subscription.status === "PENDING";
 
+            // Only fetch permissions for the subscription being edited
+            const { data: permissions } = useCurrentAgencyPermissions(
+              subscription.user.id,
+              editingSubscriptionId === subscription.id ? subscription.id : undefined
+            );
+
+            const handleEditClick = (e: React.MouseEvent) => {
+              e.preventDefault();
+
+              // Set the subscription being edited
+              setEditingSubscriptionId(subscription.id);
+
+              // Check permissions after they're fetched
+              if (permissions && !permissions.canEdit) {
+                toast({
+                  variant: "error",
+                  description: t("common.message.no_permission"),
+                });
+                return;
+              }
+
+              // Store the subscription ID in localStorage for use in the edit page
+              localStorage.setItem("currentSubscriptionId", subscription.id);
+              // Navigate to edit page
+              window.location.href = `/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`;
+            };
+
             return (
               <div className="flex items-center gap-2">
-                  <Link
-                    href={`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`}
-                    onClick={(e) => {
-                      if (!permissions?.canEdit) {
-                        e.preventDefault();
-                        handleEditClick(subscription);
-                      } else {
-                        handleEditClick(subscription);
-                      }
-                    }}
-                  >
-                    <Button variant="ghost" size="icon">
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  </Link>
-              
+                <Button variant="ghost" size="icon" onClick={handleEditClick}>
+                  <Edit className="h-4 w-4" />
+                </Button>
+
                 {isPending && (
                   <Button
                     variant="outline"
@@ -196,7 +196,7 @@ export default function useColumnAgencySubscription(locale: string, permissions?
           },
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, t, handleApprove, role, permissions]
+    [locale, t, handleApprove, role, editingSubscriptionId]
   );
 
   return columns;
