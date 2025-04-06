@@ -7,13 +7,13 @@ import axiosInstance from '@/libs/axiosInstance';
 
 const subscriptionService = new Subscriptions(axiosInstance);
 
-export function useUpdateSubscription() {
+export function useApproveSubscription() {
   const queryClient = useQueryClient();
   const t = useTranslations('translations');
 
-  const updateSubscription = useMutation({
+  const updateApproveSubscription = useMutation({
     mutationFn: ({ id }: { id: string }) =>
-      subscriptionService.updateSubscription(id),
+      subscriptionService.updatePaidSubscription(id),
     onSuccess: () => {
       toast({
         variant: 'success',
@@ -32,5 +32,5 @@ export function useUpdateSubscription() {
     },
   });
 
-  return { updateSubscription };
+  return { updateApproveSubscription };
 }
