@@ -1,13 +1,12 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Button } from "@/components/common/button";
 import { useUpdateSubscription } from "./useUpdateSubscription";
 import { Edit } from "@/components/icons";
-import Link from "next/link";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { useSubscriptionPermissions } from "./useSubscriptionPermissions";
 
@@ -62,6 +61,7 @@ export default function useColumnSubscription(locale: string) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updateSubscription } = useUpdateSubscription();
+  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);
 
   const columns = useMemo(
     () =>
@@ -126,31 +126,38 @@ export default function useColumnSubscription(locale: string) {
           cell: ({ row }) => {
             const subscription = row.original;
             const isPending = subscription.status === PaymentStatus.PENDING;
-            const { data: permissions } = useSubscriptionPermissions(subscription.id);
+
+            // Only fetch permissions for the subscription being edited
+            const { data: permissions } = useSubscriptionPermissions(
+              editingSubscriptionId === subscription.id ? subscription.id : undefined
+            );
 
             const handleEditClick = (e: React.MouseEvent) => {
-              if (!permissions?.canEdit) {
-                e.preventDefault();
+              e.preventDefault();
+
+              // Set the subscription being edited
+              setEditingSubscriptionId(subscription.id);
+
+              // Check permissions after they're fetched
+              if (permissions && !permissions.canEdit) {
                 toast({
                   variant: "error",
                   description: t("common.message.no_permission"),
                 });
                 return;
               }
+
               // Store the subscription ID in localStorage for use in the edit page
               localStorage.setItem("currentSubscriptionId", subscription.id);
+              // Navigate to edit page
+              window.location.href = `/${locale}/panel/subscriptions/${subscription.id}/edit`;
             };
 
             return (
               <div className="flex items-center gap-3">
-                <Link
-                  href={`/${locale}/panel/subscriptions/${subscription.id}/edit`}
-                  onClick={handleEditClick}
-                >
-                  <Button variant="ghost" size="icon">
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                </Link>
+                <Button variant="ghost" size="icon" onClick={handleEditClick}>
+                  <Edit className="h-4 w-4" />
+                </Button>
 
                 {isPending && (
                   <Button
@@ -169,7 +176,7 @@ export default function useColumnSubscription(locale: string) {
           enableSorting: false,
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, updateSubscription, t, toast]
+    [locale, updateSubscription, t, toast, editingSubscriptionId]
   );
 
   return columns;
