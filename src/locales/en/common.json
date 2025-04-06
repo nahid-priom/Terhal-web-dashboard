@@ -322,7 +322,16 @@
           "responseCount": "Responsed",
           "yes": "Yes",
           "no": "No",
-          "expireDate": "Expire Date"
+          "expireDate": "Expire Date",
+          "ocean_view": "Ocean View",
+          "mountain_view": "Mountain View",
+          "pool_view": "Pool View",
+          "city_view": "City View",
+          "river_view": "River View",
+          "lake_view": "Lake View",
+          "beach_front": "Beach Front",
+          "mountain_area": "Mountain Area",
+          "garden_view": "Garden View"
         },
         "emptyMessage": "No data available"
       }

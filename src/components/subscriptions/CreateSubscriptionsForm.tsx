@@ -117,6 +117,7 @@ export default function CreateAgenciesSubscriptionForm({
                 form={form}
                 locale={locale}
                 minDate={new Date()}
+                onChange={() => form.clearErrors("startDate")}
               />
             </div>
 
@@ -127,6 +128,7 @@ export default function CreateAgenciesSubscriptionForm({
                 form={form}
                 locale={locale}
                 minDate={startDate}
+                onChange={() => form.clearErrors("endDate")}
               />
             </div>
 
