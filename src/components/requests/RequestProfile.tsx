@@ -199,9 +199,9 @@ export default function RequestProfile({
 
         </div>
       </div>
+      {request?.offerType !== "flightOnly" && (
+        <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
 
-      <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
-        {request?.offerType !== "flightOnly" && (
           <div className="">
             <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
               {t("components.table.fields.whatIncludesInHotel")}
@@ -274,8 +274,9 @@ export default function RequestProfile({
               </div>
             )}
           </div>
-        )}
-      </div>
+
+        </div>
+      )}
     </div>
   );
 }
