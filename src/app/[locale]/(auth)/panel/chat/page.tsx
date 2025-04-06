@@ -612,8 +612,8 @@ export default function ChatPage({
                 const prevMessageDate =
                   index > 0
                     ? moment(allMessages[index - 1].createdAt).format(
-                        "YYYY-MM-DD"
-                      )
+                      "YYYY-MM-DD"
+                    )
                     : null;
                 const showDateSeparator = messageDate !== prevMessageDate;
                 return (
@@ -624,22 +624,32 @@ export default function ChatPage({
                       </div>
                     )}
                     <div
-                      className={`flex w-full ${
-                        message.user.id === currentUserId
-                          ? "justify-end"
-                          : "justify-start"
-                      }`}
+                      className={`flex w-full ${message.user.id === currentUserId || agencyID === message.user.id
+                        ? "justify-end"
+                        : "justify-start"
+                        }`}
                     >
                       <div
-                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${
-                          message.user.id === currentUserId
-                            ? "bg-[#5E9EA6] text-white"
-                            : "bg-[#F2F4F7] text-[#667085]"
-                        }`}
+                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${message.user.id === currentUserId || agencyID === message.user.id
+                          ? "bg-[#5E9EA6] text-white"
+                          : "bg-[#F2F4F7] text-[#667085]"
+                          }`}
                       >
+                        {me?.role === "admin" && (
+
+                          <div className="text-xxs border-b border-gray-200 pb-1 mb-1">
+
+                            {message?.user?.firstName} {message?.user?.lastName}
+
+                            {message?.user?.agencyName}
+
+
+                          </div>)}
+
                         <div className="whitespace-pre-line">
                           {message?.content?.replace(/\//g, "\n")}
                         </div>
+
 
                         {message.mediaFiles?.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-2">
@@ -675,8 +685,8 @@ export default function ChatPage({
                                               className="max-h-[80vh] max-w-full rounded-lg"
                                             />
                                           ) : selectedMedia.type.startsWith(
-                                              "video/"
-                                            ) ? (
+                                            "video/"
+                                          ) ? (
                                             <video
                                               controls
                                               className="max-h-[80vh] max-w-full rounded-lg"
@@ -721,8 +731,8 @@ export default function ChatPage({
                                               className="max-h-[80vh] max-w-full rounded-lg"
                                             />
                                           ) : selectedMedia.type.startsWith(
-                                              "video/"
-                                            ) ? (
+                                            "video/"
+                                          ) ? (
                                             <video
                                               controls
                                               className="max-h-[80vh] max-w-full rounded-lg"
@@ -816,11 +826,10 @@ export default function ChatPage({
                         )}
 
                         <div
-                          className={`mt-2 text-xxs ltr:text-right rtl:text-left ${
-                            message.user.id === currentUserId
-                              ? " text-white"
-                              : " text-[#969696]"
-                          }`}
+                          className={`mt-2 text-xxs ltr:text-right rtl:text-left ${message.user.id === currentUserId || agencyID === message.user.id
+                            ? " text-white"
+                            : " text-[#969696]"
+                            }`}
                         >
                           {new Date(message.createdAt).toLocaleTimeString([], {
                             hour: "2-digit",
@@ -864,10 +873,10 @@ export default function ChatPage({
 
                     {/* Display Documents */}
                     {mimeType.includes("pdf") ||
-                    mimeType.includes("msword") ||
-                    mimeType.includes("spreadsheet") ||
-                    mimeType.includes("presentation") ||
-                    mimeType.includes("text") ? (
+                      mimeType.includes("msword") ||
+                      mimeType.includes("spreadsheet") ||
+                      mimeType.includes("presentation") ||
+                      mimeType.includes("text") ? (
                       <a
                         href={filePath}
                         target="_blank"
@@ -880,8 +889,8 @@ export default function ChatPage({
 
                     {/* Display ZIP & Compressed Files */}
                     {mimeType.includes("zip") ||
-                    mimeType.includes("x-7z-compressed") ||
-                    mimeType.includes("x-rar-compressed") ? (
+                      mimeType.includes("x-7z-compressed") ||
+                      mimeType.includes("x-rar-compressed") ? (
                       <a
                         href={filePath}
                         target="_blank"
@@ -926,11 +935,10 @@ export default function ChatPage({
                 <div className="flex items-center gap-2">
                   <label
                     htmlFor="fileUpload"
-                    className={`flex size-8 items-center justify-center rounded-md ${
-                      me?.role === "admin"
-                        ? "cursor-not-allowed opacity-50"
-                        : "hover:cursor-pointer hover:bg-gray-50"
-                    }`}
+                    className={`flex size-8 items-center justify-center rounded-md ${me?.role === "admin"
+                      ? "cursor-not-allowed opacity-50"
+                      : "hover:cursor-pointer hover:bg-gray-50"
+                      }`}
                   >
                     <AttachFile />
                   </label>
