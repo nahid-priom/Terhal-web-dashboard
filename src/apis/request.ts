@@ -77,6 +77,7 @@ export interface IRequestSchema {
   user: User;
   accommodationPreferences: AccommodationPreferences;
   createdAt: string;
+  expireDate: string;
   responseCount: number;
 }
 

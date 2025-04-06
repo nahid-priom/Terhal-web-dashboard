@@ -309,7 +309,6 @@
           "durationInDays" : "Duration in Days",
           "passenger": "Passenger",
           "flags": "Flags",
-          "hotel": "Hotel",
           "resort": "Resort",
           "apartment": "Apartment",
           "4_star": "4 Star",
@@ -322,7 +321,8 @@
           "latestSubscriptionStatus": "Latest Subscription Status",
           "responseCount": "Responsed",
           "yes": "Yes",
-          "no": "No"
+          "no": "No",
+          "expireDate": "Expire Date"
         },
         "emptyMessage": "No data available"
       }

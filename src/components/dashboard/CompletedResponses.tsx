@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -23,6 +23,16 @@ ChartJS.register(
   Legend
 );
 
+interface ChartDataPoint {
+  date: string;
+  count: number;
+}
+
+interface CompletedResponsesData {
+  totalCount: number;
+  chartData: ChartDataPoint[];
+}
+
 const periods = [
   { label: "12 months", value: "12months" },
   { label: "30 days", value: "30days" },
@@ -31,30 +41,41 @@ const periods = [
 
 export function CompletedResponses() {
   const [selectedPeriod, setSelectedPeriod] = useState("30days");
+  const [data, setData] = useState<CompletedResponsesData>({
+    totalCount: 0,
+    chartData: [],
+  });
 
-  const data = {
-    labels: [
-      "3 Jul",
-      "7 Jul",
-      "11 Jul",
-      "15 Jul",
-      "19 Jul",
-      "23 Jul",
-      "27 Jul",
-      "31 Jul",
+  // Example data - replace this with your actual data fetching logic
+  const mockData: CompletedResponsesData = {
+    totalCount: 42,
+    chartData: [
+      { date: "2024-03-30", count: 5 },
+      { date: "2024-03-29", count: 3 },
+      { date: "2024-03-28", count: 7 },
+      { date: "2024-03-27", count: 4 },
+      { date: "2024-03-26", count: 6 },
+      { date: "2024-03-25", count: 8 },
+      { date: "2024-03-24", count: 9 },
+      { date: "2024-05-24", count: 19 },
+
     ],
+  };
+
+  useEffect(() => {
+    // Here you would typically fetch data based on selectedPeriod
+    setData(mockData);
+  }, [selectedPeriod]);
+
+  const chartData = {
+    labels: data.chartData.map(item => {
+      const date = new Date(item.date);
+      return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+    }),
     datasets: [
       {
-        label: "Total Views",
-        data: [500, 550, 600, 750, 800, 750, 850, 900],
-        borderColor: "rgb(75, 192, 192)",
-        backgroundColor: "rgba(75, 192, 192, 0.1)",
-        tension: 0.4,
-        fill: true,
-      },
-      {
-        label: "Completed",
-        data: [400, 450, 480, 520, 550, 580, 600, 620],
+        label: "Completed Responses",
+        data: data.chartData.map(item => item.count),
         borderColor: "rgb(99, 102, 241)",
         backgroundColor: "rgba(99, 102, 241, 0.1)",
         tension: 0.4,
@@ -120,18 +141,17 @@ export function CompletedResponses() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h2 className="text-xl font-semibold">Completed Responses</h2>
-          <div className="text-sm text-gray-500 mt-1">200 completed</div>
+          <div className="text-sm text-gray-500 mt-1">{data.totalCount} completed</div>
         </div>
         <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
           {periods.map((period) => (
             <button
               key={period.value}
               onClick={() => setSelectedPeriod(period.value)}
-              className={`px-4 py-1.5 rounded-md text-sm transition-colors ${
-                selectedPeriod === period.value
-                  ? "bg-white shadow-sm font-medium"
-                  : "text-gray-600 hover:bg-gray-200"
-              }`}
+              className={`px-4 py-1.5 rounded-md text-sm transition-colors ${selectedPeriod === period.value
+                ? "bg-white shadow-sm font-medium"
+                : "text-gray-600 hover:bg-gray-200"
+                }`}
             >
               {period.label}
             </button>
@@ -139,7 +159,7 @@ export function CompletedResponses() {
         </div>
       </div>
       <div className="h-[300px]">
-        <Line data={data} options={options} />
+        <Line data={chartData} options={options} />
       </div>
     </div>
   );

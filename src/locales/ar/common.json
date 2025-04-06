@@ -318,7 +318,8 @@
           "near_city_centre": "قرب مركز المدينة",
           "top_rated": "الأعلى تقييماً",
           "subscription_status": "حالة الاشتراك",
-          "responseCount": " الردود"
+          "responseCount": " الردود",
+          "expireDate": "تاريخ الانتهاء"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
