@@ -44,12 +44,11 @@ export default function useOfferColumns(locale: string) {
           header: t("components.table.fields.offer_name"),
           enableSorting: false,
         },
-        {
-          accessorKey: "agencyName",
+        ...(role !== "agency" ? [{
+          accessorKey: "agency.agencyName",
           header: t("components.table.fields.agency_name"),
-          cell: ({ row }) => <p>{row.original.agency.username}</p>,
           enableSorting: false,
-        },
+        }] : []),
         {
           accessorKey: "to",
           header: t("components.table.fields.destination"),

@@ -1,4 +1,5 @@
 import type { AxiosInstance } from 'axios';
+import { DashboardStatistics } from '../types/statistics';
 
 
 export default class Statistics {
@@ -22,7 +23,7 @@ export default class Statistics {
   }
 
   async getDashboard() {
-    return this.axiosInstance.get<any>(`/statistics/dashboard`);
+    return this.axiosInstance.get<DashboardStatistics>(`/statistics/dashboard`);
   }
 
   async getOfferClicks() {
