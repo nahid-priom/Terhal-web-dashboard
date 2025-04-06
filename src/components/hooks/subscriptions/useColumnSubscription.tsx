@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
@@ -57,11 +58,62 @@ const getStatusStyles = (status: PaymentStatus) => {
   return styles[status];
 };
 
+// Create a separate component for the edit button to handle permissions properly
+const EditButton = ({
+  subscription,
+  locale,
+  t,
+  toast
+}: {
+  subscription: ISubscriptionSchema;
+  locale: string;
+  t: any;
+  toast: any;
+}) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const router = useRouter();
+
+  // Only fetch permissions when isEditing is true
+  const { data: permissions } = useSubscriptionPermissions(
+    subscription.user.id,
+    isEditing ? subscription.id : undefined
+  );
+
+  // Effect to handle permissions check
+  useEffect(() => {
+    if (isEditing && permissions) {
+      if (!permissions.canEdit) {
+        toast({
+          variant: "error",
+          description: t("common.message.no_permission"),
+        });
+      } else {
+        // Only proceed with navigation if permissions allow
+        localStorage.setItem("currentSubscriptionId", subscription.id);
+        // Navigate to edit page using Next.js router
+        router.push(`/${locale}/panel/subscriptions/${subscription.id}/edit`);
+      }
+      setIsEditing(false);
+    }
+  }, [isEditing, permissions, subscription.id, t, toast, router, locale]);
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsEditing(true);
+  };
+
+  return (
+    <Button variant="ghost" size="icon" onClick={handleEditClick}>
+      <Edit className="h-4 w-4" />
+    </Button>
+  );
+};
+
 export default function useColumnSubscription(locale: string) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updateSubscription } = useUpdateSubscription();
-  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);
+  const router = useRouter();
 
   const columns = useMemo(
     () =>
@@ -127,37 +179,14 @@ export default function useColumnSubscription(locale: string) {
             const subscription = row.original;
             const isPending = subscription.status === PaymentStatus.PENDING;
 
-            // Only fetch permissions for the subscription being edited
-            const { data: permissions } = useSubscriptionPermissions(
-              editingSubscriptionId === subscription.id ? subscription.id : undefined
-            );
-
-            const handleEditClick = (e: React.MouseEvent) => {
-              e.preventDefault();
-
-              // Set the subscription being edited
-              setEditingSubscriptionId(subscription.id);
-
-              // Check permissions after they're fetched
-              if (permissions && !permissions.canEdit) {
-                toast({
-                  variant: "error",
-                  description: t("common.message.no_permission"),
-                });
-                return;
-              }
-
-              // Store the subscription ID in localStorage for use in the edit page
-              localStorage.setItem("currentSubscriptionId", subscription.id);
-              // Navigate to edit page
-              window.location.href = `/${locale}/panel/subscriptions/${subscription.id}/edit`;
-            };
-
             return (
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={handleEditClick}>
-                  <Edit className="h-4 w-4" />
-                </Button>
+                <EditButton
+                  subscription={subscription}
+                  locale={locale}
+                  t={t}
+                  toast={toast}
+                />
 
                 {isPending && (
                   <Button
@@ -176,7 +205,7 @@ export default function useColumnSubscription(locale: string) {
           enableSorting: false,
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, updateSubscription, t, toast, editingSubscriptionId]
+    [locale, updateSubscription, t, toast, router]
   );
 
   return columns;

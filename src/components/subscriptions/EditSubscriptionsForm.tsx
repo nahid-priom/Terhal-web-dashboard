@@ -139,6 +139,10 @@ export default function EditSubscriptionForm({
                   form={form}
                   locale={locale}
                   minDate={new Date()}
+                  onChange={() => {
+                    form.trigger("startDate");
+                    form.trigger("endDate");
+                  }}
                 />
               </div>
 
@@ -149,6 +153,9 @@ export default function EditSubscriptionForm({
                   form={form}
                   locale={locale}
                   minDate={form.watch("startDate") || new Date()}
+                  onChange={() => {
+                    form.trigger("endDate");
+                  }}
                 />
               </div>
 

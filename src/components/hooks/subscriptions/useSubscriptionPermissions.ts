@@ -10,11 +10,11 @@ interface SubscriptionPermissions {
   canEdit: boolean;
 }
 
-export function useSubscriptionPermissions(subscriptionId?: string) {
+export function useSubscriptionPermissions(userId: string, subscriptionId?: string) {
   return useQuery<SubscriptionPermissions>({
     queryKey: ['subscriptionPermissions', subscriptionId],
     queryFn: async () => {
-      const resp = await subscriptionService.getCurrentAgencyPermissions('', subscriptionId);
+      const resp = await subscriptionService.getCurrentAgencyPermissions(userId, subscriptionId);
       return resp.data.data;
     },
     enabled: !!subscriptionId,
