@@ -11,6 +11,7 @@ interface DatePickerFieldProps {
   locale?: any;
   minDate?: Date;
   maxDate?: Date;
+  onChange?: () => void;
 }
 
 const DatePickerField: React.FC<DatePickerFieldProps> = ({
@@ -20,6 +21,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   locale,
   minDate,
   maxDate,
+  onChange,
 }) => {
   const error = getNestedError(form.formState.errors, name);
 
@@ -37,6 +39,9 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
         setValue={(fieldName: string, date?: Date) => {
           if (date) {
             form.setValue(fieldName, date);
+            if (onChange) {
+              onChange();
+            }
           }
         }}
         minDate={minDate}
