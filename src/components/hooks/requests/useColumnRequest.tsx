@@ -29,13 +29,13 @@ export default function useRequestColumns(
             <div className="flex items-center justify-between gap-2">
               {(row.original.offerType === "flightOnly" ||
                 row.original.offerType === "fullPackage") && (
-                <>
-                  {locale === "ar"
-                    ? row?.original?.from?.labelAr
-                    : row?.original?.from?.label}
-                  {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
-                </>
-              )}
+                  <>
+                    {locale === "ar"
+                      ? row?.original?.from?.labelAr
+                      : row?.original?.from?.label}
+                    {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
+                  </>
+                )}
 
               {locale === "ar"
                 ? row?.original?.to?.labelAr
@@ -90,6 +90,21 @@ export default function useRequestColumns(
           enableSorting: false,
         },
         {
+          accessorKey: "expireDate",
+          header: t("components.table.fields.expireDate"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.expireDate
+                ? dateWithMonthFormatterLocale(
+                  row.original.expireDate as unknown as Date,
+                  locale
+                )
+                : "-"}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
           accessorKey: "offerType",
           header: t("components.table.fields.package_type"),
           cell: ({ row }) => (
@@ -113,7 +128,7 @@ export default function useRequestColumns(
           cell: ({ row }) => (
             <div className="flex gap-2">
               {row.original.travelers.adult &&
-              row.original.travelers.adult > 0 ? (
+                row.original.travelers.adult > 0 ? (
                 <div className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]">
                   {row.original.travelers.adult}{" "}
                   {t("components.table.fields.adult_type")}
@@ -121,7 +136,7 @@ export default function useRequestColumns(
               ) : null}
 
               {row.original.travelers.children &&
-              row.original.travelers.children > 0 ? (
+                row.original.travelers.children > 0 ? (
                 <div className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]">
                   {row.original.travelers.children}{" "}
                   {t("components.table.fields.children_type")}
@@ -129,7 +144,7 @@ export default function useRequestColumns(
               ) : null}
 
               {row.original.travelers.infant &&
-              row.original.travelers.children > 0 ? (
+                row.original.travelers.children > 0 ? (
                 <div className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]">
                   {row.original.travelers.infant}{" "}
                   {t("components.table.fields.infant_type")}
@@ -148,6 +163,16 @@ export default function useRequestColumns(
               {row.original.responseCount > 0
                 ? t("components.table.fields.yes")
                 : t("components.table.fields.no")}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "user",
+          header: t("components.table.fields.customer"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.user.firstName} {row.original.user.lastName}
             </div>
           ),
           enableSorting: false,

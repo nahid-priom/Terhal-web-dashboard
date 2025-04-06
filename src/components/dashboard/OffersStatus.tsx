@@ -1,15 +1,18 @@
 import React from "react";
 import { PieChart, Pie, Cell } from "recharts";
+import { useOfferByStatus } from "@/components/hooks/statistics/useOfferByStatus";
 
-const data = [
-  { name: "New", value: 33.33 },
-  { name: "Active", value: 33.33 },
-  { name: "Closed", value: 33.34 },
-];
-
-const COLORS = ["#5E9EA6", "#9DC4C8", "#E4E7EC"];
+const COLORS = ["#5E9EA6", "#9DC4C8"];
 
 export const OffersStatus = () => {
+  const { data: offerByStatus } = useOfferByStatus();
+  
+  // Transform the object into an array format for the pie chart
+  const chartData = offerByStatus ? [
+    { name: "Active", value: offerByStatus.active },
+    { name: "Deactive", value: offerByStatus.deactive }
+  ] : [];
+
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm h-full border border-[#E4E7EC] flex flex-col items-center">
       <div className="flex w-full justify-start">
@@ -27,7 +30,7 @@ export const OffersStatus = () => {
       >
         <PieChart width={160} height={160}>
           <Pie
-            data={data}
+            data={chartData}
             cx={80}
             cy={80}
             outerRadius={60}
@@ -35,14 +38,14 @@ export const OffersStatus = () => {
             endAngle={450}
             dataKey="value"
           >
-            {data.map((_, index) => (
+            {chartData.map((_entry, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index]} />
             ))}
           </Pie>
         </PieChart>
       </div>
       <div className="flex gap-4 mt-4">
-        {data.map((entry, index) => (
+        {chartData.map((entry, index) => (
           <div
             key={`legend-${index}`}
             className="flex items-center cursor-pointer hover:opacity-80"
