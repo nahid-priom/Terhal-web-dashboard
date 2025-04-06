@@ -86,7 +86,7 @@ export interface ISubscriptionSchema {
   startDate: string;
   endDate: string;
   price: number;
-  status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+  status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PAID';
   notes?: string;
   isDeleted: boolean;
   createdAt: string;
@@ -151,9 +151,15 @@ export default class Subscriptions {
     return this.axiosInstance.post<IGetSubscriptionSchema>(`/subscriptions/history`, payload);
   }
 
-  async updateSubscription(id: string) {
+  async updatePendingSubscription(id: string) {
+    return this.axiosInstance.put<any>(`/subscriptions/${id}/pay`);
+  }
+
+  async updatePaidSubscription(id: string) {
     return this.axiosInstance.put<any>(`/subscriptions/${id}/approve`);
   }
+
+   
 
    async updateCurrentSubscription(id: string, payload: ICreateSubscription) {
     return this.axiosInstance.put<any>(`/subscriptions/${id}`, payload);

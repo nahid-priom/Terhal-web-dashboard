@@ -5,16 +5,20 @@ import { useMemo, useEffect, useState } from "react";
 import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Button } from "@/components/common/button";
-import { useUpdateSubscription } from "./useUpdateSubscription";
+import { usePaySubscription } from "./usePaySubscription";
 import { Edit } from "@/components/icons";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { useCurrentAgencyPermissions } from "./useCurrentAgencyPermissions";
+import { useApproveSubscription } from "./useApproveSubscription";
+import { useRouter } from "next/navigation";
 
 // Define Payment Status Enum
 enum PaymentStatus {
   PENDING = "PENDING",
   EXPIRED = "EXPIRED",
   ACTIVE = "ACTIVE",
+  CANCELLED = "CANCELLED",
+  PAID = "PAID",
 }
 
 // Function to get localized status text based on the locale
@@ -24,11 +28,15 @@ const getLocalizedStatus = (status: PaymentStatus, locale: string) => {
       PENDING: "Pending",
       EXPIRED: "Expired",
       ACTIVE: "Active",
+      CANCELLED: "Cancelled",
+      PAID: "Paid",
     },
     ar: {
       PENDING: "معلق",
       EXPIRED: "منتهي الصلاحية",
       ACTIVE: "نشيط",
+      CANCELLED: "ملغي",
+      PAID: "مدفوع",
     },
   };
 
@@ -46,18 +54,71 @@ const getStatusStyles = (status: PaymentStatus) => {
       return { bg: "bg-red-100", text: "text-red-800" };
     case PaymentStatus.ACTIVE:
       return { bg: "bg-green-100", text: "text-green-800" };
+    case PaymentStatus.CANCELLED:
+      return { bg: "bg-gray-100", text: "text-gray-800" };
+    case PaymentStatus.PAID:
+      return { bg: "bg-blue-100", text: "text-blue-800" };
     default:
       return { bg: "bg-gray-100", text: "text-gray-800" };
   }
 };
 
+const EditButton = ({
+  subscription,
+  locale,
+  t,
+  toast
+}: {
+  subscription: ISubscriptionSchema;
+  locale: string;
+  t: any;
+  toast: any;
+}) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const router = useRouter();
+
+  // Only fetch permissions when isEditing is true
+  const { data: permissions } = useCurrentAgencyPermissions(
+    subscription.user.id,
+    isEditing ? subscription.id : undefined
+  );
+
+  // Effect to handle permissions check
+  useEffect(() => {
+    if (isEditing && permissions) {
+      if (!permissions.canEdit) {
+        toast({
+          variant: "error",
+          description: t("common.message.no_permission"),
+        });
+      } else {
+        // Only proceed with navigation if permissions allow
+        localStorage.setItem("currentSubscriptionId", subscription.id);
+        // Navigate to edit page using Next.js router
+        router.push(`/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`);
+      }
+      setIsEditing(false);
+    }
+  }, [isEditing, permissions, subscription.id, t, toast, router, locale]);
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsEditing(true);
+  };
+
+  return (
+    <Button variant="ghost" size="icon" onClick={handleEditClick}>
+      <Edit className="h-4 w-4" />
+    </Button>
+  );
+};
 
 export default function useColumnAgencySubscription(locale: string) {
   const t = useTranslations("translations");
   const { toast } = useToast();
-  const { updateSubscription } = useUpdateSubscription();
+  const { updatePaySubscription } = usePaySubscription();
+  const { updateApproveSubscription } = useApproveSubscription();
   const [role, setRole] = useState<string | null>(null);
-  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -68,7 +129,27 @@ export default function useColumnAgencySubscription(locale: string) {
 
   const handleApprove = async (id: string) => {
     try {
-      await updateSubscription.mutateAsync({ id });
+      await updateApproveSubscription.mutateAsync({ id });
+      toast({
+        variant: "success",
+        description: t("common.message.item_updated"),
+      });
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.errors?.[0] ||
+        error?.response?.data?.error ||
+        "An error occurred";
+      toast({
+        variant: "error",
+        description: errorMessage,
+      });
+    }
+  };
+
+  const handlePay = async (id: string) => {
+    try {
+      // Call the API to pay for the subscription
+      await updatePaySubscription.mutateAsync({ id });
       toast({
         variant: "success",
         description: t("common.message.item_updated"),
@@ -148,47 +229,36 @@ export default function useColumnAgencySubscription(locale: string) {
           cell: ({ row }) => {
             const subscription = row.original;
             const isPending = subscription.status === "PENDING";
+            const isPaid = subscription.status === "PAID";
 
-            // Only fetch permissions for the subscription being edited
-            const { data: permissions } = useCurrentAgencyPermissions(
-              subscription.user.id,
-              editingSubscriptionId === subscription.id ? subscription.id : undefined
-            );
 
-            const handleEditClick = (e: React.MouseEvent) => {
-              e.preventDefault();
-
-              // Set the subscription being edited
-              setEditingSubscriptionId(subscription.id);
-
-              // Check permissions after they're fetched
-              if (permissions && !permissions.canEdit) {
-                toast({
-                  variant: "error",
-                  description: t("common.message.no_permission"),
-                });
-                return;
-              }
-
-              // Store the subscription ID in localStorage for use in the edit page
-              localStorage.setItem("currentSubscriptionId", subscription.id);
-              // Navigate to edit page
-              window.location.href = `/${locale}/panel/agencies/${subscription.user.id}/subscription/${subscription.id}/edit`;
-            };
 
             return (
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={handleEditClick}>
-                  <Edit className="h-4 w-4" />
-                </Button>
+                <EditButton
+                  subscription={subscription}
+                  locale={locale}
+                  t={t}
+                  toast={toast}
+                />
 
                 {isPending && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleApprove(subscription.id)}
+                    onClick={() => handlePay(subscription.id)}
                   >
                     {t("common.buttons.pay")}
+                  </Button>
+                )}
+
+                {isPaid && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleApprove(subscription.id)}
+                  >
+                    {t("common.buttons.active")}
                   </Button>
                 )}
               </div>
@@ -196,7 +266,7 @@ export default function useColumnAgencySubscription(locale: string) {
           },
         },
       ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, t, handleApprove, role, editingSubscriptionId]
+    [locale, t, handleApprove, handlePay, role]
   );
 
   return columns;
