@@ -78,14 +78,21 @@ export const Header: React.FC<HeaderProps> = ({
         <p className="text-xl font-medium">{title}</p>
       </div>
 
-      {type === 'default' && createLink && (
+      {type === 'default' && buttonLabel && (
         <div>
-          <Link href={`/${locale}${createLink}`}>
+          {createLink ? (
+            <Link href={`/${locale}${createLink}`}>
+              <Button variant="default" onClick={onButtonClick}>
+                {buttonLabel}
+                {buttonIcon}
+              </Button>
+            </Link>
+          ) : (
             <Button variant="default" onClick={onButtonClick}>
               {buttonLabel}
               {buttonIcon}
             </Button>
-          </Link>
+          )}
         </div>
       )}
 

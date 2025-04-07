@@ -58,10 +58,10 @@ export default function OfferDetails({
       return;
     }
 
-    if (!permissions?.canEditOffers) {
+    if (role !== "admin" && !permissions?.canEditOffers) {
       toast({
         variant: "error",
-        description: permissions?.reason,
+        description: role === "admin" ? "" : permissions?.reason,
       });
       return;
     }
@@ -73,14 +73,6 @@ export default function OfferDetails({
   };
 
   const handleDeleteOffer = () => {
-    if (!permissions?.canEditOffers) {
-      toast({
-        variant: "error",
-        description: permissions?.reason,
-      });
-      return;
-    }
-
     removeOffer(offerId, {
       onSuccess: () => {
         router.push(`/${locale}/panel/offers`);
@@ -92,15 +84,22 @@ export default function OfferDetails({
   };
 
   const handleEditClick = () => {
-    if (!permissions?.canEditOffers) {
+    if (role !== "admin" && !permissions?.canEditOffers) {
       toast({
         variant: "error",
-        description: permissions?.reason,
+        description: role === "admin" ? "" : permissions?.reason,
       });
       return;
     }
 
     router.push(`/${locale}/panel/offers/${offerId}/edit`);
+  };
+
+  const handleNoPermissionAction = () => {
+    toast({
+      variant: "error",
+      description: t("common.message.no_permissions"),
+    });
   };
 
   const closeModal = () => {
@@ -117,10 +116,18 @@ export default function OfferDetails({
         <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
           <div> {offer?.name ?? ""}</div>
           <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-            <Button variant="outline" onClick={handleEditClick}>
-              <Edit />
-              {t("common.buttons.edit")}
-            </Button>
+            {(role === "admin" || permissions?.canEditOffers) ? (
+              <Button variant="outline" onClick={handleEditClick}>
+                <Edit />
+                {t("common.buttons.edit")}
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={handleNoPermissionAction}>
+                <Edit />
+                {t("common.buttons.edit")}
+              </Button>
+            )}
+
             <DialogTrigger>
               <Button variant="dangerOutline" disabled={offerLoading}>
                 <TrashIcon borderColor="#F04438" />
@@ -128,15 +135,28 @@ export default function OfferDetails({
               </Button>
             </DialogTrigger>
 
-            <Button variant="outline">
-              {offer?.status === "active"
-                ? t("common.buttons.active")
-                : t("common.buttons.deactive")}
-              <Switch
-                checked={offer?.status === "active"}
-                onCheckedChange={handleStatusToggle}
-              />
-            </Button>
+
+            {(role === "admin" || permissions?.canEditOffers) ? (
+              <Button variant="outline">
+                {offer?.status === "active"
+                  ? t("common.buttons.active")
+                  : t("common.buttons.deactive")}
+                <Switch
+                  checked={offer?.status === "active"}
+                  onCheckedChange={handleStatusToggle}
+                />
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={handleNoPermissionAction}>
+                {offer?.status === "active"
+                  ? t("common.buttons.active")
+                  : t("common.buttons.deactive")}
+                <Switch
+                  checked={offer?.status === "active"}
+                  disabled={true}
+                />
+              </Button>
+            )}
           </div>
         </div>
 
