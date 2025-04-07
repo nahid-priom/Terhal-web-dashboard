@@ -37,7 +37,7 @@ export default function OffersListPage({ params: { locale } }: OffersListPagePro
     if (!canCreateOffers) {
       toast({
         variant: "error",
-        description: t('common.message.no_permissions'),
+        description: permissions?.reason,
       });
     }
   };

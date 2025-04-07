@@ -495,18 +495,41 @@ export default function ChatPage({
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
       <div className="w-2/5">
-        <Header
-          title={t("components.table.fields.messages")}
-          locale={locale}
-          className="border-b border-[#F2F4F7] bg-white"
-          type={currentUserMessage ? "back" : undefined}
-          onButtonClick={() => {
-            setCurrentUserMessage(undefined);
-            setAllMessages([]);
-            setPage(1);
-            setLoadedMessageIds(new Set());
-          }}
-        />
+        {me?.role === 'admin' && (
+          <Header
+            title={t("components.table.fields.messages")}
+            locale={locale}
+            className="border-b border-[#F2F4F7] bg-white"
+            type={'back'}
+            onButtonClick={() => {
+              if (currentUserMessage) {
+                // If in a conversation, go back to conversation list
+                setCurrentUserMessage(undefined);
+                setAllMessages([]);
+                setPage(1);
+                setLoadedMessageIds(new Set());
+              } else {
+                // If no conversation is selected, go to agencies page
+                window.location.href = `/${locale}/panel/agencies`;
+              }
+            }}
+          />
+        )}
+
+        {me?.role === 'agency' && (
+          <Header
+            title={t("components.table.fields.messages")}
+            locale={locale}
+            className="border-b border-[#F2F4F7] bg-white"
+            type={currentUserMessage ? "back" : undefined}
+            onButtonClick={() => {
+              setCurrentUserMessage(undefined);
+              setAllMessages([]);
+              setPage(1);
+              setLoadedMessageIds(new Set());
+            }}
+          />
+        )}
 
         <div className="my-4 flex items-center  px-6">
           <StatusFilter
@@ -647,7 +670,7 @@ export default function ChatPage({
                           </div>)}
 
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/\//g, "\n")}
+                          {message?.content?.replace(/<br\/>/g, "\n")}
                         </div>
 
 

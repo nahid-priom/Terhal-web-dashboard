@@ -29,6 +29,7 @@ export default function AgenciesTable({ locale }: AgenciesTableProps) {
     { label: t("common.buttons.active"), value: "ACTIVE" },
     { label: t("common.status.expired"), value: "EXPIRED" },
     { label: t("common.status.pending"), value: "PENDING" },
+    { label: t("common.status.paid"), value: "PAID" },
   ];
 
   const { data: agenciesData, isLoading } = useAgencies({
