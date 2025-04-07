@@ -120,7 +120,7 @@ export default function RequestProfile({
             </div>
           </div>
           {/* Dates & Traveler info */}
-          <div className="grid grid-cols-4 lg:gap-4">
+          <div className="grid grid-cols-5 lg:gap-4">
             {request?.dateOption === "MONTH_DURATION" && (
               <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
                 <div className="mb-1 text-base font-normal text-[#667085]">
@@ -171,6 +171,21 @@ export default function RequestProfile({
                 </div>
               </div>
             )}
+
+            <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+              <div className="mb-1 text-base font-normal text-[#667085]">
+                {t("components.table.fields.expireDate")}
+              </div>
+              <div className="text-lg font-medium text-[#3F3F46]">
+                {request?.expireDate
+                  ? dateWithMonthFormatterLocale(
+                    new Date(request.expireDate ?? new Date().toString()),
+                    locale
+                  )
+                  : "Not Yet"}
+              </div>
+            </div>
+
             <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
               <div className="mb-1 text-base font-normal text-[#667085]">
                 {t("components.table.fields.numberOfTravelers")}
