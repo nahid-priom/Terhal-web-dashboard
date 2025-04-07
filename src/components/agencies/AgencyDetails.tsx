@@ -67,7 +67,7 @@ export default function AgencyDetails({
         const newStatus = localAgencyStatus === "active" ? "deactivated" : "active";
         await updateAgency.mutateAsync({
           id: agency.id,
-          data: { status: newStatus === "deactivated" ? "deactive" : newStatus },
+          data: { status: newStatus === "deactivated" ? "deactivated" : newStatus },
         });
         setLocalAgencyStatus(newStatus);
       } catch (error: any) {
