@@ -18,6 +18,7 @@ enum SubscriptionStatus {
   EXPIRED = "EXPIRED",
   ACTIVE = "ACTIVE",
   DEACTIVE = "DEACTIVE",
+  PAID = "PAID",
 }
 
 // Function to get localized status text
@@ -31,12 +32,14 @@ const getLocalizedSubscriptionStatus = (
       EXPIRED: "Expired",
       ACTIVE: "Active",
       DEACTIVE: "Deactive",
+      PAID: "Paid",
     },
     ar: {
       PENDING: "معلق",
       EXPIRED: "منتهي",
       ACTIVE: "نشط",
       DEACTIVE: "غير نشط",
+      PAID: "مدفوع",
     },
   };
 
@@ -56,6 +59,8 @@ const getSubscriptionStatusStyles = (
       return { bg: "bg-red-100", text: "text-red-800" };
     case SubscriptionStatus.ACTIVE:
       return { bg: "bg-green-100", text: "text-green-800" };
+    case SubscriptionStatus.PAID:
+      return { bg: "bg-blue-100", text: "text-blue-800" };
     default:
       return { bg: "bg-gray-100", text: "text-gray-800" };
   }
