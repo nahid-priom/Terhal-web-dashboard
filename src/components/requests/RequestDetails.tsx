@@ -17,6 +17,8 @@ import { useRequest } from "@/components/hooks/requests/useRequest";
 import { useResponse } from "@/components/hooks/requests/useResponse";
 import RequestInfoCard from "@/components/requests/RequestInfoCard";
 import RequestProfile from "@/components/requests/RequestProfile";
+import { useCurrentUserAgencyPermissions } from "@/components/hooks/agencies/useCurrentUserAgencyPermissions";
+import { useToast } from "@/components/hooks/common/use-toast";
 import {
   dateFormatterWithMonthLocale,
   dateWithMonthFormatterLocale,
@@ -33,16 +35,20 @@ export default function RequestDetails({
   locale: string;
 }) {
   const t = useTranslations("translations");
+  const { toast } = useToast();
 
   const { data: request, isLoading: isRequestLoading } = useRequest(requestId);
   const { data: responses, refetch, isLoading: isResponsesLoading } = useResponse(requestId);
-
-  const { mutate: removeOffer } = useRemoveOffer();
-  const [selectedResponseId, setSelectedResponseId] = useState<string | null>(
-    null
-  );
   const [role, setRole] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedResponseId, setSelectedResponseId] = useState<string | null>(null);
+
+  // Only call useCurrentUserAgencyPermissions when role is "agency"
+  const { data: agencyPermissions, isLoading: isPermissionsLoading } = useCurrentUserAgencyPermissions({
+    enabled: role === "agency"
+  });
+
+  const { mutate: removeOffer } = useRemoveOffer();
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -51,7 +57,7 @@ export default function RequestDetails({
 
   useEffect(() => {
     // Set loading state based on data fetching status
-    if (!isRequestLoading && !isResponsesLoading) {
+    if (!isRequestLoading && !isResponsesLoading && (role !== "agency" || !isPermissionsLoading)) {
       // Add a small delay to prevent UI flashing
       const timer = setTimeout(() => {
         setIsLoading(false);
@@ -59,7 +65,7 @@ export default function RequestDetails({
       return () => clearTimeout(timer);
     }
     return undefined; // Explicitly return undefined for the other code path
-  }, [isRequestLoading, isResponsesLoading]);
+  }, [isRequestLoading, isResponsesLoading, isPermissionsLoading, role]);
 
   const handleConfirmDelete = async () => {
     if (!selectedResponseId) {
@@ -82,6 +88,17 @@ export default function RequestDetails({
     setSelectedResponseId(responseId);
   };
 
+  const handleResponseClick = (e: React.MouseEvent) => {
+    if (role === "agency" && agencyPermissions && !agencyPermissions.canRespondToRequests) {
+      e.preventDefault();
+      toast({
+        variant: "error",
+        description: (agencyPermissions.reason ? `${agencyPermissions.reason}` : ""),
+      });
+      return;
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
@@ -100,9 +117,10 @@ export default function RequestDetails({
 
           {request?.status !== "expired" && request?.status !== "closed" && (
             <>
-              {(!responses || responses.length === 0) && role === "agency" && (
+              {(!responses || responses.length === 0) && role === "agency" && !isPermissionsLoading && (
                 <Link
                   href={`/${locale}/panel/requests/${requestId}/response/new`}
+                  onClick={handleResponseClick}
                 >
                   <Button className="bg-[#497D83]">
                     {t("components.table.fields.response")}

@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
+import { useToast } from "@/components/hooks/common/use-toast";
 
 import { useOffer } from "@/components/hooks/offers/useOffer";
 import { useRemoveOffer } from "@/components/hooks/offers/useRemoveOffer";
@@ -44,7 +44,10 @@ export default function OfferDetails({
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const t = useTranslations("translations");
-  const { data: permissions } = useCurrentUserAgencyPermissions();
+  const { data: permissions } = useCurrentUserAgencyPermissions({
+    enabled: role === "agency"
+  });
+  const { toast } = useToast();
 
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
@@ -54,6 +57,15 @@ export default function OfferDetails({
     if (!offer) {
       return;
     }
+
+    if (!permissions?.canEditOffers) {
+      toast({
+        variant: "error",
+        description: permissions?.reason,
+      });
+      return;
+    }
+
     await updateOffer({
       id: offerId,
       data: { status: offer.status === "active" ? "deactive" : "active" },
@@ -61,6 +73,14 @@ export default function OfferDetails({
   };
 
   const handleDeleteOffer = () => {
+    if (!permissions?.canEditOffers) {
+      toast({
+        variant: "error",
+        description: permissions?.reason,
+      });
+      return;
+    }
+
     removeOffer(offerId, {
       onSuccess: () => {
         router.push(`/${locale}/panel/offers`);
@@ -69,6 +89,18 @@ export default function OfferDetails({
         console.error("Error deleting offer:", error);
       },
     });
+  };
+
+  const handleEditClick = () => {
+    if (!permissions?.canEditOffers) {
+      toast({
+        variant: "error",
+        description: permissions?.reason,
+      });
+      return;
+    }
+
+    router.push(`/${locale}/panel/offers/${offerId}/edit`);
   };
 
   const closeModal = () => {
@@ -85,27 +117,24 @@ export default function OfferDetails({
         <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
           <div> {offer?.name ?? ""}</div>
           <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-            <Link href={`/${locale}/panel/offers/${offerId}/edit`}>
-              <Button variant="outline" disabled={!permissions?.canEditOffers}>
-                <Edit />
-                {t("common.buttons.edit")}
-              </Button>
-            </Link>
+            <Button variant="outline" onClick={handleEditClick}>
+              <Edit />
+              {t("common.buttons.edit")}
+            </Button>
             <DialogTrigger>
-              <Button variant="dangerOutline" disabled={offerLoading || !permissions?.canEditOffers}>
+              <Button variant="dangerOutline" disabled={offerLoading}>
                 <TrashIcon borderColor="#F04438" />
                 {t("common.buttons.delete")}
               </Button>
             </DialogTrigger>
 
-            <Button variant="outline" disabled={!permissions?.canEditOffers}>
+            <Button variant="outline">
               {offer?.status === "active"
                 ? t("common.buttons.active")
                 : t("common.buttons.deactive")}
               <Switch
                 checked={offer?.status === "active"}
                 onCheckedChange={handleStatusToggle}
-                disabled={!permissions?.canEditOffers}
               />
             </Button>
           </div>
@@ -305,202 +334,202 @@ export default function OfferDetails({
 
           {(offer?.offerType === "hotelOnly" ||
             offer?.offerType === "fullPackage") && (
-            <div>
-              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                {t("components.table.fields.hotel")}
-              </div>
+              <div>
+                <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                  {t("components.table.fields.hotel")}
+                </div>
 
-              <div className="mb-4 w-full lg:w-1/2">
-                <OfferInfoCard
-                  title={t("components.table.fields.hotel_name")}
-                  message={offer?.servicesIncluded?.hotel?.data?.name}
-                />
+                <div className="mb-4 w-full lg:w-1/2">
+                  <OfferInfoCard
+                    title={t("components.table.fields.hotel_name")}
+                    message={offer?.servicesIncluded?.hotel?.data?.name}
+                  />
+                </div>
+                <div className="w-full lg:w-1/2">
+                  <OfferInfoCard
+                    title={t("components.table.fields.type_of_room")}
+                    message={offer?.servicesIncluded?.hotel?.roomType}
+                  />
+                </div>
               </div>
-              <div className="w-full lg:w-1/2">
-                <OfferInfoCard
-                  title={t("components.table.fields.type_of_room")}
-                  message={offer?.servicesIncluded?.hotel?.roomType}
-                />
-              </div>
-            </div>
-          )}
+            )}
 
           {(offer?.offerType === "flightOnly" ||
             offer?.offerType === "fullPackage") && (
-            <div>
-              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                {t("components.table.fields.flight")}
-              </div>
+              <div>
+                <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                  {t("components.table.fields.flight")}
+                </div>
 
-              <div className="w-full lg:w-1/2">
-                {offer?.servicesIncluded?.flights?.map((flight: any) => (
-                  <div className="py-6" key={flight.id}>
-                    <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-                      {flight.flightType === "departure"
-                        ? t("components.table.fields.departure_flight")
-                        : t("components.table.fields.inbound_flight")}
-                    </div>
+                <div className="w-full lg:w-1/2">
+                  {offer?.servicesIncluded?.flights?.map((flight: any) => (
+                    <div className="py-6" key={flight.id}>
+                      <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
+                        {flight.flightType === "departure"
+                          ? t("components.table.fields.departure_flight")
+                          : t("components.table.fields.inbound_flight")}
+                      </div>
 
-                    <div className="mb-3 rounded-2xl border border-[#E7E7E7] p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">
-                      <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
-                        <div className="flex items-center gap-2">
-                          <div className="size-[33px] rounded-full">
-                            <img
-                              className="size-full rounded-full"
-                              src={flight?.segments[0]?.airline?.avatar}
-                              alt=""
-                            />
-                          </div>
-                          <div>
-                            <div className="text-sm font-medium text-[#353535]">
-                              {locale === "ar"
-                                ? flight?.segments[0]?.airline?.nameAr
-                                : flight?.segments[0]?.airline?.name}
+                      <div className="mb-3 rounded-2xl border border-[#E7E7E7] p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">
+                        <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
+                          <div className="flex items-center gap-2">
+                            <div className="size-[33px] rounded-full">
+                              <img
+                                className="size-full rounded-full"
+                                src={flight?.segments[0]?.airline?.avatar}
+                                alt=""
+                              />
                             </div>
-                            <div className="text-xs font-normal text-[#5D5D5D]">
-                              {flight?.segments?.length - 1}{" "}
-                              {t("components.table.fields.layovers")}
+                            <div>
+                              <div className="text-sm font-medium text-[#353535]">
+                                {locale === "ar"
+                                  ? flight?.segments[0]?.airline?.nameAr
+                                  : flight?.segments[0]?.airline?.name}
+                              </div>
+                              <div className="text-xs font-normal text-[#5D5D5D]">
+                                {flight?.segments?.length - 1}{" "}
+                                {t("components.table.fields.layovers")}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
+
+                          <div className="flex w-full items-center">
+                            <div className="w-1/3">
+                              <div className="text-xs font-normal text-[#888888]">
+                                {t("components.table.fields.from")}
+                              </div>
+                              <div className="text-base font-medium text-[#353535]">
+                                {locale === "ar"
+                                  ? flight?.segments[0]?.from?.city?.labelAr
+                                  : flight?.segments[0]?.from?.city?.label}
+                              </div>
+                            </div>
+
+                            <div className="relative w-2/3">
+                              <div
+                                className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
+                        after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
+                              >
+                                {flight.flightType === "departure" ? (
+                                  <Airplane />
+                                ) : (
+                                  <div className="rotate-180">
+                                    {" "}
+                                    <Airplane />
+                                  </div>
+                                )}
+                              </div>
+                              <div className="text-center text-sm font-normal text-[#888888]">
+                                {flight?.segments[0]?.from?.hour}
+                              </div>
+                            </div>
+
+                            <div className="w-1/3">
+                              <div className="text-xs font-normal text-[#888888]">
+                                {t("components.table.fields.to")}
+                              </div>
+                              <div className="text-base font-medium text-[#353535]">
+                                {locale === "ar"
+                                  ? flight?.segments[0]?.to?.city?.labelAr
+                                  : flight?.segments[0]?.to?.city?.label}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
+                            <div>
+                              <div className="text-xs font-normal text-[#888888]">
+                                {t("components.table.fields.flight_type")}
+                              </div>
+                              <div className="text-sm font-medium text-[#353535]">
+                                {flight?.class}
+                              </div>
+                            </div>
+                            <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
+                            <div>
+                              <div className="text-xs font-normal text-[#888888]">
+                                {t("components.table.fields.baggage")}
+                              </div>
+                              <div className="text-sm font-medium text-[#353535]">
+                                {flight?.segments[0]?.luggageKG}
+                                KG
+                              </div>
                             </div>
                           </div>
                         </div>
 
-                        <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
+                        <div className="px-3 py-4">
+                          {flight?.segments?.map((segment: any, index: any) => (
+                            <div key={index}>
+                              <div className="mb-3">
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {dateFormatterWithMonthLocale(
+                                    (segment?.from?.date ??
+                                      new Date().toString()) as unknown as Date,
+                                    locale
+                                  )}
+                                </div>
+                                <div className="text-lg font-medium text-[#353535]">
+                                  {segment.from.hour}
+                                </div>
+                                <div className="text-sm font-normal text-[#888888]">
+                                  {locale === "ar"
+                                    ? segment.from?.city?.labelAr
+                                    : segment.from?.city?.label}
+                                </div>
+                              </div>
 
-                        <div className="flex w-full items-center">
-                          <div className="w-1/3">
-                            <div className="text-xs font-normal text-[#888888]">
-                              {t("components.table.fields.from")}
-                            </div>
-                            <div className="text-base font-medium text-[#353535]">
-                              {locale === "ar"
-                                ? flight?.segments[0]?.from?.city?.labelAr
-                                : flight?.segments[0]?.from?.city?.label}
-                            </div>
-                          </div>
-
-                          <div className="relative w-2/3">
-                            <div
-                              className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
-                        after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
-                            >
-                              {flight.flightType === "departure" ? (
-                                <Airplane />
-                              ) : (
-                                <div className="rotate-180">
-                                  {" "}
-                                  <Airplane />
+                              <div className="">
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {dateFormatterWithMonthLocale(
+                                    (segment?.to?.date ??
+                                      new Date().toString()) as unknown as Date,
+                                    locale
+                                  )}
+                                </div>
+                                <div className="text-lg font-medium text-[#353535]">
+                                  {segment.to.hour}
+                                </div>
+                                <div className="text-sm font-normal text-[#888888]">
+                                  {locale === "ar"
+                                    ? segment.to?.city?.labelAr
+                                    : segment.to?.city?.label}
+                                </div>
+                              </div>
+                              {index !== flight.segments.length - 1 && (
+                                <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
+                                  <div className="flex items-center gap-2">
+                                    <div className="rtl:rotate-90">
+                                      <AirplaneOutline />
+                                    </div>
+                                    <div className="text-sm font-normal">
+                                      {t("components.table.fields.layover_in")}
+                                    </div>
+                                    <div className="text-sm font-medium">
+                                      {locale === "ar"
+                                        ? flight.segments[index + 1]?.from?.city
+                                          ?.labelAr
+                                        : flight.segments[index + 1]?.from?.city
+                                          ?.label}
+                                    </div>
+                                  </div>
+                                  {/* <div */}
+                                  {/*  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]" */}
+                                  {/* > */}
+                                  {/* </div> */}
                                 </div>
                               )}
                             </div>
-                            <div className="text-center text-sm font-normal text-[#888888]">
-                              {flight?.segments[0]?.from?.hour}
-                            </div>
-                          </div>
-
-                          <div className="w-1/3">
-                            <div className="text-xs font-normal text-[#888888]">
-                              {t("components.table.fields.to")}
-                            </div>
-                            <div className="text-base font-medium text-[#353535]">
-                              {locale === "ar"
-                                ? flight?.segments[0]?.to?.city?.labelAr
-                                : flight?.segments[0]?.to?.city?.label}
-                            </div>
-                          </div>
+                          ))}
                         </div>
-
-                        <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
-                          <div>
-                            <div className="text-xs font-normal text-[#888888]">
-                              {t("components.table.fields.flight_type")}
-                            </div>
-                            <div className="text-sm font-medium text-[#353535]">
-                              {flight?.class}
-                            </div>
-                          </div>
-                          <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
-                          <div>
-                            <div className="text-xs font-normal text-[#888888]">
-                              {t("components.table.fields.baggage")}
-                            </div>
-                            <div className="text-sm font-medium text-[#353535]">
-                              {flight?.segments[0]?.luggageKG}
-                              KG
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="px-3 py-4">
-                        {flight?.segments?.map((segment: any, index: any) => (
-                          <div key={index}>
-                            <div className="mb-3">
-                              <div className="text-xs font-normal text-[#888888]">
-                                {dateFormatterWithMonthLocale(
-                                  (segment?.from?.date ??
-                                    new Date().toString()) as unknown as Date,
-                                  locale
-                                )}
-                              </div>
-                              <div className="text-lg font-medium text-[#353535]">
-                                {segment.from.hour}
-                              </div>
-                              <div className="text-sm font-normal text-[#888888]">
-                                {locale === "ar"
-                                  ? segment.from?.city?.labelAr
-                                  : segment.from?.city?.label}
-                              </div>
-                            </div>
-
-                            <div className="">
-                              <div className="text-xs font-normal text-[#888888]">
-                                {dateFormatterWithMonthLocale(
-                                  (segment?.to?.date ??
-                                    new Date().toString()) as unknown as Date,
-                                  locale
-                                )}
-                              </div>
-                              <div className="text-lg font-medium text-[#353535]">
-                                {segment.to.hour}
-                              </div>
-                              <div className="text-sm font-normal text-[#888888]">
-                                {locale === "ar"
-                                  ? segment.to?.city?.labelAr
-                                  : segment.to?.city?.label}
-                              </div>
-                            </div>
-                            {index !== flight.segments.length - 1 && (
-                              <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
-                                <div className="flex items-center gap-2">
-                                  <div className="rtl:rotate-90">
-                                    <AirplaneOutline />
-                                  </div>
-                                  <div className="text-sm font-normal">
-                                    {t("components.table.fields.layover_in")}
-                                  </div>
-                                  <div className="text-sm font-medium">
-                                    {locale === "ar"
-                                      ? flight.segments[index + 1]?.from?.city
-                                          ?.labelAr
-                                      : flight.segments[index + 1]?.from?.city
-                                          ?.label}
-                                  </div>
-                                </div>
-                                {/* <div */}
-                                {/*  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]" */}
-                                {/* > */}
-                                {/* </div> */}
-                              </div>
-                            )}
-                          </div>
-                        ))}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
       <DialogContent className="bg-white">

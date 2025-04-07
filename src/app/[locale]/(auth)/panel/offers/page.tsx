@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { Header } from '@/components/common/header';
 import { Plus } from '@/components/icons';
@@ -16,8 +16,16 @@ interface OffersListPageProps {
 
 export default function OffersListPage({ params: { locale } }: OffersListPageProps) {
   const t = useTranslations('translations');
-  const { data: permissions } = useCurrentUserAgencyPermissions();
-  
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role");
+    setRole(storedRole || "agency");
+  }, []);
+
+  const { data: permissions } = useCurrentUserAgencyPermissions({
+    enabled: role === "agency"
+  });
 
   return (
     <>
