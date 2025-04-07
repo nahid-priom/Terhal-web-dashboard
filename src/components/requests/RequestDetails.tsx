@@ -34,18 +34,32 @@ export default function RequestDetails({
 }) {
   const t = useTranslations("translations");
 
-  const { data: request } = useRequest(requestId);
-  const { data: responses, refetch } = useResponse(requestId);
+  const { data: request, isLoading: isRequestLoading } = useRequest(requestId);
+  const { data: responses, refetch, isLoading: isResponsesLoading } = useResponse(requestId);
 
   const { mutate: removeOffer } = useRemoveOffer();
   const [selectedResponseId, setSelectedResponseId] = useState<string | null>(
     null
   );
   const [role, setRole] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
     setRole(storedRole || "agency");
   }, []);
+
+  useEffect(() => {
+    // Set loading state based on data fetching status
+    if (!isRequestLoading && !isResponsesLoading) {
+      // Add a small delay to prevent UI flashing
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+    return undefined; // Explicitly return undefined for the other code path
+  }, [isRequestLoading, isResponsesLoading]);
 
   const handleConfirmDelete = async () => {
     if (!selectedResponseId) {
@@ -67,6 +81,14 @@ export default function RequestDetails({
   const openDeleteModal = (responseId: string) => {
     setSelectedResponseId(responseId);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex h-[80vh] w-full items-center justify-center">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#497D83] border-t-transparent"></div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -175,17 +197,17 @@ export default function RequestDetails({
                 <div className="flex gap-3">
                   {(response.offerType === "flightOnly" ||
                     response.offerType === "fullPackge") && (
-                    <div className="w-full lg:w-1/4">
-                      <RequestInfoCard
-                        title={t("components.table.fields.from_where")}
-                        message={
-                          locale === "ar"
-                            ? response?.from?.labelAr
-                            : response?.from?.label
-                        }
-                      />
-                    </div>
-                  )}
+                      <div className="w-full lg:w-1/4">
+                        <RequestInfoCard
+                          title={t("components.table.fields.from_where")}
+                          message={
+                            locale === "ar"
+                              ? response?.from?.labelAr
+                              : response?.from?.label
+                          }
+                        />
+                      </div>
+                    )}
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={t("components.table.fields.to_where")}
@@ -275,178 +297,178 @@ export default function RequestDetails({
 
               {(response?.offerType === "fullPackage" ||
                 response?.offerType === "flightOnly") && (
-                <div className="mb-6">
-                  <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                    {t("components.table.fields.airline_company")}
-                  </div>
+                  <div className="mb-6">
+                    <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                      {t("components.table.fields.airline_company")}
+                    </div>
 
-                  {response?.servicesIncluded?.flights.map((flight: any) => (
-                    <div className="w-full py-3 lg:w-1/2" key={flight.id}>
-                      <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-                        {flight.flightType === "departure"
-                          ? t("components.table.fields.departure_flight")
-                          : t("components.table.fields.inbound_flight")}
-                      </div>
+                    {response?.servicesIncluded?.flights.map((flight: any) => (
+                      <div className="w-full py-3 lg:w-1/2" key={flight.id}>
+                        <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
+                          {flight.flightType === "departure"
+                            ? t("components.table.fields.departure_flight")
+                            : t("components.table.fields.inbound_flight")}
+                        </div>
 
-                      <div className="mb-3 rounded-2xl border border-[#E7E7E7] p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">
-                        <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
-                          <div className="flex items-center gap-2">
-                            <div className="size-[33px] rounded-full">
-                              <img
-                                className="size-full rounded-full"
-                                src={flight?.segments[0]?.airline?.avatar}
-                                alt=""
-                              />
-                            </div>
-                            <div>
-                              <div className="text-sm font-medium text-[#353535]">
-                                {locale === "ar"
-                                  ? flight?.segments[0]?.airline?.nameAr
-                                  : flight?.segments[0]?.airline?.name}
+                        <div className="mb-3 rounded-2xl border border-[#E7E7E7] p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">
+                          <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
+                            <div className="flex items-center gap-2">
+                              <div className="size-[33px] rounded-full">
+                                <img
+                                  className="size-full rounded-full"
+                                  src={flight?.segments[0]?.airline?.avatar}
+                                  alt=""
+                                />
                               </div>
-                              <div className="text-xs font-normal text-[#5D5D5D]">
-                                {flight?.segments?.length - 1}{" "}
-                                {t("components.table.fields.layovers")}
+                              <div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {locale === "ar"
+                                    ? flight?.segments[0]?.airline?.nameAr
+                                    : flight?.segments[0]?.airline?.name}
+                                </div>
+                                <div className="text-xs font-normal text-[#5D5D5D]">
+                                  {flight?.segments?.length - 1}{" "}
+                                  {t("components.table.fields.layovers")}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
+
+                            <div className="flex w-full items-center">
+                              <div className="w-1/3">
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.from")}
+                                </div>
+                                <div className="text-base font-medium text-[#353535]">
+                                  {locale === "ar"
+                                    ? flight?.segments[0]?.from?.city?.labelAr
+                                    : flight?.segments[0]?.from?.city?.label}
+                                </div>
+                              </div>
+
+                              <div className="relative w-2/3">
+                                <div
+                                  className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
+                        after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
+                                >
+                                  {flight.flightType === "departure" ? (
+                                    <Airplane />
+                                  ) : (
+                                    <div className="rotate-180">
+                                      {" "}
+                                      <Airplane />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="text-center text-sm font-normal text-[#888888]">
+                                  {flight?.segments[0]?.from?.hour}
+                                </div>
+                              </div>
+
+                              <div className="w-1/3">
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.to")}
+                                </div>
+                                <div className="text-base font-medium text-[#353535]">
+                                  {locale === "ar"
+                                    ? flight?.segments[0]?.to?.city?.labelAr
+                                    : flight?.segments[0]?.to?.city?.label}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
+                              <div>
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.flight_type")}
+                                </div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {flight?.class}
+                                </div>
+                              </div>
+                              <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
+                              <div>
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.baggage")}
+                                </div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {flight?.segments[0]?.luggageKG}
+                                  KG
+                                </div>
                               </div>
                             </div>
                           </div>
 
-                          <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
+                          <div className="px-3 py-4">
+                            {flight.segments.map((segment: any, index: any) => (
+                              <React.Fragment key={index}>
+                                <div className="mb-3">
+                                  <div className="text-xs font-normal text-[#888888]">
+                                    {dateFormatterWithMonthLocale(
+                                      (segment?.from?.date ??
+                                        new Date().toString()) as unknown as Date,
+                                      locale
+                                    )}
+                                  </div>
+                                  <div className="text-lg font-medium text-[#353535]">
+                                    {segment.from.hour}
+                                  </div>
+                                  <div className="text-sm font-normal text-[#888888]">
+                                    {locale === "ar"
+                                      ? segment.from?.city?.labelAr
+                                      : segment.from?.city?.label}
+                                  </div>
+                                </div>
 
-                          <div className="flex w-full items-center">
-                            <div className="w-1/3">
-                              <div className="text-xs font-normal text-[#888888]">
-                                {t("components.table.fields.from")}
-                              </div>
-                              <div className="text-base font-medium text-[#353535]">
-                                {locale === "ar"
-                                  ? flight?.segments[0]?.from?.city?.labelAr
-                                  : flight?.segments[0]?.from?.city?.label}
-                              </div>
-                            </div>
-
-                            <div className="relative w-2/3">
-                              <div
-                                className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
-                        after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
-                              >
-                                {flight.flightType === "departure" ? (
-                                  <Airplane />
-                                ) : (
-                                  <div className="rotate-180">
-                                    {" "}
-                                    <Airplane />
+                                <div className="">
+                                  <div className="text-xs font-normal text-[#888888]">
+                                    {dateFormatterWithMonthLocale(
+                                      (segment?.to?.date ??
+                                        new Date().toString()) as unknown as Date,
+                                      locale
+                                    )}
+                                  </div>
+                                  <div className="text-lg font-medium text-[#353535]">
+                                    {segment.to.hour}
+                                  </div>
+                                  <div className="text-sm font-normal text-[#888888]">
+                                    {locale === "ar"
+                                      ? segment.to?.city?.labelAr
+                                      : segment.to?.city?.label}
+                                  </div>
+                                </div>
+                                {index !== flight.segments.length - 1 && (
+                                  <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
+                                    <div className="flex items-center gap-2">
+                                      <div className="rtl:rotate-90">
+                                        <AirplaneOutline />
+                                      </div>
+                                      <div className="text-sm font-normal">
+                                        {t("components.table.fields.layover_in")}
+                                      </div>
+                                      <div className="text-sm font-medium">
+                                        {locale === "ar"
+                                          ? flight.segments[index + 1]?.from?.city
+                                            ?.labelAr
+                                          : flight.segments[index + 1]?.from?.city
+                                            ?.label}
+                                      </div>
+                                    </div>
+                                    {/* <div */}
+                                    {/*  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]" */}
+                                    {/* > */}
+                                    {/* </div> */}
                                   </div>
                                 )}
-                              </div>
-                              <div className="text-center text-sm font-normal text-[#888888]">
-                                {flight?.segments[0]?.from?.hour}
-                              </div>
-                            </div>
-
-                            <div className="w-1/3">
-                              <div className="text-xs font-normal text-[#888888]">
-                                {t("components.table.fields.to")}
-                              </div>
-                              <div className="text-base font-medium text-[#353535]">
-                                {locale === "ar"
-                                  ? flight?.segments[0]?.to?.city?.labelAr
-                                  : flight?.segments[0]?.to?.city?.label}
-                              </div>
-                            </div>
+                              </React.Fragment>
+                            ))}
                           </div>
-
-                          <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
-                            <div>
-                              <div className="text-xs font-normal text-[#888888]">
-                                {t("components.table.fields.flight_type")}
-                              </div>
-                              <div className="text-sm font-medium text-[#353535]">
-                                {flight?.class}
-                              </div>
-                            </div>
-                            <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
-                            <div>
-                              <div className="text-xs font-normal text-[#888888]">
-                                {t("components.table.fields.baggage")}
-                              </div>
-                              <div className="text-sm font-medium text-[#353535]">
-                                {flight?.segments[0]?.luggageKG}
-                                KG
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="px-3 py-4">
-                          {flight.segments.map((segment: any, index: any) => (
-                            <React.Fragment key={index}>
-                              <div className="mb-3">
-                                <div className="text-xs font-normal text-[#888888]">
-                                  {dateFormatterWithMonthLocale(
-                                    (segment?.from?.date ??
-                                      new Date().toString()) as unknown as Date,
-                                    locale
-                                  )}
-                                </div>
-                                <div className="text-lg font-medium text-[#353535]">
-                                  {segment.from.hour}
-                                </div>
-                                <div className="text-sm font-normal text-[#888888]">
-                                  {locale === "ar"
-                                    ? segment.from?.city?.labelAr
-                                    : segment.from?.city?.label}
-                                </div>
-                              </div>
-
-                              <div className="">
-                                <div className="text-xs font-normal text-[#888888]">
-                                  {dateFormatterWithMonthLocale(
-                                    (segment?.to?.date ??
-                                      new Date().toString()) as unknown as Date,
-                                    locale
-                                  )}
-                                </div>
-                                <div className="text-lg font-medium text-[#353535]">
-                                  {segment.to.hour}
-                                </div>
-                                <div className="text-sm font-normal text-[#888888]">
-                                  {locale === "ar"
-                                    ? segment.to?.city?.labelAr
-                                    : segment.to?.city?.label}
-                                </div>
-                              </div>
-                              {index !== flight.segments.length - 1 && (
-                                <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
-                                  <div className="flex items-center gap-2">
-                                    <div className="rtl:rotate-90">
-                                      <AirplaneOutline />
-                                    </div>
-                                    <div className="text-sm font-normal">
-                                      {t("components.table.fields.layover_in")}
-                                    </div>
-                                    <div className="text-sm font-medium">
-                                      {locale === "ar"
-                                        ? flight.segments[index + 1]?.from?.city
-                                            ?.labelAr
-                                        : flight.segments[index + 1]?.from?.city
-                                            ?.label}
-                                    </div>
-                                  </div>
-                                  {/* <div */}
-                                  {/*  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]" */}
-                                  {/* > */}
-                                  {/* </div> */}
-                                </div>
-                              )}
-                            </React.Fragment>
-                          ))}
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
 
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
@@ -464,29 +486,29 @@ export default function RequestDetails({
 
               {(response?.offerType === "fullPackage" ||
                 response?.offerType === "hotelOnly") && (
-                <div className="mb-6">
-                  <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                    {t("components.table.fields.hotel")}
-                  </div>
-                  <div className="flex gap-3">
-                    <div className="w-full lg:w-1/4">
-                      <RequestInfoCard
-                        title={t("components.table.fields.specificHotelName")}
-                        message={response?.servicesIncluded.hotel.data.name}
-                      />
+                  <div className="mb-6">
+                    <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                      {t("components.table.fields.hotel")}
                     </div>
+                    <div className="flex gap-3">
+                      <div className="w-full lg:w-1/4">
+                        <RequestInfoCard
+                          title={t("components.table.fields.specificHotelName")}
+                          message={response?.servicesIncluded.hotel.data.name}
+                        />
+                      </div>
 
-                    <div className="w-full lg:w-1/4">
-                      <RequestInfoCard
-                        title={t("components.table.fields.hotelRating")}
-                        message={
-                          response?.servicesIncluded.hotel.data.starRating
-                        }
-                      />
+                      <div className="w-full lg:w-1/4">
+                        <RequestInfoCard
+                          title={t("components.table.fields.hotelRating")}
+                          message={
+                            response?.servicesIncluded.hotel.data.starRating
+                          }
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
