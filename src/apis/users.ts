@@ -30,7 +30,7 @@ export interface ICreateUser {
   agencyName: string;
   role: string;
   password: string;
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactivated';
   avatar: string;
   isOnline: boolean;
 }
@@ -45,7 +45,7 @@ export interface ICreateUserResp {
     agencyName: string;
     role: string;
     password: string;
-    status: 'active' | 'deactive';
+    status: 'active' | 'deactivated';
     avatar: string;
     isDeleted: boolean;
     createdAt: string;

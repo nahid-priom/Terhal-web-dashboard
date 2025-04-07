@@ -106,7 +106,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
                   row.original.status = newStatus;
                   await updateAgency.mutateAsync({
                     id: row.original.id,
-                    data: { status: newStatus === "deactivated" ? "deactive" : newStatus },
+                    data: { status: newStatus === "deactivated" ? "deactivated" : newStatus },
                   });
                   agenciesQuery.refetch();
                 } catch (error: any) {
