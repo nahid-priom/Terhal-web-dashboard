@@ -7,6 +7,7 @@ import { Header } from '@/components/common/header';
 import { Plus } from '@/components/icons';
 import OffersTable from '@/components/offers/OffersTable';
 import { useCurrentUserAgencyPermissions } from '@/components/hooks/agencies/useCurrentUserAgencyPermissions';
+import { useToast } from '@/components/hooks/common/use-toast';
 
 interface OffersListPageProps {
   params: {
@@ -17,6 +18,7 @@ interface OffersListPageProps {
 export default function OffersListPage({ params: { locale } }: OffersListPageProps) {
   const t = useTranslations('translations');
   const [role, setRole] = useState<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -27,15 +29,29 @@ export default function OffersListPage({ params: { locale } }: OffersListPagePro
     enabled: role === "agency"
   });
 
+  // Determine if user can create offers based on role or permissions
+  const canCreateOffers = role === "admin" || permissions?.canCreateOffers;
+
+  // Handle button click - show toast if no permission
+  const handleButtonClick = () => {
+    if (!canCreateOffers) {
+      toast({
+        variant: "error",
+        description: t('common.message.no_permissions'),
+      });
+    }
+  };
+
   return (
     <>
       <Header
         title={t('pages.offer.title')}
         locale={locale}
-        createLink={permissions?.canCreateOffers ? "/panel/offers/new" : undefined}
-        buttonLabel={permissions?.canCreateOffers ? t('common.buttons.create') : undefined}
-        buttonIcon={permissions?.canCreateOffers ? <Plus /> : undefined}
+        createLink={canCreateOffers ? "/panel/offers/new" : undefined}
+        buttonLabel={t('common.buttons.create')}
+        buttonIcon={<Plus />}
         type="default"
+        onButtonClick={!canCreateOffers ? handleButtonClick : undefined}
       />
 
       <div className="w-full">
