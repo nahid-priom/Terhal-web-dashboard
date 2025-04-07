@@ -5,12 +5,17 @@ import { useRouter } from "next/navigation";
 
 import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-import { Button } from "@/components/common/button";
-import { Edit } from "@/components/icons";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { useSubscriptionPermissions } from "./useSubscriptionPermissions";
 import { usePaySubscription } from "./usePaySubscription";
 import { useApproveSubscription } from "./useApproveSubscription";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@radix-ui/react-dropdown-menu";
+import { MoreVertical } from "lucide-react";
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -111,9 +116,12 @@ const EditButton = ({
   };
 
   return (
-    <Button variant="ghost" size="icon" onClick={handleEditClick}>
-      <Edit className="h-4 w-4" />
-    </Button>
+    <button
+      className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+      onClick={handleEditClick}
+    >
+      {t("common.buttons.edit")}
+    </button>
   );
 };
 
@@ -163,7 +171,6 @@ export default function useColumnSubscription(locale: string) {
       });
     }
   };
-
 
   const columns = useMemo(
     () =>
@@ -231,34 +238,45 @@ export default function useColumnSubscription(locale: string) {
             const isPaid = subscription.status === PaymentStatus.PAID;
 
             return (
-              <div className="flex items-center gap-3">
-                <EditButton
-                  subscription={subscription}
-                  locale={locale}
-                  t={t}
-                  toast={toast}
-                />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="h-5 w-5 cursor-pointer">
+                    <MoreVertical />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
+                  <DropdownMenuItem asChild>
+                    <EditButton
+                      subscription={subscription}
+                      locale={locale}
+                      t={t}
+                      toast={toast}
+                    />
+                  </DropdownMenuItem>
 
-                {isPending && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handlePay(subscription.id)}
-                  >
-                    {t("common.buttons.pay")}
-                  </Button>
-                )}
+                  {isPending && (
+                    <DropdownMenuItem asChild>
+                      <button
+                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                        onClick={() => handlePay(subscription.id)}
+                      >
+                        {t("common.buttons.pay")}
+                      </button>
+                    </DropdownMenuItem>
+                  )}
 
-                {isPaid && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleApprove(subscription.id)}
-                  >
-                    {t("common.buttons.active")}
-                  </Button>
-                )}
-              </div>
+                  {isPaid && (
+                    <DropdownMenuItem asChild>
+                      <button
+                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                        onClick={() => handleApprove(subscription.id)}
+                      >
+                        {t("common.buttons.active")}
+                      </button>
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             );
           },
           enableSorting: false,
