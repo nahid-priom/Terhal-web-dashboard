@@ -39,6 +39,13 @@ export default function AgencyDetails({
   locale,
 }: AgencyDetailsProps) {
   const { data: agency, isLoading: agencyLoading } = useAgency(agencyId);
+  const [localAgencyStatus, setLocalAgencyStatus] = useState<string>("");
+
+  useEffect(() => {
+    if (agency?.status) {
+      setLocalAgencyStatus(agency.status);
+    }
+  }, [agency?.status]);
 
   const { data: permissions } = useCurrentAgencyPermissions(agencyId);
   const [role, setRole] = useState<string>("agency");
@@ -57,11 +64,12 @@ export default function AgencyDetails({
   const handleUpdateStatus = async () => {
     if (agency?.id) {
       try {
-        const newStatus = agency?.status === "active" ? "deactive" : "active";
+        const newStatus = localAgencyStatus === "active" ? "deactivated" : "active";
         await updateAgency.mutateAsync({
           id: agency.id,
-          data: { status: newStatus },
+          data: { status: newStatus === "deactivated" ? "deactive" : newStatus },
         });
+        setLocalAgencyStatus(newStatus);
       } catch (error: any) {
         toast({
           variant: "error",
@@ -142,10 +150,10 @@ export default function AgencyDetails({
                   </DialogTrigger>
                   <Button variant="outline">
                     <Switch
-                      checked={agency?.status === "active"}
+                      checked={localAgencyStatus === "active"}
                       onCheckedChange={handleUpdateStatus}
                     />
-                    {agency?.status && agency?.status === "active"
+                    {localAgencyStatus === "active"
                       ? t("common.buttons.active")
                       : t("common.buttons.deactive")}
                   </Button>

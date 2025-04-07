@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 import { useMemo, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
@@ -119,6 +120,8 @@ export default function useColumnAgencySubscription(locale: string) {
   const { updatePaySubscription } = usePaySubscription();
   const { updateApproveSubscription } = useApproveSubscription();
   const [role, setRole] = useState<string | null>(null);
+  const pathname = usePathname();
+  const isProfilePage = pathname.includes('/panel/profile');
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -167,8 +170,8 @@ export default function useColumnAgencySubscription(locale: string) {
   };
 
   const columns = useMemo(
-    () =>
-      [
+    () => {
+      const baseColumns = [
         {
           accessorKey: "startDate",
           header: t("components.table.fields.start_date"),
@@ -223,15 +226,17 @@ export default function useColumnAgencySubscription(locale: string) {
           },
           enableSorting: true,
         },
-        {
+      ] as ColumnDef<ISubscriptionSchema>[];
+
+      // Only add the actions column if we're not on the profile page
+      if (!isProfilePage) {
+        baseColumns.push({
           id: "actions",
           header: () => <div className="text-left" />,
           cell: ({ row }) => {
             const subscription = row.original;
             const isPending = subscription.status === "PENDING";
             const isPaid = subscription.status === "PAID";
-
-
 
             return (
               <div className="flex items-center gap-2">
@@ -264,9 +269,12 @@ export default function useColumnAgencySubscription(locale: string) {
               </div>
             );
           },
-        },
-      ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, t, handleApprove, handlePay, role]
+        });
+      }
+
+      return baseColumns;
+    },
+    [locale, t, handleApprove, handlePay, role, isProfilePage]
   );
 
   return columns;

@@ -102,11 +102,11 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
               checked={isActive}
               onCheckedChange={async () => {
                 try {
-                  const newStatus = isActive ? "deactive" : "active";
+                  const newStatus = isActive ? "deactivated" : "active";
                   row.original.status = newStatus;
                   await updateAgency.mutateAsync({
                     id: row.original.id,
-                    data: { status: newStatus },
+                    data: { status: newStatus === "deactivated" ? "deactive" : newStatus },
                   });
                   agenciesQuery.refetch();
                 } catch (error: any) {
