@@ -98,7 +98,7 @@ export default function OfferDetails({
   const handleNoPermissionAction = () => {
     toast({
       variant: "error",
-      description: t("common.message.no_permissions"),
+      description: permissions?.reason,
     });
   };
 
