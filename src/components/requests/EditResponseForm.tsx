@@ -351,104 +351,104 @@ export default function EditResponseForm({
 
           {(offer?.offerType === "fullPackage" ||
             offer?.offerType === "hotelOnly") && (
-            <div>
-              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                {t("components.table.fields.hotel")}
-              </div>
+              <div>
+                <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                  {t("components.table.fields.hotel")}
+                </div>
 
-              <div className="w-full lg:w-2/4 lg:min-w-[450px]">
-                <div className="mb-5 hidden items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal">
-                  <Checkbox name="withoutHotel" />
-                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                    {t("components.table.fields.without_hotel")}
-                  </Label>
-                </div>
-                <div className="mb-4 w-full">
-                  <SelectOption
-                    form={form}
-                    name="servicesIncluded.hotel.data"
-                    label={t("components.table.fields.hotel_name")}
-                    options={hotels || []}
-                    displayValue={(hotel) => hotel.name}
-                    valueKey="id"
-                    placeholder="Search for a hotel"
-                    searchable
-                    searchKey="name"
-                  />
+                <div className="w-full lg:w-2/4 lg:min-w-[450px]">
+                  <div className="mb-5 hidden items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal">
+                    <Checkbox name="withoutHotel" />
+                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                      {t("components.table.fields.without_hotel")}
+                    </Label>
+                  </div>
+                  <div className="mb-4 w-full">
+                    <SelectOption
+                      form={form}
+                      name="servicesIncluded.hotel.data"
+                      label={t("components.table.fields.hotel_name")}
+                      options={hotels || []}
+                      displayValue={(hotel) => hotel.name}
+                      valueKey="id"
+                      placeholder="Search for a hotel"
+                      searchable
+                      searchKey="name"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
           {(offer?.offerType === "fullPackage" ||
             offer?.offerType === "flightOnly") && (
-            <div>
-              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                {t("components.table.fields.flight")}
-              </div>
-
-              <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
-                <Checkbox name="withoutHotel" />
-                <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                  {t("components.table.fields.without_flight")}
-                </Label>
-              </div>
-
               <div>
-                {flights.map((field: any, index: number) => (
-                  <div className="mb-3 w-full lg:w-1/2" key={field.id}>
-                    <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 ">
-                      {field.flightType === "departure" && (
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]  ">
-                            {t("components.table.fields.departure")}
-                          </div>
-                        </div>
-                      )}
+                <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                  {t("components.table.fields.flight")}
+                </div>
 
-                      {field.flightType === "inbound" && (
-                        <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]  ">
-                            {t("components.table.fields.return")}
-                          </div>
-                        </div>
-                      )}
+                <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
+                  <Checkbox name="withoutHotel" />
+                  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                    {t("components.table.fields.without_flight")}
+                  </Label>
+                </div>
 
-                      {flights.length > 0 && (
-                        <div
-                          className="hover:cursor-pointer"
-                          onClick={() => handleEditFlight(index)}
-                        >
-                          <Edit borderColor="#F04438" />
-                        </div>
-                      )}
+                <div>
+                  {flights.map((field: any, index: number) => (
+                    <div className="mb-3 w-full lg:w-1/2" key={field.id}>
+                      <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3 ">
+                        {field.flightType === "departure" && (
+                          <div className="flex items-center gap-2">
+                            <Departure />
+                            <div className="text-2xl font-semibold text-[#497D83]  ">
+                              {t("components.table.fields.departure")}
+                            </div>
+                          </div>
+                        )}
+
+                        {field.flightType === "inbound" && (
+                          <div className="flex items-center gap-2">
+                            <Return />
+                            <div className="text-2xl font-semibold text-[#497D83]  ">
+                              {t("components.table.fields.return")}
+                            </div>
+                          </div>
+                        )}
+
+                        {flights.length > 0 && (
+                          <div
+                            className="hover:cursor-pointer"
+                            onClick={() => handleEditFlight(index)}
+                          >
+                            <Edit borderColor="#F04438" />
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <AmadeusAirlineCard
+                          key={field?.id}
+                          data={field}
+                          locale={locale}
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <AmadeusAirlineCard
-                        key={field?.id}
-                        data={field}
-                        locale={locale}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                {isFlightModalOpen && editingFlightIndex !== null && (
+                  <AmadeusFlightDrawer
+                    isOpen={isFlightModalOpen}
+                    onClose={() => setIsFlightModalOpen(false)}
+                    title={t("components.table.fields.flight")}
+                    locale={locale}
+                    position={locale === "ar" ? "left" : "right"}
+                    flights={amadeusFlights}
+                    flightLoading={flightLoading}
+                    onFlightSelect={handleFlightSave}
+                  />
+                )}
               </div>
-              {isFlightModalOpen && editingFlightIndex !== null && (
-                <AmadeusFlightDrawer
-                  isOpen={isFlightModalOpen}
-                  onClose={() => setIsFlightModalOpen(false)}
-                  title={t("components.table.fields.flight")}
-                  locale={locale}
-                  position={locale === "ar" ? "left" : "right"}
-                  flights={amadeusFlights}
-                  flightLoading={flightLoading}
-                  onFlightSelect={handleFlightSave}
-                />
-              )}
-            </div>
-          )}
+            )}
 
           <div className="my-4 w-full lg:w-1/4">
             <div className="w-full">
