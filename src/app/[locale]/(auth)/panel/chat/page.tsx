@@ -647,7 +647,7 @@ export default function ChatPage({
                           </div>)}
 
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/\//g, "\n")}
+                          {message?.content?.replace(/<br\/>/g, "\n")}
                         </div>
 
 
