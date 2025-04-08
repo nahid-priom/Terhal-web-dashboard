@@ -285,7 +285,7 @@ export default function RequestProfile({
               </div>
             ) : (
               <div className="text-center py-4 text-[#667085]">
-                Sorry, we don't have inclusion details for this hotel.
+                {t("components.table.fields.no_hotel_inclusion_details")}
               </div>
             )}
           </div>

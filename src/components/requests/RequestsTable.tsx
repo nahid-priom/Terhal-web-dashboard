@@ -39,12 +39,12 @@ export default function RequestsTable({ locale }: { locale: string }) {
   );
 
   const statusOptions = [
-    { label: "All", value: "" },
-    { label: "Responded", value: "responded" },
-    { label: "Not Responded", value: "not-responded" },
-    { label: "Expired", value: "expired" },
-    { label: "Closed", value: "closed" },
-    { label: "Paid", value: "paid" },
+    { label: t("components.table.fields.all"), value: "" },
+    { label: t("components.table.fields.responded"), value: "responded" },
+    { label: t("components.table.fields.not-responded"), value: "not-responded" },
+    { label: t("components.table.fields.expired"), value: "expired" },
+    { label: t("components.table.fields.closed"), value: "closed" },
+    { label: t("components.table.fields.paid"), value: "paid" },
   ];
 
   const { mutate: removeRequest } = useRemoveRequest();

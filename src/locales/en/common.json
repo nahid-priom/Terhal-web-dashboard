@@ -45,7 +45,17 @@
         "details" : "Details",
         "remove_trend" : "Remove Trend",
         "remove_newly" : "Remove Newly",
-        "pay" : "Pay"
+        "pay" : "Pay",
+        "change_to_offline" : "Change to Offline",
+        "change_to_online" : "Change to Online"
+      },
+      "statuses": {
+        "success": "Success",
+        "pending": "Pending",
+        "paid": "Paid",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded",
+        "expired": "Expired"
       },
       "message": {
         "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
@@ -109,13 +119,15 @@
         "add_agencies": "Add Agencies",
         "edit_agencies": "Edit Agencies",
         "agency_detail": "Agency Details",
-        "agency_profile": "Agency Profile"
+        "agency_profile": "Agency Profile",
+        "agency_subscription": "Agency subscription"
       },
       "request": {
         "title": "Requests",
         "requesterDetail": "Requester Detail",
         "active_request" : "Active request",
-        "close_request" : "Close request"
+        "close_request" : "Close request",
+        "offline_prompt" : "To see the requests, you should be online."
       },
       "employee" : {
         "title": "Employee",
@@ -147,6 +159,7 @@
         "days_ago": "days ago",
         "expires_today": "Expires today",
         "subscription_History": "Subscription History",
+        "your_subscription_history": "Your Subscription History",
         "no_active_subscription": "You don't have any active subscription",
         "no_subscription": "You don't have any subscription"
       }
@@ -236,7 +249,9 @@
           "paid": "Paid",
           "closed": "Closed",
           "customerRequest": "Customer Request",
+          "response_from": "Response from",
           "response": "Response",
+          "yourResponse": "Your Response",
           "numberOfTravelers": "Number of Travelers",
           "numberOfAdults": "Number of Adults",
           "numberOfChildren": "Number of Children",
@@ -332,7 +347,8 @@
           "lake_view": "Lake View",
           "beach_front": "Beach Front",
           "mountain_area": "Mountain Area",
-          "garden_view": "Garden View"
+          "garden_view": "Garden View",
+          "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel."
         },
         "emptyMessage": "No data available"
       }

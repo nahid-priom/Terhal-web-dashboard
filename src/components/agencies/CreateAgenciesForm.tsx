@@ -177,15 +177,6 @@ export default function CreateAgenciesForm({
             />
           </div>
 
-          <div className="mb-4">
-            <FloatingInput
-              label={t("components.table.fields.agency_username")}
-              {...register("username")}
-              error={errors?.username?.message}
-              type="text"
-              locale={locale}
-            />
-          </div>
 
           <div className="mb-4">
             <FloatingInput
