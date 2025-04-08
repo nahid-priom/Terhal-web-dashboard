@@ -75,8 +75,8 @@ export interface IUserSchema {
   agencyName: string;
   role: string;
   status: 'active' | 'deactive';
-  avatar: string;
-  banner: string;
+  avatar: any;
+  banner: any;
   description: string;
   createdAt: string;
   whatsappPhone: string;
