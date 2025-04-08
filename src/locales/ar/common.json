@@ -320,6 +320,7 @@
           "top_rated": "الأعلى تقييماً",
           "subscription_status": "حالة الاشتراك",
           "responseCount": " الردود",
+          "latestSubscriptionStatus": "حالة الاشتراك الأخيرة",
           "expireDate": "تاريخ الانتهاء"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
