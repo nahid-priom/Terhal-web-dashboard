@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import {
   Agencies,
   Dollar,
-  Employee,
   Home,
   Logout,
   Money,
@@ -74,12 +73,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
     },
-    {
-      access: ["admin"],
-      title: t("common.sidebar.employee_label"),
-      url: `/${props.params.locale}/panel/employees`,
-      icon: Employee,
-    },
+    // {
+    //   access: ["admin"],
+    //   title: t("common.sidebar.employee_label"),
+    //   url: `/${props.params.locale}/panel/employees`,
+    //   icon: Employee,
+    // },
     {
       access: ["admin", "agency", "accountant"],
       title: t("common.sidebar.invoice_label"),
