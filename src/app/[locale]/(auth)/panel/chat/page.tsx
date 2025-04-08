@@ -558,7 +558,9 @@ export default function ChatPage({
                     sender={
                       message?.members[1]?.isDeleted
                         ? "Deleted User"
-                        : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                        : message?.members[1]?.firstName && message?.members[1]?.lastName
+                          ? `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                          : "No Name"
                     }
                     message={
                       message?.lastMessage?.user?.id === me?.id
@@ -575,6 +577,7 @@ export default function ChatPage({
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
                     } // Highlight active conversation
+                    role={me?.role}
                   />
                 ))
               ) : (
@@ -610,7 +613,9 @@ export default function ChatPage({
                   className="size-10 rounded-full"
                 />
                 <div className="text-lg font-semibold text-[#344054]">
-                  {members[1]?.firstName} {members[1]?.lastName}
+                  {members[1]?.firstName && members[1]?.lastName
+                    ? `${members[1]?.firstName} ${members[1]?.lastName}`
+                    : "No Name"}
                 </div>
               </div>
             </div>
@@ -659,18 +664,23 @@ export default function ChatPage({
                           }`}
                       >
                         {me?.role === "admin" && (
-
                           <div className="text-xxs border-b border-gray-200 pb-1 mb-1">
-
-                            {message?.user?.firstName} {message?.user?.lastName}
-
-                            {message?.user?.agencyName}
-
-
-                          </div>)}
+                            {message?.user?.role === "agency"
+                              ? message?.user?.agencyName || "No Agency Name"
+                              : (message?.user?.firstName && message?.user?.lastName)
+                                ? `${message?.user?.firstName} ${message?.user?.lastName}`
+                                : "No Name"}
+                          </div>
+                        )}
 
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/<br\/>/g, "\n")}
+                          {message?.content?.replace(/<br\/>/g, "\n").split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
+                            if (part.startsWith('**') && part.endsWith('**')) {
+                              // Remove the asterisks and make the text bold
+                              return <strong key={index}>{part.slice(2, -2)}</strong>;
+                            }
+                            return part;
+                          })}
                         </div>
 
 
