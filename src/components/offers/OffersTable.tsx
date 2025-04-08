@@ -56,7 +56,7 @@ export default function OffersTable({ locale }: { locale: string }) {
     <div className="px-6 py-9">
       <BaseTable
         columns={columns}
-        dateFilter={true}
+        dateFilter={Boolean(offersData?.data && offersData.data.length > 0)}
         data={offersData?.data || []}
         meta={offersData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
         locale={locale}
