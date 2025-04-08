@@ -68,7 +68,6 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       agencyName: agency?.agencyName,
       avatar: agency?.avatar,
       email: agency?.email,
-      username: agency?.username,
       description: agency?.description,
       banner: agency?.banner,
       phone: agency?.phone,
@@ -81,7 +80,6 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         agencyName: agency.agencyName || '',
         avatar: agency.avatar || '',
         email: agency.email || '',
-        username: agency.username || '',
         description: agency.description || '',
         banner: agency.banner || '',
         phone: agency.phone || '',
@@ -177,19 +175,19 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
           <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
             {bannerImage
               ? (
-                  <Image
-                    src={bannerImage}
-                    alt="banner upload"
-                    layout="fill"
-                    objectFit="cover"
-                    className="rounded-lg"
-                  />
-                )
+                <Image
+                  src={bannerImage}
+                  alt="banner upload"
+                  layout="fill"
+                  objectFit="cover"
+                  className="rounded-lg"
+                />
+              )
               : (
-                  <div className="flex size-full items-center justify-center text-gray-500">
-                    <p>Click to upload banner</p>
-                  </div>
-                )}
+                <div className="flex size-full items-center justify-center text-gray-500">
+                  <p>Click to upload banner</p>
+                </div>
+              )}
             <input
               onChange={e => uploadFile(e, setBannerImage, setBanner)}
               type="file"
@@ -219,15 +217,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             />
           </div>
 
-          <div className="mb-4">
-            <FloatingInput
-              label={t('components.table.fields.agency_username')}
-              {...register('username')}
-              error={errors?.username?.message}
-              placeholder="username"
-              type="text"
-            />
-          </div>
+
 
           <div className="mb-4">
             <FloatingInput

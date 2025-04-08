@@ -11,7 +11,7 @@ export default function SubscriptionHistory({ locale }: { locale: string }) {
         <div className="mb-1 text-lg font-semibold text-secondary-500">
           {t("pages.subscription.subscription_History")}
         </div>
-        <div className="text-sm text-[#475467]">Your Subscription History</div>
+        <div className="text-sm text-[#475467]">{t("pages.subscription.your_subscription_history")}</div>
       </div>
 
       <div className="flex flex-col gap-3">

@@ -190,7 +190,11 @@ export default function RequestDetails({
         responses.map((response: any) => (
           <React.Fragment key={response.id}>
             <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
-              <div>Your Response</div>
+              <div>
+                {role === "admin"
+                  ? `${t("components.table.fields.response_from")} - ${response?.agency?.agencyName || ""}`
+                  : t("components.table.fields.yourResponse")}
+              </div>
               {role === "agency" &&
                 request?.status !== "expired" &&
                 request?.status !== "closed" && (

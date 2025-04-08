@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useTranslations } from 'next-intl';
 
 import { Spinner } from "@/components/common/loading";
 import { useMe } from "@/components/hooks/auth/useMe";
@@ -11,19 +12,23 @@ const Header = ({
 }: {
   onChangeStatus: () => void;
   role: string;
-}) => (
-  <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
-    <p className="text-xl font-medium">Requests</p>
-    {role !== "admin" && (
-      <button
-        className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
-        onClick={onChangeStatus}
-      >
-        Change to Offline
-      </button>
-    )}
-  </div>
-);
+}) => {
+  const t = useTranslations('translations');
+
+  return (
+    <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
+      <p className="text-xl font-medium">{t('pages.request.title')}</p>
+      {role !== "admin" && (
+        <button
+          className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
+          onClick={onChangeStatus}
+        >
+          {t('common.buttons.change_to_offline')}
+        </button>
+      )}
+    </div>
+  );
+};
 
 const OfflinePrompt = ({
   onChangeStatus,
@@ -31,21 +36,25 @@ const OfflinePrompt = ({
 }: {
   onChangeStatus: () => void;
   role: string;
-}) => (
-  <div className="flex h-[70vh] items-center justify-center">
-    <div className="flex flex-col items-center gap-3">
-      {role !== "admin" && (
-        <button
-          className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
-          onClick={onChangeStatus}
-        >
-          Change to Online
-        </button>
-      )}
-      <div>To see the requests, you should be online.</div>
+}) => {
+  const t = useTranslations('translations');
+
+  return (
+    <div className="flex h-[70vh] items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        {role !== "admin" && (
+          <button
+            className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
+            onClick={onChangeStatus}
+          >
+            {t('common.buttons.change_to_online')}
+          </button>
+        )}
+        <div>{t('pages.request.offline_prompt')}</div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default function RequestsListPage({
   params: { locale },

@@ -130,7 +130,7 @@ export default function AgencyDetails({
                   className="flex items-center gap-2"
                 >
                   <Dollar />
-                  Create Subscription
+                  {t("pages.subscription.create_subscription")}
                 </Link>
               </Button>
 
@@ -195,14 +195,10 @@ export default function AgencyDetails({
                 {t("components.table.fields.agency_information")}
               </p>
               <hr className="w-full bg-[#F2F4F7]" />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <AgencyInfoCard
                   title={t("components.table.fields.agency_name")}
                   message={agency?.agencyName ?? ""}
-                />
-                <AgencyInfoCard
-                  title={t("components.table.fields.agency_username")}
-                  message={agency?.username ?? ""}
                 />
                 <AgencyInfoCard
                   title={t("components.table.fields.email")}

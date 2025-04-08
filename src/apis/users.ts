@@ -7,6 +7,8 @@ export interface IGetMeResp {
     id: string;
     agencyBalance: string;
     username: string;
+    firstName: string;
+    lastName: string;
     email: string;
     agencyName: string;
     role: string;

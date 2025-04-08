@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import {
   Agencies,
   Dollar,
-  Employee,
   Home,
   Logout,
   Money,
@@ -74,12 +73,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
     },
-    {
-      access: ["admin"],
-      title: t("common.sidebar.employee_label"),
-      url: `/${props.params.locale}/panel/employees`,
-      icon: Employee,
-    },
+    // {
+    //   access: ["admin"],
+    //   title: t("common.sidebar.employee_label"),
+    //   url: `/${props.params.locale}/panel/employees`,
+    //   icon: Employee,
+    // },
     {
       access: ["admin", "agency", "accountant"],
       title: t("common.sidebar.invoice_label"),
@@ -145,13 +144,13 @@ export function AppSidebar(props: { params: { locale: any } }) {
                   className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
                 >
                   <Settings />
-                  <p className="">{t("common.sidebar.settings_label")}</p>
+                  <div className="">{t("common.sidebar.settings_label")}</div>
                 </Link>
               )}
             </SidebarMenuButton>
 
             <hr className="my-3 w-full" />
-            <div className="flex items-center justify-start ">
+            <div className="flex items-center w-full justify-start ">
               <div className="flex flex-[4] items-center justify-start gap-2">
                 <Avatar className="flex size-8 items-center justify-center overflow-hidden rounded-full ring-1 ">
                   <AvatarImage
@@ -164,9 +163,11 @@ export function AppSidebar(props: { params: { locale: any } }) {
                     {me?.username?.substring(0, 1) || "N/A"}
                   </AvatarFallback>
                 </Avatar>
-                <div className="w-[80%]">
+                <div className="w-[9vw]">
                   <p className="text-[16px] font-[600] text-[#344054]">
-                    {me?.username || "Guest"}
+                    {role === "agency"
+                      ? me?.agencyName || "Guest"
+                      : `${me?.firstName || ""} ${me?.lastName || ""}`.trim() || "Guest"}
                   </p>
                   <p className="text-xs font-[400] text-[#475467] overflow-hidden text-ellipsis">
                     {me?.email || "guest@example.com"}

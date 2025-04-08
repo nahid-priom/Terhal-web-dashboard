@@ -45,7 +45,17 @@
         "details": "التفاصيل",
         "remove_trend": "إزالة المتجه",
         "remove_newly": "إزالة الجديد",
-        "pay": "الدفع"
+        "pay": "الدفع",
+        "change_to_offline": "تغيير إلى خارج الدائرة",
+        "change_to_online": "تغيير إلى دائرة"
+      },
+      "statuses": {
+        "success": "ناجح",
+        "pending": "قيد الانتظار",
+        "paid": "مدفوع",
+        "cancelled": "ملغي",
+        "refunded": "مسترد",
+        "expired": "منتهي الصلاحية"
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
@@ -109,13 +119,15 @@
         "add_agencies": "إضافة وكالات",
         "edit_agencies": "تعديل الوكالات",
         "agency_detail": "تفاصيل الوكالة",
-        "agency_profile": "الملف التعريفي للوكالة"
+        "agency_profile": "الملف التعريفي للوكالة",
+        "agency_subscription": "اشتراك الوكالة"
       },
       "request": {
         "title": "الطلبات",
         "requesterDetail": "تفاصيل مقدم الطلب",
         "active_request" : "Active request",
-        "close_request" : "Close request"
+        "close_request" : "Close request",
+        "offline_prompt" : "لرؤية الطلبات، يجب أن تكون على الإنترنت."
       },
       "employee": {
         "title": "الموظف",
@@ -147,6 +159,7 @@
         "days_ago": "منذ أيام",
         "expires_today": "ينتهي اليوم",
         "subscription_History": "تاريخ الاشتراك",
+        "your_subscription_history": "تاريخ الاشتراكات الخاصة بك",
         "no_active_subscription": "ليس لديك أي اشتراك حالي",
         "no_subscription": "ليس لديك أي اشتراك"
       }
@@ -237,11 +250,13 @@
           "closed": "مغلق",
           "customerRequest": "طلب العميل",
           "response": "الرد",
+          "yourResponse": "ردك",
           "numberOfTravelers": "عدد المسافرين",
           "numberOfAdults": "عدد البالغين",
           "numberOfChildren": "عدد الأطفال",
           "numberOfInfant": "عدد الرضّع",
           "total_price": "السعر الإجمالي",
+          "no_hotel_inclusion_details": "عذراً، ليس لدينا تفاصيل التضمين لهذا الفندق.",
           "specificHotelName": "اسم الفندق المحدد",
           "hotelRating": "تقييم الفندق",
           "anyNote": "أي ملاحظة",
@@ -272,13 +287,13 @@
           "reviews": "المراجعات",
           "see_all_reviews": "عرض جميع المراجعات",
           "cleanliness": "النظافة",
-          "responses" : "Responses",
-          "booking_type" : "Booking type",
-          "send_new_request" : "Send New Request",
-          "note_from_you" : "Note from you",
-          "list_of_responses" : "List of responses",
-          "class" : "Class",
-          "accuracy": "Accuracy",
+          "responses" : "الردود",
+          "booking_type" : "نوع الحجز",
+          "send_new_request" : "إرسال طلب جديد",
+          "note_from_you" : "ملاحظة منك",
+          "list_of_responses" : "قائمة الردود",
+          "class" : "الفئة",
+          "accuracy": "الدقة",
           "room": "غرفة",
           "foods": "الأطعمة",
           "ticket_details" : "تفاصيل التذكرة",
@@ -320,7 +335,20 @@
           "top_rated": "الأعلى تقييماً",
           "subscription_status": "حالة الاشتراك",
           "responseCount": " الردود",
-          "expireDate": "تاريخ الانتهاء"
+          "latestSubscriptionStatus": "حالة الاشتراك الأخيرة",
+          "expireDate": "تاريخ الانتهاء",
+          "yes": "نعم",
+          "no": "لا",
+          "ocean_view": "إطلالة على المحيط",
+          "mountain_view": "إطلالة على الجبال",
+          "pool_view": "إطلالة على المسبح",
+          "city_view": "إطلالة على المدينة",
+          "river_view": "إطلالة على النهر",
+          "lake_view": "إطلالة على البحيرة",
+          "beach_front": "واجهة شاطئية",
+          "mountain_area": "منطقة جبلية",
+          "garden_view": "إطلالة على الحديقة",
+          "response_from": "رد من"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
