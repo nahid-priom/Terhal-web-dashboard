@@ -556,22 +556,73 @@ export default function ChatPage({
                   <Message
                     key={message?.lastMessage?.id}
                     sender={
-                      message?.members[1]?.isDeleted
-                        ? "Deleted User"
-                        : message?.members[1]?.firstName && message?.members[1]?.lastName
-                          ? `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
-                          : "No Name"
+                      (() => {
+                        // Check if first member is a user
+                        if (message?.members[0]?.role === "user") {
+                          return message?.members[0]?.isDeleted
+                            ? "Deleted User"
+                            : message?.members[0]?.firstName && message?.members[0]?.lastName
+                              ? `${message?.members[0]?.firstName} ${message?.members[0]?.lastName}`
+                              : "No Name";
+                        }
+                        // If first member is not a user, check the second member
+                        else if (message?.members[1]?.role === "user") {
+                          return message?.members[1]?.isDeleted
+                            ? "Deleted User"
+                            : message?.members[1]?.firstName && message?.members[1]?.lastName
+                              ? `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                              : "No Name";
+                        }
+                        // Fallback to the second member if no user role found
+                        return message?.members[1]?.isDeleted
+                          ? "Deleted User"
+                          : message?.members[1]?.firstName && message?.members[1]?.lastName
+                            ? `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                            : "No Name";
+                      })()
                     }
                     message={
                       message?.lastMessage?.user?.id === me?.id
-                        ? `you: ${message?.lastMessage?.content}`
-                        : message?.lastMessage?.content
+                        ? `you: ${message?.lastMessage?.content?.replace(/\*\*/g, '')}`
+                        : message?.lastMessage?.content?.split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
+                          if (part.startsWith('**') && part.endsWith('**')) {
+                            // Remove the asterisks and make the text bold
+                            return <strong key={index}>{part.slice(2, -2)}</strong>;
+                          }
+                          return part;
+                        })
                     }
                     timestamp={moment(
                       message?.lastMessage?.createdAt
                     ).fromNow()}
-                    avatar={message?.members[1]?.avatar}
-                    status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
+                    avatar={
+                      (() => {
+                        // Check if first member is a user
+                        if (message?.members[0]?.role === "user") {
+                          return message?.members[0]?.avatar;
+                        }
+                        // If first member is not a user, check the second member
+                        else if (message?.members[1]?.role === "user") {
+                          return message?.members[1]?.avatar;
+                        }
+                        // Fallback to the second member if no user role found
+                        return message?.members[1]?.avatar;
+                      })()
+                    }
+                    status={
+                      (() => {
+                        // Check if first member is a user
+                        if (message?.members[0]?.role === "user") {
+                          return !!userStatus[message?.members[0]?.id];
+                        }
+                        // If first member is not a user, check the second member
+                        else if (message?.members[1]?.role === "user") {
+                          return !!userStatus[message?.members[1]?.id];
+                        }
+                        // Fallback to the second member if no user role found
+                        return !!userStatus[message?.members[1]?.id];
+                      })()
+                    }
                     onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
                     isActive={
@@ -608,14 +659,44 @@ export default function ChatPage({
             <div className="flex items-center justify-between border-b border-[#F2F4F7] bg-white px-6 py-3">
               <div className="flex items-center gap-2">
                 <img
-                  src={members[1]?.avatar}
+                  src={
+                    (() => {
+                      // Check if first member is a user
+                      if (members[0]?.role === "user") {
+                        return members[0]?.avatar;
+                      }
+                      // If first member is not a user, check the second member
+                      else if (members[1]?.role === "user") {
+                        return members[1]?.avatar;
+                      }
+                      // Fallback to the second member if no user role found
+                      return members[1]?.avatar;
+                    })()
+                  }
                   alt="avatar"
                   className="size-10 rounded-full"
                 />
                 <div className="text-lg font-semibold text-[#344054]">
-                  {members[1]?.firstName && members[1]?.lastName
-                    ? `${members[1]?.firstName} ${members[1]?.lastName}`
-                    : "No Name"}
+                  {
+                    (() => {
+                      // Check if first member is a user
+                      if (members[0]?.role === "user") {
+                        return members[0]?.firstName && members[0]?.lastName
+                          ? `${members[0]?.firstName} ${members[0]?.lastName}`
+                          : "No Name";
+                      }
+                      // If first member is not a user, check the second member
+                      else if (members[1]?.role === "user") {
+                        return members[1]?.firstName && members[1]?.lastName
+                          ? `${members[1]?.firstName} ${members[1]?.lastName}`
+                          : "No Name";
+                      }
+                      // Fallback to the second member if no user role found
+                      return members[1]?.firstName && members[1]?.lastName
+                        ? `${members[1]?.firstName} ${members[1]?.lastName}`
+                        : "No Name";
+                    })()
+                  }
                 </div>
               </div>
             </div>
