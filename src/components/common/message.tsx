@@ -8,6 +8,7 @@ interface MessageProps {
   status?: boolean;
   onclick?: () => void;
   isActive?: boolean;
+  role?: string;
 }
 
 export default function Message({
@@ -20,6 +21,7 @@ export default function Message({
   status,
   onclick,
   isActive,
+  role,
 }: MessageProps) {
   return (
     <div
@@ -32,10 +34,12 @@ export default function Message({
           <div className={avatarClass}>
             <img src={avatar} className="size-full rounded-full" />
           </div>
-          <div
-            className={`absolute bottom-0 size-3.5 rounded-full border border-white ltr:right-0 rtl:left-0 ${status ? 'bg-[#17B26A]' : 'bg-[#D0D5DD]'}`}
-          >
-          </div>
+          {role !== 'admin' && (
+            <div
+              className={`absolute bottom-0 size-3.5 rounded-full border border-white ltr:right-0 rtl:left-0 ${status ? 'bg-[#17B26A]' : 'bg-[#D0D5DD]'}`}
+            >
+            </div>
+          )}
         </div>
         <div>
           <div className="text-sm font-semibold text-[#101828]">
