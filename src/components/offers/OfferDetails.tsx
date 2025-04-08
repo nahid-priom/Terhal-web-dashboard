@@ -153,7 +153,7 @@ export default function OfferDetails({
                   : t("common.buttons.deactive")}
                 <Switch
                   checked={offer?.status === "active"}
-                  disabled={true}
+
                 />
               </Button>
             )}
