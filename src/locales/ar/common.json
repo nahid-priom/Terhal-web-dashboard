@@ -90,7 +90,8 @@
         "subscription_label": "الاشتراكات",
         "chats_label": "المحادثات",
         "contact_us_label": "تواصل معنا",
-        "eSIM_label": "طلبات الايسيم"
+        "eSIM_label": "طلبات الايسيم",
+        "discounts_label": "الخصومات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -170,6 +171,16 @@
       },
       "eSIM": {
         "title": "طلبات الايسيم"
+      },
+      "discounts": {
+        "title": "الخصومات",
+        "new_discount": "خصم جديد",
+        "discount_info": "معلومات الخصم",
+        "discount_code": "كود الخصم",
+        "discount_type": "نوع الخصم",
+        "discount_value": "قيمة الخصم",
+        "discount_start_date": "بدء الخصم",
+        "discount_end_date": "انتهاء الخصم"
       }
     },
     "components": {
@@ -358,7 +369,8 @@
           "garden_view": "إطلالة على الحديقة",
           "response_from": "رد من",
           "name": "الاسم",
-          "message": "الرسالة"
+          "message": "الرسالة",
+          "discount_detail": "تفاصيل الخصم"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

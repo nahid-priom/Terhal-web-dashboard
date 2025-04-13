@@ -90,7 +90,8 @@
         "subscription_label": "Subscriptions",
         "chats_label": "Chats",
         "contact_us_label": "Contact Us",
-        "eSIM_label": "eSIM Requests"
+        "eSIM_label": "eSIM Requests",
+        "discounts_label": "Discounts"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -170,6 +171,18 @@
       },
       "eSIM": {
         "title": "eSIM Requests"
+      },
+      "discounts": {
+        "title": "Discounts",
+        "discount_detail": "Discount Detail",
+        "new_discount": "New Discount",
+        "discount_info": "Discount Info",
+        "discount_code": "Discount Code",
+        "discount_type": "Discount Type",
+        "discount_value": "Discount Value",
+        "discount_start_date": "Discount Start Date",
+        "discount_end_date": "Discount End Date",
+        "discount_status": "Discount Status"
       }
     },
     "components": {
@@ -358,7 +371,8 @@
           "garden_view": "Garden View",
           "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel.",
           "name": "Name",
-          "message": "Message"
+          "message": "Message",
+          "discount_detail": "Discount Detail"
         },
         "emptyMessage": "No data available"
       }
