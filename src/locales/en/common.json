@@ -167,7 +167,9 @@
       },
       "contact_us": {
         "title": "Contact Us"
-  
+      },
+      "eSIM": {
+        "title": "eSIM Requests"
       }
     },
     "components": {
