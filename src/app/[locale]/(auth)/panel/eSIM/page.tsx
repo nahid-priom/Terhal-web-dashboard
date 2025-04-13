@@ -16,7 +16,7 @@ export default function ESIMListPage({
   return (
     <>
       <Header
-        title={t('pages.subscription.title')}
+        title={t('pages.eSIM.title')}
         locale={locale}
         type="default"
       />

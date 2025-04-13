@@ -1,66 +1,193 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
-
-import type { ISubscriptionSchema } from "@/apis/subscription";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-import { useToast } from "@/components/hooks/common/use-toast";
+import { IRequestSchema } from "@/apis/request";
+import { Airplane, RoundTrip } from "@/components/icons";
 
 
 
+// Function to get status styles
 
-
-export default function useColumnEsim(locale: string) {
+export default function useColumnEsim(
+  locale: string,
+) {
   const t = useTranslations("translations");
-  const { toast } = useToast();
-
-
-  const router = useRouter();
-
-
 
   const columns = useMemo(
     () =>
       [
         {
-          accessorKey: "startDate",
-          header: t("components.table.fields.start_date"),
+          accessorKey: "destination",
+          header: t("components.table.fields.destination"),
+          cell: ({ row }) => (
+            <div className="flex items-center justify-between gap-2">
+              {(row.original.offerType === "flightOnly" ||
+                row.original.offerType === "fullPackage") && (
+                  <>
+                    {locale === "ar"
+                      ? row?.original?.from?.labelAr
+                      : row?.original?.from?.label}
+                    {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
+                  </>
+                )}
+
+              {locale === "ar"
+                ? row?.original?.to?.labelAr
+                : row?.original?.to?.label}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "responseStatus",
+          header: t("components.table.fields.status"),
+          cell: ({ row }) => {
+            const { status } = row.original;
+
+            let bgColor = "bg-[#12284A]"; // Default for "responded"
+            let label = t("components.table.fields.responded");
+
+            if (status === "not-responded") {
+              bgColor = "bg-[#5E9EA6]";
+              label = t("components.table.fields.not-responded");
+            } else if (status === "expired") {
+              bgColor = "bg-red-500";
+              label = t("components.table.fields.expired");
+            } else if (status === "paid") {
+              bgColor = "bg-green-500";
+              label = t("components.table.fields.paid");
+            } else if (status === "closed") {
+              bgColor = "bg-gray-500";
+              label = t("components.table.fields.closed");
+            }
+
+            return (
+              <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium text-[#344054]">
+                <div className={`size-1.5 rounded-full ${bgColor}`} />
+                {label}
+              </div>
+            );
+          },
+          enableSorting: false,
+        },
+        {
+          accessorKey: "requestDate",
+          header: t("components.table.fields.requestDate"),
           cell: ({ row }) => (
             <div>
               {dateWithMonthFormatterLocale(
-                row?.original?.startDate as unknown as Date,
+                (row.original.createdAt ?? new Date()) as unknown as Date,
                 locale
               )}
             </div>
           ),
-          enableSorting: true,
+          enableSorting: false,
         },
         {
-          accessorKey: "endDate",
-          header: t("components.table.fields.end_date"),
+          accessorKey: "expireDate",
+          header: t("components.table.fields.expireDate"),
           cell: ({ row }) => (
             <div>
-              {dateWithMonthFormatterLocale(
-                row?.original?.endDate as unknown as Date,
-                locale
+              {row.original.expireDate
+                ? dateWithMonthFormatterLocale(
+                  row.original.expireDate as unknown as Date,
+                  locale
+                )
+                : "-"}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "offerType",
+          header: t("components.table.fields.package_type"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.offerType === "hotelOnly" && (
+                <div>{t("components.table.fields.only_hotel")}</div>
+              )}
+              {row.original.offerType === "flightOnly" && (
+                <div>{t("components.table.fields.only_flight")}</div>
+              )}
+              {row.original.offerType === "fullPackage" && (
+                <div>{t("components.table.fields.full_package")}</div>
               )}
             </div>
           ),
-          enableSorting: true,
+          enableSorting: false,
         },
         {
-          accessorKey: "price",
-          header: t("components.table.fields.amount"),
-          enableSorting: true,
+          accessorKey: "travelers",
+          header: t("components.table.fields.travelers"),
+          cell: ({ row }) => (
+            <div className="flex gap-2">
+              {row.original.travelers.adult &&
+                row.original.travelers.adult > 0 ? (
+                <div className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]">
+                  {row.original.travelers.adult}{" "}
+                  {t("components.table.fields.adult_type")}
+                </div>
+              ) : null}
+
+              {row.original.travelers.children &&
+                row.original.travelers.children > 0 ? (
+                <div className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]">
+                  {row.original.travelers.children}{" "}
+                  {t("components.table.fields.children_type")}
+                </div>
+              ) : null}
+
+              {row.original.travelers.infant &&
+                row.original.travelers.children > 0 ? (
+                <div className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]">
+                  {row.original.travelers.infant}{" "}
+                  {t("components.table.fields.infant_type")}
+                </div>
+              ) : null}
+            </div>
+          ),
+          enableSorting: false,
+        },
+
+        {
+          accessorKey: "responseCount",
+          header: t("components.table.fields.responseCount"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.responseCount > 0
+                ? t("components.table.fields.yes")
+                : t("components.table.fields.no")}
+            </div>
+          ),
+          enableSorting: false,
         },
         {
-          accessorKey: "notes",
-          header: t("components.table.fields.note"),
-          enableSorting: true,
+          accessorKey: "user",
+          header: t("components.table.fields.customer"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.user.firstName} {row.original.user.lastName}
+            </div>
+          ),
+          enableSorting: false,
         },
-      ] as ColumnDef<ISubscriptionSchema>[],
-    [locale, t, toast, router]
+        {
+          accessorKey: "description",
+          size: 200,
+          header: t("components.table.fields.customerNote"),
+          cell: ({ row }) => (
+            <div
+              className="max-w-[200px] truncate"
+              title={row.original.description}
+            >
+              {row.original.description}
+            </div>
+          ),
+          enableSorting: false,
+        }
+      ] as ColumnDef<IRequestSchema>[],
+    [locale] // Add dependencies
   );
 
   return columns;
