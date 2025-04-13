@@ -11,6 +11,7 @@ import { CompletedResponses } from "@/components/dashboard/CompletedResponses";
 import { TopOffers } from "@/components/dashboard/TopOffers";
 import { OffersStatus } from "@/components/dashboard/OffersStatus";
 import { TabSection } from "@/components/dashboard/TabSection";
+import { useDashboard } from "@/components/hooks/statistics/useDashboard";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -24,6 +25,7 @@ export default function DashboardPage({
   params: { locale: string };
 }) {
   const t = useTranslations("translations");
+  const { data: dashboardData } = useDashboard();
 
   return (
     <>
@@ -41,7 +43,7 @@ export default function DashboardPage({
                 <Users className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
               title="Active request"
-              value="2,420"
+              value={dashboardData?.activeRequests ?? 0}
             />
           </motion.div>
 
@@ -50,8 +52,8 @@ export default function DashboardPage({
               icon={
                 <FileText className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
-              title="Ended response"
-              value="1,210"
+              title="Total responses"
+              value={dashboardData?.requestResponses ?? 0}
             />
           </motion.div>
 
@@ -61,7 +63,7 @@ export default function DashboardPage({
                 <Building className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
               title="All offers"
-              value="316"
+              value={dashboardData?.directOffers ?? 0}
             />
           </motion.div>
         </div>

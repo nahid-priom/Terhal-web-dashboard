@@ -7,29 +7,30 @@ import axiosInstance from '@/libs/axiosInstance';
 
 const subscriptionService = new Subscriptions(axiosInstance);
 
-export function useUpdateSubscription() {
+export function useApproveSubscription() {
   const queryClient = useQueryClient();
   const t = useTranslations('translations');
 
-
-
-  const updateSubscription = useMutation({
+  const updateApproveSubscription = useMutation({
     mutationFn: ({ id }: { id: string }) =>
-      subscriptionService.updateSubscription(id),
+      subscriptionService.updatePaidSubscription(id),
     onSuccess: () => {
       toast({
         variant: 'success',
         description: t('common.message.item_updated'),
       });
-      queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
+      queryClient.invalidateQueries({ queryKey: ['invoices'] });
     },
     onError: (error: any) => {
+      const errorMessage = error?.response?.data?.errors?.[0] || 
+                          error?.response?.data?.message || 
+                          error.message;
       toast({
         variant: 'error',
-        description: error?.response?.data?.message || error.message,
+        description: errorMessage,
       });
     },
   });
 
-  return { updateSubscription };
+  return { updateApproveSubscription };
 }

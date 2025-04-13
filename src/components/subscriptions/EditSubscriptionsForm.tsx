@@ -13,24 +13,54 @@ import CreateSubscriptionSchema from "@/validations/CreateSubscriptionSchema";
 
 import { Button } from "../common/button";
 import { useUpdateCurrentSubscription } from "../hooks/subscriptions/useUpdateCurrentSubscription";
+import { useSubscription } from "../hooks/subscriptions/useSubscription";
 
 interface EditSubscriptionsFormProps {
   subscriptionId: string;
   locale: string;
 }
 
-export default function EditAgenciesSubscriptionForm({
+export default function EditSubscriptionForm({
   subscriptionId,
   locale,
 }: EditSubscriptionsFormProps) {
   const { updateSubscription } = useUpdateCurrentSubscription();
+  const { data: subscription, isLoading } = useSubscription(subscriptionId);
   const router = useRouter();
   const { toast } = useToast();
 
   const t = useTranslations("translations");
 
+  const form = useForm({
+    resolver: yupResolver(CreateSubscriptionSchema(t)),
+    defaultValues: {
+      price: null as unknown as number,
+      startDate: undefined,
+      endDate: undefined,
+      notes: "",
+    },
+    mode: "onChange",
+  });
+
+  // Update form values when subscription data is loaded
+  React.useEffect(() => {
+    if (subscription) {
+      form.reset({
+        price: subscription.price,
+        startDate: subscription.startDate
+          ? new Date(subscription.startDate)
+          : undefined,
+        endDate: subscription.endDate
+          ? new Date(subscription.endDate)
+          : undefined,
+        notes: subscription.notes || "",
+      });
+    }
+  }, [subscription, form]);
+
   const onSubmit = async (formValues: any) => {
     const formatDate = (date: Date) => {
+      if (!date) return undefined;
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
@@ -60,19 +90,6 @@ export default function EditAgenciesSubscriptionForm({
     }
   };
 
-  const form = useForm({
-    resolver: yupResolver(CreateSubscriptionSchema(t)),
-    defaultValues: {
-      price: null as unknown as number,
-      startDate: new Date(),
-      endDate: new Date(),
-      notes: "",
-    },
-    mode: "onChange",
-  });
-
-  const startDate = form.watch("startDate");
-
   const onError = (errors: any) => {
     const errorMessages = Object.values(errors).map(
       (error: any) => error.message
@@ -100,56 +117,69 @@ export default function EditAgenciesSubscriptionForm({
               <Button
                 variant="outline"
                 type="button"
-                onClick={() =>
-                  router.push(`/${locale}/panel/subscriptions`)
-                }
+                onClick={() => router.push(`/${locale}/panel/subscriptions`)}
               >
                 {t("common.buttons.cancel")}
               </Button>
-              <Button type="submit">{t("common.buttons.edit")}</Button>
+              <Button type="submit" disabled={isLoading}>
+                {t("common.buttons.edit")}
+              </Button>
             </div>
           </div>
-          <div className="w-full lg:w-1/2">
-            <div className="mb-4">
-              <DatePickerField
-                label={t("components.table.fields.start_date")}
-                name="startDate"
-                form={form}
-                locale={locale}
-                minDate={new Date()}
-              />
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
+          ) : (
+            <div className="w-full lg:w-1/2">
+              <div className="mb-4">
+                <DatePickerField
+                  label={t("components.table.fields.start_date")}
+                  name="startDate"
+                  form={form}
+                  locale={locale}
+                  minDate={new Date()}
+                  onChange={() => {
+                    form.trigger("startDate");
+                    form.trigger("endDate");
+                  }}
+                />
+              </div>
 
-            <div className="mb-4">
-              <DatePickerField
-                label={t("components.table.fields.end_date")}
-                name="endDate"
-                form={form}
-                locale={locale}
-                minDate={startDate}
-              />
-            </div>
+              <div className="mb-4">
+                <DatePickerField
+                  label={t("components.table.fields.end_date")}
+                  name="endDate"
+                  form={form}
+                  locale={locale}
+                  minDate={form.watch("startDate") || new Date()}
+                  onChange={() => {
+                    form.trigger("endDate");
+                  }}
+                />
+              </div>
 
-            <div className="mb-4">
-              <FloatingInputField
-                label={t("components.table.fields.amount")}
-                placeholder=" "
-                form={form}
-                name="price"
-                locale={locale}
-                type="number"
-              />
-            </div>
+              <div className="mb-4">
+                <FloatingInputField
+                  label={t("components.table.fields.amount")}
+                  placeholder=" "
+                  form={form}
+                  name="price"
+                  locale={locale}
+                  type="number"
+                />
+              </div>
 
-            <div className="mb-4">
-              <textarea
-                {...form.register("notes")}
-                placeholder={t("components.table.fields.note")}
-                className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
-                rows={5}
-              />
+              <div className="mb-4">
+                <textarea
+                  {...form.register("notes")}
+                  placeholder={t("components.table.fields.note")}
+                  className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
+                  rows={5}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </form>
       </Form>
     </div>

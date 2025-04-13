@@ -80,24 +80,37 @@ export default class Messages {
     return this.axiosInstance.post<ICreateMessageResp>('/message', payload);
   }
 
-  async getMessageList(payload: IGetMessageListProps, status?: string) {
+  async getMessageList(payload: IGetMessageListProps, status?: string, userId?: string) {
+    const queryParams = new URLSearchParams();
+    if (status) queryParams.append('status', status);
+    if (userId) queryParams.append('userId', userId);
+    
+    const queryString = queryParams.toString();
+    const url = `/message/list${queryString ? `?${queryString}` : ''}`;
+
     return this.axiosInstance.post<{
       length: number;
       data: IMessageDetail[];
       meta: { total: number; page: number; take: number };
     }>(
-      `/message/list?status=${status}`,
+      url,
       payload,
     );
   }
 
-  async getMessageListByGroupId(groupId: string, payload: IGetMessageListProps) {
+  async getMessageListByGroupId(groupId: string, payload: IGetMessageListProps, userId?: string) {
+    const queryParams = new URLSearchParams();
+    if (userId) queryParams.append('userId', userId);
+    
+    const queryString = queryParams.toString();
+    const url = `/message/${groupId}${queryString ? `?${queryString}` : ''}`;
+
     return this.axiosInstance.post<{
       length: number;
       data: IMessageDetail[];
       meta: { total: number; page: number; take: number };
     }>(
-      `/message/${groupId}`,
+      url,
       payload,
     );
   }

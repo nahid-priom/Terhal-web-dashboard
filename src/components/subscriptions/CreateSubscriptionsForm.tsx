@@ -52,6 +52,9 @@ export default function CreateAgenciesSubscriptionForm({
         variant: "error",
         description: errorMessage,
       });
+    } finally {
+      // Reset form state after submission (success or error)
+      form.reset();
     }
   };
 
@@ -97,10 +100,13 @@ export default function CreateAgenciesSubscriptionForm({
                 onClick={() =>
                   router.push(`/${locale}/panel/agencies/${agencyId}`)
                 }
+                disabled={createSubscription.isPending}
               >
                 {t("common.buttons.cancel")}
               </Button>
-              <Button type="submit">{t("common.buttons.create")}</Button>
+              <Button type="submit" disabled={createSubscription.isPending}>
+                {t("common.buttons.create")}
+              </Button>
             </div>
           </div>
           <div className="w-full lg:w-1/2">
@@ -111,6 +117,7 @@ export default function CreateAgenciesSubscriptionForm({
                 form={form}
                 locale={locale}
                 minDate={new Date()}
+                onChange={() => form.clearErrors("startDate")}
               />
             </div>
 
@@ -121,6 +128,7 @@ export default function CreateAgenciesSubscriptionForm({
                 form={form}
                 locale={locale}
                 minDate={startDate}
+                onChange={() => form.clearErrors("endDate")}
               />
             </div>
 

@@ -11,6 +11,7 @@ export function useMessageByGroup(params: {
   take?: number;
   searchTerm?: string;
   groupId?: string;
+  userId?: string;
 }) {
   const body: IGetMessageListProps = {
     pagination: { page: params.page || 1, take: params.take || 10 },
@@ -20,8 +21,8 @@ export function useMessageByGroup(params: {
   };
 
   return useQuery({
-    queryKey: ['messageByGroupId', params.groupId, params.page], // ✅ Include `page`
-    queryFn: () => messagesService.getMessageListByGroupId(params.groupId!, body).then(res => res.data),
+    queryKey: ['messageByGroupId', params.groupId, params.page, params.userId], // ✅ Include `page`
+    queryFn: () => messagesService.getMessageListByGroupId(params.groupId!, body, params.userId).then(res => res.data),
     enabled: !!params.groupId,
     placeholderData: (prevData: any) => prevData ?? { length: 0, data: [], meta: { total: 0, page: 1, take: 15 } }, // ✅ Fix missing `params`
   });

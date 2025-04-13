@@ -66,11 +66,10 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
       agencyName: agency?.agencyName,
-      avatar: agency?.avatar,
+      avatar: agency?.avatar?.filePath,
       email: agency?.email,
-      username: agency?.username,
       description: agency?.description,
-      banner: agency?.banner,
+      banner: agency?.banner?.filePath,
       phone: agency?.phone,
     },
   });
@@ -79,17 +78,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     if (agency) {
       reset({
         agencyName: agency.agencyName || '',
-        avatar: agency.avatar || '',
+        avatar: agency.avatar.filePath || '',
         email: agency.email || '',
-        username: agency.username || '',
         description: agency.description || '',
-        banner: agency.banner || '',
+        banner: agency.banner.filePath || '',
         phone: agency.phone || '',
       });
-      setImage(agency.avatar || '');
-      setAvatar(agency.avatar || '');
-      setBanner(agency.banner || '');
-      setBannerImage(agency.banner || '');
+      setImage(agency.avatar.filePath || '');
+      setAvatar(agency.avatar.filePath || '');
+      setBanner(agency.banner.filePath || '');
+      setBannerImage(agency.banner.filePath || '');
     }
   }, [agency, reset]);
 
@@ -148,13 +146,19 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         <div className="w-full lg:w-1/2">
           {/* Avatar Upload */}
           <div className="relative mb-6 size-[120px] ">
-            <Image
-              src={image || '/images/upload.svg'}
-              alt="upload"
-              height={100}
-              width={100}
-              className="size-full rounded-full border border-[#E7E7E7] object-cover"
-            />
+            {image ? (
+              <Image
+                src={image}
+                alt="upload"
+                height={100}
+                width={100}
+                className="size-full rounded-full border border-[#E7E7E7] object-cover"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center rounded-full border border-[#E7E7E7] bg-gray-200">
+                <p className="text-gray-500">Upload</p>
+              </div>
+            )}
             <input
               onChange={e => uploadFile(e, setImage, setAvatar)}
               type="file"
@@ -175,21 +179,19 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
           {/* Banner Upload */}
           <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
-            {bannerImage
-              ? (
-                  <Image
-                    src={bannerImage}
-                    alt="banner upload"
-                    layout="fill"
-                    objectFit="cover"
-                    className="rounded-lg"
-                  />
-                )
-              : (
-                  <div className="flex size-full items-center justify-center text-gray-500">
-                    <p>Click to upload banner</p>
-                  </div>
-                )}
+            {bannerImage ? (
+              <Image
+                src={bannerImage}
+                alt="banner upload"
+                layout="fill"
+                objectFit="cover"
+                className="rounded-lg"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-gray-500">
+                <p>Click to upload banner</p>
+              </div>
+            )}
             <input
               onChange={e => uploadFile(e, setBannerImage, setBanner)}
               type="file"
@@ -216,16 +218,6 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               placeholder="Company name"
               type="text"
               locale={locale}
-            />
-          </div>
-
-          <div className="mb-4">
-            <FloatingInput
-              label={t('components.table.fields.agency_username')}
-              {...register('username')}
-              error={errors?.username?.message}
-              placeholder="username"
-              type="text"
             />
           </div>
 

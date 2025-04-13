@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-
 import type { IGetUserListResp } from '@/apis/users';
 import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
@@ -11,6 +10,9 @@ interface UseAgenciesOptions {
   take?: number;
   searchTerm?: string;
   all?: boolean;
+  sortBy?: string;
+  order?: 'ASC' | 'DESC';
+  status?: string;
 }
 
 export function useAgencies({
@@ -18,22 +20,32 @@ export function useAgencies({
   take = 10,
   searchTerm = '',
   all = false,
+  sortBy,
+  order = 'ASC',
+  status,
 }: UseAgenciesOptions = {}) {
   return useQuery<
     IGetUserListResp,
     Error,
     IGetUserListResp,
-    readonly [string, number, number, string, boolean]
+    readonly [string, number, number, string, boolean, string?, string?, string?]
   >({
-    queryKey: ['agencies', page, take, searchTerm, all] as const,
+    queryKey: ['agencies', page, take, searchTerm, all, sortBy, order, status] as const,
     queryFn: async () => {
       const body: any = {
         pagination: { page, take, all },
         filters: [{ field: 'role', operation: 'equal', value: 'agency' }],
+        sort: sortBy ? { sortBy, order } : undefined,
       };
+
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
+
+      if (status) {
+        body.filters.push({ field: 'latestSubscriptionStatus', operation: 'equal', value: status });
+      }
+
       const resp = await usersApi.getUserList(body);
       return resp.data;
     },

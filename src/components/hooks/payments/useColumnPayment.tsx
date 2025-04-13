@@ -27,12 +27,12 @@ const getLocalizedStatus = (status: PaymentStatus, locale: string) => {
     ar: {
       PENDING: 'معلق',
       PAID: 'مدفوع',
-      CANCELLED: 'ملغى',
+      CANCELLED: 'ملغي',
       REFUNDED: 'مسترد',
     },
   };
 
-  return statusTranslations[locale] ? statusTranslations[locale][status] : status;
+  return statusTranslations[locale]?.[status] || status;
 };
 
 // Function to get status styles
@@ -107,12 +107,14 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'status',
           header: t('components.table.fields.status'),
           cell: ({ row }) => {
-            const status = (row.original.status) as PaymentStatus;
+            const status = row.original.status as PaymentStatus;
             const { bg, text } = getStatusStyles(status);
             const localizedStatus = getLocalizedStatus(status, locale);
 
             return (
-              <span className={`rounded-full px-3 py-2 text-sm font-medium ${bg} ${text}`}>
+              <span
+                className={`rounded-full px-3 py-2 text-sm font-medium ${bg} ${text}`}
+              >
                 {localizedStatus}
               </span>
             );

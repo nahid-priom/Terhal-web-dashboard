@@ -7,6 +7,8 @@ export interface IGetMeResp {
     id: string;
     agencyBalance: string;
     username: string;
+    firstName: string;
+    lastName: string;
     email: string;
     agencyName: string;
     role: string;
@@ -30,7 +32,7 @@ export interface ICreateUser {
   agencyName: string;
   role: string;
   password: string;
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactivated';
   avatar: string;
   isOnline: boolean;
 }
@@ -45,7 +47,7 @@ export interface ICreateUserResp {
     agencyName: string;
     role: string;
     password: string;
-    status: 'active' | 'deactive';
+    status: 'active' | 'deactivated';
     avatar: string;
     isDeleted: boolean;
     createdAt: string;
@@ -73,12 +75,13 @@ export interface IUserSchema {
   agencyName: string;
   role: string;
   status: 'active' | 'deactive';
-  avatar: string;
-  banner: string;
+  avatar: any;
+  banner: any;
   description: string;
   createdAt: string;
   whatsappPhone: string;
   phone: string;
+    latestSubscriptionStatus: string;
 }
 
 export interface IAgencySchema extends IUserSchema {
@@ -140,11 +143,19 @@ export default class Users {
     return this.axiosInstance.post<IGetAgencySchema>('/users/list', payload);
   }
 
+  async getAgencyChats(agencyId: string, payload: any) {
+    return this.axiosInstance.post<any>(`/message/agency/${agencyId}`, payload);
+  }
+
   async updateAgency(id: string, payload: Partial<ICreateUser>) {
     return this.axiosInstance.put(`/users/${id}`, payload);
   }
 
   async removeAgency(id: string) {
     return this.axiosInstance.delete(`/users/${id}`);
+  }
+
+  async getUserPermissions() {
+    return this.axiosInstance.get<any>(`/users/agency/permissions`);
   }
 }

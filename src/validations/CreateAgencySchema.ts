@@ -4,7 +4,6 @@ const CreateAgencySchema = (v: (key: any) => any) =>
   Yup.object().shape({
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
-    username: Yup.string().required(v('validationMessages.usernameIsRequired')),
     phone: Yup.string().required(v('validationMessages.whatsappPhoneIsRequired')),
     email: Yup.string().optional(),
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),

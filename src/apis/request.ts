@@ -48,6 +48,16 @@ interface User {
   firstName: string;
   lastName: string;
   avatar: any;
+  email: string;
+  phone: string;
+}
+
+interface AccommodationPreferences {
+  hotelStar: string;
+  accommodationType: string;
+  roomPreferences: string[];
+  locationPreferences: string[];
+  hotelRating: string;
 }
 
 export interface IRequestSchema {
@@ -65,7 +75,10 @@ export interface IRequestSchema {
   description: string;
   status: string;
   user: User;
+  accommodationPreferences: AccommodationPreferences;
   createdAt: string;
+  expireDate: string;
+  responseCount: number;
 }
 
 interface IRequestListPayload {

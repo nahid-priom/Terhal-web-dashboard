@@ -151,10 +151,10 @@ export default function InvoiceDetails({
                         <p className="text-base font-medium capitalize text-[#667085]">
                           {item?.birthDate
                             ? dateWithMonthFormatterLocale(
-                                (item?.birthDate ??
-                                  new Date().toString()) as unknown as Date,
-                                locale
-                              )
+                              (item?.birthDate ??
+                                new Date().toString()) as unknown as Date,
+                              locale
+                            )
                             : null}
                         </p>
                       </div>
@@ -177,10 +177,10 @@ export default function InvoiceDetails({
                         <p className="text-base font-medium capitalize text-[#667085]">
                           {item?.expirationDate
                             ? dateWithMonthFormatterLocale(
-                                (item?.expirationDate ??
-                                  new Date().toString()) as unknown as Date,
-                                locale
-                              )
+                              (item?.expirationDate ??
+                                new Date().toString()) as unknown as Date,
+                              locale
+                            )
                             : null}
                         </p>
                       </div>
@@ -261,7 +261,7 @@ export default function InvoiceDetails({
               <div className="w-full overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="bg-gray-100 text-gray-700">
+                    <tr className="bg-gray-100 text-gray-700 rtl:text-right ">
                       <th className="border-b px-4 py-3">
                         {t("components.table.fields.transactionID")}
                       </th>
@@ -281,7 +281,7 @@ export default function InvoiceDetails({
                       return (
                         <tr
                           key={item?.id}
-                          className="border-b last:border-none hover:bg-gray-50"
+                          className="border-b last:border-none hover:bg-gray-50 rtl:text-right"
                         >
                           <td className="px-4 py-3">
                             {item?.gatewayTransactionId}
@@ -291,7 +291,7 @@ export default function InvoiceDetails({
                             <span
                               className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}
                             >
-                              {item?.status}
+                              {item?.status && t(`common.statuses.${item.status.toLowerCase() as 'pending' | 'paid' | 'cancelled' | 'refunded' | 'expired'}`)}
                             </span>
                           </td>
                         </tr>

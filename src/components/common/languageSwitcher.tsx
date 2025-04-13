@@ -42,7 +42,7 @@ const LanguageSwitcher = ({ locale }: { locale: string }) => {
       >
         <Translate />
         <div className="text-base font-medium text-[#4D4646]">
-          {currentLang === 'ar' ? 'English' : 'Arabic'}
+          {currentLang === 'ar' ? 'إنجليزي' : 'Arabic'}
         </div>
       </div>
     </div>

@@ -2,7 +2,6 @@
 
 import "moment/locale/ar";
 
-import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { CloseIcon } from "@storybook/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
@@ -21,11 +20,8 @@ import { useFileUpload } from "@/components/hooks/files/useUpload";
 import { useCreateMessage } from "@/components/hooks/message/useCreateMessage";
 import { useMessageByGroup } from "@/components/hooks/message/useMessageByGroup";
 import { useMessages } from "@/components/hooks/message/useMessages";
-import { useRemoveGroup } from "@/components/hooks/message/useRemoveGroup";
-import { useRemoveGroupMessage } from "@/components/hooks/message/useRemoveGroupMessage";
 import {
   AttachFile,
-  Delete,
   NoConversation,
   NoMessage,
   SendMessage,
@@ -34,23 +30,26 @@ import useSocketStore from "@/store/useSocketStore";
 
 interface ChatPageProps {
   params: { locale: string };
+  searchParams: { agencyId?: string };
 }
 
-export default function ChatPage({ params: { locale } }: ChatPageProps) {
+export default function ChatPage({
+  params: { locale },
+  searchParams: { agencyId },
+}: ChatPageProps) {
   const t = useTranslations("translations");
   const queryClient = useQueryClient();
   const { mutate: createMessage } = useCreateMessage();
+  const { me } = useMe(locale);
+  const currentUserId = me?.id;
 
   const [members, setMembers] = useState<any[]>([]);
   const {
     setMessageHandler,
     setGroupHandler,
     setDeleteGroupHandler,
-    setDeleteGroupMessageHandler,
     setUserStatusChangedHandler,
   } = useSocketStore(); // Get store functions
-  const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
-  const { mutate: removeGroupMessage } = useRemoveGroupMessage();
   const [userStatus, setUserStatus] = useState<Record<string, boolean>>({});
   const [mediaFiles, setMediaFiles] = useState<
     { id: string; filePath: string; mimeType: string }[]
@@ -58,6 +57,16 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const { uploadSingle } = useFileUpload();
   const [uploading, setUploading] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
+  const [agencyID, setAgencyId] = useState<string | undefined>(undefined);
+
+  // Set currentUserMessage to agencyId if it exists in query params
+  console.log(agencyId);
+  useEffect(() => {
+    if (agencyId) {
+      setAgencyId(agencyId);
+      // You might want to fetch agency details here if needed
+    }
+  }, [agencyId]);
 
   const uploadFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -165,7 +174,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
   const [loadedMessageIds, setLoadedMessageIds] = useState<Set<string>>(
     new Set()
   );
-  const { mutate: removeGroup } = useRemoveGroup();
 
   // ---------------------- Left Column State (Conversations) ----------------------
   const [conversationPage, setConversationPage] = useState(1);
@@ -179,11 +187,17 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
   // Pass conversationPage to your hook; adjust as needed
+
   const {
     data: messageData,
     isFetching: isFetchingConversations,
     refetch: refetchConversations,
-  } = useMessages({ page: conversationPage, take: 10, status });
+  } = useMessages({
+    page: conversationPage,
+    take: 10,
+    status,
+    userId: me?.role === "admin" ? agencyID : undefined,
+  });
 
   useEffect(() => {
     if (messageData?.data) {
@@ -264,9 +278,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     root: scrollContainer,
   });
 
-  const { me } = useMe(locale);
-  const currentUserId = me?.id;
-
   const {
     data: messagesData,
     isFetching,
@@ -275,6 +286,7 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     groupId: currentUserMessage || undefined,
     page,
     take: 15,
+    userId: me?.role === "admin" ? agencyID : undefined,
   });
 
   useEffect(() => {
@@ -443,30 +455,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
 
-  const handleDeleteConversation = () => {
-    if (!deleteGroupId) {
-      return;
-    }
-
-    removeGroup(deleteGroupId, {
-      onSuccess: () => {
-        setLeftConversations((prev) =>
-          prev.filter((conv) => conv.lastMessage.group !== deleteGroupId)
-        );
-
-        // Ensure state resets correctly
-        if (currentUserMessage === deleteGroupId) {
-          setCurrentUserMessage(undefined);
-          setAllMessages([]);
-          setPage(1);
-          setLoadedMessageIds(new Set());
-        }
-
-        setDeleteGroupId(null);
-      },
-    });
-  };
-
   useEffect(() => {
     const handleDeleteGroup = (groupDelete: any) => {
       setLeftConversations((prev) =>
@@ -483,27 +471,6 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
     setDeleteGroupHandler(handleDeleteGroup);
   }, [currentUserMessage, setDeleteGroupHandler]);
-
-  const handleDeleteMessage = (messageId: string) => {
-    removeGroupMessage(messageId, {
-      onSuccess: () => {
-        setAllMessages((prev) => prev.filter((msg) => msg.id !== messageId));
-
-        // Emit socket event to notify others of the deletion
-        useSocketStore.getState().socket?.emit("deleteMessage", { messageId });
-      },
-    });
-  };
-
-  useEffect(() => {
-    const handleDeleteGroupMessage = (deletedMessage: any) => {
-      setAllMessages((prev) =>
-        prev.filter((msg) => msg.id !== deletedMessage.id)
-      );
-    };
-
-    setDeleteGroupMessageHandler(handleDeleteGroupMessage);
-  }, [setDeleteGroupMessageHandler]);
 
   useEffect(() => {
     const handleUserStatusChanged = (status: {
@@ -528,68 +495,49 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
       <div className="w-2/5">
-        <Header
-          title={t("components.table.fields.messages")}
-          locale={locale}
-          className="border-b border-[#F2F4F7] bg-white"
-          type={currentUserMessage ? "back" : undefined}
-          onButtonClick={() => {
-            setCurrentUserMessage(undefined);
-            setAllMessages([]);
-            setPage(1);
-            setLoadedMessageIds(new Set());
-          }}
-        />
+        {me?.role === 'admin' && (
+          <Header
+            title={t("components.table.fields.messages")}
+            locale={locale}
+            className="border-b border-[#F2F4F7] bg-white"
+            type={'back'}
+            onButtonClick={() => {
+              if (currentUserMessage) {
+                // If in a conversation, go back to conversation list
+                setCurrentUserMessage(undefined);
+                setAllMessages([]);
+                setPage(1);
+                setLoadedMessageIds(new Set());
+              } else {
+                // If no conversation is selected, go to agencies page
+                window.location.href = `/${locale}/panel/agencies`;
+              }
+            }}
+          />
+        )}
 
-        <div className="my-4 flex items-center justify-between px-6">
+        {me?.role === 'agency' && (
+          <Header
+            title={t("components.table.fields.messages")}
+            locale={locale}
+            className="border-b border-[#F2F4F7] bg-white"
+            type={currentUserMessage ? "back" : undefined}
+            onButtonClick={() => {
+              setCurrentUserMessage(undefined);
+              setAllMessages([]);
+              setPage(1);
+              setLoadedMessageIds(new Set());
+            }}
+          />
+        )}
+
+        <div className="my-4 flex items-center  px-6">
           <StatusFilter
             title={t("components.table.fields.filter_by_status")}
             status={status}
             setStatus={setStatus}
             options={statusOptions}
           />
-
-          {currentUserMessage && (
-            <AlertDialog.Root>
-              <AlertDialog.Trigger asChild>
-                <div
-                  className="flex size-12 items-center justify-center rounded-lg bg-[#F9FAFB] hover:cursor-pointer"
-                  onClick={() => setDeleteGroupId(currentUserMessage)}
-                >
-                  <Delete />
-                </div>
-              </AlertDialog.Trigger>
-
-              <AlertDialog.Portal>
-                <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-                <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
-                  <AlertDialog.Title className="text-lg font-semibold text-gray-800">
-                    Confirm Deletion
-                  </AlertDialog.Title>
-                  <AlertDialog.Description className="mt-2 text-sm text-gray-600">
-                    Are you sure you want to delete this conversation? This
-                    action cannot be undone.
-                  </AlertDialog.Description>
-
-                  <div className="mt-4 flex justify-end gap-2">
-                    <AlertDialog.Cancel asChild>
-                      <button className="rounded-md bg-gray-200 px-4 py-2 text-gray-600 hover:bg-gray-300">
-                        Cancel
-                      </button>
-                    </AlertDialog.Cancel>
-                    <AlertDialog.Action asChild>
-                      <button
-                        onClick={handleDeleteConversation}
-                        className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
-                      >
-                        Delete
-                      </button>
-                    </AlertDialog.Action>
-                  </div>
-                </AlertDialog.Content>
-              </AlertDialog.Portal>
-            </AlertDialog.Root>
-          )}
         </div>
 
         {/* The conversation list container uses its own ref and observer */}
@@ -608,25 +556,79 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                   <Message
                     key={message?.lastMessage?.id}
                     sender={
-                      message?.members[1]?.isDeleted
-                        ? "Deleted User"
-                        : `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                      (() => {
+                        // Check if first member is a user
+                        if (message?.members[0]?.role === "user") {
+                          return message?.members[0]?.isDeleted
+                            ? "Deleted User"
+                            : message?.members[0]?.firstName && message?.members[0]?.lastName
+                              ? `${message?.members[0]?.firstName} ${message?.members[0]?.lastName}`
+                              : "No Name";
+                        }
+                        // If first member is not a user, check the second member
+                        else if (message?.members[1]?.role === "user") {
+                          return message?.members[1]?.isDeleted
+                            ? "Deleted User"
+                            : message?.members[1]?.firstName && message?.members[1]?.lastName
+                              ? `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                              : "No Name";
+                        }
+                        // Fallback to the second member if no user role found
+                        return message?.members[1]?.isDeleted
+                          ? "Deleted User"
+                          : message?.members[1]?.firstName && message?.members[1]?.lastName
+                            ? `${message?.members[1]?.firstName} ${message?.members[1]?.lastName}`
+                            : "No Name";
+                      })()
                     }
                     message={
                       message?.lastMessage?.user?.id === me?.id
-                        ? `you: ${message?.lastMessage?.content}`
-                        : message?.lastMessage?.content
+                        ? `you: ${message?.lastMessage?.content?.replace(/\*\*/g, '')}`
+                        : message?.lastMessage?.content?.split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
+                          if (part.startsWith('**') && part.endsWith('**')) {
+                            // Remove the asterisks and make the text bold
+                            return <strong key={index}>{part.slice(2, -2)}</strong>;
+                          }
+                          return part;
+                        })
                     }
                     timestamp={moment(
                       message?.lastMessage?.createdAt
                     ).fromNow()}
-                    avatar={message?.members[1]?.avatar}
-                    status={!!userStatus[message?.members[1]?.id]} // Add status dynamically
+                    avatar={
+                      (() => {
+                        // Check if first member is a user
+                        if (message?.members[0]?.role === "user") {
+                          return message?.members[0]?.avatar;
+                        }
+                        // If first member is not a user, check the second member
+                        else if (message?.members[1]?.role === "user") {
+                          return message?.members[1]?.avatar;
+                        }
+                        // Fallback to the second member if no user role found
+                        return message?.members[1]?.avatar;
+                      })()
+                    }
+                    status={
+                      (() => {
+                        // Check if first member is a user
+                        if (message?.members[0]?.role === "user") {
+                          return !!userStatus[message?.members[0]?.id];
+                        }
+                        // If first member is not a user, check the second member
+                        else if (message?.members[1]?.role === "user") {
+                          return !!userStatus[message?.members[1]?.id];
+                        }
+                        // Fallback to the second member if no user role found
+                        return !!userStatus[message?.members[1]?.id];
+                      })()
+                    }
                     onclick={() => getCurrentUserMessages(message)}
                     unreadMessageCount={message?.unreadMessageCount}
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
                     } // Highlight active conversation
+                    role={me?.role}
                   />
                 ))
               ) : (
@@ -657,12 +659,44 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
             <div className="flex items-center justify-between border-b border-[#F2F4F7] bg-white px-6 py-3">
               <div className="flex items-center gap-2">
                 <img
-                  src={members[1]?.avatar}
+                  src={
+                    (() => {
+                      // Check if first member is a user
+                      if (members[0]?.role === "user") {
+                        return members[0]?.avatar;
+                      }
+                      // If first member is not a user, check the second member
+                      else if (members[1]?.role === "user") {
+                        return members[1]?.avatar;
+                      }
+                      // Fallback to the second member if no user role found
+                      return members[1]?.avatar;
+                    })()
+                  }
                   alt="avatar"
                   className="size-10 rounded-full"
                 />
                 <div className="text-lg font-semibold text-[#344054]">
-                  {members[1]?.firstName} {members[1]?.lastName}
+                  {
+                    (() => {
+                      // Check if first member is a user
+                      if (members[0]?.role === "user") {
+                        return members[0]?.firstName && members[0]?.lastName
+                          ? `${members[0]?.firstName} ${members[0]?.lastName}`
+                          : "No Name";
+                      }
+                      // If first member is not a user, check the second member
+                      else if (members[1]?.role === "user") {
+                        return members[1]?.firstName && members[1]?.lastName
+                          ? `${members[1]?.firstName} ${members[1]?.lastName}`
+                          : "No Name";
+                      }
+                      // Fallback to the second member if no user role found
+                      return members[1]?.firstName && members[1]?.lastName
+                        ? `${members[1]?.firstName} ${members[1]?.lastName}`
+                        : "No Name";
+                    })()
+                  }
                 </div>
               </div>
             </div>
@@ -687,8 +721,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                 const prevMessageDate =
                   index > 0
                     ? moment(allMessages[index - 1].createdAt).format(
-                        "YYYY-MM-DD"
-                      )
+                      "YYYY-MM-DD"
+                    )
                     : null;
                 const showDateSeparator = messageDate !== prevMessageDate;
                 return (
@@ -699,22 +733,37 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                       </div>
                     )}
                     <div
-                      className={`flex w-full ${
-                        message.user.id === currentUserId
-                          ? "justify-end"
-                          : "justify-start"
-                      }`}
+                      className={`flex w-full ${message.user.id === currentUserId || agencyID === message.user.id
+                        ? "justify-end"
+                        : "justify-start"
+                        }`}
                     >
                       <div
-                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${
-                          message.user.id === currentUserId
-                            ? "bg-[#5E9EA6] text-white"
-                            : "bg-[#F2F4F7] text-[#667085]"
-                        }`}
+                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${message.user.id === currentUserId || agencyID === message.user.id
+                          ? "bg-[#5E9EA6] text-white"
+                          : "bg-[#F2F4F7] text-[#667085]"
+                          }`}
                       >
+                        {me?.role === "admin" && (
+                          <div className="text-xxs border-b border-gray-200 pb-1 mb-1">
+                            {message?.user?.role === "agency"
+                              ? message?.user?.agencyName || "No Agency Name"
+                              : (message?.user?.firstName && message?.user?.lastName)
+                                ? `${message?.user?.firstName} ${message?.user?.lastName}`
+                                : "No Name"}
+                          </div>
+                        )}
+
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/\//g, "\n")}
+                          {message?.content?.replace(/<br\/>/g, "\n").split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
+                            if (part.startsWith('**') && part.endsWith('**')) {
+                              // Remove the asterisks and make the text bold
+                              return <strong key={index}>{part.slice(2, -2)}</strong>;
+                            }
+                            return part;
+                          })}
                         </div>
+
 
                         {message.mediaFiles?.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-2">
@@ -750,8 +799,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                               className="max-h-[80vh] max-w-full rounded-lg"
                                             />
                                           ) : selectedMedia.type.startsWith(
-                                              "video/"
-                                            ) ? (
+                                            "video/"
+                                          ) ? (
                                             <video
                                               controls
                                               className="max-h-[80vh] max-w-full rounded-lg"
@@ -796,8 +845,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                                               className="max-h-[80vh] max-w-full rounded-lg"
                                             />
                                           ) : selectedMedia.type.startsWith(
-                                              "video/"
-                                            ) ? (
+                                            "video/"
+                                          ) ? (
                                             <video
                                               controls
                                               className="max-h-[80vh] max-w-full rounded-lg"
@@ -891,26 +940,16 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                         )}
 
                         <div
-                          className={`mt-2 text-xxs ltr:text-right rtl:text-left ${
-                            message.user.id === currentUserId
-                              ? " text-white"
-                              : " text-[#969696]"
-                          }`}
+                          className={`mt-2 text-xxs ltr:text-right rtl:text-left ${message.user.id === currentUserId || agencyID === message.user.id
+                            ? " text-white"
+                            : " text-[#969696]"
+                            }`}
                         >
                           {new Date(message.createdAt).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
                         </div>
-
-                        {message.user.id === currentUserId && (
-                          <div
-                            className="deleteMessage absolute bottom-0 right-0 flex h-full items-end bg-[#ffffff66] p-1 hover:cursor-pointer"
-                            onClick={() => handleDeleteMessage(message.id)}
-                          >
-                            <Delete />
-                          </div>
-                        )}
                       </div>
                     </div>
                   </React.Fragment>
@@ -948,10 +987,10 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
                     {/* Display Documents */}
                     {mimeType.includes("pdf") ||
-                    mimeType.includes("msword") ||
-                    mimeType.includes("spreadsheet") ||
-                    mimeType.includes("presentation") ||
-                    mimeType.includes("text") ? (
+                      mimeType.includes("msword") ||
+                      mimeType.includes("spreadsheet") ||
+                      mimeType.includes("presentation") ||
+                      mimeType.includes("text") ? (
                       <a
                         href={filePath}
                         target="_blank"
@@ -964,8 +1003,8 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
 
                     {/* Display ZIP & Compressed Files */}
                     {mimeType.includes("zip") ||
-                    mimeType.includes("x-7z-compressed") ||
-                    mimeType.includes("x-rar-compressed") ? (
+                      mimeType.includes("x-7z-compressed") ||
+                      mimeType.includes("x-rar-compressed") ? (
                       <a
                         href={filePath}
                         target="_blank"
@@ -1002,14 +1041,18 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     }
                   }}
                   placeholder={t("pages.chat.start_conversation")}
-                  className="h-full flex-1 text-sm text-[#667085] focus:outline-none"
+                  className="h-full flex-1 text-sm text-[#667085] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent"
                   rows={1}
+                  disabled={me?.role === "admin"}
                 />
 
                 <div className="flex items-center gap-2">
                   <label
                     htmlFor="fileUpload"
-                    className="flex size-8 items-center justify-center rounded-md hover:cursor-pointer hover:bg-gray-50"
+                    className={`flex size-8 items-center justify-center rounded-md ${me?.role === "admin"
+                      ? "cursor-not-allowed opacity-50"
+                      : "hover:cursor-pointer hover:bg-gray-50"
+                      }`}
                   >
                     <AttachFile />
                   </label>
@@ -1019,11 +1062,12 @@ export default function ChatPage({ params: { locale } }: ChatPageProps) {
                     multiple
                     className="hidden"
                     onChange={uploadFile}
+                    disabled={me?.role === "admin"}
                   />
                   <button
                     onClick={sendMessages}
                     className="bg-white py-4 rtl:rotate-180"
-                    disabled={uploading}
+                    disabled={uploading || me?.role === "admin"}
                   >
                     {uploading ? <Spinner /> : <SendMessage />}
                   </button>

@@ -21,6 +21,7 @@ export interface UserListDataSchema {
   avatar: string;
   createdAt: string;
   offerCount: number;
+  latestSubscriptionStatus: string;
 }
 
 export interface IGetUserListResp {

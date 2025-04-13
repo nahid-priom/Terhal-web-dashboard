@@ -42,7 +42,20 @@
         "select_option" : "select option",
         "make_trend" : "Make Trend",
         "make_newly" : "Make Newly",
-        "details" : "Details"
+        "details" : "Details",
+        "remove_trend" : "Remove Trend",
+        "remove_newly" : "Remove Newly",
+        "pay" : "Pay",
+        "change_to_offline" : "Change to Offline",
+        "change_to_online" : "Change to Online"
+      },
+      "statuses": {
+        "success": "Success",
+        "pending": "Pending",
+        "paid": "Paid",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded",
+        "expired": "Expired"
       },
       "message": {
         "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
@@ -56,7 +69,9 @@
         "file_uploaded": "File has been uploaded",
         "no_requests_yet" : "No requests yet",
         "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
-        "message_send": "Message Send Successfully."
+        "message_send": "Message Send Successfully.",
+        "no_permission": "You can only edit a pending subscription",
+        "no_permissions": "You Don't Have Permission"
       },
       "pagination": {
         "next": "Next",
@@ -72,7 +87,8 @@
         "request_label": "Requests",
         "settings_label": "Settings",
         "invoice_label": "Invoices",
-        "subscription_label": "Subscriptions"
+        "subscription_label": "Subscriptions",
+        "chats_label": "Chats"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -88,7 +104,8 @@
         "pending" : "Pending",
         "paid" : "Paid",
         "cancelled" : "Cancelled",
-        "refunded" : "Refunded"
+        "refunded" : "Refunded",
+        "expired": "Expired"
       }
     },
     "pages": {
@@ -102,13 +119,15 @@
         "add_agencies": "Add Agencies",
         "edit_agencies": "Edit Agencies",
         "agency_detail": "Agency Details",
-        "agency_profile": "Agency Profile"
+        "agency_profile": "Agency Profile",
+        "agency_subscription": "Agency subscription"
       },
       "request": {
         "title": "Requests",
         "requesterDetail": "Requester Detail",
         "active_request" : "Active request",
-        "close_request" : "Close request"
+        "close_request" : "Close request",
+        "offline_prompt" : "To see the requests, you should be online."
       },
       "employee" : {
         "title": "Employee",
@@ -140,6 +159,7 @@
         "days_ago": "days ago",
         "expires_today": "Expires today",
         "subscription_History": "Subscription History",
+        "your_subscription_history": "Your Subscription History",
         "no_active_subscription": "You don't have any active subscription",
         "no_subscription": "You don't have any subscription"
       }
@@ -153,6 +173,7 @@
       },
       "table": {
         "fields": {
+          "all": "All",
           "offer_name": "Offer Name",
           "offer_price": "Offer Price",
           "agency_name": "Agency Name",
@@ -222,11 +243,15 @@
           "packageType": "Package Type",
           "travelers": "Travelers",
           "customerNote": "Customer Note",
-          "responded" : "Responded",
-          "not-responded" : "Not-responded",
+          "responded": "Responded",
+          "not-responded": "Not-responded",
           "expired": "Expired",
+          "paid": "Paid",
+          "closed": "Closed",
           "customerRequest": "Customer Request",
+          "response_from": "Response from",
           "response": "Response",
+          "yourResponse": "Your Response",
           "numberOfTravelers": "Number of Travelers",
           "numberOfAdults": "Number of Adults",
           "numberOfChildren": "Number of Children",
@@ -247,7 +272,6 @@
           "buildingStaff": "Building Staff",
           "manualMode": "Manual",
           "amadeusMode": "Amadeus",
-          "all": "All",
           "enterPrice": "Enter Price",
           "expiration_hours" : "Expiration Hours",
           "specialNote": "Do you have a special note?",
@@ -299,7 +323,32 @@
           "invoiceDetail" : "Invoice Detail",
           "month" : "Month",
           "durationInDays" : "Duration in Days",
-          "passenger": "Passenger"
+          "passenger": "Passenger",
+          "flags": "Flags",
+          "resort": "Resort",
+          "apartment": "Apartment",
+          "4_star": "4 Star",
+          "5_star": "5 Star",
+          "balcony": "Balcony",
+          "downtown": "Downtown",
+          "near_city_centre": "Near City Centre",
+          "top_rated": "Top Rated",
+          "subscription_status": "Subscription Status",
+          "latestSubscriptionStatus": "Latest Subscription Status",
+          "responseCount": "Responsed",
+          "yes": "Yes",
+          "no": "No",
+          "expireDate": "Expire Date",
+          "ocean_view": "Ocean View",
+          "mountain_view": "Mountain View",
+          "pool_view": "Pool View",
+          "city_view": "City View",
+          "river_view": "River View",
+          "lake_view": "Lake View",
+          "beach_front": "Beach Front",
+          "mountain_area": "Mountain Area",
+          "garden_view": "Garden View",
+          "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel."
         },
         "emptyMessage": "No data available"
       }
@@ -368,7 +417,8 @@
       "invalidPhoneNumber": "The phone number is invalid.",
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",
-      "otpIsRequired": "The OTP is required."
+      "otpIsRequired": "The OTP is required.",
+      "endDateMustBeAfterStartDate": "End date must be after start date"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",
