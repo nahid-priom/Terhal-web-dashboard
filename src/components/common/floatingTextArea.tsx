@@ -9,6 +9,7 @@ export type TextAreaProps = {
   error?: any;
   locale?: any;
   label?: string;
+  disabled?: boolean;
 } & React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 const FloatingTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
@@ -22,6 +23,7 @@ const FloatingTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       locale,
       label,
       placeholder = ' ',
+      disabled,
       ...props
     },
   ) => {
@@ -34,6 +36,7 @@ const FloatingTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
             error && 'border-red-500 focus:ring-red-500',
           )}
           placeholder={placeholder}
+          disabled={disabled}
           {...props}
         >
         </textarea>

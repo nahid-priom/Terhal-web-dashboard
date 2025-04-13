@@ -10,6 +10,7 @@ interface FloatingInputFieldProps {
   placeholder: string;
   locale?: string;
   type?: string;
+  disabled?: boolean;
 }
 
 const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
@@ -19,6 +20,7 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
   placeholder,
   locale,
   type = 'text',
+  disabled,
 }) => {
   const error: any = name
     .split('.')
@@ -32,6 +34,7 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
         placeholder={placeholder}
         error={error?.message}
         locale={locale}
+        disabled={disabled}
         {...form.register(name)}
       />
     </div>
