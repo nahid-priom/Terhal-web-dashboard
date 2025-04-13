@@ -88,7 +88,9 @@
         "settings_label": "الإعدادات",
         "invoice_label": "فاتورة",
         "subscription_label": "الاشتراكات",
-        "chats_label": "المحادثات"
+        "chats_label": "المحادثات",
+        "contact_us_label": "تواصل معنا",
+        "eSIM_label": "طلبات الايسيم"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -162,6 +164,9 @@
         "your_subscription_history": "تاريخ الاشتراكات الخاصة بك",
         "no_active_subscription": "ليس لديك أي اشتراك حالي",
         "no_subscription": "ليس لديك أي اشتراك"
+      },
+      "contact_us": {
+        "title": "تواصل معنا"
       }
     },
     "components": {
@@ -348,7 +353,9 @@
           "beach_front": "واجهة شاطئية",
           "mountain_area": "منطقة جبلية",
           "garden_view": "إطلالة على الحديقة",
-          "response_from": "رد من"
+          "response_from": "رد من",
+          "name": "الاسم",
+          "message": "الرسالة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

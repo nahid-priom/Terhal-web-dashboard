@@ -9,6 +9,7 @@ export type InputProps = {
   error?: any;
   locale?: any;
   label?: string;
+  disabled?: boolean;
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
@@ -23,6 +24,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
       locale,
       label,
       placeholder = ' ',
+      disabled,
       ...props
     },
     ref,
@@ -38,6 +40,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           placeholder={placeholder}
           ref={ref}
+          disabled={disabled}
           {...props}
         />
         <label
@@ -60,7 +63,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
           </div>
         )}
         {error && (
-          <p className="mt-1 text-start text-xs text-red-500">{error}</p>
+          <div className="mt-1 text-start text-xs text-red-500">{error}</div>
         )}
       </div>
     );

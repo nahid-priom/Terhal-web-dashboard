@@ -99,6 +99,17 @@ export default function RequestDetails({
     }
   };
 
+  const handleEditResponseClick = (e: React.MouseEvent) => {
+    if (role === "agency" && agencyPermissions && !agencyPermissions.canEditResponse) {
+      e.preventDefault();
+      toast({
+        variant: "error",
+        description: (agencyPermissions.reason ? `${agencyPermissions.reason}` : ""),
+      });
+      return;
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
@@ -201,6 +212,7 @@ export default function RequestDetails({
                   <div className="flex flex-row flex-wrap items-center justify-center gap-3">
                     <Link
                       href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
+                      onClick={handleEditResponseClick}
                     >
                       <Edit />
                     </Link>

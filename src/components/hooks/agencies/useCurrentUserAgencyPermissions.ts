@@ -9,6 +9,7 @@ interface AgencyPermissions {
   canCreateOffers: boolean;
   canEditOffers: boolean;
   canRespondToRequests: boolean;
+  canEditResponse: boolean;
   reason?: string;
 }
 

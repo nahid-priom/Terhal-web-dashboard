@@ -109,13 +109,14 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
             <div className="my-3">
               {flightLoading
                 ? (
-                    <div className="relative">
-                      <Spinner />
-                    </div>
-                  )
+                  <div className="relative">
+                    <Spinner />
+                  </div>
+                )
                 : (
-                    <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
-                      {filteredFlights.map((flight: any) => (
+                  <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
+                    {filteredFlights.length > 0 ? (
+                      filteredFlights.map((flight: any) => (
                         <AmadeusAirlineCard
                           key={flight?.id}
                           data={flight}
@@ -123,9 +124,16 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                           isSelected={selectedFlight?.id === flight.id}
                           onClick={() => setSelectedFlight(flight)}
                         />
-                      ))}
-                    </div>
-                  )}
+                      ))
+                    ) : (
+                      <div className="flex h-[72vh] items-center justify-center text-center">
+                        <div className="text-lg font-medium text-gray-600">
+                          No Flight Found, please change your date range
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
             </div>
           </div>
 
