@@ -88,7 +88,9 @@
         "settings_label": "Settings",
         "invoice_label": "Invoices",
         "subscription_label": "Subscriptions",
-        "chats_label": "Chats"
+        "chats_label": "Chats",
+        "contact_us_label": "Contact Us",
+        "eSIM_label": "eSIM Requests"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -162,6 +164,10 @@
         "your_subscription_history": "Your Subscription History",
         "no_active_subscription": "You don't have any active subscription",
         "no_subscription": "You don't have any subscription"
+      },
+      "contact_us": {
+        "title": "Contact Us"
+  
       }
     },
     "components": {
@@ -348,7 +354,9 @@
           "beach_front": "Beach Front",
           "mountain_area": "Mountain Area",
           "garden_view": "Garden View",
-          "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel."
+          "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel.",
+          "name": "Name",
+          "message": "Message"
         },
         "emptyMessage": "No data available"
       }
@@ -382,8 +390,10 @@
     },
     "validationMessages": {
       "cityIsRequired": "City is required",
-      "start_date_must_be_before_end_date": "City is required",
+      "start_date_must_be_before_end_date": "Start date must be before end date",
       "nameIsRequired": "Name is required",
+      "emailIsRequired": "Email is required",
+      "messageIsRequired": "Message is required",
       "priceForAdultIsRequired": "Price for adult is required",
       "priceForChildrenIsRequired": "Price for children is required",
       "priceForInfantIsRequired": "Price for infant is required",
