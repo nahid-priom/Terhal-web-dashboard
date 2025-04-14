@@ -11,7 +11,7 @@ export function useDiscounts(params: {
   order?: 'ASC' | 'DESC';
 }) {
    const body: any = {
-    pagination: { page: params.page || 1, take: params.take || 10 },
+    pagination: { page: params.page || 1, take: params.take || 10, all: false },
     filters: [],
     sort: params.sortBy ? { sortBy: params.sortBy, order: params.order || 'ASC' } : undefined,
   };

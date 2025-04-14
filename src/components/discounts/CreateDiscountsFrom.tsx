@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import { useToast } from '@/components/hooks/common/use-toast';
+import { useCreateDiscount } from '@/components/hooks/discounts/useCreateDiscount';
 import CreateDiscountSchema from '@/validations/CreateDiscountSchema';
 
 import { Button } from '../common/button';
@@ -19,24 +20,25 @@ export default function CreateDiscountForm(props: any) {
   const t = useTranslations('translations');
   const router = useRouter();
   const { toast } = useToast();
+  const createDiscount = useCreateDiscount();
 
   const form = useForm({
     resolver: yupResolver(CreateDiscountSchema(t)),
     defaultValues: {
-      name: '',
-
+      type: 'percentage',
+      percentageValue: 0,
+      fixedAmount: 0,
+      minimumPurchaseAmount: 0,
+      maximumDiscountAmount: 0,
+      expiresAt: new Date(),
+      maxUsage: 0
     },
   });
 
   const onSubmit = async (data: any) => {
     try {
-      // TODO: Implement discount creation logic
-      console.log('Form data:', data);
-      toast({
-        variant: 'success',
-        description: t('common.message.item_created'),
-      });
-      router.push('/discounts');
+      await createDiscount.mutateAsync(data);
+      router.push(`/${locale}/panel/discounts`);
     } catch (error) {
       console.error('Error creating discount:', error);
       toast({
@@ -53,35 +55,28 @@ export default function CreateDiscountForm(props: any) {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
               <div className="text-lg font-semibold text-secondary-500">{t('pages.discounts.new_discount')}</div>
-              <Button
-                type="submit"
-                variant="default"
-                size="default"
-              >
-                {t('common.buttons.create')}
-              </Button>
+
+
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => router.push(`/${locale}/panel/discounts`)}
+                >
+                  {t("common.buttons.cancel")}
+                </Button>
+                <Button
+                  type="submit"
+                  variant="default"
+                  size="default"
+                >
+                  {t('common.buttons.create')}
+                </Button>
+              </div>
             </div>
 
             <div className="px-6">
               <div className="space-y-6">
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('components.table.fields.name')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/2">
-                        <FloatingInputField
-                          label={t('components.table.fields.name')}
-                          placeholder=" "
-                          form={form}
-                          name="name"
-                          locale={locale}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
 
                 <div>
                   <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
@@ -89,7 +84,7 @@ export default function CreateDiscountForm(props: any) {
                   </div>
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/2">
+                      <div className="w-full lg:w-1/3">
                         <FloatingInputField
                           label={t('pages.discounts.discount_code')}
                           placeholder=" "
@@ -104,16 +99,35 @@ export default function CreateDiscountForm(props: any) {
 
                 <div>
                   <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('pages.discounts.discount_value')}
+                    {t('pages.discounts.discount_type')}
                   </div>
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/2">
+                      <div className="w-full lg:w-1/3">
+                        <select
+                          {...form.register('type')}
+                          className="w-full rounded-lg border border-gray-300 p-2"
+                        >
+                          <option value="percentage">Percentage</option>
+                          <option value="fixed">Fixed Amount</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.percentage_value')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
                         <FloatingInputField
-                          label={t('pages.discounts.discount_value')}
+                          label={t('components.table.fields.percentage_value')}
                           placeholder=" "
                           form={form}
-                          name="percentage"
+                          name="percentageValue"
                           type="number"
                           locale={locale}
                         />
@@ -124,23 +138,95 @@ export default function CreateDiscountForm(props: any) {
 
                 <div>
                   <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('pages.discounts.discount_start_date')} - {t('pages.discounts.discount_end_date')}
+                    {t('components.table.fields.fixed_amount')}
                   </div>
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/2">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.fixed_amount')}
+                          placeholder=" "
+                          form={form}
+                          name="fixedAmount"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.minimum_purchase')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.minimum_purchase')}
+                          placeholder=" "
+                          form={form}
+                          name="minimumPurchaseAmount"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.maximum_discount')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.maximum_discount')}
+                          placeholder=" "
+                          form={form}
+                          name="maximumDiscountAmount"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.expireDate')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
                         <DatePickerField
-                          label={t('pages.discounts.discount_start_date')}
-                          name="startDate"
+                          label={t('components.table.fields.expireDate')}
+                          name="expiresAt"
                           form={form}
                           locale={locale}
                         />
                       </div>
-                      <div className="w-full lg:w-1/2">
-                        <DatePickerField
-                          label={t('pages.discounts.discount_end_date')}
-                          name="endDate"
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.max_usage')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.max_usage')}
+                          placeholder=" "
                           form={form}
+                          name="maxUsage"
+                          type="number"
                           locale={locale}
                         />
                       </div>

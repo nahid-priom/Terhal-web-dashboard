@@ -71,7 +71,8 @@
         "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
         "message_send": "Message Send Successfully.",
         "no_permission": "You can only edit a pending subscription",
-        "no_permissions": "You Don't Have Permission"
+        "no_permissions": "You Don't Have Permission",
+        "unlimited": "Unlimited"
       },
       "pagination": {
         "next": "Next",
@@ -182,7 +183,9 @@
         "discount_value": "Discount Value",
         "discount_start_date": "Discount Start Date",
         "discount_end_date": "Discount End Date",
-        "discount_status": "Discount Status"
+        "discount_status": "Discount Status",
+        "discount_type_percentage": "Percentage",
+        "discount_type_fixed": "Fixed"
       }
     },
     "components": {
@@ -372,7 +375,16 @@
           "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel.",
           "name": "Name",
           "message": "Message",
-          "discount_detail": "Discount Detail"
+          "discount_detail": "Discount Detail",
+          "code": "Code",
+          "type": "Type",
+          "percentage_value": "Percentage Value",
+          "fixed_amount": "Fixed Amount",
+          "minimum_purchase": "Minimum Purchase",
+          "maximum_discount": "Maximum Discount",
+          "usage_count": "Usage Count",
+          "max_usage": "Max Usage"
+          
         },
         "emptyMessage": "No data available"
       }

@@ -71,7 +71,8 @@
         "no_requests_description": "لا توجد طلبات حاليًا. يرجى إضافة طلب رحلة إلى وكالات السفر لتلقي العروض المناسبة.",
         "message_send": "تم إرسال الرسالة بنجاح.",
         "no_permission": "يمكنك فقط تعديل الاشتراك المعلق",
-        "no_permissions": "ليس لديك صلاحيات"
+        "no_permissions": "ليس لديك صلاحيات",
+        "unlimited": "غير محدود"
       },
       "pagination": {
         "next": "التالي",
@@ -180,7 +181,9 @@
         "discount_type": "نوع الخصم",
         "discount_value": "قيمة الخصم",
         "discount_start_date": "بدء الخصم",
-        "discount_end_date": "انتهاء الخصم"
+        "discount_end_date": "انتهاء الخصم",
+        "discount_type_percentage": "نسبة مئوية",
+        "discount_type_fixed": "مبلغ ثابت"
       }
     },
     "components": {
@@ -370,7 +373,15 @@
           "response_from": "رد من",
           "name": "الاسم",
           "message": "الرسالة",
-          "discount_detail": "تفاصيل الخصم"
+          "discount_detail": "تفاصيل الخصم",
+          "code": "الكود",
+          "type": "النوع",
+          "percentage_value": "النسبة المئوية",
+          "fixed_amount": "المبلغ الثابت",
+          "minimum_purchase": "الحد الأدنى للشراء",
+          "maximum_discount": "الحد الأقصى للخصم",
+          "usage_count": "عدد الاستخدامات",
+          "max_usage": "الحد الأقصى للاستخدام"  
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

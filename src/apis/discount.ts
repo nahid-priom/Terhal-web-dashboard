@@ -9,6 +9,7 @@ export interface IDiscount {
   maximumDiscountAmount: number;
   expiresAt: string;
   maxUsage: number;
+  isActive: boolean;
 }
 
 export interface ICreateDiscount {
@@ -20,6 +21,7 @@ export interface ICreateDiscount {
   maximumDiscountAmount: number;
   expiresAt: string;
   maxUsage: number;
+  isActive: boolean;
 }
 
 export interface ICreateDiscountResp {

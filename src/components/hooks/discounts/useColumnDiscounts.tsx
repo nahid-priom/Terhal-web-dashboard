@@ -26,9 +26,61 @@ export default function useDiscountColumns(locale: string) {
     () =>
       [
         {
-          accessorKey: "name",
-          header: t("components.table.fields.offer_name"),
+          accessorKey: "code",
+          header: t("components.table.fields.code"),
           enableSorting: false,
+        },
+        {
+          accessorKey: "type",
+          header: t("components.table.fields.type"),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "percentageValue",
+          header: t("components.table.fields.percentage_value"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.percentageValue ? `${row.original.percentageValue}%` : '-',
+        },
+        {
+          accessorKey: "fixedAmount",
+          header: t("components.table.fields.fixed_amount"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.fixedAmount || '-',
+        },
+        {
+          accessorKey: "minimumPurchaseAmount",
+          header: t("components.table.fields.minimum_purchase"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.minimumPurchaseAmount || '-',
+        },
+        {
+          accessorKey: "maximumDiscountAmount",
+          header: t("components.table.fields.maximum_discount"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.maximumDiscountAmount || '-',
+        },
+        {
+          accessorKey: "isActive",
+          header: t("components.table.fields.status"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.isActive ? t("common.buttons.active") : t("common.buttons.deactive"),
+        },
+        {
+          accessorKey: "expiresAt",
+          header: t("components.table.fields.expireDate"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.expiresAt ? new Date(row.original.expiresAt).toLocaleDateString() : '-',
+        },
+        {
+          accessorKey: "usageCount",
+          header: t("components.table.fields.usage_count"),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "maxUsage",
+          header: t("components.table.fields.max_usage"),
+          enableSorting: false,
+          cell: ({ row }) => row.original.maxUsage || t("common.message.unlimited"),
         },
         {
           id: "actions",
