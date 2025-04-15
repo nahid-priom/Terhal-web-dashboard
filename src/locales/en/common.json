@@ -384,8 +384,16 @@
           "minimum_purchase": "Minimum Purchase Amount",
           "maximum_discount": "Maximum Discount Amount",
           "usage_count": "Usage Count",
-          "max_usage": "Max Usage"
-          
+          "max_usage": "Max Usage",
+          "user_status": "User Status",
+          "active": "Active",
+          "deactive": "Deactive",
+          "markAsResponded": "Mark as Responded",
+          "request_status": "Request Status",
+          "customerEmail": "Customer Email",
+          "totalRequests": "Total Requests",
+          "paidRequests": "Paid Requests",
+          "paidOfferInvoices": "Paid Offer Invoices"
         },
         "emptyMessage": "No data available"
       }

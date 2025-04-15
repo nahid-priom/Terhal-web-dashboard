@@ -50,6 +50,7 @@ interface User {
   avatar: any;
   email: string;
   phone: string;
+  status: string;
 }
 
 interface AccommodationPreferences {

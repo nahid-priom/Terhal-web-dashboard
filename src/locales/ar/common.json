@@ -383,7 +383,16 @@
           "minimum_purchase": "الحد الأدنى للشراء",
           "maximum_discount": "الحد الأقصى للخصم",
           "usage_count": "عدد الاستخدامات",
-          "max_usage": "الحد الأقصى للاستخدام"  
+          "max_usage": "الحد الأقصى للاستخدام",
+          "user_status": "حالة المستخدم",
+          "active": "نشط",
+          "deactive": "غير نشط",
+          "markAsResponded": "تم الرد",
+          "request_status": "حالة الطلب",
+          "customerEmail": "البريد الإلكتروني للعميل",
+          "totalRequests": "إجمالي الطلبات",
+          "paidRequests": "طلبات مدفوعة",
+          "paidOfferInvoices": "فواتير العروض المدفوعة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
