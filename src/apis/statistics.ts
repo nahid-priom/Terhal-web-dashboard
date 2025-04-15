@@ -45,4 +45,8 @@ export default class Statistics {
   async getUserLogins() {
     return this.axiosInstance.get<any>(`/statistics/user-logins`);
   }
+
+  async getUser(id: string) {
+    return this.axiosInstance.get<any>(`/statistics/user`, { params: { userId: id } });
+  }
 }

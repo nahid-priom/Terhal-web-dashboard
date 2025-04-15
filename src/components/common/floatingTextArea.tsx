@@ -26,6 +26,7 @@ const FloatingTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       disabled,
       ...props
     },
+    ref,
   ) => {
     return (
       <div className="relative w-full">
@@ -36,6 +37,7 @@ const FloatingTextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
             error && 'border-red-500 focus:ring-red-500',
           )}
           placeholder={placeholder}
+          ref={ref}
           disabled={disabled}
           {...props}
         >

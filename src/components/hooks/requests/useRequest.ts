@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import type { IRequestSchema } from '@/apis/request';
-import Requests from '@/apis/request';
 import axiosInstance from '@/libs/axiosInstance';
+import Requests from '@/apis/request';
 
 const requestsService = new Requests(axiosInstance);
 

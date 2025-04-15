@@ -71,7 +71,8 @@
         "no_requests_description" : "There are currently no requests. Please add a trip request to travel agencies to receive suitable offers.",
         "message_send": "Message Send Successfully.",
         "no_permission": "You can only edit a pending subscription",
-        "no_permissions": "You Don't Have Permission"
+        "no_permissions": "You Don't Have Permission",
+        "unlimited": "Unlimited"
       },
       "pagination": {
         "next": "Next",
@@ -90,7 +91,8 @@
         "subscription_label": "Subscriptions",
         "chats_label": "Chats",
         "contact_us_label": "Contact Us",
-        "eSIM_label": "eSIM Requests"
+        "eSIM_label": "eSIM Requests",
+        "discounts_label": "Discounts"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -170,6 +172,21 @@
       },
       "eSIM": {
         "title": "eSIM Requests"
+      },
+      "discounts": {
+        "title": "Discounts",
+        "edit_discount": "Edit Discount",
+        "discount_detail": "Discount Detail",
+        "new_discount": "New Discount",
+        "discount_info": "Discount Info",
+        "discount_code": "Discount Code",
+        "discount_type": "Discount Type",
+        "discount_value": "Discount Value",
+        "discount_start_date": "Discount Start Date",
+        "discount_end_date": "Discount End Date",
+        "discount_status": "Discount Status",
+        "discount_type_percentage": "Percentage",
+        "discount_type_fixed": "Fixed"
       }
     },
     "components": {
@@ -358,7 +375,25 @@
           "garden_view": "Garden View",
           "no_hotel_inclusion_details": "Sorry, we don't have inclusion details for this hotel.",
           "name": "Name",
-          "message": "Message"
+          "message": "Message",
+          "discount_detail": "Discount Detail",
+          "code": "Code",
+          "type": "Type",
+          "percentage_value": "Percentage Value",
+          "fixed_amount": "Fixed Amount",
+          "minimum_purchase": "Minimum Purchase Amount",
+          "maximum_discount": "Maximum Discount Amount",
+          "usage_count": "Usage Count",
+          "max_usage": "Max Usage",
+          "user_status": "User Status",
+          "active": "Active",
+          "deactive": "Deactive",
+          "markAsResponded": "Mark as Responded",
+          "request_status": "Request Status",
+          "customerEmail": "Customer Email",
+          "totalRequests": "Total Requests",
+          "paidRequests": "Paid Requests",
+          "paidOfferInvoices": "Paid Offer Invoices"
         },
         "emptyMessage": "No data available"
       }
@@ -430,7 +465,8 @@
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",
       "otpIsRequired": "The OTP is required.",
-      "endDateMustBeAfterStartDate": "End date must be after start date"
+      "endDateMustBeAfterStartDate": "End date must be after start date",
+      "isRequired": "Field is required"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",
