@@ -170,7 +170,7 @@ export default function CreateDiscountForm(props: any) {
                   </>
                 )}
 
-                {watchType === 'fixed' && (
+                {watchType === 'fixed_amount' && (
                   <>
                     <div>
                       <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
