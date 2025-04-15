@@ -11,6 +11,7 @@ import FloatingInputField from '@/components/common/floatingInputField';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useCreateDiscount } from '@/components/hooks/discounts/useCreateDiscount';
 import CreateDiscountSchema from '@/validations/CreateDiscountSchema';
+import SelectOption from '@/components/common/selectOption';
 
 import { Button } from '../common/button';
 import { Form } from '../common/form';
@@ -21,6 +22,11 @@ export default function CreateDiscountForm(props: any) {
   const router = useRouter();
   const { toast } = useToast();
   const createDiscount = useCreateDiscount();
+
+  const discountTypeOptions = [
+    { value: 'percentage', label: t('pages.discounts.discount_type_percentage') },
+    { value: 'fixed_amount', label: t('pages.discounts.discount_type_fixed') },
+  ];
 
   const form = useForm({
     resolver: yupResolver(CreateDiscountSchema(t)),
@@ -34,6 +40,8 @@ export default function CreateDiscountForm(props: any) {
       maxUsage: 0
     },
   });
+
+  const watchType = form.watch('type');
 
   const onSubmit = async (data: any) => {
     try {
@@ -104,97 +112,107 @@ export default function CreateDiscountForm(props: any) {
                   <div className="w-full">
                     <div className="flex flex-wrap gap-4">
                       <div className="w-full lg:w-1/3">
-                        <select
-                          {...form.register('type')}
-                          className="w-full rounded-lg border border-gray-300 p-2"
-                        >
-                          <option value="percentage">Percentage</option>
-                          <option value="fixed">Fixed Amount</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('components.table.fields.percentage_value')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/3">
-                        <FloatingInputField
-                          label={t('components.table.fields.percentage_value')}
-                          placeholder=" "
+                        <SelectOption
                           form={form}
-                          name="percentageValue"
-                          type="number"
-                          locale={locale}
+                          name="type"
+                          label={t('pages.discounts.discount_type')}
+                          options={discountTypeOptions}
+                          displayValue={option => option.label}
+                          valueKey="value"
+                          placeholder={t('common.buttons.select_option')}
                         />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('components.table.fields.fixed_amount')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/3">
-                        <FloatingInputField
-                          label={t('components.table.fields.fixed_amount')}
-                          placeholder=" "
-                          form={form}
-                          name="fixedAmount"
-                          type="number"
-                          locale={locale}
-                        />
+                {watchType === 'percentage' && (
+                  <>
+                    <div>
+                      <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                        {t('components.table.fields.percentage_value')}
+                      </div>
+                      <div className="w-full">
+                        <div className="flex flex-wrap gap-4">
+                          <div className="w-full lg:w-1/3">
+                            <FloatingInputField
+                              label={t('components.table.fields.percentage_value')}
+                              placeholder=" "
+                              form={form}
+                              name="percentageValue"
+                              type="number"
+                              locale={locale}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('components.table.fields.minimum_purchase')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/3">
-                        <FloatingInputField
-                          label={t('components.table.fields.minimum_purchase')}
-                          placeholder=" "
-                          form={form}
-                          name="minimumPurchaseAmount"
-                          type="number"
-                          locale={locale}
-                        />
+                    <div>
+                      <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                        {t('components.table.fields.maximum_discount')}
+                      </div>
+                      <div className="w-full">
+                        <div className="flex flex-wrap gap-4">
+                          <div className="w-full lg:w-1/3">
+                            <FloatingInputField
+                              label={t('components.table.fields.maximum_discount')}
+                              placeholder=" "
+                              form={form}
+                              name="maximumDiscountAmount"
+                              type="number"
+                              locale={locale}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+                  </>
+                )}
 
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t('components.table.fields.maximum_discount')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/3">
-                        <FloatingInputField
-                          label={t('components.table.fields.maximum_discount')}
-                          placeholder=" "
-                          form={form}
-                          name="maximumDiscountAmount"
-                          type="number"
-                          locale={locale}
-                        />
+                {watchType === 'fixed' && (
+                  <>
+                    <div>
+                      <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                        {t('components.table.fields.fixed_amount')}
+                      </div>
+                      <div className="w-full">
+                        <div className="flex flex-wrap gap-4">
+                          <div className="w-full lg:w-1/3">
+                            <FloatingInputField
+                              label={t('components.table.fields.fixed_amount')}
+                              placeholder=" "
+                              form={form}
+                              name="fixedAmount"
+                              type="number"
+                              locale={locale}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+
+                    <div>
+                      <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                        {t('components.table.fields.minimum_purchase')}
+                      </div>
+                      <div className="w-full">
+                        <div className="flex flex-wrap gap-4">
+                          <div className="w-full lg:w-1/3">
+                            <FloatingInputField
+                              label={t('components.table.fields.minimum_purchase')}
+                              placeholder=" "
+                              form={form}
+                              name="minimumPurchaseAmount"
+                              type="number"
+                              locale={locale}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div>
                   <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">

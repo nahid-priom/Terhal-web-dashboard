@@ -2,9 +2,10 @@ import type { AxiosInstance } from 'axios';
 
 export interface IDiscount {
   code: string;
-  type: 'percentage' | 'fixed';
+  type: 'percentage' | 'fixed_amount';
   percentageValue: number;
   fixedAmount: number;
+  usageCount: number;
   minimumPurchaseAmount: number;
   maximumDiscountAmount: number;
   expiresAt: string;
@@ -14,9 +15,10 @@ export interface IDiscount {
 
 export interface ICreateDiscount {
   code: string;
-  type: 'percentage' | 'fixed';
+  type: 'percentage' | 'fixed_amount';
   percentageValue: number;
   fixedAmount: number;
+  usageCount: number;
   minimumPurchaseAmount: number;
   maximumDiscountAmount: number;
   expiresAt: string;

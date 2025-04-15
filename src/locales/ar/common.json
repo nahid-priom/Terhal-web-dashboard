@@ -175,6 +175,8 @@
       },
       "discounts": {
         "title": "الخصومات",
+        "edit_discount": "تعديل الخصم",
+        "discount_detail": "تفاصيل الخصم",
         "new_discount": "خصم جديد",
         "discount_info": "معلومات الخصم",
         "discount_code": "كود الخصم",
@@ -451,7 +453,8 @@
       "phoneNumberIsRequired": "رقم الهاتف مطلوب.",
       "invalidOtp": "يجب أن يتكون رمز OTP من 6 أرقام.",
       "otpIsRequired": "رمز OTP مطلوب.",
-      "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء"
+      "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء",
+      "isRequired": "الحقل مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

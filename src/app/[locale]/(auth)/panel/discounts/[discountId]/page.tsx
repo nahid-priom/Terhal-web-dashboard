@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Header } from '@/components/common/header';
+import DiscountDetails from '@/components/discounts/DiscountDetails';
 
 interface DiscountDetailsPageProps {
   params: {
@@ -26,7 +27,7 @@ export default function DiscountDetailsPage({
       />
 
       <div className="w-full bg-white px-6 py-[28px]">
-        {/* <DiscountDetails discountId={discountId} locale={locale} /> */}
+        <DiscountDetails discountId={discountId} locale={locale} />
       </div>
     </>
   );

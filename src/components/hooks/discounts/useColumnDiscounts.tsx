@@ -14,6 +14,7 @@ import { MoreVertical } from "lucide-react";
 
 import { useUpdateDiscount } from "./useUpdateDiscount";
 import { IDiscountSchema } from "@/apis/discount";
+import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 
 export default function useDiscountColumns(locale: string) {
   const updateDiscount = useUpdateDiscount();
@@ -69,7 +70,7 @@ export default function useDiscountColumns(locale: string) {
           accessorKey: "expiresAt",
           header: t("components.table.fields.expireDate"),
           enableSorting: false,
-          cell: ({ row }) => row.original.expiresAt ? new Date(row.original.expiresAt).toLocaleDateString() : '-',
+          cell: ({ row }) => row.original.expiresAt ? dateWithMonthFormatterLocale(new Date(row.original.expiresAt), locale) : '-',
         },
         {
           accessorKey: "usageCount",
