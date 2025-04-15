@@ -23,7 +23,7 @@ const ContactUs = (props: { params: { locale: string } }) => {
     <div className="m-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
       {props.params.locale === 'en' && (
         <div>
-          <div className="flex flex-col items-center justify-center bg-gray-100 p-5 font-sans">
+          <div className="flex flex-col items-center justify-center  font-sans">
             <h1 className="mb-5 text-2xl font-bold text-gray-800">Contact Us</h1>
             <p className="text-center leading-relaxed text-gray-600 mb-8">
               For any suggestions, feedback, or issues, please feel free to reach out via the form below:
