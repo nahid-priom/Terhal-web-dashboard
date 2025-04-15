@@ -36,17 +36,47 @@ const ContactForm = ({ locale }: ContactFormProps) => {
 
     const onSubmit = async (data: ICreateContactUs) => {
         setIsLoading(true);
+        // Validation checks
+        if (!data.name) {
+            toast({
+                title: locale === 'en' ? 'Error' : 'خطأ',
+                description: locale === 'en' ? 'Name is required.' : 'الاسم مطلوب.',
+                variant: 'error',
+            });
+            setIsLoading(false);
+            return;
+        }
+        if (!data.email || !/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/.test(data.email)) {
+            toast({
+                title: locale === 'en' ? 'Error' : 'خطأ',
+                description: locale === 'en' ? 'Valid email is required.' : 'البريد الإلكتروني الصحيح مطلوب.',
+                variant: 'error',
+            });
+            setIsLoading(false);
+            return;
+        }
+        if (!data.message || data.message.length < 10) {
+            toast({
+                title: locale === 'en' ? 'Error' : 'خطأ',
+                description: locale === 'en' ? 'Message must be at least 10 characters long.' : 'يجب أن تكون الرسالة 10 أحرف على الأقل.',
+                variant: 'error',
+            });
+            setIsLoading(false);
+            return;
+        }
         try {
             await contactUsApi.createContactUs(data);
+
             toast({
                 title: locale === 'en' ? 'Success' : 'نجاح',
                 description: locale === 'en'
                     ? 'Your message has been sent successfully'
                     : 'تم إرسال رسالتك بنجاح',
-                variant: 'default',
+                variant: 'success',
             });
             form.reset();
         } catch (error) {
+            console.error('Error submitting contact form:', error);
             toast({
                 title: locale === 'en' ? 'Error' : 'خطأ',
                 description: locale === 'en'

@@ -4,8 +4,6 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect } from 'react';
 
 import { usePublicOffers } from '@/components/hooks/offers/usePublicOffer';
-import Footer from '@/components/unauth/common/landing/Footer';
-import HeaderSite from '@/components/unauth/common/landing/Header';
 import HeroSection from '@/components/unauth/common/landing/HeroSection';
 import JoinUsSection from '@/components/unauth/common/landing/JoinUsSection';
 import OffersSection from '@/components/unauth/common/landing/OffersSection';
@@ -22,7 +20,7 @@ export default function LandingWrap({ locale }: { locale: string }) {
 
   return (
     <>
-      <HeaderSite locale={locale} />
+      {/* <HeaderSite locale={locale} /> */}
       <HeroSection
         titleLine1={t('landing.titleLine1')}
         titleLine2={t('landing.titleLine2')}
@@ -36,7 +34,7 @@ export default function LandingWrap({ locale }: { locale: string }) {
         seeMoreText={t('landing.seeMore')}
       />
       <JoinUsSection joinUsText={t('landing.joinUs')} des={t('landing.substitute')} />
-      <Footer locale={locale} t={t} />
+      {/* <Footer locale={locale} t={t} /> */}
     </>
   );
 }

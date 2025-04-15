@@ -1,9 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { IRequestSchema } from "@/apis/request";
 import { Airplane, RoundTrip } from "@/components/icons";
+import { Button } from "@/components/common/button";
 
 
 
@@ -20,29 +20,29 @@ export default function useColumnEsim(
         {
           accessorKey: "destination",
           header: t("components.table.fields.destination"),
-          cell: ({ row }) => (
+          cell: ({ row }: { row: { original: IRequestSchema } }) => (
             <div className="flex items-center justify-between gap-2">
               {(row.original.offerType === "flightOnly" ||
                 row.original.offerType === "fullPackage") && (
                   <>
                     {locale === "ar"
-                      ? row?.original?.from?.labelAr
-                      : row?.original?.from?.label}
+                      ? `${row?.original?.from?.labelAr}/${row?.original?.from?.country?.labelAr}`
+                      : `${row?.original?.from?.label}/${row?.original?.from?.country?.label}`}
                     {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
                   </>
                 )}
 
               {locale === "ar"
-                ? row?.original?.to?.labelAr
-                : row?.original?.to?.label}
+                ? `${row?.original?.to?.labelAr}/${row?.original?.to?.country?.labelAr}`
+                : `${row?.original?.to?.label}/${row?.original?.to?.country?.label}`}
             </div>
           ),
           enableSorting: false,
         },
         {
-          accessorKey: "responseStatus",
-          header: t("components.table.fields.status"),
-          cell: ({ row }) => {
+          accessorKey: "requestStatus",
+          header: t("components.table.fields.request_status"),
+          cell: ({ row }: { row: { original: IRequestSchema } }) => {
             const { status } = row.original;
 
             let bgColor = "bg-[#12284A]"; // Default for "responded"
@@ -71,121 +71,49 @@ export default function useColumnEsim(
           },
           enableSorting: false,
         },
-        {
-          accessorKey: "requestDate",
-          header: t("components.table.fields.requestDate"),
-          cell: ({ row }) => (
-            <div>
-              {dateWithMonthFormatterLocale(
-                (row.original.createdAt ?? new Date()) as unknown as Date,
-                locale
-              )}
-            </div>
-          ),
-          enableSorting: false,
-        },
-        {
-          accessorKey: "expireDate",
-          header: t("components.table.fields.expireDate"),
-          cell: ({ row }) => (
-            <div>
-              {row.original.expireDate
-                ? dateWithMonthFormatterLocale(
-                  row.original.expireDate as unknown as Date,
-                  locale
-                )
-                : "-"}
-            </div>
-          ),
-          enableSorting: false,
-        },
-        {
-          accessorKey: "offerType",
-          header: t("components.table.fields.package_type"),
-          cell: ({ row }) => (
-            <div>
-              {row.original.offerType === "hotelOnly" && (
-                <div>{t("components.table.fields.only_hotel")}</div>
-              )}
-              {row.original.offerType === "flightOnly" && (
-                <div>{t("components.table.fields.only_flight")}</div>
-              )}
-              {row.original.offerType === "fullPackage" && (
-                <div>{t("components.table.fields.full_package")}</div>
-              )}
-            </div>
-          ),
-          enableSorting: false,
-        },
-        {
-          accessorKey: "travelers",
-          header: t("components.table.fields.travelers"),
-          cell: ({ row }) => (
-            <div className="flex gap-2">
-              {row.original.travelers.adult &&
-                row.original.travelers.adult > 0 ? (
-                <div className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]">
-                  {row.original.travelers.adult}{" "}
-                  {t("components.table.fields.adult_type")}
-                </div>
-              ) : null}
 
-              {row.original.travelers.children &&
-                row.original.travelers.children > 0 ? (
-                <div className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]">
-                  {row.original.travelers.children}{" "}
-                  {t("components.table.fields.children_type")}
-                </div>
-              ) : null}
-
-              {row.original.travelers.infant &&
-                row.original.travelers.children > 0 ? (
-                <div className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]">
-                  {row.original.travelers.infant}{" "}
-                  {t("components.table.fields.infant_type")}
-                </div>
-              ) : null}
-            </div>
-          ),
-          enableSorting: false,
-        },
-
-        {
-          accessorKey: "responseCount",
-          header: t("components.table.fields.responseCount"),
-          cell: ({ row }) => (
-            <div>
-              {row.original.responseCount > 0
-                ? t("components.table.fields.yes")
-                : t("components.table.fields.no")}
-            </div>
-          ),
-          enableSorting: false,
-        },
         {
           accessorKey: "user",
           header: t("components.table.fields.customer"),
-          cell: ({ row }) => (
+          cell: ({ row }: { row: { original: IRequestSchema } }) => (
             <div>
               {row.original.user.firstName} {row.original.user.lastName}
             </div>
           ),
           enableSorting: false,
         },
+
+
         {
-          accessorKey: "description",
-          size: 200,
-          header: t("components.table.fields.customerNote"),
-          cell: ({ row }) => (
-            <div
-              className="max-w-[200px] truncate"
-              title={row.original.description}
-            >
-              {row.original.description}
+          accessorKey: "customerEmail",
+          header: t("components.table.fields.customerEmail"),
+          cell: ({ row }: { row: { original: IRequestSchema } }) => (
+            <div>
+              {row.original.user.email}
             </div>
           ),
           enableSorting: false,
-        }
+        },
+
+        {
+          accessorKey: "action",
+          header: () => <div className="text-left"></div>,
+          cell: ({ row }: { row: { original: IRequestSchema } }) => {
+            const handleMarkAsResponded = () => {
+              // Logic to mark the request as responded
+              console.log(`Marking request ${row.original.id} as responded`);
+            };
+
+            return (
+              <div className="relative">
+                <Button variant="outline" onClick={handleMarkAsResponded}>
+                  {t("components.table.fields.markAsResponded")}
+                </Button>
+              </div>
+            );
+          },
+          enableSorting: false,
+        },
       ] as ColumnDef<IRequestSchema>[],
     [locale] // Add dependencies
   );
