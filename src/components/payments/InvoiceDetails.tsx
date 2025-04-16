@@ -301,7 +301,7 @@ export default function InvoiceDetails({
                 </table>
               </div>
             ) : (
-              <p className="mt-2 text-gray-500">No transactions available.</p>
+              <p className="mt-2 text-gray-500">{t("components.table.emptyMessage")}</p>
             )}
           </div>
         </div>
