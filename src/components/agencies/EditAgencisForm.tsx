@@ -77,17 +77,17 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   useEffect(() => {
     if (agency) {
       reset({
-        agencyName: agency.agencyName || '',
-        avatar: agency.avatar.filePath || '',
-        email: agency.email || '',
-        description: agency.description || '',
-        banner: agency.banner.filePath || '',
-        phone: agency.phone || '',
+        agencyName: agency?.agencyName || '',
+        avatar: agency?.avatar?.filePath || '',
+        email: agency?.email || '',
+        description: agency?.description || '',
+        banner: agency?.banner?.filePath || '',
+        phone: agency?.phone || '',
       });
-      setImage(agency.avatar.filePath || '');
-      setAvatar(agency.avatar.filePath || '');
-      setBanner(agency.banner.filePath || '');
-      setBannerImage(agency.banner.filePath || '');
+      setImage(agency?.avatar?.filePath || '');
+      setAvatar(agency?.avatar?.filePath || '');
+      setBanner(agency?.banner?.filePath || '');
+      setBannerImage(agency?.banner?.filePath || '');
     }
   }, [agency, reset]);
 
