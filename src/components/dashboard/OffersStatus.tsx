@@ -1,22 +1,23 @@
 import React from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import { useOfferByStatus } from "@/components/hooks/statistics/useOfferByStatus";
+import { useTranslations } from "next-intl";
 
 const COLORS = ["#5E9EA6", "#9DC4C8"];
 
 export const OffersStatus = () => {
   const { data: offerByStatus } = useOfferByStatus();
-  
+  const t = useTranslations('translations');
   // Transform the object into an array format for the pie chart
   const chartData = offerByStatus ? [
-    { name: "Active", value: offerByStatus.active },
-    { name: "Deactive", value: offerByStatus.deactive }
+    { name: t('pages.dashboard.active'), value: offerByStatus.active },
+    { name: t('pages.dashboard.deactive'), value: offerByStatus.deactive }
   ] : [];
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm h-full border border-[#E4E7EC] flex flex-col items-center">
       <div className="flex w-full justify-start">
-        <h2 className="text-xl font-semibold mb-2">Offers status</h2>
+        <h2 className="text-xl font-semibold mb-2">{t("pages.dashboard.offers_status")}</h2>
       </div>
 
       <div

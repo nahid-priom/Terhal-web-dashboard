@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useTopViewedOffers } from "../hooks/statistics/useTopViewedOffers";
+import { useTranslations } from "next-intl";
 
 interface OfferData {
   offerId: string;
@@ -12,16 +13,16 @@ interface OfferData {
 
 export function TopOffers() {
   const { topViewedOffers } = useTopViewedOffers();
-
+  const t = useTranslations('translations');
   const maxScore = topViewedOffers?.length
     ? Math.max(...topViewedOffers.map((offer: OfferData) => offer?.viewCount))
     : 0;
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm h-full border border-[#E4E7EC]">
-      <h2 className="text-xl font-semibold mb-2">Top offers</h2>
+      <h2 className="text-xl font-semibold mb-2">{t("pages.dashboard.top_offers")}</h2>
       <p className="text-gray-500 text-sm mb-8">
-        Here is an indicator of the rings considered for the top countries
+        {t("pages.dashboard.top_offers_description")}
       </p>
 
       <div className="space-y-6">

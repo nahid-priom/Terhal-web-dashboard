@@ -56,7 +56,7 @@ export function TabSection({
           </button>
         </div>
 
-        <div>Date picker</div>
+        {/* <div>Date picker</div> */}
       </div>
 
       <motion.div
