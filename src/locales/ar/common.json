@@ -113,6 +113,21 @@
       }
     },
     "pages": {
+      "dashboard": {
+        "active_requests": "الطلبات النشطة",
+        "total_responses": "إجمالي الردود",
+        "all_offers": "جميع العروض",
+        "completed_responses": "الردود المكتملة",
+        "completed": "مكتمل",
+        "top_offers": "العروض الأكثر مشاهدة",
+        "top_offers_description": "هذا هو المؤشر الذي يعتمد على الدوائر المعتمدة للعروض الأكثر مشاهدة",
+        "12months": "12 شهر",
+        "30days": "30 يوم",
+        "7days": "7 أيام",
+        "offers_status": "حالة العروض",
+        "active": "نشط",
+        "deactive": "غير نشط"
+      },
       "offer": {
         "title": "جميع العروض",
         "offer_info": "معلومات العرض",

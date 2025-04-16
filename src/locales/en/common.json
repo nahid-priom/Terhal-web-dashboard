@@ -113,6 +113,22 @@
       }
     },
     "pages": {
+      "dashboard": {
+        "active_requests": "Active requests",
+        "total_responses": "Total responses",
+        "all_offers": "All offers",
+        "completed_responses": "Completed responses",
+        "completed": "completed",
+        "top_offers": "Top offers",
+        "top_offers_description": "Here is an indicator of the rings considered for the top countries",
+        "top_offers_view_count": "View count",
+        "12months": "12 months",
+        "30days": "30 days",
+        "7days": "7 days",
+        "offers_status": "Offers status",
+        "active": "Active",
+        "deactive": "Deactive"
+      },
       "offer": {
         "title": "All Offers",
         "offer_info": "Offer Info",
