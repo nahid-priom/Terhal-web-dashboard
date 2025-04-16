@@ -1,10 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useToast } from "@/components/hooks/common/use-toast";
-import { Eye } from "@/components/icons";
 import { useContactUs } from "./usecontactUs";
 import { ContactUsListDataSchema } from "@/apis/contactUs";
 
@@ -42,19 +40,7 @@ export default function useContactUsColumns({ locale }: UseContactUsColumnsProps
         cell: ({ row: { original } }) => <span>{original.message}</span>,
         enableSorting: false,
       },
-      {
-        id: "actions",
-        header: () => <div className="text-left" />,
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3">
-            <Link href={`/${locale}/panel/agencies/${row.original.id}`}>
-              <Eye />
-            </Link>
 
-          </div>
-        ),
-        enableSorting: false,
-      },
     ],
     [t, locale, contactUsQuery, toast, pathname]
   );
