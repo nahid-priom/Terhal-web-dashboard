@@ -183,7 +183,9 @@
         "no_subscription": "ليس لديك أي اشتراك"
       },
       "contact_us": {
-        "title": "تواصل معنا"
+        "title": "تواصل معنا",
+        "contact_us_information": "معلومات تواصل معنا",
+        "contact_us_detail": "تفاصيل تواصل معنا"
       },
       "eSIM": {
         "title": "طلبات الايسيم"
