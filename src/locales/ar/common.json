@@ -445,6 +445,8 @@
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
+      "emailIsRequired": "البريد الإلكتروني مطلوب",
+      "messageIsRequired": "الرسالة مطلوبة",
       "priceForAdultIsRequired": "سعر البالغ مطلوب",
       "priceForChildrenIsRequired": "سعر الأطفال مطلوب",
       "priceForInfantIsRequired": "سعر الرضيع مطلوب",
