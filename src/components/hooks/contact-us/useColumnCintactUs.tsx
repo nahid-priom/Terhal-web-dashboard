@@ -3,9 +3,10 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useToast } from "@/components/hooks/common/use-toast";
-import { useContactUs } from "./usecontactUs";
 import { ContactUsListDataSchema } from "@/apis/contactUs";
-
+import Link from "next/link";
+import { Eye } from "@/components/icons";
+import { useContactsUs } from "./useContactsUs";
 
 
 
@@ -19,7 +20,7 @@ export default function useContactUsColumns({ locale }: UseContactUsColumnsProps
   const pathname = usePathname();
 
 
-  const contactUsQuery = useContactUs();
+  const contactUsQuery = useContactsUs();
 
   const columns = useMemo<ColumnDef<ContactUsListDataSchema>[]>(
     () => [
@@ -37,10 +38,27 @@ export default function useContactUsColumns({ locale }: UseContactUsColumnsProps
       {
         accessorKey: "message",
         header: t("components.table.fields.message"),
-        cell: ({ row: { original } }) => <span>{original.message}</span>,
+        cell: ({ row: { original } }) => (
+          <span title={original.message}>
+            {original.message.length > 100
+              ? `${original.message.substring(0, 100)}...`
+              : original.message}
+          </span>
+        ),
         enableSorting: false,
       },
-
+      {
+        id: "actions",
+        header: () => <div className="text-left" />,
+        cell: ({ row: { original } }) => (
+          <div className="flex items-center gap-2">
+            <Link href={`/${locale}/panel/contact-us/${original.id}`}>
+              <Eye className="h-5 w-5 cursor-pointer text-gray-600 hover:text-gray-900" />
+            </Link>
+          </div>
+        ),
+        enableSorting: false,
+      },
     ],
     [t, locale, contactUsQuery, toast, pathname]
   );

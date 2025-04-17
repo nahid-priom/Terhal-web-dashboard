@@ -2,9 +2,8 @@
 import React, { useState } from "react";
 import { SortingState } from "@tanstack/react-table";
 import BaseTable from "../panel/BaseTable";
-import { useContactUs } from "../hooks/contact-us/usecontactUs";
 import useContactUsColumns from "../hooks/contact-us/useColumnCintactUs";
-
+import { useContactsUs } from "../hooks/contact-us/useContactsUs";
 interface ContactUsTableProps {
   locale: string;
 }
@@ -21,7 +20,7 @@ export default function ContactUsTable({ locale }: ContactUsTableProps) {
 
 
 
-  const { data: contactUsData, isLoading } = useContactUs({
+  const { data: contactUsData, isLoading } = useContactsUs({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
