@@ -184,7 +184,9 @@
         "no_subscription": "You don't have any subscription"
       },
       "contact_us": {
-        "title": "Contact Us"
+        "title": "Contact Us",
+        "contact_us_information": "Contact Us Information",
+        "contact_us_detail": "Contact Us Detail"
       },
       "eSIM": {
         "title": "eSIM Requests"

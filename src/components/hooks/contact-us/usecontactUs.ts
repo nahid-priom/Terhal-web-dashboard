@@ -1,52 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
+
+import type { IContactUsSchema } from '@/apis/contactUs';
 import axiosInstance from '@/libs/axiosInstance';
 import ContactUs from '@/apis/contactUs';
 
-import type { IGetContactUsListResp } from '@/apis/contactUs';
-
 const contactUsApi = new ContactUs(axiosInstance);
 
-interface UseContactUsOptions {
-  page?: number;
-  take?: number;
-  searchTerm?: string;
-  all?: boolean;
-  sortBy?: string;
-  order?: 'ASC' | 'DESC';
-}
-
-export function useContactUs({
-  page = 1,
-  take = 10,
-  searchTerm = '',
-  all = false,
-  sortBy,
-  order = 'ASC',
-}: UseContactUsOptions = {}) {
-  return useQuery<
-    IGetContactUsListResp,
-    Error,
-    IGetContactUsListResp,
-    readonly [string, number, number, string, boolean, string?, string?]
-  >({
-    queryKey: ['contact-us', page, take, searchTerm, all, sortBy, order] as const,
+export function useContactUs(id?: string) {
+  return useQuery<IContactUsSchema, Error, IContactUsSchema, readonly [string, string | undefined]>({
+    queryKey: ['contact-us', id] as const,
     queryFn: async () => {
-      const body: any = {
-        pagination: { page, take, all },
-        filters: [],
-        sort: sortBy ? { sortBy, order } : undefined,
-      };
-
-      if (searchTerm) {
-        body.searchTerm = searchTerm;
+      if (!id) {
+        throw new Error('No contact-us ID provided');
       }
-
-    
-
-      const resp = await contactUsApi.getContactUsList(body);
-      return resp.data;
+      const resp = await contactUsApi.getContactUsById(id);
+      return resp.data.data;
     },
-    staleTime: 0,
-    retry: 3,
+    enabled: Boolean(id),
   });
 }

@@ -31,7 +31,7 @@ const FloatingTextAreaField: React.FC<FloatingTextAreaFieldProps> = ({
             <FloatingTextArea
                 label={label}
                 placeholder={placeholder}
-                error={error?.message}
+                error={error?.message || error}
                 locale={locale}
                 rows={rows}
                 disabled={disabled}
