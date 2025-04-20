@@ -415,7 +415,10 @@
           "customerEmail": "Customer Email",
           "totalRequests": "Total Requests",
           "paidRequests": "Paid Requests",
-          "paidOfferInvoices": "Paid Offer Invoices"
+          "paidOfferInvoices": "Paid Offer Invoices",
+          "requested": "Requested",
+          "pending": "Pending",
+          "done": "Done"
         },
         "emptyMessage": "No data available"
       }
