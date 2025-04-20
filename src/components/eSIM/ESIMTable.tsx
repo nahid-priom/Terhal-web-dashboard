@@ -73,7 +73,6 @@ export default function ESIMTable({ locale }: { locale: string }) {
     { label: t("components.table.fields.all"), value: "" },
     { label: t("components.table.fields.requested"), value: "REQUESTED" },
     { label: t("components.table.fields.pending"), value: "PENDING" },
-    { label: t("components.table.fields.paid"), value: "PAID" },
     { label: t("components.table.fields.done"), value: "DONE" },
   ];
 
