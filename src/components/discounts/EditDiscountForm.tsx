@@ -36,7 +36,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
   const form = useForm({
     resolver: yupResolver(CreateDiscountSchema(t)),
     defaultValues: {
-      type: 'percentage',
+      type: discount?.type || 'percentage',
       code: '',
       percentageValue: 0,
       fixedAmount: 0,
@@ -50,20 +50,6 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
   const watchType = form.watch('type');
 
   console.log(watchType);
-  useEffect(() => {
-    if (discount) {
-      form.reset({
-        type: discount.type,
-        code: discount.code,
-        percentageValue: discount.percentageValue,
-        fixedAmount: discount.fixedAmount,
-        minimumPurchaseAmount: discount.minimumPurchaseAmount,
-        maximumDiscountAmount: discount.maximumDiscountAmount,
-        expiresAt: new Date(discount.expiresAt),
-        maxUsage: discount.maxUsage
-      });
-    }
-  }, [discount, form]);
 
   const onSubmit = async (data: any) => {
     try {
@@ -75,6 +61,22 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
     }
   };
 
+  useEffect(() => {
+    if (discount) {
+      form.reset({
+        type: discount.type || 'percentage',
+        code: discount.code,
+        percentageValue: discount.percentageValue,
+        fixedAmount: discount.fixedAmount,
+        minimumPurchaseAmount: discount.minimumPurchaseAmount,
+        maximumDiscountAmount: discount.maximumDiscountAmount,
+        expiresAt: new Date(discount.expiresAt),
+        maxUsage: discount.maxUsage
+      });
+    }
+  }, [discount, form]);
+
+  console.log(form.getValues());
   if (!discount) {
     return <div>Loading...</div>;
   }
