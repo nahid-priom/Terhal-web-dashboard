@@ -9,17 +9,21 @@ export function useDiscounts(params: {
   searchTerm?: string;
    sortBy?: string;
   order?: 'ASC' | 'DESC';
+  status?: string;
 }) {
    const body: any = {
     pagination: { page: params.page || 1, take: params.take || 10, all: false },
     filters: [],
     sort: params.sortBy ? { sortBy: params.sortBy, order: params.order || 'ASC' } : undefined,
+  
   };
 
   if (params.searchTerm) {
     body.searchTerm = params.searchTerm;
   }
-
+  if (params.status) {
+    body.filters.push({ field: 'status', value: params.status });
+  }
   return useQuery({
     queryKey: ['discounts', body],
     queryFn: () => discountsService.getList(body).then(res => res.data),

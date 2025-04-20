@@ -61,11 +61,6 @@ export default function useDiscountColumns(locale: string) {
           cell: ({ row }) => row.original.maximumDiscountAmount || '-',
         },
         {
-          accessorKey: "status",
-          header: t("components.table.fields.status"),
-          enableSorting: false,
-        },
-        {
           accessorKey: "expiresAt",
           header: t("components.table.fields.expireDate"),
           enableSorting: false,
@@ -81,6 +76,29 @@ export default function useDiscountColumns(locale: string) {
           header: t("components.table.fields.max_usage"),
           enableSorting: false,
           cell: ({ row }) => row.original.maxUsage || t("common.message.unlimited"),
+        },
+        {
+          accessorKey: "status",
+          header: t("components.table.fields.status"),
+          enableSorting: false,
+          cell: ({ row }) => {
+            const status = row.original.status as 'active' | 'inactive' | 'expired';
+            const statusStyles: Record<'active' | 'inactive' | 'expired', string> = {
+              active: "bg-green-100 text-green-800 border-green-200",
+              inactive: "bg-gray-100 text-gray-800 border-gray-200",
+              expired: "bg-red-100 text-red-800 border-red-200",
+            };
+            const statusTranslations = {
+              active: t("pages.dashboard.active"),
+              inactive: t("pages.dashboard.deactive"),
+              expired: t("common.status.expired"),
+            };
+            return (
+              <span className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${statusStyles[status]}`}>
+                {statusTranslations[status]}
+              </span>
+            );
+          },
         },
         {
           id: "actions",

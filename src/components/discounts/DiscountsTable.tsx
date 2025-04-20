@@ -5,13 +5,17 @@ import type { SortingState } from "@tanstack/react-table";
 import BaseTable from "../panel/BaseTable";
 import { useDiscounts } from "../hooks/discounts/useDiscounts";
 import useColumnDiscounts from "../hooks/discounts/useColumnDiscounts";
+import { useTranslations } from "next-intl";
+import { StatusFilter } from "../common/statusFilter";
 
 export default function DiscountsTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
+    status: "",
   });
   const [sorting, setSorting] = useState<SortingState>([]);
+  const t = useTranslations("translations");
 
   // Convert sorting to API format (asc/desc → ASC/DESC)
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
@@ -23,6 +27,7 @@ export default function DiscountsTable({ locale }: { locale: string }) {
     searchTerm: searchParams.searchTerm,
     sortBy: apiSortBy,
     order: apiSortOrder,
+    status: searchParams.status,
   });
 
   const handleNextPage = () => {
@@ -55,8 +60,28 @@ export default function DiscountsTable({ locale }: { locale: string }) {
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
+  const handleStatusChange = (status: string) => {
+    setSearchParams((prev) => ({ ...prev, status }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const statusOptions = [
+    { label: t("components.table.fields.all"), value: "" },
+    { label: "Active", value: "ACTIVE" },
+    { label: "Inactive", value: "INACTIVE" },
+    { label: "Expired", value: "EXPIRED" },
+  ];
+
+
   return (
     <div className="px-6 py-9">
+      <StatusFilter
+        title={t("components.table.fields.filter_by_status")}
+        status={searchParams.status}
+        setStatus={handleStatusChange}
+        options={statusOptions}
+      />
+
       <BaseTable
         columns={columns}
         dateFilter={false}

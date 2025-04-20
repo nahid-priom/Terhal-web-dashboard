@@ -113,7 +113,9 @@
         "paid" : "Paid",
         "cancelled" : "Cancelled",
         "refunded" : "Refunded",
-        "expired": "Expired"
+        "expired": "Expired",
+        "active": "Active",
+        "inactive": "Inactive"
       }
     },
     "pages": {
@@ -355,6 +357,8 @@
           "filter_by_agency": "Filter By Agency",
           "transactionID": "Transaction ID",
           "amount": "Amount",
+          "discountAmount": "Discount Amount",
+          "finalAmount": "Final Amount",
           "customer": "Customer",
           "status": "Status",
           "invoiceID" : "Invoice ID",

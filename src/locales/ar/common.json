@@ -113,7 +113,9 @@
         "paid": "مدفوع",
         "cancelled": "ملغى",
         "refunded": "مسترد",
-        "expired": "منتهي الصلاحية"
+        "expired": "منتهي الصلاحية",
+        "active": "نشط",
+        "inactive": "غير نشط"
       }
     },
     "pages": {
@@ -353,6 +355,8 @@
           "filter_by_agency": "تصفية حسب الوكالة",
           "transactionID": "معرف المعاملة",
           "amount": "المبلغ",
+          "discountAmount": "مبلغ الخصم",
+          "finalAmount": "المبلغ النهائي",
           "customer": "العميل",
           "status": "الحالة",
           "invoiceID": "معرف الفاتورة",
