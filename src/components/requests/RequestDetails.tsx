@@ -89,6 +89,15 @@ export default function RequestDetails({
   };
 
   const handleResponseClick = (e: React.MouseEvent) => {
+    if (request?.status === "paid") {
+      e.preventDefault();
+      toast({
+        variant: "error",
+        description: "Cannot respond to a paid request",
+      });
+      return;
+    }
+
     if (role === "agency" && agencyPermissions && !agencyPermissions.canRespondToRequests) {
       e.preventDefault();
       toast({
@@ -100,6 +109,15 @@ export default function RequestDetails({
   };
 
   const handleEditResponseClick = (e: React.MouseEvent) => {
+    if (request?.status === "paid") {
+      e.preventDefault();
+      toast({
+        variant: "error",
+        description: "Cannot edit a paid request",
+      });
+      return;
+    }
+
     if (role === "agency" && agencyPermissions && !agencyPermissions.canEditResponse) {
       e.preventDefault();
       toast({
@@ -126,7 +144,7 @@ export default function RequestDetails({
             {t("components.table.fields.customerRequest")}
           </div>
 
-          {request?.status !== "expired" && request?.status !== "closed" && (
+          {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
             <>
               {(!responses || responses.length === 0) && role === "agency" && !isPermissionsLoading && (
                 <Link
@@ -147,7 +165,7 @@ export default function RequestDetails({
         </div>
       </div>
 
-      {request?.status !== "expired" && request?.status !== "closed" && (
+      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
         <>
           {(!responses || responses.length === 0) && role === "agency" && (
             <div className="my-3">
@@ -185,6 +203,7 @@ export default function RequestDetails({
 
                   <Link
                     href={`/${locale}/panel/requests/${requestId}/response/new`}
+                    onClick={handleResponseClick}
                   >
                     <Button className="bg-[#497D83]" size="xl">
                       {t("common.buttons.respondToIt")}
@@ -208,7 +227,8 @@ export default function RequestDetails({
               </div>
               {role === "agency" &&
                 request?.status !== "expired" &&
-                request?.status !== "closed" && (
+                request?.status !== "closed" &&
+                request?.status !== "paid" && (
                   <div className="flex flex-row flex-wrap items-center justify-center gap-3">
                     <Link
                       href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
