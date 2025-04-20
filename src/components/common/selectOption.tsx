@@ -82,14 +82,16 @@ const SelectOption = <T,>({
             <FormControl>
               <Select
                 onValueChange={(value) => {
-                  field.onChange(value);
-                  const selectedItem = options.find(item => String(item[valueKey]) === value);
+                  if (value) {  // Only set if value is not empty
+                    field.onChange(value);
+                    const selectedItem = options.find(item => String(item[valueKey]) === value);
 
-                  if (onSelect) {
-                    onSelect(value, selectedItem);
-                  }
-                  if (onFetchAdditionalData) {
-                    onFetchAdditionalData(value, selectedItem);
+                    if (onSelect) {
+                      onSelect(value, selectedItem);
+                    }
+                    if (onFetchAdditionalData) {
+                      onFetchAdditionalData(value, selectedItem);
+                    }
                   }
                 }}
                 value={String(field.value || '')}
