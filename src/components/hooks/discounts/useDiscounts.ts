@@ -22,7 +22,7 @@ export function useDiscounts(params: {
     body.searchTerm = params.searchTerm;
   }
   if (params.status) {
-    body.filters.push({ field: 'status', value: params.status });
+    body.filters.push({ field: 'status', value: params.status, operation: 'equal' });
   }
   return useQuery({
     queryKey: ['discounts', body],
