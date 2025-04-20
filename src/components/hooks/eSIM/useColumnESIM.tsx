@@ -31,23 +31,23 @@ export default function useColumnEsim(
           enableSorting: true,
         },
         {
-          accessorKey: "status",
+          accessorKey: "esimStatus",
           header: t("components.table.fields.request_status"),
           cell: ({ row }: { row: { original: IInvoice } }) => {
-            const { status } = row.original;
+            const { esimStatus } = row.original;
 
             let bgColor = "bg-[#12284A]"; // Default for "responded"
-            let label = t("components.table.fields.responded");
+            let label = t("components.table.fields.requested");
 
-            if (status === "PENDING") {
+            if (esimStatus === "PENDING") {
               bgColor = "bg-[#5E9EA6]";
-              label = t("components.table.fields.not-responded");
-            } else if (status === "PAID") {
+              label = t("components.table.fields.pending");
+            } else if (esimStatus === "PAID") {
               bgColor = "bg-green-500";
               label = t("components.table.fields.paid");
-            } else if (status === "DONE") {
+            } else if (esimStatus === "DONE") {
               bgColor = "bg-gray-500";
-              label = t("components.table.fields.closed");
+              label = t("components.table.fields.done");
             }
 
             return (
