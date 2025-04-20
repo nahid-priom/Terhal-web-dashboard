@@ -29,9 +29,6 @@ export default function RequestProfile({
   const t = useTranslations("translations");
   const { data: request } = useRequest(requestId);
   const { data: requestLog } = useRequestLog(request?.user?.id);
-  const totalRequests = requestLog?.totalRequests ?? 0;
-  const paidRequests = requestLog?.paidRequests ?? 0;
-  const paidOfferInvoices = requestLog?.paidOfferInvoices ?? 0;
   // For traveler types
   const adultCount = request?.travelers?.adult ?? 0;
   const childCount = request?.travelers?.children ?? 0;
@@ -303,7 +300,7 @@ export default function RequestProfile({
             {t("components.table.fields.totalRequests")}
           </div>
           <div className="text-lg font-medium text-[#3F3F46]">
-            {totalRequests}
+            {requestLog?.totalRequests}
           </div>
         </div>
         <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
@@ -311,7 +308,7 @@ export default function RequestProfile({
             {t("components.table.fields.paidRequests")}
           </div>
           <div className="text-lg font-medium text-[#3F3F46]">
-            {paidRequests}
+            {requestLog?.paidRequests}
           </div>
         </div>
         <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
@@ -319,7 +316,7 @@ export default function RequestProfile({
             {t("components.table.fields.paidOfferInvoices")}
           </div>
           <div className="text-lg font-medium text-[#3F3F46]">
-            {paidOfferInvoices}
+            {requestLog?.paidOfferInvoices}
           </div>
         </div>
       </div>

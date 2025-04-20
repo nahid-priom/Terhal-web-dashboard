@@ -16,7 +16,7 @@ export function useRequestLog(id: any) {
     queryKey: ['requestLog', id],
     queryFn: async () => {
       const resp = await statisticsService.getUser(id);
-      return resp.data.data;
+      return resp.data || { totalRequests: 0, paidRequests: 0, paidOfferInvoices: 0 };
     },
     enabled: !!id,
   });

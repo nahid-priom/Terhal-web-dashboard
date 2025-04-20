@@ -5,7 +5,7 @@ import React from "react";
 
 
 import AgencyInfoCard from "../agencies/AgencyInfoCard";
-import { useContactUs } from "../hooks/contact-us/useContactUs";
+import { useContactUs } from "../hooks/contact-us/useContact";
 
 
 interface ContactUsDetailsProps {
