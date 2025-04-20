@@ -24,8 +24,8 @@ export default function useColumnEsim(
           cell: ({ row }: { row: { original: IInvoice } }) => (
             <div className="flex items-center capitalize justify-between gap-2">
               {locale === "ar"
-                ? `${row?.original?.offer?.from?.labelAr} / ${row?.original?.offer?.from?.country?.labelAr}`
-                : `${row?.original?.offer?.from?.label} / ${row?.original?.offer?.from?.country?.label}`}
+                ? `${row?.original?.offer?.to?.labelAr} / ${row?.original?.offer?.to?.country?.labelAr}`
+                : `${row?.original?.offer?.to?.label} / ${row?.original?.offer?.to?.country?.label}`}
             </div>
           ),
           enableSorting: true,
