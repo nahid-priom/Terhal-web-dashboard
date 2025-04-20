@@ -550,10 +550,10 @@ export default function RequestDetails({
                 </div>
                 <div className="flex gap-3">
                   <div className="w-full lg:w-2/4">
-                    <RequestInfoCard
-                      title={t("components.table.fields.note")}
-                      message={response?.description}
-                    />
+                    <div className="w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                      <p className="mb-2 text-sm font-normal text-[#51525C]">{t("components.table.fields.note")}</p>
+                      <p className="text-base font-medium text-[#667085]">{response?.description}</p>
+                    </div>
                   </div>
                 </div>
               </div>
