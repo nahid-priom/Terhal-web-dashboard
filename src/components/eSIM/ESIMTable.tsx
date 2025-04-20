@@ -5,8 +5,11 @@ import BaseTable from "../panel/BaseTable";
 import useColumnEsim from "../hooks/eSIM/useColumnESIM";
 import { useInvoices } from "../hooks/payments/useInvoices";
 import { SortingState } from "@tanstack/react-table";
+import { StatusFilter } from "../common/statusFilter";
+import { useTranslations } from "next-intl";
 
 export default function ESIMTable({ locale }: { locale: string }) {
+  const t = useTranslations("translations");
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
@@ -30,6 +33,7 @@ export default function ESIMTable({ locale }: { locale: string }) {
     order: apiSortOrder,
     needsESim: true,
   });
+
   const handleNextPage = () => {
     if (invoicesData?.meta?.hasNextPage) {
       setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
@@ -44,11 +48,11 @@ export default function ESIMTable({ locale }: { locale: string }) {
 
   const columns = useColumnEsim(locale);
 
-
   const handleSearch = ({ search }: { search: string }) => {
     setSearchParams((prev) => ({ ...prev, searchTerm: search }));
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
+
   const handleSortingChange = (
     updaterOrValue: SortingState | ((old: SortingState) => SortingState)
   ) => {
@@ -60,9 +64,28 @@ export default function ESIMTable({ locale }: { locale: string }) {
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
+  const handleStatusChange = (status: string) => {
+    setSearchParams((prev) => ({ ...prev, status }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const statusOptions = [
+    { label: t("components.table.fields.all"), value: "" },
+    { label: t("components.table.fields.requested"), value: "REQUESTED" },
+    { label: t("components.table.fields.pending"), value: "PENDING" },
+    { label: t("components.table.fields.paid"), value: "PAID" },
+    { label: t("components.table.fields.done"), value: "DONE" },
+  ];
 
   return (
     <div className="px-6 py-9">
+      <StatusFilter
+        title={t("components.table.fields.filter_by_status")}
+        status={searchParams.status}
+        setStatus={handleStatusChange}
+        options={statusOptions}
+      />
+
       <BaseTable
         columns={columns}
         dateFilter={false}

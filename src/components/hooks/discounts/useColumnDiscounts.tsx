@@ -61,10 +61,9 @@ export default function useDiscountColumns(locale: string) {
           cell: ({ row }) => row.original.maximumDiscountAmount || '-',
         },
         {
-          accessorKey: "isActive",
+          accessorKey: "status",
           header: t("components.table.fields.status"),
           enableSorting: false,
-          cell: ({ row }) => row.original.isActive ? t("common.buttons.active") : t("common.buttons.deactive"),
         },
         {
           accessorKey: "expiresAt",

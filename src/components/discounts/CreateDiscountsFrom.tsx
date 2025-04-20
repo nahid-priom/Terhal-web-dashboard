@@ -8,7 +8,6 @@ import { useForm } from 'react-hook-form';
 
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
-import { useToast } from '@/components/hooks/common/use-toast';
 import { useCreateDiscount } from '@/components/hooks/discounts/useCreateDiscount';
 import CreateDiscountSchema from '@/validations/CreateDiscountSchema';
 import SelectOption from '@/components/common/selectOption';
@@ -20,7 +19,6 @@ export default function CreateDiscountForm(props: any) {
   const locale = props.props;
   const t = useTranslations('translations');
   const router = useRouter();
-  const { toast } = useToast();
   const createDiscount = useCreateDiscount();
 
   const discountTypeOptions = [
@@ -47,12 +45,8 @@ export default function CreateDiscountForm(props: any) {
     try {
       await createDiscount.mutateAsync(data);
       router.push(`/${locale}/panel/discounts`);
-    } catch (error) {
-      console.error('Error creating discount:', error);
-      toast({
-        variant: 'error',
-        description: t('common.message.no_permissions'),
-      });
+    } catch (error: any) {
+      console.error('Error creating discount:', error.message);
     }
   };
 

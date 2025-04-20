@@ -413,7 +413,10 @@
           "customerEmail": "البريد الإلكتروني للعميل",
           "totalRequests": "إجمالي الطلبات",
           "paidRequests": "طلبات مدفوعة",
-          "paidOfferInvoices": "فواتير العروض المدفوعة"
+          "paidOfferInvoices": "فواتير العروض المدفوعة",
+          "requested": "طلب",
+          "pending": "قيد الإنتظار",
+          "done": "مكتمل"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
