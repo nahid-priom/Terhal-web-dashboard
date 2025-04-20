@@ -543,7 +543,6 @@ export default function RequestDetails({
                     </div>
                   </div>
                 )}
-
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
                   {t("components.table.fields.anyNote")}
