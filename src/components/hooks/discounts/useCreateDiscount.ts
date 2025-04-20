@@ -25,5 +25,11 @@ export function useCreateDiscount() {
       });
       queryClient.invalidateQueries({ queryKey: ['discount'] });
     },
+    onError: (error: any) => {
+      toast({
+        variant: 'error',
+        description: error.response.data.errors,
+      });
+    },
   });
 }

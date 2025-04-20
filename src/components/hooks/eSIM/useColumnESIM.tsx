@@ -1,7 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { Airplane, RoundTrip } from "@/components/icons";
 import { Button } from "@/components/common/button";
 import { IInvoice } from "@/apis/invoices";
 import { useUpdateEsimStatus } from "../payments/useUpdateEsimStatus";
@@ -24,25 +23,15 @@ export default function useColumnEsim(
           header: t("components.table.fields.destination"),
           cell: ({ row }: { row: { original: IInvoice } }) => (
             <div className="flex items-center capitalize justify-between gap-2">
-              {(row.original?.offer?.offerType === "flightOnly" ||
-                row.original?.offer?.offerType === "fullPackage") && (
-                  <>
-                    {locale === "ar"
-                      ? `${row?.original?.offer?.from?.labelAr} / ${row?.original?.offer?.from?.country?.labelAr}`
-                      : `${row?.original?.offer?.from?.label} / ${row?.original?.offer?.from?.country?.label}`}
-                    {row?.original?.offer?.roundTrip ? <RoundTrip /> : <Airplane />}
-                  </>
-                )}
-
               {locale === "ar"
-                ? `${row?.original?.offer?.to?.labelAr} / ${row?.original?.offer?.to?.country?.labelAr}`
-                : `${row?.original?.offer?.to?.label} / ${row?.original?.offer?.to?.country?.label}`}
+                ? `${row?.original?.offer?.from?.labelAr} / ${row?.original?.offer?.from?.country?.labelAr}`
+                : `${row?.original?.offer?.from?.label} / ${row?.original?.offer?.from?.country?.label}`}
             </div>
           ),
-          enableSorting: false,
+          enableSorting: true,
         },
         {
-          accessorKey: "requestStatus",
+          accessorKey: "status",
           header: t("components.table.fields.request_status"),
           cell: ({ row }: { row: { original: IInvoice } }) => {
             const { status } = row.original;
@@ -50,16 +39,13 @@ export default function useColumnEsim(
             let bgColor = "bg-[#12284A]"; // Default for "responded"
             let label = t("components.table.fields.responded");
 
-            if (status === "not-responded") {
+            if (status === "PENDING") {
               bgColor = "bg-[#5E9EA6]";
               label = t("components.table.fields.not-responded");
-            } else if (status === "expired") {
-              bgColor = "bg-red-500";
-              label = t("components.table.fields.expired");
-            } else if (status === "paid") {
+            } else if (status === "PAID") {
               bgColor = "bg-green-500";
               label = t("components.table.fields.paid");
-            } else if (status === "closed") {
+            } else if (status === "DONE") {
               bgColor = "bg-gray-500";
               label = t("components.table.fields.closed");
             }
@@ -71,7 +57,7 @@ export default function useColumnEsim(
               </div>
             );
           },
-          enableSorting: false,
+          enableSorting: true,
         },
 
         {
@@ -82,7 +68,7 @@ export default function useColumnEsim(
               {row.original.user.firstName} {row.original.user.lastName}
             </div>
           ),
-          enableSorting: false,
+          enableSorting: true,
         },
 
 
@@ -94,7 +80,7 @@ export default function useColumnEsim(
               {row.original.user.email}
             </div>
           ),
-          enableSorting: false,
+          enableSorting: true,
         },
 
         {
@@ -161,7 +147,7 @@ export default function useColumnEsim(
             // Default case (should not happen with the current logic)
             return null;
           },
-          enableSorting: false,
+          enableSorting: true,
         },
       ] as ColumnDef<IInvoice>[],
     [locale] // Add dependencies

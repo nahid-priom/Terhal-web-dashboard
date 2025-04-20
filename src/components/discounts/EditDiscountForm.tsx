@@ -37,6 +37,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
     resolver: yupResolver(CreateDiscountSchema(t)),
     defaultValues: {
       type: 'percentage',
+      code: '',
       percentageValue: 0,
       fixedAmount: 0,
       minimumPurchaseAmount: 0,
@@ -53,6 +54,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
     if (discount) {
       form.reset({
         type: discount.type,
+        code: discount.code,
         percentageValue: discount.percentageValue,
         fixedAmount: discount.fixedAmount,
         minimumPurchaseAmount: discount.minimumPurchaseAmount,
@@ -95,6 +97,27 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
           </div>
 
           <div className="space-y-6">
+            <div>
+              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                {t('components.table.fields.code')}
+              </div>
+              <div className="w-full">
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-full lg:w-1/3">
+                    <FloatingInputField
+                      label={t('components.table.fields.code')}
+                      placeholder=" "
+                      form={form}
+                      name="code"
+                      type="text"
+                      locale={locale}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
                 {t('pages.discounts.discount_type')}

@@ -2,6 +2,7 @@ import * as Yup from 'yup';
 
 const CreateDiscountSchema = (t: (key: any) => any) =>
   Yup.object().shape({
+    code: Yup.string().required(t('validationMessages.isRequired')),
     type: Yup.string().required(t('validationMessages.isRequired')),
     percentageValue: Yup.number().when('type', {
       is: 'percentage',
