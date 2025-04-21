@@ -204,6 +204,7 @@ export interface IInvoiceDetail {
   currency: string;
   status: string;
   gateway: string;
+  discountAmount?: number;
   travelers: {
     id: string;
     adult: number;

@@ -67,9 +67,9 @@ export default function DiscountsTable({ locale }: { locale: string }) {
 
   const statusOptions = [
     { label: t("components.table.fields.all"), value: "" },
-    { label: "Active", value: "active" },
-    { label: "Inactive", value: "inactive" },
-    { label: "Expired", value: "expired" },
+    { label: t("components.table.fields.active"), value: "active" },
+    { label: t("components.table.fields.inactive"), value: "inactive" },
+    { label: t("components.table.fields.expired"), value: "expired" },
   ];
 
 

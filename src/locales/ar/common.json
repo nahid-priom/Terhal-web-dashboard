@@ -420,7 +420,8 @@
           "paidOfferInvoices": "فواتير العروض المدفوعة",
           "requested": "طلب",
           "pending": "قيد الإنتظار",
-          "done": "مكتمل"
+          "done": "مكتمل",
+          "inactive": "غير نشط"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }

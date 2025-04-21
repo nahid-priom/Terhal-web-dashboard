@@ -26,7 +26,7 @@ export function useInvoices(params: {
   }
 
   if (params.status) {
-    body.filters.push({ field: 'status', operation: 'equal', value: params.status });
+    body.filters.push({ field: 'esimStatus', operation: 'equal', value: params.status });
   }
 
   if (params.agencyId) {
