@@ -77,7 +77,7 @@ export default function useColumnEsim(
               {row.original.user.email}
             </div>
           ),
-          enableSorting: true,
+          enableSorting: false,
         },
 
         {
