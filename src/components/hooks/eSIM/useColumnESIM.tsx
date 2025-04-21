@@ -28,7 +28,7 @@ export default function useColumnEsim(
                 : `${row?.original?.offer?.to?.label} / ${row?.original?.offer?.to?.country?.label}`}
             </div>
           ),
-          enableSorting: true,
+          enableSorting: false,
         },
         {
           accessorKey: "esimStatus",
@@ -42,9 +42,6 @@ export default function useColumnEsim(
             if (esimStatus === "PENDING") {
               bgColor = "bg-[#5E9EA6]";
               label = t("components.table.fields.pending");
-            } else if (esimStatus === "PAID") {
-              bgColor = "bg-green-500";
-              label = t("components.table.fields.paid");
             } else if (esimStatus === "DONE") {
               bgColor = "bg-gray-500";
               label = t("components.table.fields.done");
@@ -147,7 +144,7 @@ export default function useColumnEsim(
             // Default case (should not happen with the current logic)
             return null;
           },
-          enableSorting: true,
+          enableSorting: false,
         },
       ] as ColumnDef<IInvoice>[],
     [locale] // Add dependencies
