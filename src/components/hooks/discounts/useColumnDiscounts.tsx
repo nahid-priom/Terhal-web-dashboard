@@ -35,6 +35,16 @@ export default function useDiscountColumns(locale: string) {
           accessorKey: "type",
           header: t("components.table.fields.type"),
           enableSorting: false,
+          cell: ({ row }) => {
+            const type = row.original.type;
+            if (type === 'percentage') {
+              return t("components.table.fields.percentage_value");
+            } else if (type === 'fixed_amount') {
+              return t("components.table.fields.fixed_amount");
+            } else {
+              return '-';
+            }
+          },
         },
         {
           accessorKey: "percentageValue",
