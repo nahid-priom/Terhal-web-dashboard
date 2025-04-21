@@ -422,7 +422,8 @@
           "paidOfferInvoices": "Paid Offer Invoices",
           "requested": "Requested",
           "pending": "Pending",
-          "done": "Done"
+          "done": "Done",
+          "inactive": "Inactive"
         },
         "emptyMessage": "No data available"
       }
