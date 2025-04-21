@@ -59,7 +59,7 @@ export default function DiscountDetails({
     <Dialog>
       <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
         <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
-          <div>Discount</div>
+          <div>{t("pages.discounts.title")}</div>
           <div className="flex flex-row flex-wrap items-center justify-center gap-3">
             <Button variant="outline" onClick={handleEditClick}>
               <Edit />
