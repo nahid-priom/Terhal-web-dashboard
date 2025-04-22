@@ -80,9 +80,10 @@ export default function CreateAgenciesForm({
         router.push(`/${locale}/panel/agencies`);
       }
     } catch (error: any) {
+      console.log(error);
       toast({
         variant: "error",
-        description: error?.response?.data?.error,
+        description: error?.response?.data?.message,
       });
     }
   };

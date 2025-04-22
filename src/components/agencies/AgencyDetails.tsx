@@ -117,7 +117,7 @@ export default function AgencyDetails({
         <div className="flex flex-col space-y-4 p-4">
           <div className="relative  size-[120px] rounded-full border border-gray-200">
             <Image
-              src={agency?.avatar || "/images/no-image-placeholder.jpg"}
+              src={agency?.avatar?.filePath || "/images/no-image-placeholder.jpg"}
               alt="Agency Avatar"
               width={100}
               height={100}
@@ -129,7 +129,7 @@ export default function AgencyDetails({
           <div className="relative  h-[200px] w-full rounded-xl border border-gray-200 bg-gray-200">
             {agency?.banner ? (
               <Image
-                src={agency.banner || "/images/no-image-placeholder.jpg"}
+                src={agency.banner.filePath || "/images/no-image-placeholder.jpg"}
                 alt="Banner upload"
                 layout="fill"
                 objectFit="cover"
