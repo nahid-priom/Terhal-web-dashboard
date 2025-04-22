@@ -1,5 +1,5 @@
 "use client";
-import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
+import { Avatar, AvatarImage } from "@radix-ui/react-avatar";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
@@ -177,12 +177,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
                   <AvatarImage
                     className="size-full rounded-full object-cover"
                     src={
-                      me ? me.avatar?.filePath : "https://github.com/shadcn.png"
+                      me ? me?.avatar?.filePath : "https://github.com/shadcn.png"
                     }
                   />
-                  <AvatarFallback>
-                    {me?.username?.substring(0, 1) || "N/A"}
-                  </AvatarFallback>
+
+
+
                 </Avatar>
                 <div className="w-[9vw]">
                   <p className="text-[16px] font-[600] text-[#344054]">
