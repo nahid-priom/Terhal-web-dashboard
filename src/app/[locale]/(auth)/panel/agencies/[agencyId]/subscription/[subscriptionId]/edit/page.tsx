@@ -2,7 +2,7 @@ import React from "react";
 
 import { Header } from "@/components/common/header";
 import EditAgencySubscriptionsForm from "@/components/subscriptions/EditAgencySubscriptionsForm";
-
+import { useTranslations } from "next-intl";
 interface EditAgencySubscriptionPageProps {
   params: {
     subscriptionId: string;
@@ -13,10 +13,11 @@ interface EditAgencySubscriptionPageProps {
 export default function EditAgencySubscriptionPage({
   params: { subscriptionId, agencyId, locale },
 }: EditAgencySubscriptionPageProps) {
+  const t = useTranslations('translations');
   return (
     <>
       <Header
-        title="Agency subscription"
+        title={t('pages.agency.agency_subscription')}
         locale={locale}
         backLink={`/${locale}/panel/agencies/${agencyId}`}
         type="back"

@@ -46,8 +46,12 @@
         "remove_trend": "إزالة المتجه",
         "remove_newly": "إزالة الجديد",
         "pay": "الدفع",
+        "done": "تم التوقيع",
         "change_to_offline": "تغيير إلى خارج الدائرة",
-        "change_to_online": "تغيير إلى دائرة"
+        "change_to_online": "تغيير إلى دائرة",
+        "mark_as_done": "تم التوقيع",
+        "mark_as_pending": "قيد الانتظار",
+        "mark_as_responded": "تم الرد"  
       },
       "statuses": {
         "success": "ناجح",
@@ -71,7 +75,8 @@
         "no_requests_description": "لا توجد طلبات حاليًا. يرجى إضافة طلب رحلة إلى وكالات السفر لتلقي العروض المناسبة.",
         "message_send": "تم إرسال الرسالة بنجاح.",
         "no_permission": "يمكنك فقط تعديل الاشتراك المعلق",
-        "no_permissions": "ليس لديك صلاحيات"
+        "no_permissions": "ليس لديك صلاحيات",
+        "unlimited": "غير محدود"
       },
       "pagination": {
         "next": "التالي",
@@ -88,7 +93,10 @@
         "settings_label": "الإعدادات",
         "invoice_label": "فاتورة",
         "subscription_label": "الاشتراكات",
-        "chats_label": "المحادثات"
+        "chats_label": "المحادثات",
+        "contact_us_label": "تواصل معنا",
+        "eSIM_label": "طلبات الايسيم",
+        "discounts_label": "الخصومات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -105,10 +113,27 @@
         "paid": "مدفوع",
         "cancelled": "ملغى",
         "refunded": "مسترد",
-        "expired": "منتهي الصلاحية"
+        "expired": "منتهي الصلاحية",
+        "active": "نشط",
+        "inactive": "غير نشط"
       }
     },
     "pages": {
+      "dashboard": {
+        "active_requests": "الطلبات النشطة",
+        "total_responses": "إجمالي الردود",
+        "all_offers": "جميع العروض",
+        "completed_responses": "الردود المكتملة",
+        "completed": "مكتمل",
+        "top_offers": "العروض الأكثر مشاهدة",
+        "top_offers_description": "هذا هو المؤشر الذي يعتمد على الدوائر المعتمدة للعروض الأكثر مشاهدة",
+        "12months": "12 شهر",
+        "30days": "30 يوم",
+        "7days": "7 أيام",
+        "offers_status": "حالة العروض",
+        "active": "نشط",
+        "deactive": "غير نشط"
+      },
       "offer": {
         "title": "جميع العروض",
         "offer_info": "معلومات العرض",
@@ -162,6 +187,28 @@
         "your_subscription_history": "تاريخ الاشتراكات الخاصة بك",
         "no_active_subscription": "ليس لديك أي اشتراك حالي",
         "no_subscription": "ليس لديك أي اشتراك"
+      },
+      "contact_us": {
+        "title": "تواصل معنا",
+        "contact_us_information": "معلومات تواصل معنا",
+        "contact_us_detail": "تفاصيل تواصل معنا"
+      },
+      "eSIM": {
+        "title": "طلبات الايسيم"
+      },
+      "discounts": {
+        "title": "الخصومات",
+        "edit_discount": "تعديل الخصم",
+        "discount_detail": "تفاصيل الخصم",
+        "new_discount": "خصم جديد",
+        "discount_info": "معلومات الخصم",
+        "discount_code": "كود الخصم",
+        "discount_type": "نوع الخصم",
+        "discount_value": "قيمة الخصم",
+        "discount_start_date": "بدء الخصم",
+        "discount_end_date": "انتهاء الخصم",
+        "discount_type_percentage": "نسبة مئوية",
+        "discount_type_fixed": "مبلغ ثابت"
       }
     },
     "components": {
@@ -308,6 +355,8 @@
           "filter_by_agency": "تصفية حسب الوكالة",
           "transactionID": "معرف المعاملة",
           "amount": "المبلغ",
+          "discountAmount": "مبلغ الخصم",
+          "finalAmount": "المبلغ النهائي",
           "customer": "العميل",
           "status": "الحالة",
           "invoiceID": "معرف الفاتورة",
@@ -348,7 +397,31 @@
           "beach_front": "واجهة شاطئية",
           "mountain_area": "منطقة جبلية",
           "garden_view": "إطلالة على الحديقة",
-          "response_from": "رد من"
+          "response_from": "رد من",
+          "name": "الاسم",
+          "message": "الرسالة",
+          "discount_detail": "تفاصيل الخصم",
+          "code": "الكود",
+          "type": "النوع",
+          "percentage_value": "النسبة المئوية",
+          "fixed_amount": "المبلغ الثابت",
+          "minimum_purchase": "الحد الأدنى للشراء",
+          "maximum_discount": "الحد الأقصى للخصم",
+          "usage_count": "عدد الاستخدامات",
+          "max_usage": "الحد الأقصى للاستخدام",
+          "user_status": "حالة المستخدم",
+          "active": "نشط",
+          "deactive": "غير نشط",
+          "markAsResponded": "تم الرد",
+          "request_status": "حالة الطلب",
+          "customerEmail": "البريد الإلكتروني للعميل",
+          "totalRequests": "إجمالي الطلبات",
+          "paidRequests": "طلبات مدفوعة",
+          "paidOfferInvoices": "فواتير العروض المدفوعة",
+          "requested": "طلب",
+          "pending": "قيد الإنتظار",
+          "done": "مكتمل",
+          "inactive": "غير نشط"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       }
@@ -384,6 +457,8 @@
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
+      "emailIsRequired": "البريد الإلكتروني مطلوب",
+      "messageIsRequired": "الرسالة مطلوبة",
       "priceForAdultIsRequired": "سعر البالغ مطلوب",
       "priceForChildrenIsRequired": "سعر الأطفال مطلوب",
       "priceForInfantIsRequired": "سعر الرضيع مطلوب",
@@ -418,7 +493,8 @@
       "phoneNumberIsRequired": "رقم الهاتف مطلوب.",
       "invalidOtp": "يجب أن يتكون رمز OTP من 6 أرقام.",
       "otpIsRequired": "رمز OTP مطلوب.",
-      "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء"
+      "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء",
+      "isRequired": "الحقل مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

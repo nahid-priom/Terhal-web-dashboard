@@ -67,3 +67,6 @@ export { default as Trash } from './svgs/trash.svg';
 export { default as UserPlus } from './svgs/user-plus.svg';
 export { default as WalletMoney } from './svgs/wallet-money.svg';
 export { default as Warning } from './svgs/warning.svg';
+export { default as ContactUs } from './svgs/message-2.svg';
+export { default as ESIM } from './svgs/cpu.svg';
+export { default as Discount } from './svgs/ticket-discount.svg';

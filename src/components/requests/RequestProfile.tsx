@@ -2,7 +2,6 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import React from "react";
-import { useRequest } from "@/components/hooks/requests/useRequest";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import {
   Buliding,
@@ -17,6 +16,8 @@ import {
 
   HotelRating
 } from '@/types/hotelEnums';
+import { useRequestLog } from '@/components/hooks/requests/useRequestLog';
+import { useRequest } from "../hooks/requests/useRequest";
 
 export default function RequestProfile({
   requestId,
@@ -27,6 +28,7 @@ export default function RequestProfile({
 }) {
   const t = useTranslations("translations");
   const { data: request } = useRequest(requestId);
+  const { data: requestLog } = useRequestLog(request?.user?.id);
   // For traveler types
   const adultCount = request?.travelers?.adult ?? 0;
   const childCount = request?.travelers?.children ?? 0;
@@ -292,6 +294,32 @@ export default function RequestProfile({
 
         </div>
       )}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
+          <div className="mb-1 text-base font-normal text-[#667085]">
+            {t("components.table.fields.totalRequests")}
+          </div>
+          <div className="text-lg font-medium text-[#3F3F46]">
+            {requestLog?.totalRequests}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
+          <div className="mb-1 text-base font-normal text-[#667085]">
+            {t("components.table.fields.paidRequests")}
+          </div>
+          <div className="text-lg font-medium text-[#3F3F46]">
+            {requestLog?.paidRequests}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
+          <div className="mb-1 text-base font-normal text-[#667085]">
+            {t("components.table.fields.paidOfferInvoices")}
+          </div>
+          <div className="text-lg font-medium text-[#3F3F46]">
+            {requestLog?.paidOfferInvoices}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

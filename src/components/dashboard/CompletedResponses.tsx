@@ -12,6 +12,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import { useTranslations } from "next-intl";
 
 ChartJS.register(
   CategoryScale,
@@ -33,18 +34,19 @@ interface CompletedResponsesData {
   chartData: ChartDataPoint[];
 }
 
-const periods = [
-  { label: "12 months", value: "12months" },
-  { label: "30 days", value: "30days" },
-  { label: "7 days", value: "7days" },
-];
-
 export function CompletedResponses() {
+  const t = useTranslations('translations');
   const [selectedPeriod, setSelectedPeriod] = useState("30days");
   const [data, setData] = useState<CompletedResponsesData>({
     totalCount: 0,
     chartData: [],
   });
+
+  const periods = [
+    { label: t('pages.dashboard.12months'), value: "12months" },
+    { label: t('pages.dashboard.30days'), value: "30days" },
+    { label: t('pages.dashboard.7days'), value: "7days" },
+  ];
 
   // Example data - replace this with your actual data fetching logic
   const mockData: CompletedResponsesData = {
@@ -140,8 +142,8 @@ export function CompletedResponses() {
     <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-xl font-semibold">Completed Responses</h2>
-          <div className="text-sm text-gray-500 mt-1">{data.totalCount} completed</div>
+          <h2 className="text-xl font-semibold">{t("pages.dashboard.completed_responses")}</h2>
+          <div className="text-sm text-gray-500 mt-1">{data.totalCount} {t("pages.dashboard.completed")}</div>
         </div>
         <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
           {periods.map((period) => (

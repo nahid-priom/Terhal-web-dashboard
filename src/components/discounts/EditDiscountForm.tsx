@@ -1,0 +1,274 @@
+'use client';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Check } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import React, { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+
+import { Button } from '@/components/common/button';
+import DatePickerField from '@/components/common/datePickerField';
+import FloatingInputField from '@/components/common/floatingInputField';
+import SelectOption from '@/components/common/selectOption';
+import { toast } from '@/components/hooks/common/use-toast';
+import { useDiscount } from '@/components/hooks/discounts/useDiscount';
+import { useUpdateDiscount } from '@/components/hooks/discounts/useUpdateDiscount';
+import CreateDiscountSchema from '@/validations/CreateDiscountSchema';
+
+import { Form } from '../common/form';
+
+interface EditDiscountFormProps {
+  discountId: string;
+  locale: string;
+}
+
+export default function EditDiscountForm({ discountId, locale }: EditDiscountFormProps) {
+  const { data: discount } = useDiscount(discountId);
+  const { mutateAsync: updateDiscount } = useUpdateDiscount();
+  const router = useRouter();
+  const t = useTranslations('translations');
+
+  const discountTypeOptions = [
+    { value: 'percentage', label: t('pages.discounts.discount_type_percentage') },
+    { value: 'fixed_amount', label: t('pages.discounts.discount_type_fixed') },
+  ];
+
+  const form = useForm({
+    resolver: yupResolver(CreateDiscountSchema(t)),
+    defaultValues: {
+      type: discount?.type || 'percentage',
+      code: '',
+      percentageValue: 0,
+      fixedAmount: 0,
+      minimumPurchaseAmount: 0,
+      maximumDiscountAmount: 0,
+      expiresAt: new Date(),
+      maxUsage: 0
+    },
+  });
+
+  const watchType = form.watch('type');
+
+  console.log(watchType);
+
+  const onSubmit = async (data: any) => {
+    try {
+      await updateDiscount({ id: discountId, data });
+      router.push(`/${locale}/panel/discounts/${discountId}`);
+    } catch (error: any) {
+      console.error('Error updating discount:', error);
+      toast({ variant: 'error', description: error?.message || 'Error updating discount.' });
+    }
+  };
+
+  useEffect(() => {
+    if (discount) {
+      form.reset({
+        type: discount.type || 'percentage',
+        code: discount.code,
+        percentageValue: discount.percentageValue,
+        fixedAmount: discount.fixedAmount,
+        minimumPurchaseAmount: discount.minimumPurchaseAmount,
+        maximumDiscountAmount: discount.maximumDiscountAmount,
+        expiresAt: new Date(discount.expiresAt),
+        maxUsage: discount.maxUsage
+      });
+    }
+  }, [discount, form]);
+
+  console.log(form.getValues());
+  if (!discount) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
+      <Form {...form}>
+        <form className="w-full space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+            <div>{t('pages.discounts.edit_discount')}</div>
+            <div className="flex gap-3">
+              <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/discounts/${discountId}`)}>
+                {t('common.buttons.cancel')}
+              </Button>
+              <Button type="submit">
+                <Check />
+                {t('common.buttons.save')}
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div>
+              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                {t('components.table.fields.code')}
+              </div>
+              <div className="w-full">
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-full lg:w-1/3">
+                    <FloatingInputField
+                      label={t('components.table.fields.code')}
+                      placeholder=" "
+                      form={form}
+                      name="code"
+                      type="text"
+                      locale={locale}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <div>
+              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                {t('pages.discounts.discount_type')}
+              </div>
+              <div className="w-full">
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-full lg:w-1/3">
+                    <SelectOption
+                      form={form}
+                      name="type"
+                      label={t('pages.discounts.discount_type')}
+                      options={discountTypeOptions}
+                      displayValue={option => option.label}
+                      valueKey="value"
+                      placeholder={t('common.buttons.select_option')}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {watchType === 'percentage' && (
+              <>
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.percentage_value')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.percentage_value')}
+                          placeholder=" "
+                          form={form}
+                          name="percentageValue"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.maximum_discount')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.maximum_discount')}
+                          placeholder=" "
+                          form={form}
+                          name="maximumDiscountAmount"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {watchType === 'fixed_amount' && (
+              <>
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.fixed_amount')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.fixed_amount')}
+                          placeholder=" "
+                          form={form}
+                          name="fixedAmount"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t('components.table.fields.minimum_purchase')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/3">
+                        <FloatingInputField
+                          label={t('components.table.fields.minimum_purchase')}
+                          placeholder=" "
+                          form={form}
+                          name="minimumPurchaseAmount"
+                          type="number"
+                          locale={locale}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div>
+              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                {t('components.table.fields.expireDate')}
+              </div>
+              <div className="w-full">
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-full lg:w-1/3">
+                    <DatePickerField
+                      label={t('components.table.fields.expireDate')}
+                      name="expiresAt"
+                      form={form}
+                      locale={locale}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                {t('components.table.fields.max_usage')}
+              </div>
+              <div className="w-full">
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-full lg:w-1/3">
+                    <FloatingInputField
+                      label={t('components.table.fields.max_usage')}
+                      placeholder=" "
+                      form={form}
+                      name="maxUsage"
+                      type="number"
+                      locale={locale}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+}

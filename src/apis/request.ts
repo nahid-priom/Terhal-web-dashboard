@@ -50,6 +50,7 @@ interface User {
   avatar: any;
   email: string;
   phone: string;
+  status: string;
 }
 
 interface AccommodationPreferences {
@@ -79,6 +80,7 @@ export interface IRequestSchema {
   createdAt: string;
   expireDate: string;
   responseCount: number;
+  needsESim: boolean;
 }
 
 interface IRequestListPayload {
@@ -127,5 +129,12 @@ export default class Requests {
 
   async remove(id: string) {
     return this.axiosInstance.delete(`/requests/${id}`);
+  }
+
+   async getESimList(payload: IRequestListPayload) {
+    return this.axiosInstance.post<{ data: [];meta: any }>(
+      '/requests/esim/list',
+      payload,
+    );
   }
 }

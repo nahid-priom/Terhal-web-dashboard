@@ -218,6 +218,26 @@ export default function InvoiceDetails({
                 </p>
               </div>
             </div>
+            <div className="w-full">
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">
+                  {t("components.table.fields.discountAmount")}
+                </p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {invoice?.discountAmount || 0}
+                </p>
+              </div>
+            </div>
+            <div className="w-full">
+              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                <p className="mb-2 text-sm font-normal text-[#51525C]">
+                  {t("components.table.fields.finalAmount")}
+                </p>
+                <p className="text-base font-medium capitalize text-[#667085]">
+                  {(invoice?.amount || 0) - (invoice?.discountAmount || 0)}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -301,7 +321,7 @@ export default function InvoiceDetails({
                 </table>
               </div>
             ) : (
-              <p className="mt-2 text-gray-500">No transactions available.</p>
+              <p className="mt-2 text-gray-500">{t("components.table.emptyMessage")}</p>
             )}
           </div>
         </div>

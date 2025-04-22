@@ -66,9 +66,31 @@ export default function useColumnPayment(locale: string) {
           header: t('components.table.fields.amount'),
           cell: ({ row }) => (
             <>
-              {row.original.amount}
+              {row?.original?.amount}
               {' '}
-              {row.original.currency}
+              {row?.original?.currency}
+            </>
+          ),
+        },
+        {
+          accessorKey: 'discountAmount',
+          header: t('components.table.fields.discountAmount'),
+          cell: ({ row }) => (
+            <>
+              {row?.original?.discountAmount}
+              {' '}
+              {row?.original?.currency}
+            </>
+          ),
+        },
+        {
+          accessorKey: 'finalAmount',
+          header: t('components.table.fields.finalAmount'),
+          cell: ({ row }) => (
+            <>
+              {row?.original?.finalAmount}
+              {' '}
+              {row?.original?.currency}
             </>
           ),
         },

@@ -80,9 +80,10 @@ export default function CreateAgenciesForm({
         router.push(`/${locale}/panel/agencies`);
       }
     } catch (error: any) {
+      console.log(error);
       toast({
         variant: "error",
-        description: error?.response?.data?.error,
+        description: error?.response?.data?.message,
       });
     }
   };
@@ -112,7 +113,7 @@ export default function CreateAgenciesForm({
           {/* Avatar Upload */}
           <div className="relative mb-6 size-[120px]">
             <Image
-              src={image || "/images/upload.svg"}
+              src={image || "/images/no-image-placeholder.jpg"}
               alt="upload"
               height={100}
               width={100}

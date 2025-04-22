@@ -42,7 +42,7 @@ export default function DashboardPage({
               icon={
                 <Users className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
-              title="Active request"
+              title={t("pages.dashboard.active_requests")}
               value={dashboardData?.activeRequests ?? 0}
             />
           </motion.div>
@@ -52,7 +52,7 @@ export default function DashboardPage({
               icon={
                 <FileText className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
-              title="Total responses"
+              title={t("pages.dashboard.total_responses")}
               value={dashboardData?.requestResponses ?? 0}
             />
           </motion.div>
@@ -62,7 +62,7 @@ export default function DashboardPage({
               icon={
                 <Building className="w-6 h-6 text-primary transition-colors duration-200 group-hover:text-primary/80" />
               }
-              title="All offers"
+              title={t("pages.dashboard.all_offers")}
               value={dashboardData?.directOffers ?? 0}
             />
           </motion.div>

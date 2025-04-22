@@ -31,6 +31,8 @@ export interface IInvoice {
     createdAt: string;
     updatedAt: string;
     passport: IPassport;
+    isPhoneVerified?: boolean;
+    preferredLang?: string;
   };
   amount: number;
   invoiceId: any;
@@ -46,14 +48,52 @@ export interface IInvoice {
   offer: {
     id: string;
     name: string;
+      roundTrip: boolean;
     price: {
       id: string;
       adult: number;
       children: number;
       infant: number;
     };
-    from: IImage;
-    to: IImage;
+    from: {
+      id: string;
+      label: string;
+      labelAr: string;
+      labelFr?: string;
+      country: {
+        id: string;
+        label: string;
+        labelAr: string;
+        labelFr?: string;
+        createdAt: string;
+        updatedAt: string;
+        __v: number;
+        code: string;
+      };
+      createdAt: string;
+      updatedAt: string;
+      __v: number;
+      code: string;
+    };
+    to: {
+      id: string;
+      label: string;
+      labelAr: string;
+      country: {
+        id: string;
+        label: string;
+        labelAr: string;
+        labelFr?: string;
+        createdAt: string;
+        updatedAt: string;
+        __v: number;
+        code: string;
+      };
+      code: string;
+      createdAt: string;
+      updatedAt: string;
+      __v: number;
+    };
     category: IImage;
     startDate: string;
     endDate: string;
@@ -74,12 +114,21 @@ export interface IInvoice {
     isDeleted: boolean;
     createdAt: string;
     updatedAt: string;
+    flags?: string[];
+    categoryIconInfo?: IImage;
   };
   request: any | null;
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
   agency: IAgency;
+  paymentMethod?: string;
+  passports?: IPassport[];
+  discountAmount?: number;
+  finalAmount?: number;
+  needsESim?: boolean;
+  esimStatus?: string;
+  gatewayInvoiceId?: string;
 }
 
 export interface IImage {
@@ -155,6 +204,7 @@ export interface IInvoiceDetail {
   currency: string;
   status: string;
   gateway: string;
+  discountAmount?: number;
   travelers: {
     id: string;
     adult: number;
@@ -170,8 +220,45 @@ export interface IInvoiceDetail {
       children: number;
       infant: number;
     };
-    from: IImage;
-    to: IImage;
+    from: {
+      id: string;
+      label: string;
+      labelAr: string;
+      labelFr?: string;
+      country: {
+        id: string;
+        label: string;
+        labelAr: string;
+        labelFr?: string;
+        createdAt: string;
+        updatedAt: string;
+        __v: number;
+        code: string;
+      };
+      createdAt: string;
+      updatedAt: string;
+      __v: number;
+      code: string;
+    };
+    to: {
+      id: string;
+      label: string;
+      labelAr: string;
+      country: {
+        id: string;
+        label: string;
+        labelAr: string;
+        labelFr?: string;
+        createdAt: string;
+        updatedAt: string;
+        __v: number;
+        code: string;
+      };
+      code: string;
+      createdAt: string;
+      updatedAt: string;
+      __v: number;
+    };
     category: IImage;
     startDate: string;
     endDate: string;
@@ -257,6 +344,10 @@ export default class Invoices {
 
   async update(id: string, payload: Partial<ICreateInvoice>) {
     return this.axiosInstance.patch<ICreateInvoiceResp>(`/invoices/${id}`, payload);
+  }
+
+  async updateEsimStatus(id: string, payload: Partial<ICreateInvoice>) {
+    return this.axiosInstance.put<ICreateInvoiceResp>(`/invoices/${id}/esim/status`, {status : payload});
   }
 
   async getList(payload: IInvoiceListPayload) {
