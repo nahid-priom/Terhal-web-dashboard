@@ -494,7 +494,9 @@
       "invalidOtp": "يجب أن يتكون رمز OTP من 6 أرقام.",
       "otpIsRequired": "رمز OTP مطلوب.",
       "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء",
-      "isRequired": "الحقل مطلوب"
+      "isRequired": "الحقل مطلوب",
+      "invalidEmailFormat": "تنسيق البريد الإلكتروني غير صالح",
+      "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

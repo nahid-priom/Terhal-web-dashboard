@@ -10,6 +10,7 @@ export function useInvoices(params: {
   take?: number;
   searchTerm?: string;
   status?: string;
+  esimStatus?: string;
   agencyId?: string;
   sortBy?: string;
   order?: 'ASC' | 'DESC';
@@ -26,7 +27,11 @@ export function useInvoices(params: {
   }
 
   if (params.status) {
-    body.filters.push({ field: 'esimStatus', operation: 'equal', value: params.status });
+    body.filters.push({ field: 'status', operation: 'equal', value: params.status });
+  }
+
+  if (params.esimStatus) {
+    body.filters.push({ field: 'esimStatus', operation: 'equal', value: params.esimStatus });
   }
 
   if (params.agencyId) {

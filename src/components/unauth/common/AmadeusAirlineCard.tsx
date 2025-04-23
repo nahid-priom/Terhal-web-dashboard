@@ -23,9 +23,9 @@ export default function AmadeusAirlineCard({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="size-[33px] rounded-full">
+          <div className="h-[20px]">
             <img
-              className="size-full rounded-full"
+              className="size-full"
               src={data?.segments[0]?.airline?.avatar}
               alt=""
             />
