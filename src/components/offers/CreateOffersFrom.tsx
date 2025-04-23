@@ -48,7 +48,7 @@ export default function CreateOfferForm(props: any) {
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const [avatars, setAvatars] = useState<string[]>([]);
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<Array<string | { filePath: string; id?: string }>>([]);
   const [role, setRole] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
@@ -115,12 +115,24 @@ export default function CreateOfferForm(props: any) {
         const formData = new FormData();
         formData.append('file', file);
 
-        const uploadResp = await uploadSingle(formData);
-        setImages(prev => [...prev, URL.createObjectURL(file)]);
-        setAvatars(prev => [...prev, uploadResp!.id]);
+        try {
+          const uploadResp = await uploadSingle(formData);
+          if (uploadResp) {
+            const localUrl = URL.createObjectURL(file);
+            // Add image as an object with filePath and id properties
+            setImages(prev => [...prev, { filePath: localUrl, id: uploadResp.id }]);
+            setAvatars(prev => [...prev, uploadResp.id]);
+          }
+        } catch (error) {
+          console.error('Error uploading file:', error);
+          toast({
+            variant: "error",
+            description: "Failed to upload image."
+          });
+        }
       }
     },
-    [toast, t, uploadSingle],
+    [toast, uploadSingle],
   );
 
   const handleContainerClick = useCallback(() => {
@@ -243,8 +255,17 @@ export default function CreateOfferForm(props: any) {
     }
   }, [form, getReturnFlights, toast, t]);
 
-  const handleDelete = useCallback((image: string) => {
-    setImages(prevImages => prevImages.filter(img => img !== image));
+  const handleDelete = useCallback((image: string | any) => {
+    // Handle both string images and image objects with filePath
+    const imageToRemove = typeof image === 'string' ? image : image?.filePath;
+    setImages(prevImages => prevImages.filter(img => {
+      const imgSrc = typeof img === 'string' ? img : img?.filePath;
+      return imgSrc !== imageToRemove;
+    }));
+    // Also remove from avatars if needed
+    if (typeof image !== 'string' && image?.id) {
+      setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
+    }
   }, []);
 
   const onSubmit = useCallback(async (data: any) => {
