@@ -498,7 +498,7 @@ export default function CreateOfferForm(props: any) {
                               />
                               <div>
                                 <p className="font-medium">{agency.agencyName}</p>
-                                <p className="text-sm text-gray-500">{agency.email}</p>
+
                               </div>
                             </div>
                           )}

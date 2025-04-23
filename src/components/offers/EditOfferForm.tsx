@@ -716,7 +716,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                             />
                             <div>
                               <p className="font-medium">{agency.agencyName || 'Unknown'}</p>
-                              <p className="text-sm text-gray-500">{agency.email || 'No email'}</p>
                             </div>
                           </div>
                         )
