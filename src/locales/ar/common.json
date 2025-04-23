@@ -480,7 +480,7 @@
       "usernameIsRequired": "اسم المستخدم مطلوب",
       "whatsappPhoneIsRequired": "رقم واتساب مطلوب",
       "agencyNameIsRequired": "اسم الوكالة مطلوب",
-      "passwordIsTooShort": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+      "passwordIsTooShort": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
       "passwordIsRequired": "كلمة المرور مطلوبة",
       "agencyIsRequired": "الوكالة مطلوبة",
       "categoryIsRequired": "الفئة مطلوبة",
