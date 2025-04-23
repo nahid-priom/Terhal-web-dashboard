@@ -482,7 +482,7 @@
       "usernameIsRequired": "Username is required",
       "whatsappPhoneIsRequired": "Whatsapp phone is required",
       "agencyNameIsRequired": "Agency name is required",
-      "passwordIsTooShort": "Password must be at least 6 characters",
+      "passwordIsTooShort": "Password must be at least 8 characters",
       "passwordIsRequired": "Password is required",
       "agencyIsRequired": "Agency is Required",
       "categoryIsRequired": "Category is Required",
