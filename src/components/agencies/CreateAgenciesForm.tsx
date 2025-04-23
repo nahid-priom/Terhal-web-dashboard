@@ -36,17 +36,28 @@ export default function CreateAgenciesForm({
   const t = useTranslations("translations");
   const { uploadSingle } = useFileUpload();
 
+  const MAX_FILE_SIZE_MB = 2;
+
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setImageCallback: (imageUrl: string) => void,
     setPathCallback: (path: string) => void
   ) => {
     if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        toast({
+          variant: "error",
+          description: "File size exceeds 2MB. Please upload a smaller file."
+        });
+        return;
+      }
       try {
         setIsUploading(true);
         const formData = new FormData();
-        formData.append("file", e.target.files[0]);
-        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        formData.append("file", file);
+        setImageCallback(URL.createObjectURL(file));
         const uploadResp = await uploadSingle(formData);
         setPathCallback(uploadResp!.id);
       } catch (error) {
@@ -141,7 +152,7 @@ export default function CreateAgenciesForm({
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 1MB
+            Formats: PNG, JPG, JPEG • Max size: 2MB
           </div>
 
           {/* Banner Upload */}
@@ -181,7 +192,7 @@ export default function CreateAgenciesForm({
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 1MB
+            Formats: PNG, JPG, JPEG • Max size: 2MB
           </div>
 
           <div className="mb-4">

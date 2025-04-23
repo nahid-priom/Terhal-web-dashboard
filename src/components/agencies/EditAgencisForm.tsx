@@ -21,6 +21,8 @@ interface UpdateAgenciesFormProps {
   locale: string;
 }
 
+const MAX_FILE_SIZE_MB = 2;
+
 export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesFormProps) {
   const { data: agency, refetch: refetchAgency } = useAgency(agencyId);
   const updateAgency = useUpdateAgency();
@@ -40,11 +42,20 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     setPathCallback: (path: string) => void,
   ) => {
     if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        toast({
+          variant: "error",
+          description: "File size exceeds 2MB. Please upload a smaller file."
+        });
+        return;
+      }
       try {
         setIsUploading(true);
         const formData = new FormData();
-        formData.append('file', e.target.files[0]);
-        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        formData.append('file', file);
+        setImageCallback(URL.createObjectURL(file));
         const uploadResp = await uploadSingle(formData);
         setPathCallback(uploadResp!.id);
       }
@@ -177,6 +188,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </Label>
           </div>
 
+          <div className="mb-4 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Formats: PNG, JPG, JPEG • Max size: 2MB
+          </div>
+
+
           {/* Banner Upload */}
           <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
             {bannerImage ? (
@@ -209,6 +230,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               <Camera />
             </Label>
           </div>
+
+          <div className="mb-4 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Formats: PNG, JPG, JPEG • Max size: 2MB
+          </div>
+
 
           <div className="mb-4">
             <FloatingInput
