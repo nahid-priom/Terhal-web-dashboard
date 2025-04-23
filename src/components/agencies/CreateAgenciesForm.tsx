@@ -3,7 +3,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import { useForm } from "react-hook-form";
 
 import { FloatingInput } from "@/components/common/floatingInput";
@@ -15,6 +15,7 @@ import CreateAgencySchema from "@/validations/CreateAgencySchema";
 import { Button } from "../common/button";
 import { Label } from "../common/label";
 import { Camera, Eye, EyeOff } from "../icons";
+import PhoneInput from "../common/phoneInput";
 
 interface CreateAgenciesFormProps {
   locale: string;
@@ -72,9 +73,36 @@ export default function CreateAgenciesForm({
     register,
     handleSubmit,
     formState: { errors },
+    setValue,
+    watch,
   } = useForm({
     resolver: yupResolver(CreateAgencySchema(t)),
   });
+
+  // Track phone validity separately from the form
+  const [isPhoneValid, setIsPhoneValid] = useState(false);
+  console.log(isPhoneValid)
+  // Use ref to prevent circular updates
+  const phoneUpdateRef = useRef(false);
+  // Get current phone value from form
+  const currentPhoneValue = watch('phone');
+
+  // Handle phone changes from the PhoneInput component
+  const handlePhoneInputChange = useCallback((value: string, valid: boolean) => {
+    // Prevent circular updates by checking if we're already updating
+    if (!phoneUpdateRef.current) {
+      try {
+        phoneUpdateRef.current = true;
+        setValue('phone', value, { shouldValidate: true });
+        setIsPhoneValid(valid);
+      } finally {
+        // Reset flag after a tick to ensure React has processed the state update
+        setTimeout(() => {
+          phoneUpdateRef.current = false;
+        }, 0);
+      }
+    }
+  }, [setValue]);
 
   const onSubmit = async (formValues: any) => {
     const dataToSend = {
@@ -234,13 +262,15 @@ export default function CreateAgenciesForm({
           </div>
 
           <div className="mb-4">
-            <FloatingInput
-              label={t("components.table.fields.phoneNumber")}
-              {...register("phone")}
-              error={errors?.phone?.message}
-              type="text"
-              locale={locale}
-              placeholder="exp: 9XX XXX XXXX"
+            <PhoneInput
+              value={currentPhoneValue || ''}
+              onChange={handlePhoneInputChange}
+              name="phone"
+              errorMessage={errors?.phone?.message}
+              placeholder={t("components.table.fields.phoneNumber") + " (country code + phone number)"}
+              defaultCountry="IR"
+              required
+              showAllCountries={true}
             />
             <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
               <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -248,7 +278,7 @@ export default function CreateAgenciesForm({
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
               </svg>
-              Format: 9XX XXX XXXX (without spaces)
+              {t("components.form.phone_number_format_help")}
             </div>
           </div>
 

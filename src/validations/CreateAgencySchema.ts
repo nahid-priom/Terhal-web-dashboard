@@ -1,14 +1,11 @@
 import * as Yup from 'yup';
+import { createPhoneValidationSchema } from '@/utils/phoneValidation';
 
 const CreateAgencySchema = (v: (key: any) => any) =>
   Yup.object().shape({
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
-    phone: Yup.string()
-      .matches(/^\d+$/, v('validationMessages.phoneNumberMustBeNumeric'))
-      .min(10, v('validationMessages.phoneNumberTooShort'))
-      .max(10, v('validationMessages.phoneNumberTooLong'))
-      .required(v('validationMessages.whatsappPhoneIsRequired')),
+    phone: createPhoneValidationSchema(v, 'IR'), // Using Iran as default country code
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
       .optional(),
@@ -19,7 +16,12 @@ const CreateAgencySchema = (v: (key: any) => any) =>
     description: Yup.string().optional(),
     banner: Yup.string().optional(),
     password: Yup.string()
-      .min(6, v('validationMessages.passwordIsTooShort'))
+      .min(8, v('validationMessages.passwordIsTooShort'))
       .required(v('validationMessages.passwordIsRequired')),
   });
+
+// Add these keys in your locale files:
+// validationMessages.phoneIsRequired: "Phone number is required"
+// validationMessages.invalidPhoneNumber: "Please enter a valid phone number for the selected country"
+
 export default CreateAgencySchema;
