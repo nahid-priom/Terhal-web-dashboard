@@ -358,11 +358,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const updatedFlights = existingFlights.map(flight =>
       flight.flightType === flightType
         ? {
-            flightType,
-            flightNumber: selectedFlight?.flightNumber || '',
-            segments: mapSegments(selectedFlight?.segments || []),
-            class: selectedFlight?.class || 'Economic',
-          }
+          flightType,
+          flightNumber: selectedFlight?.flightNumber || '',
+          segments: mapSegments(selectedFlight?.segments || []),
+          class: selectedFlight?.class || 'Economic',
+        }
         : flight,
     );
 
@@ -708,18 +708,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     displayValue={agency =>
                       agency
                         ? (
-                            <div className="flex items-center gap-2">
-                              <img
-                                src={agency.avatar || '/images/no-image-placeholder.jpg'}
-                                alt={agency.username || 'Agency'}
-                                className="size-8 rounded-full border"
-                              />
-                              <div>
-                                <p className="font-medium">{agency.username || 'Unknown'}</p>
-                                <p className="text-sm text-gray-500">{agency.email || 'No email'}</p>
-                              </div>
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={agency?.avatar?.filePath || '/images/no-image-placeholder.jpg'}
+                              alt={agency.agencyName || 'Agency'}
+                              className="size-8 rounded-full border"
+                            />
+                            <div>
+                              <p className="font-medium">{agency.agencyName || 'Unknown'}</p>
+                              <p className="text-sm text-gray-500">{agency.email || 'No email'}</p>
                             </div>
-                          )
+                          </div>
+                        )
                         : null}
                     valueKey="id"
                   />
@@ -951,9 +951,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
                   {/* Divider (only if both sections exist) */}
                   {!flights?.some(flight => flight.flightType === 'departure')
-                  && !flights?.some(flight => flight.flightType === 'inbound') && (
-                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
-                  )}
+                    && !flights?.some(flight => flight.flightType === 'inbound') && (
+                      <div className="my-3 h-px w-full bg-[#497D83]"></div>
+                    )}
                   {/* Show Return Flight Section if there's no return flight */}
                   {!flights?.some(flight => flight.flightType === 'inbound') && (
                     <FlightSection

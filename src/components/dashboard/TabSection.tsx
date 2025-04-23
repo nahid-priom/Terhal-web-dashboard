@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import DashboardOffersTable from "../offers/DashboardOffersTable";
+import DashboardRequestsTable from "../requests/DashboardRequestTable";
 
 interface TabSectionProps {
   offersCount?: number;
@@ -12,14 +13,13 @@ interface TabSectionProps {
 }
 
 export function TabSection({
-  offersCount = 5,
-  requestsCount = 3,
+  offersCount,
+  requestsCount,
 }: TabSectionProps) {
   const [activeTab, setActiveTab] = useState("offers");
   const t = useTranslations("translations");
   const params = useParams();
   const locale = params.locale as string;
-
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
@@ -33,7 +33,7 @@ export function TabSection({
               }`}
           >
             <span>{t("common.sidebar.offers_label")}</span>
-            {offersCount > 0 && (
+            {offersCount && offersCount > 0 && (
               <span className="ml-2 px-2 py-0.5 text-xs font-medium border border-[#375E62] bg-[#DEEBED] text-[#375E62] rounded-full">
                 {offersCount}
               </span>
@@ -48,7 +48,7 @@ export function TabSection({
               }`}
           >
             <span>{t("common.sidebar.request_label")}</span>
-            {requestsCount > 0 && (
+            {requestsCount && requestsCount > 0 && (
               <span className="ml-2 px-2 py-0.5 text-xs font-medium border border-[#375E62] bg-[#DEEBED] text-[#375E62] rounded-full">
                 {requestsCount}
               </span>
@@ -74,7 +74,7 @@ export function TabSection({
         ) : (
           <div className="space-y-4">
             <h3 className="text-lg font-medium">Latest Requests</h3>
-            {/* Add your requests content here */}
+            <DashboardRequestsTable locale={locale} />
           </div>
         )}
       </motion.div>

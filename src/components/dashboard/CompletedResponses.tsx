@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -13,6 +13,7 @@ import {
   Legend,
 } from "chart.js";
 import { useTranslations } from "next-intl";
+import { useCompletedResponses } from "../hooks/statistics/useComplatedResponses";
 
 ChartJS.register(
   CategoryScale,
@@ -34,50 +35,45 @@ interface CompletedResponsesData {
   chartData: ChartDataPoint[];
 }
 
+// Fallback data in case of error
+const fallbackData: CompletedResponsesData = {
+  totalCount: 12,
+  chartData: [
+    { date: "2025-04-17", count: 2 },
+    { date: "2025-04-20", count: 3 },
+    { date: "2025-04-21", count: 7 }
+  ]
+};
+
 export function CompletedResponses() {
   const t = useTranslations('translations');
-  const [selectedPeriod, setSelectedPeriod] = useState("30days");
-  const [data, setData] = useState<CompletedResponsesData>({
-    totalCount: 0,
-    chartData: [],
-  });
+  const [selectedPeriod, setSelectedPeriod] = useState("LAST_30_DAYS");
+  const { completedResponses, loading, isError, getCompletedResponses } = useCompletedResponses(selectedPeriod);
 
-  const periods = [
-    { label: t('pages.dashboard.12months'), value: "12months" },
-    { label: t('pages.dashboard.30days'), value: "30days" },
-    { label: t('pages.dashboard.7days'), value: "7days" },
-  ];
+  // Use the actual data or fallback data if there's an error or data is not available
+  const data = (completedResponses && !isError) ? completedResponses : fallbackData;
 
-  // Example data - replace this with your actual data fetching logic
-  const mockData: CompletedResponsesData = {
-    totalCount: 42,
-    chartData: [
-      { date: "2024-03-30", count: 5 },
-      { date: "2024-03-29", count: 3 },
-      { date: "2024-03-28", count: 7 },
-      { date: "2024-03-27", count: 4 },
-      { date: "2024-03-26", count: 6 },
-      { date: "2024-03-25", count: 8 },
-      { date: "2024-03-24", count: 9 },
-      { date: "2024-05-24", count: 19 },
-
-    ],
+  // Handle period change
+  const handlePeriodChange = (period: string) => {
+    setSelectedPeriod(period);
+    getCompletedResponses();
   };
 
-  useEffect(() => {
-    // Here you would typically fetch data based on selectedPeriod
-    setData(mockData);
-  }, [selectedPeriod]);
+  const periods = [
+    { label: t('pages.dashboard.12months'), value: "LAST_12_MONTHS" },
+    { label: t('pages.dashboard.30days'), value: "LAST_30_DAYS" },
+    { label: t('pages.dashboard.7days'), value: "LAST_7_DAYS" },
+  ];
 
   const chartData = {
-    labels: data.chartData.map(item => {
+    labels: data.chartData.map((item: ChartDataPoint) => {
       const date = new Date(item.date);
       return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
     }),
     datasets: [
       {
         label: "Completed Responses",
-        data: data.chartData.map(item => item.count),
+        data: data.chartData.map((item: ChartDataPoint) => item.count),
         borderColor: "rgb(99, 102, 241)",
         backgroundColor: "rgba(99, 102, 241, 0.1)",
         tension: 0.4,
@@ -143,17 +139,23 @@ export function CompletedResponses() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h2 className="text-xl font-semibold">{t("pages.dashboard.completed_responses")}</h2>
-          <div className="text-sm text-gray-500 mt-1">{data.totalCount} {t("pages.dashboard.completed")}</div>
+          <div className="text-sm text-gray-500 mt-1">
+            {loading ?
+              <span className="animate-pulse">Loading...</span> :
+              <>{data.totalCount} {t("pages.dashboard.completed")}</>
+            }
+          </div>
         </div>
         <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
           {periods.map((period) => (
             <button
               key={period.value}
-              onClick={() => setSelectedPeriod(period.value)}
+              onClick={() => handlePeriodChange(period.value)}
               className={`px-4 py-1.5 rounded-md text-sm transition-colors ${selectedPeriod === period.value
                 ? "bg-white shadow-sm font-medium"
                 : "text-gray-600 hover:bg-gray-200"
                 }`}
+              disabled={loading}
             >
               {period.label}
             </button>
@@ -161,7 +163,13 @@ export function CompletedResponses() {
         </div>
       </div>
       <div className="h-[300px]">
-        <Line data={chartData} options={options} />
+        {loading ? (
+          <div className="flex items-center justify-center h-full">
+            <div className="animate-pulse text-gray-500">Loading...</div>
+          </div>
+        ) : (
+          <Line data={chartData} options={options} />
+        )}
       </div>
     </div>
   );

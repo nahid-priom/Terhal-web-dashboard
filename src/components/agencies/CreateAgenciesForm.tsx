@@ -126,7 +126,7 @@ export default function CreateAgenciesForm({
               hidden
               id="avatar-image"
               className="hidden"
-              accept="image/png, image/jpeg"
+              accept="image/png, image/jpeg, image/jpg"
             />
             <Label
               className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-1 ltr:right-1 rtl:left-1"
@@ -134,6 +134,14 @@ export default function CreateAgenciesForm({
             >
               <Camera />
             </Label>
+          </div>
+          <div className="mb-4 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Formats: PNG, JPG, JPEG • Max size: 1MB
           </div>
 
           {/* Banner Upload */}
@@ -158,7 +166,7 @@ export default function CreateAgenciesForm({
               hidden
               id="banner-image"
               className="hidden"
-              accept="image/png, image/jpeg"
+              accept="image/png, image/jpeg, image/jpg"
             />
             <Label
               className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-2 rtl:left-2"
@@ -166,6 +174,14 @@ export default function CreateAgenciesForm({
             >
               <Camera />
             </Label>
+          </div>
+          <div className="mb-4 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Formats: PNG, JPG, JPEG • Max size: 1MB
           </div>
 
           <div className="mb-4">
@@ -213,7 +229,16 @@ export default function CreateAgenciesForm({
               error={errors?.phone?.message}
               type="text"
               locale={locale}
+              placeholder="exp: 9XX XXX XXXX"
             />
+            <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+              <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              Format: 9XX XXX XXXX (without spaces)
+            </div>
           </div>
 
           <div className="mb-4">
