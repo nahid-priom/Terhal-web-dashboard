@@ -85,7 +85,7 @@ export default function useDiscountColumns(locale: string) {
           accessorKey: "maxUsage",
           header: t("components.table.fields.max_usage"),
           enableSorting: false,
-          cell: ({ row }) => row.original.maxUsage || t("common.message.unlimited"),
+          cell: ({ row }) => row.original.maxUsage,
         },
         {
           accessorKey: "status",
