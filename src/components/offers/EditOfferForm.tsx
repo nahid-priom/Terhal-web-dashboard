@@ -85,12 +85,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     setRole(storedRole || 'agency');
   }, []);
 
+  const MAX_FILE_SIZE_MB = 2;
+
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       const file = e.target.files[0];
-
-      if (file.size >= 1048576) {
-        toast({ description: t('common.message.file_size_exceeds') });
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        toast({
+          variant: 'error',
+          description: 'File size exceeds 2MB. Please upload a smaller file.'
+        });
         return;
       }
 

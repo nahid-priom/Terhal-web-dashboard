@@ -42,7 +42,7 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             className="text-dark relative flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
           >
             <Image
-              src={image?.filePath}
+              src={image}
               alt={`Image ${i + 1}`}
               width={100}
               height={100}

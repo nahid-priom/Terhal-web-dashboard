@@ -21,6 +21,8 @@ interface UpdateAgenciesFormProps {
   locale: string;
 }
 
+const MAX_FILE_SIZE_MB = 2;
+
 export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesFormProps) {
   const { data: agency, refetch: refetchAgency } = useAgency(agencyId);
   const updateAgency = useUpdateAgency();
@@ -40,11 +42,20 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     setPathCallback: (path: string) => void,
   ) => {
     if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        toast({
+          variant: "error",
+          description: "File size exceeds 2MB. Please upload a smaller file."
+        });
+        return;
+      }
       try {
         setIsUploading(true);
         const formData = new FormData();
-        formData.append('file', e.target.files[0]);
-        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        formData.append('file', file);
+        setImageCallback(URL.createObjectURL(file));
         const uploadResp = await uploadSingle(formData);
         setPathCallback(uploadResp!.id);
       }
