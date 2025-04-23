@@ -18,7 +18,9 @@ export interface UserListDataSchema {
   agencyName: string;
   role: string;
   status: string;
-  avatar: string;
+  avatar: {
+    filePath: string;
+  };
   createdAt: string;
   offerCount: number;
   latestSubscriptionStatus: string;
