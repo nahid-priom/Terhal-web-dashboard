@@ -7,6 +7,13 @@ import React, { useState } from 'react';
 import { Button } from '@/components/common/button';
 import { useAgencies } from '@/components/hooks/agencies';
 import AgencySelect from '@/components/payments/AgencySelect';
+import { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
+
+// Transform UserListDataSchema to Agency format
+const transformToAgency = (agency: UserListDataSchema) => ({
+  ...agency,
+  avatar: agency.avatar?.filePath || ''
+});
 
 function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
@@ -41,7 +48,7 @@ function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
             <div className="relative w-full">
               <div className="mb-3 text-sm">{t('components.table.fields.filter_by_agency')}</div>
               <AgencySelect
-                agencies={agencies?.data || []}
+                agencies={(agencies?.data || []).map(transformToAgency)}
                 onSelect={setSelectedAgency}
                 selectedAgency={selectedAgency}
               />

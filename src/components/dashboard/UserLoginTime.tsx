@@ -1,0 +1,265 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useUserLoginTime } from "../hooks/statistics/useUserLoginTime";
+import FloatingDatePicker from "../common/floatingDatePicker";
+import { useEmployee } from "../hooks/employees/useEmployee";
+import SimpleSelectOption from "../common/simpleSelectOption";
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend,
+} from "chart.js";
+import { Line } from "react-chartjs-2";
+
+// Register ChartJS components
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend
+);
+
+interface UserLoginData {
+    userId: string;
+    username: string;
+    email: string;
+    loginTime: string;
+    duration: string;
+    device: string;
+    ipAddress: string;
+}
+
+interface ChartDataModel {
+    chartData: {
+        labels: string[];
+        datasets: {
+            label: string;
+            data: number[];
+            backgroundColor?: string;
+            borderColor?: string;
+            tension?: number;
+        }[];
+    };
+    rawData: UserLoginData[];
+}
+
+interface Employee {
+    id: string;
+    username?: string;
+    email?: string;
+}
+
+// Fallback data in case of error
+const fallbackData: ChartDataModel = {
+    chartData: {
+        labels: [],
+        datasets: [
+            {
+                label: "Login Count",
+                data: [],
+                backgroundColor: "rgba(99, 102, 241, 0.2)",
+                borderColor: "rgb(99, 102, 241)",
+                tension: 0.3
+            }
+        ]
+    },
+    rawData: []
+};
+
+export function UserLoginTime() {
+    const today = new Date();
+    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    // API requires string dates
+    const [dateRange, setDateRange] = useState({
+        startDate: firstDayOfMonth.toISOString().split('T')[0],
+        endDate: lastDayOfMonth.toISOString().split('T')[0]
+    });
+
+    // Date objects for the date pickers
+    const [startDateObj, setStartDateObj] = useState(firstDayOfMonth);
+    const [endDateObj, setEndDateObj] = useState(lastDayOfMonth);
+    const [selectedUserId, setSelectedUserId] = useState<string | undefined>(undefined);
+
+    const { userLoginTime, loading, isError, getUserLoginTime } = useUserLoginTime({
+        startDate: dateRange.startDate,
+        endDate: dateRange.endDate,
+        userId: selectedUserId
+    });
+
+    const { getEmployees, employees, loading: employeesLoading } = useEmployee();
+
+    // Use the actual data or fallback data if there's an error or data is not available
+    const data = (userLoginTime && !isError) ? userLoginTime : fallbackData;
+
+    // Transform the data for the chart if needed
+    const chartData = data.chartData || fallbackData.chartData;
+
+    // Handle date change for start date
+    const handleStartDateChange = (name: string, date?: Date) => {
+        console.log(name, date);
+        if (date) {
+            const formattedDate = date.toISOString().split('T')[0];
+            setDateRange(prev => ({ ...prev, startDate: formattedDate }));
+            setStartDateObj(date);
+        }
+    };
+
+    // Handle date change for end date
+    const handleEndDateChange = (name: string, date?: Date) => {
+        console.log(name, date);
+        if (date) {
+            const formattedDate = date.toISOString().split('T')[0];
+            setDateRange(prev => ({ ...prev, endDate: formattedDate }));
+            setEndDateObj(date);
+        }
+    };
+
+    // Handle user change with SimpleSelectOption
+    const handleUserChange = (value: string, selectedItem: any) => {
+        console.log(value, selectedItem);
+        setSelectedUserId(value === "all" ? undefined : value);
+    };
+
+    // Fetch employees on mount
+    useEffect(() => {
+        getEmployees({ page: 1, take: 50 });
+    }, []);
+
+    // Trigger API call when dates or user change
+    useEffect(() => {
+        getUserLoginTime();
+    }, [dateRange.startDate, dateRange.endDate, selectedUserId, getUserLoginTime]);
+
+    // Chart options
+    const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top' as const,
+            },
+            tooltip: {
+                mode: "index" as const,
+                intersect: false,
+                backgroundColor: "white",
+                titleColor: "#111827",
+                bodyColor: "#111827",
+                borderColor: "#e5e7eb",
+                borderWidth: 1,
+                padding: 8,
+                boxPadding: 4,
+                usePointStyle: true,
+            },
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Login Count'
+                },
+                grid: {
+                    display: true,
+                    color: "rgba(0, 0, 0, 0.05)",
+                },
+                border: {
+                    display: false,
+                },
+                ticks: {
+                    color: "#6b7280",
+                },
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Date'
+                },
+                grid: {
+                    display: false,
+                },
+                border: {
+                    display: false,
+                },
+                ticks: {
+                    color: "#6b7280",
+                    maxRotation: 45,
+                    minRotation: 45,
+                },
+            },
+        },
+    };
+
+    return (
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h2 className="text-xl font-semibold">User Login Activity</h2>
+                    <p className="text-sm text-gray-500 mt-1">Number of logins per day</p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-center gap-2">
+                        <div className="w-full sm:w-auto">
+                            <SimpleSelectOption
+                                name="userId"
+                                label="Select User"
+                                options={[{ id: "all", username: "All Users" }, ...(!employeesLoading ? employees as Employee[] : [])]}
+                                displayValue={(item: Employee) => item.username || item.email || ""}
+                                valueKey="id"
+                                value={selectedUserId || "all"}
+                                onChange={handleUserChange}
+                                placeholder="All Users"
+                                className="w-full sm:w-[200px]"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-2 mt-3 sm:mt-0">
+                            <div className="flex flex-col space-y-1.5">
+                                <label className="text-sm font-medium text-[#344054]">Start Date</label>
+                                <FloatingDatePicker
+                                    name="startDate"
+                                    date={startDateObj}
+                                    setValue={handleStartDateChange}
+                                />
+                            </div>
+
+                            <div className="flex flex-col space-y-1.5">
+                                <label className="text-sm font-medium text-[#344054]">End Date</label>
+                                <FloatingDatePicker
+                                    name="endDate"
+                                    date={endDateObj}
+                                    setValue={handleEndDateChange}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="h-[300px]">
+                {loading ? (
+                    <div className="flex items-center justify-center h-full">
+                        <div className="animate-pulse text-gray-500">Loading...</div>
+                    </div>
+                ) : chartData.labels.length > 0 ? (
+                    <Line data={chartData} options={options} />
+                ) : (
+                    <div className="flex items-center justify-center h-full">
+                        <div className="text-gray-500">No data available</div>
+                    </div>
+                )}
+            </div>
+
+        </div>
+    );
+} 
