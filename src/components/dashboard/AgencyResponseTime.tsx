@@ -61,8 +61,8 @@ export function AgencyResponseTime() {
     const [endDateObj, setEndDateObj] = useState(lastDayOfMonth);
 
     // Selected agency and request IDs
-    const [selectedAgencyId, setSelectedAgencyId] = useState<string>("");
-    const [selectedRequestId, setSelectedRequestId] = useState<string>("");
+    const [selectedAgencyId, setSelectedAgencyId] = useState<string | undefined>(undefined);
+    const [selectedRequestId, setSelectedRequestId] = useState<string | undefined>(undefined);
 
     // Get agencies for dropdown
     const { data: agenciesData } = useAgencies({
@@ -89,6 +89,10 @@ export function AgencyResponseTime() {
     // Use the actual data or fallback data if there's an error or data is not available
     const data = (responseTimeData && !isError) ? responseTimeData : fallbackData;
 
+    // Add 'All' option to agencies and requests data
+    const agenciesOptions = [{ id: 'all', username: 'All', email: '', avatar: { filePath: '' } }, ...(agenciesData?.data || [])];
+    const requestsOptions = [{ id: 'all', createdAt: new Date().toISOString() }, ...(requestsData?.data || [])];
+
     // Handle date change for start date
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log(name, date);
@@ -111,12 +115,12 @@ export function AgencyResponseTime() {
 
     // Handle agency change
     const handleAgencyChange = (value: string) => {
-        setSelectedAgencyId(value);
+        setSelectedAgencyId(value === 'all' ? undefined : value);
     };
 
     // Handle request change
     const handleRequestChange = (value: string) => {
-        setSelectedRequestId(value);
+        setSelectedRequestId(value === 'all' ? undefined : value);
     };
 
     // Trigger API call when dates or selections change
@@ -206,14 +210,16 @@ export function AgencyResponseTime() {
                             <SimpleSelectOption
                                 name="agency"
                                 label="Select Agency"
-                                options={agenciesData?.data || []}
+                                options={agenciesOptions}
                                 displayValue={(agency) => (
                                     <div className="flex items-center gap-2">
-                                        <img
-                                            src={agency?.avatar?.filePath || ''}
-                                            alt=""
-                                            className="size-8 rounded-full border"
-                                        />
+                                        {agency?.avatar?.filePath && (
+                                            <img
+                                                src={agency.avatar.filePath}
+                                                alt=""
+                                                className="size-8 rounded-full border"
+                                            />
+                                        )}
                                         <div>
                                             <p className="font-medium">{agency.username}</p>
                                             <p className="text-sm text-gray-500">{agency.email}</p>
@@ -221,7 +227,7 @@ export function AgencyResponseTime() {
                                     </div>
                                 )}
                                 valueKey="id"
-                                value={selectedAgencyId}
+                                value={selectedAgencyId || ''}
                                 onChange={(value) => handleAgencyChange(value)}
                                 placeholder="Select Agency"
                                 className="w-full sm:w-64"
@@ -231,7 +237,7 @@ export function AgencyResponseTime() {
                             <SimpleSelectOption
                                 name="request"
                                 label="Select Request"
-                                options={requestsData?.data || []}
+                                options={requestsOptions}
                                 displayValue={(request) => (
                                     <div className="flex flex-col">
                                         <p className="font-medium">Request #{(request as { id: string }).id.substring(0, 8)}</p>
@@ -241,7 +247,7 @@ export function AgencyResponseTime() {
                                     </div>
                                 )}
                                 valueKey="id"
-                                value={selectedRequestId}
+                                value={selectedRequestId || ''}
                                 onChange={(value) => handleRequestChange(value)}
                                 placeholder="Select Request"
                                 className="w-full sm:w-64"
