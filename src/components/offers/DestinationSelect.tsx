@@ -31,6 +31,7 @@ export default function DestinationSelect({
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const error = getNestedError(form.formState.errors, name);
 
   useEffect(() => {
@@ -39,6 +40,26 @@ export default function DestinationSelect({
       lastSearchTerm.current = debouncedSearchTerm;
     }
   }, [debouncedSearchTerm, getCities]);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    e.stopPropagation();
+  };
+
+  const handleSearchClick = (e: React.MouseEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+  };
+
+  // Generate a unique value for each city
+  const getCityValue = (city: ICity) => {
+    return `${city.id}:${city.code}`;
+  };
+
+  // Parse the combined value back to get the code
+  const parseValueForCode = (value: string): string => {
+    const parts = value.split(':');
+    return parts.length > 1 && parts[1] ? parts[1] : '';
+  };
 
   return (
     <div>
@@ -53,20 +74,27 @@ export default function DestinationSelect({
             <FormControl>
               <Select
                 onValueChange={(value) => {
-                  field.onChange(value); // Update form value
-                  if (getHotelsByCity && name === 'toCode') {
-                    getHotelsByCity(value); // Fetch hotels only for `from`
+                  const cityCode = parseValueForCode(value);
+                  field.onChange(cityCode); // Update form value with just the code
+
+                  if (getHotelsByCity && name === 'toCode' && cityCode) {
+                    getHotelsByCity(cityCode); // Use extracted code for API calls
                   }
-                  const selectedCity = cities.find(city => city.code === value);
+
+                  const parts = value.split(':');
+                  const cityId = parts.length > 0 ? parts[0] : '';
+                  const selectedCity = cities.find(city => city.id.toString() === cityId);
                   if (selectedCity) {
                     form.setValue(name === 'toCode' ? 'to' : 'from', selectedCity.id);
                   }
                 }}
-                defaultValue={field.value || ''}
+                defaultValue={field.value ? (() => {
+                  const foundCity = cities.find(city => city.code === field.value);
+                  return foundCity ? `${foundCity.id}:${field.value}` : '';
+                })() : ''}
               >
-                <SelectTrigger className={`h-14 ${
-                  error ? 'border-red-500 focus:ring-red-500' : ''
-                }`}
+                <SelectTrigger className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
+                  }`}
                 >
                   <SelectValue placeholder={a('common.buttons.search')} />
                 </SelectTrigger>
@@ -74,17 +102,20 @@ export default function DestinationSelect({
                   {/* Search input */}
                   <div className="p-2">
                     <input
+                      ref={searchInputRef}
                       type="text"
                       placeholder={a('common.buttons.search')}
                       value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
+                      onChange={handleSearchChange}
+                      onClick={handleSearchClick}
+                      onKeyDown={(e) => e.stopPropagation()}
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                     />
                   </div>
 
                   {/* Filtered cities */}
                   {cities.map(city => (
-                    <SelectItem key={city.id} value={city.code}>
+                    <SelectItem key={city.id} value={getCityValue(city)}>
                       {' '}
                       {locale === 'ar' ? city.labelAr : city.label}
                       <span> - </span>

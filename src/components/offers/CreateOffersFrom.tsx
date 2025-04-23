@@ -492,12 +492,12 @@ export default function CreateOfferForm(props: any) {
                           displayValue={agency => (
                             <div className="flex items-center gap-2">
                               <img
-                                src={agency.avatar || ''}
+                                src={agency?.avatar?.filePath || ''}
                                 alt=""
                                 className="size-8 rounded-full border"
                               />
                               <div>
-                                <p className="font-medium">{agency.username}</p>
+                                <p className="font-medium">{agency.agencyName}</p>
                                 <p className="text-sm text-gray-500">{agency.email}</p>
                               </div>
                             </div>

@@ -27,7 +27,7 @@ export default function ESIMTable({ locale }: { locale: string }) {
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
-    status: searchParams.status,
+    esimStatus: searchParams.status,
     agencyId: searchParams.agencyId,
     sortBy: apiSortBy,
     order: apiSortOrder,

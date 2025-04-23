@@ -496,7 +496,9 @@
       "invalidOtp": "The OTP must be a 6-digit number.",
       "otpIsRequired": "The OTP is required.",
       "endDateMustBeAfterStartDate": "End date must be after start date",
-      "isRequired": "Field is required"
+      "isRequired": "Field is required",
+      "invalidEmailFormat": "Invalid email format",
+      "invalidEmailTemplate": "Email must be in the format example@example.com"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

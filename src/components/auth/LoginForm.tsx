@@ -84,12 +84,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
                 {t("auth.signIn.remember_me_label")}
               </Label>
             </div>
-            <Link
-              href="/forget-password"
-              className="text-[14px] font-[600]  text-7cb-500"
-            >
-              {t("auth.signIn.forget_password_text")}
-            </Link>
+
           </div>
           <Button
             disabled={loading}

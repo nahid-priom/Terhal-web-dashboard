@@ -11,7 +11,13 @@ import { CompletedResponses } from "@/components/dashboard/CompletedResponses";
 import { TopOffers } from "@/components/dashboard/TopOffers";
 import { OffersStatus } from "@/components/dashboard/OffersStatus";
 import { TabSection } from "@/components/dashboard/TabSection";
+import { ActiveUsers } from "@/components/dashboard/ActiveUsers";
+import { AgencyResponseTime } from "@/components/dashboard/AgencyResponseTime";
+import { UserLoginTime } from "@/components/dashboard/UserLoginTime";
+import { OffersCount } from "@/components/dashboard/OffersCount";
 import { useDashboard } from "@/components/hooks/statistics/useDashboard";
+import { useOffers } from "@/components/hooks/offers/useOffers";
+import { useRequests } from "@/components/hooks/requests/useRequests";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -26,6 +32,17 @@ export default function DashboardPage({
 }) {
   const t = useTranslations("translations");
   const { data: dashboardData } = useDashboard();
+
+  // Fetch offers and requests counts
+  const { data: offersData } = useOffers({
+    page: 1,
+    take: 1
+  });
+
+  const { data: requestsData } = useRequests({
+    page: 1,
+    take: 1
+  });
 
   return (
     <>
@@ -89,14 +106,57 @@ export default function DashboardPage({
           <motion.div
             className="lg:col-span-2"
             {...fadeInUp}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.8 }}
           >
-            <TabSection offersCount={235} requestsCount={340} />
+            <TabSection
+              offersCount={offersData?.meta?.itemCount || 0}
+              requestsCount={requestsData?.meta?.itemCount || 0}
+            />
           </motion.div>
-          <motion.div {...fadeInUp} transition={{ delay: 0.5 }}>
+
+          <motion.div
+            {...fadeInUp}
+            transition={{ delay: 0.7 }}
+          >
             <OffersStatus />
           </motion.div>
         </div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        <motion.div
+          {...fadeInUp}
+          transition={{ delay: 0.6 }}
+        >
+          <OffersCount />
+        </motion.div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        <motion.div
+          {...fadeInUp}
+          transition={{ delay: 0.6 }}
+        >
+          <ActiveUsers />
+        </motion.div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        <motion.div
+          {...fadeInUp}
+          transition={{ delay: 0.9 }}
+        >
+          <AgencyResponseTime />
+        </motion.div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        <motion.div
+          {...fadeInUp}
+          transition={{ delay: 1.0 }}
+        >
+          <UserLoginTime />
+        </motion.div>
       </div>
     </>
   );

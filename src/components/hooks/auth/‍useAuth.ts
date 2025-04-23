@@ -53,14 +53,25 @@ export const useAuth = () => {
     },
     onError: (error: any) => {
       console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description:
-            error.response?.data?.message
-            || error.message
-            || 'An error occurred',
-      });
+      const errors = error.response?.data?.errors;
+      if (Array.isArray(errors)) {
+        errors.forEach((err) => {
+          toast({
+            variant: 'error',
+            type: 'foreground',
+            description: err,
+          });
+        });
+      } else {
+        toast({
+          variant: 'error',
+          type: 'foreground',
+          description:
+            error.response?.data?.message ||
+            error.message ||
+            'An error occurred',
+        });
+      }
     },
   });
 
