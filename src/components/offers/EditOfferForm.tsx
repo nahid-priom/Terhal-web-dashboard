@@ -250,7 +250,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
     const endDate = form.getValues('endDate');
-    const adults = 2;
+    const adults = 1;
 
     if (!from || !to || !startDate) {
       toast({ variant: 'error', description: 'Please fill all fields.' });
@@ -397,7 +397,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
-    const adults = 2;
+    const adults = 1;
 
     if (!from || !to || !startDate) {
       toast({
@@ -434,7 +434,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const from = form.getValues('toCode');
     const to = form.getValues('fromCode');
     const startDate = form.getValues('endDate');
-    const adults = 2;
+    const adults = 1;
 
     if (!from || !to || !startDate) {
       toast({

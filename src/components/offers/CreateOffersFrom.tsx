@@ -189,7 +189,7 @@ export default function CreateOfferForm(props: any) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
-    const adults = 2;
+    const adults = 1;
 
     if (!from || !to || !startDate) {
       toast({
@@ -226,7 +226,7 @@ export default function CreateOfferForm(props: any) {
     const from = form.getValues('toCode');
     const to = form.getValues('fromCode');
     const startDate = form.getValues('endDate');
-    const adults = 2;
+    const adults = 1;
 
     if (!from || !to || !startDate) {
       toast({

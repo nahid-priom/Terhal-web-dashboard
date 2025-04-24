@@ -503,7 +503,20 @@
       "invalidEmailFormat": "Invalid email format",
       "invalidEmailTemplate": "Email must be in the format example@example.com",
       "phoneIsRequired": "Phone number is required",
-      "invalidPhoneNumber": "Please enter a valid phone number for the selected country"
+      "invalidPhoneNumber": "Please enter a valid phone number for the selected country",
+      "fileSizeExceeds": "File size exceeds 2MB. Please upload a smaller file.",
+      "phoneNumberMustBeNumeric": "Phone number must be numeric",
+      "phoneNumberTooShort": "Phone number must be 10 digits",
+      "phoneNumberTooLong": "Phone number must be 10 digits",
+      "amountCannotBeLessThanZero": "Amount cannot be less than 0",
+      "amountIsRequired": "Amount is required",
+      "percentageMustBeGreaterThanZero": "Percentage must be greater than 0",
+      "percentageCannotExceed99": "Percentage cannot exceed 99",
+      "amountMustBeGreaterThanZero": "Amount must be greater than 0",
+      "cannotBeNegative": "Cannot be negative",
+      "mustBeGreaterThanZero": "Must be greater than 0",
+      "dateCannotBeInPast": "Date cannot be in past"
+      
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",
