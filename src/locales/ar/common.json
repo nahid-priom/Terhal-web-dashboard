@@ -424,6 +424,9 @@
           "inactive": "غير نشط"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
+      },
+      "form": {
+        "phone_number_format_help": "أدخل رقم هاتف صالح لبلدك"
       }
     },
     "auth": {
@@ -489,14 +492,15 @@
       "offerTypeIsRequired": "نوع العرض مطلوب",
       "typeOfPackageIsRequired": "نوع الباقة مطلوب",
       "please_fill_all_fields": "يرجى تعبئة جميع الحقول (من، إلى، تاريخ البدء)",
-      "invalidPhoneNumber": "رقم الهاتف غير صالح.",
+      "invalidPhoneNumber": "الرجاء إدخال رقم هاتف صالح للبلد المحدد",
       "phoneNumberIsRequired": "رقم الهاتف مطلوب.",
       "invalidOtp": "يجب أن يتكون رمز OTP من 6 أرقام.",
       "otpIsRequired": "رمز OTP مطلوب.",
       "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء",
       "isRequired": "الحقل مطلوب",
       "invalidEmailFormat": "تنسيق البريد الإلكتروني غير صالح",
-      "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com"
+      "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com",
+      "phoneIsRequired": "رقم الهاتف مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

@@ -426,6 +426,9 @@
           "inactive": "Inactive"
         },
         "emptyMessage": "No data available"
+      },
+      "form": {
+        "phone_number_format_help": "Enter a valid phone number for your country"
       }
     },
     "auth": {
@@ -498,7 +501,9 @@
       "endDateMustBeAfterStartDate": "End date must be after start date",
       "isRequired": "Field is required",
       "invalidEmailFormat": "Invalid email format",
-      "invalidEmailTemplate": "Email must be in the format example@example.com"
+      "invalidEmailTemplate": "Email must be in the format example@example.com",
+      "phoneIsRequired": "Phone number is required",
+      "invalidPhoneNumber": "Please enter a valid phone number for the selected country"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",
