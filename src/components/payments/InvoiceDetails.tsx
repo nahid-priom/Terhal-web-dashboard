@@ -234,7 +234,7 @@ export default function InvoiceDetails({
                   {t("components.table.fields.finalAmount")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {(invoice?.amount || 0) - (invoice?.discountAmount || 0)}
+                  {(invoice?.finalAmount || 0)}
                 </p>
               </div>
             </div>

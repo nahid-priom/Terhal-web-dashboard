@@ -124,20 +124,23 @@ export default function DiscountDetails({
             )}
           </div>
           <div className="flex flex-row gap-4 mb-4">
+            {discount?.type === 'fixed_amount' && (
+              <div className="w-full min-w-[100px] lg:w-1/4">
+                <OfferInfoCard
+                  title={t("components.table.fields.minimum_purchase")}
+                  message={`${discount?.minimumPurchaseAmount ?? 0}`}
+                />
+              </div>
+            )}
 
-            <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard
-                title={t("components.table.fields.minimum_purchase")}
-                message={`${discount?.minimumPurchaseAmount ?? 0}`}
-              />
-            </div>
-
-            <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard
-                title={t("components.table.fields.maximum_discount")}
-                message={`${discount?.maximumDiscountAmount ?? 0}`}
-              />
-            </div>
+            {discount?.type === 'percentage' && (
+              <div className="w-full min-w-[100px] lg:w-1/4">
+                <OfferInfoCard
+                  title={t("components.table.fields.maximum_discount")}
+                  message={`${discount?.maximumDiscountAmount ?? 0}`}
+                />
+              </div>
+            )}
           </div>
 
 
