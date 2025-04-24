@@ -267,7 +267,7 @@ export default function CreateAgenciesForm({
               onChange={handlePhoneInputChange}
               name="phone"
               errorMessage={errors?.phone?.message}
-              placeholder={t("components.table.fields.phoneNumber") + " (country code + phone number)"}
+              placeholder={t("components.table.fields.phoneNumber")}
               defaultCountry="IR"
               required
               showAllCountries={true}

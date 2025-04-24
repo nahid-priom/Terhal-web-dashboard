@@ -324,6 +324,17 @@ export default function RequestProfile({
           </div>
         </div>
       </div>
+
+      {request?.description && (
+        <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
+          <div className="mb-1 text-base font-normal text-[#667085]">
+            {t("components.table.fields.note")}
+          </div>
+          <div className="text-lg font-medium text-[#3F3F46]">
+            {request?.description}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
