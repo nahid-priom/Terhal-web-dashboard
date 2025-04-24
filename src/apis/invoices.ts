@@ -205,6 +205,7 @@ export interface IInvoiceDetail {
   status: string;
   gateway: string;
   discountAmount?: number;
+  finalAmount?: number;
   travelers: {
     id: string;
     adult: number;
