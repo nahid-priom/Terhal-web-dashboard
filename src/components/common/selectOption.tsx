@@ -44,25 +44,37 @@ const SelectOption = <T,>({
   const t = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useRef<string>('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
   const error: any = form?.formState.errors[name];
 
-  // Debounced search logic
+  // 1) Debounce onSearch calls
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
+    const id = setTimeout(() => {
       if (onSearch && debouncedSearchTerm.current !== searchTerm) {
         onSearch(searchTerm);
         debouncedSearchTerm.current = searchTerm;
       }
     }, 300);
-
-    return () => clearTimeout(timeoutId);
+    return () => clearTimeout(id);
   }, [searchTerm, onSearch]);
+
+  // 2) Whenever dropdown opens, focus the input
+  // 3) Whenever searchTerm changes and dropdown is open, re-focus the input
+  useEffect(() => {
+    if (open && searchable) {
+      // next tick to ensure the input is mounted
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
+  }, [open, searchTerm, searchable]);
 
   const filteredOptions = searchable
     ? options.filter(item =>
       String(item[searchKey as keyof T])
         .toLowerCase()
-        .includes(searchTerm.toLowerCase()),
+        .includes(searchTerm.toLowerCase())
     )
     : options;
 
@@ -81,36 +93,39 @@ const SelectOption = <T,>({
 
             <FormControl>
               <Select
+                value={String(field.value || '')}
                 onValueChange={(value) => {
-                  if (value) {  // Only set if value is not empty
+                  if (value) {
                     field.onChange(value);
-                    const selectedItem = options.find(item => String(item[valueKey]) === value);
-
-                    if (onSelect) {
-                      onSelect(value, selectedItem);
-                    }
-                    if (onFetchAdditionalData) {
-                      onFetchAdditionalData(value, selectedItem);
-                    }
+                    const sel = options.find(
+                      item => String(item[valueKey]) === value
+                    );
+                    onSelect?.(value, sel);
+                    onFetchAdditionalData?.(value, sel);
                   }
                 }}
-                value={String(field.value || '')}
+                onOpenChange={setOpen}
               >
                 <SelectTrigger
-                  className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''}`}
+                  className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
+                    }`}
                 >
-                  <SelectValue
-                    placeholder={placeholder || t('common.buttons.select_option')}
-                  >
+                  <SelectValue placeholder={placeholder || t('common.buttons.select_option')}>
                     {options.find(item => String(item[valueKey]) === String(field.value))
-                      ? displayValue(options.find(item => String(item[valueKey]) === String(field.value))!)
+                      ? displayValue(
+                        options.find(
+                          item => String(item[valueKey]) === String(field.value)
+                        )!
+                      )
                       : placeholder || t('common.buttons.select_option')}
                   </SelectValue>
                 </SelectTrigger>
+
                 <SelectContent>
                   {searchable && (
                     <div className="p-2">
                       <input
+                        ref={searchInputRef}
                         type="text"
                         placeholder={t('common.buttons.search')}
                         value={searchTerm}
@@ -119,6 +134,7 @@ const SelectOption = <T,>({
                       />
                     </div>
                   )}
+
                   {filteredOptions.map(option => (
                     <SelectItem
                       key={String(option[valueKey])}
@@ -129,8 +145,8 @@ const SelectOption = <T,>({
                   ))}
                 </SelectContent>
               </Select>
-
             </FormControl>
+
             {error && (
               <p className="mt-1 text-start text-xs text-red-500">
                 {error.message}
