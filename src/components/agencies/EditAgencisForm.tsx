@@ -280,7 +280,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               onChange={handlePhoneInputChange}
               name="phone"
               errorMessage={errors?.phone?.message}
-              placeholder={t("components.table.fields.phoneNumber") + " (country code + phone number)"}
+              placeholder={t("components.table.fields.phoneNumber")}
               defaultCountry="AE"
               required
               showAllCountries={true}

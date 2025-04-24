@@ -40,10 +40,17 @@ export default function DestinationSelect({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const error = getNestedError(form.formState.errors, name);
 
-  // Keep the selected city object so it never disappears
+  // Add effect to focus search input when select opens
+  useEffect(() => {
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, []);
+
+  // 1) Keep your selected city object in state
   const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
 
-  // On mount or when cities reset, rehydrate selectedCity from form value
+  // 2) If form resets/initializes, try to find & restore that object
   useEffect(() => {
     const code = form.getValues()[name];
     if (code) {
@@ -52,7 +59,7 @@ export default function DestinationSelect({
     }
   }, [form, name, cities]);
 
-  // Fetch cities whenever the debounced term changes
+  // 3) Fire off your API search whenever the user types
   useEffect(() => {
     if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
       getCities(debouncedSearchTerm);
@@ -60,7 +67,8 @@ export default function DestinationSelect({
     }
   }, [debouncedSearchTerm, getCities]);
 
-  // Always include selectedCity at the top if it's not in the current list
+  // 4) Build the list you actually render:
+  //    → always prepend selectedCity if it's not already in your fetched array
   const displayCities: ICity[] = React.useMemo(() => {
     if (selectedCity && !cities.some(c => c.id === selectedCity.id)) {
       return [selectedCity, ...cities];
@@ -68,6 +76,7 @@ export default function DestinationSelect({
     return cities;
   }, [cities, selectedCity]);
 
+  // Helpers for packing/unpacking the Select value
   const makeValue = (c: ICity) => `${c.id}:${c.code}`;
   const pickCode = (v: string) => v.split(':')[1] || '';
 
@@ -77,7 +86,6 @@ export default function DestinationSelect({
       control={form.control}
       render={({ field }) => {
         const ctrlValue = selectedCity ? makeValue(selectedCity) : '';
-
         return (
           <FormItem>
             <Label className="ml-0 text-sm font-medium text-[#344054]">
@@ -86,16 +94,8 @@ export default function DestinationSelect({
             <FormControl>
               <Select
                 value={ctrlValue}
-                // When dropdown opens, focus the search input
-                onOpenChange={(open) => {
-                  if (open) {
-                    // wait for the content to render
-                    setTimeout(() => {
-                      searchInputRef.current?.focus();
-                    }, 0);
-                  }
-                }}
                 onValueChange={(val) => {
+                  // Map the packed value back to your city object + form values
                   const [id] = val.split(':');
                   const city = displayCities.find(c => c.id.toString() === id);
                   if (city) setSelectedCity(city);
@@ -111,6 +111,11 @@ export default function DestinationSelect({
                     name === 'toCode' ? 'to' : 'from',
                     city?.id ?? ''
                   );
+                }}
+                onOpenChange={(open) => {
+                  if (!open && searchInputRef.current) {
+                    searchInputRef.current.blur();
+                  }
                 }}
               >
                 <SelectTrigger
