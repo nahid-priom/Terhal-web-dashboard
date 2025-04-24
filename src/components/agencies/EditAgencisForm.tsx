@@ -114,7 +114,13 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   };
 
   const onSubmit = async (data: any) => {
-    const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
+    const _data = {
+      ...data,
+      avatar,
+      banner: data.banner || banner,
+      firstName: '',
+      lastName: ''
+    };
 
     try {
       await updateAgency.mutateAsync({
