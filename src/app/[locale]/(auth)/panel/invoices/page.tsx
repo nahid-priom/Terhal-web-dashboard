@@ -26,7 +26,6 @@ export default function InvoicesListPage({
       <Header
         title={t("pages.invoice.title")}
         locale={locale}
-        buttonLabel={t("components.table.fields.invite")}
         extraContent={
           role === "agency" ? (
             <div className="flex items-center justify-end gap-2">
