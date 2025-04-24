@@ -53,7 +53,21 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
 
   const onSubmit = async (data: any) => {
     try {
-      await updateDiscount({ id: discountId, data });
+      const submitData = {
+        ...data,
+        // Remove percentage-related fields if type is fixed_amount
+        ...(data.type === 'fixed_amount' && {
+          percentageValue: undefined,
+          maximumDiscountAmount: undefined
+        }),
+        // Remove fixed amount-related fields if type is percentage
+        ...(data.type === 'percentage' && {
+          fixedAmount: undefined,
+          minimumPurchaseAmount: undefined
+        })
+      };
+
+      await updateDiscount({ id: discountId, data: submitData });
       router.push(`/${locale}/panel/discounts/${discountId}`);
     } catch (error: any) {
       console.error('Error updating discount:', error);

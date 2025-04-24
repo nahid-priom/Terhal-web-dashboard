@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Heart,
   MapPin,
-  MessageCircleMore,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -432,17 +431,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   </p>
                 </div>
               </div>
-              <div className="size-fit rounded-full bg-[#5F9AA5] p-4 text-[#ffffff] ">
-                <Link
-                  href={`https://wa.me/${offer.agency.whatsappPhone}`}
-                  passHref
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircleMore />
-                </Link>
 
-              </div>
             </div>
           </div>
           <div className="my-4 space-y-4 px-3 lg:mx-10">
@@ -482,7 +471,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         </div>
       </div>
 
-      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] fixed inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
+      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] hidden inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>

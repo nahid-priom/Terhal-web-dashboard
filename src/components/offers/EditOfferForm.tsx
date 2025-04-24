@@ -794,7 +794,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   locale={locale}
                   minDate={new Date()}
-                  maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : new Date()}
+                  maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : undefined}
                 />
               </div>
               <div className="w-full lg:w-1/4">
