@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 
 import {
   Agencies,
-  ContactUs,
   Discount,
   Dollar,
   ESIM,
@@ -93,12 +92,6 @@ export function AppSidebar(props: { params: { locale: any } }) {
       title: t("common.sidebar.subscription_label"),
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,
-    },
-    {
-      access: ["admin"],
-      title: t("common.sidebar.contact_us_label"),
-      url: `/${props.params.locale}/panel/contact-us`,
-      icon: ContactUs,
     },
     {
       access: ["admin"],
