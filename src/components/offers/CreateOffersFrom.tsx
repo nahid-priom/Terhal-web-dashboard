@@ -605,6 +605,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         locale={locale}
                         minDate={new Date()}
+                        maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : undefined}
                       />
                     </div>
                     <div className="w-full lg:w-1/4">
@@ -613,7 +614,7 @@ export default function CreateOfferForm(props: any) {
                         name="endDate"
                         form={form}
                         locale={locale}
-                        minDate={form.watch('startDate') || new Date()}
+                        minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
                       />
                     </div>
                   </div>
