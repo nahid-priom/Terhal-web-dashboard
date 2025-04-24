@@ -16,7 +16,9 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     }),
     status: Yup.string().optional().default('active'),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
-    endDate: Yup.date().required(v('validationMessages.endDateIsRequired')),
+    endDate: Yup.date()
+      .required(v('validationMessages.endDateIsRequired'))
+      .min(Yup.ref('startDate'), v('validationMessages.endDateMustBeAfterStartDate')),
     agency: Yup.string()
       .when([], {
         is: () => role === 'admin', // Only required if role is "admin"
