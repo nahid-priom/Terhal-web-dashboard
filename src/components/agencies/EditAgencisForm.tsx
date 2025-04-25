@@ -3,7 +3,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { FloatingInput } from '@/components/common/floatingInput';
 import { useAgency, useUpdateAgency } from '@/components/hooks/agencies';
@@ -34,9 +34,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   const [bannerImage, setBannerImage] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [currentPhoneValue, setCurrentPhoneValue] = useState('');
-  const [isPhoneValid, setIsPhoneValid] = useState(true);
-
-  console.log(isPhoneValid)
+  const initialLoadRef = useRef(false);
   const t = useTranslations('translations');
 
   const uploadFile = async (
@@ -58,12 +56,28 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         setIsUploading(true);
         const formData = new FormData();
         formData.append('file', file);
-        setImageCallback(URL.createObjectURL(file));
+
+        // First set the local preview image
+        const previewUrl = URL.createObjectURL(file);
+        setImageCallback(previewUrl);
+
+        console.log('Uploading file...');
         const uploadResp = await uploadSingle(formData);
-        setPathCallback(uploadResp!.id);
+        console.log('Upload response:', uploadResp);
+
+        if (uploadResp && uploadResp.id) {
+          console.log('Setting path callback with ID:', uploadResp.id);
+          setPathCallback(uploadResp.id);
+        } else {
+          console.error('Upload response missing ID');
+        }
       }
       catch (error) {
-        console.error(error);
+        console.error('Error uploading file:', error);
+        toast({
+          variant: "error",
+          description: "Failed to upload image."
+        });
       }
       finally {
         setIsUploading(false);
@@ -90,7 +104,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   });
 
   useEffect(() => {
-    if (agency) {
+    if (agency && !initialLoadRef.current) {
+      initialLoadRef.current = true;
       reset({
         agencyName: agency?.agencyName || '',
         avatar: agency?.avatar?.filePath || '',
@@ -100,26 +115,34 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         phone: agency?.phone || '',
       });
       setImage(agency?.avatar?.filePath || '');
-      setAvatar(agency?.avatar?.filePath || '');
-      setBanner(agency?.banner?.filePath || '');
       setBannerImage(agency?.banner?.filePath || '');
+
+      setAvatar(agency?.avatar?.id || '');
+      setBanner(agency?.banner?.id || '');
+
       setCurrentPhoneValue(agency?.phone || '');
     }
   }, [agency, reset]);
 
-  const handlePhoneInputChange = (phone: string, isValid: boolean) => {
-    console.log(agency?.phone)
+  const handlePhoneInputChange = (phone: string) => {
     setCurrentPhoneValue(agency?.phone || phone);
-    console.log(currentPhoneValue)
-    setIsPhoneValid(isValid);
     setValue('phone', phone);
   };
 
   const onSubmit = async (data: any) => {
+    // Determine what values to send for avatar and banner
+    // If we've uploaded a new file, send its ID
+    // Otherwise, keep the existing ID from the agency data
+    const avatarToSend = avatar || (agency?.avatar?.id || null);
+    const bannerToSend = banner || (agency?.banner?.id || null);
+
+    console.log('Submitting with avatar:', avatarToSend);
+    console.log('Submitting with banner:', bannerToSend);
+
     const _data = {
       ...data,
-      avatar,
-      banner: data.banner || banner,
+      avatar: avatarToSend,
+      banner: bannerToSend,
       firstName: '',
       lastName: ''
     };
