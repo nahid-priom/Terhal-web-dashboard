@@ -56,15 +56,89 @@ export default function CreateResponse({
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
+
+  // Pass request info to validation schema context when creating the form
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
     defaultValues: {},
+    context: {
+      $requestInfo: {
+        offerType: request?.offerType,
+        roundTrip: request?.roundTrip
+      },
+      $offerType: request?.offerType
+    }
   });
+
   const {
     formState: { errors },
   } = form;
 
+  // Update form context when request data changes
+  useEffect(() => {
+    if (request) {
+      form.clearErrors();
+      // Re-create the form with updated context
+      form.reset(form.getValues(), {
+        keepValues: true,
+        keepDirty: true,
+        keepErrors: false,
+        keepIsSubmitted: false,
+        keepTouched: false,
+        keepIsValid: false,
+        keepSubmitCount: false,
+      });
+    }
+  }, [request, form]);
+
+  // Add validation before submission
+  const validateBeforeSubmit = () => {
+    const { offerType, roundTrip } = request || {};
+    const servicesIncluded = form.getValues('servicesIncluded') || {};
+    const hotel = servicesIncluded.hotel?.data;
+    const flights = servicesIncluded.flights || [];
+
+    // Hotel validation
+    if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required",
+        });
+        return false;
+      }
+    }
+
+    // Flight validation for non-hotel-only requests
+    if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+      // Validate departure flight
+      if (!flights[0]) {
+        toast({
+          variant: "error",
+          description: "Departure flight is required",
+        });
+        return false;
+      }
+
+      // Validate return flight for round trips
+      if (roundTrip && !flights[1]) {
+        toast({
+          variant: "error",
+          description: "Return flight is required",
+        });
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   const onSubmit = async (data: any) => {
+    // Run additional validations
+    if (!validateBeforeSubmit()) {
+      return;
+    }
+
     const { from, to, startDate, endDate, offerType } = request || {};
     const { description, expiredHours, totalPrice, servicesIncluded } = data;
 
@@ -189,7 +263,7 @@ export default function CreateResponse({
     const to = request?.to.code;
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
-    const adults = 2;
+    const adults = request?.travelers?.adult;
 
     // Validate required fields and date order
     if (!from || !to || !startDate) {
@@ -211,7 +285,7 @@ export default function CreateResponse({
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults.toString(),
+      adults: adults,
     };
 
     try {
@@ -229,7 +303,7 @@ export default function CreateResponse({
     const from = request?.from.code;
     const to = request?.to.code;
     const startDate = request?.endDate || form.getValues("endDate");
-    const adults = 2;
+    const adults = request?.travelers?.adult;
 
     if (!from || !to || !startDate) {
       toast({
@@ -243,7 +317,7 @@ export default function CreateResponse({
       originLocationCode: to,
       destinationLocationCode: from,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults.toString(),
+      adults: adults,
     };
 
     try {
@@ -361,162 +435,189 @@ export default function CreateResponse({
 
               {(request?.offerType === "fullPackage" ||
                 request?.offerType === "hotelOnly") && (
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t("components.table.fields.hotel")}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/4">
-                        <SelectOption
-                          form={form}
-                          name="servicesIncluded.hotel.data"
-                          label={t("components.table.fields.hotel_name")}
-                          options={hotels || []}
-                          displayValue={(hotel) => hotel.name}
-                          valueKey="id"
-                          placeholder="Search for a hotel"
-                          searchable
-                          searchKey="name"
-                        />
+                  <div>
+                    <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                      {t("components.table.fields.hotel")}
+                      {(request?.offerType === "hotelOnly" || request?.offerType === "fullPackage") && (
+                        <span className="ml-1 text-red-500">*</span>
+                      )}
+                    </div>
+                    <div className="w-full">
+                      <div className="flex flex-wrap gap-4">
+                        <div className="w-full lg:w-1/4">
+                          <SelectOption
+                            form={form}
+                            name="servicesIncluded.hotel.data"
+                            label={t("components.table.fields.hotel_name")}
+                            options={hotels || []}
+                            displayValue={(hotel) => hotel.name}
+                            valueKey="id"
+                            placeholder="Search for a hotel"
+                            searchable
+                            searchKey="name"
+                          />
+                          {errors.servicesIncluded?.hotel?.data && (
+                            <p className="mt-1 text-xs text-red-500">
+                              Hotel is required
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {(request?.offerType === "fullPackage" ||
                 request?.offerType === "flightOnly") && (
-                <div className="">
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t("components.table.fields.flight")}
-                  </div>
-
-                  <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
-                    <Checkbox name="withoutHotel" />
-                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t("components.table.fields.without_flight")}
-                    </Label>
-                  </div>
-
-                  <div className="w-full lg:w-1/2">
-                    {/* Departure Modal */}
-                    <div>
-                      <div className="my-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">
-                            {t("components.table.fields.departure")}
-                          </div>
-                        </div>
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            if (request.dateOption === "EXACT_DATES") {
-                              if (!request?.startDate || !request?.endDate) {
-                                toast({
-                                  variant: "error",
-                                  description: t(
-                                    "validationMessages.please_fill_all_fields"
-                                  ),
-                                });
-                                return;
-                              }
-                            } else if (
-                              request?.dateOption === "MONTH_DURATION"
-                            ) {
-                              if (
-                                !form.getValues("startDate") ||
-                                !form.getValues("endDate")
-                              ) {
-                                toast({
-                                  variant: "error",
-                                  description: t(
-                                    "validationMessages.please_fill_all_fields"
-                                  ),
-                                });
-                                return;
-                              }
-                            }
-                            setIsDepartureModalOpen(true);
-                          }}
-                        >
-                          {t("common.buttons.addFlight")}
-                          <Plus />
-                        </Button>
-                      </div>
-                      {selectedDepartureFlight && (
-                        <AmadeusAirlineCard
-                          key={selectedDepartureFlight?.id}
-                          data={selectedDepartureFlight}
-                          locale={locale}
-                        />
+                  <div className="">
+                    <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                      {t("components.table.fields.flight")}
+                      {(request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                        <span className="ml-1 text-red-500">*</span>
                       )}
-
-                      <AmadeusFlightDrawer
-                        isOpen={isDepartureModalOpen}
-                        onClose={setIsDepartureModalOpen}
-                        position={locale === "ar" ? "left" : "right"}
-                        title={t("common.buttons.searchByAmadeus")}
-                        locale={locale}
-                        flights={amadeusFlights}
-                        flightLoading={flightLoading}
-                        handleSearch={departureAmadeusSearch}
-                        onFlightSelect={(flight) =>
-                          handleFlightSelection(flight, "departure")
-                        }
-                      />
                     </div>
 
-                    {/* Divider */}
-                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
+                    <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
+                      <Checkbox name="withoutHotel" />
+                      <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                        {t("components.table.fields.without_flight")}
+                      </Label>
+                    </div>
 
-                    {/* Return Modal */}
-                    {request.roundTrip && selectedDepartureFlight && (
+                    <div className="w-full lg:w-1/2">
+                      {/* Departure Modal */}
                       <div>
                         <div className="my-4 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Return />
+                            <Departure />
                             <div className="text-2xl font-semibold text-[#497D83]">
-                              {t("components.table.fields.return")}
+                              {t("components.table.fields.departure")}
+                              {(request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                                <span className="ml-1 text-red-500">*</span>
+                              )}
                             </div>
                           </div>
-
                           <Button
-                            className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                             type="button"
-                            onClick={() => setIsReturnModalOpen(true)}
+                            onClick={() => {
+                              if (request.dateOption === "EXACT_DATES") {
+                                if (!request?.startDate || !request?.endDate) {
+                                  toast({
+                                    variant: "error",
+                                    description: t(
+                                      "validationMessages.please_fill_all_fields"
+                                    ),
+                                  });
+                                  return;
+                                }
+                              } else if (
+                                request?.dateOption === "MONTH_DURATION"
+                              ) {
+                                if (
+                                  !form.getValues("startDate") ||
+                                  !form.getValues("endDate")
+                                ) {
+                                  toast({
+                                    variant: "error",
+                                    description: t(
+                                      "validationMessages.please_fill_all_fields"
+                                    ),
+                                  });
+                                  return;
+                                }
+                              }
+                              setIsDepartureModalOpen(true);
+                            }}
                           >
-                            <Plus />
-
                             {t("common.buttons.addFlight")}
+                            <Plus />
                           </Button>
                         </div>
-                        {selectedReturnFlight && (
+                        {selectedDepartureFlight && (
                           <AmadeusAirlineCard
-                            key={selectedReturnFlight?.id}
-                            data={selectedReturnFlight}
+                            key={selectedDepartureFlight?.id}
+                            data={selectedDepartureFlight}
                             locale={locale}
                           />
                         )}
+                        {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                          <p className="mb-3 text-xs text-red-500">
+                            Departure flight is required
+                          </p>
+                        )}
+
                         <AmadeusFlightDrawer
-                          isOpen={isReturnModalOpen}
-                          onClose={setIsReturnModalOpen}
+                          isOpen={isDepartureModalOpen}
+                          onClose={setIsDepartureModalOpen}
                           position={locale === "ar" ? "left" : "right"}
                           title={t("common.buttons.searchByAmadeus")}
                           locale={locale}
-                          flights={amadeusReturnFlights}
-                          flightLoading={returnFlightLoading}
-                          handleSearch={returnAmadeusSearch}
+                          flights={amadeusFlights}
+                          flightLoading={flightLoading}
+                          handleSearch={departureAmadeusSearch}
                           onFlightSelect={(flight) =>
-                            handleFlightSelection(flight, "inbound")
+                            handleFlightSelection(flight, "departure")
                           }
                         />
                       </div>
-                    )}
+
+                      {/* Divider */}
+                      <div className="my-3 h-px w-full bg-[#497D83]"></div>
+
+                      {/* Return Modal */}
+                      {request?.roundTrip && (
+                        <div>
+                          <div className="my-4 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Return />
+                              <div className="text-2xl font-semibold text-[#497D83]">
+                                {t("components.table.fields.return")}
+                                {request?.roundTrip && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                                  <span className="ml-1 text-red-500">*</span>
+                                )}
+                              </div>
+                            </div>
+
+                            <Button
+                              className="flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
+                              type="button"
+                              onClick={() => setIsReturnModalOpen(true)}
+                              disabled={!selectedDepartureFlight}
+                            >
+                              <Plus />
+                              {t("common.buttons.addFlight")}
+                            </Button>
+                          </div>
+                          {selectedReturnFlight && (
+                            <AmadeusAirlineCard
+                              key={selectedReturnFlight?.id}
+                              data={selectedReturnFlight}
+                              locale={locale}
+                            />
+                          )}
+                          {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && (
+                            <p className="mb-3 text-xs text-red-500">
+                              Return flight is required
+                            </p>
+                          )}
+                          <AmadeusFlightDrawer
+                            isOpen={isReturnModalOpen}
+                            onClose={setIsReturnModalOpen}
+                            position={locale === "ar" ? "left" : "right"}
+                            title={t("common.buttons.searchByAmadeus")}
+                            locale={locale}
+                            flights={amadeusReturnFlights}
+                            flightLoading={returnFlightLoading}
+                            handleSearch={returnAmadeusSearch}
+                            onFlightSelect={(flight) =>
+                              handleFlightSelection(flight, "inbound")
+                            }
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">

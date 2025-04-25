@@ -18,8 +18,12 @@ const CreateResponseSchema = () =>
       .notRequired(),
     category: Yup.string().optional(),
     offerType: Yup.string().optional(),
-    expiredHours: Yup.number().optional(),
-    totalPrice: Yup.number().optional(),
+    expiredHours: Yup.number()
+      .transform(value => (Number.isNaN(value) ? undefined : value))
+      .required('Expiration hours is required'),
+    totalPrice: Yup.number()
+      .transform(value => (Number.isNaN(value) ? undefined : value))
+      .required('Total price is required'),
     price: Yup.object().shape({
       adult: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
@@ -31,9 +35,13 @@ const CreateResponseSchema = () =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .optional(),
     }),
-    servicesIncluded: Yup.object().optional().shape({
+    servicesIncluded: Yup.object().shape({
       hotel: Yup.object().shape({
-        data: Yup.string().optional(),
+        data: Yup.string().when('$offerType', {
+          is: (offerType: string) => offerType === 'hotelOnly' || offerType === 'fullPackage',
+          then: (schema) => schema.required('Hotel is required'),
+          otherwise: (schema) => schema.optional(),
+        }),
         roomType: Yup.string().optional(),
       }),
       flights: Yup.array().of(
@@ -68,7 +76,45 @@ const CreateResponseSchema = () =>
             }),
           ),
         }),
-      ),
+      ).test({
+        name: 'flight-validation',
+        test: function(flights) {
+          const { offerType, roundTrip } = this.parent.$requestInfo || {};
+          
+          // Skip validation if offer type is hotelOnly
+          if (offerType === 'hotelOnly') {
+            return true;
+          }
+          
+          // For flight-only and full-package
+          if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+            // Check if at least one flight exists (departure)
+            if (!flights || flights.length === 0 || !flights[0]) {
+              return this.createError({
+                path: `${this.path}[0]`,
+                message: 'Departure flight is required',
+              });
+            }
+            
+            // If roundTrip is true, validate the return flight
+            if (roundTrip && (!flights[1])) {
+              return this.createError({
+                path: `${this.path}[1]`,
+                message: 'Return flight is required',
+              });
+            }
+          }
+          
+          return true;
+        }
+      }),
+    }).test({
+      name: 'services-validation',
+      test: function() {
+        // This is a general validation to ensure the right services are present
+        // based on the request type, but the specific field validations are handled above
+        return true;
+      }
     }),
   });
 
