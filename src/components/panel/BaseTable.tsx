@@ -70,7 +70,6 @@ interface DataTableProps<TData, TValue> {
 
 export default function BaseTable<TData, TValue>({
   columns,
-  dateFilter,
   data,
   locale,
   sorting,
@@ -153,9 +152,9 @@ export default function BaseTable<TData, TValue>({
       debouncedSearchTerm !== lastSearchParams.current.search;
     const hasDateRangeChanged =
       (dateRange.startDate?.getTime() || null) !==
-        (lastSearchParams.current.fromDate?.getTime() || null) ||
+      (lastSearchParams.current.fromDate?.getTime() || null) ||
       (dateRange.endDate?.getTime() || null) !==
-        (lastSearchParams.current.toDate?.getTime() || null);
+      (lastSearchParams.current.toDate?.getTime() || null);
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -212,7 +211,7 @@ export default function BaseTable<TData, TValue>({
 
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
-          {dateFilter && (
+          {hasInitialData && (
             <div className="flex w-full justify-end gap-3 lg:w-1/3">
               {isDateRangeSet && (
                 <Button
@@ -293,9 +292,8 @@ export default function BaseTable<TData, TValue>({
                 table.getRowModel().rows.map((row, rowIndex) => (
                   <TableRow
                     key={row.id}
-                    className={`${
-                      rowIndex % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"
-                    } border-b border-[#E4E7EC]`}
+                    className={`${rowIndex % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"
+                      } border-b border-[#E4E7EC]`}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell

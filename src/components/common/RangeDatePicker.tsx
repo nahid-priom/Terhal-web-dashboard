@@ -52,8 +52,8 @@ export default function RangeDatePicker({
         className="h-14 w-full rounded-xl border p-3 text-left"
         onClick={() => setOpen(!open)}
       >
-        {isDateRangeSet
-          ? formatDateRange(range.startDate!, range.endDate!)
+        {isDateRangeSet && range.startDate && range.endDate
+          ? formatDateRange(range.startDate, range.endDate)
           : `${a('common.buttons.select_date')}`}
       </button>
       {open && (
@@ -67,14 +67,17 @@ export default function RangeDatePicker({
           <DateRange
             ranges={[
               {
-                startDate: range.startDate || undefined,
-                endDate: range.endDate || undefined,
+                startDate: range.startDate || new Date(),
+                endDate: range.endDate || new Date(),
                 key: 'selection',
               },
             ]}
             onChange={handleChange}
             moveRangeOnFirstSelection={false}
             rangeColors={['#4F46E5']}
+            months={2}
+            direction="horizontal"
+            preventSnapRefocus={true}
           />
         </div>
       )}
