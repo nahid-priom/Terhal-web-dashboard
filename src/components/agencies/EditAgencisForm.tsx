@@ -108,7 +108,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   }, [agency, reset]);
 
   const handlePhoneInputChange = (phone: string, isValid: boolean) => {
-    setCurrentPhoneValue(phone);
+    console.log(agency?.phone)
+    setCurrentPhoneValue(agency?.phone || phone);
+    console.log(currentPhoneValue)
     setIsPhoneValid(isValid);
     setValue('phone', phone);
   };
@@ -282,12 +284,11 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
           <div className="mb-4">
             <PhoneInput
-              value={currentPhoneValue || ''}
+              value={currentPhoneValue}
               onChange={handlePhoneInputChange}
               name="phone"
               errorMessage={errors?.phone?.message}
               placeholder={t("components.table.fields.phoneNumber")}
-              defaultCountry="AE"
               required
               showAllCountries={true}
             />
