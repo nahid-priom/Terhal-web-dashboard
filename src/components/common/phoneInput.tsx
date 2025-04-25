@@ -5,6 +5,7 @@ import {
   allCountries,
   commonCountries,
   validatePhoneNumber,
+  parsePhoneNumber
 } from '@/utils/phoneValidation';
 
 interface PhoneInputProps {
@@ -29,7 +30,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   showAllCountries = true,
 }) => {
   const [selectedCountry, setSelectedCountry] = useState(defaultCountry);
-  const [subscriber, setSubscriber] = useState(''); // everything *after* “+XX ”
+  const [subscriber, setSubscriber] = useState(''); // everything *after* "+XX "
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredCountries, setFilteredCountries] = useState(
     showAllCountries ? allCountries : commonCountries
@@ -39,7 +40,31 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   // Compute the current prefix from the selected country
   const countryList = showAllCountries ? allCountries : commonCountries;
   const countryObj = countryList.find(c => c.code === selectedCountry);
-  const prefix = countryObj?.dialCode ? `${countryObj.dialCode} ` : '';
+  const prefix = countryObj?.dialCode ? `${countryObj.dialCode}` : '';
+
+  // Initialize with defaultCountry
+  useEffect(() => {
+    if (defaultCountry && !selectedCountry) {
+      setSelectedCountry(defaultCountry);
+    }
+  }, [defaultCountry]);
+
+  // Detect country from phone number when value changes
+  useEffect(() => {
+    // Only try to detect country if value is not empty and has a "+" prefix
+    if (value && value.startsWith('+') && value.length > 1) {
+      try {
+        // Try to parse the phone number to get country
+        const parsedNumber = parsePhoneNumber(value);
+        if (parsedNumber && parsedNumber.country) {
+          setSelectedCountry(parsedNumber.country);
+        }
+      } catch (error) {
+        // If parsing fails, keep the current selectedCountry
+        console.debug('Could not detect country from phone number:', error);
+      }
+    }
+  }, [value]);
 
   // 1) Initialize subscriber whenever the external `value` or prefix changes.
   useEffect(() => {
