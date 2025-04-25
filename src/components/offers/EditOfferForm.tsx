@@ -77,6 +77,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   ];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Define didSearchRef outside useEffect
+  const didSearchRef = useRef({
+    from: false,
+    to: false
+  });
+
   useEffect(() => {
     getCategories();
     getCities('from');
@@ -84,6 +91,23 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
   }, []);
+
+  useEffect(() => {
+    if (offer) {
+      // Pre-load source and destination cities data when offer is loaded
+      // Only search for cities once to prevent unnecessary API calls
+      if (offer.from?.code && offer.from?.label && !didSearchRef.current.from) {
+        didSearchRef.current.from = true;
+        console.log(`[EditOfferForm] Initializing from city: ${offer.from.label} (${offer.from.code})`);
+        getCities('from', offer.from.label);
+      }
+      if (offer.to?.code && offer.to?.label && !didSearchRef.current.to) {
+        didSearchRef.current.to = true;
+        console.log(`[EditOfferForm] Initializing to city: ${offer.to.label} (${offer.to.code})`);
+        getCities('to', offer.to.label);
+      }
+    }
+  }, [offer]);
 
   const MAX_FILE_SIZE_MB = 2;
 
@@ -234,6 +258,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       });
       setImages(offer.images || []);
       setImagesId(offer.imagesId || []);
+
+      // Skip additional city loading here to avoid duplicate/recursive calls
     }
   }, [offer]);
 
