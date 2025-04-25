@@ -39,6 +39,7 @@ export default function DestinationSelect({
   const lastSearchTerm = useRef<string>('');
   const searchInputRef = useRef<HTMLInputElement>(null);
   const error = getNestedError(form.formState.errors, name);
+  const initialLoadDone = useRef(false);
 
   // Add effect to focus search input when select opens
   useEffect(() => {
@@ -53,11 +54,49 @@ export default function DestinationSelect({
   // 2) If form resets/initializes, try to find & restore that object
   useEffect(() => {
     const code = form.getValues()[name];
+    console.log(`[DestinationSelect] ${name} checking form value: ${code}`);
+
     if (code) {
+      console.log(`[DestinationSelect] Looking for city with code: ${code} in list of ${cities.length} cities`);
       const found = cities.find(c => c.code === code);
-      if (found) setSelectedCity(found);
+      if (found) {
+        console.log(`[DestinationSelect] Found city: ${found.label}`);
+        setSelectedCity(found);
+        initialLoadDone.current = true;
+      } else if (!initialLoadDone.current && getCities && code) {
+        // If we haven't found the city yet and we're on the initial load,
+        // try searching for it by code - ONLY ONCE
+        console.log(`[DestinationSelect] City not found on initial load, searching by code: ${code}`);
+        initialLoadDone.current = true; // Mark as done before the API call to prevent additional calls
+        getCities(code);
+      } else {
+        console.log(`[DestinationSelect] City not found for code: ${code}`);
+      }
+    } else {
+      // Clear selection if form value is empty
+      console.log(`[DestinationSelect] ${name} form value is empty, clearing selection`);
+      setSelectedCity(null);
     }
-  }, [form, name, cities]);
+  }, [form, name, cities]); // Remove getCities from dependencies to prevent loops
+
+  // Add an effect to initialize on field value change - with a separate useEffect for watching
+  const formValues = form.watch();
+  useEffect(() => {
+    const currentCode = formValues[name];
+    if (currentCode && (!selectedCity || selectedCity.code !== currentCode)) {
+      const found = cities.find(c => c.code === currentCode);
+      if (found) {
+        console.log(`[DestinationSelect] Setting selected city on field change: ${found.label}`);
+        setSelectedCity(found);
+        initialLoadDone.current = true;
+      } else if (!initialLoadDone.current && getCities && currentCode) {
+        // If watching a change and we don't have the city in our list yet - ONLY ONCE
+        console.log(`[DestinationSelect] City not found on watch, searching by code: ${currentCode}`);
+        initialLoadDone.current = true; // Mark as done before the API call
+        getCities(currentCode);
+      }
+    }
+  }, [formValues, name, cities, selectedCity]); // Remove getCities from dependencies
 
   // 3) Fire off your API search whenever the user types
   useEffect(() => {
@@ -70,10 +109,15 @@ export default function DestinationSelect({
   // 4) Build the list you actually render:
   //    → always prepend selectedCity if it's not already in your fetched array
   const displayCities: ICity[] = React.useMemo(() => {
-    if (selectedCity && !cities.some(c => c.id === selectedCity.id)) {
-      return [selectedCity, ...cities];
-    }
-    return cities;
+    // Remove the selected city from the list if it exists to avoid duplicates
+    const filteredCities = selectedCity
+      ? cities.filter(c => c.id !== selectedCity.id)
+      : cities;
+
+    // Place selected city at the top of the list if it exists
+    return selectedCity
+      ? [selectedCity, ...filteredCities]
+      : filteredCities;
   }, [cities, selectedCity]);
 
   // Helpers for packing/unpacking the Select value
@@ -86,6 +130,8 @@ export default function DestinationSelect({
       control={form.control}
       render={({ field }) => {
         const ctrlValue = selectedCity ? makeValue(selectedCity) : '';
+        console.log(`[DestinationSelect] ${name} rendering with ctrlValue: ${ctrlValue}, field value: ${field.value}`);
+
         return (
           <FormItem>
             <Label className="ml-0 text-sm font-medium text-[#344054]">
