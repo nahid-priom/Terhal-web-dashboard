@@ -5,6 +5,7 @@ import {
   allCountries,
   commonCountries,
   validatePhoneNumber,
+  parsePhoneNumber
 } from '@/utils/phoneValidation';
 
 interface PhoneInputProps {
@@ -29,17 +30,43 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   showAllCountries = true,
 }) => {
   const [selectedCountry, setSelectedCountry] = useState(defaultCountry);
-  const [subscriber, setSubscriber] = useState(''); // everything *after* “+XX ”
+  const [subscriber, setSubscriber] = useState(''); // everything *after* "+XX "
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredCountries, setFilteredCountries] = useState(
     showAllCountries ? allCountries : commonCountries
   );
   const phoneInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   // Compute the current prefix from the selected country
   const countryList = showAllCountries ? allCountries : commonCountries;
   const countryObj = countryList.find(c => c.code === selectedCountry);
-  const prefix = countryObj?.dialCode ? `${countryObj.dialCode} ` : '';
+  const prefix = countryObj?.dialCode ? `${countryObj.dialCode}` : '';
+
+  // Initialize with defaultCountry
+  useEffect(() => {
+    if (defaultCountry && !selectedCountry) {
+      setSelectedCountry(defaultCountry);
+    }
+  }, [defaultCountry]);
+
+  // Detect country from phone number when value changes
+  useEffect(() => {
+    // Only try to detect country if value is not empty and has a "+" prefix
+    if (value && value.startsWith('+') && value.length > 1) {
+      try {
+        // Try to parse the phone number to get country
+        const parsedNumber = parsePhoneNumber(value);
+        if (parsedNumber && parsedNumber.country) {
+          setSelectedCountry(parsedNumber.country);
+        }
+      } catch (error) {
+        // If parsing fails, keep the current selectedCountry
+        console.debug('Could not detect country from phone number:', error);
+      }
+    }
+  }, [value]);
 
   // 1) Initialize subscriber whenever the external `value` or prefix changes.
   useEffect(() => {
@@ -98,12 +125,41 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     }
   }, [searchQuery, showAllCountries]);
 
+  // Handle search input changes - prevent event propagation
+  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSearchQuery(e.target.value);
+  };
+
+  // Track when dropdown opens and closes
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (open) {
+      // Clear search when opening
+      setSearchQuery('');
+      setFilteredCountries(showAllCountries ? allCountries : commonCountries);
+    }
+  };
+
+  // Focus search input when dropdown is open
+  useEffect(() => {
+    if (isOpen && searchInputRef.current) {
+      const focusSearch = () => searchInputRef.current?.focus();
+      // Focus immediately and after a delay to handle race conditions
+      focusSearch();
+      const timer = setTimeout(focusSearch, 10);
+      return () => clearTimeout(timer);
+    }
+    return undefined; // Explicitly return undefined when no cleanup is needed
+  }, [isOpen, searchQuery]); // Re-run when searchQuery changes too
+
   return (
     <div className="flex flex-col w-full">
       <div className={`flex w-full items-center overflow-hidden rounded-xl border ${errorMessage ? 'border-red-500' : 'border-[#5F9AA5]'
         } bg-[#F6F6F6]`}>
         {/* Country selector */}
-        <Select.Root value={selectedCountry} onValueChange={handleCountryChange}>
+        <Select.Root value={selectedCountry} onValueChange={handleCountryChange} onOpenChange={handleOpenChange}>
           <Select.Trigger
             className="flex h-14 items-center border-r border-r-[#5F9AA5] bg-[#F6F6F6] px-3 py-2 focus:outline-none"
             aria-label="Country Code"
@@ -112,16 +168,33 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
             <Select.Icon className="ml-2"><ChevronDownIcon /></Select.Icon>
           </Select.Trigger>
           <Select.Portal>
-            <Select.Content className="z-50 border bg-white shadow-md" position="popper" sideOffset={5}>
-              <div className="sticky top-0 z-10 bg-white p-2 shadow-sm">
+            <Select.Content
+              className="z-[9999] border bg-white shadow-md"
+              position="popper"
+              sideOffset={5}
+              onCloseAutoFocus={(e) => {
+                // Prevent automatic focus back to trigger when closing
+                e.preventDefault();
+              }}
+            >
+              <div
+                className="sticky top-0 z-[9999] bg-white p-2 shadow-sm"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="relative">
                   <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
                   <input
+                    ref={searchInputRef}
                     type="text"
                     value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
+                    onChange={handleSearchInputChange}
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onPointerDown={(e) => e.stopPropagation()}
                     placeholder="Search countries..."
                     className="w-full rounded-md border border-gray-200 py-2 pl-8 pr-3 text-sm"
+                    autoFocus
                   />
                 </div>
               </div>
@@ -137,6 +210,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
                       key={c.code}
                       value={c.code}
                       className="flex cursor-pointer items-center px-3 py-2 hover:bg-gray-100"
+                      onPointerDown={(e) => e.stopPropagation()}
                     >
                       <span className="mr-2 text-xl">{c.flag}</span>
                       <Select.ItemText>{c.dialCode} — {c.name}</Select.ItemText>

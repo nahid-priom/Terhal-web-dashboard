@@ -1,4 +1,4 @@
-import { parsePhoneNumber, isValidPhoneNumber, AsYouType, getCountryCallingCode, CountryCode, getCountries } from 'libphonenumber-js';
+import { parsePhoneNumber as libParsePhoneNumber, isValidPhoneNumber, AsYouType, getCountryCallingCode, CountryCode, getCountries } from 'libphonenumber-js';
 import * as Yup from 'yup';
 
 // Define a mapping of country codes to flag emojis
@@ -8,6 +8,11 @@ const countryCodeToFlag = (countryCode: string): string => {
     .split('')
     .map(char => 127397 + char.charCodeAt(0));
   return String.fromCodePoint(...codePoints);
+};
+
+// Re-export the parsePhoneNumber function
+export const parsePhoneNumber = (phoneNumber: string, defaultCountry?: CountryCode) => {
+  return libParsePhoneNumber(phoneNumber, defaultCountry);
 };
 
 // Get all countries supported by libphonenumber-js
