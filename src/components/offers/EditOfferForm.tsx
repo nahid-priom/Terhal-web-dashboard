@@ -53,7 +53,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const [images, setImages] = useState<string[]>(offer?.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer?.imagesId ?? []);
-  const [flights, setFlights] = useState<any[]>(offer?.servicesIncluded?.flights || []);
+  const [flights, setFlights] = useState<any[]>([]);
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>('');
@@ -84,28 +84,42 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     to: false
   });
 
+  const previousValuesRefFlight = useRef<{
+    fromCode: string;
+    toCode: string;
+    startDate: Date | null;
+    endDate: Date | null;
+  }>({
+    fromCode: offer?.from?.code || '',
+    toCode: offer?.to?.code || '',
+    startDate: offer?.startDate || null,
+    endDate: offer?.endDate || null,
+  });
+  const isFirstRender = useRef(true);
+
   useEffect(() => {
     getCategories();
-    getCities('from');
-    getCities('to');
+
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
   }, []);
 
+  // Add a useEffect to update flights when offer data is loaded
   useEffect(() => {
     if (offer) {
       // Pre-load source and destination cities data when offer is loaded
       // Only search for cities once to prevent unnecessary API calls
-      if (offer.from?.code && offer.from?.label && !didSearchRef.current.from) {
+      if (offer.from) {
         didSearchRef.current.from = true;
-        console.log(`[EditOfferForm] Initializing from city: ${offer.from.label} (${offer.from.code})`);
-        getCities('from', offer.from.label);
+        getCities('from', '', { ...offer.from, labelFr: offer.from.label });
       }
-      if (offer.to?.code && offer.to?.label && !didSearchRef.current.to) {
+      if (offer.to) {
         didSearchRef.current.to = true;
-        console.log(`[EditOfferForm] Initializing to city: ${offer.to.label} (${offer.to.code})`);
-        getCities('to', offer.to.label);
+        getCities('to', '', { ...offer.to, labelFr: offer.to.label });
       }
+    }
+    if (offer?.servicesIncluded?.flights) {
+      setFlights(offer.servicesIncluded.flights);
     }
   }, [offer]);
 
@@ -261,7 +275,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       // Skip additional city loading here to avoid duplicate/recursive calls
     }
-  }, [offer]);
+  }, [offer, flights]);
 
   const { data: hotels } = useHotels(
     form.watch('toCode') || '',
@@ -495,52 +509,74 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   });
 
   useEffect(() => {
+    const toCodeCurrent = form.watch("toCode");
     const toCodePrevious = previousValuesRef.current.toCode;
-    const toCodeCurrent = form.watch('toCode');
-    const offerType = form.watch('offerType');
+    // const offerType = form.watch("offerType");
 
-    if (toCodePrevious !== toCodeCurrent) {
-      if (offerType === 'flightOnly') {
-        // Prevent wrong hotel message when offerType is flightOnly
-        previousValuesRef.current.toCode = toCodeCurrent;
-        return;
+    // Only proceed if we have a previous value and it's different from current
+    // and the current value is not empty
+    if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
+      const toCodePrevious = previousValuesRef?.current?.toCode;
+      const toCodeCurrent = form.watch('toCode');
+      const offerType = form.watch('offerType');
+
+      console.log(toCodePrevious)
+      console.log(toCodeCurrent)
+      if (toCodePrevious && toCodePrevious !== toCodeCurrent) {
+        if (offerType === 'flightOnly') {
+          // Prevent wrong hotel message when offerType is flightOnly
+          previousValuesRef.current.toCode = toCodeCurrent;
+          return;
+        }
+
+        toast({ variant: 'error', description: 'To city has changed!' });
+        setTimeout(() => {
+          toast({ variant: 'error', description: 'You should add new hotel' });
+        }, 100);
+
+        form.setValue('servicesIncluded.hotel.data', undefined);
       }
 
-      toast({ variant: 'error', description: 'To city has changed!' });
-      setTimeout(() => {
-        toast({ variant: 'error', description: 'You should add new hotel' });
-      }, 100);
-
-      form.setValue('servicesIncluded.hotel.data', undefined);
+      previousValuesRef.current.toCode = toCodeCurrent;
     }
-
-    previousValuesRef.current.toCode = toCodeCurrent;
   }, [form.watch('toCode')]);
 
-  const fromCityWatch = form.watch('fromCode');
-  const toCityWatch = form.watch('toCode');
-  const startDateWatch = form.watch('startDate');
-  const endDateWatch = form.watch('endDate');
-
-  // Keep a ref for old values
-  const previousValuesRefFlight = useRef({
-    fromCode: offer?.from?.code,
-    toCode: offer?.to?.code,
-    startDate: offer?.startDate,
-    endDate: offer?.endDate,
-  });
+  const fromCityWatch: string = form.watch('fromCode');
+  const toCityWatch: string = form.watch('toCode');
+  const startDateWatch: Date | null = form.watch('startDate');
+  const endDateWatch: Date | null = form.watch('endDate');
 
   useEffect(() => {
+    // Skip the effect if any of the watched values are undefined/null on first render
+    if (isFirstRender.current) {
+      if (!fromCityWatch || !toCityWatch || !startDateWatch || !endDateWatch) {
+        return;
+      }
+      isFirstRender.current = false;
+      previousValuesRefFlight.current = {
+        fromCode: fromCityWatch,
+        toCode: toCityWatch,
+        startDate: startDateWatch,
+        endDate: endDateWatch,
+      };
+      return;
+    }
+
+    // Skip if any required values are missing
+    if (!fromCityWatch || !toCityWatch || !startDateWatch || !endDateWatch) {
+      return;
+    }
     const { fromCode, toCode, startDate, endDate } = previousValuesRefFlight.current;
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
     const hasDepartureFlight = currentFlights.some((flight: any) => flight.flightType === 'departure');
     const hasReturnFlight = currentFlights.some((flight: any) => flight.flightType === 'inbound');
-
+    console.log('toCode', toCode)
+    console.log('toCityWatch', toCityWatch)
     // Detect changes
-    const fromChanged = fromCityWatch !== fromCode;
-    const toChanged = toCityWatch !== toCode;
-    const startDateChanged = startDateWatch !== startDate;
-    const endDateChanged = endDateWatch !== endDate;
+    const fromChanged = fromCode !== fromCityWatch
+    const toChanged = toCode !== toCityWatch;
+    const startDateChanged = startDate !== startDateWatch;
+    const endDateChanged = endDate !== endDateWatch;
 
     // If "from" or "to" changes, remove all flights
     if (fromChanged || toChanged) {
@@ -602,6 +638,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
 
     try {
+      // Handle data cleanup based on offer type
+      if (data.offerType === 'hotelOnly') {
+        // Remove all flight data for hotel-only offers
+        delete data.servicesIncluded.flights;
+      } else if (data.offerType === 'flightOnly') {
+        // Remove all hotel data for flight-only offers
+        delete data.servicesIncluded.hotel;
+      }
+
       const payload = {
         ...data,
         images: imagesId,
@@ -788,7 +833,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <DestinationSelect
                   form={form}
                   name="fromCode"
-                  cities={cities.from || []}
+                  cities={cities?.from || []}
                   locale={locale}
                   getCities={(search: string) => getCities('from', search)}
                   label={t('components.table.fields.from_where')}
@@ -798,7 +843,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <DestinationSelect
                   form={form}
                   name="toCode"
-                  cities={cities.to?.filter(city => city.id !== form.watch('fromCode')) || []}
+                  cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                   locale={locale}
                   getCities={(search: string) => getCities('to', search)}
                   label={t('components.table.fields.to_where')}
@@ -820,7 +865,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   locale={locale}
                   minDate={new Date()}
-                  maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : undefined}
+                  // maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : undefined}
+                  onChange={() => form.trigger('endDate')}
                 />
               </div>
               <div className="w-full lg:w-1/4">
@@ -830,6 +876,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   locale={locale}
                   minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
+                  onChange={() => form.trigger('endDate')}
                 />
               </div>
             </div>

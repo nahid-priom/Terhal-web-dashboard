@@ -37,11 +37,16 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
         name={name}
         error={error}
         setValue={(fieldName: string, date?: Date) => {
-          if (date) {
-            form.setValue(fieldName, date);
-            if (onChange) {
-              onChange();
+          form.setValue(fieldName, date);
+
+          form.trigger(fieldName).then(() => {
+            if (fieldName === "startDate" && form.getValues("endDate")) {
+              form.trigger("endDate");
             }
+          });
+
+          if (onChange) {
+            onChange();
           }
         }}
         minDate={minDate}

@@ -89,8 +89,7 @@ export default function CreateOfferForm(props: any) {
   });
 
   useEffect(() => {
-    getCities('from');
-    getCities('to');
+    getCities('both');
   }, []);
 
   const { data: hotels } = useHotels(
@@ -570,7 +569,7 @@ export default function CreateOfferForm(props: any) {
                       <DestinationSelect
                         form={form}
                         name="fromCode"
-                        cities={cities.from || []}
+                        cities={cities?.from || []}
                         locale={locale}
                         getCities={(search: any) => getCities('from', search)}
                         label={t('components.table.fields.from_where')}
@@ -580,7 +579,7 @@ export default function CreateOfferForm(props: any) {
                       <DestinationSelect
                         form={form}
                         name="toCode"
-                        cities={cities.to?.filter(city => city.id !== form.watch('fromCode')) || []}
+                        cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                         locale={locale}
                         getCities={(search: any) => getCities('to', search)}
                         label={t('components.table.fields.to_where')}
@@ -605,7 +604,6 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         locale={locale}
                         minDate={new Date()}
-                        maxDate={form.watch('endDate') ? new Date(form.watch('endDate')) : undefined}
                       />
                     </div>
                     <div className="w-full lg:w-1/4">

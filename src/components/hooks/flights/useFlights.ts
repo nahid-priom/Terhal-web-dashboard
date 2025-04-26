@@ -20,6 +20,7 @@ export function useFlights() {
     }
     catch (error) {
       console.error(`Failed to fetch airports for :`, error);
+      setFlights([]);
     }
     finally {
       setLoading(false);

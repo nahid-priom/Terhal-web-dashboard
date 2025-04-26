@@ -9,6 +9,7 @@ import { FloatingInput } from '@/components/common/floatingInput';
 import { useAgency, useUpdateAgency } from '@/components/hooks/agencies';
 import { toast } from '@/components/hooks/common/use-toast';
 import EditAgencySchema from '@/validations/EditAgencySchema';
+import { parsePhoneNumber } from '@/utils/phoneValidation';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
@@ -131,6 +132,22 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       setValue('phone', phone);
     }
   };
+
+  // Parse phone number to get country code and national number on initial load
+  useEffect(() => {
+    if (agency?.phone && !currentPhoneValue) {
+      try {
+        const parsedNumber = parsePhoneNumber(agency.phone);
+        if (parsedNumber) {
+          // This should trigger the PhoneInput component to correctly set both
+          // the country code prefix and the subscriber number
+          setCurrentPhoneValue(agency.phone);
+        }
+      } catch (error) {
+        console.error('Error parsing phone number:', error);
+      }
+    }
+  }, [agency?.phone, currentPhoneValue]);
 
   const onSubmit = async (data: any) => {
     // Determine what values to send for avatar and banner
