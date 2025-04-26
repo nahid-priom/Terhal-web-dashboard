@@ -288,6 +288,7 @@ export default function InvoiceDetails({
                       <th className="border-b px-4 py-3">
                         {t("components.table.fields.amount")}
                       </th>
+
                       <th className="border-b px-4 py-3">
                         {t("components.table.fields.status")}
                       </th>
@@ -307,6 +308,7 @@ export default function InvoiceDetails({
                             {item?.gatewayTransactionId}
                           </td>
                           <td className="px-4 py-3">{item?.amount}</td>
+
                           <td className="px-4 py-3">
                             <span
                               className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}

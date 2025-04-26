@@ -23,6 +23,7 @@ import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { Form } from "../common/form";
 import { Label } from "../common/label";
 import { Departure, Edit, Return } from "../icons";
+import { useRequest } from "../hooks/requests/useRequest";
 
 export default function EditResponseForm({
   responseId,
@@ -48,6 +49,8 @@ export default function EditResponseForm({
   } = useFlights();
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
   const { data: hotels } = useHotels(offer?.to?.code || "");
+  const { data: request } = useRequest(requestId);
+
   const t = useTranslations("translations");
 
   const flights = offer?.servicesIncluded?.flights || [];
@@ -183,7 +186,12 @@ export default function EditResponseForm({
     const from = offer?.from.code;
     const to = offer?.to.code;
     const startDate = offer?.startDate;
-    const adults = 2;
+
+    // Calculate total passengers by summing adults, children, and infants
+    const adultCount = request?.travelers?.adult ?? 0;
+    const childrenCount = request?.travelers?.children ?? 0;
+    const infantCount = request?.travelers?.infant ?? 0;
+    const totalPassengers = adultCount + childrenCount + infantCount;
 
     // Validate required fields
     if (!from || !to || !startDate) {
@@ -197,7 +205,7 @@ export default function EditResponseForm({
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults.toString(),
+      adults: totalPassengers.toString(),
     };
 
     if (flightType === "inbound") {
@@ -205,7 +213,7 @@ export default function EditResponseForm({
         originLocationCode: to,
         destinationLocationCode: from,
         departureDate: dateFormatter(startDate as unknown as Date),
-        adults: adults.toString(),
+        adults: totalPassengers.toString(),
       };
     }
 
