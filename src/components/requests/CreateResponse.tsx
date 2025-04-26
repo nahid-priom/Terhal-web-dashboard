@@ -98,7 +98,7 @@ export default function CreateResponse({
     const hotel = servicesIncluded.hotel?.data;
     const flights = servicesIncluded.flights || [];
 
-    // Hotel validation
+    // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
         toast({
@@ -109,13 +109,13 @@ export default function CreateResponse({
       }
     }
 
-    // Flight validation for non-hotel-only requests
+    // Flight validation for flight-only and full package
     if (offerType === 'flightOnly' || offerType === 'fullPackage') {
       // Validate departure flight
-      if (!flights[0]) {
+      if (!flights.length || !flights[0]) {
         toast({
           variant: "error",
-          description: "Departure flight is required",
+          description: "At least one flight is required",
         });
         return false;
       }
@@ -124,7 +124,7 @@ export default function CreateResponse({
       if (roundTrip && !flights[1]) {
         toast({
           variant: "error",
-          description: "Return flight is required",
+          description: "Return flight is required for round trip packages",
         });
         return false;
       }
@@ -165,16 +165,18 @@ export default function CreateResponse({
       offerType,
       servicesIncluded: {
         ...servicesIncluded,
-        hotel: {
+        hotel: servicesIncluded.hotel ? {
           data: servicesIncluded.hotel?.data,
-          roomType: "single",
-        },
+          roomType: servicesIncluded.hotel?.roomType || "single",
+        } : undefined,
+        flights: servicesIncluded.flights || [],
       },
       images: [],
       status: "active",
       request: requestId,
     };
 
+    // Clean up services included based on offerType
     if (offerType === "flightOnly") {
       delete payload.servicesIncluded.hotel;
     } else if (offerType === "hotelOnly") {
