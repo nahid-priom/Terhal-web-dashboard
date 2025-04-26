@@ -386,9 +386,51 @@ export default function EditResponseForm({
     }
   };
 
+  // Add validation before submission
+  const validateBeforeSubmit = () => {
+    const offerType = form.getValues('offerType');
+    const servicesIncluded = form.getValues('servicesIncluded') || {};
+    const hotel = servicesIncluded.hotel?.data;
+    const flights = servicesIncluded.flights || [];
+
+    // Hotel validation for hotel-only and full package
+    if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required",
+        });
+        return false;
+      }
+    }
+
+    // Flight validation for flight-only and full package
+    if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+      // Validate at least one flight exists
+      if (!flights.length || !flights[0]) {
+        toast({
+          variant: "error",
+          description: "At least one flight is required",
+        });
+        return false;
+      }
+
+      // If round trip is required (depends on your application logic)
+      // You might need to check request.roundTrip here if applicable
+    }
+
+    return true;
+  };
+
   const onSubmit = async (data: any) => {
+    // Run additional validations
+    if (!validateBeforeSubmit()) {
+      return;
+    }
+
     const { offerType, servicesIncluded } = data;
 
+    // Clean up payload based on offer type
     if (offerType === "flightOnly") {
       delete servicesIncluded.hotel;
     } else if (offerType === "hotelOnly") {
