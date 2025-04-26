@@ -125,8 +125,11 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   }, [agency, reset]);
 
   const handlePhoneInputChange = (phone: string) => {
-    setCurrentPhoneValue(agency?.phone || phone);
-    setValue('phone', phone);
+    // Only update if value has changed to prevent infinite loops
+    if (phone !== currentPhoneValue) {
+      setCurrentPhoneValue(phone);
+      setValue('phone', phone);
+    }
   };
 
   const onSubmit = async (data: any) => {
