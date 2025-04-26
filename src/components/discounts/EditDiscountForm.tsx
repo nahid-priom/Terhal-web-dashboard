@@ -28,6 +28,9 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
   const router = useRouter();
   const t = useTranslations('translations');
 
+  // Set minDate to today to only allow today and upcoming days
+  const today = new Date();
+
   const discountTypeOptions = [
     { value: 'percentage', label: t('pages.discounts.discount_type_percentage') },
     { value: 'fixed_amount', label: t('pages.discounts.discount_type_fixed') },
@@ -255,6 +258,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                       name="expiresAt"
                       form={form}
                       locale={locale}
+                      minDate={today}
                     />
                   </div>
                 </div>
