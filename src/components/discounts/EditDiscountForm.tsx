@@ -259,6 +259,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                       form={form}
                       locale={locale}
                       minDate={today}
+                      onChange={() => form.trigger('expiresAt')}
                     />
                   </div>
                 </div>
