@@ -15,6 +15,8 @@ import { ActiveUsers } from "@/components/dashboard/ActiveUsers";
 import { AgencyResponseTime } from "@/components/dashboard/AgencyResponseTime";
 import { UserLoginTime } from "@/components/dashboard/UserLoginTime";
 import { OffersCount } from "@/components/dashboard/OffersCount";
+import { TopSearchedCities } from "@/components/dashboard/TopSearchedCities";
+import { TopSearchedDates } from "@/components/dashboard/TopSearchedDates";
 import { useDashboard } from "@/components/hooks/statistics/useDashboard";
 import { useOffers } from "@/components/hooks/offers/useOffers";
 import { useRequests } from "@/components/hooks/requests/useRequests";
@@ -157,6 +159,23 @@ export default function DashboardPage({
         >
           <UserLoginTime />
         </motion.div>
+      </div>
+
+      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <motion.div
+            {...fadeInUp}
+            transition={{ delay: 1.1 }}
+          >
+            <TopSearchedCities />
+          </motion.div>
+          <motion.div
+            {...fadeInUp}
+            transition={{ delay: 1.1 }}
+          >
+            <TopSearchedDates />
+          </motion.div>
+        </div>
       </div>
     </>
   );
