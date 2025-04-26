@@ -144,6 +144,7 @@ export default function CreateAgenciesForm({
             <Button
               variant="outline"
               onClick={() => router.push(`/${locale}/panel/agencies`)}
+              type="button"
             >
               {t("common.buttons.cancel")}
             </Button>

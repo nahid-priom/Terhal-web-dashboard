@@ -54,27 +54,21 @@ export default function DestinationSelect({
   // 2) If form resets/initializes, try to find & restore that object
   useEffect(() => {
     const code = form.getValues()[name];
-    console.log(`[DestinationSelect] ${name} checking form value: ${code}`);
 
     if (code) {
-      console.log(`[DestinationSelect] Looking for city with code: ${code} in list of ${cities.length} cities`);
       const found = cities.find(c => c.code === code);
       if (found) {
-        console.log(`[DestinationSelect] Found city: ${found.label}`);
         setSelectedCity(found);
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && code) {
         // If we haven't found the city yet and we're on the initial load,
         // try searching for it by code - ONLY ONCE
-        console.log(`[DestinationSelect] City not found on initial load, searching by code: ${code}`);
         initialLoadDone.current = true; // Mark as done before the API call to prevent additional calls
         getCities(code);
       } else {
-        console.log(`[DestinationSelect] City not found for code: ${code}`);
       }
     } else {
       // Clear selection if form value is empty
-      console.log(`[DestinationSelect] ${name} form value is empty, clearing selection`);
       setSelectedCity(null);
     }
   }, [form, name, cities]); // Remove getCities from dependencies to prevent loops
@@ -86,12 +80,10 @@ export default function DestinationSelect({
     if (currentCode && (!selectedCity || selectedCity.code !== currentCode)) {
       const found = cities.find(c => c.code === currentCode);
       if (found) {
-        console.log(`[DestinationSelect] Setting selected city on field change: ${found.label}`);
         setSelectedCity(found);
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && currentCode) {
         // If watching a change and we don't have the city in our list yet - ONLY ONCE
-        console.log(`[DestinationSelect] City not found on watch, searching by code: ${currentCode}`);
         initialLoadDone.current = true; // Mark as done before the API call
         getCities(currentCode);
       }
@@ -130,7 +122,6 @@ export default function DestinationSelect({
       control={form.control}
       render={({ field }) => {
         const ctrlValue = selectedCity ? makeValue(selectedCity) : '';
-        console.log(`[DestinationSelect] ${name} rendering with ctrlValue: ${ctrlValue}, field value: ${field.value}`);
 
         return (
           <FormItem>
