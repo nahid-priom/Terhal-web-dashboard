@@ -452,8 +452,8 @@ export default function OfferDetails({
                               </div>
                               <div className="text-base font-medium text-[#353535]">
                                 {locale === "ar"
-                                  ? flight?.segments[0]?.to?.city?.labelAr
-                                  : flight?.segments[0]?.to?.city?.label}
+                                  ? flight?.segments[flight.segments.length - 1]?.to?.city?.labelAr
+                                  : flight?.segments[flight.segments.length - 1]?.to?.city?.label}
                               </div>
                             </div>
                           </div>
