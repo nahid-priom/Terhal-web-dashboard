@@ -35,7 +35,7 @@ const CreateDiscountSchema = (t: (key: any) => any) =>
       .optional(),
     expiresAt: Yup.date()
       .required(t('validationMessages.isRequired'))
-      .min(new Date(), t('validationMessages.dateCannotBeInPast')),
+      .min(new Date(new Date().setHours(0, 0, 0, 0)), t('validationMessages.dateCannotBeInPast')),
     maxUsage: Yup.number()
       .transform((value) => (isNaN(value) ? undefined : value))
       .required(t('validationMessages.isRequired'))
