@@ -220,6 +220,7 @@ export default function CreateDiscountForm(props: any) {
                           name="expiresAt"
                           form={form}
                           locale={locale}
+                          minDate={new Date(new Date().setHours(0, 0, 0, 0))}
                         />
                       </div>
                     </div>
