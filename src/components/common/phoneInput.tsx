@@ -38,6 +38,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
 
   // Function to set country by dial code
   const setCountryByDialCode = (dialCode: string) => {
@@ -70,47 +71,64 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
 
   // Detect country from phone number when value changes
   useEffect(() => {
-    // Only try to detect country if value is not empty and has a "+" prefix
-    if (value && value.startsWith('+') && value.length > 3) {
-      try {
-        // Try to parse the phone number to get country
-        const parsedNumber = parsePhoneNumber(value);
-        if (parsedNumber && parsedNumber.country) {
-          // Only update if country has changed to avoid unnecessary re-renders
-          if (parsedNumber.country !== selectedCountry) {
-            setSelectedCountry(parsedNumber.country);
+    // Skip this effect if the value is empty or if we're in the first render
+    if (!value || !value.startsWith('+') || value.length <= 3) return;
 
-            // Also update the subscriber part if the country changes
-            if (parsedNumber.nationalNumber) {
-              setSubscriber(parsedNumber.nationalNumber);
-            }
+    try {
+      // Try to parse the phone number to get country
+      const parsedNumber = parsePhoneNumber(value);
+      if (parsedNumber && parsedNumber.country) {
+        // Only update if country has changed to avoid unnecessary re-renders
+        if (parsedNumber.country !== selectedCountry) {
+          setSelectedCountry(parsedNumber.country);
+
+          // Also update the subscriber part if the country changes
+          if (parsedNumber.nationalNumber) {
+            setSubscriber(parsedNumber.nationalNumber);
           }
         }
-      } catch (error) {
-        // If parsing fails, keep the current selectedCountry
-        console.debug('Could not detect country from phone number:', error);
       }
+    } catch (error) {
+      // If parsing fails, keep the current selectedCountry
+      console.debug('Could not detect country from phone number:', error);
     }
-  }, [value, selectedCountry]);
+  }, [value]); // Remove selectedCountry from dependencies to prevent loops
 
   // 1) Initialize subscriber whenever the external `value` or prefix changes.
   useEffect(() => {
-    if (value.startsWith(prefix)) {
-      setSubscriber(value.slice(prefix.length));
-    } else {
-      setSubscriber(''); // parent reset or mismatch
+    // Skip if no value or prefix is empty
+    if (!value || !prefix) return;
+
+    // Prevent unnecessary updates that can cause loops
+    const newSubscriber = value.startsWith(prefix) ? value.slice(prefix.length) : '';
+
+    // Only update if there's an actual change
+    if (newSubscriber !== subscriber) {
+      setSubscriber(newSubscriber);
     }
   }, [value, prefix]);
 
   // 2) Whenever prefix or subscriber changes, inform parent
+  // Store the last value to avoid unnecessary updates
+  const lastValueRef = useRef('');
+
   useEffect(() => {
     const full = prefix + subscriber;
+
+    // Skip if full value is unchanged or empty
+    if (full === lastValueRef.current || !full) return;
+
+    // Update the reference for next time
+    lastValueRef.current = full;
+
     const valid = validatePhoneNumber(full, selectedCountry);
     onChange(full, valid);
   }, [prefix, subscriber, selectedCountry, onChange]);
 
   // 3) Handle typing in the input—never allow more than one prefix
   const handlePhoneInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isTouched) setIsTouched(true);
+
     let val = e.target.value;
     let rest: string;
 
@@ -150,8 +168,21 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   // 4) When user picks a new country, reset subscriber and focus
   const handleCountryChange = (newCode: string) => {
     if (newCode === selectedCountry) return;
+
+    // Update the country and clear subscriber
     setSelectedCountry(newCode);
-    setSubscriber('');      // clear the old number
+    setSubscriber('');
+
+    // Get the new prefix
+    const newPrefix = countryList.find(c => c.code === newCode)?.dialCode || '';
+
+    // Update our reference to avoid triggering the effect twice
+    lastValueRef.current = newPrefix;
+
+    // Inform parent about the change 
+    onChange(newPrefix, false);
+
+    // Focus the input field
     setTimeout(() => phoneInputRef.current?.focus(), 0);
   };
 
@@ -280,7 +311,11 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
             name={name}
             value={prefix + subscriber}
             onChange={handlePhoneInputChange}
+            onFocus={() => {
+              if (!isTouched) setIsTouched(true);
+            }}
             onPaste={(e) => {
+              if (!isTouched) setIsTouched(true);
               const pastedText = e.clipboardData.getData('text');
 
               // If pasting a full phone number with country code
@@ -319,13 +354,13 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
 
       {errorMessage && <p className="mt-1 text-xs text-red-500">{errorMessage}</p>}
 
-      {/* Validation hint */}
-      {subscriber && !errorMessage && (
+      {/* Validation hint - only show after field has been touched */}
+      {subscriber && isTouched && !errorMessage && (
         <div className={`mt-1 text-xs ${validatePhoneNumber(prefix + subscriber, selectedCountry)
           ? 'text-green-500' : 'text-amber-600'
           }`}>
           {validatePhoneNumber(prefix + subscriber, selectedCountry)
-            ? 'Valid phone number' : 'Please enter a valid phone number'}
+            ? 'Valid phone number' : 'Please enter a valid phone number for the selected country'}
         </div>
       )}
     </div>

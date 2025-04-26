@@ -34,6 +34,7 @@ export default function CreateAgenciesForm({
   const [bannerImage, setBannerImage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const t = useTranslations("translations");
   const { uploadSingle } = useFileUpload();
 
@@ -77,6 +78,7 @@ export default function CreateAgenciesForm({
     watch,
   } = useForm({
     resolver: yupResolver(CreateAgencySchema(t)),
+    mode: "onSubmit", // Only validate on submit
   });
 
   // Track phone validity separately from the form
@@ -93,7 +95,7 @@ export default function CreateAgenciesForm({
     if (!phoneUpdateRef.current) {
       try {
         phoneUpdateRef.current = true;
-        setValue('phone', value, { shouldValidate: true });
+        setValue('phone', value, { shouldValidate: isSubmitting });
         setIsPhoneValid(valid);
       } finally {
         // Reset flag after a tick to ensure React has processed the state update
@@ -102,9 +104,11 @@ export default function CreateAgenciesForm({
         }, 0);
       }
     }
-  }, [setValue]);
+  }, [setValue, isSubmitting]);
 
   const onSubmit = async (formValues: any) => {
+    setIsSubmitting(true);
+
     const dataToSend = {
       ...formValues,
       avatar,
@@ -266,9 +270,9 @@ export default function CreateAgenciesForm({
               value={currentPhoneValue || ''}
               onChange={handlePhoneInputChange}
               name="phone"
-              errorMessage={errors?.phone?.message}
+              errorMessage={isSubmitting ? errors?.phone?.message : undefined}
               placeholder={t("components.table.fields.phoneNumber")}
-              defaultCountry="IR"
+              defaultCountry="KW"
               required
               showAllCountries={true}
             />
