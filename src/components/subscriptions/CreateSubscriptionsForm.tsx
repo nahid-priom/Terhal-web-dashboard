@@ -101,6 +101,7 @@ export default function CreateAgenciesSubscriptionForm({
                   router.push(`/${locale}/panel/agencies/${agencyId}`)
                 }
                 disabled={createSubscription.isPending}
+                type="button"
               >
                 {t("common.buttons.cancel")}
               </Button>

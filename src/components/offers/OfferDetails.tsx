@@ -572,7 +572,7 @@ export default function OfferDetails({
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" type="button">
                   {t("common.buttons.cancel")}
                 </Button>
               </DialogClose>

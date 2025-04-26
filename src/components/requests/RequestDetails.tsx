@@ -607,6 +607,7 @@ export default function RequestDetails({
                   <Button
                     variant="outline"
                     className="flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#F9FAFB] text-center"
+                    type="button"
                   >
                     {t("common.buttons.cancel")}
                   </Button>
