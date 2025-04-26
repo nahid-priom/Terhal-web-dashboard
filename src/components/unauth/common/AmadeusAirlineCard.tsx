@@ -72,9 +72,9 @@ export default function AmadeusAirlineCard({
               )}
 
               {data?.flightType === 'inbound' && (
-                <div className="rotate-180">
-                  <Airplane />
-                </div>
+                // <div className="rotate-180">
+                <Airplane />
+                // </div>
               )}
             </div>
             <div className="text-center text-sm font-normal text-[#888888]">
