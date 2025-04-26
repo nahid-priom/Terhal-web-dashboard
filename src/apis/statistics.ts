@@ -59,6 +59,33 @@ export default class Statistics {
     });
   }
 
+  async getTopSearchedCities(startDate?: string, endDate?: string) {
+    return this.axiosInstance.get<any>(`/statistics/top-searched-cities`, {
+      params: {
+        startDate,
+        endDate
+      }
+    });
+  }
+
+  async getTopDestinationCities(startDate?: string, endDate?: string) {
+    return this.axiosInstance.get<any>(`/statistics/top-destination-cities`, {
+      params: {
+        startDate,
+        endDate
+      }
+    });
+  }
+
+  async getTopSearchedDates(startDate?: string, endDate?: string) {
+    return this.axiosInstance.get<any>(`/statistics/top-searched-dates`, {
+      params: {
+        startDate,
+        endDate
+      }
+    });
+  } 
+
   async getDashboard() {
     return this.axiosInstance.get<DashboardStatistics>(`/statistics/dashboard`);
   }
