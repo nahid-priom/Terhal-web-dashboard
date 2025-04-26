@@ -71,6 +71,7 @@ interface DataTableProps<TData, TValue> {
 export default function BaseTable<TData, TValue>({
   columns,
   data,
+  dateFilter,
   locale,
   sorting,
   onSortingChange,
@@ -211,7 +212,7 @@ export default function BaseTable<TData, TValue>({
 
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
-          {hasInitialData && (
+          {dateFilter && hasInitialData && (
             <div className="flex w-full justify-end gap-3 lg:w-1/3">
               {isDateRangeSet && (
                 <Button

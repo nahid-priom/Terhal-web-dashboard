@@ -263,7 +263,12 @@ export default function CreateResponse({
     const to = request?.to.code;
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
-    const adults = request?.travelers?.adult;
+
+    // Sum all traveler types for total passengers
+    const adults = request?.travelers?.adult || 0;
+    const children = request?.travelers?.children || 0;
+    const infants = request?.travelers?.infant || 0;
+    const totalPassengers = adults + children + infants;
 
     // Validate required fields and date order
     if (!from || !to || !startDate) {
@@ -285,7 +290,7 @@ export default function CreateResponse({
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults,
+      adults: totalPassengers, // Use the total passengers count
     };
 
     try {
@@ -303,7 +308,12 @@ export default function CreateResponse({
     const from = request?.from.code;
     const to = request?.to.code;
     const startDate = request?.endDate || form.getValues("endDate");
-    const adults = request?.travelers?.adult;
+
+    // Sum all traveler types for total passengers
+    const adults = request?.travelers?.adult || 0;
+    const children = request?.travelers?.children || 0;
+    const infants = request?.travelers?.infant || 0;
+    const totalPassengers = adults + children + infants;
 
     if (!from || !to || !startDate) {
       toast({
@@ -317,7 +327,7 @@ export default function CreateResponse({
       originLocationCode: to,
       destinationLocationCode: from,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults,
+      adults: totalPassengers, // Use the total passengers count
     };
 
     try {
