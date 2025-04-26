@@ -293,6 +293,9 @@ export interface ITransaction {
   gatewayTransactionId: string;
   amount: number;
   status: string;
+  invoice: {
+    finalAmount: number;
+  };
 }
 
 export interface IGetInvoiceById {
