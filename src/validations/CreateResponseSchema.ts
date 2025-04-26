@@ -86,7 +86,7 @@ const CreateResponseSchema = () =>
             return true;
           }
           
-          // For flight-only and full-package
+          // For flight-only and full-package, at least one flight is required
           if (offerType === 'flightOnly' || offerType === 'fullPackage') {
             // Check if at least one flight exists (departure)
             if (!flights || flights.length === 0 || !flights[0]) {
@@ -110,9 +110,49 @@ const CreateResponseSchema = () =>
       }),
     }).test({
       name: 'services-validation',
-      test: function() {
-        // This is a general validation to ensure the right services are present
-        // based on the request type, but the specific field validations are handled above
+      test: function(services) {
+        const { offerType } = this.parent.$requestInfo || {};
+        
+        if (!services) {
+          return this.createError({
+            path: this.path,
+            message: 'Services are required',
+          });
+        }
+        
+        // If hotel only, hotel data must be provided
+        if (offerType === 'hotelOnly' && (!services.hotel || !services.hotel.data)) {
+          return this.createError({
+            path: `${this.path}.hotel.data`,
+            message: 'Hotel is required for hotel-only packages',
+          });
+        }
+        
+        // If flight only, at least one flight must be provided
+        if (offerType === 'flightOnly' && (!services.flights || services.flights.length === 0)) {
+          return this.createError({
+            path: `${this.path}.flights[0]`,
+            message: 'At least one flight is required for flight-only packages',
+          });
+        }
+        
+        // If full package, both hotel and at least one flight must be provided
+        if (offerType === 'fullPackage') {
+          if (!services.hotel || !services.hotel.data) {
+            return this.createError({
+              path: `${this.path}.hotel.data`,
+              message: 'Hotel is required for full package',
+            });
+          }
+          
+          if (!services.flights || services.flights.length === 0) {
+            return this.createError({
+              path: `${this.path}.flights[0]`,
+              message: 'At least one flight is required for full package',
+            });
+          }
+        }
+        
         return true;
       }
     }),

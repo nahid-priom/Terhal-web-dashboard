@@ -623,11 +623,35 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const departureFlight = existingFlights.find(flight => flight.flightType === 'departure');
     const returnFlight = existingFlights.find(flight => flight.flightType === 'inbound');
 
-    if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
+    // Validation for each offer type
+    if (data.offerType === 'hotelOnly') {
+      if (!data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'A hotel is required for hotel-only offers.',
+        });
+        return;
+      }
+    } else if (data.offerType === 'flightOnly') {
       if (!departureFlight) {
         toast({
           variant: 'error',
-          description: 'A departure flight is required for flight-only or full-package offers.',
+          description: 'A departure flight is required for flight-only offers.',
+        });
+        return;
+      }
+    } else if (data.offerType === 'fullPackage') {
+      if (!departureFlight) {
+        toast({
+          variant: 'error',
+          description: 'A departure flight is required for full-package offers.',
+        });
+        return;
+      }
+      if (!data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'A hotel is required for full-package offers.',
         });
         return;
       }
