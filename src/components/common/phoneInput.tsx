@@ -25,7 +25,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   name,
   errorMessage,
   placeholder = 'Phone Number',
-  defaultCountry = 'IR',
+  defaultCountry = 'KW',
   required = false,
   showAllCountries = true,
 }) => {
@@ -38,6 +38,23 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+
+  // Function to set country by dial code
+  const setCountryByDialCode = (dialCode: string) => {
+    // Remove + if present
+    const cleanDialCode = dialCode.startsWith('+') ? dialCode.substring(1) : dialCode;
+
+    // Find the country with matching dial code
+    const countryList = showAllCountries ? allCountries : commonCountries;
+    const foundCountry = countryList.find(c => c.dialCode === `+${cleanDialCode}` ||
+      c.dialCode.replace('+', '') === cleanDialCode);
+
+    if (foundCountry && foundCountry.code !== selectedCountry) {
+      setSelectedCountry(foundCountry.code);
+      return true;
+    }
+    return false;
+  };
 
   // Compute the current prefix from the selected country
   const countryList = showAllCountries ? allCountries : commonCountries;
@@ -54,19 +71,27 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   // Detect country from phone number when value changes
   useEffect(() => {
     // Only try to detect country if value is not empty and has a "+" prefix
-    if (value && value.startsWith('+') && value.length > 1) {
+    if (value && value.startsWith('+') && value.length > 3) {
       try {
         // Try to parse the phone number to get country
         const parsedNumber = parsePhoneNumber(value);
         if (parsedNumber && parsedNumber.country) {
-          setSelectedCountry(parsedNumber.country);
+          // Only update if country has changed to avoid unnecessary re-renders
+          if (parsedNumber.country !== selectedCountry) {
+            setSelectedCountry(parsedNumber.country);
+
+            // Also update the subscriber part if the country changes
+            if (parsedNumber.nationalNumber) {
+              setSubscriber(parsedNumber.nationalNumber);
+            }
+          }
         }
       } catch (error) {
         // If parsing fails, keep the current selectedCountry
         console.debug('Could not detect country from phone number:', error);
       }
     }
-  }, [value]);
+  }, [value, selectedCountry]);
 
   // 1) Initialize subscriber whenever the external `value` or prefix changes.
   useEffect(() => {
@@ -89,6 +114,15 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     let val = e.target.value;
     let rest: string;
 
+    // Check if user is typing a country code (starting with +)
+    if (val.startsWith('+') && val !== prefix && val.length <= 5) {
+      // Attempt to set country by dial code directly
+      if (setCountryByDialCode(val)) {
+        // Successfully set country, don't modify input further
+        return;
+      }
+    }
+
     if (val.startsWith(prefix)) {
       // drop exactly one prefix
       rest = val.slice(prefix.length);
@@ -98,6 +132,19 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     }
 
     setSubscriber(rest);
+
+    // Try to detect country from the full value (including prefix)
+    const fullValue = prefix + rest;
+    if (fullValue.startsWith('+') && fullValue.length > 3) {
+      try {
+        const parsedNumber = parsePhoneNumber(fullValue);
+        if (parsedNumber && parsedNumber.country && parsedNumber.country !== selectedCountry) {
+          setSelectedCountry(parsedNumber.country);
+        }
+      } catch (error) {
+        // Ignore parsing errors during typing
+      }
+    }
   };
 
   // 4) When user picks a new country, reset subscriber and focus
@@ -233,6 +280,26 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
             name={name}
             value={prefix + subscriber}
             onChange={handlePhoneInputChange}
+            onPaste={(e) => {
+              const pastedText = e.clipboardData.getData('text');
+
+              // If pasting a full phone number with country code
+              if (pastedText.startsWith('+')) {
+                try {
+                  const parsedNumber = parsePhoneNumber(pastedText);
+                  if (parsedNumber && parsedNumber.country) {
+                    e.preventDefault(); // Prevent default paste
+                    setSelectedCountry(parsedNumber.country);
+                    // Set the national part only
+                    if (parsedNumber.nationalNumber) {
+                      setSubscriber(parsedNumber.nationalNumber);
+                    }
+                  }
+                } catch (error) {
+                  // If parsing fails, let the regular paste behavior happen
+                }
+              }
+            }}
             placeholder={placeholder}
             required={required}
             className="
