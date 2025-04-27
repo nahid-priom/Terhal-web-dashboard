@@ -17,6 +17,7 @@ import { useAgencies } from "../hooks/agencies/useAgencies";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../common/floatingSelect";
 import { FileText } from "lucide-react";
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 ChartJS.register(
     CategoryScale,
@@ -51,8 +52,8 @@ export function OffersPerTimeframe() {
 
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: formatDateToLocalISOString(firstDayOfMonth),
+        endDate: formatDateToLocalISOString(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
@@ -87,7 +88,7 @@ export function OffersPerTimeframe() {
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -97,7 +98,7 @@ export function OffersPerTimeframe() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }

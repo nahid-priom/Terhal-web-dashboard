@@ -23,13 +23,19 @@ export function TopSearchedDates() {
 
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: formatDateForAPI(firstDayOfMonth),
+        endDate: formatDateForAPI(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
     const [startDateObj, setStartDateObj] = useState(firstDayOfMonth);
     const [endDateObj, setEndDateObj] = useState(lastDayOfMonth);
+
+    // Helper function to format dates in a timezone-safe way
+    function formatDateForAPI(date: Date): string {
+        // Create date string in YYYY-MM-DD format using local timezone values
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
 
     const { data, loading, getTopSearchedDates } = useTopSearchedDates({
         startDate: dateRange.startDate,
@@ -40,7 +46,7 @@ export function TopSearchedDates() {
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log("name", name);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateForAPI(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -50,7 +56,7 @@ export function TopSearchedDates() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log("name", name);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateForAPI(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }

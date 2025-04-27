@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 
 import { useTopSearchedCities } from "../hooks/statistics/useTopSearchedCities";
 import FloatingDatePicker from "../common/floatingDatePicker";
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 interface CityDataPoint {
     cityId: string;
@@ -23,8 +24,8 @@ export function TopSearchedCities() {
 
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: formatDateToLocalISOString(firstDayOfMonth),
+        endDate: formatDateToLocalISOString(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
@@ -40,7 +41,7 @@ export function TopSearchedCities() {
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log("name", name);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -50,7 +51,7 @@ export function TopSearchedCities() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log("name", name);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }

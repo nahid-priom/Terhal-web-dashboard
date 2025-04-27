@@ -52,7 +52,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
   // Menu items
   const items = [
     {
-      access: ["agency", "admin"],
+      access: ["admin"],
       title: t("common.sidebar.home_label"),
       url: `/${props.params.locale}/panel/dashboard`,
       icon: Home,
