@@ -91,7 +91,7 @@ export function AgencyResponseTime() {
     const data = (responseTimeData && !isError) ? responseTimeData : fallbackData;
 
     // Add 'All' option to agencies and requests data
-    const agenciesOptions = [{ id: 'all', name: 'All', email: '', avatar: { filePath: '' } }, ...(agenciesData?.data || [])];
+    const agenciesOptions = [{ id: 'all', agencyName: '', email: '', avatar: { filePath: '' } }, ...(agenciesData?.data || [])];
     const requestsOptions = [{ id: 'all', createdAt: new Date().toISOString() }, ...(requestsData?.data || [])];
 
     // Handle date change for start date
@@ -222,8 +222,7 @@ export function AgencyResponseTime() {
                                             />
                                         )}
                                         <div>
-                                            <p className="font-medium">{(agency as { name: string })?.name || ''}</p>
-                                            <p className="text-sm text-gray-500">{(agency as { email: string })?.email || ''}</p>
+                                            <p className="font-medium">{(agency as { agencyName: string })?.agencyName || ''}</p>
                                         </div>
                                     </div>
                                 )}

@@ -55,8 +55,7 @@ interface ChartDataModel {
 
 interface Employee {
     id: string;
-    username?: string;
-    email?: string;
+    agencyName?: string;
 }
 
 // Fallback data in case of error
@@ -215,7 +214,7 @@ export function UserLoginTime() {
                                 name="userId"
                                 label="Select User"
                                 options={[{ id: "all", username: "All Users" }, ...(!employeesLoading ? employees as Employee[] : [])]}
-                                displayValue={(item: Employee) => item.username || item.email || ""}
+                                displayValue={(item: Employee) => item.agencyName}
                                 valueKey="id"
                                 value={selectedUserId || "all"}
                                 onChange={handleUserChange}

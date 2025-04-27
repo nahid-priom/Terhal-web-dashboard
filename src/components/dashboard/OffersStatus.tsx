@@ -56,7 +56,7 @@ export const OffersStatus = () => {
               style={{ backgroundColor: COLORS[index] }}
             />
             <span className="text-sm text-gray-600 capitalize">
-              {entry.name.toLowerCase()}
+              {entry.name.toLowerCase()}: <span className="font-semibold">{entry.value}</span>
             </span>
           </div>
         ))}

@@ -174,6 +174,7 @@ export function OffersCount() {
     };
 
     const timeframeOptions = [
+        { value: "hourly", label: "Hourly" },
         { value: "daily", label: "Daily" },
         { value: "weekly", label: "Weekly" },
         { value: "monthly", label: "Monthly" }
