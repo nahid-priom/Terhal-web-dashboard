@@ -1,6 +1,7 @@
 import axiosInstance from '@/libs/axiosInstance';
 import Statistics from '@/apis/statistics';
 import { useQuery } from '@tanstack/react-query';
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 const statistics = new Statistics(axiosInstance);
 
@@ -20,16 +21,14 @@ interface UserLoginData {
   ipAddress: string;
 }
 
-
-
 const getCurrentMonthDates = () => {
   const now = new Date();
   const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
   const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   
   return {
-    startDate: startDate.toISOString().split('T')[0],
-    endDate: endDate.toISOString().split('T')[0]
+    startDate: formatDateToLocalISOString(startDate),
+    endDate: formatDateToLocalISOString(endDate)
   };
 };
 

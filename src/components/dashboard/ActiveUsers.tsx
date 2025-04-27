@@ -1,23 +1,26 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Bar } from "react-chartjs-2";
+import { Line } from "react-chartjs-2";
 import {
     Chart as ChartJS,
     CategoryScale,
     LinearScale,
-    BarElement,
+    PointElement,
+    LineElement,
     Title,
     Tooltip,
     Legend,
 } from "chart.js";
 import { useActiveUsers } from "../hooks/statistics/useActiveUsers";
 import FloatingDatePicker from "../common/floatingDatePicker";
+import { getTimezoneConsistentDateString } from "@/utils/dateUtils";
 
 ChartJS.register(
     CategoryScale,
     LinearScale,
-    BarElement,
+    PointElement,
+    LineElement,
     Title,
     Tooltip,
     Legend
@@ -45,20 +48,28 @@ export function ActiveUsers() {
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
+    console.log('firstDayOfMonth', firstDayOfMonth);
+    console.log('lastDayOfMonth', lastDayOfMonth);
+
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: getTimezoneConsistentDateString(firstDayOfMonth),
+        endDate: getTimezoneConsistentDateString(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
     const [startDateObj, setStartDateObj] = useState(firstDayOfMonth);
     const [endDateObj, setEndDateObj] = useState(lastDayOfMonth);
 
+    console.log('startDate', dateRange.startDate);
+    console.log('endDate', dateRange.endDate);
+
     const { activeUsers, loading, isError, getActiveUsers } = useActiveUsers({
         startDate: dateRange.startDate,
         endDate: dateRange.endDate
     });
+
+
 
     // Use the actual data or fallback data if there's an error or data is not available
     const data = (activeUsers && !isError) ? activeUsers : fallbackData;
@@ -67,7 +78,7 @@ export function ActiveUsers() {
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = getTimezoneConsistentDateString(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -77,7 +88,7 @@ export function ActiveUsers() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = getTimezoneConsistentDateString(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }
@@ -97,10 +108,10 @@ export function ActiveUsers() {
             {
                 label: "Active Users",
                 data: data.rawData?.map((item: RawDataPoint) => item.value) || [],
-                backgroundColor: "rgba(99, 102, 241, 0.8)",
                 borderColor: "rgb(99, 102, 241)",
-                borderWidth: 1,
-                borderRadius: 4,
+                backgroundColor: "rgba(99, 102, 241, 0.1)",
+                tension: 0.4,
+                fill: true,
             },
         ],
     };
@@ -125,6 +136,10 @@ export function ActiveUsers() {
                 usePointStyle: true,
             },
         },
+        interaction: {
+            mode: "index" as const,
+            intersect: false,
+        },
         scales: {
             y: {
                 beginAtZero: true,
@@ -148,8 +163,6 @@ export function ActiveUsers() {
                 },
                 ticks: {
                     color: "#6b7280",
-                    maxRotation: 45,
-                    minRotation: 45,
                 },
             },
         },
@@ -191,7 +204,7 @@ export function ActiveUsers() {
                         <div className="animate-pulse text-gray-500">Loading...</div>
                     </div>
                 ) : data.rawData?.length > 0 ? (
-                    <Bar data={chartData} options={options} />
+                    <Line data={chartData} options={options} />
                 ) : (
                     <div className="flex items-center justify-center h-full">
                         <div className="text-gray-500">No data available</div>

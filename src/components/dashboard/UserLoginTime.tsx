@@ -16,6 +16,7 @@ import {
     Legend,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
+import { getTimezoneConsistentDateString } from "@/utils/dateUtils";
 
 // Register ChartJS components
 ChartJS.register(
@@ -82,8 +83,8 @@ export function UserLoginTime() {
 
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: getTimezoneConsistentDateString(firstDayOfMonth),
+        endDate: getTimezoneConsistentDateString(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
@@ -109,7 +110,7 @@ export function UserLoginTime() {
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = getTimezoneConsistentDateString(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -119,7 +120,7 @@ export function UserLoginTime() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = getTimezoneConsistentDateString(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }
