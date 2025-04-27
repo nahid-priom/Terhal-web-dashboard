@@ -78,14 +78,8 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                   <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
                         after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
                   >
-                    {flight.flightType === 'departure'
-                      ? <Airplane />
-                      : (
-                          <div className="rotate-180">
-                            {' '}
-                            <Airplane />
-                          </div>
-                        )}
+                    <Airplane />
+
                   </div>
                   <div className="text-center text-sm font-normal text-[#888888]">
                     {flight?.segments[0]?.from?.hour}
@@ -97,7 +91,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                   <div
                     className="text-base font-medium text-[#353535]"
                   >
-                    { locale === 'ar' ? flight?.segments[0]?.to?.city?.labelAr : flight?.segments[0]?.to?.city?.label}
+                    {locale === 'ar' ? flight?.segments[0]?.to?.city?.labelAr : flight?.segments[0]?.to?.city?.label}
                   </div>
                 </div>
               </div>
@@ -151,25 +145,25 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                     </div>
                   </div>
                   {index !== flight.segments.length - 1
-                  && (
-                    <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
-                      <div className="flex items-center gap-2">
-                        <div className="rtl:rotate-90">
-                          <AirplaneOutline />
+                    && (
+                      <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
+                        <div className="flex items-center gap-2">
+                          <div className="rtl:rotate-90">
+                            <AirplaneOutline />
+                          </div>
+                          <div className="text-sm font-normal">
+                            {t('components.table.fields.layover_in')}
+                          </div>
+                          <div className="text-sm font-medium">
+                            Dubai
+                          </div>
                         </div>
-                        <div className="text-sm font-normal">
-                          {t('components.table.fields.layover_in')}
-                        </div>
-                        <div className="text-sm font-medium">
-                          Dubai
+                        <div
+                          className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
+                        >
                         </div>
                       </div>
-                      <div
-                        className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
-                      >
-                      </div>
-                    </div>
-                  )}
+                    )}
 
                 </div>
               ))}
