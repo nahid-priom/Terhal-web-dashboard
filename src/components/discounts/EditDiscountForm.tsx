@@ -56,19 +56,28 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
 
   const onSubmit = async (data: any) => {
     try {
-      const submitData = {
-        ...data,
-        // Remove percentage-related fields if type is fixed_amount
-        ...(data.type === 'fixed_amount' && {
-          percentageValue: undefined,
-          maximumDiscountAmount: undefined
-        }),
-        // Remove fixed amount-related fields if type is percentage
-        ...(data.type === 'percentage' && {
-          fixedAmount: undefined,
-          minimumPurchaseAmount: undefined
-        })
+      // Create a new object with only the common fields
+      let submitData: any = {
+        type: data.type,
+        code: data.code,
+        expiresAt: data.expiresAt,
+        maxUsage: data.maxUsage
       };
+
+      // Add type-specific fields
+      if (data.type === 'percentage') {
+        submitData = {
+          ...submitData,
+          percentageValue: data.percentageValue,
+          maximumDiscountAmount: data.maximumDiscountAmount
+        };
+      } else if (data.type === 'fixed_amount') {
+        submitData = {
+          ...submitData,
+          fixedAmount: data.fixedAmount,
+          minimumPurchaseAmount: data.minimumPurchaseAmount
+        };
+      }
 
       await updateDiscount({ id: discountId, data: submitData });
       router.push(`/${locale}/panel/discounts/${discountId}`);
