@@ -1,6 +1,7 @@
 import axiosInstance from '@/libs/axiosInstance';
 import Statistics from '@/apis/statistics';
 import { useQuery } from '@tanstack/react-query';
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 const statistics = new Statistics(axiosInstance);
 
@@ -15,8 +16,8 @@ const getCurrentMonthDates = () => {
   const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   
   return {
-    startDate: startDate.toISOString().split('T')[0],
-    endDate: endDate.toISOString().split('T')[0]
+    startDate: formatDateToLocalISOString(startDate),
+    endDate: formatDateToLocalISOString(endDate)
   };
 };
 
@@ -25,6 +26,7 @@ export function useActiveUsers({ startDate, endDate }: UseActiveUsersParams = {}
   const finalStartDate = startDate || defaultDates.startDate;
   const finalEndDate = endDate || defaultDates.endDate;
 
+  console.log(finalStartDate, finalEndDate);
   const {
     data: activeUsers,
     isLoading: loading,
