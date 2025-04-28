@@ -35,7 +35,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
       return (
         <div className="w-full rounded-2xl border">
           <Image
-            src={props.data[0]}
+            src={props.data[0].filePath}
             alt={offer.name}
             width={800}
             height={500}
@@ -50,7 +50,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex w-full gap-1 rounded-2xl border">
           <div className="w-1/2">
             <Image
-              src={props.data[0]}
+              src={props.data[0].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -60,7 +60,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           </div>
           <div className="w-1/2">
             <Image
-              src={props.data[1]}
+              src={props.data[1].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -76,7 +76,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
           <div className="w-1/2">
             <Image
-              src={props.data[0]}
+              src={props.data[0].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -87,7 +87,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="flex w-1/2 flex-col gap-1">
             <div className="w-full">
               <Image
-                src={props.data[1]}
+                src={props.data[1].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -97,7 +97,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
             <div className="w-full">
               <Image
-                src={props.data[2]}
+                src={props.data[2].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -115,7 +115,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="flex w-1/2 flex-col gap-1">
             <div className="w-full">
               <Image
-                src={props.data[0]}
+                src={props.data[0].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -125,7 +125,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
             <div className="w-full">
               <Image
-                src={props.data[1]}
+                src={props.data[1].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -137,7 +137,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="flex w-1/2 flex-col gap-1">
             <div className="w-full">
               <Image
-                src={props.data[2]}
+                src={props.data[2].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -147,7 +147,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
             <div className="w-full">
               <Image
-                src={props.data[3]}
+                src={props.data[3].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -164,7 +164,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
           <div className="relative w-1/2">
             <Image
-              src={props.data[0]}
+              src={props.data[0].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -215,7 +215,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               <div className="flex w-1/2 flex-col gap-1">
                 <div className="w-full">
                   <Image
-                    src={props.data[1]}
+                    src={props.data[1].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -225,7 +225,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 </div>
                 <div className="w-full">
                   <Image
-                    src={props.data[2]}
+                    src={props.data[2].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -237,7 +237,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               <div className="flex w-1/2 flex-col gap-1">
                 <div className="w-full">
                   <Image
-                    src={props.data[3]}
+                    src={props.data[3].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -247,7 +247,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 </div>
                 <div className="w-full">
                   <Image
-                    src={props.data[4]}
+                    src={props.data[4].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
