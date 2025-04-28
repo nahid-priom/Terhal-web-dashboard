@@ -8,6 +8,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { Spinner } from "@/components/common/loading";
 import RangeDatePicker from "@/components/common/RangeDatePicker";
@@ -90,6 +91,10 @@ export default function BaseTable<TData, TValue>({
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasInitialData, setHasInitialData] = useState(false);
+  const pathname = usePathname();
+
+  // Check if current route is dashboard
+  const isDashboardRoute = pathname.includes('/dashboard');
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -213,7 +218,7 @@ export default function BaseTable<TData, TValue>({
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
           {dateFilter && hasInitialData && (
-            <div className="flex w-full justify-end gap-3 lg:w-1/3">
+            <div className={`flex w-full justify-end gap-3 lg:${isDashboardRoute ? 'w-2/3' : 'w-1/3'}`}>
               {isDateRangeSet && (
                 <Button
                   variant="outline"
