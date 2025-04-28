@@ -9,6 +9,7 @@ interface UseUserLoginTimeParams {
   startDate?: string;
   endDate?: string;
   userId?: string;
+  searchQuery?: string;
 }
 
 interface UserLoginData {
@@ -32,7 +33,7 @@ const getCurrentMonthDates = () => {
   };
 };
 
-export function useUserLoginTime({ startDate, endDate, userId }: UseUserLoginTimeParams = {}) {
+export function useUserLoginTime({ startDate, endDate, userId, searchQuery }: UseUserLoginTimeParams = {}) {
   const defaultDates = getCurrentMonthDates();
   const finalStartDate = startDate || defaultDates.startDate;
   const finalEndDate = endDate || defaultDates.endDate;
@@ -44,10 +45,10 @@ export function useUserLoginTime({ startDate, endDate, userId }: UseUserLoginTim
     error,
     refetch: getUserLoginTime,
   } = useQuery({
-    queryKey: ['userLoginTime', finalStartDate, finalEndDate, userId],
+    queryKey: ['userLoginTime', finalStartDate, finalEndDate, userId, searchQuery],
     queryFn: async () => {
-      // Correct parameter order: userId, startDate, endDate
-      const response = await statistics.getUserLogins(userId, finalStartDate, finalEndDate);
+      // Pass searchQuery as search parameter
+      const response = await statistics.getUserLogins(userId, finalStartDate, finalEndDate, searchQuery);
       
       // Transform the data for chart if needed
       // This assumes the API returns the data in the ChartDataModel format

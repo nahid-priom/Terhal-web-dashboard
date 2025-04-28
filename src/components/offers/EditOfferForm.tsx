@@ -511,28 +511,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   useEffect(() => {
     const toCodeCurrent = form.watch("toCode");
     const toCodePrevious = previousValuesRef.current.toCode;
-    // const offerType = form.watch("offerType");
+    const offerType = form.watch("offerType");
 
     // Only proceed if we have a previous value and it's different from current
     // and the current value is not empty
     if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
-      const toCodePrevious = previousValuesRef?.current?.toCode;
-      const toCodeCurrent = form.watch('toCode');
-      const offerType = form.watch('offerType');
-
-      console.log(toCodePrevious)
-      console.log(toCodeCurrent)
-      if (toCodePrevious && toCodePrevious !== toCodeCurrent) {
-        if (offerType === 'flightOnly') {
-          // Prevent wrong hotel message when offerType is flightOnly
-          previousValuesRef.current.toCode = toCodeCurrent;
-          return;
-        }
-
-        toast({ variant: 'error', description: 'To city has changed!' });
+      // For hotel-only and full-package offers, require hotel selection when destination changes
+      if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
+        toast({ variant: 'error', description: 'Destination city has changed!' });
         setTimeout(() => {
-          toast({ variant: 'error', description: 'You should add new hotel' });
-        }, 100);
+          toast({ variant: 'error', description: 'Please select a new hotel for this destination' });
+        }, 1500);
 
         form.setValue('servicesIncluded.hotel.data', undefined);
       }
@@ -545,6 +534,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const toCityWatch: string = form.watch('toCode');
   const startDateWatch: Date | null = form.watch('startDate');
   const endDateWatch: Date | null = form.watch('endDate');
+  const offerTypeWatch: string = form.watch('offerType');
 
   useEffect(() => {
     // Skip the effect if any of the watched values are undefined/null on first render
@@ -566,12 +556,23 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (!fromCityWatch || !toCityWatch || !startDateWatch || !endDateWatch) {
       return;
     }
+
+    // Skip flight-related warnings for hotel-only offers
+    if (offerTypeWatch === 'hotelOnly') {
+      previousValuesRefFlight.current = {
+        fromCode: fromCityWatch,
+        toCode: toCityWatch,
+        startDate: startDateWatch,
+        endDate: endDateWatch,
+      };
+      return;
+    }
+
     const { fromCode, toCode, startDate, endDate } = previousValuesRefFlight.current;
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
     const hasDepartureFlight = currentFlights.some((flight: any) => flight.flightType === 'departure');
     const hasReturnFlight = currentFlights.some((flight: any) => flight.flightType === 'inbound');
-    console.log('toCode', toCode)
-    console.log('toCityWatch', toCityWatch)
+
     // Detect changes
     const fromChanged = fromCode !== fromCityWatch
     const toChanged = toCode !== toCityWatch;
@@ -641,17 +642,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         return;
       }
     } else if (data.offerType === 'fullPackage') {
+      // Check for both requirements for full package
+      const missingRequirements = [];
+
       if (!departureFlight) {
-        toast({
-          variant: 'error',
-          description: 'A departure flight is required for full-package offers.',
-        });
-        return;
+        missingRequirements.push('departure flight');
       }
+
       if (!data.servicesIncluded?.hotel?.data) {
+        missingRequirements.push('hotel');
+      }
+
+      if (missingRequirements.length > 0) {
         toast({
           variant: 'error',
-          description: 'A hotel is required for full-package offers.',
+          description: `A ${missingRequirements.join(' and ')} are required for full-package offers.`,
         });
         return;
       }

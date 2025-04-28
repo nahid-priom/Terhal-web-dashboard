@@ -242,7 +242,9 @@ export function AgencyResponseTime() {
                                     <div className="flex flex-col">
                                         <p className="font-medium">Request #{(request as { id: string }).id.substring(0, 8)}</p>
                                         <p className="text-sm text-gray-500">
-                                            {new Date((request as { createdAt: string }).createdAt).toLocaleDateString()}
+                                            {(request as any)?.user?.firstName || ''}
+                                            {(request as any)?.user?.lastName || ''}
+
                                         </p>
                                     </div>
                                 )}
