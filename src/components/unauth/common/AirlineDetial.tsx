@@ -78,7 +78,9 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
                   <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
                         after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
                   >
-                    <Airplane />
+                    {locale === 'ar' ? <div className="rtl:rotate-180">
+                      <Airplane />
+                    </div> : <Airplane />}
 
                   </div>
                   <div className="text-center text-sm font-normal text-[#888888]">
