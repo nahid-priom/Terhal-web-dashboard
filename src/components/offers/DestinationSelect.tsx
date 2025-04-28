@@ -150,7 +150,11 @@ export default function DestinationSelect({
                   );
                 }}
                 onOpenChange={(open) => {
-                  if (!open && searchInputRef.current) {
+                  if (open && searchInputRef.current) {
+                    setTimeout(() => {
+                      searchInputRef.current?.focus();
+                    }, 0);
+                  } else if (!open && searchInputRef.current) {
                     searchInputRef.current.blur();
                   }
                 }}
