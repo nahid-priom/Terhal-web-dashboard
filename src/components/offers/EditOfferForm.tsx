@@ -506,17 +506,29 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   // Use a ref to store previous values
   const previousValuesRef = useRef({
     toCode: offer?.to?.code,
+    originalToCode: offer?.to?.code // Store the original destination code from the offer
   });
 
   useEffect(() => {
     const toCodeCurrent = form.watch("toCode");
     const toCodePrevious = previousValuesRef.current.toCode;
+    const originalToCode = previousValuesRef.current.originalToCode;
     const offerType = form.watch("offerType");
 
-    // Only proceed if we have a previous value and it's different from current
-    // and the current value is not empty
-    if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
+    // Only proceed if we have a current destination and it's different from the original
+    if (toCodeCurrent && originalToCode && toCodeCurrent !== originalToCode) {
       // For hotel-only and full-package offers, require hotel selection when destination changes
+      if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
+        toast({ variant: 'error', description: 'Destination city has changed from original!' });
+        setTimeout(() => {
+          toast({ variant: 'error', description: 'Please select a new hotel for this destination' });
+        }, 1500);
+
+        form.setValue('servicesIncluded.hotel.data', undefined);
+      }
+    }
+    // Regular change tracking for non-refresh scenarios
+    else if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
       if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
         toast({ variant: 'error', description: 'Destination city has changed!' });
         setTimeout(() => {
@@ -525,9 +537,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
         form.setValue('servicesIncluded.hotel.data', undefined);
       }
-
-      previousValuesRef.current.toCode = toCodeCurrent;
     }
+
+    // Always update the current toCode reference
+    previousValuesRef.current.toCode = toCodeCurrent;
   }, [form.watch('toCode')]);
 
   const fromCityWatch: string = form.watch('fromCode');
@@ -624,12 +637,26 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const departureFlight = existingFlights.find(flight => flight.flightType === 'departure');
     const returnFlight = existingFlights.find(flight => flight.flightType === 'inbound');
 
+    // Check for destination change - compare current destination with original
+    const currentToCode = form.getValues('toCode');
+    const originalToCode = previousValuesRef.current.originalToCode;
+    const destinationChanged = currentToCode !== originalToCode;
+
     // Validation for each offer type
     if (data.offerType === 'hotelOnly') {
       if (!data.servicesIncluded?.hotel?.data) {
         toast({
           variant: 'error',
           description: 'A hotel is required for hotel-only offers.',
+        });
+        return;
+      }
+
+      // Additional validation for destination changes
+      if (destinationChanged && !data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'You must select a new hotel after changing the destination.',
         });
         return;
       }
@@ -651,6 +678,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       if (!data.servicesIncluded?.hotel?.data) {
         missingRequirements.push('hotel');
+      }
+
+      // Additional validation for destination changes affecting hotel
+      if (destinationChanged && !data.servicesIncluded?.hotel?.data) {
+        toast({
+          variant: 'error',
+          description: 'You must select a new hotel after changing the destination.',
+        });
+        return;
       }
 
       if (missingRequirements.length > 0) {
