@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useUserLoginTime } from "../hooks/statistics/useUserLoginTime";
 import FloatingDatePicker from "../common/floatingDatePicker";
-import { useEmployee } from "../hooks/employees/useEmployee";
+import { useUsers } from "../hooks/users/useUsers";
 import SimpleSelectOption from "../common/simpleSelectOption";
 import {
     Chart as ChartJS,
@@ -53,10 +53,12 @@ interface ChartDataModel {
     rawData: UserLoginData[];
 }
 
-interface Employee {
+interface User {
     id: string;
-    username?: string;
-    email?: string;
+    userName?: string;
+    agencyName?: string;
+    firstName?: string;
+    lastName?: string;
 }
 
 // Fallback data in case of error
@@ -98,7 +100,11 @@ export function UserLoginTime() {
         userId: selectedUserId
     });
 
-    const { getEmployees, employees, loading: employeesLoading } = useEmployee();
+    const { data: usersData, isLoading: usersLoading } = useUsers({
+        page: 1,
+        take: 50,
+        all: true
+    });
 
     // Use the actual data or fallback data if there's an error or data is not available
     const data = (userLoginTime && !isError) ? userLoginTime : fallbackData;
@@ -131,11 +137,6 @@ export function UserLoginTime() {
         console.log(value, selectedItem);
         setSelectedUserId(value === "all" ? undefined : value);
     };
-
-    // Fetch employees on mount
-    useEffect(() => {
-        getEmployees({ page: 1, take: 50 });
-    }, []);
 
     // Trigger API call when dates or user change
     useEffect(() => {
@@ -214,8 +215,8 @@ export function UserLoginTime() {
                             <SimpleSelectOption
                                 name="userId"
                                 label="Select User"
-                                options={[{ id: "all", username: "All Users" }, ...(!employeesLoading ? employees as Employee[] : [])]}
-                                displayValue={(item: Employee) => item.username || item.email || ""}
+                                options={[{ id: "all", agencyName: "All Users" }, ...(!usersLoading && usersData?.data ? usersData.data : [])]}
+                                displayValue={(item: User) => item.agencyName || item.userName || (item.firstName && item.lastName ? `${item.firstName} ${item.lastName}` : "")}
                                 valueKey="id"
                                 value={selectedUserId || "all"}
                                 onChange={handleUserChange}
