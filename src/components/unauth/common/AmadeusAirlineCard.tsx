@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { Airplane } from '@/components/icons';
 
@@ -16,6 +16,52 @@ export default function AmadeusAirlineCard({
 }) {
   const t = useTranslations('translations');
 
+  useEffect(() => {
+    // Debug output on component mount
+    console.log('AmadeusAirlineCard mounted with data:', JSON.stringify(data, null, 2));
+    if (data?.segments?.[0]) {
+      console.log('First segment data:', JSON.stringify(data.segments[0], null, 2));
+      console.log('First segment airline:', JSON.stringify(data.segments[0].airline, null, 2));
+      console.log('First segment from city:', JSON.stringify(data.segments[0].from?.city, null, 2));
+      console.log('First segment to city:', JSON.stringify(data.segments[0].to?.city, null, 2));
+    }
+  }, [data]);
+
+  // Try different paths for airline logo
+  const airlines = data?.segments?.[0]?.airline;
+  const logoPath =
+    airlines?.avatar?.filePath ||
+    airlines?.logo?.filePath ||
+    airlines?.filePath ||
+    airlines?.avatar ||
+    airlines?.logo ||
+    airlines?.image ||
+    data?.airline?.avatar?.filePath ||
+    data?.airline?.logo?.filePath ||
+    data?.airline?.filePath ||
+    data?.airline?.avatar ||
+    data?.airline?.logo ||
+    data?.airline?.image ||
+    '/images/no-image-placeholder.jpg';
+
+  const airlineName = locale === 'ar' ? airlines?.nameAr : airlines?.name;
+
+  // Helper function to get city name regardless of data structure
+  const getCityName = (cityData: any, isArabic: boolean) => {
+    if (!cityData) return "Unknown";
+
+    // First try the direct path expected in the component
+    if (isArabic && cityData.labelAr) return cityData.labelAr;
+    if (!isArabic && cityData.label) return cityData.label;
+
+    // Try alternatives if the expected format is not available
+    if (isArabic) {
+      return cityData.nameAr || cityData.labelAr || cityData.name || cityData.label || cityData;
+    } else {
+      return cityData.name || cityData.label || cityData.nameEn || cityData.labelEn || cityData;
+    }
+  };
+
   return (
     <div
       className={`mb-2 rounded-2xl border bg-[#F6F6F6] p-4 hover:cursor-pointer ${isSelected ? 'border-[#497D83] bg-[#F9FAFB]' : 'border-[#E7E7E7] '}`}
@@ -23,21 +69,25 @@ export default function AmadeusAirlineCard({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="h-[20px]">
-            <img
-              className="size-full"
-              src={data?.segments[0]?.airline?.avatar}
-              alt=""
-            />
+          <div className="h-[20px] min-w-[20px]">
+            {logoPath && (
+              <img
+                className="size-full object-contain"
+                src={logoPath}
+                alt={airlineName || "Airline Logo"}
+                onError={(e) => {
+                  console.error('Failed to load airline image:', logoPath);
+                  e.currentTarget.src = '/images/no-image-placeholder.jpg';
+                }}
+              />
+            )}
           </div>
           <div>
-            <div
-              className="text-sm font-medium text-[#353535]"
-            >
-              {locale === 'ar' ? data?.segments[0]?.airline?.nameAr : data?.segments[0]?.airline?.name}
+            <div className="text-sm font-medium text-[#353535]">
+              {airlineName || "Unknown Airline"}
             </div>
             <div className="text-xs font-normal text-[#5D5D5D]">
-              {data?.segments?.length}
+              {data?.segments?.length || 0}
               {' '}
               {t('components.table.fields.layovers')}
             </div>
@@ -54,12 +104,12 @@ export default function AmadeusAirlineCard({
       </div>
 
       <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
-      {data?.segments.map((segment: any) => (
-        <div className="flex w-full items-center">
+      {data?.segments?.map((segment: any, index: number) => (
+        <div className="flex w-full items-center" key={index}>
           <div className="w-1/3">
             <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
             <div className="text-sm font-medium text-[#353535] lg:text-base">
-              {locale === 'ar' ? segment?.from?.city?.labelAr : segment?.from?.city?.label}
+              {getCityName(segment?.from?.city, locale === 'ar')}
             </div>
           </div>
 
@@ -80,11 +130,10 @@ export default function AmadeusAirlineCard({
           <div className="w-1/3">
             <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
             <div className="text-sm font-medium text-[#353535] lg:text-base">
-              {locale === 'ar' ? segment?.to?.city?.labelAr : segment?.to?.city?.label}
+              {getCityName(segment?.to?.city, locale === 'ar')}
             </div>
           </div>
         </div>
-
       ))}
     </div>
   );

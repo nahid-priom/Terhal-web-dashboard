@@ -18,7 +18,7 @@ import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
 import DestinationSelect from '@/components/offers/DestinationSelect';
-import HotelSearchSection from '@/components/offers/HotelSearchSection';
+import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { RoomTypes } from '@/types/roomTypesEnum';
 import { dateFormatter } from '@/utils/date';
@@ -27,7 +27,6 @@ import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { Button } from '../common/button';
 import { Form } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
-import { Spinner } from '../common/loading';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -53,6 +52,11 @@ export default function CreateOfferForm(props: any) {
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<Array<string | { filePath: string; id?: string }>>([]);
   const [role, setRole] = useState<string | null>(null);
+  const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState<any>(null);
+  const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
+  const [fromCityLabel, setFromCityLabel] = useState<string>('');
+  const [toCityLabel, setToCityLabel] = useState<string>('');
   const router = useRouter();
   const { toast } = useToast();
   const t = useTranslations('translations');
@@ -187,6 +191,77 @@ export default function CreateOfferForm(props: any) {
       setSelectedReturnFlight(selectedFlight);
     }
   }, [form, mapSegments]);
+
+  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
+    const startDate = form.watch('startDate');
+    const endDate = form.watch('endDate');
+    const toCity = form.watch('toCode');
+
+    if (!startDate || !endDate) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+
+    if (!toCity) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+
+    // Default to city label if no search query provided
+    const cityLabel = toCityLabel || toCity;
+
+    // Use the search query as provided - the format is already handled in HotelDrawer
+    // Format expected: "City label + search term" or just the city name
+    const finalSearchQuery = searchQuery || cityLabel;
+
+    const payload = {
+      searchQuery: finalSearchQuery,
+      arrival_date: dateFormatter(new Date(startDate)),
+      departure_date: dateFormatter(new Date(endDate)),
+      page
+    };
+
+    try {
+      const response = await searchHotels(payload);
+      console.log('Search hotels response:', response);
+
+      // Process and store the response
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray(response.data)) {
+          hotelsData = response.data;
+        } else if (!Array.isArray(response)) {
+          // Single hotel object case
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
+
+      setSearchedHotels(hotelsData);
+      return hotelsData;
+    } catch (error) {
+      console.error('Error searching hotels:', error);
+      toast({
+        variant: 'error',
+        description: 'Error searching hotels',
+      });
+      return null;
+    }
+  }, [form, searchHotels, toast, t, toCityLabel]);
+
+  const handleHotelSelection = useCallback((hotel: any) => {
+    if (!hotel) return;
+
+    setSelectedHotel(hotel);
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+  }, [form]);
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
@@ -342,6 +417,21 @@ export default function CreateOfferForm(props: any) {
     }
 
     try {
+      // Store city labels
+      const fromLabel = fromCityLabel || data.fromCode;
+      const toLabel = toCityLabel || data.toCode;
+
+      // Keep the codes for flights but use different property names
+      const fromCityCode = data.fromCode;
+      const toCityCode = data.toCode;
+
+      // Add both labels and codes to the payload
+      data.fromLabel = fromLabel;
+      data.toLabel = toLabel;
+      data.fromCityCode = fromCityCode; // Keep code for flights
+      data.toCityCode = toCityCode;   // Keep code for flights
+
+      // Remove the original code properties as they're replaced with the ones above
       delete data.fromCode;
       delete data.toCode;
 
@@ -373,7 +463,7 @@ export default function CreateOfferForm(props: any) {
         description: error?.message || 'Something went wrong while creating the offer.',
       });
     }
-  }, [avatars, createOffer, locale, router, toast]);
+  }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel]);
 
   useEffect(() => {
     if (isDepartureModalOpen) {
@@ -428,9 +518,12 @@ export default function CreateOfferForm(props: any) {
     if (toCode && prevToCodeRef.current && toCode !== prevToCodeRef.current) {
       // Reset hotel and flights when destination changes
       form.setValue('servicesIncluded.hotel.data', '');
+      form.setValue('servicesIncluded.hotel.roomType', '');
       form.setValue('servicesIncluded.flights', []);
+      setSelectedHotel(null);
       setSelectedDepartureFlight(null);
       setSelectedReturnFlight(null);
+      setSearchedHotels([]);
       toast({
         variant: 'error',
         description: 'Destination changed. Please select hotel and flights again.',
@@ -462,7 +555,7 @@ export default function CreateOfferForm(props: any) {
     const startDate = form.watch('startDate');
 
     if (startDate && prevStartDateRef.current && new Date(startDate).getTime() !== new Date(prevStartDateRef.current).getTime()) {
-      // Reset departure flight when start date changes
+      // Reset departure flight and hotel when start date changes
       const flights = form.getValues('servicesIncluded.flights') as any[] || [];
       if (flights[0]) {
         // Just remove the departure flight entirely and keep only the return flight if it exists
@@ -474,6 +567,16 @@ export default function CreateOfferForm(props: any) {
           description: 'Departure date changed. Please select departure flight again.',
         });
       }
+
+      // Reset hotel data when start date changes
+      form.setValue('servicesIncluded.hotel.data', '');
+      form.setValue('servicesIncluded.hotel.roomType', '');
+      setSelectedHotel(null);
+      setSearchedHotels([]);
+      toast({
+        variant: 'error',
+        description: 'Dates changed. Please select hotel again.',
+      });
     }
 
     prevStartDateRef.current = startDate;
@@ -495,61 +598,40 @@ export default function CreateOfferForm(props: any) {
           description: 'Return date changed. Please select return flight again.',
         });
       }
+
+      // Reset hotel data when end date changes
+      form.setValue('servicesIncluded.hotel.data', '');
+      form.setValue('servicesIncluded.hotel.roomType', '');
+      setSelectedHotel(null);
+      setSearchedHotels([]);
+      toast({
+        variant: 'error',
+        description: 'Dates changed. Please select hotel again.',
+      });
     }
 
     prevEndDateRef.current = endDate;
   }, [form.watch('endDate')]);
 
-  // Add handleSearchHotels function
-  const handleSearchHotels = useCallback(async () => {
-    const startDate = form.watch('startDate');
-    const endDate = form.watch('endDate');
-    const toCity = form.watch('toCode');
+  // Update city labels when cities change or selection changes
+  useEffect(() => {
+    const fromCode = form.watch('fromCode');
+    const toCode = form.watch('toCode');
 
-    if (!startDate || !endDate) {
-      toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
-      });
-      return null;
-    }
-
-    if (!toCity) {
-      toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
-      });
-      return null;
-    }
-
-    const payload = {
-      cityName: toCity,
-      arrival_date: dateFormatter(new Date(startDate)),
-      departure_date: dateFormatter(new Date(endDate)),
-      page: 1
-    };
-
-    try {
-      const response = await searchHotels(payload);
-      console.log('Search hotels response:', response);
-
-      // Make sure we're returning a format that HotelSearchSection can process
-      if (response && typeof response === 'object' && !('data' in response) && !Array.isArray(response)) {
-        // If response is not in expected format, wrap it in a structure HotelSearchSection expects
-        return { data: [response] };
+    if (fromCode) {
+      const city = cities?.from?.find(city => city.code === fromCode);
+      if (city) {
+        setFromCityLabel(locale === 'ar' ? city.labelAr : city.label);
       }
-
-      // Return the response for HotelSearchSection to process
-      return response;
-    } catch (error) {
-      console.error('Error searching hotels:', error);
-      toast({
-        variant: 'error',
-        description: 'Error searching hotels',
-      });
-      return null;
     }
-  }, [form, searchHotels, toast, t]);
+
+    if (toCode) {
+      const city = cities?.to?.find(city => city.code === toCode);
+      if (city) {
+        setToCityLabel(locale === 'ar' ? city.labelAr : city.label);
+      }
+    }
+  }, [form.watch('fromCode'), form.watch('toCode'), cities?.from, cities?.to, locale]);
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -705,8 +787,9 @@ export default function CreateOfferForm(props: any) {
                         name="fromCode"
                         cities={cities?.from || []}
                         locale={locale}
-                        getCities={(search: any) => getCities('from', search)}
+                        getCities={(search: string) => getCities('from', search)}
                         label={t('components.table.fields.from_where')}
+                        onCitySelect={(label: string) => setFromCityLabel(label)}
                       />
                     </div>
                     <div className="w-full lg:w-1/4">
@@ -715,10 +798,10 @@ export default function CreateOfferForm(props: any) {
                         name="toCode"
                         cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                         locale={locale}
-                        getCities={(search: any) => getCities('to', search)}
+                        getCities={(search: string) => getCities('to', search)}
                         label={t('components.table.fields.to_where')}
+                        onCitySelect={(label: string) => setToCityLabel(label)}
                       />
-
                     </div>
                   </div>
                 </div>
@@ -805,30 +888,23 @@ export default function CreateOfferForm(props: any) {
                     className="my-4 border-b border-[#E4E7EC] items-center pb-4 flex justify-between text-base font-medium leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.hotel')}
-
-                    <Button
-                      type="button"
-                      variant="default"
-                      onClick={handleSearchHotels}
-                      disabled={isHotelSearchLoading}
-                    >
-                      {isHotelSearchLoading ? <Spinner /> : null}
-                      {t('common.buttons.search')} {t('components.table.fields.hotel')}
-                    </Button>
                   </div>
 
-                  <div className="w-full">
-
-                    {/* Hotel Search Section */}
-                    <HotelSearchSection
-                      onHotelSelect={(hotel) => {
-                        form.setValue('servicesIncluded.hotel.data', hotel.id);
-                      }}
-                      form={form}
-                      locale={locale}
+                  <div className="w-full lg:w-1/2">
+                    <HotelSection
+                      title={t('components.table.fields.hotel')}
+                      isOpen={isHotelModalOpen}
+                      setIsOpen={setIsHotelModalOpen}
+                      selectedHotel={selectedHotel}
+                      onHotelSelect={handleHotelSelection}
+                      hotels={searchedHotels}
+                      isLoading={isHotelSearchLoading}
                       handleSearch={handleSearchHotels}
-                      isSearchLoading={isHotelSearchLoading}
-                      showSearchButton={false}
+                      locale={locale}
+                      startDate={form.watch('startDate')}
+                      endDate={form.watch('endDate')}
+                      fromCity={fromCityLabel}
+                      toCity={toCityLabel}
                     />
 
                     <div className="mt-4 w-full lg:w-1/4">
@@ -854,17 +930,7 @@ export default function CreateOfferForm(props: any) {
                     {t('components.table.fields.flight')}
                   </div>
 
-                  {/* <div */}
-                  {/*  className="mb-5 flex  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2" */}
-                  {/* > */}
-                  {/*  <Checkbox name="withoutHotel" /> */}
-                  {/*  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2"> */}
-                  {/*    {t('components.table.fields.without_flight')} */}
-                  {/*  </Label> */}
-                  {/* </div> */}
                   <div className="w-full lg:w-1/2">
-                    {/* Departure Modal */}
-
                     <FlightSection
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
@@ -878,10 +944,8 @@ export default function CreateOfferForm(props: any) {
                       locale={locale}
                     />
 
-                    {/* Divider */}
                     <div className="my-3 h-px w-full bg-[#497D83]"></div>
 
-                    {/* Return Modal */}
                     {selectedDepartureFlight && (
                       <FlightSection
                         title={t('components.table.fields.return')}

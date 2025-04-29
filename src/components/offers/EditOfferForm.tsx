@@ -311,35 +311,55 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (editingFlightIndex !== null && flights[editingFlightIndex]?.id) {
         delete updatedFlight.id;
 
-        const mapSegments = (segments: any[]) =>
-          segments.map((segment: any, i: number) => ({
-            segmentNumber: i + 1,
-            flightNumber: segment.flightNumber || '',
-            airline: segment?.airline?.id || '',
-            luggageKG: segment.luggageKG || 0,
-            from: {
-              airport: segment?.from?.airport?.id || null,
-              city: segment?.from?.city?.id || '',
-              date: segment?.from?.date || '',
-              hour: segment?.from?.hour || '',
-            },
-            to: {
-              airport: segment?.to?.airport?.id || null,
-              city: segment?.to?.city?.id || '',
-              date: segment?.to?.date || '',
-              hour: segment?.to?.hour || '',
-            },
-            durationMinutes: segment.durationMinutes || 0,
-            class: segment?.class || '',
-          }));
+        console.log("Preparing to update flight with data:", JSON.stringify(updatedFlight, null, 2));
+
+        const mapSegmentsForSave = (segments: any[]) =>
+          segments.map((segment: any, i: number) => {
+            // Log segment for debugging
+            console.log(`Processing segment ${i}:`, JSON.stringify(segment, null, 2));
+
+            // Preserve airline data more completely
+            const airlineData = segment?.airline ? {
+              id: segment.airline.id || '',
+              // Include all possible properties that might contain the logo
+              avatar: segment.airline.avatar,
+              filePath: segment.airline.filePath,
+              logo: segment.airline.logo,
+              name: segment.airline.name,
+              nameAr: segment.airline.nameAr,
+              iataCode: segment.airline.iataCode
+            } : '';
+
+            return {
+              segmentNumber: i + 1,
+              flightNumber: segment.flightNumber || '',
+              airline: airlineData,
+              luggageKG: segment.luggageKG || 0,
+              from: {
+                airport: segment?.from?.airport?.id || null,
+                city: segment?.from?.city?.id || '',
+                date: segment?.from?.date || '',
+                hour: segment?.from?.hour || '',
+              },
+              to: {
+                airport: segment?.to?.airport?.id || null,
+                city: segment?.to?.city?.id || '',
+                date: segment?.to?.date || '',
+                hour: segment?.to?.hour || '',
+              },
+              durationMinutes: segment.durationMinutes || 0,
+              class: segment?.class || '',
+            };
+          });
 
         const flightData = {
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || '',
-          segments: mapSegments(updatedFlight?.segments || []),
+          segments: mapSegmentsForSave(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'Economic',
         };
 
+        console.log("Final flight data for update:", JSON.stringify(flightData, null, 2));
         await updateFlight(flights[editingFlightIndex].id, flightData);
 
         await refetchOffer();
@@ -361,26 +381,43 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   };
 
   const mapSegments = useCallback((segments: any[]) => {
-    return segments.map((segment: any, index: number) => ({
-      segmentNumber: index + 1,
-      flightNumber: segment.flightNumber || '',
-      airline: segment?.airline?.id || '',
-      luggageKG: segment.luggageKG || 0,
-      from: {
-        airport: segment?.from?.airport?.id || null,
-        city: segment?.from?.city?.id || '',
-        date: segment?.from?.date || '',
-        hour: segment?.from?.hour || '',
-      },
-      to: {
-        airport: segment?.to?.airport?.id || null,
-        city: segment?.to?.city?.id || '',
-        date: segment?.to?.date || '',
-        hour: segment?.to?.hour || '',
-      },
-      durationMinutes: segment.durationMinutes || 0,
-      class: segment?.class || '',
-    }));
+    return segments.map((segment: any, index: number) => {
+      // Log segment details for debugging
+      console.log('Mapping segment:', JSON.stringify(segment?.airline || {}, null, 2));
+
+      // Preserve more airline information
+      const airlineData = segment?.airline ? {
+        id: segment.airline.id || '',
+        // Preserve all possible avatar/logo fields
+        avatar: segment.airline.avatar,
+        logo: segment.airline.logo,
+        filePath: segment.airline.filePath,
+        name: segment.airline.name,
+        nameAr: segment.airline.nameAr,
+        iataCode: segment.airline.iataCode
+      } : '';
+
+      return {
+        segmentNumber: index + 1,
+        flightNumber: segment.flightNumber || '',
+        airline: airlineData, // Use full airline object instead of just the ID
+        luggageKG: segment.luggageKG || 0,
+        from: {
+          airport: segment?.from?.airport?.id || null,
+          city: segment?.from?.city?.id || '',
+          date: segment?.from?.date || '',
+          hour: segment?.from?.hour || '',
+        },
+        to: {
+          airport: segment?.to?.airport?.id || null,
+          city: segment?.to?.city?.id || '',
+          date: segment?.to?.date || '',
+          hour: segment?.to?.hour || '',
+        },
+        durationMinutes: segment.durationMinutes || 0,
+        class: segment?.class || '',
+      };
+    });
   }, []);
 
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
@@ -1126,4 +1163,3 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     </div>
   );
 }
-
