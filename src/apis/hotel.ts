@@ -38,4 +38,15 @@ export default class Hotels {
   async searchBooking(data: any) {
     return this.axiosInstance.post('/hotels/search-booking', data);
   }
+
+  async getRoomList(id: string, checkInDate: string, checkOutDate: string) {
+    let url = `/hotels/room-list/${id}`;
+    
+    if (checkInDate && checkOutDate) {
+      url += `?checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`;
+    }
+    
+    return this.axiosInstance.get(url);
+  }
+  
 }

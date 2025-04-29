@@ -53,6 +53,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [selectedHotel, setSelectedHotel] = useState<any>(null);
     const [page, setPage] = useState<number>(1);
     const [allHotels, setAllHotels] = useState<any[]>([]);
+    const [showSearchInput, setShowSearchInput] = useState<boolean>(false);
+    const [hasSearched, setHasSearched] = useState<boolean>(false);
     const t = useTranslations('translations');
 
     // Reset state when drawer opens - does NOT trigger any API calls
@@ -82,7 +84,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleSave = () => {
         if (selectedHotel) {
             onHotelSelect(selectedHotel);
-            onClose(false);
+            // onClose(false);
         }
     };
 
@@ -90,12 +92,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleSearchSubmit = () => {
         if (handleSearch) {
             setPage(1);
+            setHasSearched(true);
             // Use format "City label + search query" when search query is provided
             // If no search query is entered, just use the city name
             const finalSearchQuery = searchQuery
                 ? `${toCity} ${searchQuery}`
                 : toCity || '';
 
+            handleSearch(finalSearchQuery, 1);
+        }
+    };
+
+    // Function to show hotels without dates
+    const handleShowHotels = () => {
+        if (handleSearch) {
+            setPage(1);
+            setHasSearched(true);
+            const finalSearchQuery = toCity || '';
             handleSearch(finalSearchQuery, 1);
         }
     };
@@ -133,8 +146,19 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const getStarRatingNumber = (rating: any): number => {
         if (typeof rating === 'number') return rating;
         if (typeof rating === 'string') {
+            // Handle string number values like "3.5"
             const parsedRating = parseFloat(rating);
-            return !isNaN(parsedRating) ? parsedRating : 0;
+            if (!isNaN(parsedRating)) return parsedRating;
+
+            // Handle word values like ONE, TWO, THREE, etc.
+            switch (rating.toUpperCase()) {
+                case 'ONE': return 1;
+                case 'TWO': return 2;
+                case 'THREE': return 3;
+                case 'FOUR': return 4;
+                case 'FIVE': return 5;
+                default: return 0;
+            }
         }
         return 0;
     };
@@ -203,40 +227,60 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                         {!isLoading && (
                             <div>
-                                {/* Search bar */}
-                                <div className="mb-4">
-                                    <div className="relative flex gap-2 items-center">
-                                        <div className="flex-1 relative items-center">
-                                            <Input
-                                                type="text"
-                                                placeholder="Search hotel name..."
-                                                value={searchQuery}
-                                                onChange={(e) => setSearchQuery(e.target.value)}
-                                                className="h-10 pl-10 pr-4 w-full"
-                                            />
-                                            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                                <Search size={16} className="text-gray-500" />
+                                {/* Action buttons */}
+                                <div className="mb-4 flex justify-between">
+                                    <Button
+                                        type="button"
+                                        onClick={handleShowHotels}
+                                        className="flex-1 mr-2"
+                                    >
+                                        Show Hotels
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => setShowSearchInput(!showSearchInput)}
+                                        className="px-3"
+                                    >
+                                        <Search size={20} />
+                                    </Button>
+                                </div>
+
+                                {/* Search bar - only visible when search icon is clicked */}
+                                {showSearchInput && (
+                                    <div className="mb-4">
+                                        <div className="relative flex gap-2 items-center">
+                                            <div className="flex-1 relative items-center">
+                                                <Input
+                                                    type="text"
+                                                    placeholder="Search hotel name..."
+                                                    value={searchQuery}
+                                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                                    className="h-10 pl-10 pr-4 w-full"
+                                                />
+                                                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                                    <Search size={16} className="text-gray-500" />
+                                                </div>
+                                                {searchQuery && (
+                                                    <button
+                                                        className="absolute inset-y-0 right-0 flex items-center pr-3"
+                                                        onClick={() => setSearchQuery('')}
+                                                    >
+                                                        <span className="text-gray-500 hover:text-gray-700">✕</span>
+                                                    </button>
+                                                )}
                                             </div>
-                                            {searchQuery && (
-                                                <button
-                                                    className="absolute inset-y-0 right-0 flex items-center pr-3"
-                                                    onClick={() => setSearchQuery('')}
+                                            {handleSearch && (
+                                                <Button
+                                                    type="button"
+                                                    onClick={handleSearchSubmit}
                                                 >
-                                                    <span className="text-gray-500 hover:text-gray-700">✕</span>
-                                                </button>
+                                                    Search
+                                                </Button>
                                             )}
                                         </div>
-                                        {handleSearch && (
-                                            <Button
-                                                type="button"
-                                                onClick={handleSearchSubmit}
-                                                className='mt-3'
-                                            >
-                                                Search
-                                            </Button>
-                                        )}
                                     </div>
-                                </div>
+                                )}
                             </div>
                         )}
 
@@ -329,7 +373,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         </div>
 
                                         {/* Load More Button */}
-                                        {handleSearch && (
+                                        {handleSearch && filteredHotels.length >= 20 && (
                                             <div className="mt-4 flex justify-center">
                                                 <Button
                                                     type="button"
@@ -346,7 +390,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 ) : (
                                     <div className="flex h-[60vh] items-center justify-center text-center">
                                         <div className="text-lg font-medium text-gray-600">
-                                            No hotels found
+                                            {hasSearched ? "No hotels found" : "Search or click 'Show Hotels' to view available options"}
                                         </div>
                                     </div>
                                 )}
@@ -362,7 +406,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 size="xl"
                                 onClick={handleSave}
                             >
-                                {t('common.buttons.save')}
+                                {t('common.buttons.countinue')}
                             </Button>
                         </div>
                     )}

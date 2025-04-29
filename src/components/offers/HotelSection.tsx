@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
 import { Buliding, Plus } from '@/components/icons';
 import HotelCard from '@/components/unauth/common/HotelCard';
+import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
+import { RoomTypes } from '@/types/roomTypesEnum';
 
 const HotelDrawer = dynamic(
     () => import('@/components/offers/HotelDrawer'),
+    {
+        ssr: false,
+    },
+);
+
+const HotelRoomDrawer = dynamic(
+    () => import('@/components/offers/HotelRoomDrawer'),
     {
         ssr: false,
     },
@@ -43,6 +52,44 @@ export default function HotelSection({
     fromCity,
     toCity,
 }: HotelSectionProps) {
+    const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+    const [selectedRoom, setSelectedRoom] = useState<IHotelRoom | null>(null);
+
+    const handleHotelSelection = (hotel: any) => {
+        onHotelSelect(hotel);
+
+        // If the hotel is selected, show room selection modal next
+        if (hotel && hotel.id) {
+            setIsRoomModalOpen(true);
+        }
+    };
+
+    const handleRoomSelect = (room: IHotelRoom) => {
+        // Update the component's local state
+        setSelectedRoom(room);
+
+        if (selectedHotel && room) {
+            // Create an updated hotel object with the room information
+            const updatedHotel = {
+                ...selectedHotel,
+                roomDetails: room,
+                roomType: room.roomName || RoomTypes.SINGLE // Fallback to a default if no room name
+            };
+
+            // Call the parent's onHotelSelect with the updated hotel that includes room info
+            onHotelSelect(updatedHotel);
+
+            // Close both modal systems
+            setIsRoomModalOpen(false);
+            setIsOpen(false); // Close the parent hotel drawer too
+        }
+    };
+
+    const handleSelectRoomClick = () => {
+        setIsRoomModalOpen(true);
+    };
+
+    console.log('selectedHotel', selectedHotel)
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
@@ -59,7 +106,26 @@ export default function HotelSection({
                     Add Hotel
                 </Button>
             </div>
-            {selectedHotel && <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />}
+
+            {selectedHotel && (
+                <div className="relative">
+                    <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />
+
+                    {!selectedHotel.roomType && (
+                        <div className="mt-3 flex justify-end">
+                            <Button
+                                className="bg-[#5E9EA6] hover:bg-[#497D83]"
+                                type="button"
+                                onClick={handleSelectRoomClick}
+                            >
+                                Select Room
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Hotel selection drawer */}
             <HotelDrawer
                 isOpen={isOpen}
                 onClose={setIsOpen}
@@ -67,13 +133,34 @@ export default function HotelSection({
                 hotels={hotels}
                 isLoading={isLoading}
                 handleSearch={handleSearch}
-                onHotelSelect={onHotelSelect}
+                onHotelSelect={handleHotelSelection}
                 locale={locale}
                 startDate={startDate}
                 endDate={endDate}
                 fromCity={fromCity}
                 toCity={toCity}
             />
+
+            {/* Room selection drawer - shown after hotel is selected */}
+            {selectedHotel && (
+                <HotelRoomDrawer
+                    isOpen={isRoomModalOpen}
+                    onClose={setIsRoomModalOpen}
+                    title="Select Room"
+                    hotelId={selectedHotel.id}
+                    startDate={startDate}
+                    endDate={endDate}
+                    onRoomSelect={handleRoomSelect}
+                    locale={locale}
+                    selectedRoom={selectedRoom}
+                    hotels={hotels}
+                    isHotelsLoading={isLoading}
+                    handleHotelSearch={handleSearch}
+                    onHotelSelect={handleHotelSelection}
+                    fromCity={fromCity}
+                    toCity={toCity}
+                />
+            )}
         </div>
     );
 } 
