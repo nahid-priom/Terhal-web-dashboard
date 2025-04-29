@@ -22,8 +22,23 @@ export default function AmadeusAirlineCard({
     if (data?.segments?.[0]) {
       console.log('First segment data:', JSON.stringify(data.segments[0], null, 2));
       console.log('First segment airline:', JSON.stringify(data.segments[0].airline, null, 2));
-      console.log('First segment from city:', JSON.stringify(data.segments[0].from?.city, null, 2));
-      console.log('First segment to city:', JSON.stringify(data.segments[0].to?.city, null, 2));
+      console.log('First segment from city RAW:', data.segments[0].from?.city);
+      console.log('First segment from city JSON:', JSON.stringify(data.segments[0].from?.city, null, 2));
+      console.log('First segment to city RAW:', data.segments[0].to?.city);
+      console.log('First segment to city JSON:', JSON.stringify(data.segments[0].to?.city, null, 2));
+
+      // Additional debugging for specific city data
+      console.log('From city label:', data.segments[0].from?.city?.label);
+      console.log('From city type:', typeof data.segments[0].from?.city);
+      console.log('To city label:', data.segments[0].to?.city?.label);
+      console.log('To city type:', typeof data.segments[0].to?.city);
+      console.log('Airline name:', data.segments[0].airline?.name);
+      console.log('Airline type:', typeof data.segments[0].airline);
+      console.log('Airline logo path:',
+        data.segments[0].airline?.avatar?.filePath ||
+        data.segments[0].airline?.logo?.filePath ||
+        data.segments[0].airline?.filePath
+      );
     }
   }, [data]);
 
@@ -50,15 +65,22 @@ export default function AmadeusAirlineCard({
   const getCityName = (cityData: any, isArabic: boolean) => {
     if (!cityData) return "Unknown";
 
+    console.log('Getting city name for:', cityData, typeof cityData);
+
+    // Handle string values (which could be IDs)
+    if (typeof cityData === 'string') {
+      return "Unknown City"; // Don't show raw IDs
+    }
+
     // First try the direct path expected in the component
     if (isArabic && cityData.labelAr) return cityData.labelAr;
     if (!isArabic && cityData.label) return cityData.label;
 
     // Try alternatives if the expected format is not available
     if (isArabic) {
-      return cityData.nameAr || cityData.labelAr || cityData.name || cityData.label || cityData;
+      return cityData.nameAr || cityData.labelAr || cityData.name || cityData.label || "Unknown";
     } else {
-      return cityData.name || cityData.label || cityData.nameEn || cityData.labelEn || cityData;
+      return cityData.name || cityData.label || cityData.nameEn || cityData.labelEn || "Unknown";
     }
   };
 
