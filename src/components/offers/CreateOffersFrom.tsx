@@ -56,13 +56,17 @@ export default function CreateOfferForm(props: any) {
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const prevToCodeRef = useRef<string | null>(null);
+  const prevFromCodeRef = useRef<string | null>(null);
+  const prevStartDateRef = useRef<Date | null>(null);
+  const prevEndDateRef = useRef<Date | null>(null);
+
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
     getCategories();
   }, []);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema(t, role)),
@@ -416,6 +420,85 @@ export default function CreateOfferForm(props: any) {
       form.clearErrors('toCode');
     }
   }, [form.watch('fromCode'), form.watch('toCode')]);
+
+  // Reset flight selections and hotel when destination changes
+  useEffect(() => {
+    const toCode = form.watch('toCode');
+
+    if (toCode && prevToCodeRef.current && toCode !== prevToCodeRef.current) {
+      // Reset hotel and flights when destination changes
+      form.setValue('servicesIncluded.hotel.data', '');
+      form.setValue('servicesIncluded.flights', []);
+      setSelectedDepartureFlight(null);
+      setSelectedReturnFlight(null);
+      toast({
+        variant: 'error',
+        description: 'Destination changed. Please select hotel and flights again.',
+      });
+    }
+
+    prevToCodeRef.current = toCode;
+  }, [form.watch('toCode')]);
+
+  useEffect(() => {
+    const fromCode = form.watch('fromCode');
+
+    if (fromCode && prevFromCodeRef.current && fromCode !== prevFromCodeRef.current) {
+      // Reset flights when origin changes
+      form.setValue('servicesIncluded.flights', []);
+      setSelectedDepartureFlight(null);
+      setSelectedReturnFlight(null);
+      toast({
+        variant: 'error',
+        description: 'Origin changed. Please select flights again.',
+      });
+    }
+
+    prevFromCodeRef.current = fromCode;
+  }, [form.watch('fromCode')]);
+
+  // Reset flight selections when dates change
+  useEffect(() => {
+    const startDate = form.watch('startDate');
+
+    if (startDate && prevStartDateRef.current && new Date(startDate).getTime() !== new Date(prevStartDateRef.current).getTime()) {
+      // Reset departure flight when start date changes
+      const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+      if (flights[0]) {
+        // Just remove the departure flight entirely and keep only the return flight if it exists
+        const newFlights = flights.length > 1 ? [flights[1]] : [];
+        form.setValue('servicesIncluded.flights', newFlights);
+        setSelectedDepartureFlight(null);
+        toast({
+          variant: 'error',
+          description: 'Departure date changed. Please select departure flight again.',
+        });
+      }
+    }
+
+    prevStartDateRef.current = startDate;
+  }, [form.watch('startDate')]);
+
+  useEffect(() => {
+    const endDate = form.watch('endDate');
+
+    if (endDate && prevEndDateRef.current && new Date(endDate).getTime() !== new Date(prevEndDateRef.current).getTime()) {
+      // Reset return flight when end date changes
+      const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+      if (flights[1]) {
+        // Keep only the departure flight and remove the return flight
+        const newFlights = flights.length > 0 ? [flights[0]] : [];
+        form.setValue('servicesIncluded.flights', newFlights);
+        setSelectedReturnFlight(null);
+        toast({
+          variant: 'error',
+          description: 'Return date changed. Please select return flight again.',
+        });
+      }
+    }
+
+    prevEndDateRef.current = endDate;
+  }, [form.watch('endDate')]);
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
