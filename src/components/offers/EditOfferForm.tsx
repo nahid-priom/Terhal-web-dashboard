@@ -413,6 +413,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     // Update form state
     form.setValue('servicesIncluded.flights', updatedFlights);
 
+    // Update UI state directly (though effect will also handle this)
+    setFlights(updatedFlights);
+
     // Update UI state
     if (flightType === 'departure') {
       setSelectedDepartureFlight(selectedFlight);
@@ -584,21 +587,30 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (fromChanged || toChanged) {
       setFlights([]);
       form.setValue('servicesIncluded.flights', []);
+      // Reset selected flights in UI
+      setSelectedDepartureFlight(null);
+      setSelectedReturnFlight(null);
       toast({ variant: 'error', description: 'From/To changed, all flights removed!' });
     }
     // If only "startDate" changed, remove only departure flight
     else if (startDateChanged && !endDateChanged) {
       if (hasDepartureFlight) {
+        const updatedFlights = currentFlights.filter((f: any) => f.flightType !== 'departure');
         setFlights(prevFlights => prevFlights.filter((f: any) => f.flightType !== 'departure'));
-        form.setValue('servicesIncluded.flights', currentFlights.filter((f: any) => f.flightType !== 'departure'));
+        form.setValue('servicesIncluded.flights', updatedFlights);
+        // Reset selected departure flight in UI
+        setSelectedDepartureFlight(null);
         toast({ variant: 'error', description: 'Start date changed, departure flight removed!' });
       }
     }
     // If only "endDate" changed, remove only return flight
     else if (!startDateChanged && endDateChanged) {
       if (hasReturnFlight) {
+        const updatedFlights = currentFlights.filter((f: any) => f.flightType !== 'inbound');
         setFlights(prevFlights => prevFlights.filter((f: any) => f.flightType !== 'inbound'));
-        form.setValue('servicesIncluded.flights', currentFlights.filter((f: any) => f.flightType !== 'inbound'));
+        form.setValue('servicesIncluded.flights', updatedFlights);
+        // Reset selected return flight in UI
+        setSelectedReturnFlight(null);
         toast({ variant: 'error', description: 'End date changed, return flight removed!' });
       }
     }
@@ -606,6 +618,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     else if (startDateChanged && endDateChanged) {
       setFlights([]);
       form.setValue('servicesIncluded.flights', []);
+      // Reset selected flights in UI
+      setSelectedDepartureFlight(null);
+      setSelectedReturnFlight(null);
       toast({ variant: 'error', description: 'Start and End dates changed, all flights removed!' });
     }
 
@@ -617,6 +632,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       endDate: endDateWatch,
     };
   }, [fromCityWatch, toCityWatch, startDateWatch, endDateWatch]);
+
+  // Add a sync effect to keep flights state updated with form state
+  useEffect(() => {
+    // Sync the flights UI state with the form state
+    const formFlights = form.getValues('servicesIncluded.flights') || [];
+    setFlights(formFlights);
+  }, [form.watch('servicesIncluded.flights')]);
 
   function validateOfferTypeRequirements(data: any): boolean {
     // Get flights
