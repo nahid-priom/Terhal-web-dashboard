@@ -15,9 +15,10 @@ import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
-import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
+import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
 import DestinationSelect from '@/components/offers/DestinationSelect';
+import HotelSearchSection from '@/components/offers/HotelSearchSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { RoomTypes } from '@/types/roomTypesEnum';
 import { dateFormatter } from '@/utils/date';
@@ -26,6 +27,7 @@ import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { Button } from '../common/button';
 import { Form } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
+import { Spinner } from '../common/loading';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -38,6 +40,7 @@ export default function CreateOfferForm(props: any) {
   const locale = props.props;
 
   const createOffer = useCreateOffer();
+  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
@@ -96,9 +99,6 @@ export default function CreateOfferForm(props: any) {
     getCities('both');
   }, []);
 
-  const { data: hotels } = useHotels(
-    form.watch('toCode') || '',
-  );
 
   const MAX_FILE_SIZE_MB = 2;
 
@@ -500,6 +500,57 @@ export default function CreateOfferForm(props: any) {
     prevEndDateRef.current = endDate;
   }, [form.watch('endDate')]);
 
+  // Add handleSearchHotels function
+  const handleSearchHotels = useCallback(async () => {
+    const startDate = form.watch('startDate');
+    const endDate = form.watch('endDate');
+    const toCity = form.watch('toCode');
+
+    if (!startDate || !endDate) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+
+    if (!toCity) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+
+    const payload = {
+      cityName: toCity,
+      arrival_date: dateFormatter(new Date(startDate)),
+      departure_date: dateFormatter(new Date(endDate)),
+      page: 1
+    };
+
+    try {
+      const response = await searchHotels(payload);
+      console.log('Search hotels response:', response);
+
+      // Make sure we're returning a format that HotelSearchSection can process
+      if (response && typeof response === 'object' && !('data' in response) && !Array.isArray(response)) {
+        // If response is not in expected format, wrap it in a structure HotelSearchSection expects
+        return { data: [response] };
+      }
+
+      // Return the response for HotelSearchSection to process
+      return response;
+    } catch (error) {
+      console.error('Error searching hotels:', error);
+      toast({
+        variant: 'error',
+        description: 'Error searching hotels',
+      });
+      return null;
+    }
+  }, [form, searchHotels, toast, t]);
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className="pb-6">
@@ -751,35 +802,36 @@ export default function CreateOfferForm(props: any) {
               {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
                 <div>
                   <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                    className="my-4 border-b border-[#E4E7EC] items-center pb-4 flex justify-between text-base font-medium leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.hotel')}
+
+                    <Button
+                      type="button"
+                      variant="default"
+                      onClick={handleSearchHotels}
+                      disabled={isHotelSearchLoading}
+                    >
+                      {isHotelSearchLoading ? <Spinner /> : null}
+                      {t('common.buttons.search')} {t('components.table.fields.hotel')}
+                    </Button>
                   </div>
 
-                  <div className="w-full lg:w-2/4 lg:min-w-[450px]">
-                    {/* <div */}
-                    {/*  className="mb-5 flex items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal" */}
-                    {/* > */}
-                    {/*  <Checkbox name="withoutHotel" /> */}
-                    {/*  <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2"> */}
-                    {/*    {t('components.table.fields.without_hotel')} */}
-                    {/*  </Label> */}
-                    {/* </div> */}
+                  <div className="w-full">
 
-                    <div className="mb-4 w-full">
-                      <SelectOption
-                        form={form}
-                        name="servicesIncluded.hotel.data"
-                        label={t('components.table.fields.hotel_name')}
-                        options={hotels || []}
-                        displayValue={hotel => hotel.name}
-                        valueKey="id"
-                        placeholder="Search for a hotel"
-                        searchable
-                        searchKey="name"
-                      />
-                    </div>
-                    <div className="w-full">
+                    {/* Hotel Search Section */}
+                    <HotelSearchSection
+                      onHotelSelect={(hotel) => {
+                        form.setValue('servicesIncluded.hotel.data', hotel.id);
+                      }}
+                      form={form}
+                      locale={locale}
+                      handleSearch={handleSearchHotels}
+                      isSearchLoading={isHotelSearchLoading}
+                      showSearchButton={false}
+                    />
+
+                    <div className="mt-4 w-full lg:w-1/4">
                       <SelectOption
                         form={form}
                         name="servicesIncluded.hotel.roomType"
