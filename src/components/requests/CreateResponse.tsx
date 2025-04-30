@@ -9,10 +9,8 @@ import type { ICreateOffer } from "@/apis/offers";
 import { Checkbox } from "@/components/common/checkbox";
 import DatePickerField from "@/components/common/datePickerField";
 import { Input } from "@/components/common/input";
-import SelectOption from "@/components/common/selectOption";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { useFlights } from "@/components/hooks/flights/useFlights";
-import { useHotels } from "@/components/hooks/hotels/useHotels";
 import { useCreateOffer } from "@/components/hooks/offers/useCreateOffer";
 import { useRequest } from "@/components/hooks/requests";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
@@ -20,6 +18,8 @@ import RequestCard from "@/components/requests/RequestCard";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
 import { dateFormatter } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
+import HotelSection from "@/components/offers/HotelSection";
+import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
 
 import { Button } from "../common/button";
 import { Form } from "../common/form";
@@ -49,13 +49,17 @@ export default function CreateResponse({
     useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const { data: request } = useRequest(requestId);
-  const { data: hotels } = useHotels(request?.to?.code || "");
   const router = useRouter();
   const { toast } = useToast();
   const t = useTranslations("translations");
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
+  const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState<any>(null);
+  const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
+  const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const hotelSearch = useHotelSearchBooking();
 
   // Pass request info to validation schema context when creating the form
   const form = useForm({
@@ -98,24 +102,63 @@ export default function CreateResponse({
     const hotel = servicesIncluded.hotel?.data;
     const flights = servicesIncluded.flights || [];
 
-    // Hotel validation for hotel-only and full package
-    if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
+    // Hotel validation for hotel-only
+    if (offerType === 'hotelOnly') {
       if (!hotel) {
         toast({
           variant: "error",
-          description: "Hotel is required",
+          description: "Hotel is required for hotel-only offers",
+        });
+        return false;
+      }
+
+      // Hotel-only offers should not have flight data
+      if (flights && flights.length > 0) {
+        toast({
+          variant: "error",
+          description: "Hotel-only offers should not include flight data",
         });
         return false;
       }
     }
 
-    // Flight validation for flight-only and full package
-    if (offerType === 'flightOnly' || offerType === 'fullPackage') {
-      // Validate departure flight
+    // Flight validation for flight-only
+    if (offerType === 'flightOnly') {
+      // Validate at least one flight exists
       if (!flights.length || !flights[0]) {
         toast({
           variant: "error",
-          description: "At least one flight is required",
+          description: "At least one flight is required for flight-only offers",
+        });
+        return false;
+      }
+
+      // Flight-only offers should not have hotel data
+      if (hotel) {
+        toast({
+          variant: "error",
+          description: "Flight-only offers should not include hotel data",
+        });
+        return false;
+      }
+    }
+
+    // Full package validation
+    if (offerType === 'fullPackage') {
+      // Validate hotel exists
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required for full package offers",
+        });
+        return false;
+      }
+
+      // Validate at least one flight exists
+      if (!flights.length || !flights[0]) {
+        toast({
+          variant: "error",
+          description: "At least one flight is required for full package offers",
         });
         return false;
       }
@@ -386,6 +429,87 @@ export default function CreateResponse({
     }
   }, [isReady, request, form]);
 
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
+    const startDate = request?.startDate || form.getValues("startDate");
+    const endDate = request?.endDate || form.getValues("endDate");
+
+    if (!request?.to?.code) {
+      toast({
+        variant: "error",
+        description: "Destination city is required",
+      });
+      return [];
+    }
+
+    if (!startDate || !endDate) {
+      toast({
+        variant: "error",
+        description: t("validationMessages.please_fill_all_fields"),
+      });
+      return [];
+    }
+
+    setIsHotelSearchLoading(true);
+
+    const payload = {
+      // destinationCityCode: request?.to?.code,
+      arrival_date: dateFormatter(startDate as unknown as Date),
+      departure_date: dateFormatter(endDate as unknown as Date),
+      searchQuery: searchQuery || "",
+      page: page || 1,
+    };
+
+    try {
+      const response = await hotelSearch.mutateAsync(payload);
+      console.log('Search hotels response:', response);
+
+      // Process and store the response
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray(response.data)) {
+          hotelsData = response.data;
+        } else if (!Array.isArray(response)) {
+          // Single hotel object case
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
+
+      setSearchedHotels(hotelsData);
+      setIsHotelSearchLoading(false);
+      return hotelsData;
+    } catch (error: any) {
+      console.error('Error searching hotels:', error);
+      setIsHotelSearchLoading(false);
+      // Don't show toast if it's a 404 error
+      if (error?.response?.status !== 404) {
+        toast({
+          variant: "error",
+          description: "Error searching hotels",
+        });
+      }
+      return [];
+    }
+  };
+
+  const handleHotelSelection = (hotel: any) => {
+    if (!hotel) return;
+
+    // Store the hotel in component state
+    setSelectedHotel(hotel);
+
+    // Store the hotel ID in the form
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+    // Store complete room details if available
+    if (hotel.roomDetails) {
+      // Use type assertion to bypass TypeScript errors
+      (form.setValue as any)('servicesIncluded.hotel.roomDetails', hotel.roomDetails);
+      form.setValue('servicesIncluded.hotel.roomType', hotel.roomDetails.roomName || "single");
+    }
+  };
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
@@ -454,27 +578,27 @@ export default function CreateResponse({
                         <span className="ml-1 text-red-500">*</span>
                       )}
                     </div>
-                    <div className="w-full">
-                      <div className="flex flex-wrap gap-4">
-                        <div className="w-full lg:w-1/4">
-                          <SelectOption
-                            form={form}
-                            name="servicesIncluded.hotel.data"
-                            label={t("components.table.fields.hotel_name")}
-                            options={hotels || []}
-                            displayValue={(hotel) => hotel.name}
-                            valueKey="id"
-                            placeholder="Search for a hotel"
-                            searchable
-                            searchKey="name"
-                          />
-                          {errors.servicesIncluded?.hotel?.data && (
-                            <p className="mt-1 text-xs text-red-500">
-                              Hotel is required
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                    <div className="w-full lg:w-1/2">
+                      <HotelSection
+                        title={t("components.table.fields.hotel")}
+                        isOpen={isHotelModalOpen}
+                        setIsOpen={setIsHotelModalOpen}
+                        selectedHotel={selectedHotel}
+                        onHotelSelect={handleHotelSelection}
+                        hotels={searchedHotels}
+                        isLoading={isHotelSearchLoading}
+                        handleSearch={handleSearchHotels}
+                        locale={locale}
+                        startDate={form.watch("startDate") || request?.startDate}
+                        endDate={form.watch("endDate") || request?.endDate}
+                        fromCity={request?.from?.code || ""}
+                        toCity={request?.to?.code || ""}
+                      />
+                      {errors.servicesIncluded?.hotel?.data && (
+                        <p className="mt-1 text-xs text-red-500">
+                          Hotel is required
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}

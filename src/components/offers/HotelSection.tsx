@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
-import { Buliding, Plus } from '@/components/icons';
+import { Buliding, Plus, Edit } from '@/components/icons';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { RoomTypes } from '@/types/roomTypesEnum';
@@ -31,8 +31,8 @@ interface HotelSectionProps {
     isLoading: boolean;
     handleSearch: (query?: string, page?: number) => Promise<any>;
     locale: string;
-    startDate?: Date;
-    endDate?: Date;
+    startDate?: any;
+    endDate?: any;
     fromCity?: string;
     toCity?: string;
 }
@@ -94,9 +94,6 @@ export default function HotelSection({
         }
     };
 
-    const handleSelectRoomClick = () => {
-        setIsRoomModalOpen(true);
-    };
 
     // Handle the modal close event
     const handleModalClose = (open: boolean) => {
@@ -121,21 +118,34 @@ export default function HotelSection({
                     <Buliding />
                     <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
                 </div>
-                <Button
-                    className="flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
-                    type="button"
-                    onClick={() => setIsOpen(true)}
-                >
-                    <Plus />
-                    Add Hotel
-                </Button>
+
+                {!selectedHotel ? (
+
+                    <Button
+                        className="flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
+                        type="button"
+                        onClick={() => setIsOpen(true)}
+                    >
+
+                        <Plus />
+                        Add Hotel
+
+                    </Button>
+                ) : (
+
+                    <div onClick={() => setIsOpen(true)}>
+                        <Edit />
+
+                    </div>
+                )}
+
             </div>
 
             {selectedHotel && (
                 <div className="relative">
                     <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />
 
-                    {!selectedHotel.roomType && (
+                    {/* {!selectedHotel.roomType && (
                         <div className="mt-3 flex justify-end">
                             <Button
                                 className="bg-[#5E9EA6] hover:bg-[#497D83]"
@@ -145,7 +155,7 @@ export default function HotelSection({
                                 Select Room
                             </Button>
                         </div>
-                    )}
+                    )} */}
                 </div>
             )}
 

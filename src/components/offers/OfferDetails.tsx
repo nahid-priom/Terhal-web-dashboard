@@ -361,8 +361,8 @@ export default function OfferDetails({
                 <div className="w-full lg:w-1/2">
                   <HotelCard
                     data={{
-                      data: offer.servicesIncluded.hotel.data,
-                      roomType: offer.servicesIncluded.hotel.roomType
+                      data: offer?.servicesIncluded?.hotel?.data,
+                      roomType: offer?.servicesIncluded?.hotel?.roomType
                     }}
                   />
                 </div>
