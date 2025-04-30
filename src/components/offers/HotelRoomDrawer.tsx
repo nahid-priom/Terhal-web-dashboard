@@ -51,6 +51,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [showHotelList, setShowHotelList] = useState<boolean>(false);
     const [localHotels] = useState<any[]>([]);
     const [isLocalLoading] = useState<boolean>(false);
+    const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
 
     // Reset selection when the drawer opens or initial selection changes
@@ -59,6 +60,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
             setSelectedRoom(initialSelectedRoom || null);
             setSelectedIndex(null); // Reset index when drawer opens
             setShowHotelList(false); // Reset to room view when drawer opens
+            setExpandedFacilities({}); // Reset expanded facilities
         }
     }, [isOpen, initialSelectedRoom]);
 
@@ -78,6 +80,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
             setSelectedRoom(room);
             setSelectedIndex(index);
         }
+    };
+
+    const toggleFacilities = (index: number, event: React.MouseEvent) => {
+        event.stopPropagation();
+        setExpandedFacilities(prev => ({
+            ...prev,
+            [index]: !prev[index]
+        }));
     };
 
     const handleSave = () => {
@@ -104,6 +114,11 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
         // Toggle to hotel list view
         setShowHotelList(true);
+
+        // Reset page to 1 when loading the hotel list
+        if (handleHotelSearch) {
+            handleHotelSearch('', 1);
+        }
     };
 
     // Handle hotel selection from hotel drawer
@@ -268,7 +283,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                         {room.facilities && room.facilities.length > 0 && (
                                                             <div className="mb-2">
                                                                 <div className="flex flex-wrap gap-1">
-                                                                    {room.facilities.slice(0, 3).map((facility, facilityIndex) => (
+                                                                    {(expandedFacilities[index] ? room.facilities : room.facilities.slice(0, 3)).map((facility, facilityIndex) => (
                                                                         <span
                                                                             key={facilityIndex}
                                                                             className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
@@ -276,12 +291,16 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                             {facility.name}
                                                                         </span>
                                                                     ))}
-                                                                    {room.facilities.length > 3 && (
-                                                                        <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                                                                            +{room.facilities.length - 3} more
-                                                                        </span>
-                                                                    )}
                                                                 </div>
+                                                                {room.facilities.length > 3 && (
+                                                                    <button
+                                                                        onClick={(e) => toggleFacilities(index, e)}
+                                                                        type="button"
+                                                                        className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
+                                                                    >
+                                                                        {expandedFacilities[index] ? "Show less" : `See all ${room.facilities.length} facilities`}
+                                                                    </button>
+                                                                )}
                                                             </div>
                                                         )}
 
