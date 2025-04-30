@@ -51,7 +51,9 @@
         "change_to_online" : "Change to Online",
         "mark_as_done" : "Mark as Done",
         "mark_as_pending" : "Mark as Pending",
-        "mark_as_responded" : "Mark as Responded"
+        "mark_as_responded" : "Mark as Responded",
+        "countinue": "Countinue",
+        "back": "Back"
       },
       "statuses": {
         "success": "Success",
