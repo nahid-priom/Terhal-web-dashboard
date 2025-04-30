@@ -24,7 +24,7 @@ export function useCities() {
       activeRequests.add(requestKey);
       setLoading(prev => ({ ...prev, [key]: true }));
       
-      const response = await city.getCityList(search ? `search=${search}` : '');
+      const response = await city.getCityList(search || undefined);
       let extractedCities = extractData<ICity[]>(response);
       
       // If keepCity is provided, ensure it's the first item in the list

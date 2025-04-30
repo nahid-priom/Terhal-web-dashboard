@@ -22,6 +22,7 @@ interface DestinationSelectProps {
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
+  onCitySelect?: (cityLabel: string) => void;
 }
 
 export default function DestinationSelect({
@@ -32,6 +33,7 @@ export default function DestinationSelect({
   getCities,
   getHotelsByCity,
   label,
+  onCitySelect,
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
@@ -135,7 +137,13 @@ export default function DestinationSelect({
                   // Map the packed value back to your city object + form values
                   const [id] = val.split(':');
                   const city = displayCities.find(c => c.id.toString() === id);
-                  if (city) setSelectedCity(city);
+                  if (city) {
+                    setSelectedCity(city);
+                    // Call onCitySelect with the city label if the prop exists
+                    if (onCitySelect) {
+                      onCitySelect(locale === 'ar' ? city.labelAr : city.label);
+                    }
+                  }
 
                   const code = pickCode(val);
                   field.onChange(code);
