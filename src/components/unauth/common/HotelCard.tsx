@@ -1,11 +1,33 @@
-import React from 'react';
+import { Button } from '@/components/common/button';
+import React, { useState } from 'react';
 import ReactStars from 'react-stars';
+
+const convertStarRatingToNumber = (starRating: string): number => {
+  switch (starRating) {
+    case 'ONE': return 1;
+    case 'TWO': return 2;
+    case 'THREE': return 3;
+    case 'FOUR': return 4;
+    case 'FIVE': return 5;
+    default: return 0;
+  }
+};
 
 export default function HotelCard({
   data,
 }: {
   data?: any;
 }) {
+  const numericStarRating = data?.data?.starRating ? convertStarRatingToNumber(data.data.starRating) : 0;
+  const [showAllFacilities, setShowAllFacilities] = useState(false);
+
+  const facilities = data?.data?.roomDetails?.facilities || [];
+  const displayedFacilities = showAllFacilities ? facilities : facilities.slice(0, 3);
+
+  const toggleFacilities = () => {
+    setShowAllFacilities(!showAllFacilities);
+  };
+
   return (
     <div className="rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
       <div className="flex flex-col sm:flex-row">
@@ -24,7 +46,7 @@ export default function HotelCard({
             <div className="flex items-start">
               <ReactStars
                 count={5}
-                value={data?.data?.starRating}
+                value={numericStarRating}
                 size={16}
                 color1="#b5b4b4"
                 color2="#F3B81F"
@@ -33,16 +55,25 @@ export default function HotelCard({
             </div>
           </div>
 
-          {data?.data?.roomDetails && (
+          {data?.data?.roomDetails && facilities.length > 0 && (
             <div className="mt-3">
               <div className="text-sm text-gray-600 mb-1">Room Details:</div>
               <div className="flex flex-wrap gap-2">
-                {data?.data?.roomDetails?.facilities?.map((facility: { name: string }, index: number) => (
+                {displayedFacilities.map((facility: { name: string }, index: number) => (
                   <div key={`facility-${index}`} className="rounded-full bg-[#F0E9FB] px-3 py-1 text-sm text-[#8E5EC9]">
                     <span className="font-medium">{facility.name}</span>
                   </div>
                 ))}
               </div>
+              {facilities.length > 3 && (
+                <Button
+                  onClick={toggleFacilities}
+                  type="button"
+                  className="mt-2 text-sm  font-medium hover:underline"
+                >
+                  {showAllFacilities ? 'See less' : `See more (${facilities.length - 3})`}
+                </Button>
+              )}
             </div>
           )}
 

@@ -141,6 +141,7 @@ export default function HotelSearchSection({
     const [hotels, setHotels] = useState<Hotel[]>([]);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
+    const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
 
     // Check if there's already a selected hotel in the form when component mounts
     useEffect(() => {
@@ -166,6 +167,13 @@ export default function HotelSearchSection({
     const { mutateAsync: searchHotelsInternal, isPending: internalLoading } = useHotelSearchBooking();
     const isPending = externalSearchLoading !== undefined ? externalSearchLoading : internalLoading;
 
+    const toggleFacilities = (index: number, event: React.MouseEvent) => {
+        event.stopPropagation();
+        setExpandedFacilities(prev => ({
+            ...prev,
+            [index]: !prev[index]
+        }));
+    };
 
     // Add effect to handle external search completion
     useEffect(() => {
@@ -420,7 +428,7 @@ export default function HotelSearchSection({
                         <div className="mb-4">
                             <h3 className="mb-4 text-lg font-semibold text-[#1A1A1E]">Search Results</h3>
                             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                {hotels.map((hotel) => (
+                                {hotels.map((hotel, index) => (
                                     <div
                                         key={hotel.id}
                                         className={`cursor-pointer overflow-hidden rounded-lg border-2 transition-all duration-300 relative ${selectedHotel?.id === hotel.id
@@ -480,22 +488,29 @@ export default function HotelSearchSection({
                                                 <div className="mb-3">
                                                     <div className="mb-1 text-sm font-medium text-gray-700">Amenities & Facilities</div>
                                                     <div className="flex flex-wrap gap-1">
-                                                        {[...(hotel.amenities || []), ...(hotel.facilities || [])]
-                                                            .slice(0, 5)
-                                                            .map((item, index) => (
-                                                                <span
-                                                                    key={index}
-                                                                    className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
-                                                                >
-                                                                    {item}
-                                                                </span>
-                                                            ))}
-                                                        {[...(hotel.amenities || []), ...(hotel.facilities || [])].length > 5 && (
-                                                            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                                                                +{[...(hotel.amenities || []), ...(hotel.facilities || [])].length - 5} more
+                                                        {(expandedFacilities[index]
+                                                            ? [...(hotel.amenities || []), ...(hotel.facilities || [])]
+                                                            : [...(hotel.amenities || []), ...(hotel.facilities || [])].slice(0, 5)
+                                                        ).map((item, facilityIndex) => (
+                                                            <span
+                                                                key={facilityIndex}
+                                                                className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
+                                                            >
+                                                                {item}
                                                             </span>
-                                                        )}
+                                                        ))}
                                                     </div>
+                                                    {[...(hotel.amenities || []), ...(hotel.facilities || [])].length > 5 && (
+                                                        <button
+                                                            onClick={(e) => toggleFacilities(index, e)}
+                                                            type="button"
+                                                            className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
+                                                        >
+                                                            {expandedFacilities[index]
+                                                                ? "Show less"
+                                                                : `See all ${[...(hotel.amenities || []), ...(hotel.facilities || [])].length} items`}
+                                                        </button>
+                                                    )}
                                                 </div>
                                             )}
 

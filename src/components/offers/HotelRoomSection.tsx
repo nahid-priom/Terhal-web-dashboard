@@ -24,6 +24,7 @@ export default function HotelRoomSection({
 }: HotelRoomSectionProps) {
     // Only store the selected index, not the room object
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+    const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
 
     // Format dates for API
@@ -36,6 +37,14 @@ export default function HotelRoomSection({
     const handleSelectRoom = (room: IHotelRoom, index: number) => {
         setSelectedIndex(index);
         onRoomSelect(room, index);
+    };
+
+    const toggleFacilities = (index: number, event: React.MouseEvent) => {
+        event.stopPropagation();
+        setExpandedFacilities(prev => ({
+            ...prev,
+            [index]: !prev[index]
+        }));
     };
 
     if (isLoading) {
@@ -151,7 +160,7 @@ export default function HotelRoomSection({
                                 <div className="mb-3">
                                     <div className="mb-1 text-sm font-medium text-gray-700">Facilities</div>
                                     <div className="flex flex-wrap gap-1">
-                                        {room.facilities.slice(0, 3).map((facility, facilityIndex) => (
+                                        {(expandedFacilities[index] ? room.facilities : room.facilities.slice(0, 3)).map((facility, facilityIndex) => (
                                             <span
                                                 key={`facility-${index}-${facilityIndex}-${facility.name}`}
                                                 className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
@@ -159,16 +168,17 @@ export default function HotelRoomSection({
                                                 {facility.name}
                                             </span>
                                         ))}
-                                        {room.facilities.length > 3 && (
-                                            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                                                +{room.facilities.length - 3} more
-                                            </span>
-                                        )}
                                     </div>
+                                    {room.facilities.length > 3 && (
+                                        <button
+                                            onClick={(e) => toggleFacilities(index, e)}
+                                            className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
+                                        >
+                                            {expandedFacilities[index] ? "Show less" : `See all ${room.facilities.length} facilities`}
+                                        </button>
+                                    )}
                                 </div>
                             )}
-
-
 
                             <div>
                                 index {index}

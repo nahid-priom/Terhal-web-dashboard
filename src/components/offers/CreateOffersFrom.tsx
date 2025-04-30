@@ -245,12 +245,15 @@ export default function CreateOfferForm(props: any) {
 
       setSearchedHotels(hotelsData);
       return hotelsData;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching hotels:', error);
-      toast({
-        variant: 'error',
-        description: 'Error searching hotels',
-      });
+      // Don't show toast if it's a 404 error
+      if (error?.response?.status !== 404) {
+        toast({
+          variant: 'error',
+          description: 'Error searching hotels',
+        });
+      }
       return null;
     }
   }, [form, searchHotels, toast, t, toCityLabel]);
