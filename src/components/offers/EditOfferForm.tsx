@@ -23,14 +23,13 @@ import FlightSection from '@/components/offers/FlightSection';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
-import HotelCard from '@/components/unauth/common/HotelCard';
-import { Buliding } from '@/components/icons';
 
 import { Form } from '../common/form';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
-
+import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
+import HotelSection from '@/components/offers/HotelSection';
 interface EditOfferFormProps {
   offerId: string;
   locale: string;
@@ -188,6 +187,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
   console.log(isHotelModalOpen)
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
+  const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
+
+  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   const packageOptions = useMemo(() => [
     { value: 'fullPackage', label: t('components.table.fields.full_package') },
@@ -978,6 +980,52 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
 
 
+  const handleSearchHotels = useCallback(
+    async (searchQuery?: string, page: number = 1) => {
+      const startDate = form.watch('startDate');
+      const endDate = form.watch('endDate');
+      const toCity = form.watch('toCode');
+
+      if (!startDate || !endDate || !toCity) {
+        toast({ variant: 'error', description: 'Please fill all fields.' });
+        return null;
+      }
+
+      const finalQuery = searchQuery || toCity; /* “City + searchTerm” already handled in HotelDrawer */
+      const payload = {
+        searchQuery: finalQuery,
+        arrival_date: dateFormatter(new Date(startDate)),
+        departure_date: dateFormatter(new Date(endDate)),
+        page
+      };
+
+      try {
+        const res = await searchHotels(payload);
+        const hotelsArr = Array.isArray(res) ? res : res ? [res] : [];
+        setSearchedHotels(hotelsArr);
+        return hotelsArr;
+      } catch (err: any) {
+        if (err?.response?.status !== 404)
+          toast({ variant: 'error', description: 'Error searching hotels' });
+        return null;
+      }
+    },
+    [form, searchHotels]
+  );
+
+  /** when a hotel (and room) is chosen in the drawer */
+  const handleHotelSelection = useCallback((hotel: any) => {
+    if (!hotel) return;
+    setSelectedHotel(hotel);
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+    form.setValue('servicesIncluded.hotel.roomType', hotel.roomType || '');
+    if (hotel.roomDetails) {
+      (form.setValue as any)(
+        'servicesIncluded.hotel.roomDetails',
+        hotel.roomDetails
+      );
+    }
+  }, [form]);
 
   if (!offer) {
     return <div>Loading...</div>;
@@ -1211,37 +1259,29 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           </div>
 
           {/* Hotel Section */}
-          {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
-            <div>
-              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
-                {t('components.table.fields.hotel')}
-              </div>
 
-              {/* Existing hotel */}
-              <div className="w-full lg:w-2/4 lg:min-w-[450px]">
-                {selectedHotel && (
-                  <div className="mb-3">
-                    <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                      <div className="flex items-center gap-2">
-                        <Buliding />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.hotel')}
-                        </div>
-                      </div>
-                      <div
-                        className="hover:cursor-pointer"
-                        onClick={() => setIsHotelModalOpen(true)}
-                      >
-                        <Edit borderColor="#F04438" />
-                      </div>
-                    </div>
-                    <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />
-                  </div>
-                )}
-
+          {(form.watch('offerType') === 'hotelOnly' ||
+            form.watch('offerType') === 'fullPackage') &&
+            form.watch('fromCode') &&
+            form.watch('toCode') && (
+              <div>
+                <HotelSection
+                  title={t('components.table.fields.hotel')}
+                  isOpen={isHotelModalOpen}
+                  setIsOpen={setIsHotelModalOpen}
+                  selectedHotel={selectedHotel}
+                  onHotelSelect={handleHotelSelection}
+                  hotels={searchedHotels}
+                  isLoading={isHotelSearchLoading}
+                  handleSearch={handleSearchHotels}
+                  locale={locale}
+                  startDate={form.watch('startDate')}
+                  endDate={form.watch('endDate')}
+                  fromCity={cities?.from?.find(c => c.code === form.watch('fromCode'))?.label}
+                  toCity={cities?.to?.find(c => c.code === form.watch('toCode'))?.label}
+                />
               </div>
-            </div>
-          )}
+            )}
 
           {/* Flight Section */}
           {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (

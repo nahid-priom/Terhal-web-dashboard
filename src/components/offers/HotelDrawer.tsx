@@ -244,11 +244,19 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             <div className="flex justify-between">
                                 <div>
                                     <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">{startDate?.toLocaleDateString() || 'Select date'}</div>
+                                    <div className="font-medium">
+                                        {startDate && startDate instanceof Date && !isNaN(startDate.getTime())
+                                            ? startDate.toLocaleDateString()
+                                            : 'Select date'}
+                                    </div>
                                 </div>
                                 <div>
                                     <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">{endDate?.toLocaleDateString() || 'Select date'}</div>
+                                    <div className="font-medium">
+                                        {endDate && endDate instanceof Date && !isNaN(endDate.getTime())
+                                            ? endDate.toLocaleDateString()
+                                            : 'Select date'}
+                                    </div>
                                 </div>
                             </div>
                         </div>

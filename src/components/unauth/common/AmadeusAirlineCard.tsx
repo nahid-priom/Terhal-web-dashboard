@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Airplane } from '@/components/icons';
 
@@ -16,31 +16,7 @@ export default function AmadeusAirlineCard({
 }) {
   const t = useTranslations('translations');
 
-  useEffect(() => {
-    // Debug output on component mount
-    console.log('AmadeusAirlineCard mounted with data:', JSON.stringify(data, null, 2));
-    if (data?.segments?.[0]) {
-      console.log('First segment data:', JSON.stringify(data.segments[0], null, 2));
-      console.log('First segment airline:', JSON.stringify(data.segments[0].airline, null, 2));
-      console.log('First segment from city RAW:', data.segments[0].from?.city);
-      console.log('First segment from city JSON:', JSON.stringify(data.segments[0].from?.city, null, 2));
-      console.log('First segment to city RAW:', data.segments[0].to?.city);
-      console.log('First segment to city JSON:', JSON.stringify(data.segments[0].to?.city, null, 2));
 
-      // Additional debugging for specific city data
-      console.log('From city label:', data.segments[0].from?.city?.label);
-      console.log('From city type:', typeof data.segments[0].from?.city);
-      console.log('To city label:', data.segments[0].to?.city?.label);
-      console.log('To city type:', typeof data.segments[0].to?.city);
-      console.log('Airline name:', data.segments[0].airline?.name);
-      console.log('Airline type:', typeof data.segments[0].airline);
-      console.log('Airline logo path:',
-        data.segments[0].airline?.avatar?.filePath ||
-        data.segments[0].airline?.logo?.filePath ||
-        data.segments[0].airline?.filePath
-      );
-    }
-  }, [data]);
 
   // Try different paths for airline logo
   const airlines = data?.segments?.[0]?.airline;
@@ -64,8 +40,6 @@ export default function AmadeusAirlineCard({
   // Helper function to get city name regardless of data structure
   const getCityName = (cityData: any, isArabic: boolean) => {
     if (!cityData) return "Unknown";
-
-    console.log('Getting city name for:', cityData, typeof cityData);
 
     // Handle string values (which could be IDs)
     if (typeof cityData === 'string') {
