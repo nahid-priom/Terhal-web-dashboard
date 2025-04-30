@@ -15,7 +15,6 @@ import { useAgencies } from '@/components/hooks/agencies';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { toast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
-import { useHotels } from '@/components/hooks/hotels/useHotels';
 import { useOffer } from '@/components/hooks/offers/useOffer';
 import { useUpdateOffer } from '@/components/hooks/offers/useUpdateOffer';
 import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
@@ -24,6 +23,8 @@ import FlightSection from '@/components/offers/FlightSection';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
+import HotelCard from '@/components/unauth/common/HotelCard';
+import { Buliding } from '@/components/icons';
 
 import { Form } from '../common/form';
 import { useCategories } from '../hooks/categories/useCategories';
@@ -184,18 +185,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
 
+  const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
+  console.log(isHotelModalOpen)
+  const [selectedHotel, setSelectedHotel] = useState<any>(null);
+
   const packageOptions = useMemo(() => [
     { value: 'fullPackage', label: t('components.table.fields.full_package') },
     { value: 'flightOnly', label: t('components.table.fields.only_flight') },
     { value: 'hotelOnly', label: t('components.table.fields.only_hotel') },
   ], [t]);
 
-  const roomTypes = useMemo(() => [
-    { value: 'single', label: 'Single' },
-    { value: 'double', label: 'Double' },
-    { value: 'suite', label: 'Suite' },
-    { value: 'deluxe', label: 'Deluxe' },
-  ], []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -288,6 +287,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       setImages(offer.images || []);
       setImagesId(offer.imagesId || []);
 
+      // Set selected hotel if it exists in offer
+      if (offer?.servicesIncluded?.hotel?.data) {
+        setSelectedHotel(offer.servicesIncluded.hotel.data);
+      }
+
       // Ensure flights are properly loaded with all data
       if (offer?.servicesIncluded?.flights) {
         setFlights(offer.servicesIncluded.flights);
@@ -297,9 +301,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [offer, form]);
 
-  const { data: hotels } = useHotels(
-    form.watch('toCode') || '',
-  );
+
 
   const amadeusSearch = async (flightType: string = 'departure') => {
     if (lastAmadeusData === flightType) {
@@ -973,6 +975,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [isReturnModalOpen]);
 
+
+
+
+
   if (!offer) {
     return <div>Loading...</div>;
   }
@@ -1211,32 +1217,28 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 {t('components.table.fields.hotel')}
               </div>
 
+              {/* Existing hotel */}
               <div className="w-full lg:w-2/4 lg:min-w-[450px]">
+                {selectedHotel && (
+                  <div className="mb-3">
+                    <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                      <div className="flex items-center gap-2">
+                        <Buliding />
+                        <div className="text-2xl font-semibold text-[#497D83]">
+                          {t('components.table.fields.hotel')}
+                        </div>
+                      </div>
+                      <div
+                        className="hover:cursor-pointer"
+                        onClick={() => setIsHotelModalOpen(true)}
+                      >
+                        <Edit borderColor="#F04438" />
+                      </div>
+                    </div>
+                    <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />
+                  </div>
+                )}
 
-                <div className="mb-4 w-full">
-                  <SelectOption
-                    form={form}
-                    name="servicesIncluded.hotel.data"
-                    label={t('components.table.fields.hotel_name')}
-                    options={hotels || []}
-                    displayValue={hotel => hotel.name}
-                    valueKey="id"
-                    placeholder="Search for a hotel"
-                    searchable
-                    searchKey="name"
-                  />
-                </div>
-                <div className="w-full">
-                  <SelectOption
-                    form={form}
-                    name="servicesIncluded.hotel.roomType"
-                    label={t('components.table.fields.type_of_room')}
-                    options={roomTypes}
-                    displayValue={room => room.label}
-                    valueKey="value"
-                  />
-
-                </div>
               </div>
             </div>
           )}
