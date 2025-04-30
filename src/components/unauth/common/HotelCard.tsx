@@ -28,6 +28,20 @@ export default function HotelCard({
     setShowAllFacilities(!showAllFacilities);
   };
 
+  // Extract address, city and country values safely
+  const addressStr = typeof data?.data?.address === 'object'
+    ? (data?.data?.address?.city || '')
+    : (typeof data?.data?.address === 'string' ? data.data.address : '');
+
+  const cityName = data?.data?.city?.name ||
+    (typeof data?.data?.city === 'string' ? data.data.city : '');
+
+  const countryName = data?.data?.country?.name ||
+    (typeof data?.data?.country === 'string' ? data.data.country : '');
+
+  // Check if we have location data to display
+  const hasLocationData = addressStr || cityName || countryName;
+
   return (
     <div className="rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
       <div className="flex flex-col sm:flex-row">
@@ -54,6 +68,21 @@ export default function HotelCard({
               />
             </div>
           </div>
+
+          {hasLocationData && (
+            <div className="mt-2">
+              <div className="text-sm text-gray-600 mb-1">Location:</div>
+              <div className="text-sm">
+                {addressStr && <span>{addressStr}</span>}
+                {cityName && (
+                  <span>{addressStr ? ', ' : ''}{cityName}</span>
+                )}
+                {countryName && (
+                  <span>{(addressStr || cityName) ? ', ' : ''}{countryName}</span>
+                )}
+              </div>
+            </div>
+          )}
 
           {data?.data?.roomDetails && facilities.length > 0 && (
             <div className="mt-3">
