@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState, useEffect } from 'react';
 import ReactStars from 'react-stars';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
@@ -39,7 +39,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     isOpen,
     onClose,
     position = 'right',
-    title,
     hotels,
     isLoading,
     handleSearch,
@@ -219,7 +218,16 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             >
                 <div className="flex h-full flex-col justify-between p-6">
                     <div>
-                        {title && <div className="mb-4 text-lg font-medium">{title}</div>}
+                        <div className="mb-4 flex items-center justify-between">
+                            <div className="text-lg font-medium">Search Hotels</div>
+                            <button
+                                onClick={() => onClose(false)}
+                                className="rounded-full p-1 hover:bg-gray-100"
+                                aria-label="Close"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
 
                         {/* Trip info summary */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">

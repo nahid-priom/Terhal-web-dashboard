@@ -13,6 +13,7 @@ interface HotelRoomDrawerProps {
     position?: 'left' | 'right';
     title?: string;
     hotelId: string;
+    hotelName: string;
     startDate?: Date;
     endDate?: Date;
     onRoomSelect: (room: IHotelRoom) => void;
@@ -33,6 +34,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     position = 'right',
     title,
     hotelId,
+    hotelName,
     startDate,
     endDate,
     onRoomSelect,
@@ -71,6 +73,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     // Fetch rooms for the selected hotel
     const { data: roomsData, isLoading, error } = useHotelRooms(hotelId, checkInDate, checkOutDate);
 
+    console.log(roomsData);
     const handleSelectRoom = (room: IHotelRoom, index: number) => {
         // Toggle selection if clicking the same index
         if (selectedIndex === index) {
@@ -111,6 +114,10 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
             onClose(false);
             return;
         }
+
+        // Reset selected room and index
+        setSelectedRoom(null);
+        setSelectedIndex(null);
 
         // Toggle to hotel list view
         setShowHotelList(true);
@@ -157,7 +164,12 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                 hotels={hotels.length > 0 ? hotels : localHotels}
                 isLoading={isHotelsLoading || isLocalLoading}
                 handleSearch={handleHotelSearch || localHandleSearch}
-                onHotelSelect={handleHotelSelect}
+                onHotelSelect={(hotel) => {
+                    // Reset any previous room selection when a new hotel is selected
+                    setSelectedRoom(null);
+                    setSelectedIndex(null);
+                    handleHotelSelect(hotel);
+                }}
                 startDate={startDate}
                 endDate={endDate}
                 fromCity={fromCity}
@@ -185,7 +197,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             <div className="mb-2">
                                 <div className="text-sm text-gray-500">{t('components.table.fields.hotel')}</div>
-                                <div className="font-medium">{roomsData?.hotelId}</div>
+                                <div className="font-medium">{hotelName}</div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
