@@ -23,6 +23,7 @@ import {
   dateFormatterWithMonthLocale,
   dateWithMonthFormatterLocale,
 } from "@/utils/locale-date";
+import HotelCard from "@/components/unauth/common/HotelCard";
 
 import { Airplane, AirplaneOutline, Edit } from "../icons";
 import { TrashIcon } from "../icons/Icons";
@@ -539,22 +540,13 @@ export default function RequestDetails({
                     <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
                       {t("components.table.fields.hotel")}
                     </div>
-                    <div className="flex gap-3">
-                      <div className="w-full lg:w-1/4">
-                        <RequestInfoCard
-                          title={t("components.table.fields.specificHotelName")}
-                          message={response?.servicesIncluded.hotel.data.name}
-                        />
-                      </div>
-
-                      <div className="w-full lg:w-1/4">
-                        <RequestInfoCard
-                          title={t("components.table.fields.hotelRating")}
-                          message={
-                            response?.servicesIncluded.hotel.data.starRating
-                          }
-                        />
-                      </div>
+                    <div className="w-full lg:w-1/2">
+                      <HotelCard
+                        data={{
+                          data: response?.servicesIncluded?.hotel?.data,
+                          roomType: response?.servicesIncluded?.hotel?.roomType
+                        }}
+                      />
                     </div>
                   </div>
                 )}

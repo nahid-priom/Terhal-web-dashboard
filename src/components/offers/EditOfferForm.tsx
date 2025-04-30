@@ -113,7 +113,7 @@ function getDefaultFormValues(offer: any): any {
       }),
       hotel: {
         data: offer?.servicesIncluded?.hotel?.data?.id,
-        roomType: offer?.servicesIncluded?.hotel?.roomType,
+        roomDetails: offer?.servicesIncluded?.hotel?.roomDetails
       },
     },
   };
@@ -185,7 +185,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
 
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
-  console.log(isHotelModalOpen)
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
 
@@ -291,7 +290,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       // Set selected hotel if it exists in offer
       if (offer?.servicesIncluded?.hotel?.data) {
-        setSelectedHotel(offer.servicesIncluded.hotel.data);
+        const hotelData = offer.servicesIncluded.hotel.data;
+        console.log('Setting hotel data from offer:', hotelData);
+        setSelectedHotel(hotelData);
+
+        // Type assertion to avoid TypeScript error since roomDetails might not be in the type definition
+        const hotelWithRoomDetails = offer.servicesIncluded.hotel as any;
+        if (hotelWithRoomDetails?.roomDetails) {
+          form.setValue('servicesIncluded.hotel.roomDetails', hotelWithRoomDetails.roomDetails);
+        }
       }
 
       // Ensure flights are properly loaded with all data
@@ -302,8 +309,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       // Skip additional city loading here to avoid duplicate/recursive calls
     }
   }, [offer, form]);
-
-
 
   const amadeusSearch = async (flightType: string = 'departure') => {
     if (lastAmadeusData === flightType) {
@@ -344,8 +349,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (editingFlightIndex !== null && flights[editingFlightIndex]?.id) {
         delete updatedFlight.id;
 
-        console.log("Preparing to update flight with data:", JSON.stringify(updatedFlight, null, 2));
-
         // Get the form values for city data
         const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
         const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
@@ -353,8 +356,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         const mapSegmentsForSave = (segments: any[]) =>
           segments.map((segment: any, i: number) => {
             // Log segment for debugging
-            console.log(`Processing segment ${i}:`, JSON.stringify(segment, null, 2));
-
             // Preserve airline data more completely
             const airlineData = segment?.airline ? {
               id: segment.airline.id || '',
@@ -429,7 +430,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           class: updatedFlight?.class || 'Economic',
         };
 
-        console.log("Final flight data for update:", JSON.stringify(flightData, null, 2));
         await updateFlight(flights[editingFlightIndex].id, flightData);
 
         await refetchOffer();
@@ -445,31 +445,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   };
 
   const handleEditFlight = async (index: number) => {
-    console.log('Editing flight at index:', index);
-    console.log('Flight data:', JSON.stringify(flights[index], null, 2));
-    console.log('Flight segments:', flights[index]?.segments?.map((s: any) => ({
-      from: s.from?.city,
-      to: s.to?.city,
-      fromType: typeof s.from?.city,
-      toType: typeof s.to?.city
-    })));
-
     setEditingFlightIndex(index);
     setIsFlightModalOpen(true);
     await amadeusSearch(flights[index]?.flightType);
   };
 
-  // Add a debugging effect to monitor flights state changes
-  useEffect(() => {
-    console.log('Flights state changed, current flights:');
-    flights.forEach((flight, idx) => {
-      console.log(`Flight ${idx}:`, flight.flightType);
-      if (flight.segments && flight.segments[0]) {
-        console.log(`- From city:`, flight.segments[0].from?.city);
-        console.log(`- To city:`, flight.segments[0].to?.city);
-      }
-    });
-  }, [flights]);
 
   const mapSegments = useCallback((segments: any[]) => {
     if (!segments || !Array.isArray(segments)) {
@@ -483,7 +463,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     return segments.map((segment: any, index: number) => {
       // Log segment details for debugging
-      console.log('Mapping segment:', JSON.stringify(segment || {}, null, 2));
 
       // Preserve more airline information
       const airlineData = segment?.airline ? {
@@ -556,14 +535,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
     if (!selectedFlight) return;
 
-    console.log('Selected flight:', JSON.stringify(selectedFlight, null, 2));
 
     // Extract form values we need
     const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
     const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
 
-    console.log('Source city:', fromCity);
-    console.log('Destination city:', toCity);
+
 
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
@@ -628,8 +605,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
 
     // Log the processed data for debugging
-    console.log('Processed flight segments:', JSON.stringify(processedSegments, null, 2));
-    console.log('Updated flights:', JSON.stringify(updatedFlights, null, 2));
+
 
     // Update form state
     form.setValue('servicesIncluded.flights', updatedFlights);
@@ -862,13 +838,22 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [form.watch('servicesIncluded.flights')]);
 
   function validateOfferTypeRequirements(data: any): boolean {
+    console.log('Validating offer type requirements:', data.offerType);
+
     // Get flights
     const existingFlights = data.servicesIncluded?.flights || [];
+    console.log('Flights in validation:', existingFlights);
+
     const departureFlight = existingFlights.find((flight: Flight) => flight.flightType === 'departure');
+    console.log('Departure flight found:', !!departureFlight);
+
+    // Check for hotel data
+    console.log('Hotel data:', data.servicesIncluded?.hotel?.data);
 
     // Validation for each offer type
     if (data.offerType === 'hotelOnly') {
       if (!data.servicesIncluded?.hotel?.data) {
+        console.log('Hotel data missing for hotel-only offer');
         toast({
           variant: 'error',
           description: 'A hotel is required for hotel-only offers.',
@@ -877,6 +862,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
     } else if (data.offerType === 'flightOnly') {
       if (!departureFlight) {
+        console.log('Departure flight missing for flight-only offer');
         toast({
           variant: 'error',
           description: 'A departure flight is required for flight-only offers.',
@@ -895,6 +881,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
 
       if (missingRequirements.length > 0) {
+        console.log('Missing requirements for full package:', missingRequirements);
         toast({
           variant: 'error',
           description: `A ${missingRequirements.join(' and ')} are required for full-package offers.`,
@@ -917,29 +904,119 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (data.offerType === 'hotelOnly') {
       // Remove all flight data for hotel-only offers
       delete payload.servicesIncluded.flights;
+
+      // Ensure hotel data is present and valid
+      if (!payload.servicesIncluded?.hotel?.data) {
+        console.error('Hotel data missing for hotel-only offer');
+        toast({
+          variant: 'error',
+          description: 'Hotel data is missing for hotel-only offer.',
+        });
+      }
     } else if (data.offerType === 'flightOnly') {
       // Remove all hotel data for flight-only offers
       delete payload.servicesIncluded.hotel;
+
+      // Ensure flight data is present and valid
+      if (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length) {
+        console.error('Flight data missing for flight-only offer');
+        toast({
+          variant: 'error',
+          description: 'Flight data is missing for flight-only offer.',
+        });
+      }
+    } else if (data.offerType === 'fullPackage') {
+      // For full package, ensure both hotel and flight data are present
+      if (!payload.servicesIncluded?.hotel?.data) {
+        console.error('Hotel data missing for full-package offer');
+        toast({
+          variant: 'error',
+          description: 'Hotel data is missing for full-package offer.',
+        });
+      }
+
+      if (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length) {
+        console.error('Flight data missing for full-package offer');
+        toast({
+          variant: 'error',
+          description: 'Flight data is missing for full-package offer.',
+        });
+      }
     }
 
     return payload;
   }
 
   const onSubmit = async (data: any) => {
-    // Validate based on offer type
-    if (!validateOfferTypeRequirements(data)) return;
+    console.log('onSubmit called with data:', data);
+
+    // Debug logs for hotel data
+    console.log('Hotel data in form:', data.servicesIncluded?.hotel);
+
+    // Check for validation errors
+    const formErrors = form.formState.errors;
+    if (Object.keys(formErrors).length > 0) {
+      console.log('Form has validation errors in onSubmit:', formErrors);
+      return;
+    }
+
+    // First check if data meets basic requirements for the selected offer type
+    if (!validateOfferTypeRequirements(data)) {
+      console.log('validateOfferTypeRequirements failed');
+      return;
+    }
 
     try {
       const existingFlights = form.getValues('servicesIncluded.flights') || [];
-      const returnFlight = existingFlights.find((f: Flight) => f.flightType === 'inbound');
+      console.log('Existing flights:', existingFlights);
 
-      // If return flight exists but is not in current flights, add it back
-      if (returnFlight && !data.servicesIncluded.flights.some((f: Flight) => f.flightType === 'inbound')) {
-        data.servicesIncluded.flights.push(returnFlight);
+      // If this is a flight-only or full package offer, ensure we have at least a departure flight
+      if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
+        const hasDepartureFlight = existingFlights.some((f: Flight) => f.flightType === 'departure');
+        console.log('Has departure flight:', hasDepartureFlight);
+
+        if (!hasDepartureFlight) {
+          toast({
+            variant: 'error',
+            description: 'Departure flight is required.'
+          });
+          return;
+        }
+
+        // Check if return flight exists but was accidentally removed in form
+        const returnFlight = existingFlights.find((f: Flight) => f.flightType === 'inbound');
+        if (returnFlight && !data.servicesIncluded.flights.some((f: Flight) => f.flightType === 'inbound')) {
+          // Re-add the return flight that might have been missed
+          data.servicesIncluded.flights.push(returnFlight);
+        }
+      }
+
+      // For hotel-only or full package offers, ensure we have hotel data
+      if (data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') {
+        if (!data.servicesIncluded?.hotel?.data) {
+          toast({
+            variant: 'error',
+            description: 'Hotel data is required.'
+          });
+          return;
+        }
       }
 
       // Clean data based on offer type
       const payload = prepareOfferPayload(data);
+
+      // Final check for payload validity
+      if (
+        (data.offerType === 'hotelOnly' && !payload.servicesIncluded?.hotel?.data) ||
+        (data.offerType === 'flightOnly' && (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length)) ||
+        (data.offerType === 'fullPackage' && (!payload.servicesIncluded?.hotel?.data || !payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length))
+      ) {
+        toast({
+          variant: 'error',
+          description: 'Required data is missing for this offer type.'
+        });
+        return;
+      }
 
       await updateOffer({ id: offerId, data: payload });
       router.push(`/${locale}/panel/offers/${offerId}`);
@@ -991,7 +1068,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         return null;
       }
 
-      const finalQuery = searchQuery || toCity; /* “City + searchTerm” already handled in HotelDrawer */
+      const finalQuery = searchQuery || toCity; /* "City + searchTerm" already handled in HotelDrawer */
       const payload = {
         searchQuery: finalQuery,
         arrival_date: dateFormatter(new Date(startDate)),
@@ -1017,14 +1094,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
     setSelectedHotel(hotel);
+
+    // Only set the hotel ID in the form data
     form.setValue('servicesIncluded.hotel.data', hotel.id);
-    form.setValue('servicesIncluded.hotel.roomType', hotel.roomType || '');
+
+    // Set room details if available
     if (hotel.roomDetails) {
-      (form.setValue as any)(
-        'servicesIncluded.hotel.roomDetails',
-        hotel.roomDetails
-      );
+      form.setValue('servicesIncluded.hotel.roomDetails', hotel.roomDetails);
     }
+
+    // Log for debugging
+    console.log('Hotel selected, ID set in form:', hotel.id);
   }, [form]);
 
   if (!offer) {
@@ -1034,17 +1114,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
-        <form className="w-full space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+          className="w-full space-y-8"
+          onSubmit={(e) => {
+            console.log('Native form onSubmit triggered');
+            // Don't prevent default, let the form.handleSubmit handle it
+            return form.handleSubmit(onSubmit)(e);
+          }}
+        >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t('pages.offer.edit_offer')}</div>
             <div className="flex gap-3">
               <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/offers/${offer.id}`)}>
                 {t('common.buttons.cancel')}
               </Button>
-              <Button type="submit">
+              <Button type="submit" onClick={() => {
+                console.log('Manually triggering submit');
+                console.log('Form errors:', form.formState.errors);
+
+                // Check if the form is valid before submission
+                if (Object.keys(form.formState.errors).length > 0) {
+                  console.log('Form has validation errors!', form);
+                  // Show all errors in toast for debugging
+                  const errorMessages = Object.entries(form.formState.errors)
+                    .map(([key, value]) => {
+                      const errorObj = value as { message?: string };
+                      return `${key}: ${errorObj?.message || 'Unknown error'}`;
+                    })
+                    .join(', ');
+                  toast({
+                    variant: 'error',
+                    description: `Form has errors: ${errorMessages}`
+                  });
+                }
+
+                form.handleSubmit(onSubmit)();
+              }}>
                 <Check />
                 {t('common.buttons.save')}
               </Button>
+
             </div>
           </div>
 
@@ -1264,7 +1373,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             form.watch('offerType') === 'fullPackage') &&
             form.watch('fromCode') &&
             form.watch('toCode') && (
-              <div>
+              <div className="w-full lg:w-1/2">
                 <HotelSection
                   title={t('components.table.fields.hotel')}
                   isOpen={isHotelModalOpen}

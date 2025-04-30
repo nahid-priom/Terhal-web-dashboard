@@ -92,7 +92,6 @@ export default function CreateOfferForm(props: any) {
         ],
         hotel: {
           data: '',
-          roomType: '',
         },
       },
     },
@@ -267,10 +266,6 @@ export default function CreateOfferForm(props: any) {
     // Store the hotel ID in the form
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    // Store the room type if available
-    if (hotel.roomType) {
-      form.setValue('servicesIncluded.hotel.roomType', hotel.roomType);
-    }
 
     // Store complete room details if available
     if (hotel.roomDetails) {
@@ -408,28 +403,16 @@ export default function CreateOfferForm(props: any) {
     }
 
     if (data.offerType === 'fullPackage') {
-      if (!data.servicesIncluded?.hotel?.data) {
-        toast({
-          variant: 'error',
-          description: 'Hotel data is required for full-package offers.',
-        });
-        return;
-      }
-      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
-        toast({
-          variant: 'error',
-          description: 'At least one flight is required for full-package offers.',
-        });
-        return;
-      }
-    }
+      const hotelData = data.servicesIncluded?.hotel?.data;
+      const flightsData = data.servicesIncluded?.flights && data.servicesIncluded.flights.length > 0;
 
-    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && !data.servicesIncluded?.hotel?.roomType) {
-      toast({
-        variant: 'error',
-        description: 'Room type is required',
-      });
-      return;
+      if (!hotelData || !flightsData) {
+        toast({
+          variant: 'error',
+          description: 'Hotel data and at least one flight are required for full-package offers.'
+        });
+        return;
+      }
     }
 
     try {
@@ -531,7 +514,6 @@ export default function CreateOfferForm(props: any) {
     if (toCode && prevToCodeRef.current && toCode !== prevToCodeRef.current) {
       // Reset hotel and flights when destination changes
       form.setValue('servicesIncluded.hotel.data', '');
-      form.setValue('servicesIncluded.hotel.roomType', '');
       form.setValue('servicesIncluded.flights', []);
       setSelectedHotel(null);
       setSelectedDepartureFlight(null);
@@ -588,7 +570,6 @@ export default function CreateOfferForm(props: any) {
       if (daysDiff > 1) {
         // Reset hotel data when start date changes significantly
         form.setValue('servicesIncluded.hotel.data', '');
-        form.setValue('servicesIncluded.hotel.roomType', '');
         setSelectedHotel(null);
         setSearchedHotels([]);
         toast({
@@ -631,7 +612,6 @@ export default function CreateOfferForm(props: any) {
       if (daysDiff > 1) {
         // Reset hotel data when end date changes significantly
         form.setValue('servicesIncluded.hotel.data', '');
-        form.setValue('servicesIncluded.hotel.roomType', '');
         setSelectedHotel(null);
         setSearchedHotels([]);
         toast({
