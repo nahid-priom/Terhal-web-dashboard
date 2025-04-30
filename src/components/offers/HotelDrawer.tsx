@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState, useEffect } from 'react';
 import ReactStars from 'react-stars';
-import { MapPin, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
@@ -52,34 +52,56 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [selectedHotel, setSelectedHotel] = useState<any>(null);
     const [page, setPage] = useState<number>(1);
+    const [lastLoadedPage, setLastLoadedPage] = useState<number>(1);
     const [allHotels, setAllHotels] = useState<any[]>([]);
     const [showSearchInput, setShowSearchInput] = useState<boolean>(false);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
+    const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
 
-    // Reset state when drawer opens - does NOT trigger any API calls
-    // useEffect(() => {
-    //     if (isOpen) {
-    //         setPage(1);
-    //         setAllHotels(hotels); // Just use the hotels passed in props
-    //         setSearchQuery('');
-    //     }
-    // }, [isOpen]);
+    // Reset state when drawer opens/closes
+    useEffect(() => {
+        if (isOpen) {
+            if (!hasSearched) {
+                // Only reset if this is a fresh open, not a back navigation
+                setPage(1);
+                setLastLoadedPage(1);
+                setAllHotels(hotels);
+            }
+        } else {
+            setSearchQuery(''); // Reset search query when drawer closes
+            setShowSearchInput(false); // Also hide search input when closed
+            // Don't reset pages or hotels when closing to maintain state
+        }
+    }, [isOpen, hotels, hasSearched]);
 
     // Update allHotels when new hotels are received after search
     useEffect(() => {
+        if (hotels.length === 0) return;
+
         if (page === 1) {
+            // For a fresh search, replace all hotels
             setAllHotels(hotels);
+            setLastLoadedPage(1);
         } else if (hotels.length > 0) {
             // Append new hotels to existing ones for pagination
             setAllHotels(prevHotels => {
                 // Check if the new hotels are different to avoid duplicates
                 const existingIds = new Set(prevHotels.map(h => h.id));
                 const newHotels = hotels.filter(h => !existingIds.has(h.id));
+                setLastLoadedPage(page);
                 return [...prevHotels, ...newHotels];
             });
         }
     }, [hotels, page]);
+
+    const toggleFacilities = (index: number, event: React.MouseEvent) => {
+        event.stopPropagation();
+        setExpandedFacilities(prev => ({
+            ...prev,
+            [index]: !prev[index]
+        }));
+    };
 
     const handleSave = () => {
         if (selectedHotel) {
@@ -92,6 +114,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleSearchSubmit = () => {
         if (handleSearch) {
             setPage(1);
+            setLastLoadedPage(1);
             setHasSearched(true);
             // Use format "City label + search query" when search query is provided
             // If no search query is entered, just use the city name
@@ -107,6 +130,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleShowHotels = () => {
         if (handleSearch) {
             setPage(1);
+            setLastLoadedPage(1);
             setHasSearched(true);
             const finalSearchQuery = toCity || '';
             handleSearch(finalSearchQuery, 1);
@@ -115,13 +139,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     // This function is ONLY called when the load more button is clicked
     const handleLoadMore = () => {
-        const nextPage = page + 1;
+        const nextPage = lastLoadedPage + 1;
         setPage(nextPage);
         if (handleSearch) {
             // Use format "City label + search query" when search query is provided
             // If no search query is entered, just use the city name
             const finalSearchQuery = searchQuery
-                ? `${toCity} + ${searchQuery}`
+                ? `${toCity} ${searchQuery}`
                 : toCity || '';
 
             handleSearch(finalSearchQuery, nextPage);
@@ -201,201 +225,208 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             <div className="mb-2 flex justify-between">
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.from_where')}</div>
-                                    <div className="font-medium">{fromCity}</div>
+                                    <div className="text-sm text-gray-500">{t('components.table.fields.from')}</div>
+                                    <div className="font-medium">{fromCity || 'From'}</div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.to_where')}</div>
-                                    <div className="font-medium">{toCity}</div>
+                                    <div className="text-sm text-gray-500">{t('components.table.fields.to')}</div>
+                                    <div className="font-medium">{toCity || 'To'}</div>
                                 </div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
                                     <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">
-                                        {startDate ? startDate.toLocaleDateString() : ''}
-                                    </div>
+                                    <div className="font-medium">{startDate?.toLocaleDateString() || 'Select date'}</div>
                                 </div>
                                 <div>
                                     <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">
-                                        {endDate ? endDate.toLocaleDateString() : ''}
-                                    </div>
+                                    <div className="font-medium">{endDate?.toLocaleDateString() || 'Select date'}</div>
                                 </div>
                             </div>
                         </div>
 
-                        {!isLoading && (
-                            <div>
-                                {/* Action buttons */}
-                                <div className="mb-4 flex justify-between">
-                                    <Button
-                                        type="button"
-                                        onClick={handleShowHotels}
-                                        className="flex-1 mr-2"
-                                    >
-                                        Show Hotels
-                                    </Button>
+                        {/* Search and Hotel List Section */}
+                        <div className="mb-6">
+                            <div className="mb-4 flex items-center justify-between">
+                                <h3 className="text-base font-medium">Hotels</h3>
+                                <button
+                                    type="button"
+                                    className="text-sm font-medium text-[#5E9EA6]"
+                                    onClick={() => setShowSearchInput(!showSearchInput)}
+                                >
+                                    {showSearchInput ? "Hide Search" : "Search by Name"}
+                                </button>
+                            </div>
+
+                            {/* Initial Show Hotels button */}
+                            {!showSearchInput && (
+                                <div className="mb-4">
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        onClick={() => setShowSearchInput(!showSearchInput)}
-                                        className="px-3"
+                                        size="sm"
+                                        onClick={handleShowHotels}
+                                        disabled={isLoading}
+                                        className="w-full"
                                     >
-                                        <Search size={20} />
+                                        Show Hotels
                                     </Button>
                                 </div>
+                            )}
 
-                                {/* Search bar - only visible when search icon is clicked */}
-                                {showSearchInput && (
-                                    <div className="mb-4">
-                                        <div className="relative flex gap-2 items-center">
-                                            <div className="flex-1 relative items-center">
-                                                <Input
-                                                    type="text"
-                                                    placeholder="Search hotel name..."
-                                                    value={searchQuery}
-                                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                                    className="h-10 pl-10 pr-4 w-full"
-                                                />
-                                                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                                    <Search size={16} className="text-gray-500" />
-                                                </div>
-                                                {searchQuery && (
-                                                    <button
-                                                        className="absolute inset-y-0 right-0 flex items-center pr-3"
-                                                        onClick={() => setSearchQuery('')}
-                                                    >
-                                                        <span className="text-gray-500 hover:text-gray-700">✕</span>
-                                                    </button>
-                                                )}
-                                            </div>
-                                            {handleSearch && (
-                                                <Button
-                                                    type="button"
-                                                    onClick={handleSearchSubmit}
-                                                >
-                                                    Search
-                                                </Button>
-                                            )}
-                                        </div>
+                            {/* Search Input (only shown when showSearchInput is true) */}
+                            {showSearchInput && (
+                                <div className="mb-4">
+                                    <div className="relative">
+                                        <Input
+                                            type="text"
+                                            placeholder="Search hotels..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="pr-10"
+                                        />
+                                        <button
+                                            type="button"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                            onClick={handleSearchSubmit}
+                                        >
+                                            <Search size={18} />
+                                        </button>
                                     </div>
-                                )}
-                            </div>
-                        )}
+                                    <div className="mt-2 flex gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={handleSearchSubmit}
+                                            disabled={isLoading}
+                                            className="w-full"
+                                        >
+                                            Search
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
 
-                        {isLoading && page === 1 ? (
-                            <div className="flex h-[60vh] items-center justify-center">
-                                <Spinner />
-                            </div>
-                        ) : (
-                            <div className={filteredHotels.length > 0 ? 'h-[60vh] overflow-auto' : ''}>
-                                {filteredHotels.length > 0 ? (
-                                    <>
-                                        <div className="space-y-4">
-                                            {filteredHotels.map((hotel: any) => (
-                                                <div
-                                                    key={hotel.id}
-                                                    className={`mb-4 cursor-pointer overflow-hidden rounded-2xl border bg-[#F6F6F6] p-4  transition-all duration-300 ${selectedHotel?.id === hotel.id
-                                                        ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
-                                                        : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
-                                                        }`}
-                                                    onClick={() => setSelectedHotel(hotel)}
-                                                >
-                                                    <div className="flex flex-col sm:flex-row">
-                                                        <div className="mb-3 h-32 w-full overflow-hidden rounded-md sm:mb-0 sm:w-1/3 sm:mr-4">
-                                                            <img
-                                                                src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
-                                                                alt={hotel.name}
-                                                                className="h-full w-full object-cover"
-                                                            />
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <h4 className="mb-1 text-lg font-medium text-[#1A1A1E]">{hotel.name}</h4>
-
-                                                            <div className="mb-2 flex items-center gap-1">
-                                                                <MapPin size={14} className="text-gray-500" />
-                                                                <span className="text-sm text-gray-600">
-                                                                    {getAddressString(hotel)}
-                                                                </span>
+                            {/* Hotels List */}
+                            {isLoading ? (
+                                <div className="flex h-32 items-center justify-center">
+                                    <Spinner />
+                                </div>
+                            ) : (
+                                <div className="h-[60vh] overflow-auto">
+                                    {filteredHotels.length > 0 ? (
+                                        <>
+                                            <div className="space-y-4">
+                                                {filteredHotels.map((hotel: any, index: number) => (
+                                                    <div
+                                                        key={hotel.id}
+                                                        className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
+                                                            ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
+                                                            : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                                                            }`}
+                                                        onClick={() => setSelectedHotel(hotel)}
+                                                    >
+                                                        <div className="flex flex-col sm:flex-row">
+                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 sm:mr-4 relative">
+                                                                <img
+                                                                    src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
+                                                                    alt={hotel.name}
+                                                                    className="h-full w-full object-cover"
+                                                                />
                                                             </div>
+                                                            <div className="flex-1 p-3 sm:p-0">
+                                                                <div className="flex flex-col gap-2 py-2">
+                                                                    <h4 className="mb-1 text-lg font-medium text-[#1A1A1E]">
+                                                                        {hotel.name}
+                                                                    </h4>
 
-                                                            <div className="mb-3 flex items-center justify-between">
-                                                                <div className="flex items-center gap-1">
-                                                                    <ReactStars
-                                                                        count={5}
-                                                                        value={getStarRatingNumber(hotel.starRating)}
-                                                                        size={16}
-                                                                        color1="#b5b4b4"
-                                                                        color2="#F3B81F"
-                                                                        edit={false}
-                                                                    />
-                                                                </div>
-
-                                                                <div className="text-sm text-gray-600">
-                                                                    {hotel.reviewScore ? `${hotel.reviewScore}/10` : ''}
-                                                                    {hotel.reviewCount ? ` (${hotel.reviewCount})` : ''}
-                                                                </div>
-                                                            </div>
-
-                                                            {((hotel.facilities && hotel.facilities.length > 0) || (hotel.amenities && hotel.amenities.length > 0)) && (
-                                                                <div className="mb-2">
-                                                                    <div className="flex flex-wrap gap-1">
-                                                                        {[...(hotel.amenities || []), ...(hotel.facilities || [])]
-                                                                            .slice(0, 3)
-                                                                            .map((item, index) => (
-                                                                                <span
-                                                                                    key={index}
-                                                                                    className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
-                                                                                >
-                                                                                    {item}
-                                                                                </span>
-                                                                            ))}
-                                                                        {[...(hotel.amenities || []), ...(hotel.facilities || [])].length > 3 && (
-                                                                            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                                                                                +{[...(hotel.amenities || []), ...(hotel.facilities || [])].length - 3} more
-                                                                            </span>
-                                                                        )}
+                                                                    <div className="mb-2 flex items-center gap-2">
+                                                                        <span className="rounded-full bg-[#F0F9FA] px-2 py-1 text-xs text-[#5E9EA6]">
+                                                                            {getAddressString(hotel)}
+                                                                        </span>
                                                                     </div>
-                                                                </div>
-                                                            )}
 
-                                                            {(hotel.pricePerNight || hotel.price) && (
-                                                                <div className="text-md font-semibold text-[#5E9EA6]">
-                                                                    ${hotel.pricePerNight || hotel.price}
-                                                                    <span className="text-sm font-normal text-gray-600">/night</span>
+                                                                    <div className="mb-2 flex items-center gap-2">
+                                                                        <ReactStars
+                                                                            count={5}
+                                                                            value={getStarRatingNumber(hotel.starRating)}
+                                                                            size={16}
+                                                                            color1="#b5b4b4"
+                                                                            color2="#F3B81F"
+                                                                            edit={false}
+                                                                        />
+                                                                    </div>
+
+                                                                    <div className="text-sm text-gray-600">
+                                                                        {hotel.reviewScore ? `${hotel.reviewScore}/10` : ''}
+                                                                        {hotel.reviewCount ? ` (${hotel.reviewCount})` : ''}
+                                                                    </div>
+
+                                                                    {((hotel.facilities && hotel.facilities.length > 0) || (hotel.amenities && hotel.amenities.length > 0)) && (
+                                                                        <div className="mb-2">
+                                                                            <div className="flex flex-wrap gap-1">
+                                                                                {(expandedFacilities[index]
+                                                                                    ? [...(hotel.amenities || []), ...(hotel.facilities || [])]
+                                                                                    : [...(hotel.amenities || []), ...(hotel.facilities || [])].slice(0, 3)
+                                                                                ).map((item, facilityIndex) => (
+                                                                                    <span
+                                                                                        key={facilityIndex}
+                                                                                        className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
+                                                                                    >
+                                                                                        {item}
+                                                                                    </span>
+                                                                                ))}
+                                                                            </div>
+                                                                            {[...(hotel.amenities || []), ...(hotel.facilities || [])].length > 3 && (
+                                                                                <button
+                                                                                    onClick={(e) => toggleFacilities(index, e)}
+                                                                                    type="button"
+                                                                                    className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
+                                                                                >
+                                                                                    {expandedFacilities[index]
+                                                                                        ? "Show less"
+                                                                                        : `See all ${[...(hotel.amenities || []), ...(hotel.facilities || [])].length} items`}
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+
                                                                 </div>
-                                                            )}
+                                                            </div>
+
+
+
                                                         </div>
                                                     </div>
-                                                </div>
-                                            ))}
-                                        </div>
-
-                                        {/* Load More Button */}
-                                        {handleSearch && filteredHotels.length >= 20 && (
-                                            <div className="mt-4 flex justify-center">
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={handleLoadMore}
-                                                    disabled={isLoading}
-                                                    className="w-full"
-                                                >
-                                                    {isLoading ? <Spinner /> : "Load More"}
-                                                </Button>
+                                                ))}
                                             </div>
-                                        )}
-                                    </>
-                                ) : (
-                                    <div className="flex h-[60vh] items-center justify-center text-center">
-                                        <div className="text-lg font-medium text-gray-600">
-                                            {hasSearched ? "No hotels found" : "Search or click 'Show Hotels' to view available options"}
+
+                                            {/* Load More Button */}
+                                            {handleSearch && filteredHotels.length >= 20 && (
+                                                <div className="mt-4 flex justify-center">
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={handleLoadMore}
+                                                        disabled={isLoading}
+                                                        className="w-full"
+                                                    >
+                                                        {isLoading ? <Spinner /> : "Load More"}
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <div className="flex h-[60vh] items-center justify-center text-center">
+                                            <div className="text-lg font-medium text-gray-600">
+                                                {hasSearched ? "No hotels found" : "Search or click 'Show Hotels' to view available options"}
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {selectedHotel && (
