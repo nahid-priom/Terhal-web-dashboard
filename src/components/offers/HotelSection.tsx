@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
@@ -54,8 +54,17 @@ export default function HotelSection({
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRoom, setSelectedRoom] = useState<IHotelRoom | null>(null);
+    const [localHotels, setLocalHotels] = useState<any[]>(hotels || []);
+
+    // Update local hotels when prop changes
+    useEffect(() => {
+        setLocalHotels(hotels);
+    }, [hotels]);
 
     const handleHotelSelection = (hotel: any) => {
+        // Reset selected room when a new hotel is selected
+        setSelectedRoom(null);
+
         onHotelSelect(hotel);
 
         // If the hotel is selected, show room selection modal next
@@ -87,6 +96,21 @@ export default function HotelSection({
 
     const handleSelectRoomClick = () => {
         setIsRoomModalOpen(true);
+    };
+
+    // Handle the modal close event
+    const handleModalClose = (open: boolean) => {
+        setIsOpen(open);
+
+        // If the modal is being closed, clear the hotels list
+        if (!open) {
+            setLocalHotels([]);
+            // Reset search to empty value and page 1 (not executing search)
+            handleSearch('', 1).then(() => {
+                // After search completes, ensure the list is still empty
+                setLocalHotels([]);
+            });
+        }
     };
 
     console.log('selectedHotel', selectedHotel)
@@ -128,9 +152,8 @@ export default function HotelSection({
             {/* Hotel selection drawer */}
             <HotelDrawer
                 isOpen={isOpen}
-                onClose={setIsOpen}
-                title="Search Hotels"
-                hotels={hotels}
+                onClose={handleModalClose}
+                hotels={localHotels}
                 isLoading={isLoading}
                 handleSearch={handleSearch}
                 onHotelSelect={handleHotelSelection}
@@ -148,12 +171,13 @@ export default function HotelSection({
                     onClose={setIsRoomModalOpen}
                     title="Select Room"
                     hotelId={selectedHotel.id}
+                    hotelName={selectedHotel.name}
                     startDate={startDate}
                     endDate={endDate}
                     onRoomSelect={handleRoomSelect}
                     locale={locale}
                     selectedRoom={selectedRoom}
-                    hotels={hotels}
+                    hotels={localHotels}
                     isHotelsLoading={isLoading}
                     handleHotelSearch={handleSearch}
                     onHotelSelect={handleHotelSelection}
