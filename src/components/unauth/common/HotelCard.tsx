@@ -14,7 +14,7 @@ export default function HotelCard({
           <div className="size-[33px] rounded-full">
             <img
               className="size-full rounded-full"
-              src={data?.data?.avatar}
+              src={data?.data?.images[0]}
               alt=""
             />
           </div>
@@ -31,11 +31,6 @@ export default function HotelCard({
               />
             </div>
           </div>
-        </div>
-        <div
-          className="rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
-        >
-          {data?.roomType}
         </div>
       </div>
     </div>
