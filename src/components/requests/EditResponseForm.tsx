@@ -1,6 +1,6 @@
 "use client";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
@@ -20,10 +20,13 @@ import FlightSection from "@/components/offers/FlightSection";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
 import { dateFormatter } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
+import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
+import HotelSection from "@/components/offers/HotelSection";
+import HotelCard from "@/components/unauth/common/HotelCard";
 
 import { Form } from "../common/form";
 import { Label } from "../common/label";
-import { Departure, Edit, Return } from "../icons";
+import { Departure, Edit as EditIcon, Return } from "../icons";
 import { useRequest } from "../hooks/requests/useRequest";
 
 export default function EditResponseForm({
@@ -54,6 +57,11 @@ export default function EditResponseForm({
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
   const { data: hotels } = useHotels(offer?.to?.code || "");
   const { data: request } = useRequest(requestId);
+  const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState<any>(null);
+  const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
+  const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const hotelSearch = useHotelSearchBooking();
 
   const t = useTranslations("translations");
 
@@ -121,72 +129,84 @@ export default function EditResponseForm({
   });
 
   useEffect(() => {
-    if (offer && hotels && hotels.length > 0) {
-      // Get current form values to preserve any unsaved changes
-      const currentValues = form.getValues();
+    if (offer) {
+      // First initialize selectedHotel if it exists in the offer
+      if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
+        // For initial render, set selectedHotel directly from offer data
+        setSelectedHotel({
+          ...offer.servicesIncluded.hotel.data,
+          roomType: offer.servicesIncluded.hotel.roomType || "single"
+        });
+      }
 
-      form.reset({
-        // Keep existing form values for fields the user might have changed
-        ...currentValues,
-        // Only update the offer data that's needed but don't override user changes
-        name: currentValues.name || offer?.name || "",
-        description: currentValues.description || offer?.description,
-        expiredHours: currentValues.expiredHours || offer?.expiredHours,
-        totalPrice: currentValues.totalPrice || offer?.totalPrice,
-        price: {
-          adult: currentValues.price?.adult || offer?.price?.adult,
-          children: currentValues.price?.children || offer?.price?.children,
-          infant: currentValues.price?.infant || offer?.price?.infant,
-        },
-        status: currentValues.status || offer?.status,
-        from: currentValues.from || offer?.from?.id,
-        to: currentValues.to || offer?.to?.id,
-        fromCode: currentValues.fromCode || offer?.from?.code,
-        toCode: currentValues.toCode || offer?.to?.code,
-        startDate: currentValues.startDate || offer?.startDate,
-        endDate: currentValues.endDate || offer?.endDate,
-        agency: currentValues.agency || offer?.agency.id,
-        category: currentValues.category || offer?.category.id,
-        offerType: currentValues.offerType || offer?.offerType,
-        servicesIncluded: {
-          flights: offer?.servicesIncluded?.flights?.map((flight) => ({
-            id: flight?.id || undefined,
-            flightId: flight?.id || undefined,
-            class: flight?.class || undefined,
-            carryOnIncluded: flight?.carryOnIncluded,
-            baggageIncluded: flight?.baggageIncluded,
-            nonExchangeable: flight?.nonExchangeable,
-            nonRefundable: flight?.nonRefundable,
-            flightType: flight.flightType || "",
-            segments: flight.segments?.map((segment) => ({
-              segmentNumber: segment.segmentNumber || undefined,
-              flightNumber: segment.flightNumber || undefined,
-              airline: segment.airline?.id || "",
-              luggageKG: segment.luggageKG,
-              from: {
-                date: segment.from?.date || "",
-                hour: segment.from?.hour || "",
-                city: segment.from?.city?.id || "",
-              },
-              to: {
-                date: segment.to?.date || "",
-                hour: segment.to?.hour || "",
-                city: segment.to?.city?.id || "",
-              },
-              departureTime: undefined,
-              arrivalTime: undefined,
-              durationMinutes: segment.durationMinutes || undefined,
-              class: segment.class || "",
-            })),
-          })),
-          hotel: {
-            data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-            roomType: currentValues.servicesIncluded?.hotel?.roomType || offer?.servicesIncluded?.hotel?.roomType,
+      // Only proceed with form reset if hotels are loaded
+      if (hotels && hotels.length > 0) {
+        // Get current form values to preserve any unsaved changes
+        const currentValues = form.getValues();
+
+        form.reset({
+          // Keep existing form values for fields the user might have changed
+          ...currentValues,
+          // Only update the offer data that's needed but don't override user changes
+          name: currentValues.name || offer?.name || "",
+          description: currentValues.description || offer?.description,
+          expiredHours: currentValues.expiredHours || offer?.expiredHours,
+          totalPrice: currentValues.totalPrice || offer?.totalPrice,
+          price: {
+            adult: currentValues.price?.adult || offer?.price?.adult,
+            children: currentValues.price?.children || offer?.price?.children,
+            infant: currentValues.price?.infant || offer?.price?.infant,
           },
-        },
-      });
+          status: currentValues.status || offer?.status,
+          from: currentValues.from || offer?.from?.id,
+          to: currentValues.to || offer?.to?.id,
+          fromCode: currentValues.fromCode || offer?.from?.code,
+          toCode: currentValues.toCode || offer?.to?.code,
+          startDate: currentValues.startDate || offer?.startDate,
+          endDate: currentValues.endDate || offer?.endDate,
+          agency: currentValues.agency || offer?.agency.id,
+          category: currentValues.category || offer?.category.id,
+          offerType: currentValues.offerType || offer?.offerType,
+          servicesIncluded: {
+            flights: offer?.servicesIncluded?.flights?.map((flight) => ({
+              id: flight?.id || undefined,
+              flightId: flight?.id || undefined,
+              class: flight?.class || undefined,
+              carryOnIncluded: flight?.carryOnIncluded,
+              baggageIncluded: flight?.baggageIncluded,
+              nonExchangeable: flight?.nonExchangeable,
+              nonRefundable: flight?.nonRefundable,
+              flightType: flight.flightType || "",
+              segments: flight.segments?.map((segment) => ({
+                segmentNumber: segment.segmentNumber || undefined,
+                flightNumber: segment.flightNumber || undefined,
+                airline: segment.airline?.id || "",
+                luggageKG: segment.luggageKG,
+                from: {
+                  date: segment.from?.date || "",
+                  hour: segment.from?.hour || "",
+                  city: segment.from?.city?.id || "",
+                },
+                to: {
+                  date: segment.to?.date || "",
+                  hour: segment.to?.hour || "",
+                  city: segment.to?.city?.id || "",
+                },
+                departureTime: undefined,
+                arrivalTime: undefined,
+                durationMinutes: segment.durationMinutes || undefined,
+                class: segment.class || "",
+              })),
+            })),
+            hotel: {
+              data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
+              roomType: currentValues.servicesIncluded?.hotel?.roomType || offer?.servicesIncluded?.hotel?.roomType,
+            },
+          },
+        });
+      }
     }
-  }, [offer, hotels]);
+  }, [offer, hotels, selectedHotel]);
 
   const amadeusSearch = async (flightType: string = "departure") => {
     if (lastAmadeusData === flightType) {
@@ -207,7 +227,7 @@ export default function EditResponseForm({
     if (!from || !to || !startDate) {
       toast({
         variant: "error",
-        description: t("validationMessages.please_fill_all_fields"),
+        description: "Please fill all fields",
       });
       return;
     }
@@ -393,30 +413,76 @@ export default function EditResponseForm({
     const hotel = servicesIncluded.hotel?.data;
     const flights = servicesIncluded.flights || [];
 
-    // Hotel validation for hotel-only and full package
-    if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
+    // Hotel validation for hotel-only
+    if (offerType === 'hotelOnly') {
       if (!hotel) {
         toast({
           variant: "error",
-          description: "Hotel is required",
+          description: "Hotel is required for hotel-only offers",
+        });
+        return false;
+      }
+
+      // Hotel-only offers should not have flight data
+      if (flights && flights.length > 0) {
+        toast({
+          variant: "error",
+          description: "Hotel-only offers should not include flight data",
         });
         return false;
       }
     }
 
-    // Flight validation for flight-only and full package
-    if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+    // Flight validation for flight-only
+    if (offerType === 'flightOnly') {
       // Validate at least one flight exists
       if (!flights.length || !flights[0]) {
         toast({
           variant: "error",
-          description: "At least one flight is required",
+          description: "At least one flight is required for flight-only offers",
         });
         return false;
       }
 
-      // If round trip is required (depends on your application logic)
-      // You might need to check request.roundTrip here if applicable
+      // Flight-only offers should not have hotel data
+      if (hotel) {
+        toast({
+          variant: "error",
+          description: "Flight-only offers should not include hotel data",
+        });
+        return false;
+      }
+    }
+
+    // Full package validation
+    if (offerType === 'fullPackage') {
+      // Validate hotel exists
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required for full package offers",
+        });
+        return false;
+      }
+
+      // Validate at least one flight exists
+      if (!flights.length || !flights[0]) {
+        toast({
+          variant: "error",
+          description: "At least one flight is required for full package offers",
+        });
+        return false;
+      }
+
+      // If round trip is required check for request.roundTrip if needed
+      const roundTrip = request?.roundTrip;
+      if (roundTrip && !flights.some(flight => flight.flightType === 'inbound')) {
+        toast({
+          variant: "error",
+          description: "Return flight is required for round trip packages",
+        });
+        return false;
+      }
     }
 
     return true;
@@ -467,6 +533,78 @@ export default function EditResponseForm({
     router.push(`/${locale}/panel/requests/${requestId}`);
   };
 
+  // Add hotel search function
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
+    if (!offer?.to?.code) {
+      toast({
+        variant: "error",
+        description: "Destination city is required",
+      });
+      return [];
+    }
+
+    if (!offer?.startDate || !offer?.endDate) {
+      toast({
+        variant: "error",
+        description: "Start and end dates are required",
+      });
+      return [];
+    }
+
+    setIsHotelSearchLoading(true);
+
+    const payload = {
+      arrival_date: dateFormatter(offer.startDate as unknown as Date),
+      departure_date: dateFormatter(offer.endDate as unknown as Date),
+      searchQuery: searchQuery || "",
+      page: page || 1,
+    };
+
+    try {
+      const response = await hotelSearch.mutateAsync(payload);
+      console.log('Search hotels response:', response);
+
+      // Process and store the response
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray((response as any).data)) {
+          hotelsData = (response as any).data;
+        } else if (!Array.isArray(response)) {
+          // Single hotel object case
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
+
+      setSearchedHotels(hotelsData);
+      return hotelsData;
+    } catch (error: any) {
+      console.error('Error searching hotels:', error);
+      // Don't show toast if it's a 404 error
+      if (error?.response?.status !== 404) {
+        toast({
+          variant: "error",
+          description: "Error searching hotels",
+        });
+      }
+      return [];
+    } finally {
+      setIsHotelSearchLoading(false);
+    }
+  };
+
+  // Add hotel selection handler
+  const handleHotelSelection = (hotel: any) => {
+    if (!hotel) return;
+
+    setSelectedHotel(hotel);
+
+    // Update form with selected hotel data
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+    form.setValue('servicesIncluded.hotel.roomType', hotel.roomDetails?.roomName || hotel.roomType || "single");
+  };
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
@@ -502,25 +640,69 @@ export default function EditResponseForm({
                 </div>
 
                 <div className="w-full lg:w-2/4 lg:min-w-[450px]">
-                  <div className="mb-5 hidden items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal">
+                  <div className="mb-5 hidden items-center rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal">
                     <Checkbox name="withoutHotel" />
                     <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
                       {t("components.table.fields.without_hotel")}
                     </Label>
                   </div>
-                  <div className="mb-4 w-full">
-                    <SelectOption
-                      form={form}
-                      name="servicesIncluded.hotel.data"
-                      label={t("components.table.fields.hotel_name")}
-                      options={hotels || []}
-                      displayValue={(hotel) => hotel.name}
-                      valueKey="id"
-                      placeholder="Search for a hotel"
-                      searchable
-                      searchKey="name"
-                    />
-                  </div>
+
+                  {selectedHotel ? (
+                    <div className="mb-4">
+                      <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
+                        <div className="text-lg font-semibold text-[#497D83]">
+                          {selectedHotel.name || t("components.table.fields.hotel")}
+                        </div>
+                        <div
+                          className="hover:cursor-pointer text-red-500"
+                          onClick={() => setIsHotelModalOpen(true)}
+                        >
+                          <EditIcon />
+                        </div>
+                      </div>
+                      <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />
+                    </div>
+                  ) : (
+                    <div className="mb-4 w-full">
+                      <div className="flex items-center justify-between">
+                        <SelectOption
+                          form={form}
+                          name="servicesIncluded.hotel.data"
+                          label={t("components.table.fields.hotel_name")}
+                          options={hotels || []}
+                          displayValue={(hotel) => hotel.name}
+                          valueKey="id"
+                          placeholder="Search for a hotel"
+                          searchable
+                          searchKey="name"
+                        />
+                        <Button
+                          className="mt-6 ml-2 flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
+                          type="button"
+                          onClick={() => setIsHotelModalOpen(true)}
+                        >
+                          <Plus />
+                          Add
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <HotelSection
+                    title={t("components.table.fields.hotel")}
+                    isOpen={isHotelModalOpen}
+                    setIsOpen={setIsHotelModalOpen}
+                    selectedHotel={selectedHotel}
+                    onHotelSelect={handleHotelSelection}
+                    hotels={searchedHotels}
+                    isLoading={isHotelSearchLoading}
+                    handleSearch={handleSearchHotels}
+                    locale={locale}
+                    startDate={new Date(offer?.startDate || "")}
+                    endDate={new Date(offer?.endDate || "")}
+                    fromCity={offer?.from?.code}
+                    toCity={offer?.to?.code}
+                  />
                 </div>
               </div>
             )}
@@ -554,10 +736,10 @@ export default function EditResponseForm({
                         )}
 
                         <div
-                          className="hover:cursor-pointer"
+                          className="hover:cursor-pointer text-red-500"
                           onClick={() => handleEditFlight(index)}
                         >
-                          <Edit borderColor="#F04438" />
+                          <EditIcon />
                         </div>
                       </div>
                       <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
