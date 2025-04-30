@@ -20,7 +20,6 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
-import { RoomTypes } from '@/types/roomTypesEnum';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -259,8 +258,22 @@ export default function CreateOfferForm(props: any) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
+    // Store the hotel in component state
     setSelectedHotel(hotel);
+
+    // Store the hotel ID in the form
     form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+    // Store the room type if available
+    if (hotel.roomType) {
+      form.setValue('servicesIncluded.hotel.roomType', hotel.roomType);
+    }
+
+    // Store complete room details if available
+    if (hotel.roomDetails) {
+      // Save the room details to use in API submission
+      (form.setValue as any)('servicesIncluded.hotel.roomDetails', hotel.roomDetails);
+    }
   }, [form]);
 
   const departureAmadeusSearch = useCallback(async () => {
@@ -438,6 +451,11 @@ export default function CreateOfferForm(props: any) {
       if (!data?.servicesIncluded?.hotel?.data) {
         delete data?.servicesIncluded.hotel;
       }
+      // Make sure to keep roomDetails if they exist
+      else if (data?.servicesIncluded?.hotel?.roomDetails) {
+        // Ensure the roomDetails are included in the payload
+        console.log('Room details being sent:', data.servicesIncluded.hotel.roomDetails);
+      }
 
       if (data.offerType === 'hotelOnly') {
         delete data.servicesIncluded.flights;
@@ -486,15 +504,7 @@ export default function CreateOfferForm(props: any) {
     [],
   );
 
-  const roomTypes = useMemo(
-    () => [
-      { value: RoomTypes.SINGLE, label: t('components.table.fields.single') },
-      { value: RoomTypes.DOUBLE, label: t('components.table.fields.double') },
-      { value: RoomTypes.SUITE, label: t('components.table.fields.suite') },
-      { value: RoomTypes.DELUXE, label: t('components.table.fields.deluxe') },
-    ],
-    [],
-  );
+
 
   useEffect(() => {
     const from = form.watch('fromCode');
@@ -568,15 +578,27 @@ export default function CreateOfferForm(props: any) {
         });
       }
 
-      // Reset hotel data when start date changes
-      form.setValue('servicesIncluded.hotel.data', '');
-      form.setValue('servicesIncluded.hotel.roomType', '');
-      setSelectedHotel(null);
-      setSearchedHotels([]);
-      toast({
-        variant: 'error',
-        description: 'Dates changed. Please select hotel again.',
-      });
+      // Only reset hotel data if there's a significant date change (more than 1 day)
+      const dateDiff = Math.abs(new Date(startDate).getTime() - new Date(prevStartDateRef.current).getTime());
+      const daysDiff = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+
+      if (daysDiff > 1) {
+        // Reset hotel data when start date changes significantly
+        form.setValue('servicesIncluded.hotel.data', '');
+        form.setValue('servicesIncluded.hotel.roomType', '');
+        setSelectedHotel(null);
+        setSearchedHotels([]);
+        toast({
+          variant: 'error',
+          description: 'Dates changed significantly. Please select hotel and room again.',
+        });
+      } else {
+        // For small date changes, just notify but don't reset
+        toast({
+          variant: 'error',
+          description: 'Travel dates changed. You might need to verify room availability.',
+        });
+      }
     }
 
     prevStartDateRef.current = startDate;
@@ -599,15 +621,27 @@ export default function CreateOfferForm(props: any) {
         });
       }
 
-      // Reset hotel data when end date changes
-      form.setValue('servicesIncluded.hotel.data', '');
-      form.setValue('servicesIncluded.hotel.roomType', '');
-      setSelectedHotel(null);
-      setSearchedHotels([]);
-      toast({
-        variant: 'error',
-        description: 'Dates changed. Please select hotel again.',
-      });
+      // Only reset hotel data if there's a significant date change (more than 1 day)
+      const dateDiff = Math.abs(new Date(endDate).getTime() - new Date(prevEndDateRef.current).getTime());
+      const daysDiff = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+
+      if (daysDiff > 1) {
+        // Reset hotel data when end date changes significantly
+        form.setValue('servicesIncluded.hotel.data', '');
+        form.setValue('servicesIncluded.hotel.roomType', '');
+        setSelectedHotel(null);
+        setSearchedHotels([]);
+        toast({
+          variant: 'error',
+          description: 'Dates changed significantly. Please select hotel and room again.',
+        });
+      } else {
+        // For small date changes, just notify but don't reset
+        toast({
+          variant: 'error',
+          description: 'Travel dates changed. You might need to verify room availability.',
+        });
+      }
     }
 
     prevEndDateRef.current = endDate;
@@ -906,18 +940,6 @@ export default function CreateOfferForm(props: any) {
                       fromCity={fromCityLabel}
                       toCity={toCityLabel}
                     />
-
-                    <div className="mt-4 w-full lg:w-1/4">
-                      <SelectOption
-                        form={form}
-                        name="servicesIncluded.hotel.roomType"
-                        label={t('components.table.fields.type_of_room')}
-                        options={roomTypes}
-                        displayValue={room => room.label}
-                        valueKey="value"
-                        placeholder=" "
-                      />
-                    </div>
                   </div>
                 </div>
               )}

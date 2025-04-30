@@ -76,6 +76,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
           then: schema => schema.required('Room type is required'),
           otherwise: schema => schema.optional(),
         }),
+        roomDetails: Yup.object().optional(),
       }),
     }),
   });
