@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
@@ -17,6 +17,9 @@ interface DrawerProps {
   flightLoading: boolean;
   handleSearch?: () => void;
   onFlightSelect: (flight: any, classess: string, luggageCount: number) => void;
+  initialClass?: string;
+  initialLuggage?: number;
+  initialSelectedFlight?: any;
 }
 
 const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
@@ -28,13 +31,25 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   flights,
   flightLoading,
   onFlightSelect,
+  initialClass = 'economic',
+  initialLuggage = 0,
+  initialSelectedFlight = null,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
   const [hour, setHour] = useState<string>('ALL');
-  const [selectedFlight, setSelectedFlight] = useState<any>(null); // State for selected flight
-  const [classess, setClassess] = useState<string>('economic');
-  const [luggageCount, setLuggageCount] = useState<number>(0);
+  const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight); // State for selected flight with initial value
+  const [classess, setClassess] = useState<string>(initialClass);
+  const [luggageCount, setLuggageCount] = useState<number>(initialLuggage);
   const t = useTranslations('translations');
+
+  // Update state when initial values change
+  useEffect(() => {
+    if (initialSelectedFlight) {
+      setSelectedFlight(initialSelectedFlight);
+    }
+    setClassess(initialClass);
+    setLuggageCount(initialLuggage);
+  }, [initialSelectedFlight, initialClass, initialLuggage]);
 
   const handleSave = () => {
     if (selectedFlight) {
