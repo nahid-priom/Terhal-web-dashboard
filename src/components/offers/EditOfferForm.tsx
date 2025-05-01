@@ -354,6 +354,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
         const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
 
+        // Get luggage value from updatedFlight to apply to all segments
+        const luggageValue = updatedFlight?.luggage || 0;
+
         const mapSegmentsForSave = (segments: any[]) =>
           segments.map((segment: any, i: number) => {
             // Log segment for debugging
@@ -406,7 +409,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               segmentNumber: i + 1,
               flightNumber: segment.flightNumber || '',
               airline: airlineData,
-              luggageKG: segment.luggageKG || 0,
+              // Apply the luggage value from the flight to each segment
+              luggageKG: luggageValue,
               from: {
                 airport: segment?.from?.airport?.id || null,
                 city: ensureCityObject(segment?.from?.city, fromCity, true),
@@ -449,6 +453,19 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleEditFlight = async (index: number) => {
     setEditingFlightIndex(index);
     setIsFlightModalOpen(true);
+
+    // Ensure the flight to edit has baggage value and class set correctly
+    if (flights[index]) {
+      // If the flight has segments with luggageKG value, use that
+      const luggage = flights[index].segments && flights[index].segments.length > 0
+        ? flights[index].segments[0].luggageKG
+        : flights[index].baggage || 0;
+
+      // Ensure these values are set on the flight object for the drawer
+      flights[index].luggage = luggage;
+      flights[index].class = flights[index].class || 'economic';
+    }
+
     await amadeusSearch(flights[index]?.flightType);
   };
 
@@ -462,6 +479,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     // Get the form values for city data
     const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
     const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
+
+    // Check if any segment has a luggage value - use as default
+    const defaultLuggageValue = segments.length > 0 && segments[0].luggageKG
+      ? segments[0].luggageKG
+      : 0;
 
     return segments.map((segment: any, index: number) => {
       // Log segment details for debugging
@@ -515,7 +537,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || '',
         airline: airlineData, // Use full airline object instead of just the ID
-        luggageKG: segment.luggageKG || 0,
+        luggageKG: segment.luggageKG || defaultLuggageValue,
         from: {
           airport: segment?.from?.airport?.id || null,
           city: processCity(segment?.from?.city, fromCity, true),
@@ -537,12 +559,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
     if (!selectedFlight) return;
 
-
     // Extract form values we need
     const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
     const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
 
-
+    // Get the luggage value from the selected flight
+    const luggageValue = selectedFlight?.luggage || 0;
 
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
@@ -569,10 +591,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return cityData;
     };
 
-    // Ensure segments have proper city data
+    // Ensure segments have proper city data and luggage value
     const processedSegments = selectedFlight?.segments?.map((segment: any) => {
       return {
         ...segment,
+        // Apply the luggage value to each segment
+        luggageKG: luggageValue,
         from: {
           ...segment.from,
           city: processCity(segment.from?.city, fromCity, true),
@@ -592,7 +616,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(processedSegments || []),
           class: selectedFlight?.class || 'Economic',
-          baggage: selectedFlight?.luggage || 0,
+          baggage: luggageValue,
         }
         : flight,
     );
@@ -604,12 +628,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(processedSegments || []),
         class: selectedFlight?.class || 'Economic',
-        baggage: selectedFlight?.luggage || 0,
+        baggage: luggageValue,
       });
     }
-
-    // Log the processed data for debugging
-
 
     // Update form state
     form.setValue('servicesIncluded.flights', updatedFlights);
@@ -1447,6 +1468,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   flights={amadeusFlights}
                   flightLoading={flightLoading}
                   onFlightSelect={handleFlightSave}
+                  initialClass={flights[editingFlightIndex]?.class || 'economic'}
+                  initialLuggage={flights[editingFlightIndex]?.luggage ||
+                    (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0}
+                  initialSelectedFlight={flights[editingFlightIndex]}
                 />
               )}
 

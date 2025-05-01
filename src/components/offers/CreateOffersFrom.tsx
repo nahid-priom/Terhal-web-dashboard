@@ -147,38 +147,98 @@ export default function CreateOfferForm(props: any) {
   }, []);
 
   const mapSegments = useCallback((segments: any[]) => {
-    return segments.map((segment: any, index: number) => ({
-      segmentNumber: index + 1,
-      flightNumber: segment.flightNumber || '',
-      airline: segment?.airline?.id || '',
-      luggageKG: segment.luggageKG || 0,
-      from: {
-        airport: segment?.from?.airport?.id || null,
-        city: segment?.from?.city?.id || '',
-        date: segment?.from?.date || '',
-        hour: segment?.from?.hour || '',
-      },
-      to: {
-        airport: segment?.to?.airport?.id || null,
-        city: segment?.to?.city?.id || '',
-        date: segment?.to?.date || '',
-        hour: segment?.to?.hour || '',
-      },
-      durationMinutes: segment.durationMinutes || 0,
-      class: segment?.class || '',
-    }));
+    return segments.map((segment: any, index: number) => {
+      // Extract airline ID - handling different formats
+      const airlineId = typeof segment?.airline === 'object'
+        ? segment.airline?.id
+        : (typeof segment?.airline === 'string' ? segment.airline : '');
+
+      // Extract from city ID - handling different formats  
+      const fromCityId = typeof segment?.from?.city === 'object'
+        ? segment.from.city?.id
+        : (typeof segment?.from?.city === 'string' ? segment.from.city : '');
+
+      // Extract to city ID - handling different formats
+      const toCityId = typeof segment?.to?.city === 'object'
+        ? segment.to.city?.id
+        : (typeof segment?.to?.city === 'string' ? segment.to.city : '');
+
+      // Get luggage weight - ensure it's properly extracted
+      const luggageKG = segment.luggageKG || 0;
+
+      return {
+        segmentNumber: index + 1,
+        flightNumber: segment.flightNumber || '',
+        airline: airlineId,
+        luggageKG: luggageKG, // Ensure luggageKG is set
+        from: {
+          airport: segment?.from?.airport?.id || null,
+          city: fromCityId,
+          date: segment?.from?.date || '',
+          hour: segment?.from?.hour || '',
+        },
+        to: {
+          airport: segment?.to?.airport?.id || null,
+          city: toCityId,
+          date: segment?.to?.date || '',
+          hour: segment?.to?.hour || '',
+        },
+        durationMinutes: segment.durationMinutes || 0,
+        class: segment?.class || '',
+      };
+    });
   }, []);
 
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
     if (!selectedFlight) { return; }
+
+    // Log flight data to inspect the structure
+    console.log('Selected flight data:', selectedFlight);
+
+    // Get luggage count from the flight data
+    const luggageCount = selectedFlight.luggage || 0;
+
+    // Ensure segments have proper IDs before mapping
+    const processedSegments = selectedFlight?.segments?.map((segment: any) => {
+      return {
+        ...segment,
+        // Add luggage count to each segment
+        luggageKG: luggageCount,
+        airline: {
+          // Ensure airline has an id property
+          id: segment.airline?.id || segment.airline || '',
+          // Keep other airline properties
+          ...segment.airline
+        },
+        from: {
+          ...segment.from,
+          city: {
+            // Ensure from city has an id property
+            id: segment.from?.city?.id || segment.from?.city || '',
+            // Keep other city properties
+            ...segment.from?.city
+          }
+        },
+        to: {
+          ...segment.to,
+          city: {
+            // Ensure to city has an id property
+            id: segment.to?.city?.id || segment.to?.city || '',
+            // Keep other city properties
+            ...segment.to?.city
+          }
+        }
+      };
+    }) || [];
 
     form.setValue(
       `servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any,
       {
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
-        segments: mapSegments(selectedFlight?.segments || []),
+        segments: mapSegments(processedSegments),
         class: selectedFlight?.class || 'Economic',
+        luggage: luggageCount, // Also add luggage at the flight level for consistency
       },
     );
 
@@ -365,6 +425,9 @@ export default function CreateOfferForm(props: any) {
       });
       return;
     }
+
+    // Log flight data to help with debugging
+    console.log('Flight data before submission:', data.servicesIncluded?.flights);
 
     if (data.offerType === 'hotelOnly') {
       delete data.servicesIncluded.flights;

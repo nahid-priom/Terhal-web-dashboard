@@ -272,7 +272,7 @@ export default function CreateResponse({
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
-        luggageKG: segment.luggageKG || 0,
+        luggageKG: selectedFlight.luggage || 0,
         from: {
           airport: segment?.from?.airport?.id || null,
           city: segment?.from?.city?.id || "",
@@ -694,8 +694,8 @@ export default function CreateResponse({
                           flights={amadeusFlights}
                           flightLoading={flightLoading}
                           handleSearch={departureAmadeusSearch}
-                          onFlightSelect={(flight) =>
-                            handleFlightSelection(flight, "departure")
+                          onFlightSelect={(flight, classType, luggageCount) =>
+                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "departure")
                           }
                         />
                       </div>
@@ -748,8 +748,8 @@ export default function CreateResponse({
                             flights={amadeusReturnFlights}
                             flightLoading={returnFlightLoading}
                             handleSearch={returnAmadeusSearch}
-                            onFlightSelect={(flight) =>
-                              handleFlightSelection(flight, "inbound")
+                            onFlightSelect={(flight, classType, luggageCount) =>
+                              handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "inbound")
                             }
                           />
                         </div>

@@ -65,8 +65,10 @@ export default function FlightSection({
           const updatedFlight = {
             ...flight,
             class: flight.class || classess,
-            luggage: flight.luggage || luggageCount
+            luggage: luggageCount // Always use the luggage count from the selector
           };
+          // Log the updated flight to help with debugging
+          console.log('FlightSection updated flight:', updatedFlight);
           onFlightSelect(updatedFlight);
         }}
         locale={locale}
