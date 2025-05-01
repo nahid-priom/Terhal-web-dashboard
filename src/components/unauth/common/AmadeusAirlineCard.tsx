@@ -120,14 +120,6 @@ export default function AmadeusAirlineCard({
             </div>
           </div>
         </div>
-        {data?.class && (
-          <div
-            className="rounded-full border-2 uppercase border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]"
-          >
-            {data?.class}
-            {' '}
-          </div>
-        )}
       </div>
 
       <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
