@@ -36,126 +36,156 @@ interface EditOfferFormProps {
 }
 
 // Helper function to get default form values
-function getDefaultFormValues(offer: any): any {
-  if (!offer) return {};
+// function getDefaultFormValues(offer: any): any {
+//   if (!offer) return {};
 
-  return {
-    endDate: offer?.endDate,
-    name: offer?.name,
-    price: {
-      adult: offer?.price.adult,
-      children: offer?.price.children,
-      infant: offer?.price.infant,
-    },
-    status: offer?.status,
-    from: offer?.from?.id,
-    to: offer?.to?.id,
-    fromCode: offer?.from?.code,
-    toCode: offer?.to?.code,
-    startDate: offer?.startDate,
-    agency: offer?.agency?.id,
-    category: offer?.category?.id,
-    offerType: offer?.offerType,
-    servicesIncluded: {
-      flights: offer?.servicesIncluded?.flights?.map((flight: any) => {
-        // Create a new flight object with processed segments
-        return {
-          id: flight.id || undefined,
-          flightId: flight.id || undefined,
-          class: flight.class || undefined,
-          carryOnIncluded: flight.carryOnIncluded,
-          baggageIncluded: flight.baggageIncluded,
-          nonExchangeable: flight.nonExchangeable,
-          nonRefundable: flight.nonRefundable,
-          flightType: flight.flightType || '',
-          segments: flight.segments?.map((segment: any) => {
-            // Process each segment to ensure city data is an object with label
-            return {
-              segmentNumber: segment.segmentNumber || undefined,
-              flightNumber: segment.flightNumber || undefined,
-              airline: segment.airline || '',
-              luggageKG: segment.luggageKG,
-              from: {
-                date: segment.from?.date || '',
-                hour: segment.from?.hour || '',
-                city: typeof segment.from?.city === 'string' ?
-                  // If city is a string (ID), create an object with label from offer's from city
-                  {
-                    id: segment.from.city,
-                    label: offer?.from?.label || 'Unknown',
-                    labelAr: offer?.from?.labelAr || 'غير معروف',
-                    code: offer?.from?.code || '',
-                  } :
-                  // Otherwise use the existing city object
-                  segment.from?.city || '',
-              },
-              to: {
-                date: segment.to?.date || '',
-                hour: segment.to?.hour || '',
-                city: typeof segment.to?.city === 'string' ?
-                  // If city is a string (ID), create an object with label from offer's to city
-                  {
-                    id: segment.to.city,
-                    label: offer?.to?.label || 'Unknown',
-                    labelAr: offer?.to?.labelAr || 'غير معروف',
-                    code: offer?.to?.code || '',
-                  } :
-                  // Otherwise use the existing city object
-                  segment.to?.city || '',
-              },
-              departureTime: undefined,
-              arrivalTime: undefined,
-              durationMinutes: segment.durationMinutes || undefined,
-              class: segment.class || '',
-            };
-          }),
-        };
-      }),
-      hotel: {
-        data: offer?.servicesIncluded?.hotel?.data?.id,
-        roomDetails: offer?.servicesIncluded?.hotel?.roomDetails
-      },
-    },
-  };
-}
+//   // Helper to clean an ID (remove any extra quotes)
+//   const cleanId = (value: any): string => {
+//     if (!value) return '';
+
+//     // If it's already a string, check for quotes to clean
+//     if (typeof value === 'string') {
+//       return value.replace(/^"(.*)"$/, '$1');
+//     }
+
+//     // If it's an object with an id property
+//     if (typeof value === 'object' && value.id) {
+//       // Get the id and remove any extra quotes
+//       let id = value.id;
+//       if (typeof id === 'string') {
+//         id = id.replace(/^"(.*)"$/, '$1');
+//       }
+//       return id;
+//     }
+
+//     return '';
+//   };
+
+//   return {
+//     endDate: offer?.endDate,
+//     name: offer?.name,
+//     price: {
+//       adult: offer?.price.adult,
+//       children: offer?.price.children,
+//       infant: offer?.price.infant,
+//     },
+//     status: offer?.status,
+//     from: cleanId(offer?.from),
+//     to: cleanId(offer?.to),
+//     fromCode: offer?.from?.code,
+//     toCode: offer?.to?.code,
+//     startDate: offer?.startDate,
+//     agency: cleanId(offer?.agency),
+//     category: cleanId(offer?.category),
+//     offerType: offer?.offerType,
+//     servicesIncluded: {
+//       flights: offer?.servicesIncluded?.flights?.map((flight: any) => {
+//         // Create a new flight object with processed segments
+//         return {
+//           id: cleanId(flight) || undefined,
+//           flightId: cleanId(flight) || undefined,
+//           class: flight.class || undefined,
+//           carryOnIncluded: flight.carryOnIncluded,
+//           baggageIncluded: flight.baggageIncluded,
+//           nonExchangeable: flight.nonExchangeable,
+//           nonRefundable: flight.nonRefundable,
+//           flightType: flight.flightType || '',
+//           segments: flight.segments?.map((segment: any) => {
+//             // Process each segment to ensure city data is an object with label
+//             return {
+//               segmentNumber: segment.segmentNumber || undefined,
+//               flightNumber: segment.flightNumber || undefined,
+//               airline: cleanId(segment.airline) || '',
+//               luggageKG: segment.luggageKG,
+//               from: {
+//                 date: segment.from?.date || '',
+//                 hour: segment.from?.hour || '',
+//                 city: typeof segment.from?.city === 'string' ?
+//                   // If city is a string (ID), create an object with label from offer's from city
+//                   {
+//                     id: cleanId(segment.from.city),
+//                     label: offer?.from?.label || 'Unknown',
+//                     labelAr: offer?.from?.labelAr || 'غير معروف',
+//                     code: offer?.from?.code || '',
+//                   } :
+//                   // Otherwise use the existing city object but with cleaned ID
+//                   segment.from?.city ?
+//                     {
+//                       ...segment.from.city,
+//                       id: cleanId(segment.from.city)
+//                     } : '',
+//               },
+//               to: {
+//                 date: segment.to?.date || '',
+//                 hour: segment.to?.hour || '',
+//                 city: typeof segment.to?.city === 'string' ?
+//                   // If city is a string (ID), create an object with label from offer's to city
+//                   {
+//                     id: cleanId(segment.to.city),
+//                     label: offer?.to?.label || 'Unknown',
+//                     labelAr: offer?.to?.labelAr || 'غير معروف',
+//                     code: offer?.to?.code || '',
+//                   } :
+//                   // Otherwise use the existing city object but with cleaned ID
+//                   segment.to?.city ?
+//                     {
+//                       ...segment.to.city,
+//                       id: cleanId(segment.to.city)
+//                     } : '',
+//               },
+//               departureTime: undefined,
+//               arrivalTime: undefined,
+//               durationMinutes: segment.durationMinutes || undefined,
+//               class: segment.class || '',
+//             };
+//           }),
+//         };
+//       }),
+//       hotel: {
+//         data: cleanId(offer?.servicesIncluded?.hotel?.data),
+//         roomDetails: offer?.servicesIncluded?.hotel?.roomDetails
+//       },
+//     },
+//   };
+// }
 
 // Define types for flights and segments to avoid 'any' types
-interface FlightSegment {
-  segmentNumber?: number;
-  flightNumber?: string;
-  airline?: string;
-  luggageKG?: number;
-  from?: {
-    airport?: string | null;
-    city?: string;
-    date?: string;
-    hour?: string;
-  };
-  to?: {
-    airport?: string | null;
-    city?: string;
-    date?: string;
-    hour?: string;
-  };
-  departureTime?: string;
-  arrivalTime?: string;
-  durationMinutes?: number;
-  class?: string;
-}
+// interface FlightSegment {
+//   segmentNumber?: number;
+//   flightNumber?: string;
+//   airline?: string;
+//   luggageKG?: number;
+//   from?: {
+//     airport?: string | null;
+//     city?: string;
+//     date?: string;
+//     hour?: string;
+//   };
+//   to?: {
+//     airport?: string | null;
+//     city?: string;
+//     date?: string;
+//     hour?: string;
+//   };
+//   departureTime?: string;
+//   arrivalTime?: string;
+//   durationMinutes?: number;
+//   class?: string;
+// }
 
-interface Flight {
-  id?: string;
-  flightId?: string;
-  flightType: string;
-  flightNumber?: string;
-  segments?: FlightSegment[];
-  class?: string;
-  baggage?: number;
-  carryOnIncluded?: boolean;
-  baggageIncluded?: boolean;
-  nonExchangeable?: boolean;
-  nonRefundable?: boolean;
-}
+// interface Flight {
+//   id?: string;
+//   flightId?: string;
+//   flightType: string;
+//   flightNumber?: string;
+//   segments?: FlightSegment[];
+//   class?: string;
+//   baggage?: number;
+//   carryOnIncluded?: boolean;
+//   baggageIncluded?: boolean;
+//   nonExchangeable?: boolean;
+//   nonRefundable?: boolean;
+// }
 
 export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { data: offer, refetch: refetchOffer } = useOffer(offerId);
@@ -169,6 +199,30 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
 
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
+
+  // Utility function to extract clean ID values without extra quotes
+  const extractCleanId = (obj: any): string => {
+    if (!obj) return '';
+
+    // If it's already a string, clean any quotes and backslashes
+    if (typeof obj === 'string') {
+      // Remove any nested quotes and backslashes
+      return obj.replace(/^"(.*)"$/, '$1').replace(/\\/g, '');
+    }
+
+    // If it's an object with an id property
+    if (typeof obj === 'object' && obj.id) {
+      // Get the id and remove any extra quotes and backslashes
+      let id = obj.id;
+      if (typeof id === 'string') {
+        // Remove any double quotes and backslashes if present
+        return id.replace(/^"(.*)"$/, '$1').replace(/\\/g, '');
+      }
+      return id.toString();
+    }
+
+    return '';
+  };
 
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
@@ -228,6 +282,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   // Add a useEffect to update flights when offer data is loaded
   useEffect(() => {
+    console.log('offer', imagesId);
     if (offer) {
       // Pre-load source and destination cities data when offer is loaded
       // Only search for cities once to prevent unnecessary API calls
@@ -280,36 +335,136 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema(t, role)),
-    defaultValues: getDefaultFormValues(offer),
+    defaultValues: {
+      name: offer?.name || "",
+      price: {
+        adult: offer?.price?.adult,
+        children: offer?.price?.children,
+        infant: offer?.price?.infant,
+      },
+      status: offer?.status,
+      from: offer?.from?.id,
+      to: offer?.to?.id,
+      fromCode: offer?.from?.code,
+      toCode: offer?.to?.code,
+      startDate: offer?.startDate,
+      endDate: offer?.endDate,
+      agency: offer?.agency.id,
+      category: offer?.category.id,
+      offerType: offer?.offerType,
+      servicesIncluded: {
+        flights: offer?.servicesIncluded?.flights?.map((flight) => ({
+          id: flight?.id || undefined,
+          flightId: flight?.id || undefined,
+          class: flight?.class || undefined,
+          carryOnIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
+          baggageIncluded: flight?.baggageIncluded, // Default as there's no data mapping provided
+          nonExchangeable: flight?.nonExchangeable, // Default as there's no data mapping provided
+          nonRefundable: flight?.nonRefundable, // Default as there's no data mapping provided
+          flightType: flight.flightType || "",
+          segments: flight.segments?.map((segment) => ({
+            segmentNumber: segment.segmentNumber || undefined,
+            flightNumber: segment.flightNumber || undefined,
+            airline: segment.airline?.id || "", // Assuming airline name is required
+            luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+            from: {
+              date: segment.from?.date || "", // Assuming date is required
+              hour: segment.from?.hour || "", // Assuming hour is required
+              city: segment.from?.city?.id || "", // Assuming city is required
+            },
+            to: {
+              date: segment.to?.date || "", // Assuming date is required
+              hour: segment.to?.hour || "", // Assuming hour is required
+              city: segment.to?.city?.id || "", // Assuming city is required
+            },
+            departureTime: undefined, // Default as there's no data mapping provided
+            arrivalTime: undefined, // Default as there's no data mapping provided
+            durationMinutes: segment.durationMinutes || undefined,
+            class: segment.class || "", // Assuming class is required
+          })),
+        })),
+        hotel: {
+          data: offer?.servicesIncluded?.hotel?.data?.id,
+        },
+      },
+    },
   });
 
   useEffect(() => {
     if (offer) {
-      form.reset(getDefaultFormValues(offer));
-      setImages(offer.images || []);
-      setImagesId(offer.imagesId || []);
-
-      // Set selected hotel if it exists in offer
-      if (offer?.servicesIncluded?.hotel?.data) {
-        const hotelData = offer.servicesIncluded.hotel.data;
-        console.log('Setting hotel data from offer:', hotelData);
-        setSelectedHotel(hotelData);
-
-        // Type assertion to avoid TypeScript error since roomDetails might not be in the type definition
-        const hotelWithRoomDetails = offer.servicesIncluded.hotel as any;
-        if (hotelWithRoomDetails?.roomDetails) {
-          form.setValue('servicesIncluded.hotel.roomDetails', hotelWithRoomDetails.roomDetails);
-        }
+      // First initialize selectedHotel if it exists in the offer
+      if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
+        // For initial render, set selectedHotel directly from offer data
+        setSelectedHotel({
+          ...offer.servicesIncluded.hotel.data,
+          roomType: offer.servicesIncluded.hotel.roomType || "single"
+        });
       }
 
-      // Ensure flights are properly loaded with all data
-      if (offer?.servicesIncluded?.flights) {
-        setFlights(offer.servicesIncluded.flights);
-      }
 
-      // Skip additional city loading here to avoid duplicate/recursive calls
+      // Get current form values to preserve any unsaved changes
+      const currentValues = form.getValues();
+
+      form.reset({
+        // Keep existing form values for fields the user might have changed
+        ...currentValues,
+        // Only update the offer data that's needed but don't override user changes
+        name: currentValues.name || offer?.name || "",
+
+        price: {
+          adult: currentValues.price?.adult || offer?.price?.adult,
+          children: currentValues.price?.children || offer?.price?.children,
+          infant: currentValues.price?.infant || offer?.price?.infant,
+        },
+        status: currentValues.status || offer?.status,
+        from: currentValues.from || offer?.from?.id,
+        to: currentValues.to || offer?.to?.id,
+        fromCode: currentValues.fromCode || offer?.from?.code,
+        toCode: currentValues.toCode || offer?.to?.code,
+        startDate: currentValues.startDate || offer?.startDate,
+        endDate: currentValues.endDate || offer?.endDate,
+        agency: currentValues.agency || offer?.agency.id,
+        category: currentValues.category || offer?.category.id,
+        offerType: currentValues.offerType || offer?.offerType,
+        servicesIncluded: {
+          flights: offer?.servicesIncluded?.flights?.map((flight) => ({
+            id: flight?.id || undefined,
+            flightId: flight?.id || undefined,
+            class: flight?.class || undefined,
+            carryOnIncluded: flight?.carryOnIncluded,
+            baggageIncluded: flight?.baggageIncluded,
+            nonExchangeable: flight?.nonExchangeable,
+            nonRefundable: flight?.nonRefundable,
+            flightType: flight.flightType || "",
+            segments: flight.segments?.map((segment) => ({
+              segmentNumber: segment.segmentNumber || undefined,
+              flightNumber: segment.flightNumber || undefined,
+              airline: segment.airline?.id || "",
+              luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+              from: {
+                date: segment.from?.date || "",
+                hour: segment.from?.hour || "",
+                city: segment.from?.city?.id || "",
+              },
+              to: {
+                date: segment.to?.date || "",
+                hour: segment.to?.hour || "",
+                city: segment.to?.city?.id || "",
+              },
+              departureTime: undefined,
+              arrivalTime: undefined,
+              durationMinutes: segment.durationMinutes || undefined,
+              class: segment.class || "",
+            })),
+          })),
+          hotel: {
+            data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
+          },
+        },
+      });
+
     }
-  }, [offer, form]);
+  }, [offer, selectedHotel]);
 
   const amadeusSearch = async (flightType: string = 'departure') => {
     if (lastAmadeusData === flightType) {
@@ -351,75 +506,29 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         delete updatedFlight.id;
 
         // Get the form values for city data
-        const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
-        const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
+        // const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
+        // const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
 
         // Get luggage value from updatedFlight to apply to all segments
         const luggageValue = updatedFlight?.luggage || 0;
 
         const mapSegmentsForSave = (segments: any[]) =>
           segments.map((segment: any, i: number) => {
-            // Log segment for debugging
-            // Preserve airline data more completely
-            const airlineData = segment?.airline ? {
-              id: segment.airline.id || '',
-              // Include all possible properties that might contain the logo
-              avatar: segment.airline.avatar,
-              filePath: segment.airline.filePath,
-              logo: segment.airline.logo,
-              name: segment.airline.name,
-              nameAr: segment.airline.nameAr,
-              iataCode: segment.airline.iataCode
-            } : '';
-
-            // Helper to ensure city data is properly formed
-            const ensureCityObject = (cityData: any, defaultCity: any, isSource: boolean) => {
-              if (!cityData) {
-                return {
-                  id: '',
-                  label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-                  labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-                  code: defaultCity?.code || ''
-                };
-              }
-
-              if (typeof cityData === 'string') {
-                return {
-                  id: cityData,
-                  label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-                  labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-                  code: defaultCity?.code || ''
-                };
-              }
-
-              // Ensure city object has label properties
-              if (!cityData.label) {
-                return {
-                  ...cityData,
-                  label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-                  labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-                  code: cityData.code || defaultCity?.code || ''
-                };
-              }
-
-              return cityData;
-            };
-
             return {
               segmentNumber: i + 1,
               flightNumber: segment.flightNumber || '',
-              airline: airlineData,
+              airline: extractCleanId(segment?.airline), // Clean airline ID
               // Apply the luggage value from the flight to each segment
               luggageKG: luggageValue,
               from: {
                 airport: segment?.from?.airport?.id || null,
-                city: ensureCityObject(segment?.from?.city, fromCity, true),
+                city: extractCleanId(segment?.from?.city), // Clean from city ID
                 date: segment?.from?.date || '',
                 hour: segment?.from?.hour || '',
               },
               to: {
                 airport: segment?.to?.airport?.id || null,
-                city: ensureCityObject(segment?.to?.city, toCity, false),
+                city: extractCleanId(segment?.to?.city), // Clean to city ID
                 date: segment?.to?.date || '',
                 hour: segment?.to?.hour || '',
               },
@@ -435,6 +544,19 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           class: updatedFlight?.class || 'Economic',
           baggage: updatedFlight?.luggage || 0,
         };
+
+        // Final safety check before sending to API
+        if (flightData.segments) {
+          flightData.segments.forEach(segment => {
+            // Ensure city values are strings, not objects
+            if (segment.from?.city && typeof segment.from.city === 'object') {
+              segment.from.city = extractCleanId(segment.from.city);
+            }
+            if (segment.to?.city && typeof segment.to.city === 'object') {
+              segment.to.city = extractCleanId(segment.to.city);
+            }
+          });
+        }
 
         await updateFlight(flights[editingFlightIndex].id, flightData);
 
@@ -470,173 +592,60 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   };
 
 
-  const mapSegments = useCallback((segments: any[]) => {
-    if (!segments || !Array.isArray(segments)) {
-      console.error('Invalid segments data:', segments);
-      return [];
+  const mapSegments = (segments: any[]) => {
+    return segments.map((segment: any, index: number) => ({
+      segmentNumber: index + 1,
+      flightNumber: segment.flightNumber || '',
+      airline: segment?.airline?.id || '',
+      luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+      from: {
+        airport: segment?.from?.airport?.id || null,
+        city: segment?.from?.city?.id || '',
+        date: segment?.from?.date || '',
+        hour: segment?.from?.hour || '',
+      },
+      to: {
+        airport: segment?.to?.airport?.id || null,
+        city: segment?.to?.city?.id || '',
+        date: segment?.to?.date || '',
+        hour: segment?.to?.hour || '',
+      },
+      durationMinutes: segment.durationMinutes || 0,
+      class: segment?.class || '',
+    }));
+  };
+
+  const handleFlightSelection = (selectedFlight: any, flightType: string) => {
+    if (!selectedFlight) {
+      return;
     }
-
-    // Get the form values for city data
-    const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
-    const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
-
-    // Check if any segment has a luggage value - use as default
-    const defaultLuggageValue = segments.length > 0 && segments[0].luggageKG
-      ? segments[0].luggageKG
-      : 0;
-
-    return segments.map((segment: any, index: number) => {
-      // Log segment details for debugging
-
-      // Preserve more airline information
-      const airlineData = segment?.airline ? {
-        id: segment.airline.id || '',
-        // Preserve all possible avatar/logo fields
-        avatar: segment.airline.avatar,
-        logo: segment.airline.logo,
-        filePath: segment.airline.filePath,
-        name: segment.airline.name,
-        nameAr: segment.airline.nameAr,
-        iataCode: segment.airline.iataCode
-      } : '';
-
-      // Helper to ensure city data is properly formed
-      const processCity = (cityData: any, defaultCity: any, isSource: boolean) => {
-        if (!cityData) {
-          return {
-            id: '',
-            label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-            labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-            code: defaultCity?.code || ''
-          };
-        }
-
-        if (typeof cityData === 'string') {
-          return {
-            id: cityData,
-            label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-            labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-            code: defaultCity?.code || ''
-          };
-        }
-
-        // City is an object, but ensure it has label properties
-        if (!cityData.label) {
-          return {
-            ...cityData,
-            label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-            labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-            code: cityData.code || defaultCity?.code || ''
-          };
-        }
-
-        return cityData;
-      };
-
-      return {
-        segmentNumber: index + 1,
-        flightNumber: segment.flightNumber || '',
-        airline: airlineData, // Use full airline object instead of just the ID
-        luggageKG: segment.luggageKG || defaultLuggageValue,
-        from: {
-          airport: segment?.from?.airport?.id || null,
-          city: processCity(segment?.from?.city, fromCity, true),
-          date: segment?.from?.date || '',
-          hour: segment?.from?.hour || '',
-        },
-        to: {
-          airport: segment?.to?.airport?.id || null,
-          city: processCity(segment?.to?.city, toCity, false),
-          date: segment?.to?.date || '',
-          hour: segment?.to?.hour || '',
-        },
-        durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || '',
-      };
-    });
-  }, [cities, form]);
-
-  const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
-    if (!selectedFlight) return;
-
-    // Extract form values we need
-    const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
-    const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
-
-    // Get the luggage value from the selected flight
-    const luggageValue = selectedFlight?.luggage || 0;
 
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
-    // Helper to ensure city data has proper format
-    const processCity = (cityData: any, defaultCity: any, isSource: boolean) => {
-      // If city is missing or just an ID string, replace with proper city object
-      if (!cityData || typeof cityData === 'string') {
-        return {
-          id: typeof cityData === 'string' ? cityData : (defaultCity?.id || ''),
-          label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-          labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-          code: defaultCity?.code || '',
-        };
-      }
-      // If city is an object but missing label, add it from default city
-      if (typeof cityData === 'object' && !cityData.label) {
-        return {
-          ...cityData,
-          label: defaultCity?.label || (isSource ? 'Source City' : 'Destination City'),
-          labelAr: defaultCity?.labelAr || (isSource ? 'مدينة المصدر' : 'مدينة الوجهة'),
-          code: defaultCity?.code || '',
-        };
-      }
-      return cityData;
-    };
-
-    // Ensure segments have proper city data and luggage value
-    const processedSegments = selectedFlight?.segments?.map((segment: any) => {
-      return {
-        ...segment,
-        // Apply the luggage value to each segment
-        luggageKG: luggageValue,
-        from: {
-          ...segment.from,
-          city: processCity(segment.from?.city, fromCity, true),
-        },
-        to: {
-          ...segment.to,
-          city: processCity(segment.to?.city, toCity, false),
-        },
-      };
-    });
-
     // Update only the selected flight type (departure or return)
-    const updatedFlights = existingFlights.map((flight: Flight) =>
+    const updatedFlights = existingFlights.map(flight =>
       flight.flightType === flightType
         ? {
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
-          segments: mapSegments(processedSegments || []),
+          segments: mapSegments(selectedFlight?.segments || []),
           class: selectedFlight?.class || 'Economic',
-          baggage: luggageValue,
         }
         : flight,
     );
 
     // If no previous flight of this type existed, add the new one
-    if (!existingFlights.some((f: Flight) => f.flightType === flightType)) {
+    if (!existingFlights.some(f => f.flightType === flightType)) {
       updatedFlights.push({
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
-        segments: mapSegments(processedSegments || []),
+        segments: mapSegments(selectedFlight?.segments || []),
         class: selectedFlight?.class || 'Economic',
-        baggage: luggageValue,
       });
     }
 
-    // Update form state
+    // Update form value
     form.setValue('servicesIncluded.flights', updatedFlights);
-
-    // Update UI state directly (though effect will also handle this)
-    setFlights(updatedFlights);
 
     // Update UI state
     if (flightType === 'departure') {
@@ -644,7 +653,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     } else {
       setSelectedReturnFlight(selectedFlight);
     }
-  }, [form, mapSegments, cities]);
+  };
+
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
@@ -862,194 +872,289 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     setFlights(formFlights);
   }, [form.watch('servicesIncluded.flights')]);
 
-  function validateOfferTypeRequirements(data: any): boolean {
-    console.log('Validating offer type requirements:', data.offerType);
+  // function validateOfferTypeRequirements(data: any): boolean {
+  //   console.log('Validating offer type requirements:', data.offerType);
 
-    // Get flights
-    const existingFlights = data.servicesIncluded?.flights || [];
-    console.log('Flights in validation:', existingFlights);
+  //   // Get flights
+  //   const existingFlights = data.servicesIncluded?.flights || [];
+  //   console.log('Flights in validation:', existingFlights);
 
-    const departureFlight = existingFlights.find((flight: Flight) => flight.flightType === 'departure');
-    console.log('Departure flight found:', !!departureFlight);
+  //   const departureFlight = existingFlights.find((flight: Flight) => flight.flightType === 'departure');
+  //   console.log('Departure flight found:', !!departureFlight);
 
-    // Check for hotel data
-    console.log('Hotel data:', data.servicesIncluded?.hotel?.data);
+  //   // Check for hotel data
+  //   console.log('Hotel data:', data.servicesIncluded?.hotel?.data);
 
-    // Validation for each offer type
-    if (data.offerType === 'hotelOnly') {
-      if (!data.servicesIncluded?.hotel?.data) {
-        console.log('Hotel data missing for hotel-only offer');
+  //   // Validation for each offer type
+  //   if (data.offerType === 'hotelOnly') {
+  //     if (!data.servicesIncluded?.hotel?.data) {
+  //       console.log('Hotel data missing for hotel-only offer');
+  //       toast({
+  //         variant: 'error',
+  //         description: 'A hotel is required for hotel-only offers.',
+  //       });
+  //       return false;
+  //     }
+  //   } else if (data.offerType === 'flightOnly') {
+  //     if (!departureFlight) {
+  //       console.log('Departure flight missing for flight-only offer');
+  //       toast({
+  //         variant: 'error',
+  //         description: 'A departure flight is required for flight-only offers.',
+  //       });
+  //       return false;
+  //     }
+  //   } else if (data.offerType === 'fullPackage') {
+  //     const missingRequirements = [];
+
+  //     if (!departureFlight) {
+  //       missingRequirements.push('departure flight');
+  //     }
+
+  //     if (!data.servicesIncluded?.hotel?.data) {
+  //       missingRequirements.push('hotel');
+  //     }
+
+  //     if (missingRequirements.length > 0) {
+  //       console.log('Missing requirements for full package:', missingRequirements);
+  //       toast({
+  //         variant: 'error',
+  //         description: `A ${missingRequirements.join(' and ')} are required for full-package offers.`,
+  //       });
+  //       return false;
+  //     }
+  //   }
+
+  //   return true;
+  // }
+
+  // function prepareOfferPayload(data: any): any {
+  //   // Make a deep copy to avoid mutation
+  //   const payload = JSON.parse(JSON.stringify(data));
+
+  //   // Add images
+  //   payload.images = imagesId;
+
+  //   // Clean up based on offer type
+  //   if (data.offerType === 'hotelOnly') {
+  //     // Remove all flight data for hotel-only offers
+  //     delete payload.servicesIncluded.flights;
+
+  //     // Ensure hotel data is present and valid
+  //     if (!payload.servicesIncluded?.hotel?.data) {
+  //       console.error('Hotel data missing for hotel-only offer');
+  //       toast({
+  //         variant: 'error',
+  //         description: 'Hotel data is missing for hotel-only offer.',
+  //       });
+  //     }
+  //   } else if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
+  //     // Process flight data to ensure we send only IDs where required
+  //     if (payload.servicesIncluded?.flights?.length) {
+  //       // Process all flights to ensure correct data format before submitting
+  //       payload.servicesIncluded.flights = payload.servicesIncluded.flights.map((flight: any) => {
+  //         // If flight has segments, make sure each segment has proper IDs
+  //         if (flight.segments) {
+  //           flight.segments = flight.segments.map((segment: any) => {
+  //             // Helper function to properly extract a clean ID string
+  //             const getCleanId = (value: any): string => {
+  //               if (!value) return '';
+
+  //               // If it's already a string, clean any quotes
+  //               if (typeof value === 'string') {
+  //                 return value.replace(/^"(.*)"$/, '$1').replace(/\\/g, '');
+  //               }
+
+  //               // If it's an object with an id property
+  //               if (typeof value === 'object' && value.id) {
+  //                 // Get the id and clean any quotes
+  //                 let id = value.id;
+  //                 if (typeof id === 'string') {
+  //                   return id.replace(/^"(.*)"$/, '$1').replace(/\\/g, '');
+  //                 }
+  //                 return id.toString();
+  //               }
+
+  //               return '';
+  //             };
+
+  //             // Create a new segment object with clean values
+  //             return {
+  //               ...segment,
+  //               // Always use string values for these fields
+  //               airline: getCleanId(segment.airline),
+  //               from: {
+  //                 ...segment.from,
+  //                 // Ensure city is a clean string ID
+  //                 city: getCleanId(segment.from.city)
+  //               },
+  //               to: {
+  //                 ...segment.to,
+  //                 // Ensure city is a clean string ID
+  //                 city: getCleanId(segment.to.city)
+  //               }
+  //             };
+  //           });
+  //         }
+  //         return flight;
+  //       });
+
+  //       // After processing, map flights to IDs for the API
+  //       payload.servicesIncluded.flights = payload.servicesIncluded.flights.map((f: any) => f.id);
+  //     }
+
+  //     if (data.offerType === 'flightOnly') {
+  //       // Remove all hotel data for flight-only offers
+  //       delete payload.servicesIncluded.hotel;
+  //     }
+
+  //     // Ensure flight data is present and valid
+  //     if (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length) {
+  //       console.error('Flight data missing for flight-only/full-package offer');
+  //       toast({
+  //         variant: 'error',
+  //         description: 'Flight data is missing.',
+  //       });
+  //     }
+  //   }
+
+  //   // Ensure hotel data is present for hotel-only or full package
+  //   if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
+  //     !payload.servicesIncluded?.hotel?.data) {
+  //     console.error('Hotel data missing for hotel-only/full-package offer');
+  //     toast({
+  //       variant: 'error',
+  //       description: 'Hotel data is missing.',
+  //     });
+  //   }
+
+  //   // Final check to ensure we're not sending objects for city data
+  //   if (payload.servicesIncluded?.flights) {
+  //     for (const flight of payload.servicesIncluded.flights) {
+  //       if (flight.segments) {
+  //         for (const segment of flight.segments) {
+  //           // Final safety check to ensure city data is a string
+  //           if (segment.from?.city && typeof segment.from.city === 'object') {
+  //             segment.from.city = segment.from.city.id || '';
+  //           }
+  //           if (segment.to?.city && typeof segment.to.city === 'object') {
+  //             segment.to.city = segment.to.city.id || '';
+  //           }
+  //         }
+  //       }
+  //     }
+  //   }
+
+  //   return payload;
+  // }
+
+  // Add validation before submission
+  const validateBeforeSubmit = () => {
+    const offerType = form.getValues('offerType');
+    const servicesIncluded = form.getValues('servicesIncluded') || { hotel: { data: null }, flights: [] };
+    const hotel = servicesIncluded?.hotel?.data;
+    const flights = servicesIncluded.flights || [];
+
+    // Hotel validation for hotel-only
+    if (offerType === 'hotelOnly') {
+      if (!hotel) {
         toast({
-          variant: 'error',
-          description: 'A hotel is required for hotel-only offers.',
+          variant: "error",
+          description: "Hotel is required for hotel-only offers",
         });
         return false;
       }
-    } else if (data.offerType === 'flightOnly') {
-      if (!departureFlight) {
-        console.log('Departure flight missing for flight-only offer');
+
+      // Hotel-only offers should not have flight data
+      if (flights && flights.length > 0) {
         toast({
-          variant: 'error',
-          description: 'A departure flight is required for flight-only offers.',
+          variant: "error",
+          description: "Hotel-only offers should not include flight data",
         });
         return false;
       }
-    } else if (data.offerType === 'fullPackage') {
-      const missingRequirements = [];
+    }
 
-      if (!departureFlight) {
-        missingRequirements.push('departure flight');
-      }
-
-      if (!data.servicesIncluded?.hotel?.data) {
-        missingRequirements.push('hotel');
-      }
-
-      if (missingRequirements.length > 0) {
-        console.log('Missing requirements for full package:', missingRequirements);
+    // Flight validation for flight-only
+    if (offerType === 'flightOnly') {
+      // Validate at least one flight exists
+      if (!flights.length || !flights[0]) {
         toast({
-          variant: 'error',
-          description: `A ${missingRequirements.join(' and ')} are required for full-package offers.`,
+          variant: "error",
+          description: "At least one flight is required for flight-only offers",
+        });
+        return false;
+      }
+
+      // Flight-only offers should not have hotel data
+      if (hotel) {
+        toast({
+          variant: "error",
+          description: "Flight-only offers should not include hotel data",
+        });
+        return false;
+      }
+    }
+
+    // Full package validation
+    if (offerType === 'fullPackage') {
+      // Validate hotel exists
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required for full package offers",
+        });
+        return false;
+      }
+
+      // Validate at least one flight exists
+      if (!flights.length || !flights[0]) {
+        toast({
+          variant: "error",
+          description: "At least one flight is required for full package offers",
         });
         return false;
       }
     }
 
     return true;
-  }
+  };
 
-  function prepareOfferPayload(data: any): any {
-    // Make a deep copy to avoid mutation
-    const payload = JSON.parse(JSON.stringify(data));
-
-    // Add images
-    payload.images = imagesId;
-
-    // Clean up based on offer type
-    if (data.offerType === 'hotelOnly') {
-      // Remove all flight data for hotel-only offers
-      delete payload.servicesIncluded.flights;
-
-      // Ensure hotel data is present and valid
-      if (!payload.servicesIncluded?.hotel?.data) {
-        console.error('Hotel data missing for hotel-only offer');
-        toast({
-          variant: 'error',
-          description: 'Hotel data is missing for hotel-only offer.',
-        });
-      }
-    } else if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
-      // Format flight data correctly for API - map to IDs only
-      if (payload.servicesIncluded?.flights?.length) {
-        payload.servicesIncluded.flights = payload.servicesIncluded.flights.map((f: any) => f.id);
-      }
-
-      if (data.offerType === 'flightOnly') {
-        // Remove all hotel data for flight-only offers
-        delete payload.servicesIncluded.hotel;
-      }
-
-      // Ensure flight data is present and valid
-      if (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length) {
-        console.error('Flight data missing for flight-only/full-package offer');
-        toast({
-          variant: 'error',
-          description: 'Flight data is missing.',
-        });
-      }
-    }
-
-    // Ensure hotel data is present for hotel-only or full package
-    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
-      !payload.servicesIncluded?.hotel?.data) {
-      console.error('Hotel data missing for hotel-only/full-package offer');
-      toast({
-        variant: 'error',
-        description: 'Hotel data is missing.',
-      });
-    }
-
-    return payload;
-  }
 
   const onSubmit = async (data: any) => {
-    console.log('onSubmit called with data:', data);
-
-    // Debug logs for hotel data
-    console.log('Hotel data in form:', data.servicesIncluded?.hotel);
-
-    // Check for validation errors
-    const formErrors = form.formState.errors;
-    if (Object.keys(formErrors).length > 0) {
-      console.log('Form has validation errors in onSubmit:', formErrors);
+    // Run additional validations
+    if (!validateBeforeSubmit()) {
       return;
     }
 
-    // First check if data meets basic requirements for the selected offer type
-    if (!validateOfferTypeRequirements(data)) {
-      console.log('validateOfferTypeRequirements failed');
-      return;
+    const { offerType, servicesIncluded } = data;
+
+    // Clean up payload based on offer type
+    if (offerType === "flightOnly") {
+      delete servicesIncluded.hotel;
+    } else if (offerType === "hotelOnly") {
+      delete servicesIncluded.flights;
     }
 
-    try {
-      const existingFlights = form.getValues('servicesIncluded.flights') || [];
-      console.log('Existing flights:', existingFlights);
 
-      // If this is a flight-only or full package offer, ensure we have at least a departure flight
-      if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
-        const hasDepartureFlight = existingFlights.some((f: Flight) => f.flightType === 'departure');
-        console.log('Has departure flight:', hasDepartureFlight);
+    const updatedServicesIncluded = {
+      ...servicesIncluded,
+      flights: servicesIncluded?.flights?.map((f: any) => f.id),
+    };
 
-        if (!hasDepartureFlight) {
-          toast({
-            variant: 'error',
-            description: 'Departure flight is required.'
-          });
-          return;
-        }
+    const { ...rest } = {
+      ...data,
+      servicesIncluded: updatedServicesIncluded,
+    };
 
-        // Check if return flight exists but was accidentally removed in form
-        const returnFlight = existingFlights.find((f: Flight) => f.flightType === 'inbound');
-        if (returnFlight && !data.servicesIncluded.flights.some((f: Flight) => f.flightType === 'inbound')) {
-          // Re-add the return flight that might have been missed
-          data.servicesIncluded.flights.push(returnFlight);
-        }
-      }
+    const payload = {
+      ...rest,
+    };
+    await updateOffer({ id: offer?.id, data: payload });
 
-      // For hotel-only or full package offers, ensure we have hotel data
-      if (data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') {
-        if (!data.servicesIncluded?.hotel?.data) {
-          toast({
-            variant: 'error',
-            description: 'Hotel data is required.'
-          });
-          return;
-        }
-      }
-
-      // Clean data based on offer type
-      const payload = prepareOfferPayload(data);
-
-      // Final check for payload validity
-      if (
-        (data.offerType === 'hotelOnly' && !payload.servicesIncluded?.hotel?.data) ||
-        (data.offerType === 'flightOnly' && (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length)) ||
-        (data.offerType === 'fullPackage' && (!payload.servicesIncluded?.hotel?.data || !payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length))
-      ) {
-        toast({
-          variant: 'error',
-          description: 'Required data is missing for this offer type.'
-        });
-        return;
-      }
-
-      await updateOffer({ id: offerId, data: payload });
-      router.push(`/${locale}/panel/offers/${offerId}`);
-    } catch (error: any) {
-      console.error('Error updating offer:', error);
-      toast({ variant: 'error', description: error?.message || 'Error updating offer.' });
-    }
+    router.push(`/${locale}/panel/offers/${offerId}`);
   };
+
 
   useEffect(() => {
     const subscription = form.watch((values) => {
