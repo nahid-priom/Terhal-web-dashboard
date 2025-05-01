@@ -100,7 +100,7 @@ export default function EditResponseForm({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "", // Assuming airline name is required
-            luggageKG: segment.luggageKG, // Assuming luggageKG is required
+            luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
             from: {
               date: segment.from?.date || "", // Assuming date is required
               hour: segment.from?.hour || "", // Assuming hour is required
@@ -178,7 +178,7 @@ export default function EditResponseForm({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
-                luggageKG: segment.luggageKG,
+                luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -311,7 +311,7 @@ export default function EditResponseForm({
       segmentNumber: index + 1,
       flightNumber: segment.flightNumber || '',
       airline: segment?.airline?.id || '',
-      luggageKG: segment.luggageKG || 0,
+      luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
       from: {
         airport: segment?.from?.airport?.id || null,
         city: segment?.from?.city?.id || '',
@@ -351,7 +351,7 @@ export default function EditResponseForm({
             segmentNumber: index + 1,
             flightNumber: segment.flightNumber || "",
             airline: segment?.airline?.id || "",
-            luggageKG: segment.luggageKG || 0,
+            luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
