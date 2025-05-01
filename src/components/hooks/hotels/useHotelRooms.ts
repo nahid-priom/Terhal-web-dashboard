@@ -58,14 +58,14 @@ export interface IHotelRoomListResponse {
   rooms: IHotelRoom[];
 }
 
-export function useHotelRooms(hotelId: string, checkInDate: string, checkOutDate: string) {
+export function useHotelRooms(hotelId: string, checkInDate: string, checkOutDate: string, isEnabled: boolean = true) {
   const query = useQuery({
     queryKey: ['hotelRooms', hotelId, checkInDate, checkOutDate],
     queryFn: async () => {
       const response = await hotel.getRoomList(hotelId, checkInDate, checkOutDate);
       return extractData<IHotelRoomListResponse>(response);
     },
-    enabled: !!hotelId,
+    enabled: !!hotelId && isEnabled,
   });
 
   return query;

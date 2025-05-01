@@ -5,6 +5,7 @@ import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
+import { Input } from '@/components/common/input';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -15,7 +16,7 @@ interface DrawerProps {
   flights: any[];
   flightLoading: boolean;
   handleSearch?: () => void;
-  onFlightSelect: (flight: any) => void;
+  onFlightSelect: (flight: any, classess: string, luggageCount: number) => void;
 }
 
 const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
@@ -31,11 +32,19 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
   const [hour, setHour] = useState<string>('ALL');
   const [selectedFlight, setSelectedFlight] = useState<any>(null); // State for selected flight
+  const [classess, setClassess] = useState<string>('economic');
+  const [luggageCount, setLuggageCount] = useState<number>(0);
   const t = useTranslations('translations');
 
   const handleSave = () => {
     if (selectedFlight) {
-      onFlightSelect(selectedFlight); // Pass selected flight to parent
+      // Add class and luggage information to the selectedFlight object
+      const flightWithDetails = {
+        ...selectedFlight,
+        class: classess,
+        luggage: luggageCount
+      };
+      onFlightSelect(flightWithDetails, classess, luggageCount); // Pass selected flight with type and luggage to parent
       onClose(false); // Close the drawer
     }
   };
@@ -138,14 +147,57 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
           </div>
 
           {selectedFlight && (
-            <Button
-              type="button"
-              className="w-full"
-              size="xl"
-              onClick={handleSave}
-            >
-              {t('common.buttons.save')}
-            </Button>
+            <div className="mt-4 border-t pt-4">
+              <div className="text-lg font-medium mb-3">Selected Flight</div>
+
+              <div className="mb-4 bg-gray-50 p-4 rounded-lg">
+                <AmadeusAirlineCard
+                  data={selectedFlight}
+                  locale={locale}
+                  isSelected={true}
+                  onClick={() => { }}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#344054]">
+                    {t('components.table.fields.flight_type')}
+                  </label>
+                  <Select value={classess} onValueChange={setClassess}>
+                    <SelectTrigger className="h-14">
+                      <SelectValue placeholder={t('common.buttons.search')} />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white">
+                      <SelectItem value="economic">Economic</SelectItem>
+                      <SelectItem value="business">Business</SelectItem>
+                      <SelectItem value="first_class">First Class</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#344054]">
+                    Luggage Count
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={luggageCount.toString()}
+                    onChange={(e) => setLuggageCount(parseInt(e.target.value) || 0)}
+                    className="h-14"
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                className="w-full"
+                size="xl"
+                onClick={handleSave}
+              >
+                {t('common.buttons.save')}
+              </Button>
+            </div>
           )}
         </div>
       </div>

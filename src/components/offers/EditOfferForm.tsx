@@ -150,6 +150,7 @@ interface Flight {
   flightNumber?: string;
   segments?: FlightSegment[];
   class?: string;
+  baggage?: number;
   carryOnIncluded?: boolean;
   baggageIncluded?: boolean;
   nonExchangeable?: boolean;
@@ -428,6 +429,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           flightNumber: updatedFlight?.flightNumber || '',
           segments: mapSegmentsForSave(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'Economic',
+          baggage: updatedFlight?.luggage || 0,
         };
 
         await updateFlight(flights[editingFlightIndex].id, flightData);
@@ -590,6 +592,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(processedSegments || []),
           class: selectedFlight?.class || 'Economic',
+          baggage: selectedFlight?.luggage || 0,
         }
         : flight,
     );
@@ -601,6 +604,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(processedSegments || []),
         class: selectedFlight?.class || 'Economic',
+        baggage: selectedFlight?.luggage || 0,
       });
     }
 
@@ -913,35 +917,35 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           description: 'Hotel data is missing for hotel-only offer.',
         });
       }
-    } else if (data.offerType === 'flightOnly') {
-      // Remove all hotel data for flight-only offers
-      delete payload.servicesIncluded.hotel;
+    } else if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
+      // Format flight data correctly for API - map to IDs only
+      if (payload.servicesIncluded?.flights?.length) {
+        payload.servicesIncluded.flights = payload.servicesIncluded.flights.map((f: any) => f.id);
+      }
+
+      if (data.offerType === 'flightOnly') {
+        // Remove all hotel data for flight-only offers
+        delete payload.servicesIncluded.hotel;
+      }
 
       // Ensure flight data is present and valid
       if (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length) {
-        console.error('Flight data missing for flight-only offer');
+        console.error('Flight data missing for flight-only/full-package offer');
         toast({
           variant: 'error',
-          description: 'Flight data is missing for flight-only offer.',
+          description: 'Flight data is missing.',
         });
       }
-    } else if (data.offerType === 'fullPackage') {
-      // For full package, ensure both hotel and flight data are present
-      if (!payload.servicesIncluded?.hotel?.data) {
-        console.error('Hotel data missing for full-package offer');
-        toast({
-          variant: 'error',
-          description: 'Hotel data is missing for full-package offer.',
-        });
-      }
+    }
 
-      if (!payload.servicesIncluded?.flights || !payload.servicesIncluded.flights.length) {
-        console.error('Flight data missing for full-package offer');
-        toast({
-          variant: 'error',
-          description: 'Flight data is missing for full-package offer.',
-        });
-      }
+    // Ensure hotel data is present for hotel-only or full package
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
+      !payload.servicesIncluded?.hotel?.data) {
+      console.error('Hotel data missing for hotel-only/full-package offer');
+      toast({
+        variant: 'error',
+        description: 'Hotel data is missing.',
+      });
     }
 
     return payload;

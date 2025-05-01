@@ -145,20 +145,23 @@ export default function CreateResponse({
 
     // Full package validation
     if (offerType === 'fullPackage') {
+
+      // Validate at least one flight exists
+      if (!hotel && !flights.length || !flights[0]) {
+        setTimeout(() => {
+          toast({
+            variant: "error",
+            description: "Hotel And At least one flight is required for full package offers",
+          });
+        }, 3000); // Show this message after 3 seconds
+        return false;
+      }
+
       // Validate hotel exists
       if (!hotel) {
         toast({
           variant: "error",
           description: "Hotel is required for full package offers",
-        });
-        return false;
-      }
-
-      // Validate at least one flight exists
-      if (!flights.length || !flights[0]) {
-        toast({
-          variant: "error",
-          description: "At least one flight is required for full package offers",
         });
         return false;
       }
@@ -433,7 +436,7 @@ export default function CreateResponse({
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
 
-    if (!request?.to?.code) {
+    if (!request?.to?.label) {
       toast({
         variant: "error",
         description: "Destination city is required",
@@ -591,8 +594,8 @@ export default function CreateResponse({
                         locale={locale}
                         startDate={form.watch("startDate") || request?.startDate}
                         endDate={form.watch("endDate") || request?.endDate}
-                        fromCity={request?.from?.code || ""}
-                        toCity={request?.to?.code || ""}
+                        fromCity={request?.from?.label || ""}
+                        toCity={request?.to?.label || ""}
                       />
                       {errors.servicesIncluded?.hotel?.data && (
                         <p className="mt-1 text-xs text-red-500">
