@@ -54,6 +54,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [localHotels] = useState<any[]>([]);
     const [isLocalLoading] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
+    const [hasSelectedRoom, setHasSelectedRoom] = useState<boolean>(false);
     const t = useTranslations('translations');
 
     // Reset selection when the drawer opens or initial selection changes
@@ -63,6 +64,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
             setSelectedIndex(null); // Reset index when drawer opens
             setShowHotelList(false); // Reset to room view when drawer opens
             setExpandedFacilities({}); // Reset expanded facilities
+            setHasSelectedRoom(!!initialSelectedRoom); // Set whether we have an initial selection
         }
     }, [isOpen, initialSelectedRoom]);
 
@@ -70,8 +72,13 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const checkInDate = startDate ? dateFormatter(new Date(startDate)) : '';
     const checkOutDate = endDate ? dateFormatter(new Date(endDate)) : '';
 
-    // Fetch rooms for the selected hotel
-    const { data: roomsData, isLoading, error } = useHotelRooms(hotelId, checkInDate, checkOutDate);
+    // Fetch rooms for the selected hotel only when drawer is open, not showing hotel list, and rooms need to be loaded
+    const { data: roomsData, isLoading, error } = useHotelRooms(
+        hotelId,
+        checkInDate,
+        checkOutDate,
+        isOpen && !showHotelList && !hasSelectedRoom
+    );
 
     console.log(roomsData);
     const handleSelectRoom = (room: IHotelRoom, index: number) => {
@@ -79,9 +86,11 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         if (selectedIndex === index) {
             setSelectedRoom(null);
             setSelectedIndex(null);
+            setHasSelectedRoom(false);
         } else {
             setSelectedRoom(room);
             setSelectedIndex(index);
+            setHasSelectedRoom(true);
         }
     };
 
@@ -97,6 +106,9 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         if (selectedRoom) {
             // Create a complete copy of selectedRoom to ensure all properties are passed
             const roomData = JSON.parse(JSON.stringify(selectedRoom));
+
+            // Set flag to prevent additional API calls
+            setHasSelectedRoom(true);
 
             // Pass the selected room data to the parent component
             onRoomSelect(roomData);
@@ -118,6 +130,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         // Reset selected room and index
         setSelectedRoom(null);
         setSelectedIndex(null);
+        setHasSelectedRoom(false);
 
         // Toggle to hotel list view
         setShowHotelList(true);
