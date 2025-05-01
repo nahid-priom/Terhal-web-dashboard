@@ -24,7 +24,7 @@ export function useHotelSearchBooking() {
     },
     onSuccess: () => {
       // Invalidate relevant queries that might need refreshing after this mutation
-      queryClient.invalidateQueries({ queryKey: ['hotels'] });
+      queryClient.invalidateQueries({ queryKey: ['hotelsBooking'] });
     },
     onError: (error: any) => {
       // Skip showing toast for 404 errors

@@ -30,7 +30,9 @@ export function useFlights() {
   const updateFlight = async (id: string, data: any) => {
     setLoading(true);
     try {
-      await flight.updateFlight(id, data);
+      const response = await flight.updateFlight(id, data);
+      const extractedFlights = extractData<IFlight[]>(response);
+      setFlights(extractedFlights);
     }
     catch (error) {
       console.error(`Failed to fetch airports for :`, error);

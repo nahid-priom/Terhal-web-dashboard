@@ -15,7 +15,7 @@ interface FlightSectionProps {
   title: string; // Explicitly type the title
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  selectedFlight?: { id: string; [key: string]: any }; // Adjust to match the flight data structure
+  selectedFlight?: { id: string;[key: string]: any }; // Adjust to match the flight data structure
   onFlightSelect: (flight: any) => void; // Replace `any` with the proper flight type if available
   flights: any[]; // Replace `any` with the proper flight type if available
   flightLoading: boolean;
@@ -60,7 +60,15 @@ export default function FlightSection({
         flights={flights}
         flightLoading={flightLoading}
         handleSearch={handleSearch}
-        onFlightSelect={onFlightSelect}
+        onFlightSelect={(flight, classess, luggageCount) => {
+          // Add class and luggage information to the flight object if not already present
+          const updatedFlight = {
+            ...flight,
+            class: flight.class || classess,
+            luggage: flight.luggage || luggageCount
+          };
+          onFlightSelect(updatedFlight);
+        }}
         locale={locale}
       />
     </div>

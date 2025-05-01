@@ -350,6 +350,39 @@ export default function RequestDetails({
                 </div>
               </div>
 
+              <div className="mb-6">
+                <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                  {t("components.table.fields.package_type")}
+                </div>
+                <div className="flex gap-3">
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={t("components.table.fields.package")}
+                      message={response?.offerType}
+                    />
+                  </div>
+                </div>
+              </div>
+
+
+              {(response?.offerType === "fullPackage" ||
+                response?.offerType === "hotelOnly") && (
+                  <div className="mb-6">
+                    <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                      {t("components.table.fields.hotel")}
+                    </div>
+                    <div className="w-full lg:w-1/2">
+                      <HotelCard
+                        data={{
+                          data: response?.servicesIncluded?.hotel?.data,
+                          roomType: response?.servicesIncluded?.hotel?.roomType
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+
               {(response?.offerType === "fullPackage" ||
                 response?.offerType === "flightOnly") && (
                   <div className="mb-6">
@@ -450,6 +483,7 @@ export default function RequestDetails({
                             </div>
                           </div>
 
+
                           <div className="px-3 py-4">
                             {flight.segments.map((segment: any, index: any) => (
                               <React.Fragment key={index}>
@@ -520,36 +554,8 @@ export default function RequestDetails({
                   </div>
                 )}
 
-              <div className="mb-6">
-                <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                  {t("components.table.fields.package_type")}
-                </div>
-                <div className="flex gap-3">
-                  <div className="w-full lg:w-1/4">
-                    <RequestInfoCard
-                      title={t("components.table.fields.package")}
-                      message={response?.offerType}
-                    />
-                  </div>
-                </div>
-              </div>
 
-              {(response?.offerType === "fullPackage" ||
-                response?.offerType === "hotelOnly") && (
-                  <div className="mb-6">
-                    <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
-                      {t("components.table.fields.hotel")}
-                    </div>
-                    <div className="w-full lg:w-1/2">
-                      <HotelCard
-                        data={{
-                          data: response?.servicesIncluded?.hotel?.data,
-                          roomType: response?.servicesIncluded?.hotel?.roomType
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
+
 
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">

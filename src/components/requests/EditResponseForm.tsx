@@ -1,6 +1,6 @@
 "use client";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Check, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
@@ -9,7 +9,6 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/common/button";
 import { Checkbox } from "@/components/common/checkbox";
 import { Input } from "@/components/common/input";
-import SelectOption from "@/components/common/selectOption";
 import { toast } from "@/components/hooks/common/use-toast";
 import { useFlights } from "@/components/hooks/flights/useFlights";
 import { useHotels } from "@/components/hooks/hotels/useHotels";
@@ -22,8 +21,6 @@ import { dateFormatter } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
 import HotelSection from "@/components/offers/HotelSection";
-import HotelCard from "@/components/unauth/common/HotelCard";
-
 import { Form } from "../common/form";
 import { Label } from "../common/label";
 import { Departure, Edit as EditIcon, Return } from "../icons";
@@ -535,7 +532,7 @@ export default function EditResponseForm({
 
   // Add hotel search function
   const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
-    if (!offer?.to?.code) {
+    if (!offer?.to?.label) {
       toast({
         variant: "error",
         description: "Destination city is required",
@@ -647,7 +644,7 @@ export default function EditResponseForm({
                     </Label>
                   </div>
 
-                  {selectedHotel ? (
+                  {/* {selectedHotel ? (
                     <div className="mb-4">
                       <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
                         <div className="text-lg font-semibold text-[#497D83]">
@@ -686,7 +683,7 @@ export default function EditResponseForm({
                         </Button>
                       </div>
                     </div>
-                  )}
+                  )} */}
 
                   <HotelSection
                     title={t("components.table.fields.hotel")}
@@ -700,8 +697,8 @@ export default function EditResponseForm({
                     locale={locale}
                     startDate={new Date(offer?.startDate || "")}
                     endDate={new Date(offer?.endDate || "")}
-                    fromCity={offer?.from?.code}
-                    toCity={offer?.to?.code}
+                    fromCity={offer?.from?.label}
+                    toCity={offer?.to?.label}
                   />
                 </div>
               </div>
