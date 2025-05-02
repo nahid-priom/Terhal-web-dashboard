@@ -192,7 +192,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 </div>
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
-                    Luggage (KG)
+                    Luggage Count
                   </label>
                   <Input
                     type="number"
