@@ -71,7 +71,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       ),
       hotel: Yup.object().shape({
         data: Yup.string().optional(),
-        roomDetails: Yup.object().optional(),
+        room: Yup.object().optional(),
       }),
     }),
   });

@@ -101,6 +101,34 @@ export default function CreateOfferForm(props: any) {
     getCities('both');
   }, []);
 
+  // Add effect to reset hotel selection when destination or dates change
+  useEffect(() => {
+    const fromCode = form.watch('fromCode');
+    const toCode = form.watch('toCode');
+    const startDate = form.watch('startDate');
+    const endDate = form.watch('endDate');
+
+    // Check if these values have changed from their previous values
+    if (
+      (prevFromCodeRef.current !== null && prevFromCodeRef.current !== fromCode) ||
+      (prevToCodeRef.current !== null && prevToCodeRef.current !== toCode) ||
+      (prevStartDateRef.current !== null && prevStartDateRef.current !== startDate) ||
+      (prevEndDateRef.current !== null && prevEndDateRef.current !== endDate)
+    ) {
+      console.log('Destination or dates changed, resetting hotel selection');
+      // Reset the hotel selection
+      setSelectedHotel(null);
+
+      // Clear hotel data from the form
+      form.setValue('servicesIncluded.hotel', { data: '' }, { shouldValidate: false });
+    }
+
+    // Update refs with current values
+    prevFromCodeRef.current = fromCode;
+    prevToCodeRef.current = toCode;
+    prevStartDateRef.current = startDate;
+    prevEndDateRef.current = endDate;
+  }, [form.watch('fromCode'), form.watch('toCode'), form.watch('startDate'), form.watch('endDate')]);
 
   const MAX_FILE_SIZE_MB = 2;
 
@@ -330,7 +358,7 @@ export default function CreateOfferForm(props: any) {
     // Store complete room details if available
     if (hotel.roomDetails) {
       // Save the room details to use in API submission
-      (form.setValue as any)('servicesIncluded.hotel.roomDetails', hotel.roomDetails);
+      (form.setValue as any)('servicesIncluded.hotel.room', hotel.roomDetails);
     }
   }, [form]);
 
@@ -478,6 +506,8 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
+    console.log('data', data);
+
     try {
       // Store city labels
       const fromLabel = fromCityLabel || data.fromCode;
@@ -500,10 +530,10 @@ export default function CreateOfferForm(props: any) {
       if (!data?.servicesIncluded?.hotel?.data) {
         delete data?.servicesIncluded.hotel;
       }
-      // Make sure to keep roomDetails if they exist
-      else if (data?.servicesIncluded?.hotel?.roomDetails) {
-        // Ensure the roomDetails are included in the payload
-        console.log('Room details being sent:', data.servicesIncluded.hotel.roomDetails);
+      // Make sure to keep room if they exist
+      else if (data?.servicesIncluded?.hotel?.room) {
+        // Ensure the room are included in the payload
+        console.log('Room details being sent:', data.servicesIncluded.hotel.room);
       }
 
       if (data.offerType === 'hotelOnly') {
@@ -514,6 +544,7 @@ export default function CreateOfferForm(props: any) {
       }
 
       const payload = { ...data, images: avatars };
+      console.log('payload', payload);
       await createOffer.mutateAsync(payload);
 
       router.push(`/${locale}/panel/offers`);

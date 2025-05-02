@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { Button } from '@/components/common/button';
 import { Departure, Plus, Return } from '@/components/icons';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
+import { useTranslations } from 'next-intl';
 
 const AmadeusFlightDrawer = dynamic(
   () => import('@/components/offers/AmadeusFlightDrawer'),
@@ -36,6 +37,9 @@ export default function FlightSection({
   type,
   locale,
 }: FlightSectionProps) {
+  const t = useTranslations('translations');
+
+
   return (
     <div>
       <div className="my-4 flex items-center justify-between">
@@ -49,7 +53,7 @@ export default function FlightSection({
           onClick={() => setIsOpen(true)}
         >
           <Plus />
-          Add Flight
+          {t("common.buttons.addFlight")}
         </Button>
       </div>
       {selectedFlight && <AmadeusAirlineCard locale={locale} key={selectedFlight.id} data={selectedFlight} />}

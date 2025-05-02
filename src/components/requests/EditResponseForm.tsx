@@ -119,7 +119,7 @@ export default function EditResponseForm({
         })),
         hotel: {
           data: offer?.servicesIncluded?.hotel?.data?.id,
-          roomType: offer?.servicesIncluded?.hotel?.roomType,
+          room: offer?.servicesIncluded?.hotel?.room,
         },
       },
     },
@@ -132,7 +132,7 @@ export default function EditResponseForm({
         // For initial render, set selectedHotel directly from offer data
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          roomType: offer.servicesIncluded.hotel.roomType || "single"
+          room: offer.servicesIncluded.hotel.room
         });
       }
 
@@ -197,7 +197,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              roomType: currentValues.servicesIncluded?.hotel?.roomType || offer?.servicesIncluded?.hotel?.roomType,
+              room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.room,
             },
           },
         });
@@ -599,7 +599,9 @@ export default function EditResponseForm({
 
     // Update form with selected hotel data
     form.setValue('servicesIncluded.hotel.data', hotel.id);
-    form.setValue('servicesIncluded.hotel.roomType', hotel.roomDetails?.roomName || hotel.roomType || "single");
+    if (hotel.roomDetails) {
+      form.setValue('servicesIncluded.hotel.room', hotel.roomDetails);
+    }
   };
 
   return (
@@ -610,7 +612,7 @@ export default function EditResponseForm({
           onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-            <div>Edit Response</div>
+            <div>{t("components.table.fields.edit_response")}</div>
 
             <div className="flex gap-3">
               <Button

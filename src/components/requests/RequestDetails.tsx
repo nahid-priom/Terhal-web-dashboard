@@ -375,7 +375,7 @@ export default function RequestDetails({
                       <HotelCard
                         data={{
                           data: response?.servicesIncluded?.hotel?.data,
-                          roomType: response?.servicesIncluded?.hotel?.roomType
+                          room: response?.servicesIncluded?.hotel?.room
                         }}
                       />
                     </div>

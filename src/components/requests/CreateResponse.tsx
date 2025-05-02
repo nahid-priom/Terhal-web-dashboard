@@ -213,7 +213,7 @@ export default function CreateResponse({
         ...servicesIncluded,
         hotel: servicesIncluded.hotel ? {
           data: servicesIncluded.hotel?.data,
-          roomType: servicesIncluded.hotel?.roomType || "single",
+          room: servicesIncluded.hotel?.room
         } : undefined,
         flights: servicesIncluded.flights || [],
       },
@@ -508,8 +508,7 @@ export default function CreateResponse({
     // Store complete room details if available
     if (hotel.roomDetails) {
       // Use type assertion to bypass TypeScript errors
-      (form.setValue as any)('servicesIncluded.hotel.roomDetails', hotel.roomDetails);
-      form.setValue('servicesIncluded.hotel.roomType', hotel.roomDetails.roomName || "single");
+      (form.setValue as any)('servicesIncluded.hotel.room', hotel.roomDetails);
     }
   };
 
