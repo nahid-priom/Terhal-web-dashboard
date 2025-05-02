@@ -42,7 +42,7 @@ const CreateResponseSchema = () =>
           then: (schema) => schema.required('Hotel is required'),
           otherwise: (schema) => schema.optional(),
         }),
-        roomType: Yup.string().optional(),
+        room: Yup.object().optional(),
       }),
       flights: Yup.array().of(
         Yup.object().shape({

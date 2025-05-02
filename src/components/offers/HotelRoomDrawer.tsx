@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/common/button';
@@ -54,31 +54,117 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [localHotels] = useState<any[]>([]);
     const [isLocalLoading] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
-    const [hasSelectedRoom, setHasSelectedRoom] = useState<boolean>(false);
     const t = useTranslations('translations');
 
-    // Reset selection when the drawer opens or initial selection changes
-    useEffect(() => {
-        if (isOpen) {
-            setSelectedRoom(initialSelectedRoom || null);
-            setSelectedIndex(null); // Reset index when drawer opens
-            setShowHotelList(false); // Reset to room view when drawer opens
-            setExpandedFacilities({}); // Reset expanded facilities
-            setHasSelectedRoom(!!initialSelectedRoom); // Set whether we have an initial selection
-        }
-    }, [isOpen, initialSelectedRoom]);
-
-    // Format dates for API
+    // Format dates for API - move this before the useHotelRooms hook
     const checkInDate = startDate ? dateFormatter(new Date(startDate)) : '';
     const checkOutDate = endDate ? dateFormatter(new Date(endDate)) : '';
 
     // Fetch rooms for the selected hotel only when drawer is open, not showing hotel list, and rooms need to be loaded
-    const { data: roomsData, isLoading, error } = useHotelRooms(
+    const { data: roomsData, isLoading, error, refetch: refetchRooms } = useHotelRooms(
         hotelId,
         checkInDate,
         checkOutDate,
-        isOpen && !showHotelList && !hasSelectedRoom
+        isOpen && !showHotelList
     );
+
+    // Dedicated function to force room refresh when needed
+    const forceRoomRefresh = () => {
+        if (hotelId && !showHotelList) {
+            console.log('Forcing room refresh for hotel:', hotelId);
+            refetchRooms();
+        }
+    };
+
+    // Additional effect to fetch rooms when hotel changes
+    useEffect(() => {
+        // Always refresh rooms when hotelId changes or when the view changes from hotel list to room list
+        if (hotelId && !showHotelList) {
+            console.log('Hotel ID changed or view changed, fetching rooms for:', hotelId);
+            forceRoomRefresh();
+        }
+    }, [hotelId, showHotelList]);
+
+    // References to track previous values for change detection
+    const prevFromCityRef = useRef(fromCity);
+    const prevToCityRef = useRef(toCity);
+    const prevStartDateRef = useRef(startDate);
+    const prevEndDateRef = useRef(endDate);
+
+    // Main useEffect for managing drawer state
+    useEffect(() => {
+        if (isOpen) {
+            console.log('Room drawer opened for hotel:', hotelId, 'name:', hotelName, 'showHotelList:', showHotelList);
+
+            // Important: Reset UI state when drawer opens based on available data
+
+            // Case 1: We have a hotel ID - show room list
+            if (hotelId && hotelId !== '') {
+                console.log('Valid hotel ID detected - showing room list view');
+                setShowHotelList(false);
+                setSelectedRoom(initialSelectedRoom || null);
+                setSelectedIndex(null);
+                setExpandedFacilities({});
+            }
+            // Case 2: No hotel ID - show hotel list
+            else {
+                console.log('No hotel ID detected - showing hotel list view');
+                setShowHotelList(true);
+                setSelectedRoom(null);
+                setSelectedIndex(null);
+            }
+        }
+    }, [isOpen, hotelId, hotelName, initialSelectedRoom]);
+
+    // Separate useEffect to detect changes to destination/dates
+    useEffect(() => {
+        if (isOpen) {
+            // Only reset if there are actual changes to destination or dates
+            const fromCityChanged = fromCity !== prevFromCityRef.current;
+            const toCityChanged = toCity !== prevToCityRef.current;
+            const startDateChanged = !startDate !== !prevStartDateRef.current ||
+                (startDate && prevStartDateRef.current &&
+                    new Date(startDate).getTime() !== new Date(prevStartDateRef.current).getTime());
+            const endDateChanged = !endDate !== !prevEndDateRef.current ||
+                (endDate && prevEndDateRef.current &&
+                    new Date(endDate).getTime() !== new Date(prevEndDateRef.current).getTime());
+
+            if (fromCityChanged || toCityChanged || startDateChanged || endDateChanged) {
+                console.log('Destination or dates changed - resetting selection and showing hotel list');
+                setSelectedRoom(null);
+                setSelectedIndex(null);
+                setShowHotelList(true);
+            }
+
+            // Update refs with current values
+            prevFromCityRef.current = fromCity;
+            prevToCityRef.current = toCity;
+            prevStartDateRef.current = startDate;
+            prevEndDateRef.current = endDate;
+        }
+    }, [isOpen, fromCity, toCity, startDate, endDate]);
+
+    // Add log statements to track room data
+    useEffect(() => {
+        if (roomsData) {
+            console.log('Room data loaded:', {
+                hotelId,
+                roomCount: roomsData.rooms?.length || 0,
+                checkInDate,
+                checkOutDate,
+                showHotelList
+            });
+        }
+    }, [roomsData, hotelId, checkInDate, checkOutDate, showHotelList]);
+
+    // Clear hotel data when drawer closes completely
+    useEffect(() => {
+        if (!isOpen) {
+            // Clear all hotel-related state when drawer closes
+            setShowHotelList(false);
+            // We don't need to clear hotels here as parent component will handle it
+        }
+    }, [isOpen]);
 
     console.log(roomsData);
     const handleSelectRoom = (room: IHotelRoom, index: number) => {
@@ -86,11 +172,9 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         if (selectedIndex === index) {
             setSelectedRoom(null);
             setSelectedIndex(null);
-            setHasSelectedRoom(false);
         } else {
             setSelectedRoom(room);
             setSelectedIndex(index);
-            setHasSelectedRoom(true);
         }
     };
 
@@ -106,9 +190,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         if (selectedRoom) {
             // Create a complete copy of selectedRoom to ensure all properties are passed
             const roomData = JSON.parse(JSON.stringify(selectedRoom));
-
-            // Set flag to prevent additional API calls
-            setHasSelectedRoom(true);
 
             // Pass the selected room data to the parent component
             onRoomSelect(roomData);
@@ -130,33 +211,55 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         // Reset selected room and index
         setSelectedRoom(null);
         setSelectedIndex(null);
-        setHasSelectedRoom(false);
 
         // Toggle to hotel list view
         setShowHotelList(true);
 
-        // Reset page to 1 when loading the hotel list
-        if (handleHotelSearch) {
-            handleHotelSearch('', 1);
-        }
+        // Do not reload hotel list when navigating back to hotels
+        // We're using dontAutoSearch=true in the HotelDrawer to prevent automatic API calls
     };
 
     // Handle hotel selection from hotel drawer
     const handleHotelSelect = (hotel: any) => {
+        console.log('HotelRoomDrawer: Hotel selected:', hotel.id, hotel.name);
+
+        // First call parent's onHotelSelect to update parent state with new hotel
         if (onHotelSelect) {
+            console.log('HotelRoomDrawer: Calling parent onHotelSelect with:', hotel.id);
             onHotelSelect(hotel);
+
+            // Close the modal after selecting hotel to let parent reopen with new hotel
+            // This is the most reliable approach as the parent is expecting this behavior
+            console.log('HotelRoomDrawer: Closing drawer to let parent reopen with new hotel data');
+            onClose(false);
+        } else {
+            // Fallback behavior if no parent handler - try to handle internally
+            // This is less reliable but might work in some cases
+            console.log('HotelRoomDrawer: No parent handler, attempting internal fallback');
+            setShowHotelList(false);
+
+            // Force room refresh after a short delay
+            setTimeout(() => {
+                if (hotel && hotel.id) {
+                    console.log('HotelRoomDrawer: Fallback - refreshing rooms for hotel:', hotel.id);
+                    forceRoomRefresh();
+                }
+            }, 100);
         }
-        setShowHotelList(false);
     };
 
     // Local implementation of handleSearch when no external handler provided
     const localHandleSearch = async (query?: string, page?: number) => {
         if (handleHotelSearch) {
-            return handleHotelSearch(query, page);
+            // Only perform actual search when query is provided
+            if (query) {
+                console.log('Performing hotel search for query:', query);
+                return handleHotelSearch(query, page);
+            }
+            return [];
         }
 
-        // Fallback behavior - just close and return to parent
-        setShowHotelList(false);
+        // Fallback behavior - just close drawer
         onClose(false);
         return [];
     };
@@ -165,7 +268,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         return null;
     }
 
-    // Show Hotel List when back is clicked
+    // Show Hotel List when needed
     if (showHotelList) {
         return (
             <HotelDrawer
@@ -177,16 +280,13 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                 hotels={hotels.length > 0 ? hotels : localHotels}
                 isLoading={isHotelsLoading || isLocalLoading}
                 handleSearch={handleHotelSearch || localHandleSearch}
-                onHotelSelect={(hotel) => {
-                    // Reset any previous room selection when a new hotel is selected
-                    setSelectedRoom(null);
-                    setSelectedIndex(null);
-                    handleHotelSelect(hotel);
-                }}
+                onHotelSelect={handleHotelSelect} // Use the simplified direct method
                 startDate={startDate}
                 endDate={endDate}
                 fromCity={fromCity}
                 toCity={toCity}
+                initialShowHotelsMode={true}
+                dontAutoSearch={true}
             />
         );
     }
@@ -226,18 +326,41 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
                         {/* Search bar and loading state */}
                         <div className="mb-6">
-                            <h3 className="mb-3 text-base font-medium">Available Rooms</h3>
+                            <h3 className="mb-3 text-base font-medium">{t("components.table.fields.available_rooms")}</h3>
+
                             {isLoading ? (
                                 <div className="flex h-32 items-center justify-center">
                                     <Spinner />
                                 </div>
                             ) : error ? (
                                 <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-                                    <p>Error loading rooms. Please try again later.</p>
+                                    <p className="mb-2 font-medium">Error loading rooms</p>
+                                    <p className="mb-3">There was a problem loading room data</p>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => refetchRooms()}
+                                            className="rounded bg-red-100 px-3 py-1 text-sm text-red-700 hover:bg-red-200"
+                                        >
+                                            {t("components.table.fields.try_again")}
+                                        </button>
+                                        <button
+                                            onClick={handleBack}
+                                            className="rounded bg-gray-100 px-3 py-1 text-sm text-gray-700 hover:bg-gray-200"
+                                        >
+                                            {t("components.table.fields.change_hotel")}
+                                        </button>
+                                    </div>
                                 </div>
                             ) : !roomsData || roomsData.rooms.length === 0 ? (
                                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
-                                    <p>No rooms available for the selected dates.</p>
+                                    <p className="mb-2 font-medium">No rooms available</p>
+                                    <p className="mb-3">Try selecting a different hotel or changing your dates</p>
+                                    <button
+                                        onClick={handleBack}
+                                        className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-700 hover:bg-amber-200"
+                                    >
+                                        {t("components.table.fields.change_hotel")}
+                                    </button>
                                 </div>
                             ) : (
                                 <div className="h-[60vh] overflow-auto">
@@ -251,8 +374,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     }`}
                                                 onClick={() => handleSelectRoom(room, index)}
                                             >
-                                                <div className="flex flex-col sm:flex-row">
-                                                    <div className="mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 sm:mr-4 relative">
+                                                <div className="flex flex-col sm:flex-row gap-3">
+                                                    <div className="mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 relative">
                                                         {room.photos && room.photos.length > 0 ? (
                                                             <>
                                                                 <img
@@ -260,11 +383,10 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     alt={room.roomName}
                                                                     className="h-full w-full object-cover"
                                                                 />
-
                                                             </>
                                                         ) : (
                                                             <div className="flex h-full w-full items-center justify-center bg-gray-100">
-                                                                <span className="text-gray-400">No image available</span>
+                                                                <span className="text-gray-400">{t("components.table.fields.no_image_available")}</span>
                                                             </div>
                                                         )}
                                                     </div>
@@ -272,15 +394,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                         <h4 className="mb-2 text-lg font-medium text-[#1A1A1E]">{room.roomName}</h4>
 
                                                         <div className="mb-3 flex flex-wrap gap-2">
-
                                                             {room.isRefundable && (
                                                                 <span className="rounded-full bg-green-100 px-2 py-1 text-xs text-green-700">
-                                                                    Refundable
+                                                                    {t("components.table.fields.refundable")}
                                                                 </span>
                                                             )}
                                                             {room.isBestDeal && (
                                                                 <span className="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-700">
-                                                                    Best Deal
+                                                                    {t("components.table.fields.best_deal")}
                                                                 </span>
                                                             )}
                                                             {room.roomSize && (
@@ -323,14 +444,11 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         type="button"
                                                                         className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
                                                                     >
-                                                                        {expandedFacilities[index] ? "Show less" : `See all ${room.facilities.length} facilities`}
+                                                                        {expandedFacilities[index] ? t("components.table.fields.show_less") : `See all ${room.facilities.length} facilities`}
                                                                     </button>
                                                                 )}
                                                             </div>
                                                         )}
-
-
-
                                                     </div>
                                                 </div>
                                             </div>
@@ -339,27 +457,27 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                 </div>
                             )}
                         </div>
-                    </div>
 
-                    <div className="mt-4 flex gap-4">
-                        <Button
-                            type="button"
-                            className="w-1/2"
-                            size="xl"
-                            variant="outline"
-                            onClick={handleBack}
-                        >
-                            {t('common.buttons.back')}
-                        </Button>
-                        <Button
-                            type="button"
-                            className="w-1/2"
-                            size="xl"
-                            disabled={!selectedRoom}
-                            onClick={handleSave}
-                        >
-                            {t('common.buttons.save')}
-                        </Button>
+                        <div className="mt-4 flex gap-4">
+                            <Button
+                                type="button"
+                                className="w-1/2"
+                                size="xl"
+                                variant="outline"
+                                onClick={handleBack}
+                            >
+                                {t('common.buttons.back')}
+                            </Button>
+                            <Button
+                                type="button"
+                                className="w-1/2"
+                                size="xl"
+                                disabled={!selectedRoom}
+                                onClick={handleSave}
+                            >
+                                {t('common.buttons.save')}
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </div>

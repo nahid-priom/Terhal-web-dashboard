@@ -362,7 +362,7 @@ export default function OfferDetails({
                   <HotelCard
                     data={{
                       data: offer?.servicesIncluded?.hotel?.data,
-                      roomType: offer?.servicesIncluded?.hotel?.roomType
+                      room: offer?.servicesIncluded?.hotel?.room
                     }}
                   />
                 </div>
@@ -464,7 +464,7 @@ export default function OfferDetails({
                               </div>
                               <div className="text-sm font-medium text-[#353535]">
                                 {flight?.segments[0]?.luggageKG}
-                                KG
+
                               </div>
                             </div>
                           </div>

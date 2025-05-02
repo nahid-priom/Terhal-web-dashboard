@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import ReactStars from 'react-stars';
 import { Search, X } from 'lucide-react';
 
@@ -17,6 +17,8 @@ import { Input } from '@/components/common/input';
  *    - The user clicks the Search button (calls handleSearch with query and page=1)
  *    - The user clicks the Load More button (calls handleSearch with query and incremented page)
  * 4. The parent component must implement handleSearch to perform the actual API calls
+ * 5. The component maintains all loaded hotels until the drawer is completely closed
+ * 6. When navigating back from room selection, no new API calls are made
  */
 interface HotelDrawerProps {
     isOpen: boolean;
@@ -32,6 +34,8 @@ interface HotelDrawerProps {
     endDate?: Date;
     fromCity?: string;
     toCity?: string;
+    initialShowHotelsMode?: boolean;
+    dontAutoSearch?: boolean;
 }
 
 
@@ -47,52 +51,167 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     endDate,
     fromCity,
     toCity,
+    initialShowHotelsMode,
+    dontAutoSearch,
 }) => {
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [selectedHotel, setSelectedHotel] = useState<any>(null);
     const [page, setPage] = useState<number>(1);
-    const [lastLoadedPage, setLastLoadedPage] = useState<number>(1);
+    const [highestLoadedPage, setHighestLoadedPage] = useState<number>(1);
     const [allHotels, setAllHotels] = useState<any[]>([]);
     const [showSearchInput, setShowSearchInput] = useState<boolean>(false);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
+    const prevIsOpenRef = useRef<boolean>(false);
+    const currentSearchQueryRef = useRef<string>('');
+    const isBackNavigationRef = useRef<boolean>(false);
+    const hasInitialDataRef = useRef<boolean>(false);
+    const didInitialRender = useRef<boolean>(false);
     const t = useTranslations('translations');
 
-    // Reset state when drawer opens/closes
+    // When hotel list is initially shown and we're coming back from room selection,
+    // we want to automatically show hotels without making a new API call
+    useEffect(() => {
+        // Only auto-show hotels if not prevented by dontAutoSearch
+        if (isOpen && isBackNavigationRef.current && hasInitialDataRef.current && !dontAutoSearch) {
+            setHasSearched(true); // Mark as searched without making API call
+        } else if (isOpen && dontAutoSearch) {
+            // Force hasSearched to false when dontAutoSearch is true
+            setHasSearched(false);
+        }
+    }, [isOpen, dontAutoSearch]);
+
+    // Add debug log when drawer opens
     useEffect(() => {
         if (isOpen) {
-            if (!hasSearched) {
-                // Only reset if this is a fresh open, not a back navigation
-                setPage(1);
-                setLastLoadedPage(1);
-                setAllHotels(hotels);
-            }
-        } else {
-            setSearchQuery(''); // Reset search query when drawer closes
-            setShowSearchInput(false); // Also hide search input when closed
-            // Don't reset pages or hotels when closing to maintain state
+            console.log('HotelDrawer values:', {
+                fromCity,
+                toCity,
+                startDate: startDate instanceof Date ? startDate.toISOString() : startDate,
+                endDate: endDate instanceof Date ? endDate.toISOString() : endDate
+            });
         }
-    }, [isOpen, hotels, hasSearched]);
+    }, [isOpen, fromCity, toCity, startDate, endDate]);
 
-    // Update allHotels when new hotels are received after search
+    // Store previous values to detect real changes
+    const prevFromCityValueRef = useRef(fromCity);
+    const prevToCityValueRef = useRef(toCity);
+    const prevStartDateValueRef = useRef(startDate);
+    const prevEndDateValueRef = useRef(endDate);
+
+    // Update the useEffect to only reset on actual changes
     useEffect(() => {
+        if (isOpen && prevIsOpenRef.current) {
+            // Only reset if there are actual changes to destination or dates
+            const fromCityChanged = fromCity !== prevFromCityValueRef.current;
+            const toCityChanged = toCity !== prevToCityValueRef.current;
+
+            // Convert dates to timestamps for comparison to handle different date objects with same value
+            const startDateChanged = startDate && prevStartDateValueRef.current &&
+                (new Date(startDate).getTime() !== new Date(prevStartDateValueRef.current).getTime());
+            const endDateChanged = endDate && prevEndDateValueRef.current &&
+                (new Date(endDate).getTime() !== new Date(prevEndDateValueRef.current).getTime());
+
+            if (fromCityChanged || toCityChanged || startDateChanged || endDateChanged) {
+                // Reset hotel selection when destination or dates change
+                console.log('Destination or dates actually changed in HotelDrawer, resetting selection');
+                setSelectedHotel(null);
+                setPage(1);
+                setHighestLoadedPage(1);
+                setAllHotels([]);
+                setHasSearched(false);
+
+                // Also reset the current search query
+                currentSearchQueryRef.current = '';
+                isBackNavigationRef.current = false;
+                hasInitialDataRef.current = false;
+            }
+
+            // Update refs with current values
+            prevFromCityValueRef.current = fromCity;
+            prevToCityValueRef.current = toCity;
+            prevStartDateValueRef.current = startDate;
+            prevEndDateValueRef.current = endDate;
+        }
+    }, [isOpen, fromCity, toCity, startDate, endDate]);
+
+    // Reset state ONLY when drawer closes completely and opens again
+    // This ensures we keep state during back navigation from room selection
+    useEffect(() => {
+        // If drawer was closed and now opens for the first time
+        if (!prevIsOpenRef.current && isOpen && !didInitialRender.current) {
+            // Reset everything to initial state
+            setPage(1);
+            setHighestLoadedPage(1);
+            setAllHotels(hotels);
+            setSearchQuery('');
+            setShowSearchInput(false);
+            // Always start with hasSearched=false
+            setHasSearched(false);
+            setSelectedHotel(null);
+            currentSearchQueryRef.current = '';
+            isBackNavigationRef.current = false;
+            hasInitialDataRef.current = false;
+            didInitialRender.current = true;
+        }
+        // If drawer was closed completely and reopens later (not back navigation)
+        else if (!prevIsOpenRef.current && isOpen && !isBackNavigationRef.current) {
+            // Reset everything to initial state
+            setPage(1);
+            setHighestLoadedPage(1);
+            setAllHotels(hotels);
+            setSearchQuery('');
+            setShowSearchInput(false);
+            // Always start with hasSearched=false
+            setHasSearched(false);
+            setSelectedHotel(null);
+            currentSearchQueryRef.current = '';
+            hasInitialDataRef.current = false;
+        }
+        // If drawer is already open (coming back from room selection)
+        else if (isOpen && isBackNavigationRef.current && hasInitialDataRef.current) {
+            // If initialShowHotelsMode is true, force "Show Hotels" initial mode
+            if (initialShowHotelsMode || dontAutoSearch) {
+                setHasSearched(false);
+            } else {
+                // Just set hasSearched to true to show the hotel list without API calls
+                setHasSearched(true);
+            }
+        }
+
+        // Update the ref to track drawer state changes
+        prevIsOpenRef.current = isOpen;
+    }, [isOpen, hotels, initialShowHotelsMode, dontAutoSearch]);
+
+    // Update allHotels when new hotels are received after search or load more
+    useEffect(() => {
+        // Skip this effect if we don't have new hotels
         if (hotels.length === 0) return;
+
+        // Skip updating hotel list when coming back from room selection
+        if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
+            return;
+        }
 
         if (page === 1) {
             // For a fresh search, replace all hotels
             setAllHotels(hotels);
-            setLastLoadedPage(1);
+            setHighestLoadedPage(1);
+            hasInitialDataRef.current = true;
         } else if (hotels.length > 0) {
             // Append new hotels to existing ones for pagination
             setAllHotels(prevHotels => {
                 // Check if the new hotels are different to avoid duplicates
                 const existingIds = new Set(prevHotels.map(h => h.id));
                 const newHotels = hotels.filter(h => !existingIds.has(h.id));
-                setLastLoadedPage(page);
+                if (page > highestLoadedPage) {
+                    setHighestLoadedPage(page);
+                }
+                hasInitialDataRef.current = true;
                 return [...prevHotels, ...newHotels];
             });
         }
-    }, [hotels, page]);
+    }, [hotels, page, highestLoadedPage, allHotels.length]);
 
     const toggleFacilities = (index: number, event: React.MouseEvent) => {
         event.stopPropagation();
@@ -104,43 +223,80 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleSave = () => {
         if (selectedHotel) {
+            // Flag that we're going to room selection,
+            // so when coming back we know it's a back navigation
+            isBackNavigationRef.current = true;
+
+            // Clear any UI reset flags that might interfere with room display
+            hasInitialDataRef.current = true;
+
+            // Call the hotel selection handler
             onHotelSelect(selectedHotel);
-            // onClose(false);
+
+            // Don't reset state here to preserve it when user navigates back
+            console.log('Selected hotel for room selection, transitioning to room view...');
         }
     };
 
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = () => {
         if (handleSearch) {
-            setPage(1);
-            setLastLoadedPage(1);
-            setHasSearched(true);
             // Use format "City label + search query" when search query is provided
             // If no search query is entered, just use the city name
             const finalSearchQuery = searchQuery
                 ? `${toCity} ${searchQuery}`
                 : toCity || '';
 
+            // Only reset pagination if the search query has changed
+            if (finalSearchQuery !== currentSearchQueryRef.current) {
+                setPage(1);
+                setHighestLoadedPage(1);
+                currentSearchQueryRef.current = finalSearchQuery;
+                isBackNavigationRef.current = false; // This is a new search, not back navigation
+            }
+
+            // Explicitly set hasSearched when user clicks Search
+            setHasSearched(true);
             handleSearch(finalSearchQuery, 1);
         }
     };
 
     // Function to show hotels without dates
     const handleShowHotels = () => {
-        if (handleSearch) {
-            setPage(1);
-            setLastLoadedPage(1);
+        // If we already have hotels from a back navigation, just show them
+        if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
             setHasSearched(true);
+            return;
+        }
+
+        // Otherwise make an API call if handleSearch is available
+        if (handleSearch) {
             const finalSearchQuery = toCity || '';
+
+            // Only reset pagination if the search query has changed
+            if (finalSearchQuery !== currentSearchQueryRef.current) {
+                setPage(1);
+                setHighestLoadedPage(1);
+                currentSearchQueryRef.current = finalSearchQuery;
+                isBackNavigationRef.current = false;
+            }
+
+            // Explicitly set hasSearched when user clicks Show Hotels
+            setHasSearched(true);
             handleSearch(finalSearchQuery, 1);
+        } else {
+            // Just mark as searched without making API call
+            setHasSearched(true);
         }
     };
 
     // This function is ONLY called when the load more button is clicked
     const handleLoadMore = () => {
-        const nextPage = lastLoadedPage + 1;
-        setPage(nextPage);
         if (handleSearch) {
+            // Calculate the next page to load based on the highest page already loaded
+            const nextPage = highestLoadedPage + 1;
+            setPage(nextPage);
+
             // Use format "City label + search query" when search query is provided
             // If no search query is entered, just use the city name
             const finalSearchQuery = searchQuery
@@ -219,7 +375,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 <div className="flex h-full flex-col justify-between p-6">
                     <div>
                         <div className="mb-4 flex items-center justify-between">
-                            <div className="text-lg font-medium">Search Hotels</div>
+                            <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
                                 onClick={() => onClose(false)}
                                 className="rounded-full p-1 hover:bg-gray-100"
@@ -231,31 +387,44 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                         {/* Trip info summary */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
+                            {/* Console log moved outside of JSX */}
                             <div className="mb-2 flex justify-between">
-                                <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.from')}</div>
-                                    <div className="font-medium">{fromCity || 'From'}</div>
-                                </div>
-                                <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.to')}</div>
-                                    <div className="font-medium">{toCity || 'To'}</div>
-                                </div>
+                                {fromCity && (
+                                    <div>
+                                        <div className="text-sm text-gray-500">{t('components.table.fields.from')}</div>
+                                        <div className="font-medium">{fromCity}</div>
+                                    </div>
+                                )}
+                                {toCity && (
+                                    <div>
+                                        <div className="text-sm text-gray-500">{t('components.table.fields.to')}</div>
+                                        <div className="font-medium">{toCity}</div>
+                                    </div>
+                                )}
                             </div>
                             <div className="flex justify-between">
                                 <div>
                                     <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
                                     <div className="font-medium">
-                                        {startDate && startDate instanceof Date && !isNaN(startDate.getTime())
-                                            ? startDate.toLocaleDateString()
-                                            : 'Select date'}
+                                        {startDate ? (
+                                            startDate instanceof Date && !isNaN(startDate.getTime())
+                                                ? startDate.toLocaleDateString()
+                                                : typeof startDate === 'string'
+                                                    ? new Date(startDate).toLocaleDateString()
+                                                    : 'Select date'
+                                        ) : 'Select date'}
                                     </div>
                                 </div>
                                 <div>
                                     <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
                                     <div className="font-medium">
-                                        {endDate && endDate instanceof Date && !isNaN(endDate.getTime())
-                                            ? endDate.toLocaleDateString()
-                                            : 'Select date'}
+                                        {endDate ? (
+                                            endDate instanceof Date && !isNaN(endDate.getTime())
+                                                ? endDate.toLocaleDateString()
+                                                : typeof endDate === 'string'
+                                                    ? new Date(endDate).toLocaleDateString()
+                                                    : 'Select date'
+                                        ) : 'Select date'}
                                     </div>
                                 </div>
                             </div>
@@ -264,18 +433,18 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         {/* Search and Hotel List Section */}
                         <div className="mb-6">
                             <div className="mb-4 flex items-center justify-between">
-                                <h3 className="text-base font-medium">Hotels</h3>
+                                <h3 className="text-base font-medium">{t("components.table.fields.hotels")}</h3>
                                 <button
                                     type="button"
                                     className="text-sm font-medium text-[#5E9EA6]"
                                     onClick={() => setShowSearchInput(!showSearchInput)}
                                 >
-                                    {showSearchInput ? "Hide Search" : "Search by Name"}
+                                    {showSearchInput ? t("components.table.fields.hide_search") : t("components.table.fields.search_by_name")}
                                 </button>
                             </div>
 
                             {/* Initial Show Hotels button */}
-                            {!showSearchInput && (
+                            {!showSearchInput && !hasSearched && (
                                 <div className="mb-4">
                                     <Button
                                         type="button"
@@ -285,7 +454,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         disabled={isLoading}
                                         className="w-full"
                                     >
-                                        Show Hotels
+                                        {t("components.table.fields.show_hotels")}
                                     </Button>
                                 </div>
                             )}
@@ -296,7 +465,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div className="relative">
                                         <Input
                                             type="text"
-                                            placeholder="Search hotels..."
+                                            placeholder={t("components.table.fields.search_hotels")}
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             className="pr-10"
@@ -318,7 +487,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             disabled={isLoading}
                                             className="w-full"
                                         >
-                                            Search
+                                            {t("common.buttons.search")}
                                         </Button>
                                     </div>
                                 </div>
@@ -341,10 +510,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                             ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
                                                             : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                             }`}
-                                                        onClick={() => setSelectedHotel(hotel)}
+                                                        onClick={() => {
+                                                            setSelectedHotel(hotel);
+                                                            // Auto-save after a brief delay to show selection
+                                                            setTimeout(() => {
+                                                                if (hotel) {
+                                                                    console.log('Auto-saving hotel selection:', hotel.id);
+                                                                    // Flag that we're going to room selection
+                                                                    isBackNavigationRef.current = true;
+                                                                    hasInitialDataRef.current = true;
+                                                                    // Call the hotel selection handler
+                                                                    onHotelSelect(hotel);
+                                                                }
+                                                            }, 300);
+                                                        }}
                                                     >
-                                                        <div className="flex flex-col sm:flex-row">
-                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 sm:mr-4 relative">
+                                                        <div className="flex flex-col gap-3 sm:flex-row">
+                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative">
                                                                 <img
                                                                     src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
                                                                     alt={hotel.name}
@@ -401,8 +583,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                                     className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
                                                                                 >
                                                                                     {expandedFacilities[index]
-                                                                                        ? "Show less"
-                                                                                        : `See all ${[...(hotel.amenities || []), ...(hotel.facilities || [])].length} items`}
+                                                                                        ? t("components.table.fields.show_less")
+                                                                                        : ` ${t("components.table.fields.see_all")} ${[...(hotel.amenities || []), ...(hotel.facilities || [])].length} ${t("components.table.fields.items")}`}
                                                                                 </button>
                                                                             )}
                                                                         </div>
@@ -428,7 +610,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                         disabled={isLoading}
                                                         className="w-full"
                                                     >
-                                                        {isLoading ? <Spinner /> : "Load More"}
+                                                        {isLoading ? <Spinner /> : t("components.table.fields.load_more")}
                                                     </Button>
                                                 </div>
                                             )}
@@ -436,7 +618,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     ) : (
                                         <div className="flex h-[60vh] items-center justify-center text-center">
                                             <div className="text-lg font-medium text-gray-600">
-                                                {hasSearched ? "No hotels found" : "Search or click 'Show Hotels' to view available options"}
+                                                {hasSearched ? t("components.table.fields.no_hotels_found") : t("components.table.fields.search_or_click_show_hotels")}
                                             </div>
                                         </div>
                                     )}

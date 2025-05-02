@@ -58,22 +58,10 @@ export default function AmadeusAirlineCard({
     if (typeof cityData === 'object' && !Array.isArray(cityData)) {
       // Arabic localization
       if (locale === 'ar') {
-        // Try all possible Arabic name keys
         if (cityData.labelAr) return cityData.labelAr;
-        if (cityData.nameAr) return cityData.nameAr;
-        if (cityData.name_ar) return cityData.name_ar;
-        // Fall back to non-Arabic keys
-        if (cityData.name) return cityData.name;
-        if (cityData.label) return cityData.label;
       }
-      // English/Default localization
       else {
-        // Try all possible English name keys
         if (cityData.label) return cityData.label;
-        if (cityData.name) return cityData.name;
-        if (cityData.labelEn) return cityData.labelEn;
-        if (cityData.nameEn) return cityData.nameEn;
-        if (cityData.name_en) return cityData.name_en;
       }
 
       // If it's an object but we couldn't find a name key, 
@@ -132,10 +120,10 @@ export default function AmadeusAirlineCard({
           </div>
         )}
 
-        {luggage && (
+        {(luggage || data?.segments?.[0]?.luggageKG) && (
           <div className="flex items-center gap-1">
-            <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.baggage')}:</span>
-            <span className="text-xs text-[#5D5D5D]">{typeof luggage === 'number' ? `${luggage} KG` : luggage}</span>
+            <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.luggage')}:</span>
+            <span className="text-xs text-[#5D5D5D]">{typeof luggage === 'number' ? `${luggage} Count` : luggage}  {data?.segments?.[0]?.luggageKG && `(${data?.segments?.[0]?.luggageKG} KG)`}</span>
           </div>
         )}
       </div>

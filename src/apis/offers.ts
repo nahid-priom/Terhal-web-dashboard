@@ -233,7 +233,6 @@ export interface IOfferDetail {
     }>;
     activities: Array<string>;
     hotel: {
-      roomType: string;
       data: {
         id: string;
         name: string;
@@ -262,6 +261,7 @@ export interface IOfferDetail {
         starRating: number;
         roomType: string;
       };
+      room: any;
     };
   };
 }
