@@ -460,8 +460,8 @@
           "items": "items",
           "facilities": "Facilities",
           "all_images_of_room": "All Images of Room",
-          "luggage": "Luggage"
-         
+          "luggage": "Luggage",
+          "count": "Count"
 
         },
         "emptyMessage": "No data available"

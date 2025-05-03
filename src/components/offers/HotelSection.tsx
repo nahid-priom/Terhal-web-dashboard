@@ -241,7 +241,7 @@ export default function HotelSection({
 
             {selectedHotel && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, room: selectedHotel.room }} />
+                    <HotelCard data={{ data: selectedHotel, room: selectedHotel.room || selectedHotel.roomDetails }} />
                 </div>
             )}
 

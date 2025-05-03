@@ -123,7 +123,10 @@ export default function AmadeusAirlineCard({
         {(luggage || data?.segments?.[0]?.luggageKG) && (
           <div className="flex items-center gap-1">
             <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.luggage')}:</span>
-            <span className="text-xs text-[#5D5D5D]">{typeof luggage === 'number' ? `${luggage} Count` : luggage}  {data?.segments?.[0]?.luggageKG && `(${data?.segments?.[0]?.luggageKG} KG)`}</span>
+            <span className="text-xs text-[#5D5D5D]">
+              {luggage ? (typeof luggage === 'number' ? `${luggage} Count` : luggage)
+                : data?.segments?.[0]?.luggageKG ? `${data.segments[0].luggageKG} Count` : ''}
+            </span>
           </div>
         )}
       </div>

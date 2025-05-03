@@ -512,17 +512,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                             }`}
                                                         onClick={() => {
                                                             setSelectedHotel(hotel);
-                                                            // Auto-save after a brief delay to show selection
-                                                            setTimeout(() => {
-                                                                if (hotel) {
-                                                                    console.log('Auto-saving hotel selection:', hotel.id);
-                                                                    // Flag that we're going to room selection
-                                                                    isBackNavigationRef.current = true;
-                                                                    hasInitialDataRef.current = true;
-                                                                    // Call the hotel selection handler
-                                                                    onHotelSelect(hotel);
-                                                                }
-                                                            }, 300);
                                                         }}
                                                     >
                                                         <div className="flex flex-col gap-3 sm:flex-row">
