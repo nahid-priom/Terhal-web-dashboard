@@ -458,7 +458,8 @@
           "items": "عناصر",
           "facilities": "المرافق",
           "all_images_of_room": "جميع صور الغرفة",
-          "luggage": "وزن الأمتعة"
+          "luggage": "وزن الأمتعة",
+          "count": "عدد"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       },

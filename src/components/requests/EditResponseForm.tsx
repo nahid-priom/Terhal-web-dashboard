@@ -332,6 +332,22 @@ export default function EditResponseForm({
   const handleEditFlight = async (index: number) => {
     setEditingFlightIndex(index);
     setIsFlightModalOpen(true);
+
+    // Ensure the flight to edit has baggage value and class set correctly
+    if (flights[index]) {
+      // If the flight has segments with luggageKG value, use that
+      const luggage = flights[index]?.segments?.[0]?.luggageKG ?? 0;
+
+      // Create a new flight object with the updated luggage value
+      flights[index] = {
+        ...flights[index],
+        luggage
+      } as any; // Use type assertion to avoid TypeScript error
+      if (flights[index]) {
+        flights[index].class = flights[index].class || 'economic';
+      }
+    }
+
     if (flights) {
       await amadeusSearch(flights[index]?.flightType);
     }
@@ -351,7 +367,7 @@ export default function EditResponseForm({
             segmentNumber: index + 1,
             flightNumber: segment.flightNumber || "",
             airline: segment?.airline?.id || "",
-            luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+            luggageKG: updatedFlight?.luggage || 0,
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -409,6 +425,7 @@ export default function EditResponseForm({
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
     const flights = servicesIncluded.flights || [];
+    const roundTrip = request?.roundTrip;
 
     // Hotel validation for hotel-only
     if (offerType === 'hotelOnly') {
@@ -471,8 +488,7 @@ export default function EditResponseForm({
         return false;
       }
 
-      // If round trip is required check for request.roundTrip if needed
-      const roundTrip = request?.roundTrip;
+      // Only validate return flight if roundTrip is true
       if (roundTrip && !flights.some(flight => flight.flightType === 'inbound')) {
         toast({
           variant: "error",
@@ -725,7 +741,7 @@ export default function EditResponseForm({
                             </div>
                           </div>
                         )}
-                        {flight.flightType === "inbound" && (
+                        {flight.flightType === "inbound" && request?.roundTrip && (
                           <div className="flex items-center gap-2">
                             <Return />
                             <div className="text-2xl font-semibold text-[#497D83]">
@@ -741,7 +757,10 @@ export default function EditResponseForm({
                           <EditIcon />
                         </div>
                       </div>
-                      <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
+                      {/* Only render return flight card if roundTrip is true */}
+                      {(flight.flightType !== "inbound" || request?.roundTrip) && (
+                        <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -763,24 +782,26 @@ export default function EditResponseForm({
                   )}
 
                   {!flights?.some(flight => flight.flightType === 'departure') &&
-                    !flights?.some(flight => flight.flightType === 'inbound') && (
+                    !flights?.some(flight => flight.flightType === 'inbound') &&
+                    request?.roundTrip && (
                       <div className="my-3 h-px w-full bg-[#497D83]"></div>
                     )}
 
-                  {!flights?.some(flight => flight.flightType === 'inbound') && (
-                    <FlightSection
-                      title={t('components.table.fields.return')}
-                      isOpen={isReturnModalOpen}
-                      setIsOpen={setIsReturnModalOpen}
-                      selectedFlight={selectedReturnFlight}
-                      onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
-                      flights={amadeusReturnFlights}
-                      flightLoading={flightLoading}
-                      handleSearch={returnAmadeusSearch}
-                      type="return"
-                      locale={locale}
-                    />
-                  )}
+                  {!flights?.some(flight => flight.flightType === 'inbound') &&
+                    request?.roundTrip && (
+                      <FlightSection
+                        title={t('components.table.fields.return')}
+                        isOpen={isReturnModalOpen}
+                        setIsOpen={setIsReturnModalOpen}
+                        selectedFlight={selectedReturnFlight}
+                        onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
+                        flights={amadeusReturnFlights}
+                        flightLoading={flightLoading}
+                        handleSearch={returnAmadeusSearch}
+                        type="return"
+                        locale={locale}
+                      />
+                    )}
                 </div>
 
                 {isFlightModalOpen && editingFlightIndex !== null && (

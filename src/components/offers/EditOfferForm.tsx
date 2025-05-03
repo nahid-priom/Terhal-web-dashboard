@@ -275,6 +275,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   });
   const isFirstRender = useRef(true);
 
+  // Add a state to track initial form loading
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
   useEffect(() => {
     getCategories();
 
@@ -404,7 +407,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         });
       }
 
-
       // Get current form values to preserve any unsaved changes
       const currentValues = form.getValues();
 
@@ -462,10 +464,26 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           })),
           hotel: {
             data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
+            room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.room,
           },
         },
       });
 
+      // Initialize the previous hotel values reference
+      previousHotelValuesRef.current = {
+        toCode: offer?.to?.code || '',
+        startDate: offer?.startDate || null,
+        endDate: offer?.endDate || null
+      };
+
+      // Update the previous values reference
+      previousValuesRef.current = {
+        toCode: offer?.to?.code,
+        originalToCode: offer?.to?.code // Store the original destination code
+      };
+
+      // Mark that initial load is complete
+      setIsInitialLoad(false);
     }
   }, [offer, selectedHotel]);
 
@@ -1146,6 +1164,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const endDateCurrent = form.watch("endDate");
     const offerType = form.watch("offerType");
 
+    // Skip if we're still in initial loading phase
+    if (isInitialLoad) {
+      return;
+    }
+
     // Skip first render where we're just initializing the form
     if (isFirstRender.current) {
       return;
@@ -1156,9 +1179,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const { toCode: prevToCode, startDate: prevStartDate, endDate: prevEndDate } = previousHotelValuesRef.current;
 
       // Check if any relevant value changed
-      const toCodeChanged = toCodeCurrent !== prevToCode && toCodeCurrent;
-      const startDateChanged = startDateCurrent !== prevStartDate && startDateCurrent;
-      const endDateChanged = endDateCurrent !== prevEndDate && endDateCurrent;
+      const toCodeChanged = toCodeCurrent !== prevToCode && toCodeCurrent && prevToCode;
+      const startDateChanged = startDateCurrent !== prevStartDate && startDateCurrent && prevStartDate;
+      const endDateChanged = endDateCurrent !== prevEndDate && endDateCurrent && prevEndDate;
 
       if (toCodeChanged || startDateChanged || endDateChanged) {
         // Clear hotel selection
@@ -1186,14 +1209,19 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         endDate: endDateCurrent
       };
     }
-  }, [form.watch('toCode'), form.watch('startDate'), form.watch('endDate')]);
+  }, [form.watch('toCode'), form.watch('startDate'), form.watch('endDate'), isInitialLoad]);
 
-  // Keep this existing useEffect for the toCode tracking
+  // Keep this existing useEffect for the toCode tracking but add isInitialLoad check
   useEffect(() => {
     const toCodeCurrent = form.watch("toCode");
     const toCodePrevious = previousValuesRef.current.toCode;
     const originalToCode = previousValuesRef.current.originalToCode;
     const offerType = form.watch("offerType");
+
+    // Skip if we're still in initial loading phase
+    if (isInitialLoad) {
+      return;
+    }
 
     // Only proceed if we have a current destination and it's different from the original
     if (toCodeCurrent && originalToCode && toCodeCurrent !== originalToCode) {
@@ -1235,7 +1263,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     // Always update the current toCode reference
     previousValuesRef.current.toCode = toCodeCurrent;
-  }, [form.watch('toCode')]);
+  }, [form.watch('toCode'), isInitialLoad]);
 
   if (!offer) {
     return <div>Loading...</div>;
