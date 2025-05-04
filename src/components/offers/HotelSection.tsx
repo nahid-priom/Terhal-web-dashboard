@@ -5,11 +5,13 @@ import { Button } from '@/components/common/button';
 import { Buliding, Plus, Edit } from '@/components/icons';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
+import { useTranslations } from 'next-intl';
 
 const HotelDrawer = dynamic(
     () => import('@/components/offers/HotelDrawer'),
     {
         ssr: false,
+        loading: () => <div>Loading...</div>,
     },
 );
 
@@ -118,6 +120,25 @@ export default function HotelSection({
         }
     }, [hotels]);
 
+    // Reset hotel state when search parameters change
+    useEffect(() => {
+        // Reset accumulated hotels and search state
+        accumulatedHotels.current = [];
+        setLocalHotels([]);
+        currentPage.current = 1;
+        lastSearchParamsRef.current = null;
+
+        // Clear selected hotel if it exists
+        if (selectedHotel) {
+            onHotelSelect(null);
+        }
+
+        // Close the modal if it's open
+        if (isOpen) {
+            // setIsOpen(false);
+        }
+    }, [fromCity, toCity, startDate, endDate]);
+
     // Add debugging console log
     useEffect(() => {
         if (isOpen) {
@@ -144,6 +165,19 @@ export default function HotelSection({
             setIsRoomModalOpen(false);
         }
     }, [fromCity, toCity, startDate, endDate]);
+
+    // Add useEffect to handle modal state changes
+    useEffect(() => {
+        if (isOpen) {
+            console.log('Hotel modal opened');
+            // Reset local hotels when modal opens
+            setLocalHotels([]);
+            // Reset accumulated hotels
+            accumulatedHotels.current = [];
+            // Reset current page
+            currentPage.current = 1;
+        }
+    }, [isOpen]);
 
     const handleHotelSelection = (hotel: any) => {
         console.log('HotelSection: Hotel selected', hotel);
@@ -188,6 +222,7 @@ export default function HotelSection({
 
     // Handle the modal close event
     const handleModalClose = (open: boolean) => {
+        // Always update the parent's isOpen state
         setIsOpen(open);
 
         // When the modal is closed completely, clear all hotel history and reset to initial state
@@ -209,6 +244,8 @@ export default function HotelSection({
     };
 
     console.log('selectedHotel', selectedHotel)
+    const t = useTranslations('translations');
+
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
@@ -220,13 +257,13 @@ export default function HotelSection({
                 {!selectedHotel ? (
 
                     <Button
-                        className="flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
                         type="button"
                         onClick={() => setIsOpen(true)}
                     >
 
                         <Plus />
-                        Add Hotel
+
+                        {t('common.buttons.addHotel')}
 
                     </Button>
                 ) : (
@@ -246,21 +283,23 @@ export default function HotelSection({
             )}
 
             {/* Hotel selection drawer */}
-            <HotelDrawer
-                isOpen={isOpen}
-                onClose={handleModalClose}
-                hotels={localHotels}
-                isLoading={isLoading}
-                handleSearch={handleSearchWithAccumulation}
-                onHotelSelect={handleHotelSelection}
-                locale={locale}
-                startDate={startDate instanceof Date ? startDate : startDate ? new Date(startDate) : undefined}
-                endDate={endDate instanceof Date ? endDate : endDate ? new Date(endDate) : undefined}
-                fromCity={fromCity}
-                toCity={toCity}
-                initialShowHotelsMode={true}
-                dontAutoSearch={true}
-            />
+            {isOpen && (
+                <HotelDrawer
+                    isOpen={isOpen}
+                    onClose={handleModalClose}
+                    hotels={localHotels}
+                    isLoading={isLoading}
+                    handleSearch={handleSearchWithAccumulation}
+                    onHotelSelect={handleHotelSelection}
+                    locale={locale}
+                    startDate={startDate instanceof Date ? startDate : startDate ? new Date(startDate) : undefined}
+                    endDate={endDate instanceof Date ? endDate : endDate ? new Date(endDate) : undefined}
+                    fromCity={fromCity}
+                    toCity={toCity}
+                    initialShowHotelsMode={true}
+                    dontAutoSearch={true}
+                />
+            )}
 
             {/* Room selection drawer - shown after hotel is selected */}
             {selectedHotel && (
@@ -273,7 +312,7 @@ export default function HotelSection({
                         }
                         setIsRoomModalOpen(open);
                     }}
-                    title="Select Room"
+                    title={`${t('components.table.fields.selectRoom')}`}
                     hotelId={selectedHotel.id}
                     hotelName={selectedHotel.name}
                     startDate={startDate}

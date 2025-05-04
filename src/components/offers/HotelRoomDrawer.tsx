@@ -334,8 +334,10 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                 </div>
                             ) : error ? (
                                 <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-                                    <p className="mb-2 font-medium">Error loading rooms</p>
-                                    <p className="mb-3">There was a problem loading room data</p>
+                                    <p className="mb-2 font-medium">{t('components.table.fields.error_loading_rooms')}</p>
+                                    <p className="mb-3">
+                                        {t('components.table.fields.error_loading_room_data')}
+                                    </p>
                                     <div className="flex gap-2">
                                         <button
                                             onClick={() => refetchRooms()}
@@ -353,8 +355,10 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                 </div>
                             ) : !roomsData || roomsData.rooms.length === 0 ? (
                                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
-                                    <p className="mb-2 font-medium">No rooms available</p>
-                                    <p className="mb-3">Try selecting a different hotel or changing your dates</p>
+                                    <p className="mb-2 font-medium">{t('components.table.fields.no_rooms_available')}</p>
+                                    <p className="mb-3">
+                                        {t('components.table.fields.try_selecting_different_hotel_or_changing_dates')}
+                                    </p>
                                     <button
                                         onClick={handleBack}
                                         className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-700 hover:bg-amber-200"
@@ -444,7 +448,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         type="button"
                                                                         className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
                                                                     >
-                                                                        {expandedFacilities[index] ? t("components.table.fields.show_less") : `See all ${room.facilities.length} facilities`}
+                                                                        {expandedFacilities[index] ? t("components.table.fields.show_less") : `${t('components.table.fields.see_all')} ${room.facilities.length} ${t('components.table.fields.facilities')}`}
                                                                     </button>
                                                                 )}
                                                             </div>

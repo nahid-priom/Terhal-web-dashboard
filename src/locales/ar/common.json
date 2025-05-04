@@ -33,6 +33,7 @@
         "respondToIt": "الرد عليه",
         "responseToRequest": "الرد على الطلب",
         "addFlight": "إضافة رحلة",
+        "addHotel": "إضافة فندق",
         "searchByAmadeus": "البحث بواسطة أميادوس",
         "editList": "تعديل القائمة",
         "show_all_photos": "عرض جميع الصور",
@@ -453,6 +454,7 @@
           "try_again": "حاول مرة أخرى",
           "error_loading_rooms": "خطأ في تحميل الغرف",
           "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",
+          "try_selecting_different_hotel_or_changing_dates": "حاول اختيار فندق مختلف أو تغيير التاريخ",
           "available_rooms": "الغرف المتاحة",
           "see_all": "عرض جميع",
           "items": "عناصر",
@@ -466,7 +468,8 @@
           "no_flight_found": "لا يوجد رحلات متاحة، يرجى تغيير المدة المطلوبة",
           "economic": "اقتصادي",
           "business": "عائلي",
-          "first_class": "فاخر"
+          "first_class": "فاخر",
+          "selectRoom": "اختر الغرفة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       },

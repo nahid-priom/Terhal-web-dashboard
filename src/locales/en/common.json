@@ -33,6 +33,7 @@
         "respondToIt": "Respond to it",
         "responseToRequest": "Response to Request",
         "addFlight": "Add Flight",
+        "addHotel": "Add Hotel",
         "searchByAmadeus": "Search with Amadeus",
         "editList": "Edit List",
         "show_all_photos": "Show All Photos",
@@ -455,6 +456,7 @@
           "try_again": "Try again",
           "error_loading_rooms": "Error loading rooms",
           "error_loading_room_data": "There was a problem loading room data",
+          "try_selecting_different_hotel_or_changing_dates": "Try selecting a different hotel or changing your dates",
           "available_rooms": "Available Rooms",
           "see_all": "See all",
           "items": "items",
@@ -468,8 +470,8 @@
           "no_flight_found": "No Flight Found, please change your date range",
           "economic": "Economic",
           "business": "Business",
-          "first_class": "First Class"
-
+          "first_class": "First Class",
+          "selectRoom": "Select Room"
         },
         "emptyMessage": "No data available"
       },

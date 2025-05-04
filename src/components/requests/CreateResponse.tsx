@@ -667,8 +667,8 @@ export default function CreateResponse({
                               setIsDepartureModalOpen(true);
                             }}
                           >
-                            {t("common.buttons.addFlight")}
                             <Plus />
+                            {t("common.buttons.addFlight")}
                           </Button>
                         </div>
                         {selectedDepartureFlight && (
@@ -681,6 +681,7 @@ export default function CreateResponse({
                         {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
                           <p className="mb-3 text-xs text-red-500">
                             Departure flight is required
+
                           </p>
                         )}
 
@@ -717,7 +718,6 @@ export default function CreateResponse({
                             </div>
 
                             <Button
-                              className="flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
                               type="button"
                               onClick={() => setIsReturnModalOpen(true)}
                               disabled={!selectedDepartureFlight}

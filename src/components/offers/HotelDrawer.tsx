@@ -51,7 +51,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     endDate,
     fromCity,
     toCity,
-    initialShowHotelsMode,
+    // initialShowHotelsMode,
     dontAutoSearch,
 }) => {
     const [searchQuery, setSearchQuery] = useState<string>('');
@@ -67,6 +67,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const isBackNavigationRef = useRef<boolean>(false);
     const hasInitialDataRef = useRef<boolean>(false);
     const didInitialRender = useRef<boolean>(false);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
     const t = useTranslations('translations');
 
     // When hotel list is initially shown and we're coming back from room selection,
@@ -113,18 +114,22 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 (new Date(endDate).getTime() !== new Date(prevEndDateValueRef.current).getTime());
 
             if (fromCityChanged || toCityChanged || startDateChanged || endDateChanged) {
-                // Reset hotel selection when destination or dates change
-                console.log('Destination or dates actually changed in HotelDrawer, resetting selection');
+                // Reset ALL state when destination or dates change
+                console.log('Destination or dates changed in HotelDrawer, resetting all state');
                 setSelectedHotel(null);
                 setPage(1);
                 setHighestLoadedPage(1);
                 setAllHotels([]);
                 setHasSearched(false);
+                setSearchQuery('');
+                setShowSearchInput(false);
+                setExpandedFacilities({});
 
-                // Also reset the current search query
+                // Reset all refs
                 currentSearchQueryRef.current = '';
                 isBackNavigationRef.current = false;
                 hasInitialDataRef.current = false;
+                didInitialRender.current = false;
             }
 
             // Update refs with current values
@@ -138,50 +143,41 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // Reset state ONLY when drawer closes completely and opens again
     // This ensures we keep state during back navigation from room selection
     useEffect(() => {
-        // If drawer was closed and now opens for the first time
-        if (!prevIsOpenRef.current && isOpen && !didInitialRender.current) {
+        // When drawer closes, reset everything
+        if (prevIsOpenRef.current && !isOpen) {
+            setPage(1);
+            setHighestLoadedPage(1);
+            setAllHotels([]);
+            setSearchQuery('');
+            setShowSearchInput(false);
+            setHasSearched(false);
+            setSelectedHotel(null);
+            setExpandedFacilities({});
+            currentSearchQueryRef.current = '';
+            isBackNavigationRef.current = false;
+            hasInitialDataRef.current = false;
+            didInitialRender.current = false;
+        }
+        // When drawer opens
+        else if (!prevIsOpenRef.current && isOpen) {
             // Reset everything to initial state
             setPage(1);
             setHighestLoadedPage(1);
-            setAllHotels(hotels);
+            setAllHotels([]);
             setSearchQuery('');
             setShowSearchInput(false);
-            // Always start with hasSearched=false
             setHasSearched(false);
             setSelectedHotel(null);
+            setExpandedFacilities({});
             currentSearchQueryRef.current = '';
             isBackNavigationRef.current = false;
             hasInitialDataRef.current = false;
             didInitialRender.current = true;
         }
-        // If drawer was closed completely and reopens later (not back navigation)
-        else if (!prevIsOpenRef.current && isOpen && !isBackNavigationRef.current) {
-            // Reset everything to initial state
-            setPage(1);
-            setHighestLoadedPage(1);
-            setAllHotels(hotels);
-            setSearchQuery('');
-            setShowSearchInput(false);
-            // Always start with hasSearched=false
-            setHasSearched(false);
-            setSelectedHotel(null);
-            currentSearchQueryRef.current = '';
-            hasInitialDataRef.current = false;
-        }
-        // If drawer is already open (coming back from room selection)
-        else if (isOpen && isBackNavigationRef.current && hasInitialDataRef.current) {
-            // If initialShowHotelsMode is true, force "Show Hotels" initial mode
-            if (initialShowHotelsMode || dontAutoSearch) {
-                setHasSearched(false);
-            } else {
-                // Just set hasSearched to true to show the hotel list without API calls
-                setHasSearched(true);
-            }
-        }
 
         // Update the ref to track drawer state changes
         prevIsOpenRef.current = isOpen;
-    }, [isOpen, hotels, initialShowHotelsMode, dontAutoSearch]);
+    }, [isOpen]);
 
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
@@ -293,6 +289,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // This function is ONLY called when the load more button is clicked
     const handleLoadMore = () => {
         if (handleSearch) {
+            // Store current scroll position
+            const scrollContainer = scrollContainerRef.current;
+            const scrollHeight = scrollContainer?.scrollHeight || 0;
+            const scrollTop = scrollContainer?.scrollTop || 0;
+
             // Calculate the next page to load based on the highest page already loaded
             const nextPage = highestLoadedPage + 1;
             setPage(nextPage);
@@ -303,7 +304,20 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 ? `${toCity} ${searchQuery}`
                 : toCity || '';
 
+            // After new hotels are loaded, restore scroll position
+            const restoreScroll = () => {
+                if (scrollContainer) {
+                    const newScrollHeight = scrollContainer.scrollHeight;
+                    const scrollDiff = newScrollHeight - scrollHeight;
+                    scrollContainer.scrollTop = scrollTop + scrollDiff;
+                }
+            };
+
+            // Call handleSearch and restore scroll position after new hotels are loaded
             handleSearch(finalSearchQuery, nextPage);
+
+            // Since handleSearch is void, we'll use a small delay to ensure DOM has updated
+            setTimeout(restoreScroll, 100);
         }
     };
 
@@ -499,7 +513,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div className="h-[60vh] overflow-auto">
+                                <div ref={scrollContainerRef} className="h-[60vh] overflow-auto">
                                     {filteredHotels.length > 0 ? (
                                         <>
                                             <div className="space-y-4">
@@ -617,7 +631,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="mt-4">
+                        <div className="my-4">
                             <Button
                                 type="button"
                                 className="w-full"
