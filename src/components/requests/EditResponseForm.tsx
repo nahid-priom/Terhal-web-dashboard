@@ -128,6 +128,18 @@ export default function EditResponseForm({
 
   useEffect(() => {
     if (offer) {
+      // Initialize selected flights from offer data
+      const flights = offer?.servicesIncluded?.flights || [];
+      const departureFlight = flights.find(f => f.flightType === 'departure');
+      const returnFlight = flights.find(f => f.flightType === 'inbound');
+
+      if (departureFlight) {
+        setSelectedDepartureFlight(departureFlight);
+      }
+      if (returnFlight) {
+        setSelectedReturnFlight(returnFlight);
+      }
+
       // First initialize selectedHotel if it exists in the offer
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         // For initial render, set selectedHotel directly from offer data
@@ -357,7 +369,7 @@ export default function EditResponseForm({
     }
   };
 
-  const handleFlightSave = async (updatedFlight: any) => {
+  const handleFlightSave = async (updatedFlight: any, classess: string = 'economic', luggageCount: number = 0) => {
     try {
       delete updatedFlight.id;
       if (
@@ -371,7 +383,7 @@ export default function EditResponseForm({
             segmentNumber: index + 1,
             flightNumber: segment.flightNumber || "",
             airline: segment?.airline?.id || "",
-            luggageKG: updatedFlight?.luggage || 0,
+            luggageKG: luggageCount,
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -385,7 +397,7 @@ export default function EditResponseForm({
               hour: segment?.to?.hour || "",
             },
             durationMinutes: segment.durationMinutes || 0,
-            class: segment?.class || "",
+            class: classess,
           }));
 
         // Update only the departure flight
@@ -393,7 +405,8 @@ export default function EditResponseForm({
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
-          class: updatedFlight?.class || "Economic",
+          class: classess,
+          luggage: luggageCount,
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
@@ -817,7 +830,10 @@ export default function EditResponseForm({
                     position={locale === "ar" ? "left" : "right"}
                     flights={amadeusFlights}
                     flightLoading={flightLoading}
-                    onFlightSelect={handleFlightSave}
+                    onFlightSelect={(flight: any) => handleFlightSave(flight, flights[editingFlightIndex]?.class || 'economic', flights[editingFlightIndex]?.segments?.[0]?.luggageKG || 0)}
+                    initialClass={flights[editingFlightIndex]?.class || 'economic'}
+                    initialLuggage={flights[editingFlightIndex]?.segments?.[0]?.luggageKG || 0}
+                    initialSelectedFlight={flights[editingFlightIndex]}
                   />
                 )}
               </div>
