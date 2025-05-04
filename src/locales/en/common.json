@@ -461,7 +461,14 @@
           "facilities": "Facilities",
           "all_images_of_room": "All Images of Room",
           "luggage": "Luggage",
-          "count": "Count"
+          "count": "Count",
+          "luggage_count": "Luggage Count",
+          "selected_flight": "Selected Flight",
+          "selected_hotel": "Selected Hotel",
+          "no_flight_found": "No Flight Found, please change your date range",
+          "economic": "Economic",
+          "business": "Business",
+          "first_class": "First Class"
 
         },
         "emptyMessage": "No data available"
