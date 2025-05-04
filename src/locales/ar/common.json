@@ -459,7 +459,14 @@
           "facilities": "المرافق",
           "all_images_of_room": "جميع صور الغرفة",
           "luggage": "وزن الأمتعة",
-          "count": "عدد"
+          "count": "عدد",
+          "luggage_count": "عدد الأمتعة",
+          "selected_flight": "الرحلة المختارة",
+          "selected_hotel": "الفندق المختار",
+          "no_flight_found": "لا يوجد رحلات متاحة، يرجى تغيير المدة المطلوبة",
+          "economic": "اقتصادي",
+          "business": "عائلي",
+          "first_class": "فاخر"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       },
