@@ -91,30 +91,31 @@ export default function EditResponseForm({
           id: flight?.id || undefined,
           flightId: flight?.id || undefined,
           class: flight?.class || undefined,
-          carryOnIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
-          baggageIncluded: flight?.baggageIncluded, // Default as there's no data mapping provided
-          nonExchangeable: flight?.nonExchangeable, // Default as there's no data mapping provided
-          nonRefundable: flight?.nonRefundable, // Default as there's no data mapping provided
+          carryOnIncluded: flight?.carryOnIncluded,
+          baggageIncluded: flight?.baggageIncluded,
+          nonExchangeable: flight?.nonExchangeable,
+          nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
+          luggage: flight?.segments?.[0]?.luggageKG || 0,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
-            airline: segment.airline?.id || "", // Assuming airline name is required
+            airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
             from: {
-              date: segment.from?.date || "", // Assuming date is required
-              hour: segment.from?.hour || "", // Assuming hour is required
-              city: segment.from?.city?.id || "", // Assuming city is required
+              date: segment.from?.date || "",
+              hour: segment.from?.hour || "",
+              city: segment.from?.city?.id || "",
             },
             to: {
-              date: segment.to?.date || "", // Assuming date is required
-              hour: segment.to?.hour || "", // Assuming hour is required
-              city: segment.to?.city?.id || "", // Assuming city is required
+              date: segment.to?.date || "",
+              hour: segment.to?.hour || "",
+              city: segment.to?.city?.id || "",
             },
-            departureTime: undefined, // Default as there's no data mapping provided
-            arrivalTime: undefined, // Default as there's no data mapping provided
+            departureTime: undefined,
+            arrivalTime: undefined,
             durationMinutes: segment.durationMinutes || undefined,
-            class: segment.class || "", // Assuming class is required
+            class: segment.class || "",
           })),
         })),
         hotel: {
@@ -174,6 +175,7 @@ export default function EditResponseForm({
               nonExchangeable: flight?.nonExchangeable,
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
+              luggage: flight?.segments?.[0]?.luggageKG || 0,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
@@ -281,6 +283,7 @@ export default function EditResponseForm({
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(selectedFlight?.segments || []),
           class: selectedFlight?.class || 'Economic',
+          luggage: selectedFlight?.luggage || 0,
         }
         : flight,
     );
@@ -292,6 +295,7 @@ export default function EditResponseForm({
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(selectedFlight?.segments || []),
         class: selectedFlight?.class || 'Economic',
+        luggage: selectedFlight?.luggage || 0,
       });
     }
 
