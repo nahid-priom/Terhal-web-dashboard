@@ -48,6 +48,8 @@ export default function CreateOfferForm(props: any) {
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
+  const [selectedFlight, setSelectedFlight] = useState<any>(null);
+  console.log('selectedFlight', selectedFlight);
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<Array<string | { filePath: string; id?: string }>>([]);
   const [role, setRole] = useState<string | null>(null);
@@ -66,7 +68,7 @@ export default function CreateOfferForm(props: any) {
   const prevToCodeRef = useRef<string | null>(null);
   const prevFromCodeRef = useRef<string | null>(null);
   const prevStartDateRef = useRef<Date | null>(null);
-  const prevEndDateRef = useRef<Date | null>(null);
+  // const prevEndDateRef = useRef<Date | null>(null);
 
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
@@ -101,34 +103,6 @@ export default function CreateOfferForm(props: any) {
     getCities('both');
   }, []);
 
-  // Add effect to reset hotel selection when destination or dates change
-  useEffect(() => {
-    const fromCode = form.watch('fromCode');
-    const toCode = form.watch('toCode');
-    const startDate = form.watch('startDate');
-    const endDate = form.watch('endDate');
-
-    // Check if these values have changed from their previous values
-    if (
-      (prevFromCodeRef.current !== null && prevFromCodeRef.current !== fromCode) ||
-      (prevToCodeRef.current !== null && prevToCodeRef.current !== toCode) ||
-      (prevStartDateRef.current !== null && prevStartDateRef.current !== startDate) ||
-      (prevEndDateRef.current !== null && prevEndDateRef.current !== endDate)
-    ) {
-      console.log('Destination or dates changed, resetting hotel selection');
-      // Reset the hotel selection
-      setSelectedHotel(null);
-
-      // Clear hotel data from the form
-      form.setValue('servicesIncluded.hotel', { data: '' }, { shouldValidate: false });
-    }
-
-    // Update refs with current values
-    prevFromCodeRef.current = fromCode;
-    prevToCodeRef.current = toCode;
-    prevStartDateRef.current = startDate;
-    prevEndDateRef.current = endDate;
-  }, [form.watch('fromCode'), form.watch('toCode'), form.watch('startDate'), form.watch('endDate')]);
 
   const MAX_FILE_SIZE_MB = 2;
 
@@ -272,9 +246,11 @@ export default function CreateOfferForm(props: any) {
 
     if (flightType === 'departure') {
       setSelectedDepartureFlight(selectedFlight);
+      setSelectedFlight(selectedFlight);
     }
     else {
       setSelectedReturnFlight(selectedFlight);
+      setSelectedFlight(selectedFlight);
     }
   }, [form, mapSegments]);
 
@@ -601,128 +577,149 @@ export default function CreateOfferForm(props: any) {
     }
   }, [form.watch('fromCode'), form.watch('toCode')]);
 
-  // Reset flight selections and hotel when destination changes
-  useEffect(() => {
-    const toCode = form.watch('toCode');
-
-    if (toCode && prevToCodeRef.current && toCode !== prevToCodeRef.current) {
-      // Reset hotel and flights when destination changes
-      form.setValue('servicesIncluded.hotel.data', '');
-      form.setValue('servicesIncluded.flights', []);
-      setSelectedHotel(null);
-      setSelectedDepartureFlight(null);
-      setSelectedReturnFlight(null);
-      setSearchedHotels([]);
-      toast({
-        variant: 'error',
-        description: 'Destination changed. Please select hotel and flights again.',
-      });
-    }
-
-    prevToCodeRef.current = toCode;
-  }, [form.watch('toCode')]);
-
-  useEffect(() => {
-    const fromCode = form.watch('fromCode');
-
-    if (fromCode && prevFromCodeRef.current && fromCode !== prevFromCodeRef.current) {
-      // Reset flights when origin changes
-      form.setValue('servicesIncluded.flights', []);
-      setSelectedDepartureFlight(null);
-      setSelectedReturnFlight(null);
-      toast({
-        variant: 'error',
-        description: 'Origin changed. Please select flights again.',
-      });
-    }
-
-    prevFromCodeRef.current = fromCode;
-  }, [form.watch('fromCode')]);
-
   // Reset flight selections when dates change
   useEffect(() => {
     const startDate = form.watch('startDate');
+    const offerType = form.watch('offerType');
 
     if (startDate && prevStartDateRef.current && new Date(startDate).getTime() !== new Date(prevStartDateRef.current).getTime()) {
-      // Reset departure flight and hotel when start date changes
-      const flights = form.getValues('servicesIncluded.flights') as any[] || [];
-      if (flights[0]) {
-        // Just remove the departure flight entirely and keep only the return flight if it exists
-        const newFlights = flights.length > 1 ? [flights[1]] : [];
-        form.setValue('servicesIncluded.flights', newFlights);
-        setSelectedDepartureFlight(null);
+      // Clear hotel if offer type is hotel only or full package and hotel exists
+      if ((offerType === 'hotelOnly' || offerType === 'fullPackage') && selectedHotel) {
+        form.setValue('servicesIncluded.hotel.data', '');
+        form.setValue('servicesIncluded.hotel.room', undefined);
+        setSelectedHotel(null);
+        setSearchedHotels([]);
         toast({
           variant: 'error',
-          description: 'Departure date changed. Please select departure flight again.',
+          description: 'Start date changed. Hotel selection has been cleared.',
         });
       }
 
-      // Only reset hotel data if there's a significant date change (more than 1 day)
+      // Only clear departure flight if offer type is flight only or full package
+      if ((offerType === 'flightOnly' || offerType === 'fullPackage') && selectedDepartureFlight) {
+        const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+        // Keep return flight if it exists
+        const newFlights = flights.length > 1 ? [flights[1]] : [];
+        form.setValue('servicesIncluded.flights', newFlights);
+        setSelectedDepartureFlight(null);
+
+        // Update return flight in UI if it exists
+        if (flights.length > 1) {
+          setSelectedReturnFlight(flights[1]);
+        } else {
+          setSelectedReturnFlight(null);
+        }
+
+        // Clear selected flight in UI
+        setSelectedFlight(null);
+
+        toast({
+          variant: 'error',
+          description: 'Start date changed. Departure flight has been cleared.',
+        });
+      }
+
+      // Always trigger new hotel search when dates change significantly
       const dateDiff = Math.abs(new Date(startDate).getTime() - new Date(prevStartDateRef.current).getTime());
       const daysDiff = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
 
       if (daysDiff > 1) {
-        // Reset hotel data when start date changes significantly
-        form.setValue('servicesIncluded.hotel.data', '');
-        setSelectedHotel(null);
-        setSearchedHotels([]);
-        toast({
-          variant: 'error',
-          description: 'Dates changed significantly. Please select hotel and room again.',
-        });
-      } else {
-        // For small date changes, just notify but don't reset
-        toast({
-          variant: 'error',
-          description: 'Travel dates changed. You might need to verify room availability.',
-        });
+        const toCode = form.watch('toCode');
+        if (toCode) {
+          handleSearchHotels(toCode);
+        }
       }
     }
 
     prevStartDateRef.current = startDate;
-  }, [form.watch('startDate')]);
+  }, [form.watch('startDate'), handleSearchHotels]);
 
+  // Reset flight selections when destination changes
   useEffect(() => {
-    const endDate = form.watch('endDate');
+    const toCode = form.watch('toCode');
+    const offerType = form.watch('offerType');
 
-    if (endDate && prevEndDateRef.current && new Date(endDate).getTime() !== new Date(prevEndDateRef.current).getTime()) {
-      // Reset return flight when end date changes
-      const flights = form.getValues('servicesIncluded.flights') as any[] || [];
-      if (flights[1]) {
-        // Keep only the departure flight and remove the return flight
-        const newFlights = flights.length > 0 ? [flights[0]] : [];
-        form.setValue('servicesIncluded.flights', newFlights);
-        setSelectedReturnFlight(null);
-        toast({
-          variant: 'error',
-          description: 'Return date changed. Please select return flight again.',
-        });
-      }
-
-      // Only reset hotel data if there's a significant date change (more than 1 day)
-      const dateDiff = Math.abs(new Date(endDate).getTime() - new Date(prevEndDateRef.current).getTime());
-      const daysDiff = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
-
-      if (daysDiff > 1) {
-        // Reset hotel data when end date changes significantly
+    if (toCode && prevToCodeRef.current && toCode !== prevToCodeRef.current) {
+      // Clear hotel if offer type is hotel only or full package and hotel exists
+      if ((offerType === 'hotelOnly' || offerType === 'fullPackage') && selectedHotel) {
         form.setValue('servicesIncluded.hotel.data', '');
+        form.setValue('servicesIncluded.hotel.room', undefined);
         setSelectedHotel(null);
         setSearchedHotels([]);
         toast({
           variant: 'error',
-          description: 'Dates changed significantly. Please select hotel and room again.',
+          description: 'Destination changed. Hotel selection has been cleared.',
         });
-      } else {
-        // For small date changes, just notify but don't reset
-        toast({
-          variant: 'error',
-          description: 'Travel dates changed. You might need to verify room availability.',
-        });
+      }
+
+      // Only clear flights if offer type is flight only or full package
+      if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+        if (selectedDepartureFlight) {
+          const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+          const newFlights = flights.length > 1 ? [flights[1]] : [];
+          form.setValue('servicesIncluded.flights', newFlights);
+          setSelectedDepartureFlight(null);
+          setSelectedFlight(null);
+          toast({
+            variant: 'error',
+            description: 'Destination changed. Departure flight has been cleared.',
+          });
+        }
+        if (selectedReturnFlight) {
+          const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+          const newFlights = flights.length > 0 ? [flights[0]] : [];
+          form.setValue('servicesIncluded.flights', newFlights);
+          setSelectedReturnFlight(null);
+          setSelectedFlight(null);
+          toast({
+            variant: 'error',
+            description: 'Destination changed. Return flight has been cleared.',
+          });
+        }
+      }
+
+      // Always trigger new hotel search when destination changes
+      handleSearchHotels(toCode);
+    }
+
+    prevToCodeRef.current = toCode;
+  }, [form.watch('toCode'), handleSearchHotels]);
+
+  // Reset flight selections when origin changes
+  useEffect(() => {
+    const fromCode = form.watch('fromCode');
+    const offerType = form.watch('offerType');
+
+    if (fromCode && prevFromCodeRef.current && fromCode !== prevFromCodeRef.current) {
+      // Only clear flights if offer type is flight only or full package
+      if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+        if (selectedDepartureFlight) {
+          const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+          const newFlights = flights.length > 1 ? [flights[1]] : [];
+          form.setValue('servicesIncluded.flights', newFlights);
+          setSelectedDepartureFlight(null);
+          setSelectedFlight(null);
+          toast({
+            variant: 'error',
+            description: 'Origin changed. Departure flight has been cleared.',
+          });
+        }
+        if (selectedReturnFlight) {
+          const flights = form.getValues('servicesIncluded.flights') as any[] || [];
+          const newFlights = flights.length > 0 ? [flights[0]] : [];
+          form.setValue('servicesIncluded.flights', newFlights);
+          setSelectedReturnFlight(null);
+          setSelectedFlight(null);
+          toast({
+            variant: 'error',
+            description: 'Origin changed. Return flight has been cleared.',
+          });
+        }
       }
     }
 
-    prevEndDateRef.current = endDate;
-  }, [form.watch('endDate')]);
+    prevFromCodeRef.current = fromCode;
+  }, [form.watch('fromCode')]);
 
   // Update city labels when cities change or selection changes
   useEffect(() => {
@@ -732,14 +729,14 @@ export default function CreateOfferForm(props: any) {
     if (fromCode) {
       const city = cities?.from?.find(city => city.code === fromCode);
       if (city) {
-        setFromCityLabel(locale === 'ar' ? city.labelAr : city.label);
+        setFromCityLabel(locale === 'ar' ? city.label : city.label);
       }
     }
 
     if (toCode) {
       const city = cities?.to?.find(city => city.code === toCode);
       if (city) {
-        setToCityLabel(locale === 'ar' ? city.labelAr : city.label);
+        setToCityLabel(locale === 'ar' ? city.label : city.label);
       }
     }
   }, [form.watch('fromCode'), form.watch('toCode'), cities?.from, cities?.to, locale]);

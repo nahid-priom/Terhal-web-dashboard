@@ -65,6 +65,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   };
   // Memoized Filtered Flights
   const filteredFlights = useMemo(() => {
+    if (!Array.isArray(flights)) {
+      return [];
+    }
     return flights.filter(flight =>
       flight.segments.some((segment: any) => {
         const matchesAirline = airlineCode !== 'ALL' ? segment.airline.iataCode === airlineCode : true;

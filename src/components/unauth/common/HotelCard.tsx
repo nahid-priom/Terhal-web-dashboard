@@ -114,7 +114,7 @@ export default function HotelCard({
               {reviewCount > 0 && (
                 <div className="ml-2 flex gap-2 items-center">
                   <span className="bg-[#F3B81F] text-white text-xs font-medium px-1.5 py-0.5 rounded mr-1">{reviewScore.toFixed(1)}</span>
-                  <span className="text-sm text-gray-600">({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})</span>
+                  <span className="text-sm text-gray-600">({reviewCount} {reviewCount === 1 ? `${t('components.table.fields.reviews')}` : `${t('components.table.fields.reviews')}`})</span>
                 </div>
               )}
             </div>
