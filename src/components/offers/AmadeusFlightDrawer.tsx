@@ -152,7 +152,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     ) : (
                       <div className="flex h-[72vh] items-center justify-center text-center">
                         <div className="text-lg font-medium text-gray-600">
-                          No Flight Found, please change your date range
+                          {t('components.table.fields.no_flight_found')}
                         </div>
                       </div>
                     )}
@@ -163,7 +163,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
           {selectedFlight && (
             <div className="mt-4 border-t pt-4">
-              <div className="text-lg font-medium mb-3">Selected Flight</div>
+              <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div>
 
               <div className="mb-4 bg-gray-50 p-4 rounded-lg">
                 <AmadeusAirlineCard
@@ -184,15 +184,15 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
-                      <SelectItem value="economic">Economic</SelectItem>
-                      <SelectItem value="business">Business</SelectItem>
-                      <SelectItem value="first_class">First Class</SelectItem>
+                      <SelectItem value="economic">{t('components.table.fields.economic')}</SelectItem>
+                      <SelectItem value="business">{t('components.table.fields.business')}</SelectItem>
+                      <SelectItem value="first_class">{t('components.table.fields.first_class')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
-                    Luggage Count
+                    {t('components.table.fields.luggage_count')}
                   </label>
                   <Input
                     type="number"

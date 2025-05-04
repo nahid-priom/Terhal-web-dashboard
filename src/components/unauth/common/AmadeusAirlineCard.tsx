@@ -116,16 +116,26 @@ export default function AmadeusAirlineCard({
         {data?.class && (
           <div className="flex items-center gap-1">
             <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.flight_type')}:</span>
-            <span className="text-xs text-[#5D5D5D] uppercase">{data?.class}</span>
+            <span className="text-xs text-[#5D5D5D] uppercase">
+              <div className="text-sm font-medium text-[#353535]">
+                {data?.class === "economic"
+                  ? `${t("components.table.fields.economic")}`
+                  : data?.class === "business"
+                    ? `${t("components.table.fields.business")}`
+                    : data?.class === "first_class"
+                      ? `${t("components.table.fields.first_class")}`
+                      : data?.class}
+              </div>
+            </span>
           </div>
         )}
 
         {(luggage || data?.segments?.[0]?.luggageKG) && (
           <div className="flex items-center gap-1">
-            <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.luggage')}:</span>
+            <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.luggage_count')}:</span>
             <span className="text-xs text-[#5D5D5D]">
-              {luggage ? (typeof luggage === 'number' ? `${luggage} Count` : luggage)
-                : data?.segments?.[0]?.luggageKG ? `${data.segments[0].luggageKG} Count` : ''}
+              {luggage ? (typeof luggage === 'number' ? `${luggage}` : luggage)
+                : data?.segments?.[0]?.luggageKG ? `${data.segments[0].luggageKG} ` : ''}
             </span>
           </div>
         )}
