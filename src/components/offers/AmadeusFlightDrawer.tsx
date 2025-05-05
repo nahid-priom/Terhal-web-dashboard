@@ -60,6 +60,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         luggage: luggageCount
       };
       onFlightSelect(flightWithDetails, classess, luggageCount); // Pass selected flight with type and luggage to parent
+      setLuggageCount(0); // Reset luggage count to 0 after saving
       onClose(false); // Close the drawer
     }
   };

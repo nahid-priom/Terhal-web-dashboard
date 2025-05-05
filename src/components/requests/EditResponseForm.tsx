@@ -40,6 +40,7 @@ export default function EditResponseForm({
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>("");
+  console.log('lastAmadeusData', lastAmadeusData);
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
@@ -220,9 +221,6 @@ export default function EditResponseForm({
   }, [offer, hotels, selectedHotel]);
 
   const amadeusSearch = async (flightType: string = "departure") => {
-    if (lastAmadeusData === flightType) {
-      return;
-    }
     setLastAmadeusData(flightType);
     const from = offer?.from.code;
     const to = offer?.to.code;
@@ -257,6 +255,9 @@ export default function EditResponseForm({
         adults: totalPassengers.toString(),
       };
     }
+
+    // Add timestamp to force new request each time
+    params.timestamp = new Date().getTime();
 
     // Construct API query params
     params = new URLSearchParams(params);
@@ -364,8 +365,20 @@ export default function EditResponseForm({
       }
     }
 
-    if (flights) {
-      await amadeusSearch(flights[index]?.flightType);
+    // Always reset lastAmadeusData and make the API call when editing a flight
+    setLastAmadeusData("");
+
+    // Then trigger the Amadeus search, force it by using a timestamp to avoid caching
+    if (flights && flights[index]) {
+      try {
+        await amadeusSearch(flights[index]?.flightType);
+      } catch (error) {
+        console.error("Error fetching flights:", error);
+        toast({
+          variant: "error",
+          description: "Error fetching flight data. Please try again.",
+        });
+      }
     }
   };
 
