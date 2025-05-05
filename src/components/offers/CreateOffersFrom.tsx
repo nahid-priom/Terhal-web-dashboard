@@ -109,12 +109,13 @@ export default function CreateOfferForm(props: any) {
     getCities('both');
   }, []);
 
-  useOfferFormConditions(
-    setSelectedHotel,
+  useOfferFormConditions({
     form,
+    setSelectedHotel,
     setSelectedDepartureFlight,
-    setSelectedReturnFlight
-  );
+    setSelectedReturnFlight,
+    setSearchedHotels
+  });
 
   const uploadFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {

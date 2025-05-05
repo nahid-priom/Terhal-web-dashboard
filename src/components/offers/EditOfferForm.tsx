@@ -723,15 +723,29 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent &&
       (offerType === 'hotelOnly' || offerType === 'fullPackage')) {
+      // Clear hotel data from form
       form.setValue('servicesIncluded.hotel', {
         data: undefined,
         room: undefined
       });
+
+      if (offer?.servicesIncluded?.hotel) {
+        (offer.servicesIncluded as any).hotel = undefined;
+      }
+
+      // Reset hotel selection state
       setSelectedHotel(null);
       setSearchedHotels([]);
       setHotelSelectionReset(true);
       searchIdRef.current = null;
-      toast({ variant: 'error', description: 'Destination changed! Please select a new hotel.' });
+
+      // Close hotel modal if open
+      setIsHotelModalOpen(false);
+
+      toast({
+        variant: 'error',
+        description: 'Destination changed! Please select a new hotel.'
+      });
     }
 
     previousValuesRef.current.toCode = toCodeCurrent;
@@ -879,128 +893,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
   }, [fromCityWatch, toCityWatch, startDateWatch, endDateWatch, offerTypeWatch, form, toast]);
 
-  const validateBeforeSubmit = () => {
-    const offerType = form.getValues('offerType');
-    const servicesIncluded = form.getValues('servicesIncluded') || { hotel: { data: null }, flights: [] };
-    const hotel = servicesIncluded?.hotel?.data;
-    const flights = servicesIncluded.flights || [];
-
-    if (offerType === 'hotelOnly') {
-      if (!hotel) {
-        toast({
-          variant: "error",
-          description: "Hotel is required for hotel-only offers",
-        });
-        return false;
-      }
-
-      if (flights && flights.length > 0) {
-        toast({
-          variant: "error",
-          description: "Hotel-only offers should not include flight data",
-        });
-        return false;
-      }
-    }
-
-    if (offerType === 'flightOnly') {
-      if (!flights.length || !flights[0]) {
-        toast({
-          variant: "error",
-          description: "At least one flight is required for flight-only offers",
-        });
-        return false;
-      }
-
-      if (hotel) {
-        toast({
-          variant: "error",
-          description: "Flight-only offers should not include hotel data",
-        });
-        return false;
-      }
-    }
-
-    if (offerType === 'fullPackage') {
-      if (!hotel) {
-        toast({
-          variant: "error",
-          description: "Hotel is required for full package offers",
-        });
-        return false;
-      }
-
-      if (!flights.length || !flights[0]) {
-        toast({
-          variant: "error",
-          description: "At least one flight is required for full package offers",
-        });
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-  const onSubmit = async (data: any) => {
-    if (!validateBeforeSubmit()) {
-      return;
-    }
-
-    const { offerType, servicesIncluded } = data;
-
-    if (offerType === "flightOnly") {
-      delete servicesIncluded.hotel;
-    } else if (offerType === "hotelOnly") {
-      delete servicesIncluded.flights;
-    }
-
-    const updatedServicesIncluded = {
-      ...servicesIncluded,
-      flights: servicesIncluded?.flights?.map((f: any) => f.id),
-    };
-
-    const { ...rest } = {
-      ...data,
-      servicesIncluded: updatedServicesIncluded,
-    };
-
-    const payload = {
-      ...rest,
-    };
-    await updateOffer({ id: offer?.id, data: payload });
-
-    router.push(`/${locale}/panel/offers/${offerId}`);
-  };
-
-  useEffect(() => {
-    const subscription = form.watch((values) => {
-      if (values.fromCode && values.toCode && values.fromCode === values.toCode) {
-        form.setError('toCode', {
-          type: 'manual',
-          message: 'Destination cannot be same as origin',
-        });
-      }
-      else {
-        form.clearErrors('toCode');
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (isDepartureModalOpen) {
-      departureAmadeusSearch();
-    }
-  }, [isDepartureModalOpen]);
-
-  useEffect(() => {
-    if (isReturnModalOpen) {
-      returnAmadeusSearch();
-    }
-  }, [isReturnModalOpen]);
-
   const searchIdRef = useRef<string | null>(null);
 
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
@@ -1124,12 +1016,74 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [isHotelModalOpen, form, cities, offer]);
 
   // Use the form conditions hook
-  useOfferFormConditions(
-    setSelectedHotel,
+  const { validateBeforeSubmit } = useOfferFormConditions({
     form,
+    setSelectedHotel,
     setSelectedDepartureFlight,
-    setSelectedReturnFlight
-  );
+    setSelectedReturnFlight,
+    setSearchedHotels,
+    setHotelSelectionReset,
+    searchIdRef
+  });
+
+  const onSubmit = async (data: any) => {
+    if (!validateBeforeSubmit()) {
+      return;
+    }
+
+    const { offerType, servicesIncluded } = data;
+
+    if (offerType === "flightOnly") {
+      delete servicesIncluded.hotel;
+    } else if (offerType === "hotelOnly") {
+      delete servicesIncluded.flights;
+    }
+
+    const updatedServicesIncluded = {
+      ...servicesIncluded,
+      flights: servicesIncluded?.flights?.map((f: any) => f.id),
+    };
+
+    const { ...rest } = {
+      ...data,
+      servicesIncluded: updatedServicesIncluded,
+    };
+
+    const payload = {
+      ...rest,
+    };
+    await updateOffer({ id: offer?.id, data: payload });
+
+    router.push(`/${locale}/panel/offers/${offerId}`);
+  };
+
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      if (values.fromCode && values.toCode && values.fromCode === values.toCode) {
+        form.setError('toCode', {
+          type: 'manual',
+          message: 'Destination cannot be same as origin',
+        });
+      }
+      else {
+        form.clearErrors('toCode');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (isDepartureModalOpen) {
+      departureAmadeusSearch();
+    }
+  }, [isDepartureModalOpen]);
+
+  useEffect(() => {
+    if (isReturnModalOpen) {
+      returnAmadeusSearch();
+    }
+  }, [isReturnModalOpen]);
 
   if (!offer) {
     return <div>Loading...</div>;
