@@ -369,7 +369,7 @@ export default function EditResponseForm({
     }
   };
 
-  const handleFlightSave = async (updatedFlight: any, classess: string = 'economic', luggageCount: number = 0) => {
+  const handleFlightSave = async (updatedFlight: any) => {
     try {
       delete updatedFlight.id;
       if (
@@ -383,7 +383,7 @@ export default function EditResponseForm({
             segmentNumber: index + 1,
             flightNumber: segment.flightNumber || "",
             airline: segment?.airline?.id || "",
-            luggageKG: luggageCount,
+            luggageKG: updatedFlight?.luggage || 0,
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -397,7 +397,7 @@ export default function EditResponseForm({
               hour: segment?.to?.hour || "",
             },
             durationMinutes: segment.durationMinutes || 0,
-            class: classess,
+            class: updatedFlight?.class || 'economic',
           }));
 
         // Update only the departure flight
@@ -405,8 +405,8 @@ export default function EditResponseForm({
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
-          class: classess,
-          luggage: luggageCount,
+          class: updatedFlight?.class || 'economic',
+          luggage: updatedFlight?.luggage || 0,
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
@@ -830,9 +830,11 @@ export default function EditResponseForm({
                     position={locale === "ar" ? "left" : "right"}
                     flights={amadeusFlights}
                     flightLoading={flightLoading}
-                    onFlightSelect={(flight: any) => handleFlightSave(flight, flights[editingFlightIndex]?.class || 'economic', flights[editingFlightIndex]?.segments?.[0]?.luggageKG || 0)}
+                    onFlightSelect={(flight: any) => handleFlightSave(flight)}
                     initialClass={flights[editingFlightIndex]?.class || 'economic'}
-                    initialLuggage={flights[editingFlightIndex]?.segments?.[0]?.luggageKG || 0}
+                    initialLuggage={
+                      (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
+                    }
                     initialSelectedFlight={flights[editingFlightIndex]}
                   />
                 )}
