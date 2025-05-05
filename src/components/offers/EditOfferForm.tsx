@@ -362,30 +362,31 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           id: flight?.id || undefined,
           flightId: flight?.id || undefined,
           class: flight?.class || undefined,
-          carryOnIncluded: flight?.carryOnIncluded, // Default as there's no data mapping provided
-          baggageIncluded: flight?.baggageIncluded, // Default as there's no data mapping provided
-          nonExchangeable: flight?.nonExchangeable, // Default as there's no data mapping provided
-          nonRefundable: flight?.nonRefundable, // Default as there's no data mapping provided
+          carryOnIncluded: flight?.carryOnIncluded,
+          baggageIncluded: flight?.baggageIncluded,
+          nonExchangeable: flight?.nonExchangeable,
+          nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
+          luggage: flight?.segments?.[0]?.luggageKG || 0,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
-            airline: segment.airline?.id || "", // Assuming airline name is required
+            airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
             from: {
-              date: segment.from?.date || "", // Assuming date is required
-              hour: segment.from?.hour || "", // Assuming hour is required
-              city: segment.from?.city?.id || "", // Assuming city is required
+              date: segment.from?.date || "",
+              hour: segment.from?.hour || "",
+              city: segment.from?.city?.id || "",
             },
             to: {
-              date: segment.to?.date || "", // Assuming date is required
-              hour: segment.to?.hour || "", // Assuming hour is required
-              city: segment.to?.city?.id || "", // Assuming city is required
+              date: segment.to?.date || "",
+              hour: segment.to?.hour || "",
+              city: segment.to?.city?.id || "",
             },
-            departureTime: undefined, // Default as there's no data mapping provided
-            arrivalTime: undefined, // Default as there's no data mapping provided
+            departureTime: undefined,
+            arrivalTime: undefined,
             durationMinutes: segment.durationMinutes || undefined,
-            class: segment.class || "", // Assuming class is required
+            class: segment.class || "",
           })),
         })),
         hotel: {
@@ -442,6 +443,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               nonExchangeable: flight?.nonExchangeable,
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
+              luggage: flight?.segments?.[0]?.luggageKG || 0,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
@@ -490,11 +492,57 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [offer, selectedHotel]);
 
+  const handleEditFlight = async (index: number) => {
+    setEditingFlightIndex(index);
+    setIsFlightModalOpen(true);
+
+    // Ensure the flight to edit has baggage value and class set correctly
+    if (flights[index]) {
+      // If the flight has segments with luggageKG value, use that
+      const luggage = flights[index]?.segments?.[0]?.luggageKG ?? 0;
+
+      // Create a new flight object with the updated luggage value
+      flights[index] = {
+        ...flights[index],
+        luggage
+      } as any; // Use type assertion to avoid TypeScript error
+      if (flights[index]) {
+        flights[index].class = flights[index].class || 'economic';
+      }
+    }
+
+    // Use a unique identifier that combines the flight index and a timestamp
+    // This ensures that each edit action is considered unique
+    const uniqueIdentifier = `${index}_${Date.now()}`;
+    setLastAmadeusData(uniqueIdentifier);
+
+    // Then trigger the Amadeus search with the flight type
+    if (flights && flights[index]) {
+      try {
+        // Always call amadeusSearch with the flight type to ensure the API call happens
+        await amadeusSearch(flights[index]?.flightType);
+      } catch (error) {
+        console.error("Error fetching flights:", error);
+        toast({
+          variant: "error",
+          description: "Error fetching flight data. Please try again.",
+        });
+      }
+    }
+  };
+
   const amadeusSearch = async (flightType: string = 'departure') => {
-    if (lastAmadeusData === flightType) {
+    // Generate a unique ID for this search operation
+    const searchOperation = `${flightType}_${Date.now()}`;
+
+    // Only skip if the exact same operation was performed
+    if (lastAmadeusData === searchOperation) {
       return;
     }
-    setLastAmadeusData(flightType);
+
+    // Update the last amadeus data identifier
+    setLastAmadeusData(searchOperation);
+
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
@@ -521,51 +569,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         adults: adults.toString(),
       };
     }
+
+    console.log('Calling Amadeus API with params:', params);
     await getFlights(new URLSearchParams(params).toString());
   };
 
   const handleFlightSave = async (updatedFlight: any) => {
     try {
-      if (editingFlightIndex !== null && flights[editingFlightIndex]?.id) {
-        delete updatedFlight.id;
-
-        // Get the form values for city data
-        // const fromCity = cities?.from?.find(c => c.code === form.getValues('fromCode'));
-        // const toCity = cities?.to?.find(c => c.code === form.getValues('toCode'));
-
+      delete updatedFlight.id;
+      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.id) {
         // Get luggage value from updatedFlight to apply to all segments
         const luggageValue = updatedFlight?.luggage || 0;
 
         const mapSegmentsForSave = (segments: any[]) =>
-          segments.map((segment: any, i: number) => {
-            return {
-              segmentNumber: i + 1,
-              flightNumber: segment.flightNumber || '',
-              airline: extractCleanId(segment?.airline), // Clean airline ID
-              // Apply the luggage value from the flight to each segment
-              luggageKG: luggageValue,
-              from: {
-                airport: segment?.from?.airport?.id || null,
-                city: extractCleanId(segment?.from?.city), // Clean from city ID
-                date: segment?.from?.date || '',
-                hour: segment?.from?.hour || '',
-              },
-              to: {
-                airport: segment?.to?.airport?.id || null,
-                city: extractCleanId(segment?.to?.city), // Clean to city ID
-                date: segment?.to?.date || '',
-                hour: segment?.to?.hour || '',
-              },
-              durationMinutes: segment.durationMinutes || 0,
-              class: segment?.class || '',
-            };
-          });
+          segments.map((segment: any, index: number) => ({
+            segmentNumber: index + 1,
+            flightNumber: segment.flightNumber || '',
+            airline: extractCleanId(segment?.airline),
+            luggageKG: luggageValue,
+            from: {
+              airport: segment?.from?.airport?.id || null,
+              city: extractCleanId(segment?.from?.city),
+              date: segment?.from?.date || '',
+              hour: segment?.from?.hour || '',
+            },
+            to: {
+              airport: segment?.to?.airport?.id || null,
+              city: extractCleanId(segment?.to?.city),
+              date: segment?.to?.date || '',
+              hour: segment?.to?.hour || '',
+            },
+            durationMinutes: segment.durationMinutes || 0,
+            class: updatedFlight?.class || 'economic',
+          }));
 
+        // Update only the departure flight
         const flightData = {
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || '',
           segments: mapSegmentsForSave(updatedFlight?.segments || []),
-          class: updatedFlight?.class || 'Economic',
+          class: updatedFlight?.class || 'economic',
           baggage: updatedFlight?.luggage || 0,
         };
 
@@ -582,42 +625,38 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           });
         }
 
+        // Update the form state immediately for better UI responsiveness
+        const currentFlights = [...(form.getValues('servicesIncluded.flights') || [])];
+
+        // Find and update the specific flight
+        if (currentFlights[editingFlightIndex]) {
+          currentFlights[editingFlightIndex] = {
+            ...currentFlights[editingFlightIndex],
+            ...flightData,
+            id: flights[editingFlightIndex]?.id // Preserve the flight ID
+          };
+
+          // Update only the flights array in the form
+          form.setValue('servicesIncluded.flights', currentFlights);
+        }
+
+        // Then make the API call
         await updateFlight(flights[editingFlightIndex].id, flightData);
 
+        // Only refresh flight data
         await refetchOffer();
       }
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Error saving flight:', error);
-    }
-    finally {
+      toast({
+        variant: 'error',
+        description: 'Error saving flight. Please try again.',
+      });
+    } finally {
       setEditingFlightIndex(null);
       setIsFlightModalOpen(false);
     }
   };
-
-  const handleEditFlight = async (index: number) => {
-    setEditingFlightIndex(index);
-    setIsFlightModalOpen(true);
-
-    // Ensure the flight to edit has baggage value and class set correctly
-    if (flights[index]) {
-      // If the flight has segments with luggageKG value, use that
-      const luggage = flights[index]?.segments?.[0]?.luggageKG ?? 0;
-
-      // Create a new flight object with the updated luggage value
-      flights[index] = {
-        ...flights[index],
-        luggage
-      } as any; // Use type assertion to avoid TypeScript error
-      if (flights[index]) {
-        flights[index].class = flights[index].class || 'economic';
-      }
-    }
-
-    await amadeusSearch(flights[index]?.flightType);
-  };
-
 
   const mapSegments = (segments: any[]) => {
     return segments.map((segment: any, index: number) => ({
@@ -657,6 +696,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(selectedFlight?.segments || []),
           class: selectedFlight?.class || 'Economic',
+          luggage: selectedFlight?.luggage || 0,
         }
         : flight,
     );
@@ -668,6 +708,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(selectedFlight?.segments || []),
         class: selectedFlight?.class || 'Economic',
+        luggage: selectedFlight?.luggage || 0,
       });
     }
 
