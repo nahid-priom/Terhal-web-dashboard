@@ -78,6 +78,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   }, [flights, airlineCode, hour]);
 
   const uniqueAirlines = useMemo(() => {
+    if (!Array.isArray(flights)) {
+      return [];
+    }
     return Array.from(
       new Map(
         flights.flatMap(flight =>
