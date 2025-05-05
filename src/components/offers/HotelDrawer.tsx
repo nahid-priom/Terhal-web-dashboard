@@ -68,6 +68,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const hasInitialDataRef = useRef<boolean>(false);
     const didInitialRender = useRef<boolean>(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const lastPageBeforeRoomListRef = useRef<number>(1);
     const t = useTranslations('translations');
 
     // When hotel list is initially shown and we're coming back from room selection,
@@ -130,6 +131,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 isBackNavigationRef.current = false;
                 hasInitialDataRef.current = false;
                 didInitialRender.current = false;
+                lastPageBeforeRoomListRef.current = 1;
             }
 
             // Update refs with current values
@@ -157,6 +159,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             isBackNavigationRef.current = false;
             hasInitialDataRef.current = false;
             didInitialRender.current = false;
+            lastPageBeforeRoomListRef.current = 1;
         }
         // When drawer opens
         else if (!prevIsOpenRef.current && isOpen) {
@@ -173,6 +176,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             isBackNavigationRef.current = false;
             hasInitialDataRef.current = false;
             didInitialRender.current = true;
+            lastPageBeforeRoomListRef.current = 1;
         }
 
         // Update the ref to track drawer state changes
@@ -219,6 +223,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleSave = () => {
         if (selectedHotel) {
+            // Store current page before navigating to room list
+            lastPageBeforeRoomListRef.current = page;
+
             // Flag that we're going to room selection,
             // so when coming back we know it's a back navigation
             isBackNavigationRef.current = true;
@@ -295,7 +302,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             const scrollTop = scrollContainer?.scrollTop || 0;
 
             // Calculate the next page to load based on the highest page already loaded
-            const nextPage = highestLoadedPage + 1;
+            // If we're coming back from room list, use the stored last page
+            const nextPage = isBackNavigationRef.current ? lastPageBeforeRoomListRef.current + 1 : highestLoadedPage + 1;
             setPage(nextPage);
 
             // Use format "City label + search query" when search query is provided
