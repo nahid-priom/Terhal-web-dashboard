@@ -871,10 +871,44 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       <Form {...form}>
         <form
           className="w-full space-y-8"
-          onSubmit={(e) => {
-            console.log('Native form onSubmit triggered');
-            return form.handleSubmit(onSubmit)(e);
-          }}
+          onSubmit={form.handleSubmit(onSubmit, (errors) => {
+            if (errors) {
+              console.log('errors', errors);
+              // Function to recursively extract error messages from nested objects
+              const extractErrorMessages = (obj: any, prefix = ''): string[] => {
+                return Object.entries(obj).flatMap(([key, value]: [string, any]) => {
+                  if (value.message) {
+                    // Only handle hotel and flights errors
+                    if (key === 'hotel' && prefix === 'servicesIncluded') {
+                      return ['Please select a hotel!'];
+                    }
+                    if (key === 'flights' && prefix === 'servicesIncluded') {
+                      return ['Please select at least one flight!'];
+                    }
+
+                    return [];
+                  }
+
+                  if (typeof value === 'object' && value !== null) {
+                    return extractErrorMessages(value, prefix ? `${prefix}.${key}` : key);
+                  }
+                  return [];
+                });
+              };
+
+              const errorMessages = extractErrorMessages(errors);
+
+              // Show each error message in a separate toast with 3-second delay
+              errorMessages.forEach((message, index) => {
+                setTimeout(() => {
+                  toast({
+                    variant: "error",
+                    description: message,
+                  });
+                }, index * 3000); // 3000ms = 3 seconds
+              });
+            }
+          })}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t('pages.offer.edit_offer')}</div>
@@ -1127,11 +1161,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   startDate={form.watch('startDate')}
                   endDate={form.watch('endDate')}
                   fromCity={cities?.from?.find(c => c.code === form.watch('fromCode'))?.label ||
-                    offer?.from?.label ||
-                    form.watch('fromCode')}
+                    offer?.from?.label}
                   toCity={cities?.to?.find(c => c.code === form.watch('toCode'))?.label ||
-                    offer?.to?.label ||
-                    form.watch('toCode')}
+                    offer?.to?.label}
                 />
               </div>
             )}
