@@ -58,6 +58,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [images, setImages] = useState<string[]>(offer?.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer?.imagesId ?? []);
   const flights = offer?.servicesIncluded?.flights || [];
+  const [fromCityLabel, setFromCityLabel] = useState<string>(offer?.from?.label || '');
+  const [toCityLabel, setToCityLabel] = useState<string>(offer?.to?.label || '');
 
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
@@ -307,6 +309,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.imagesId) {
         setImagesId(offer.imagesId);
       }
+
+      setFromCityLabel(offer?.from?.label || '');
+      setToCityLabel(offer?.to?.label || '');
     }
   }, [offer]);
 
@@ -684,7 +689,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (isHotelModalOpen && hotelSelectionReset) {
       setHotelSelectionReset(false);
 
-      const toCity = form.watch('toCode');
+      const toCity = toCityLabel;
       if (toCity) {
         handleSearchHotels(toCity);
       }
@@ -696,7 +701,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
-    const toCity = form.watch('toCode');
+    console.log('toCityLabel---------------------------------', toCityLabel);
+    const toCity = toCityLabel;
 
     if (!startDate || !endDate) {
       toast({
@@ -714,7 +720,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return null;
     }
 
-    const cityLabel = toCity;
+    // Use toCityLabel if available, otherwise use the code
+    const cityLabel = toCityLabel || toCity;
 
     const finalSearchQuery = searchQuery || cityLabel;
 
@@ -752,7 +759,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
       return null;
     }
-  }, [form, searchHotels, toast, t]);
+  }, [form, searchHotels, toast, t, toCityLabel]);
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
@@ -768,14 +775,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   useEffect(() => {
     if (isHotelModalOpen && (hotelSelectionReset || searchedHotels.length === 0)) {
-      const searchId = `${form.watch('toCode')}_${dateFormatter(form.watch('startDate'))}_${dateFormatter(form.watch('endDate'))}`;
+      const searchId = `${toCityLabel}_${dateFormatter(form.watch('startDate'))}_${dateFormatter(form.watch('endDate'))}`;
 
       if (searchIdRef.current !== searchId) {
         searchIdRef.current = searchId;
         console.log('Triggering hotel search with ID:', searchId);
 
         const timer = setTimeout(() => {
-          const toCity = form.watch('toCode');
+          const toCity = toCityLabel;
           if (toCity) {
             handleSearchHotels(toCity);
             setHotelSelectionReset(false);
@@ -1060,6 +1067,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   locale={locale}
                   getCities={(search: string) => getCities('from', search)}
                   label={t('components.table.fields.from_where')}
+                  onCitySelect={(label: string) => setFromCityLabel(label)}
                 />
               </div>
               <div className="w-full lg:w-1/4">
@@ -1070,6 +1078,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   locale={locale}
                   getCities={(search: string) => getCities('to', search)}
                   label={t('components.table.fields.to_where')}
+                  onCitySelect={(label: string) => setToCityLabel(label)}
                 />
               </div>
             </div>
@@ -1160,10 +1169,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   locale={locale}
                   startDate={form.watch('startDate')}
                   endDate={form.watch('endDate')}
-                  fromCity={cities?.from?.find(c => c.code === form.watch('fromCode'))?.label ||
-                    offer?.from?.label}
-                  toCity={cities?.to?.find(c => c.code === form.watch('toCode'))?.label ||
-                    offer?.to?.label}
+                  fromCity={fromCityLabel || cities?.from?.find(c => c.code === form.watch('fromCode'))?.label || offer?.from?.label}
+                  toCity={toCityLabel || cities?.to?.find(c => c.code === form.watch('toCode'))?.label || offer?.to?.label}
                 />
               </div>
             )}
