@@ -12,14 +12,26 @@ import { Left, Share } from '@/components/icons';
 import AmenityCard from '@/components/unauth/common/AmenityCard';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
 
+// Helper function to convert star rating to number
+const convertStarRatingToNumber = (starRating: string): number => {
+  switch (starRating) {
+    case 'ONE': return 1;
+    case 'TWO': return 2;
+    case 'THREE': return 3;
+    case 'FOUR': return 4;
+    case 'FIVE': return 5;
+    default: return 0;
+  }
+};
+
 export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; locale: string; offerId: any }) {
   const router = useRouter();
-  const DEFAULT_IMAGE = '/images/mock-map.png';
   const t = useTranslations('translations');
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  console.log('hotel', hotel);
   // State to manage the Dialog visibility
   const [open, setOpen] = useState(false);
   return (
@@ -54,7 +66,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           <div className="relative">
             <div className="flex items-center gap-2">
               <div className="size-[48px] rounded-full bg-white">
-                <img src={hotel?.avatar} alt="avatar" className="size-full rounded-full" />
+                <img src={hotel?.avatar?.filePath} alt="avatar" className="size-full rounded-full" />
               </div>
               <div>
                 <div className="text-base font-medium text-[#353535]">
@@ -63,7 +75,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
                 <div className="flex justify-start">
                   <ReactStars
                     count={5}
-                    value={hotel?.starRating}
+                    value={hotel?.starRating ? convertStarRatingToNumber(hotel.starRating) : 0}
                     size={16}
                     color1="#b5b4b4"
                     color2="#F3B81F"
@@ -127,11 +139,11 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           </DialogPortal>
         </Dialog>
 
-        <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.where_is_your_hotel')}</div>
+        {/* <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.where_is_your_hotel')}</div>
 
         <div className="mb-5 rounded-2xl">
           <img src={DEFAULT_IMAGE} alt="" className="h-72 w-full rounded-2xl object-cover" />
-        </div>
+        </div> */}
 
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">

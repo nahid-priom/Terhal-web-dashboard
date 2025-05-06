@@ -116,6 +116,33 @@ export const useOfferFormConditions = ({
       setSelectedDepartureFlight?.(null);
       setSelectedReturnFlight?.(null);
       toast({ variant: 'error', description: 'From City changed, all flights removed!' });
+
+      form?.setValue('servicesIncluded.flights', {
+        data: null,
+        room: null
+      }, {
+        shouldValidate: true,
+        shouldDirty: true
+      });
+
+    }
+
+    
+
+      if(toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent &&
+      (offerType === 'flightOnly' || offerType === 'fullPackage')) {
+      form?.setValue('servicesIncluded.flights', []);
+      setSelectedDepartureFlight?.(null);
+      setSelectedReturnFlight?.(null);
+      toast({ variant: 'error', description: 'To City changed, all flights removed!' });
+
+       form?.setValue('servicesIncluded.flights', {
+        data: null,
+        room: null
+      }, {
+        shouldValidate: true,
+        shouldDirty: true
+      });
     }
 
     if ((startDateChanged || endDateChanged) && (offerType === 'hotelOnly' || offerType === 'fullPackage')) {
@@ -129,7 +156,16 @@ export const useOfferFormConditions = ({
       if (searchIdRef) {
         searchIdRef.current = null;
       }
-      toast({ variant: 'error', description: 'Dates changed! Please select a new hotel.' });
+
+       form?.setValue('servicesIncluded.hotel', {
+        data: null,
+        room: null
+      }, {
+        shouldValidate: true,
+        shouldDirty: true
+      });
+            toast({ variant: 'error', description: 'Dates changed! Please select a new hotel.' });
+
     }
     if((startDateChanged || endDateChanged) && (form?.watch('offerType') === 'flightOnly' || form?.watch('offerType') === 'fullPackage')) {
       if (startDateChanged && !endDateChanged) {
@@ -209,6 +245,7 @@ export const useOfferFormConditions = ({
     const servicesIncluded = form?.getValues('servicesIncluded') || { hotel: { data: null }, flights: [] };
     const hotel = servicesIncluded?.hotel?.data;
     const flights = servicesIncluded.flights || [];
+    const departureFlight = flights.find((flight: any) => flight.flightType === 'departure');
 
     if (offerType === 'hotelOnly') {
       if (!hotel) {
@@ -220,10 +257,13 @@ export const useOfferFormConditions = ({
       }
 
       if (flights && flights.length > 0) {
-        toast({
-          variant: "error",
-          description: "Hotel-only offers should not include flight data",
-        });
+        // toast({
+        //   variant: "error",
+        //   description: "Hotel-only offers should not include flight data",
+        // });
+        form?.setValue('servicesIncluded.flights', []);
+        setSelectedDepartureFlight?.(null);
+        setSelectedReturnFlight?.(null);
         return false;
       }
     }
@@ -234,6 +274,16 @@ export const useOfferFormConditions = ({
           variant: "error",
           description: "At least one flight is required for flight-only offers",
         });
+        return false;
+      }
+
+      if (!departureFlight) {
+        setTimeout(() => {
+          toast({
+            variant: "error",
+            description: "Departure flight is required for flight-only offers",
+          });
+        }, 3000);
         return false;
       }
 
@@ -260,6 +310,16 @@ export const useOfferFormConditions = ({
           variant: "error",
           description: "At least one flight is required for full package offers",
         });
+        return false;
+      }
+
+      if (!departureFlight) {
+        setTimeout(() => {
+          toast({
+            variant: "error",
+            description: "Departure flight is required for full package offers",
+          });
+        }, 3000);
         return false;
       }
     }
