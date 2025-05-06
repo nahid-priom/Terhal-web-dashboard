@@ -24,4 +24,8 @@ export default class Flights {
   async updateFlight(id: string, payload: Partial<any>) {
     return this.axiosInstance.put(`/flights/${id}`, payload);
   }
+
+  async addFlight(payload: Partial<any>) {
+    return this.axiosInstance.post(`/flights`, payload);
+  }
 }

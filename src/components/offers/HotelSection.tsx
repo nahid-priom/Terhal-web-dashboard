@@ -142,87 +142,51 @@ export default function HotelSection({
     // Add debugging console log
     useEffect(() => {
         if (isOpen) {
-            console.log('HotelSection props:', {
-                fromCity,
-                toCity,
-                startDate,
-                endDate
-            });
-
-            // Set edit mode flag based on whether there's a selectedHotel
             isEditModeRef.current = !!selectedHotel;
         }
     }, [isOpen, fromCity, toCity, startDate, endDate, selectedHotel]);
 
-    // Add useEffect to reset room selection when destination or dates change
     useEffect(() => {
-        // Only run when component is active and there's a selected hotel
         if (selectedHotel) {
-            console.log('Destination or dates changed in HotelSection, resetting room selection');
-            // Reset selected room
             setSelectedRoom(null);
-            // Close any open room modal
             setIsRoomModalOpen(false);
         }
     }, [fromCity, toCity, startDate, endDate]);
 
-    // Add useEffect to handle modal state changes
     useEffect(() => {
         if (isOpen) {
-            console.log('Hotel modal opened');
-            // Reset local hotels when modal opens
             setLocalHotels([]);
-            // Reset accumulated hotels
             accumulatedHotels.current = [];
-            // Reset current page
             currentPage.current = 1;
         }
     }, [isOpen]);
 
     const handleHotelSelection = (hotel: any) => {
-        console.log('HotelSection: Hotel selected', hotel);
-
-        // Reset selected room when a new hotel is selected
         setSelectedRoom(null);
-
-        // Pass selected hotel to parent
         onHotelSelect(hotel);
-
-        // Only show room modal if we have a valid hotel with an ID
         if (hotel && hotel.id) {
-            console.log('Opening room selection modal for hotel:', hotel.id);
             isNavigatingFromRooms.current = true;
-
-            // Ensure we're using a setTimeout to allow React to update the state properly
-            setTimeout(() => {
-                setIsRoomModalOpen(true);
-            }, 100);
+            setIsRoomModalOpen(true);
         }
     };
 
     const handleRoomSelect = (room: IHotelRoom) => {
-        // Update the component's local state
         setSelectedRoom(room);
 
         if (selectedHotel && room) {
-            // Create an updated hotel object with the room information
             const updatedHotel = {
                 ...selectedHotel,
-                roomDetails: room,
+                room: room
             };
 
-            // Call the parent's onHotelSelect with the updated hotel that includes room info
             onHotelSelect(updatedHotel);
 
-            // Close both modal systems
             setIsRoomModalOpen(false);
-            setIsOpen(false); // Close the parent hotel drawer too
+            setIsOpen(false);
         }
     };
 
-    // Handle the modal close event
     const handleModalClose = (open: boolean) => {
-        // Always update the parent's isOpen state
         setIsOpen(open);
 
         // When the modal is closed completely, clear all hotel history and reset to initial state
@@ -243,7 +207,6 @@ export default function HotelSection({
         }
     };
 
-    console.log('selectedHotel', selectedHotel)
     const t = useTranslations('translations');
 
     return (
@@ -254,35 +217,28 @@ export default function HotelSection({
                     <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
                 </div>
 
-                {!selectedHotel ? (
-
+                {!selectedHotel || !selectedHotel.room ? (
                     <Button
                         type="button"
                         onClick={() => setIsOpen(true)}
                     >
-
                         <Plus />
-
                         {t('common.buttons.addHotel')}
-
                     </Button>
                 ) : (
-
                     <div onClick={() => setIsOpen(true)}>
                         <Edit />
-
                     </div>
                 )}
 
             </div>
 
-            {selectedHotel && (
+            {selectedHotel && selectedHotel.room && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, room: selectedHotel.room || selectedHotel.roomDetails }} />
+                    <HotelCard data={{ data: selectedHotel, room: selectedHotel.room }} />
                 </div>
             )}
 
-            {/* Hotel selection drawer */}
             {isOpen && (
                 <HotelDrawer
                     isOpen={isOpen}

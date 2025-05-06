@@ -31,15 +31,19 @@ export default function PaymentLayout({ locale }: { locale: string }) {
         { gateway: 'myfatoorah', invoiceId },
         {
           onSuccess: (response: any) => {
-            setStatus(!!response);
+            const isSuccess = response === true || response?.data === true;
+            setStatus(!!isSuccess);
             setLoading(false);
           },
           onError: () => {
             setStatus(false);
             setLoading(false);
           },
+
         },
       );
+      console.log(status);
+
     }
   }, [invoiceId, createInvoice]);
 
@@ -57,57 +61,57 @@ export default function PaymentLayout({ locale }: { locale: string }) {
     <div className="my-10 rounded-lg bg-[#F6F6F6] p-2 text-[#5D5D5D] lg:p-10">
       {locale === 'en'
         ? (
-            <div className="mx-auto flex flex-col items-center justify-center gap-3 lg:w-1/4">
-              {loading
+          <div className="mx-auto flex flex-col items-center justify-center gap-3 lg:w-1/4">
+            {loading
+              ? (
+                <div className="flex flex-col items-center">
+                  <div className="size-10 animate-spin rounded-full border-4 border-gray-300 border-t-[#5D5D5D]"></div>
+                  <div>Processing Payment...</div>
+                </div>
+              )
+              : status
                 ? (
-                    <div className="flex flex-col items-center">
-                      <div className="size-10 animate-spin rounded-full border-4 border-gray-300 border-t-[#5D5D5D]"></div>
-                      <div>Processing Payment...</div>
-                    </div>
-                  )
-                : status
-                  ? (
-                      <>
-                        <div>Payment Successful!</div>
-                        <div>Your payment has been completed.</div>
-                        <Button onClick={sendMessageToFlutter}>Back to Terhal</Button>
-                      </>
-                    )
-                  : (
-                      <>
-                        <div>Payment Failed</div>
-                        <div>Please try again.</div>
-                        <Button onClick={sendMessageToFlutter}>Back to Terhal</Button>
-                      </>
-                    )}
-            </div>
-          )
+                  <>
+                    <div>Payment Successful!</div>
+                    <div>Your payment has been completed.</div>
+                    <Button onClick={sendMessageToFlutter}>Back to Terhal</Button>
+                  </>
+                )
+                : (
+                  <>
+                    <div>Payment Failed</div>
+                    <div>Please try again.</div>
+                    <Button onClick={sendMessageToFlutter}>Back to Terhal</Button>
+                  </>
+                )}
+          </div>
+        )
         : (
-            <div className="mx-auto flex flex-col items-center justify-center gap-3 lg:w-1/4">
-              {loading
+          <div className="mx-auto flex flex-col items-center justify-center gap-3 lg:w-1/4">
+            {loading
+              ? (
+                <div className="flex flex-col items-center">
+                  <div className="size-10 animate-spin rounded-full border-4 border-gray-300 border-t-[#5D5D5D]"></div>
+                  <div>جاري معالجة الدفع...</div>
+                </div>
+              )
+              : status
                 ? (
-                    <div className="flex flex-col items-center">
-                      <div className="size-10 animate-spin rounded-full border-4 border-gray-300 border-t-[#5D5D5D]"></div>
-                      <div>جاري معالجة الدفع...</div>
-                    </div>
-                  )
-                : status
-                  ? (
-                      <>
-                        <div>تم الدفع بنجاح!</div>
-                        <div>لقد تم إكمال الدفع الخاص بك.</div>
-                        <Button onClick={sendMessageToFlutter}>العودة إلى ترحال</Button>
-                      </>
-                    )
-                  : (
-                      <>
-                        <div>فشل الدفع</div>
-                        <div>من فضلك حاول مرة أخرى.</div>
-                        <Button onClick={sendMessageToFlutter}>العودة إلى ترحال</Button>
-                      </>
-                    )}
-            </div>
-          )}
+                  <>
+                    <div>تم الدفع بنجاح!</div>
+                    <div>لقد تم إكمال الدفع الخاص بك.</div>
+                    <Button onClick={sendMessageToFlutter}>العودة إلى ترحال</Button>
+                  </>
+                )
+                : (
+                  <>
+                    <div>فشل الدفع</div>
+                    <div>من فضلك حاول مرة أخرى.</div>
+                    <Button onClick={sendMessageToFlutter}>العودة إلى ترحال</Button>
+                  </>
+                )}
+          </div>
+        )}
     </div>
   );
 }

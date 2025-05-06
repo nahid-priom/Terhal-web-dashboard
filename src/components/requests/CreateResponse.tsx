@@ -506,9 +506,9 @@ export default function CreateResponse({
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
     // Store complete room details if available
-    if (hotel.roomDetails) {
+    if (hotel.room) {
       // Use type assertion to bypass TypeScript errors
-      (form.setValue as any)('servicesIncluded.hotel.room', hotel.roomDetails);
+      (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
     }
   };
 

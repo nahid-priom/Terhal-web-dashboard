@@ -48,7 +48,6 @@ export default function FlightSection({
           <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
         </div>
         <Button
-          className="flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
           type="button"
           onClick={() => setIsOpen(true)}
         >
