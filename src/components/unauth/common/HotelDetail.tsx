@@ -34,6 +34,17 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
   console.log('hotel', hotel);
   // State to manage the Dialog visibility
   const [open, setOpen] = useState(false);
+
+  const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
+  const facilitySetIndex = 0; // Add a constant index for facilities
+
+  const toggleFacilities = (index: number, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setExpandedFacilities(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
   return (
     <div>
       <div className="relative">
@@ -96,6 +107,35 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
             <AmenityCard key={index} title={amenity.title} titleAr={amenity.titleAr} icon={amenity.icon} locale={locale} />
           ))}
         </div>
+
+        {((hotel.facilities && hotel.facilities.length > 0) || (hotel.amenities && hotel.amenities.length > 0)) && (
+          <div className="mb-2">
+            <div className="flex flex-wrap gap-1">
+              {(expandedFacilities[facilitySetIndex]
+                ? [...(hotel.amenities || []), ...(hotel.facilities || [])]
+                : [...(hotel.amenities || []), ...(hotel.facilities || [])].slice(0, 10)
+              ).map((item, facilityIndex) => (
+                <span
+                  key={facilityIndex}
+                  className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+            {[...(hotel.amenities || []), ...(hotel.facilities || [])].length > 10 && (
+              <button
+                onClick={(e) => toggleFacilities(facilitySetIndex, e)}
+                type="button"
+                className="mt-2 text-xs font-medium text-[#5E9EA6] hover:underline"
+              >
+                {expandedFacilities[facilitySetIndex]
+                  ? t("components.table.fields.show_less")
+                  : ` ${t("components.table.fields.see_all")} ${[...(hotel.amenities || []), ...(hotel.facilities || [])].length} ${t("components.table.fields.items")}`}
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">{t('components.table.fields.images_of_hotel')}</div>
