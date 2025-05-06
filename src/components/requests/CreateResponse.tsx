@@ -141,6 +141,15 @@ export default function CreateResponse({
         });
         return false;
       }
+
+      // For flightOnly, we don't require a return flight even if roundTrip is true
+      if (roundTrip && !flights[1]) {
+        toast({
+          variant: "error",
+          description: "Return flight is required for round trip packages",
+        });
+        return false;
+      }
     }
 
     // Full package validation
@@ -166,7 +175,7 @@ export default function CreateResponse({
         return false;
       }
 
-      // Validate return flight for round trips
+      // Validate return flight for round trips in full packages only
       if (roundTrip && !flights[1]) {
         toast({
           variant: "error",
@@ -733,7 +742,7 @@ export default function CreateResponse({
                               locale={locale}
                             />
                           )}
-                          {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && (
+                          {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && request?.offerType === 'fullPackage' && (
                             <p className="mb-3 text-xs text-red-500">
                               Return flight is required
                             </p>

@@ -496,6 +496,8 @@ export default function EditResponseForm({
         });
         return false;
       }
+
+      // For flightOnly, we don't require a return flight even if roundTrip is true
     }
 
     // Full package validation
@@ -518,7 +520,7 @@ export default function EditResponseForm({
         return false;
       }
 
-      // Only validate return flight if roundTrip is true
+      // Only validate return flight if roundTrip is true for full packages
       if (roundTrip && !flights.some(flight => flight.flightType === 'inbound')) {
         toast({
           variant: "error",
