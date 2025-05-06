@@ -233,7 +233,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             // Clear any UI reset flags that might interfere with room display
             hasInitialDataRef.current = true;
 
-            // Call the hotel selection handler
+            // Pass the selected hotel to the parent component
             onHotelSelect(selectedHotel);
 
             // Don't reset state here to preserve it when user navigates back

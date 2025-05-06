@@ -343,9 +343,9 @@ export default function CreateOfferForm(props: any) {
 
 
     // Store complete room details if available
-    if (hotel.roomDetails) {
+    if (hotel.room) {
       // Save the room details to use in API submission
-      (form.setValue as any)('servicesIncluded.hotel.room', hotel.roomDetails);
+      (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
     }
   }, [form]);
 

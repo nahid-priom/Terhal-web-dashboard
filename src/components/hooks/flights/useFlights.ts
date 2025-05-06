@@ -42,6 +42,22 @@ export function useFlights() {
     }
   };
 
+  const addFlight = async (data: any) => {
+    setLoading(true);
+    try {
+      const response = await flight.addFlight(data);
+      const extractedFlights = extractData<IFlight>(response);
+      return extractedFlights;
+    }
+    catch (error) {
+      console.error(`Failed to fetch airports for :`, error);
+      return null;
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
   const getReturnFlights = async (params: string) => {
     setLoading(true);
     try {
@@ -63,5 +79,6 @@ export function useFlights() {
     returnFlights,
     getReturnFlights,
     updateFlight,
+    addFlight,
   };
 }
