@@ -5,7 +5,6 @@ import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { dateFormatter } from '@/utils/date';
-import HotelDrawer from './HotelDrawer';
 
 interface HotelRoomDrawerProps {
     isOpen: boolean;
@@ -38,12 +37,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     startDate,
     endDate,
     onRoomSelect,
-    locale,
     selectedRoom: initialSelectedRoom,
-    // Hotel drawer props
-    hotels = [],
-    isHotelsLoading = false,
-    handleHotelSearch,
     onHotelSelect,
     fromCity,
     toCity
@@ -51,8 +45,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [selectedRoom, setSelectedRoom] = useState<IHotelRoom | null>(null);
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     const [showHotelList, setShowHotelList] = useState<boolean>(false);
-    const [localHotels] = useState<any[]>([]);
-    const [isLocalLoading] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
 
@@ -191,7 +183,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
             // Create a complete copy of selectedRoom to ensure all properties are passed
             const roomData = JSON.parse(JSON.stringify(selectedRoom));
 
-            // Pass the selected room data to the parent component
+            // Pass the room data to the parent component
             onRoomSelect(roomData);
 
             // Close the room dialog completely and don't show hotel list
@@ -211,84 +203,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         // Reset selected room and index
         setSelectedRoom(null);
         setSelectedIndex(null);
-
-        // Toggle to hotel list view
-        setShowHotelList(true);
+        onClose(false);
 
         // Do not reload hotel list when navigating back to hotels
         // We're using dontAutoSearch=true in the HotelDrawer to prevent automatic API calls
     };
 
-    // Handle hotel selection from hotel drawer
-    const handleHotelSelect = (hotel: any) => {
-        console.log('HotelRoomDrawer: Hotel selected:', hotel.id, hotel.name);
-
-        // First call parent's onHotelSelect to update parent state with new hotel
-        if (onHotelSelect) {
-            console.log('HotelRoomDrawer: Calling parent onHotelSelect with:', hotel.id);
-            onHotelSelect(hotel);
-
-            // Close the modal after selecting hotel to let parent reopen with new hotel
-            // This is the most reliable approach as the parent is expecting this behavior
-            console.log('HotelRoomDrawer: Closing drawer to let parent reopen with new hotel data');
-            onClose(false);
-        } else {
-            // Fallback behavior if no parent handler - try to handle internally
-            // This is less reliable but might work in some cases
-            console.log('HotelRoomDrawer: No parent handler, attempting internal fallback');
-            setShowHotelList(false);
-
-            // Force room refresh after a short delay
-            setTimeout(() => {
-                if (hotel && hotel.id) {
-                    console.log('HotelRoomDrawer: Fallback - refreshing rooms for hotel:', hotel.id);
-                    forceRoomRefresh();
-                }
-            }, 100);
-        }
-    };
-
-    // Local implementation of handleSearch when no external handler provided
-    const localHandleSearch = async (query?: string, page?: number) => {
-        if (handleHotelSearch) {
-            // Only perform actual search when query is provided
-            if (query) {
-                console.log('Performing hotel search for query:', query);
-                return handleHotelSearch(query, page);
-            }
-            return [];
-        }
-
-        // Fallback behavior - just close drawer
-        onClose(false);
-        return [];
-    };
-
     if (!isOpen) {
         return null;
-    }
-
-    // Show Hotel List when needed
-    if (showHotelList) {
-        return (
-            <HotelDrawer
-                isOpen={isOpen}
-                onClose={onClose}
-                position={position}
-                title={title || "Select Hotel"}
-                locale={locale}
-                hotels={hotels.length > 0 ? hotels : localHotels}
-                isLoading={isHotelsLoading || isLocalLoading}
-                handleSearch={handleHotelSearch || localHandleSearch}
-                onHotelSelect={handleHotelSelect} // Use the simplified direct method
-                startDate={startDate}
-                endDate={endDate}
-                fromCity={fromCity}
-                toCity={toCity}
-                initialShowHotelsMode={true}
-                dontAutoSearch={true}
-            />
-        );
     }
 
     return (

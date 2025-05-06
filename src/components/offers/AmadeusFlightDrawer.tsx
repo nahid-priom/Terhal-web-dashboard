@@ -32,35 +32,51 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   flightLoading,
   onFlightSelect,
   initialClass = 'economic',
-  initialLuggage = 0,
   initialSelectedFlight = null,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
   const [hour, setHour] = useState<string>('ALL');
-  const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight); // State for selected flight with initial value
+  const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
-  const [luggageCount, setLuggageCount] = useState<number>(initialLuggage);
+  const [luggageCount, setLuggageCount] = useState<number | null>(null);
   const t = useTranslations('translations');
 
   // Update state when initial values change
   useEffect(() => {
     if (initialSelectedFlight) {
       setSelectedFlight(initialSelectedFlight);
+      setLuggageCount(initialSelectedFlight.segments[0].luggageKG);
     }
     setClassess(initialClass);
-    setLuggageCount(initialLuggage);
-  }, [initialSelectedFlight, initialClass, initialLuggage]);
+  }, [initialSelectedFlight, initialClass]);
+
+  // Clear selected flight when drawer is closed
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedFlight(null);
+      setLuggageCount(null);
+    }
+  }, [isOpen]);
+
+  // Update luggage count when selected flight changes
+  useEffect(() => {
+    if (selectedFlight) {
+      setLuggageCount(selectedFlight.segments[0].luggageKG);
+    }
+  }, [selectedFlight]);
 
   const handleSave = () => {
     if (selectedFlight) {
+      // Use segment's luggageKG if no luggage count is set
+      const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
       // Add class and luggage information to the selectedFlight object
       const flightWithDetails = {
         ...selectedFlight,
         class: classess,
-        luggage: luggageCount
+        luggage: finalLuggageCount
       };
-      onFlightSelect(flightWithDetails, classess, luggageCount); // Pass selected flight with type and luggage to parent
-      setLuggageCount(0); // Reset luggage count to 0 after saving
+      onFlightSelect(flightWithDetails, classess, finalLuggageCount);
+      setLuggageCount(null); // Reset luggage count to null after saving
       onClose(false); // Close the drawer
     }
   };
@@ -69,14 +85,23 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (!Array.isArray(flights)) {
       return [];
     }
-    return flights.filter(flight =>
+
+    // First filter by airline and hour
+    let filtered = flights.filter(flight =>
       flight.segments.some((segment: any) => {
         const matchesAirline = airlineCode !== 'ALL' ? segment.airline.iataCode === airlineCode : true;
         const matchesHour = hour !== 'ALL' ? segment.from.hour === hour : true;
         return matchesAirline && matchesHour;
       }),
     );
-  }, [flights, airlineCode, hour]);
+
+    // If there's a selected flight, ensure it's not duplicated in the list
+    if (selectedFlight) {
+      filtered = filtered.filter(flight => flight.id !== selectedFlight.id);
+    }
+
+    return filtered;
+  }, [flights, airlineCode, hour, selectedFlight]);
 
   const uniqueAirlines = useMemo(() => {
     if (!Array.isArray(flights)) {
@@ -203,9 +228,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   </label>
                   <Input
                     type="number"
-                    min={0}
-                    value={luggageCount.toString()}
-                    onChange={(e) => setLuggageCount(parseInt(e.target.value) || 0)}
+                    min={1}
+                    value={luggageCount?.toString() ?? ''}
+                    onChange={(e) => {
+                      const value = parseInt(e.target.value);
+                      setLuggageCount(value > 0 ? value : null);
+                    }}
                     className="h-14"
                   />
                 </div>

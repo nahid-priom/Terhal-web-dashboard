@@ -645,8 +645,8 @@ export default function EditResponseForm({
 
     // Update form with selected hotel data
     form.setValue('servicesIncluded.hotel.data', hotel.id);
-    if (hotel.roomDetails) {
-      form.setValue('servicesIncluded.hotel.room', hotel.roomDetails);
+    if (hotel.room) {
+      form.setValue('servicesIncluded.hotel.room', hotel.room);
     }
   };
 
