@@ -439,6 +439,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           };
 
           form.setValue('servicesIncluded.flights', currentFlights);
+          if (flights[editingFlightIndex]?.flightType === 'inbound') {
+            setSelectedReturnFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
+          }
+          else {
+            setSelectedDepartureFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
+          }
         }
 
         await updateFlight(flights[editingFlightIndex].id, flightData);
