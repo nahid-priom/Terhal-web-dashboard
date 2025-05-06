@@ -586,19 +586,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       class: selectedFlight?.class || 'Economic',
       luggage: luggageCount,
     };
-    form.setValue(
-      `servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any,
-      flightData,
-    );
 
+    // Get current flights array
+    const currentFlights = form.getValues('servicesIncluded.flights') || [];
+
+    // Instead of directly setting at specific index, update the array properly
     if (flightType === 'departure') {
+      // Find existing departure flight index
+      const departureIndex = currentFlights.findIndex((f: any) =>
+        f && f.flightType === 'departure');
+
+      if (departureIndex >= 0) {
+        // Replace existing departure flight
+        currentFlights[departureIndex] = flightData;
+      } else {
+        // Add new departure flight at index 0
+        currentFlights.unshift(flightData);
+      }
+
       setSelectedDepartureFlight(selectedFlight);
-      handleUpdateDeletedFlight(flightData, 0);
+      handleUpdateDeletedFlight(flightData, departureIndex >= 0 ? departureIndex : 0);
     }
     else {
+      // Find existing return flight index
+      const returnIndex = currentFlights.findIndex((f: any) =>
+        f && (f.flightType === 'inbound' || f.flightType === 'return'));
+
+      if (returnIndex >= 0) {
+        // Replace existing return flight
+        currentFlights[returnIndex] = flightData;
+      } else {
+        // Add new return flight
+        currentFlights.push(flightData);
+      }
+
       setSelectedReturnFlight(selectedFlight);
-      handleUpdateDeletedFlight(flightData, 1);
+      handleUpdateDeletedFlight(flightData, returnIndex >= 0 ? returnIndex : currentFlights.length - 1);
     }
+
+    // Update the form with the entire flights array
+    form.setValue('servicesIncluded.flights', currentFlights);
   }, [form, mapSegments]);
 
   const departureAmadeusSearch = useCallback(async () => {
@@ -822,9 +849,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       delete servicesIncluded.flights;
     }
 
+    // Ensure we only include valid flights with IDs
+    const flightIds = servicesIncluded?.flights
+      ?.filter((f: any) => f && f.id)
+      ?.map((f: any) => f.id);
+
     const updatedServicesIncluded = {
       ...servicesIncluded,
-      flights: servicesIncluded?.flights?.map((f: any) => f.id),
+      flights: flightIds,
     };
 
     const { ...rest } = {
