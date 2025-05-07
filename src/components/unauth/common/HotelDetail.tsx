@@ -102,11 +102,13 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
       <div className="px-4 pt-[360px]">
         <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.what_includes')}</div>
 
-        <div className="mb-8 flex gap-2">
-          {hotel.amenities.map((amenity: any, index: number) => (
-            <AmenityCard key={index} title={amenity.title} titleAr={amenity.titleAr} icon={amenity.icon} locale={locale} />
-          ))}
-        </div>
+        {hotel.amenities && hotel.amenities.length > 0 && (
+          <div className="mb-8 flex gap-2">
+            {hotel.amenities.map((amenity: any, index: number) => (
+              <AmenityCard key={index} title={amenity.title} titleAr={amenity.titleAr} icon={amenity.icon} locale={locale} />
+            ))}
+          </div>
+        )}
 
         {((hotel.facilities && hotel.facilities.length > 0) || (hotel.amenities && hotel.amenities.length > 0)) && (
           <div className="mb-2">
@@ -167,7 +169,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogPortal>
             <DialogOverlay className="fixed inset-0 bg-black/50 backdrop-blur-md" />
-            <DialogContent className="fixed left-1/2 top-1/2 w-[90%] max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-lg">
+            <DialogContent className="fixed left-1/2 top-1/2 w-[90%] max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto">
               <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {hotel.images.map((src: string, index: number) => (
                   <div key={index} className="relative h-48 w-full">
@@ -195,7 +197,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
             </span>
           </div>
 
-          {hotel.reviews.length > 0 && (
+          {hotel.reviews.length >= 10 && (
             <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
               <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
                 {t('components.table.fields.see_all_reviews')}
@@ -205,7 +207,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
         </div>
 
         <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {hotel.reviews.map((review: any, index: number) => (
+          {hotel.reviews.slice(0, 10).map((review: any, index: number) => (
             <ReviewCard key={index} data={review} locale={locale} />
           ))}
         </div>

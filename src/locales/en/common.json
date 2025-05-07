@@ -471,7 +471,12 @@
           "economic": "Economic",
           "business": "Business",
           "first_class": "First Class",
-          "selectRoom": "Select Room"
+          "selectRoom": "Select Room",
+          "comfort": "Comfort",
+          "staff": "Staff",
+          "value_for_money": "Value for Money",
+          "sleep_quality": "Sleep Quality",
+          "service": "Service"
         },
         "emptyMessage": "No data available"
       },

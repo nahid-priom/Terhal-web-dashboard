@@ -17,8 +17,7 @@ export default async function ReviewsDetailPage({
   try {
     const resp = await hotels.getReviewsDetail(hotelId);
     const data = extractData(resp);
-
-    return <ReviewDetail review={data} locale={locale} hotelId={hotelId} offerId={offerId} />;
+    return <ReviewDetail reviews={data} locale={locale} hotelId={hotelId} offerId={offerId} />;
   }
   catch (error) {
     console.error('Failed to fetch review details:', error);
