@@ -416,7 +416,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           }));
 
         const flightData = {
-          flightType: flights[editingFlightIndex]?.flightType,
+          flightType: editingFlightIndex === 0 ? 'departure' : 'inbound',
           flightNumber: updatedFlight?.flightNumber || '',
           segments: mapSegmentsForSave(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'economic',
@@ -444,16 +444,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           };
 
           form.setValue('servicesIncluded.flights', currentFlights);
-          if (flights[editingFlightIndex]?.flightType === 'inbound') {
-            setSelectedReturnFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
-          }
-          else {
+
+          // Update the correct flight state based on the editing index
+          if (editingFlightIndex === 0) {
             setSelectedDepartureFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
+          } else {
+            setSelectedReturnFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
           }
         }
 
         await updateFlight(flights[editingFlightIndex].id, flightData);
-
         await refetchOffer();
       }
     } catch (error) {
@@ -1216,22 +1216,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               <div className="w-full lg:w-1/2">
                 {selectedDepartureFlight && <div className="mb-3" key={selectedDepartureFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                    {selectedDepartureFlight?.flightType === 'departure' && (
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.departure')}
-                        </div>
+                    <div className="flex items-center gap-2">
+                      <Departure />
+                      <div className="text-2xl font-semibold text-[#497D83]">
+                        {t('components.table.fields.departure')}
                       </div>
-                    )}
-                    {selectedDepartureFlight?.flightType === 'inbound' && (
-                      <div className="flex items-center gap-2">
-                        <Return />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.return')}
-                        </div>
-                      </div>
-                    )}
+                    </div>
 
                     <div
                       className="hover:cursor-pointer"
@@ -1245,22 +1235,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 </div>}
                 {selectedReturnFlight && <div className="mb-3" key={selectedReturnFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                    {selectedReturnFlight?.flightType === 'departure' && (
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.departure')}
-                        </div>
+                    <div className="flex items-center gap-2">
+                      <Return />
+                      <div className="text-2xl font-semibold text-[#497D83]">
+                        {t('components.table.fields.return')}
                       </div>
-                    )}
-                    {selectedReturnFlight?.flightType === 'inbound' && (
-                      <div className="flex items-center gap-2">
-                        <Return />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.return')}
-                        </div>
-                      </div>
-                    )}
+                    </div>
 
                     <div
                       className="hover:cursor-pointer"
@@ -1272,37 +1252,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
                   <AmadeusAirlineCard key={selectedReturnFlight?.id} data={selectedReturnFlight} locale={locale} />
                 </div>}
-                {/* {flights?.map((flight: any, index: number) => (
-                  <div className="mb-3" key={flight.id}>
-                    <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                      {flight.flightType === 'departure' && (
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">
-                            {t('components.table.fields.departure')}
-                          </div>
-                        </div>
-                      )}
-                      {flight.flightType === 'inbound' && (
-                        <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]">
-                            {t('components.table.fields.return')}
-                          </div>
-                        </div>
-                      )}
-
-                      <div
-                        className="hover:cursor-pointer"
-                        onClick={() => handleEditFlight(index)}
-                      >
-                        <Edit borderColor="#F04438" />
-                      </div>
-                    </div>
-
-                    <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
-                  </div>
-                ))} */}
               </div>
 
               {isFlightModalOpen && editingFlightIndex !== null && (
