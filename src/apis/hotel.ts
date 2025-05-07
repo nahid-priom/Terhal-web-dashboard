@@ -35,6 +35,10 @@ export default class Hotels {
     return this.axiosInstance.get<IOfferDetail>(`/hotels/reviews/${id}`);
   }
 
+  async getReviewScores(id: string) {
+    return this.axiosInstance.get<IOfferDetail>(`/hotels/review-scores/${id}`);
+  }
+
   async searchBooking(data: any) {
     return this.axiosInstance.post('/hotels/search-booking', data);
   }

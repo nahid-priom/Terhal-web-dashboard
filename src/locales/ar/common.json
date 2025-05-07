@@ -469,7 +469,12 @@
           "economic": "اقتصادي",
           "business": "عائلي",
           "first_class": "فاخر",
-          "selectRoom": "اختر الغرفة"
+          "selectRoom": "اختر الغرفة",
+          "comfort": "الراحة",
+          "staff": "الموظفين",
+          "value_for_money": "القيمة المضافة",
+          "sleep_quality": "النوم",
+          "service": "الخدمة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       },
