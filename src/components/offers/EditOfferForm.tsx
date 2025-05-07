@@ -416,7 +416,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           }));
 
         const flightData = {
-          flightType: flights[editingFlightIndex]?.flightType,
+          flightType: editingFlightIndex === 0 ? 'departure' : 'inbound',
           flightNumber: updatedFlight?.flightNumber || '',
           segments: mapSegmentsForSave(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'economic',
@@ -444,16 +444,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           };
 
           form.setValue('servicesIncluded.flights', currentFlights);
-          if (flights[editingFlightIndex]?.flightType === 'inbound') {
-            setSelectedReturnFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
-          }
-          else {
+
+          // Update the correct flight state based on the editing index
+          if (editingFlightIndex === 0) {
             setSelectedDepartureFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
+          } else {
+            setSelectedReturnFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
           }
         }
 
         await updateFlight(flights[editingFlightIndex].id, flightData);
-
         await refetchOffer();
       }
     } catch (error) {
@@ -586,19 +586,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       class: selectedFlight?.class || 'Economic',
       luggage: luggageCount,
     };
-    form.setValue(
-      `servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any,
-      flightData,
-    );
 
+    // Get current flights array
+    const currentFlights = form.getValues('servicesIncluded.flights') || [];
+
+    // Instead of directly setting at specific index, update the array properly
     if (flightType === 'departure') {
+      // Find existing departure flight index
+      const departureIndex = currentFlights.findIndex((f: any) =>
+        f && f.flightType === 'departure');
+
+      if (departureIndex >= 0) {
+        // Replace existing departure flight
+        currentFlights[departureIndex] = flightData;
+      } else {
+        // Add new departure flight at index 0
+        currentFlights.unshift(flightData);
+      }
+
       setSelectedDepartureFlight(selectedFlight);
-      handleUpdateDeletedFlight(flightData, 0);
+      handleUpdateDeletedFlight(flightData, departureIndex >= 0 ? departureIndex : 0);
     }
     else {
+      // Find existing return flight index
+      const returnIndex = currentFlights.findIndex((f: any) =>
+        f && (f.flightType === 'inbound' || f.flightType === 'return'));
+
+      if (returnIndex >= 0) {
+        // Replace existing return flight
+        currentFlights[returnIndex] = flightData;
+      } else {
+        // Add new return flight
+        currentFlights.push(flightData);
+      }
+
       setSelectedReturnFlight(selectedFlight);
-      handleUpdateDeletedFlight(flightData, 1);
+      handleUpdateDeletedFlight(flightData, returnIndex >= 0 ? returnIndex : currentFlights.length - 1);
     }
+
+    // Update the form with the entire flights array
+    form.setValue('servicesIncluded.flights', currentFlights);
   }, [form, mapSegments]);
 
   const departureAmadeusSearch = useCallback(async () => {
@@ -822,9 +849,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       delete servicesIncluded.flights;
     }
 
+    // Ensure we only include valid flights with IDs
+    const flightIds = servicesIncluded?.flights
+      ?.filter((f: any) => f && f.id)
+      ?.map((f: any) => f.id);
+
     const updatedServicesIncluded = {
       ...servicesIncluded,
-      flights: servicesIncluded?.flights?.map((f: any) => f.id),
+      flights: flightIds,
     };
 
     const { ...rest } = {
@@ -1184,22 +1216,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               <div className="w-full lg:w-1/2">
                 {selectedDepartureFlight && <div className="mb-3" key={selectedDepartureFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                    {selectedDepartureFlight?.flightType === 'departure' && (
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.departure')}
-                        </div>
+                    <div className="flex items-center gap-2">
+                      <Departure />
+                      <div className="text-2xl font-semibold text-[#497D83]">
+                        {t('components.table.fields.departure')}
                       </div>
-                    )}
-                    {selectedDepartureFlight?.flightType === 'inbound' && (
-                      <div className="flex items-center gap-2">
-                        <Return />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.return')}
-                        </div>
-                      </div>
-                    )}
+                    </div>
 
                     <div
                       className="hover:cursor-pointer"
@@ -1213,22 +1235,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 </div>}
                 {selectedReturnFlight && <div className="mb-3" key={selectedReturnFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                    {selectedReturnFlight?.flightType === 'departure' && (
-                      <div className="flex items-center gap-2">
-                        <Departure />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.departure')}
-                        </div>
+                    <div className="flex items-center gap-2">
+                      <Return />
+                      <div className="text-2xl font-semibold text-[#497D83]">
+                        {t('components.table.fields.return')}
                       </div>
-                    )}
-                    {selectedReturnFlight?.flightType === 'inbound' && (
-                      <div className="flex items-center gap-2">
-                        <Return />
-                        <div className="text-2xl font-semibold text-[#497D83]">
-                          {t('components.table.fields.return')}
-                        </div>
-                      </div>
-                    )}
+                    </div>
 
                     <div
                       className="hover:cursor-pointer"
@@ -1240,37 +1252,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
                   <AmadeusAirlineCard key={selectedReturnFlight?.id} data={selectedReturnFlight} locale={locale} />
                 </div>}
-                {/* {flights?.map((flight: any, index: number) => (
-                  <div className="mb-3" key={flight.id}>
-                    <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                      {flight.flightType === 'departure' && (
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">
-                            {t('components.table.fields.departure')}
-                          </div>
-                        </div>
-                      )}
-                      {flight.flightType === 'inbound' && (
-                        <div className="flex items-center gap-2">
-                          <Return />
-                          <div className="text-2xl font-semibold text-[#497D83]">
-                            {t('components.table.fields.return')}
-                          </div>
-                        </div>
-                      )}
-
-                      <div
-                        className="hover:cursor-pointer"
-                        onClick={() => handleEditFlight(index)}
-                      >
-                        <Edit borderColor="#F04438" />
-                      </div>
-                    </div>
-
-                    <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
-                  </div>
-                ))} */}
               </div>
 
               {isFlightModalOpen && editingFlightIndex !== null && (

@@ -93,13 +93,13 @@ export const useOfferFormConditions = ({
         setSelectedReturnFlight?.(null);
       }
       
-      form?.setValue('servicesIncluded.hotel', {
-        data: null,
-        room: null
-      }, {
-        shouldValidate: true,
-        shouldDirty: true
-      });
+      // form?.setValue('servicesIncluded.hotel', {
+      //   data: null,
+      //   room: null
+      // }, {
+      //   shouldValidate: true,
+      //   shouldDirty: true
+      // });
 
       setSelectedHotel?.(null);
       setSearchedHotels?.([]);
@@ -111,6 +111,7 @@ export const useOfferFormConditions = ({
         variant: 'error', 
         description: 'To City changed! Please select a new hotel for your stay.' 
       });
+      return;
     }
     if(fromCodePrevious && fromCodePrevious !== fromCodeCurrent && fromCodeCurrent &&
       (offerType === 'flightOnly' || offerType === 'fullPackage')) {
@@ -143,14 +144,15 @@ export const useOfferFormConditions = ({
         searchIdRef.current = null;
       }
 
-       form?.setValue('servicesIncluded.hotel', {
-        data: null,
-        room: null
-      }, {
-        shouldValidate: true,
-        shouldDirty: true
-      });
+      //  form?.setValue('servicesIncluded.hotel', {
+      //   data: null,
+      //   room: null
+      // }, {
+      //   shouldValidate: true,
+      //   shouldDirty: true
+      // });
             toast({ variant: 'error', description: 'Dates changed! Please select a new hotel.' });
+            return;
 
     }
     if((startDateChanged || endDateChanged) && (form?.watch('offerType') === 'flightOnly' || form?.watch('offerType') === 'fullPackage')) {
