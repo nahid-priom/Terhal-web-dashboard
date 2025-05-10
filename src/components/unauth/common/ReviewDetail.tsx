@@ -8,7 +8,40 @@ import { Left } from '@/components/icons';
 import ReviewCard from '@/components/unauth/common/ReviewCard';
 import HotelReviewScores from '@/components/unauth/common/HotelReviewScores';
 
-export default function ReviewDetail({ reviews, locale, offerId, hotelId }: { reviews: any; locale: string; offerId: any; hotelId: string }) {
+interface Review {
+  id: string;
+  user: {
+    firstName: string;
+    lastName: string;
+    avatar?: string;
+  };
+  rating: number;
+  comment: string;
+  reviewDate: string;
+}
+
+interface ReviewsResponse {
+  reviews: Review[];
+  totalReviews: number;
+}
+
+export default function ReviewDetail({
+  reviews,
+  locale,
+  offerId,
+  hotelId,
+  onLoadMore,
+  loading,
+  hasMore
+}: {
+  reviews: ReviewsResponse;
+  locale: string;
+  offerId: any;
+  hotelId: string;
+  onLoadMore: () => void;
+  loading: boolean;
+  hasMore: boolean;
+}) {
   const router = useRouter();
   const t = useTranslations('translations');
 
@@ -34,13 +67,25 @@ export default function ReviewDetail({ reviews, locale, offerId, hotelId }: { re
 
       <div className="w-full p-5">
         {reviews.reviews.length > 0 && (
-          reviews.reviews.map((item: any, index: any) => (
-            <div className="mb-3" key={index}>
+          reviews.reviews.map((item: Review, index: number) => (
+            <div className="mb-3" key={item.id || index}>
               <ReviewCard data={item} locale={locale} />
             </div>
           ))
         )}
       </div>
+
+      {hasMore && (
+        <div className="flex justify-center p-4">
+          <button
+            onClick={onLoadMore}
+            disabled={loading}
+            className="rounded-lg bg-[#5E9EA6] px-6 py-2 text-white hover:bg-[#4d8a91] disabled:opacity-50"
+          >
+            {loading ? 'Loading...' : 'Load More'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
