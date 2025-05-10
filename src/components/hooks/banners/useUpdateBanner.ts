@@ -18,7 +18,7 @@ export function useUpdateBanner() {
   const t = useTranslations('translations');
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, UpdateBannerArgs>({
+  const updateBanner = useMutation<void, Error, UpdateBannerArgs>({
     mutationFn: async ({ id, data }: UpdateBannerArgs): Promise<void> => {
       await bannersApi.updateBanner(id, data);
     },
@@ -31,4 +31,22 @@ export function useUpdateBanner() {
       queryClient.invalidateQueries({ queryKey: ['banner'] });
     },
   });
+
+  const markAllAsSeen = useMutation<void, Error, void>({
+    mutationFn: async (): Promise<void> => {
+      await bannersApi.updateBanner('all', { seen: true });
+    },
+    onSuccess: () => {
+      toast({
+        variant: 'success',
+        description: t('common.message.item_updated'),
+      });
+      queryClient.invalidateQueries({ queryKey: ['banners'] });
+    },
+  });
+
+  return {
+    updateBanner,
+    markAllAsSeen,
+  };
 }

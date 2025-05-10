@@ -52,7 +52,7 @@ export default function useBannerColumns({ locale }: UseBannerColumnsProps) {
             <Switch
               checked={row.original.visibility}
               onCheckedChange={() => {
-                updateBanner.mutate({
+                updateBanner.updateBanner.mutate({
                   id: row.original.id,
                   data: {
                     visibility: !row.original.visibility,

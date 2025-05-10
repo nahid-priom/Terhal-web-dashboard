@@ -112,6 +112,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
       url: `/${props.params.locale}/panel/banners`,
       icon: Banner,
     },
+    // {
+    //   access: ["agency"],
+    //   title: t("common.sidebar.notifications_label"),
+    //   url: `/${props.params.locale}/panel/notifications`,
+    //   icon: NotificationStatus,
+    // },
   ];
 
   return (

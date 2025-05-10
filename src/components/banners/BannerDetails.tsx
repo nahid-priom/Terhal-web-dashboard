@@ -42,7 +42,7 @@ export default function BannerDetails({
     if (banner?.id) {
       try {
         const newStatus = localBannerStatus === false ? true : false;
-        await updateBanner.mutateAsync({
+        await updateBanner.updateBanner.mutateAsync({
           id: banner.id,
           data: { visibility: newStatus },
         });

@@ -1,0 +1,67 @@
+import type { ColumnDef } from "@tanstack/react-table";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { usePathname } from "next/navigation";
+
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useNotifications } from "./useNotifications";
+import { useNotificationMarkAsSeen } from "./useNotificationMarkAsSeen";
+import { INotificationSchema } from "@/apis/notifications";
+
+interface UseNotificationColumnsProps {
+  locale: string;
+}
+
+export default function useNotificationColumns({ locale }: UseNotificationColumnsProps) {
+  const t = useTranslations("translations");
+  const { toast } = useToast();
+  const pathname = usePathname();
+  const { markAsSeen } = useNotificationMarkAsSeen();
+
+  const notificationsQuery = useNotifications();
+
+  const columns = useMemo<ColumnDef<INotificationSchema>[]>(
+    () => [
+      {
+        accessorKey: "title",
+        header: t("components.table.fields.title"),
+        enableSorting: false,
+      },
+      {
+        accessorKey: "type",
+        header: t("components.table.fields.type"),
+        enableSorting: false,
+      },
+      {
+        accessorKey: "message",
+        header: t("components.table.fields.message"),
+        enableSorting: false,
+      },
+      {
+        accessorKey: "status",
+        header: t("components.table.fields.status"),
+        enableSorting: false,
+      },
+      {
+        id: "actions",
+        cell: ({ row }) => {
+          const notification = row.original;
+          if (notification.status === "SEEN") return null;
+
+          return (
+            <button
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={() => markAsSeen.mutate(notification.id)}
+              disabled={markAsSeen.isPending}
+            >
+              {t("components.table.fields.mark_as_seen")}
+            </button>
+          );
+        },
+      },
+    ],
+    [t, locale, notificationsQuery, toast, pathname, markAsSeen]
+  );
+
+  return columns;
+}

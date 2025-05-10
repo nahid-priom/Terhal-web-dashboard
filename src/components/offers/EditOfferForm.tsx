@@ -804,7 +804,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     } else if (offerType === "hotelOnly") {
       delete servicesIncluded.flights;
     }
-    debugger;
     // Ensure we only include valid flights with IDs
     const flightIds = servicesIncluded?.flights
       ?.filter((f: any) => f && f.id)
