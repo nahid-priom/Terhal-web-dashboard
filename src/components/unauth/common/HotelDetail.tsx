@@ -24,7 +24,19 @@ const convertStarRatingToNumber = (starRating: string): number => {
   }
 };
 
-export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; locale: string; offerId: any }) {
+export default function HotelDetail({
+  hotel,
+  locale,
+  offerId,
+  reviews,
+  reviewScores
+}: {
+  hotel: any;
+  locale: string;
+  offerId: any;
+  reviews: any;
+  reviewScores: any;
+}) {
   const router = useRouter();
   const t = useTranslations('translations');
 
@@ -45,6 +57,8 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
       [index]: !prev[index]
     }));
   };
+
+  console.log('reviews', reviews);
   return (
     <div>
       <div className="relative">
@@ -98,6 +112,15 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
       </div>
 
       <div className="px-4 pt-[360px]">
+        <div className="mb-6">
+          <div className="text-base font-medium text-[#353535] mb-4">
+            {t('components.table.fields.description')}
+          </div>
+          <div className="text-sm font-normal text-[#5D5D5D]">
+            {hotel?.description}
+          </div>
+        </div>
+
         <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.what_includes')}</div>
 
         {hotel.amenities && hotel.amenities.length > 0 && (
@@ -179,23 +202,19 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           </DialogPortal>
         </Dialog>
 
-        {/* <div className="mb-5 text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.where_is_your_hotel')}</div>
 
-        <div className="mb-5 rounded-2xl">
-          <img src={DEFAULT_IMAGE} alt="" className="h-72 w-full rounded-2xl object-cover" />
-        </div> */}
 
         <div className="mb-5 flex items-center justify-between">
           <div className="text-lg font-medium text-[#3D3D3D] ">
             {t('components.table.fields.reviews')}
             <span className="text-sm font-normal">
               (
-              {hotel.reviews.length}
+              {reviewScores?.totalReviews}
               )
             </span>
           </div>
 
-          {hotel.reviews.length >= 10 && (
+          {reviews?.reviews?.length >= 10 && (
             <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
               <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
                 {t('components.table.fields.see_all_reviews')}
@@ -204,11 +223,15 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
           )}
         </div>
 
-        <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {hotel.reviews.slice(0, 10).map((review: any, index: number) => (
-            <ReviewCard key={index} data={review} locale={locale} />
-          ))}
-        </div>
+        {reviews?.reviews?.length > 0 && (
+          <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {reviews?.reviews?.map((review: any, index: number) => (
+              <ReviewCard key={index} data={review} locale={locale} />
+            ))}
+          </div>
+        )}
+
+
       </div>
     </div>
   );

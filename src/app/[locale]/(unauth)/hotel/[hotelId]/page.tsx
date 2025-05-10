@@ -15,11 +15,27 @@ export default async function OfferDetailPage({
   const hotels = new Hotels(publicAxiosInstance);
 
   try {
-    const resp = await hotels.getDetail(hotelId);
+    // Fetch hotel details, reviews, and review scores in parallel
+    const [hotelResp, reviewsResp, scoresResp] = await Promise.all([
+      hotels.getDetail(hotelId),
+      hotels.getReviewsDetail(hotelId, 1, 10), // First page with 10 reviews
+      hotels.getReviewScores(hotelId)
+    ]);
 
-    // Use extractData to safely extract the nested data
-    const data = extractData(resp);
-    return <HotelDetail hotel={data} locale={locale} offerId={offerId} />;
+    // Extract data from responses
+    const hotelData = extractData(hotelResp);
+    const reviewsData = extractData(reviewsResp);
+    const scoresData = extractData(scoresResp);
+
+    return (
+      <HotelDetail
+        hotel={hotelData}
+        reviews={reviewsData}
+        reviewScores={scoresData}
+        locale={locale}
+        offerId={offerId}
+      />
+    );
   }
   catch (error) {
     console.error('Failed to fetch hotel details:', error);
