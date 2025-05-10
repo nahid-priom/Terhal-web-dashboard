@@ -78,58 +78,97 @@ export const useOfferFormConditions = ({
         ? endDateCurrent.getTime() !== endDatePrevious.getTime()
         : endDateCurrent !== endDatePrevious);
 
-    const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
-      ? form?.getValues('servicesIncluded.flights') 
-      : [];
-    const hasDepartureFlight = currentFlights.some((flight: any) => flight.flightType === 'departure');
-    const hasReturnFlight = currentFlights.some((flight: any) => flight.flightType === 'return' || flight.flightType === 'inbound');
+    // const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
+    //   ? form?.getValues('servicesIncluded.flights') 
+    //   : [];
+    // const hasDepartureFlight = currentFlights.some((flight: any) => flight.flightType === 'departure');
+    // const hasReturnFlight = currentFlights.some((flight: any) => flight.flightType === 'return' || flight.flightType === 'inbound');
 
     if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent &&
       (offerType === 'hotelOnly' || offerType === 'fullPackage')) {
 
+      const hasHotel = form?.getValues('servicesIncluded.hotel')?.data;
+      
+      if(offerType === 'hotelOnly') {
+        if (hasHotel) {
+          form?.setValue('servicesIncluded.hotel', {
+            data: undefined,
+            room: undefined
+          });
+          setSelectedHotel?.(null);
+          setSearchedHotels?.([]);
+          setHotelSelectionReset?.(true);
+          if (searchIdRef) {
+            searchIdRef.current = null;
+          }
+          toast({ 
+            variant: 'error', 
+            description: 'To City changed! Please select a new hotel for your stay.' 
+          });
+        }
+      }
+
+       
       if(offerType === 'fullPackage') {
+        const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
+          ? form?.getValues('servicesIncluded.flights') 
+          : [];
+        const hasFlights = currentFlights.length > 0;
+        
+        if (hasFlights) {
+          form?.setValue('servicesIncluded.flights', []);
+          setSelectedDepartureFlight?.(null);
+          setSelectedReturnFlight?.(null);
+          toast({ variant: 'error', description: 'To City changed! All flights removed.' });
+        }
+
+        setTimeout(() => {
+        if (hasHotel) {
+        setSelectedHotel?.(null);
+        setSearchedHotels?.([]);
+        setHotelSelectionReset?.(true);
+        if (searchIdRef) {
+          searchIdRef.current = null;
+        }
+        toast({ 
+          variant: 'error', 
+          description: 'To City changed! Please select a new hotel for your stay.' 
+        });
+        }
+        }, 3000);
+      }
+      
+      
+    }
+
+    if(fromCodePrevious && fromCodePrevious !== fromCodeCurrent && fromCodeCurrent &&
+      (offerType === 'flightOnly' || offerType === 'fullPackage')) {
+      const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
+        ? form?.getValues('servicesIncluded.flights') 
+        : [];
+      const hasFlights = currentFlights.length > 0;
+      
+      if (hasFlights) {
         form?.setValue('servicesIncluded.flights', []);
         setSelectedDepartureFlight?.(null);
         setSelectedReturnFlight?.(null);
+        toast({ variant: 'error', description: 'From City changed, all flights removed!' });
       }
+    }
+
+    if(toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent &&
+      (offerType === 'flightOnly' || offerType === 'fullPackage')) {
+      const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
+        ? form?.getValues('servicesIncluded.flights') 
+        : [];
+      const hasFlights = currentFlights.length > 0;
       
-      // form?.setValue('servicesIncluded.hotel', {
-      //   data: null,
-      //   room: null
-      // }, {
-      //   shouldValidate: true,
-      //   shouldDirty: true
-      // });
-
-      setSelectedHotel?.(null);
-      setSearchedHotels?.([]);
-      setHotelSelectionReset?.(true);
-      if (searchIdRef) {
-        searchIdRef.current = null;
+      if (hasFlights) {
+        form?.setValue('servicesIncluded.flights', []);
+        setSelectedDepartureFlight?.(null);
+        setSelectedReturnFlight?.(null);
+        toast({ variant: 'error', description: 'To City changed, all flights removed!' });
       }
-      toast({ 
-        variant: 'error', 
-        description: 'To City changed! Please select a new hotel for your stay.' 
-      });
-      return;
-    }
-    if(fromCodePrevious && fromCodePrevious !== fromCodeCurrent && fromCodeCurrent &&
-      (offerType === 'flightOnly' || offerType === 'fullPackage')) {
-      form?.setValue('servicesIncluded.flights', []);
-      setSelectedDepartureFlight?.(null);
-      setSelectedReturnFlight?.(null);
-      toast({ variant: 'error', description: 'From City changed, all flights removed!' });
-    }
-
-    
-
-      if(toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent &&
-      (offerType === 'flightOnly' || offerType === 'fullPackage')) {
-      form?.setValue('servicesIncluded.flights', []);
-      setSelectedDepartureFlight?.(null);
-      setSelectedReturnFlight?.(null);
-      toast({ variant: 'error', description: 'To City changed, all flights removed!' });
-
     }
 
     if ((startDateChanged || endDateChanged) && (offerType === 'hotelOnly' || offerType === 'fullPackage')) {
@@ -152,10 +191,17 @@ export const useOfferFormConditions = ({
       //   shouldDirty: true
       // });
             toast({ variant: 'error', description: 'Dates changed! Please select a new hotel.' });
-            return;
+            // return;
 
     }
-    if((startDateChanged || endDateChanged) && (form?.watch('offerType') === 'flightOnly' || form?.watch('offerType') === 'fullPackage')) {
+   
+    if((startDateChanged || endDateChanged) && (offerType === 'flightOnly' || offerType === 'fullPackage')) {
+      const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
+        ? form?.getValues('servicesIncluded.flights') 
+        : [];
+      const hasDepartureFlight = currentFlights.some((flight: any) => flight.flightType === 'departure');
+      const hasReturnFlight = currentFlights.some((flight: any) => flight.flightType === 'return' || flight.flightType === 'inbound');
+
       if (startDateChanged && !endDateChanged) {
         if (hasDepartureFlight) {
           const updatedFlights = currentFlights.filter((f: any) => f.flightType !== 'departure');
@@ -180,11 +226,11 @@ export const useOfferFormConditions = ({
       }
     }
 
-    previousValuesRef.current = {
-      ...previousValuesRef.current,
-      fromCode:fromCodeCurrent,
-      toCode: toCodeCurrent,
-      startDate: startDateCurrent,
+      previousValuesRef.current = {
+        ...previousValuesRef.current,
+        fromCode:fromCodeCurrent,
+        toCode: toCodeCurrent,
+        startDate: startDateCurrent,
       endDate: endDateCurrent
     };
   }, [toCityWatch,fromCityWatch, startDateWatch, endDateWatch, offerTypeWatch, form, setSelectedHotel, setSearchedHotels, setHotelSelectionReset, searchIdRef, toast]);

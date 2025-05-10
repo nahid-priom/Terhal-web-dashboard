@@ -50,7 +50,7 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
       <div className="relative">
         <div
           className="absolute z-20 h-[250px] w-full bg-cover bg-center before:absolute before:inset-0 before:z-[-1] before:bg-black/50 before:content-[''] lg:h-[300px]"
-          style={{ backgroundImage: `url('https://picsum.photos/200/300')` }}
+          style={{ backgroundImage: `url('${hotel.images[0]}')` }}
         >
           <div className="z-10 flex h-full items-start justify-between p-5">
             <div
@@ -76,10 +76,8 @@ export default function HotelDetail({ hotel, locale, offerId }: { hotel: any; lo
         >
           <div className="relative">
             <div className="flex items-center gap-2">
-              <div className="size-[48px] rounded-full bg-white">
-                <img src={hotel?.avatar?.filePath} alt="avatar" className="size-full rounded-full" />
-              </div>
-              <div>
+
+              <div className='px-3'>
                 <div className="text-base font-medium text-[#353535]">
                   {hotel?.name}
                 </div>
