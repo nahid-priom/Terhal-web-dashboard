@@ -17,6 +17,7 @@ export interface ICreateBanner {
   url: string;
   visibility: boolean;
   image: string;
+  seen?: boolean;
 }
 
 export interface ICreateBannerResp {

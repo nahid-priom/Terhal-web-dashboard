@@ -61,6 +61,7 @@ export default function BannersTable({ locale }: BannersTableProps) {
 
   return (
     <div className="px-6 py-9">
+
       <BaseTable
         columns={columns}
         dateFilter={false}

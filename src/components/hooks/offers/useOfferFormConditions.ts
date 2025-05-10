@@ -122,12 +122,15 @@ export const useOfferFormConditions = ({
           toast({ variant: 'error', description: 'To City changed! All flights removed.' });
         }
 
-        setTimeout(() => {
         if (hasHotel) {
-        setSelectedHotel?.(null);
-        setSearchedHotels?.([]);
-        setHotelSelectionReset?.(true);
-        if (searchIdRef) {
+          form?.setValue('servicesIncluded.hotel', {
+            data: undefined,
+            room: undefined
+          });
+          setSelectedHotel?.(null);
+          setSearchedHotels?.([]);
+          setHotelSelectionReset?.(true);
+          if (searchIdRef) {
           searchIdRef.current = null;
         }
         toast({ 
@@ -135,7 +138,7 @@ export const useOfferFormConditions = ({
           description: 'To City changed! Please select a new hotel for your stay.' 
         });
         }
-        }, 3000);
+       
       }
       
       
@@ -312,12 +315,12 @@ export const useOfferFormConditions = ({
       }
 
       if (!departureFlight) {
-        setTimeout(() => {
+       
           toast({
             variant: "error",
             description: "Departure flight is required for flight-only offers",
           });
-        }, 3000);
+        
         return false;
       }
 
@@ -348,12 +351,10 @@ export const useOfferFormConditions = ({
       }
 
       if (!departureFlight) {
-        setTimeout(() => {
           toast({
             variant: "error",
             description: "Departure flight is required for full package offers",
           });
-        }, 3000);
         return false;
       }
     }

@@ -53,6 +53,7 @@
         "mark_as_done" : "Mark as Done",
         "mark_as_pending" : "Mark as Pending",
         "mark_as_responded" : "Mark as Responded",
+        "mark_all_as_seen" : "Mark All as Seen",
         "countinue": "Countinue",
         "back": "Back"
       },
@@ -100,7 +101,8 @@
         "contact_us_label": "Contact Us",
         "eSIM_label": "eSIM Requests",
         "discounts_label": "Discounts",
-        "banners_label": "Banners"
+        "banners_label": "Banners",
+        "notifications_label": "Notifications"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -488,7 +490,11 @@
           "name_en": "Name En",
           "banners": "Banners",
           "url": "URL",
-          "image": "Image"
+          "image": "Image",
+          "notifications": "Notifications",
+          "title": "Title",
+          "mark_as_seen": "Mark as Seen",
+          "mark_all_as_seen": "Mark All as Seen"
         },
         "emptyMessage": "No data available"
       },

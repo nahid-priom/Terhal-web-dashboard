@@ -124,7 +124,7 @@ export default function UpdateBannersForm({ bannerId, locale }: UpdateBannersFor
     };
 
     try {
-      await updateBanner.mutateAsync({
+      await updateBanner.updateBanner.mutateAsync({
         id: bannerId,
         data: _data,
       });

@@ -1,0 +1,36 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+
+import Notifications from '@/apis/notifications';
+import { toast } from '@/components/hooks/common/use-toast';
+import axiosInstance from '@/libs/axiosInstance';
+
+const notificationsApi = new Notifications(axiosInstance);
+
+export function useNotificationAllAsSeen() {
+  const queryClient = useQueryClient();
+  const t = useTranslations('translations');
+
+  const markAllAsSeen = useMutation({
+    mutationFn: () => notificationsApi.markAllNotificationsAsSeen(),
+    onSuccess: () => {
+      toast({
+        variant: 'success',
+        description: t('common.message.item_updated'),
+      });
+      // Invalidate notifications query to refresh the list
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+    onError: (error: any) => {
+      const errorMessage = error?.response?.data?.errors?.[0] || 
+                          error?.response?.data?.message || 
+                          error.message;
+      toast({
+        variant: 'error',
+        description: errorMessage,
+      });
+    },
+  });
+
+  return { markAllAsSeen };
+}

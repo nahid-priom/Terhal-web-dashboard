@@ -53,6 +53,7 @@
         "mark_as_done": "تم التوقيع",
         "mark_as_pending": "قيد الانتظار",
         "mark_as_responded": "تم الرد",
+        "mark_all_as_seen": "تم الرد على الكل",
         "countinue": "استمرار",
         "back": "رجوع"
       },
@@ -100,7 +101,8 @@
         "contact_us_label": "تواصل معنا",
         "eSIM_label": "طلبات الايسيم",
         "discounts_label": "الخصومات",
-        "banners_label": "البانرات"
+        "banners_label": "البانرات",
+        "notifications_label": "الإشعارات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -486,7 +488,11 @@
           "name_en": "الاسم باللغة الانجليزية",
           "banners": "البانرات",
           "url": "الرابط",
-          "image": "الصورة"
+          "image": "الصورة",
+          "notifications": "الإشعارات",
+          "title": "العنوان",
+          "mark_as_seen": "تم الرد",
+          "mark_all_as_seen": "تم الرد على الكل"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       },
