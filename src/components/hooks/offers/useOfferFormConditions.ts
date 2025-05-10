@@ -195,7 +195,7 @@ export const useOfferFormConditions = ({
 
     }
    
- if((startDateChanged || endDateChanged) && (offerType === 'flightOnly' || offerType === 'fullPackage')) {
+    if((startDateChanged || endDateChanged) && (offerType === 'flightOnly' || offerType === 'fullPackage')) {
       const currentFlights = Array.isArray(form?.getValues('servicesIncluded.flights')) 
         ? form?.getValues('servicesIncluded.flights') 
         : [];

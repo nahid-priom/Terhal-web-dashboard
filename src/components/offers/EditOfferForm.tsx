@@ -40,7 +40,7 @@ interface EditOfferFormProps {
 const MAX_FILE_SIZE_MB = 2;
 
 export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
-  const { data: offer, refetch: refetchOffer } = useOffer(offerId);
+  const { data: offer } = useOffer(offerId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
   const router = useRouter();
   const { data: agencies } = useAgencies({ all: true });
@@ -89,28 +89,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     to: false
   });
 
-  const extractCleanId = (obj: any): string => {
-    if (!obj) return '';
 
-    // If it's already a string, clean any quotes and backslashes
-    if (typeof obj === 'string') {
-      // Remove any nested quotes and backslashes
-      return obj.replace(/^"(.*)"$/, '$1').replace(/\\/g, '');
-    }
-
-    // If it's an object with an id property
-    if (typeof obj === 'object' && obj.id) {
-      // Get the id and remove any extra quotes and backslashes
-      let id = obj.id;
-      if (typeof id === 'string') {
-        // Remove any double quotes and backslashes if present
-        return id.replace(/^"(.*)"$/, '$1').replace(/\\/g, '');
-      }
-      return id.toString();
-    }
-
-    return '';
-  };
 
   useEffect(() => {
     getCategories();
@@ -210,6 +189,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   useEffect(() => {
     if (offer) {
+      const currentFlights = offer?.servicesIncluded?.flights || [];
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
@@ -217,10 +197,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         });
       }
       if (offer?.servicesIncluded?.flights && !selectedDepartureFlight) {
-        setSelectedDepartureFlight(offer.servicesIncluded.flights[0]);
+        const departureFlightIndex = currentFlights.findIndex((flight: any) => flight.flightType === 'departure');
+        if (departureFlightIndex !== -1) {
+          setSelectedDepartureFlight(offer.servicesIncluded.flights[departureFlightIndex]);
+        }
       }
       if (offer?.servicesIncluded?.flights && !selectedReturnFlight) {
-        setSelectedReturnFlight(offer.servicesIncluded.flights[1]);
+        const returnFlightIndex = currentFlights.findIndex((flight: any) => flight.flightType === 'return' || flight.flightType === 'inbound');
+        if (returnFlightIndex !== -1) {
+          setSelectedReturnFlight(offer.servicesIncluded.flights[returnFlightIndex]);
+        }
       }
 
       const currentValues = form.getValues();
@@ -389,73 +375,73 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const handleFlightSave = async (updatedFlight: any) => {
     try {
-      delete updatedFlight.id;
-      if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.id) {
-        const luggageValue = updatedFlight?.luggage || 0;
+      await handleFlightSelection(updatedFlight, editingFlightIndex === 0 ? 'departure' : 'inbound');
+      // if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.id) {
+      //   const luggageValue = updatedFlight?.luggage || 0;
 
-        const mapSegmentsForSave = (segments: any[]) =>
-          segments.map((segment: any, index: number) => ({
-            segmentNumber: index + 1,
-            flightNumber: segment.flightNumber || '',
-            airline: extractCleanId(segment?.airline),
-            luggageKG: luggageValue,
-            from: {
-              airport: segment?.from?.airport?.id || null,
-              city: extractCleanId(segment?.from?.city),
-              date: segment?.from?.date || '',
-              hour: segment?.from?.hour || '',
-            },
-            to: {
-              airport: segment?.to?.airport?.id || null,
-              city: extractCleanId(segment?.to?.city),
-              date: segment?.to?.date || '',
-              hour: segment?.to?.hour || '',
-            },
-            durationMinutes: segment.durationMinutes || 0,
-            class: updatedFlight?.class || 'economic',
-          }));
+      //   const mapSegmentsForSave = (segments: any[]) =>
+      //     segments.map((segment: any, index: number) => ({
+      //       segmentNumber: index + 1,
+      //       flightNumber: segment.flightNumber || '',
+      //       airline: extractCleanId(segment?.airline),
+      //       luggageKG: luggageValue,
+      //       from: {
+      //         airport: segment?.from?.airport?.id || null,
+      //         city: extractCleanId(segment?.from?.city),
+      //         date: segment?.from?.date || '',
+      //         hour: segment?.from?.hour || '',
+      //       },
+      //       to: {
+      //         airport: segment?.to?.airport?.id || null,
+      //         city: extractCleanId(segment?.to?.city),
+      //         date: segment?.to?.date || '',
+      //         hour: segment?.to?.hour || '',
+      //       },
+      //       durationMinutes: segment.durationMinutes || 0,
+      //       class: updatedFlight?.class || 'economic',
+      //     }));
 
-        const flightData = {
-          flightType: editingFlightIndex === 0 ? 'departure' : 'inbound',
-          flightNumber: updatedFlight?.flightNumber || '',
-          segments: mapSegmentsForSave(updatedFlight?.segments || []),
-          class: updatedFlight?.class || 'economic',
-          baggage: updatedFlight?.luggage || 0,
-        };
+      //   const flightData = {
+      //     flightType: editingFlightIndex === 0 ? 'departure' : 'inbound',
+      //     flightNumber: updatedFlight?.flightNumber || '',
+      //     segments: mapSegmentsForSave(updatedFlight?.segments || []),
+      //     class: updatedFlight?.class || 'economic',
+      //     baggage: updatedFlight?.luggage || 0,
+      //   };
 
-        if (flightData.segments) {
-          flightData.segments.forEach(segment => {
-            if (segment.from?.city && typeof segment.from.city === 'object') {
-              segment.from.city = extractCleanId(segment.from.city);
-            }
-            if (segment.to?.city && typeof segment.to.city === 'object') {
-              segment.to.city = extractCleanId(segment.to.city);
-            }
-          });
-        }
+      //   if (flightData.segments) {
+      //     flightData.segments.forEach(segment => {
+      //       if (segment.from?.city && typeof segment.from.city === 'object') {
+      //         segment.from.city = extractCleanId(segment.from.city);
+      //       }
+      //       if (segment.to?.city && typeof segment.to.city === 'object') {
+      //         segment.to.city = extractCleanId(segment.to.city);
+      //       }
+      //     });
+      //   }
 
-        const currentFlights = [...(form.getValues('servicesIncluded.flights') || [])];
+      //   const currentFlights = [...(form.getValues('servicesIncluded.flights') || [])];
 
-        if (currentFlights[editingFlightIndex]) {
-          currentFlights[editingFlightIndex] = {
-            ...currentFlights[editingFlightIndex],
-            ...flightData,
-            id: flights[editingFlightIndex]?.id
-          };
+      //   if (currentFlights[editingFlightIndex]) {
+      //     currentFlights[editingFlightIndex] = {
+      //       ...currentFlights[editingFlightIndex],
+      //       ...flightData,
+      //       id: updatedFlight.id
+      //     };
 
-          form.setValue('servicesIncluded.flights', currentFlights);
+      //     form.setValue('servicesIncluded.flights', currentFlights);
 
-          // Update the correct flight state based on the editing index
-          if (editingFlightIndex === 0) {
-            setSelectedDepartureFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
-          } else {
-            setSelectedReturnFlight({ ...updatedFlight, id: flights[editingFlightIndex]?.id });
-          }
-        }
+      //     // Update the correct flight state based on the editing index
+      //     if (editingFlightIndex === 0) {
+      //       setSelectedDepartureFlight({ ...updatedFlight, id: updatedFlight.id });
+      //     } else {
+      //       setSelectedReturnFlight({ ...updatedFlight, id: updatedFlight.id });
+      //     }
+      //   }
 
-        await updateFlight(flights[editingFlightIndex].id, flightData);
-        await refetchOffer();
-      }
+      //   await updateFlight(updatedFlight.id, flightData);
+      //   await refetchOffer();
+      // }
     } catch (error) {
       console.error('Error saving flight:', error);
       toast({
@@ -465,44 +451,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     } finally {
       setEditingFlightIndex(null);
       setIsFlightModalOpen(false);
-    }
-  };
-
-  const handleUpdateDeletedFlight = async (flightData: any, index: number) => {
-    try {
-      if (index !== null && flights.length > 0 && flights[index] && flights[index]?.id) {
-
-        const currentFlights = [...(form.getValues('servicesIncluded.flights') || [])];
-
-        if (currentFlights[index]) {
-          currentFlights[index] = {
-            ...currentFlights[index],
-            ...flightData,
-            id: flights[index]?.id
-          };
-
-          form.setValue('servicesIncluded.flights', currentFlights);
-        }
-
-        await updateFlight(flights[index].id, flightData);
-      }
-      if (!flights[index] || !flights[index]?.id) {
-        const currentFlights = [...(form.getValues('servicesIncluded.flights') || [])];
-
-        const newFlight = await addFlight(flightData);
-        if (newFlight) {
-          currentFlights[index] = {
-            ...newFlight,
-          };
-        }
-        form.setValue('servicesIncluded.flights', currentFlights);
-      }
-    } catch (error) {
-      console.error('Error saving flight:', error);
-      toast({
-        variant: 'error',
-        description: 'Error saving flight. Please try again.',
-      });
     }
   };
 
@@ -550,7 +498,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     });
   }, []);
 
-  const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
+  const handleFlightSelection = useCallback(async (selectedFlight: any, flightType: string) => {
     if (!selectedFlight) { return; }
 
     const luggageCount = selectedFlight.luggage || 0;
@@ -586,45 +534,53 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       class: selectedFlight?.class || 'Economic',
       luggage: luggageCount,
     };
+    const flighToShow = {
+      flightType,
+      flightNumber: selectedFlight?.flightNumber || '',
+      segments: selectedFlight?.segments || [],
+      class: selectedFlight?.class || 'Economic',
+      luggage: luggageCount,
+    }
 
-    // Get current flights array
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
-
-    // Instead of directly setting at specific index, update the array properly
+    debugger;
     if (flightType === 'departure') {
-      // Find existing departure flight index
       const departureIndex = currentFlights.findIndex((f: any) =>
         f && f.flightType === 'departure');
 
-      if (departureIndex >= 0) {
-        // Replace existing departure flight
-        currentFlights[departureIndex] = flightData;
+      if (departureIndex >= 0 && currentFlights[departureIndex] && currentFlights[departureIndex].id) {
+        currentFlights[departureIndex] = { id: currentFlights[departureIndex].id, ...flightData };
+        if (currentFlights[departureIndex].id) {
+          setSelectedDepartureFlight(currentFlights[departureIndex]);
+          await updateFlight(currentFlights[departureIndex].id, flightData);
+        }
       } else {
-        // Add new departure flight at index 0
-        currentFlights.unshift(flightData);
+        const newFlight = await addFlight(flightData);
+        if (newFlight) {
+          currentFlights.push({ id: newFlight.id, ...flightData });
+          setSelectedDepartureFlight({ id: newFlight.id, ...flighToShow });
+        }
       }
-
-      setSelectedDepartureFlight(selectedFlight);
-      handleUpdateDeletedFlight(flightData, departureIndex >= 0 ? departureIndex : 0);
     }
     else {
-      // Find existing return flight index
       const returnIndex = currentFlights.findIndex((f: any) =>
         f && (f.flightType === 'inbound' || f.flightType === 'return'));
 
-      if (returnIndex >= 0) {
-        // Replace existing return flight
-        currentFlights[returnIndex] = flightData;
+      if (returnIndex >= 0 && currentFlights[returnIndex] && currentFlights[returnIndex].id) {
+        currentFlights[returnIndex] = { id: currentFlights[returnIndex].id, ...flightData };
+        if (currentFlights[returnIndex].id) {
+          setSelectedReturnFlight(currentFlights[returnIndex]);
+          await updateFlight(currentFlights[returnIndex].id, flightData);
+        }
       } else {
-        // Add new return flight
-        currentFlights.push(flightData);
+        const newFlight = await addFlight(flightData);
+        if (newFlight) {
+          currentFlights.push({ id: newFlight.id, ...flightData });
+          setSelectedReturnFlight({ id: newFlight.id, ...flighToShow });
+        }
       }
-
-      setSelectedReturnFlight(selectedFlight);
-      handleUpdateDeletedFlight(flightData, returnIndex >= 0 ? returnIndex : currentFlights.length - 1);
     }
 
-    // Update the form with the entire flights array
     form.setValue('servicesIncluded.flights', currentFlights);
   }, [form, mapSegments]);
 
@@ -848,7 +804,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     } else if (offerType === "hotelOnly") {
       delete servicesIncluded.flights;
     }
-
+    debugger;
     // Ensure we only include valid flights with IDs
     const flightIds = servicesIncluded?.flights
       ?.filter((f: any) => f && f.id)

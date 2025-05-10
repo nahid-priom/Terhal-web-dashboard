@@ -43,7 +43,6 @@ export default function HotelReviewScores({ hotelId }: HotelReviewScoresProps) {
                 const hotels = new Hotels(publicAxiosInstance);
                 const resp = await hotels.getReviewScores(hotelId);
                 const data = extractData(resp) as ReviewResponse;
-                console.log('--------------------', data);
                 setScores(data.scores);
                 setTotalReviews(data.totalReviews);
             } catch (err) {
