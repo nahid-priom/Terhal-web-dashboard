@@ -70,3 +70,4 @@ export { default as Warning } from './svgs/warning.svg';
 export { default as ContactUs } from './svgs/message-2.svg';
 export { default as ESIM } from './svgs/cpu.svg';
 export { default as Discount } from './svgs/ticket-discount.svg';
+export { default as Banner } from './svgs/gallery-import.svg';
