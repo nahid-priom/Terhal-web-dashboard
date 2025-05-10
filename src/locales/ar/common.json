@@ -99,7 +99,8 @@
         "chats_label": "المحادثات",
         "contact_us_label": "تواصل معنا",
         "eSIM_label": "طلبات الايسيم",
-        "discounts_label": "الخصومات"
+        "discounts_label": "الخصومات",
+        "banners_label": "البانرات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -212,6 +213,12 @@
         "discount_end_date": "انتهاء الخصم",
         "discount_type_percentage": "نسبة مئوية",
         "discount_type_fixed": "مبلغ ثابت"
+      },
+      "banner": {
+        "title": "البانرات",
+        "add_banner": "إضافة بانر",
+        "edit_banner": "تعديل البانر",
+        "banner_detail": "تفاصيل البانر"
       }
     },
     "components": {
@@ -474,7 +481,12 @@
           "staff": "الموظفين",
           "value_for_money": "القيمة المضافة",
           "sleep_quality": "النوم",
-          "service": "الخدمة"
+          "service": "الخدمة",
+          "name_ar": "الاسم باللغة العربية",
+          "name_en": "الاسم باللغة الانجليزية",
+          "banners": "البانرات",
+          "url": "الرابط",
+          "image": "الصورة"
         },
         "emptyMessage": "لا توجد بيانات متاحة"
       },
@@ -565,7 +577,11 @@
       "amountMustBeGreaterThanZero": "يجب أن يكون المبلغ أكبر من 0",
       "cannotBeNegative": "لا يمكن أن يكون المبلغ سالبًا",
       "mustBeGreaterThanZero": "يجب أن يكون المبلغ أكبر من 0",
-      "dateCannotBeInPast": "لا يمكن أن يكون التاريخ في الماضي"
+      "dateCannotBeInPast": "لا يمكن أن يكون التاريخ في الماضي",
+      "urlIsRequired": "الرابط مطلوب",
+      "visibilityIsRequired": "الإعراض مطلوب",
+      "nameArIsRequired": "الاسم باللغة العربية مطلوب",
+      "nameEnIsRequired": "الاسم باللغة الانجليزية مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",
