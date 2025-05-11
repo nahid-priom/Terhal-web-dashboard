@@ -821,6 +821,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const payload = {
       ...rest,
       imagesId: imagesId,
+      images: imagesId,
     };
     await updateOffer({ id: offer?.id, data: payload });
 
