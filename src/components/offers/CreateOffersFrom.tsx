@@ -558,6 +558,22 @@ export default function CreateOfferForm(props: any) {
   }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel]);
 
   useEffect(() => {
+    const subscription = form.watch((values) => {
+      if (values.fromCode && values.toCode && values.fromCode === values.toCode) {
+        form.setError('toCode', {
+          type: 'manual',
+          message: 'Destination cannot be same as origin',
+        });
+      }
+      else {
+        form.clearErrors('toCode');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     if (isDepartureModalOpen) {
       departureAmadeusSearch();
     }
