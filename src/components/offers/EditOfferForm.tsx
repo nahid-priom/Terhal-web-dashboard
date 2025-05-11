@@ -484,7 +484,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (departureIndex >= 0 && currentFlights[departureIndex] && currentFlights[departureIndex].id) {
         currentFlights[departureIndex] = { id: currentFlights[departureIndex].id, ...flightData };
         if (currentFlights[departureIndex].id) {
-          setSelectedDepartureFlight(currentFlights[departureIndex]);
+          setSelectedDepartureFlight({ id: currentFlights[departureIndex].id, ...flighToShow });
           await updateFlight(currentFlights[departureIndex].id, flightData);
         }
       } else {
@@ -502,7 +502,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (returnIndex >= 0 && currentFlights[returnIndex] && currentFlights[returnIndex].id) {
         currentFlights[returnIndex] = { id: currentFlights[returnIndex].id, ...flightData };
         if (currentFlights[returnIndex].id) {
-          setSelectedReturnFlight(currentFlights[returnIndex]);
+          setSelectedReturnFlight({ id: currentFlights[returnIndex].id, ...flighToShow });
           await updateFlight(currentFlights[returnIndex].id, flightData);
         }
       } else {
@@ -1166,7 +1166,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   initialLuggage={
                     (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
                   }
-                  initialSelectedFlight={flights[editingFlightIndex]}
+                  initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
                 />
               )}
 
