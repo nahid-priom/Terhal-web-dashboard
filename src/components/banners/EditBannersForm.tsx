@@ -126,11 +126,6 @@ export default function UpdateBannersForm({ bannerId, locale }: UpdateBannersFor
         data: _data,
       });
 
-      toast({
-        variant: 'success',
-        description: t('common.message.item_updated'),
-      });
-
       await refetchBanner();
       router.push(`/${locale}/panel/banners/${bannerId}`);
     }
