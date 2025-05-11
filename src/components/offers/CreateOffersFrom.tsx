@@ -441,6 +441,20 @@ export default function CreateOfferForm(props: any) {
       return;
     }
 
+    // Check if hotel is selected but no room is selected
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
+      data.servicesIncluded?.hotel?.data &&
+      !data.servicesIncluded?.hotel?.room) {
+      toast({
+        variant: 'error',
+        description: 'Please select a hotel room before proceeding.',
+      });
+      // Clear the selected hotel
+      setSelectedHotel(null);
+      form.setValue('servicesIncluded.hotel.data', '');
+      return;
+    }
+
     // Log flight data to help with debugging
     console.log('Flight data before submission:', data.servicesIncluded?.flights);
 

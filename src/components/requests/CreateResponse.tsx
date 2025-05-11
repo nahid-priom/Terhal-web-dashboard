@@ -100,6 +100,7 @@ export default function CreateResponse({
     const { offerType, roundTrip } = request || {};
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
+    const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
 
     // Hotel validation for hotel-only
@@ -109,6 +110,18 @@ export default function CreateResponse({
           variant: "error",
           description: "Hotel is required for hotel-only offers",
         });
+        return false;
+      }
+
+      if (!hotelRoom) {
+        toast({
+          variant: "error",
+          description: "Please select a room for the hotel",
+        });
+        // Clear hotel selection
+        form.setValue('servicesIncluded.hotel.data', undefined);
+        form.setValue('servicesIncluded.hotel.room', undefined);
+        setSelectedHotel(null);
         return false;
       }
 
@@ -154,7 +167,6 @@ export default function CreateResponse({
 
     // Full package validation
     if (offerType === 'fullPackage') {
-
       // Validate at least one flight exists
       if (!hotel && !flights.length || !flights[0]) {
         setTimeout(() => {
@@ -172,6 +184,19 @@ export default function CreateResponse({
           variant: "error",
           description: "Hotel is required for full package offers",
         });
+        return false;
+      }
+
+      // Validate hotel room exists
+      if (!hotelRoom) {
+        toast({
+          variant: "error",
+          description: "Please select a room for the hotel",
+        });
+        // Clear hotel selection
+        form.setValue('servicesIncluded.hotel.data', undefined);
+        form.setValue('servicesIncluded.hotel.room', undefined);
+        setSelectedHotel(null);
         return false;
       }
 
@@ -250,15 +275,13 @@ export default function CreateResponse({
       }
     }
 
-    console.log(payload);
     try {
       await createOffer.mutateAsync(payload);
-
       router.push(`/${locale}/panel/requests/${requestId}`);
-      toast({
-        variant: "success",
-        description: "Response created successfully!",
-      });
+      // toast({
+      //   variant: "success",
+      //   description: "Response created successfully!",
+      // });
     } catch (error: any) {
       console.error("Error creating Response:", error);
       toast({
