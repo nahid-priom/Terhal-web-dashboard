@@ -543,7 +543,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
 
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
-    debugger;
     if (flightType === 'departure') {
       const departureIndex = currentFlights.findIndex((f: any) =>
         f && f.flightType === 'departure');
