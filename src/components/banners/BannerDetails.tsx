@@ -41,6 +41,7 @@ export default function BannerDetails({
   const handleUpdateStatus = async () => {
     if (banner?.id) {
       try {
+        console.log(localBannerStatus)
         const newStatus = localBannerStatus === false ? true : false;
         await updateBanner.updateBanner.mutateAsync({
           id: banner.id,
@@ -75,7 +76,7 @@ export default function BannerDetails({
         <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
           <div className="my-2 flex h-fit flex-col items-center justify-between gap-4 px-[24px] lg:flex-row">
             <p className="flex-[3] text-lg font-semibold">
-              {banner?.nameAr ?? ""}
+              {locale === 'ar' ? banner?.nameAr : banner?.nameEn}
             </p>
             <div className="flex flex-row-reverse flex-wrap items-center justify-center gap-3">
 

@@ -110,18 +110,15 @@ export default function UpdateBannersForm({ bannerId, locale }: UpdateBannersFor
     }
   }, [banner, reset]);
 
-
-
-
   const onSubmit = async (data: any) => {
-    const bannerToSend = bannerURL;
-
-
-
     const _data = {
       ...data,
-      image: bannerToSend,
     };
+
+    // Only include image field if a new image was uploaded
+    if (bannerURL !== banner?.image) {
+      _data.image = bannerURL;
+    }
 
     try {
       await updateBanner.updateBanner.mutateAsync({
@@ -186,7 +183,9 @@ export default function UpdateBannersForm({ bannerId, locale }: UpdateBannersFor
               />
             ) : (
               <div className="flex size-full items-center justify-center text-gray-500">
-                <p>Click to upload banner</p>
+
+                {t("common.buttons.click_to_upload_banner")}
+
               </div>
             )}
             <input
