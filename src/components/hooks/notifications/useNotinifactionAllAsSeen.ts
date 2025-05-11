@@ -20,6 +20,7 @@ export function useNotificationAllAsSeen() {
       });
       // Invalidate notifications query to refresh the list
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['unseenNotificationsCount']});
     },
     onError: (error: any) => {
       const errorMessage = error?.response?.data?.errors?.[0] || 
