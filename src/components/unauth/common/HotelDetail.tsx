@@ -214,7 +214,7 @@ export default function HotelDetail({
             </span>
           </div>
 
-          {reviews?.reviews?.length >= 10 && (
+          {reviews?.length >= 10 && (
             <Link href={`/${locale}/hotel/${hotel?.id}/reviews/?offerId=${offerId}`}>
               <div className="gap-2 text-sm font-medium text-[#5F9AA5]">
                 {t('components.table.fields.see_all_reviews')}
@@ -223,15 +223,13 @@ export default function HotelDetail({
           )}
         </div>
 
-        {reviews?.reviews?.length > 0 && (
+        {reviews?.length > 0 && (
           <div className="mb-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {reviews?.reviews?.map((review: any, index: number) => (
+            {reviews?.map((review: any, index: number) => (
               <ReviewCard key={index} data={review} locale={locale} />
             ))}
           </div>
         )}
-
-
       </div>
     </div>
   );
