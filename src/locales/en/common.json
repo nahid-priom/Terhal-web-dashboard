@@ -70,7 +70,7 @@
         "delete_title": "Are you sure to delete this item?",
         "delete_des": "If you delete this item, you will not be able to get it back",
         "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
-        "messageSent": "A message has been sent to the customer. If the client accepts your response, you will be notified. You can edit or delete the response until the customer sees your response.",
+        "messageSent": "Message sent. You can edit or delete your response until the customer views it.",
         "item_created": "Item is created.",
         "item_updated": "Item updated.",
         "item_removed": "Item removed.",
@@ -80,7 +80,9 @@
         "message_send": "Message Send Successfully.",
         "no_permission": "You can only edit a pending subscription",
         "no_permissions": "You Don't Have Permission",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "newRequest": "New Request Received",
+        "newInvoice": "New Offer Payment Received"
       },
       "pagination": {
         "next": "Next",

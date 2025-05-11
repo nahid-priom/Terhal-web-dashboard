@@ -80,7 +80,9 @@
         "message_send": "تم إرسال الرسالة بنجاح.",
         "no_permission": "يمكنك فقط تعديل الاشتراك المعلق",
         "no_permissions": "ليس لديك صلاحيات",
-        "unlimited": "غير محدود"
+        "unlimited": "غير محدود",
+        "newRequest": "طلب جديد من عميل",
+        "newInvoice": "فاتورة جديدة من عميل"
       },
       "pagination": {
         "next": "التالي",
