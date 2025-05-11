@@ -498,7 +498,15 @@
           "mark_as_seen": "Mark as Seen",
           "mark_all_as_seen": "Mark All as Seen"
         },
-        "emptyMessage": "No data available"
+        "emptyMessage": "No data available",
+        "status": {
+          "seen": "Seen",
+          "unseen": "Unseen"
+        },
+        "types": {
+          "new_invoice": "New Invoice",
+          "new_request": "New Request"
+        }
       },
       "form": {
         "phone_number_format_help": "Enter a valid phone number for your country"
