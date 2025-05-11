@@ -13,6 +13,8 @@ interface SocketState {
   deleteGroupHandler: ((groupDelete: any) => void) | null;
   deleteGroupMessageHandler: ((stats: any) => void) | null;
   userStatusChangedHandler: ((status: any) => void) | null;
+  newRequestHandler: (() => void) | null;
+  newInvoiceHandler: (() => void) | null;
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
@@ -22,6 +24,8 @@ interface SocketState {
   setDeleteGroupHandler: (handler: (groupDelete: any) => void) => void;
   setDeleteGroupMessageHandler: (handler: (stats: any) => void) => void;
   setUserStatusChangedHandler: (handler: (status: any) => void) => void;
+  setNewRequestHandler: (handler: () => void) => void;
+  setNewInvoiceHandler: (handler: () => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
@@ -33,6 +37,8 @@ const useSocketStore = create<SocketState>((set, get) => ({
   deleteGroupHandler: null, // Store the delete group handler function
   deleteGroupMessageHandler: null, // Store the delete group message handler function
   userStatusChangedHandler: null, // Store the user status handler function
+  newRequestHandler: null, // Store the newRequest handler function
+  newInvoiceHandler: null, // Store the newInvoice handler function
 
   connectSocket: ({ userId }) => {
     if (get().socket || !userId) {
@@ -96,6 +102,20 @@ const useSocketStore = create<SocketState>((set, get) => ({
       }
     });
 
+    newSocket.on('newRequest', () => {
+      const newRequestHandler = get().newRequestHandler;
+      if (newRequestHandler) {
+        newRequestHandler();
+      }
+    });
+
+    newSocket.on('newInvoice', () => {
+      const newInvoiceHandler = get().newInvoiceHandler;
+      if (newInvoiceHandler) {
+        newInvoiceHandler();
+      }
+    });
+
     set({ socket: newSocket });
   },
 
@@ -118,6 +138,10 @@ const useSocketStore = create<SocketState>((set, get) => ({
   setDeleteGroupMessageHandler: handler => set({ deleteGroupMessageHandler: handler }), // Set the delete group message handler
 
   setUserStatusChangedHandler: handler => set({ userStatusChangedHandler: handler }), // Set the user status handler
+
+  setNewRequestHandler: handler => set({ newRequestHandler: handler }), // Set the newRequest handler
+
+  setNewInvoiceHandler: handler => set({ newInvoiceHandler: handler }), // Set the newInvoice handler
 }));
 
 export default useSocketStore;
