@@ -17,6 +17,7 @@ export function useNotificationMarkAsSeen() {
     onSuccess: () => {
       // Invalidate notifications query to refetch the list
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['unseenNotificationsCount']});
       toast({
         title: 'Success',
         description: 'Notification marked as seen',

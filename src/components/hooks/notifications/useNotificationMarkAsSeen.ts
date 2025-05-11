@@ -20,6 +20,7 @@ export function useNotificationMarkAsSeen() {
         description: t('common.message.item_updated'),
       });
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['unseenNotificationsCount']});
     },
     onError: (error: any) => {
       toast({
