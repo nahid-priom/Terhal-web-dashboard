@@ -25,7 +25,7 @@ export default function BannerDetails({
   locale,
 }: BannerDetailsProps) {
   const { data: banner } = useBanner(bannerId);
-  const [localBannerStatus, setLocalBannerStatus] = useState<boolean>(false);
+  const [localBannerStatus, setLocalBannerStatus] = useState<boolean>();
   const { mutate: removeBanner } = useRemoveBanner();
   const router = useRouter();
 
@@ -42,6 +42,7 @@ export default function BannerDetails({
     if (banner?.id) {
       try {
         console.log(localBannerStatus)
+        setLocalBannerStatus(banner?.visibility)
         const newStatus = localBannerStatus === false ? true : false;
         await updateBanner.updateBanner.mutateAsync({
           id: banner.id,
