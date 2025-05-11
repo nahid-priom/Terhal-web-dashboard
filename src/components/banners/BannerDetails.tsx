@@ -41,6 +41,7 @@ export default function BannerDetails({
   const handleUpdateStatus = async () => {
     if (banner?.id) {
       try {
+        console.log(localBannerStatus)
         const newStatus = localBannerStatus === false ? true : false;
         await updateBanner.updateBanner.mutateAsync({
           id: banner.id,
