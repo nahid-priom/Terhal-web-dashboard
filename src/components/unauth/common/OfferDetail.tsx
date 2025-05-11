@@ -431,43 +431,48 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   </p>
                 </div>
               </div>
-
             </div>
           </div>
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
-            <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.airline_details')}</h4>
-              <Link href={`/${locale}/airline/${offer.id}?offerId=${offer.id}`}>
-                <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('components.table.fields.details')}
-                  <div className="rtl:rotate-180">
-                    <ChevronRight />
-                  </div>
-                </h4>
-              </Link>
-            </div>
 
-            <div>
-              {offer?.servicesIncluded?.flights?.map((flight: any) => (
-                <AirlineCard key={flight.id} data={flight} locale={locale} />
-              ))}
-            </div>
-          </div>
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
-            <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.hotel_details')}</h4>
-              <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}?offerId=${offer.id}`}>
-                <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('components.table.fields.details')}
-                  <div className="rtl:rotate-180">
-                    <ChevronRight />
-                  </div>
-                </h4>
-              </Link>
-            </div>
+          {(offer.offerType === 'flightOnly' || offer.offerType === 'fullPackage') && (
+            <div className="my-4 space-y-4 px-3 lg:mx-10">
+              <div className="flex items-start justify-between">
+                <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.airline_details')}</h4>
+                <Link href={`/${locale}/airline/${offer.id}?offerId=${offer.id}`}>
+                  <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
+                    {t('components.table.fields.details')}
+                    <div className="rtl:rotate-180">
+                      <ChevronRight />
+                    </div>
+                  </h4>
+                </Link>
+              </div>
 
-            <HotelCard data={offer?.servicesIncluded?.hotel} />
-          </div>
+              <div>
+                {offer?.servicesIncluded?.flights?.map((flight: any) => (
+                  <AirlineCard key={flight.id} data={flight} locale={locale} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(offer.offerType === 'hotelOnly' || offer.offerType === 'fullPackage') && (
+            <div className="my-4 space-y-4 px-3 lg:mx-10">
+              <div className="flex items-start justify-between">
+                <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.hotel_details')}</h4>
+                <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}?offerId=${offer.id}`}>
+                  <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
+                    {t('components.table.fields.details')}
+                    <div className="rtl:rotate-180">
+                      <ChevronRight />
+                    </div>
+                  </h4>
+                </Link>
+              </div>
+
+              <HotelCard data={offer?.servicesIncluded?.hotel} />
+            </div>
+          )}
         </div>
       </div>
 
