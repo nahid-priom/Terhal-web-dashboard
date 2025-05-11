@@ -376,72 +376,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleFlightSave = async (updatedFlight: any) => {
     try {
       await handleFlightSelection(updatedFlight, editingFlightIndex === 0 ? 'departure' : 'inbound');
-      // if (editingFlightIndex !== null && flights.length > 0 && flights[editingFlightIndex] && flights[editingFlightIndex]?.id) {
-      //   const luggageValue = updatedFlight?.luggage || 0;
-
-      //   const mapSegmentsForSave = (segments: any[]) =>
-      //     segments.map((segment: any, index: number) => ({
-      //       segmentNumber: index + 1,
-      //       flightNumber: segment.flightNumber || '',
-      //       airline: extractCleanId(segment?.airline),
-      //       luggageKG: luggageValue,
-      //       from: {
-      //         airport: segment?.from?.airport?.id || null,
-      //         city: extractCleanId(segment?.from?.city),
-      //         date: segment?.from?.date || '',
-      //         hour: segment?.from?.hour || '',
-      //       },
-      //       to: {
-      //         airport: segment?.to?.airport?.id || null,
-      //         city: extractCleanId(segment?.to?.city),
-      //         date: segment?.to?.date || '',
-      //         hour: segment?.to?.hour || '',
-      //       },
-      //       durationMinutes: segment.durationMinutes || 0,
-      //       class: updatedFlight?.class || 'economic',
-      //     }));
-
-      //   const flightData = {
-      //     flightType: editingFlightIndex === 0 ? 'departure' : 'inbound',
-      //     flightNumber: updatedFlight?.flightNumber || '',
-      //     segments: mapSegmentsForSave(updatedFlight?.segments || []),
-      //     class: updatedFlight?.class || 'economic',
-      //     baggage: updatedFlight?.luggage || 0,
-      //   };
-
-      //   if (flightData.segments) {
-      //     flightData.segments.forEach(segment => {
-      //       if (segment.from?.city && typeof segment.from.city === 'object') {
-      //         segment.from.city = extractCleanId(segment.from.city);
-      //       }
-      //       if (segment.to?.city && typeof segment.to.city === 'object') {
-      //         segment.to.city = extractCleanId(segment.to.city);
-      //       }
-      //     });
-      //   }
-
-      //   const currentFlights = [...(form.getValues('servicesIncluded.flights') || [])];
-
-      //   if (currentFlights[editingFlightIndex]) {
-      //     currentFlights[editingFlightIndex] = {
-      //       ...currentFlights[editingFlightIndex],
-      //       ...flightData,
-      //       id: updatedFlight.id
-      //     };
-
-      //     form.setValue('servicesIncluded.flights', currentFlights);
-
-      //     // Update the correct flight state based on the editing index
-      //     if (editingFlightIndex === 0) {
-      //       setSelectedDepartureFlight({ ...updatedFlight, id: updatedFlight.id });
-      //     } else {
-      //       setSelectedReturnFlight({ ...updatedFlight, id: updatedFlight.id });
-      //     }
-      //   }
-
-      //   await updateFlight(updatedFlight.id, flightData);
-      //   await refetchOffer();
-      // }
     } catch (error) {
       console.error('Error saving flight:', error);
       toast({
@@ -792,11 +726,20 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   });
 
   const onSubmit = async (data: any) => {
-    if (!validateBeforeSubmit()) {
+    const { offerType, servicesIncluded } = data;
+
+    // Check if hotel is selected but room is not selected
+    if ((offerType === "fullPackage" || offerType === "hotelOnly") &&
+      servicesIncluded.hotel?.data &&
+      !servicesIncluded.hotel?.room) {
+      toast({
+        variant: "error",
+        description: 'Please select a hotel room before proceeding.',
+      });
+      setSelectedHotel(null);
+      form.setValue('servicesIncluded.hotel.data', undefined);
       return;
     }
-
-    const { offerType, servicesIncluded } = data;
 
     if (offerType === "flightOnly") {
       delete servicesIncluded.hotel;
@@ -865,7 +808,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       <Form {...form}>
         <form
           className="w-full space-y-8"
-          onSubmit={form.handleSubmit(onSubmit, (errors) => {
+          onSubmit={form.handleSubmit(async (data) => {
+            if (!validateBeforeSubmit()) {
+              return;
+            }
+            await onSubmit(data);
+          }, (errors) => {
             if (errors) {
               console.log('errors', errors);
               // Function to recursively extract error messages from nested objects
@@ -911,9 +859,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 {t('common.buttons.cancel')}
               </Button>
               <Button type="submit" onClick={() => {
-                console.log('Manually triggering submit');
-                console.log('Form errors:', form.formState.errors);
-
                 if (Object.keys(form.formState.errors).length > 0) {
                   console.log('Form has validation errors!', form);
                   const errorMessages = Object.entries(form.formState.errors)
@@ -927,8 +872,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     description: `Form has errors: ${errorMessages}`
                   });
                 }
-
-                form.handleSubmit(onSubmit)();
               }}>
                 <Check />
                 {t('common.buttons.save')}
