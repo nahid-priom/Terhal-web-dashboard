@@ -17,7 +17,7 @@ export default function BannerDetailsPage({
   return (
     <>
       <Header
-        title={t('pages.agency.agency_detail')}
+        title={t('pages.banner.banner_detail')}
         locale={locale}
         backLink={`/${locale}/panel/banners`}
         type="back"

@@ -186,7 +186,9 @@ export default function UpdateBannersForm({ bannerId, locale }: UpdateBannersFor
               />
             ) : (
               <div className="flex size-full items-center justify-center text-gray-500">
-                <p>Click to upload banner</p>
+
+                {t("common.buttons.click_to_upload_banner")}
+
               </div>
             )}
             <input
