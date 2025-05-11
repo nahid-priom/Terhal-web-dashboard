@@ -31,6 +31,10 @@ export default function useNotificationColumns({ locale }: UseNotificationColumn
         accessorKey: "type",
         header: t("components.table.fields.type"),
         enableSorting: false,
+        cell: ({ row }) => {
+          const type = row.original.type;
+          return t("components.table.types." + type.toLowerCase() as "components.table.types.new_invoice" | "components.table.types.new_request");
+        },
       },
       {
         accessorKey: "message",
@@ -41,6 +45,10 @@ export default function useNotificationColumns({ locale }: UseNotificationColumn
         accessorKey: "status",
         header: t("components.table.fields.status"),
         enableSorting: false,
+        cell: ({ row }) => {
+          const status = row.original.status;
+          return t("components.table.status." + status.toLowerCase() as "components.table.status.seen" | "components.table.status.unseen");
+        },
       },
       {
         id: "actions",

@@ -496,7 +496,15 @@
           "mark_as_seen": "تم الرد",
           "mark_all_as_seen": "تم الرد على الكل"
         },
-        "emptyMessage": "لا توجد بيانات متاحة"
+        "emptyMessage": "لا توجد بيانات متاحة",
+        "status": {
+          "seen": "تم الرد",
+          "unseen": "لم يتم الرد"
+        },
+        "types": {
+          "new_invoice": "فاتورة جديدة",
+          "new_request": "طلب جديد"
+        } 
       },
       "form": {
         "phone_number_format_help": "أدخل رقم هاتف صالح لبلدك"

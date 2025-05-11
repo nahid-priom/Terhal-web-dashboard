@@ -26,7 +26,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     toast({
       variant: 'success',
       title: t('common.message.newRequest'),
-      description: t('common.message.messageSent'),
+      // description: t('common.message.messageSent'),
     });
   }, [getNotificationsCount, toast, t]);
 
@@ -36,7 +36,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     toast({
       variant: 'success',
       title: t('common.message.newInvoice'),
-      description: t('common.message.message_send'),
+      // description: t('common.message.message_send'),
     });
   }, [getNotificationsCount, toast, t]);
 
