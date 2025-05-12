@@ -335,17 +335,22 @@ export default function CreateOfferForm(props: any) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
+    // Clear previous hotel and room data
+    form.setValue('servicesIncluded.hotel', {
+      data: undefined,
+      room: undefined,
+    });
+
     // Store the hotel in component state
     setSelectedHotel(hotel);
 
     // Store the hotel ID in the form
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-
     // Store complete room details if available
     if (hotel.room) {
       // Save the room details to use in API submission
-      (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
+      form.setValue('servicesIncluded.hotel.room', hotel.room);
     }
   }, [form]);
 

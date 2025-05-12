@@ -336,7 +336,6 @@ export const useOfferFormConditions = ({
     }
 
     if (offerType === 'fullPackage') {
-      debugger;
       if (!hotel) {
         toast({
           variant: "error",

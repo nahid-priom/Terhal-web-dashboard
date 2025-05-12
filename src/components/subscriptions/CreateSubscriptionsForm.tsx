@@ -45,6 +45,10 @@ export default function CreateAgenciesSubscriptionForm({
 
     try {
       await createSubscription.mutateAsync(dataToSend);
+      toast({
+        variant: "success",
+        description: t("common.message.item_created"),
+      });
       router.push(`/${locale}/panel/agencies/${agencyId}`);
     } catch (error: any) {
       const errorMessage =

@@ -137,14 +137,15 @@ export default function useColumnAgencySubscription(locale: string) {
     try {
       await updateApproveSubscription.mutateAsync({ id });
     } catch (error: any) {
-      const errorMessage =
-        error?.response?.data?.errors?.[0] ||
-        error?.response?.data?.error ||
-        "An error occurred";
-      toast({
-        variant: "error",
-        description: errorMessage,
-      });
+      console.log(error);
+      // const errorMessage =
+      //   error?.response?.data?.errors?.[0] ||
+      //   error?.response?.data?.error ||
+      //   "An error occurred";
+      // toast({
+      //   variant: "error",
+      //   description: errorMessage,
+      // });
     }
   };
 
@@ -153,14 +154,15 @@ export default function useColumnAgencySubscription(locale: string) {
       // Call the API to pay for the subscription
       await updatePaySubscription.mutateAsync({ id });
     } catch (error: any) {
-      const errorMessage =
-        error?.response?.data?.errors?.[0] ||
-        error?.response?.data?.error ||
-        "An error occurred";
-      toast({
-        variant: "error",
-        description: errorMessage,
-      });
+      console.log(error);
+      // const errorMessage =
+      //   error?.response?.data?.errors?.[0] ||
+      //   error?.response?.data?.error ||
+      //   "An error occurred";
+      // toast({
+      //   variant: "error",
+      //   description: errorMessage,
+      // });
     }
   };
 

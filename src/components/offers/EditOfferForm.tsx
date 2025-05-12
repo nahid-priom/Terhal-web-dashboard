@@ -680,13 +680,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
+    // Clear previous hotel and room data
+    form.setValue('servicesIncluded.hotel', {
+      data: hotel.id,
+      room: undefined // Clear previous room data
+    });
+
     setSelectedHotel(hotel);
-
-    form.setValue('servicesIncluded.hotel.data', hotel.id);
-
-    if (hotel.room) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
-    }
   }, [form]);
 
   useEffect(() => {
