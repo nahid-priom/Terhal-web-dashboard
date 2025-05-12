@@ -173,10 +173,10 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         data: _data,
       });
 
-      toast({
-        variant: 'success',
-        description: t('common.message.item_updated'),
-      });
+      // toast({
+      //   variant: 'success',
+      //   description: t('common.message.item_updated'),
+      // });
 
       await refetchAgency();
       router.push(`/${locale}/panel/agencies/${agencyId}`);
