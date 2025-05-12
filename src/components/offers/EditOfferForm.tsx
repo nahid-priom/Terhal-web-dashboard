@@ -680,13 +680,23 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
-    // Clear previous hotel and room data
-    form.setValue('servicesIncluded.hotel', {
-      data: hotel.id,
-      room: undefined // Clear previous room data
-    });
+    // Clear previous hotel room selection when selecting a new hotel
+    form.setValue('servicesIncluded.hotel.room', undefined);
 
+    // Set the new hotel data
     setSelectedHotel(hotel);
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+    // Only set room if it exists in the selected hotel
+    if (hotel.room) {
+      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    } else {
+      // If no room is selected, show a warning toast
+      // toast({
+      //   variant: "warning",
+      //   description: "Please select a room for this hotel before proceeding.",
+      // });
+    }
   }, [form]);
 
   useEffect(() => {
