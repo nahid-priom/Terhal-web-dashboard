@@ -449,29 +449,48 @@ export default function EditResponseForm({
     }
   };
 
+  // Add hotel selection handler
+  const handleHotelSelection = (hotel: any) => {
+    if (!hotel) return;
+
+    // Clear previous hotel data
+    setSelectedHotel(null);
+    form.setValue('servicesIncluded.hotel.data', undefined);
+    form.setValue('servicesIncluded.hotel.room', undefined);
+
+    // Set new hotel data
+    setSelectedHotel(hotel);
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+    // Set room data if it exists
+    if (hotel.room) {
+      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    }
+  };
+
   // Add validation before submission
   const validateBeforeSubmit = () => {
     const offerType = form.getValues('offerType');
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
+    const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
 
-    // Hotel validation for hotel-only
-    if (offerType === 'hotelOnly') {
+    // Hotel validation for hotel-only and full package
+    if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
         toast({
           variant: "error",
-          description: "Hotel is required for hotel-only offers",
+          description: "Hotel is required",
         });
         return false;
       }
 
-      // Hotel-only offers should not have flight data
-      if (flights && flights.length > 0) {
+      if (!hotelRoom) {
         toast({
           variant: "error",
-          description: "Hotel-only offers should not include flight data",
+          description: "Please select a room for the hotel",
         });
         return false;
       }
@@ -502,15 +521,6 @@ export default function EditResponseForm({
 
     // Full package validation
     if (offerType === 'fullPackage') {
-      // Validate hotel exists
-      if (!hotel) {
-        toast({
-          variant: "error",
-          description: "Hotel is required for full package offers",
-        });
-        return false;
-      }
-
       // Validate at least one flight exists
       if (!flights.length || !flights[0]) {
         toast({
@@ -639,19 +649,6 @@ export default function EditResponseForm({
     }
   };
 
-  // Add hotel selection handler
-  const handleHotelSelection = (hotel: any) => {
-    if (!hotel) return;
-
-    setSelectedHotel(hotel);
-
-    // Update form with selected hotel data
-    form.setValue('servicesIncluded.hotel.data', hotel.id);
-    if (hotel.room) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
-    }
-  };
-
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
@@ -693,47 +690,6 @@ export default function EditResponseForm({
                       {t("components.table.fields.without_hotel")}
                     </Label>
                   </div>
-
-                  {/* {selectedHotel ? (
-                    <div className="mb-4">
-                      <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
-                        <div className="text-lg font-semibold text-[#497D83]">
-                          {selectedHotel.name || t("components.table.fields.hotel")}
-                        </div>
-                        <div
-                          className="hover:cursor-pointer text-red-500"
-                          onClick={() => setIsHotelModalOpen(true)}
-                        >
-                          <EditIcon />
-                        </div>
-                      </div>
-                      <HotelCard data={{ data: selectedHotel, roomType: selectedHotel.roomType }} />
-                    </div>
-                  ) : (
-                    <div className="mb-4 w-full">
-                      <div className="flex items-center justify-between">
-                        <SelectOption
-                          form={form}
-                          name="servicesIncluded.hotel.data"
-                          label={t("components.table.fields.hotel_name")}
-                          options={hotels || []}
-                          displayValue={(hotel) => hotel.name}
-                          valueKey="id"
-                          placeholder="Search for a hotel"
-                          searchable
-                          searchKey="name"
-                        />
-                        <Button
-                          className="mt-6 ml-2 flex items-center justify-center rounded-xl bg-[#5E9EA6] p-2 text-white"
-                          type="button"
-                          onClick={() => setIsHotelModalOpen(true)}
-                        >
-                          <Plus />
-                          Add
-                        </Button>
-                      </div>
-                    </div>
-                  )} */}
 
                   <HotelSection
                     title={t("components.table.fields.hotel")}
