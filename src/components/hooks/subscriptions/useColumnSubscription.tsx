@@ -136,19 +136,17 @@ export default function useColumnSubscription(locale: string) {
   const handleApprove = async (id: string) => {
     try {
       await updateApproveSubscription.mutateAsync({ id });
-      toast({
-        variant: "success",
-        description: t("common.message.item_updated"),
-      });
+
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.errors?.[0] ||
         error?.response?.data?.error ||
         "An error occurred";
-      toast({
-        variant: "error",
-        description: errorMessage,
-      });
+      console.log(errorMessage);
+      // toast({
+      //   variant: "error",
+      //   description: errorMessage,
+      // });
     }
   };
 
@@ -156,10 +154,7 @@ export default function useColumnSubscription(locale: string) {
     try {
       // Call the API to pay for the subscription
       await updatePaySubscription.mutateAsync({ id });
-      toast({
-        variant: "success",
-        description: t("common.message.item_updated"),
-      });
+
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.errors?.[0] ||
