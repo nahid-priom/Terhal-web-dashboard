@@ -557,10 +557,10 @@ export default function CreateOfferForm(props: any) {
 
       router.push(`/${locale}/panel/offers`);
 
-      toast({
-        variant: 'success',
-        description: 'Offer created successfully!',
-      });
+      // toast({
+      //   variant: 'success',
+      //   description: 'Offer created successfully!',
+      // });
     }
     catch (error: any) {
       console.error('Error creating offer:', error);
