@@ -78,7 +78,6 @@ export default function CreateBannersForm({
 
 
   const onSubmit = async (formValues: any) => {
-    console.log(formValues);
     const image = banner;
     const dataToSend = {
       ...formValues,

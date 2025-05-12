@@ -52,8 +52,6 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
 
   const watchType = form.watch('type');
 
-  console.log(watchType);
-
   const onSubmit = async (data: any) => {
     try {
       // Create a new object with only the common fields
