@@ -205,6 +205,7 @@ export interface IInvoiceDetail {
   status: string;
   gateway: string;
   discountAmount?: number;
+  finalAmount?: number;
   travelers: {
     id: string;
     adult: number;
@@ -292,6 +293,9 @@ export interface ITransaction {
   gatewayTransactionId: string;
   amount: number;
   status: string;
+  invoice: {
+    finalAmount: number;
+  };
 }
 
 export interface IGetInvoiceById {

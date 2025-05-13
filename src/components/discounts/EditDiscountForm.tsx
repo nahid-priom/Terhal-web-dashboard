@@ -28,6 +28,9 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
   const router = useRouter();
   const t = useTranslations('translations');
 
+  // Set minDate to today to only allow today and upcoming days
+  const today = new Date();
+
   const discountTypeOptions = [
     { value: 'percentage', label: t('pages.discounts.discount_type_percentage') },
     { value: 'fixed_amount', label: t('pages.discounts.discount_type_fixed') },
@@ -49,11 +52,32 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
 
   const watchType = form.watch('type');
 
-  console.log(watchType);
-
   const onSubmit = async (data: any) => {
     try {
-      await updateDiscount({ id: discountId, data });
+      // Create a new object with only the common fields
+      let submitData: any = {
+        type: data.type,
+        code: data.code,
+        expiresAt: data.expiresAt,
+        maxUsage: data.maxUsage
+      };
+
+      // Add type-specific fields
+      if (data.type === 'percentage') {
+        submitData = {
+          ...submitData,
+          percentageValue: data.percentageValue,
+          maximumDiscountAmount: data.maximumDiscountAmount
+        };
+      } else if (data.type === 'fixed_amount') {
+        submitData = {
+          ...submitData,
+          fixedAmount: data.fixedAmount,
+          minimumPurchaseAmount: data.minimumPurchaseAmount
+        };
+      }
+
+      await updateDiscount({ id: discountId, data: submitData });
       router.push(`/${locale}/panel/discounts/${discountId}`);
     } catch (error: any) {
       console.error('Error updating discount:', error);
@@ -241,6 +265,8 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                       name="expiresAt"
                       form={form}
                       locale={locale}
+                      minDate={today}
+                      onChange={() => form.trigger('expiresAt')}
                     />
                   </div>
                 </div>

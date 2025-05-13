@@ -15,6 +15,7 @@ import {
 import { useOffersCount } from "../hooks/statistics/useOffersCount";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import SimpleSelectOption from "../common/simpleSelectOption";
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 ChartJS.register(
     CategoryScale,
@@ -49,8 +50,8 @@ export function OffersCount() {
 
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: formatDateToLocalISOString(firstDayOfMonth),
+        endDate: formatDateToLocalISOString(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
@@ -78,7 +79,7 @@ export function OffersCount() {
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -88,7 +89,7 @@ export function OffersCount() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }
@@ -173,6 +174,7 @@ export function OffersCount() {
     };
 
     const timeframeOptions = [
+        { value: "hourly", label: "Hourly" },
         { value: "daily", label: "Daily" },
         { value: "weekly", label: "Weekly" },
         { value: "monthly", label: "Monthly" }

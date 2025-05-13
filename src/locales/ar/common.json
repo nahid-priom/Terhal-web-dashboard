@@ -33,6 +33,7 @@
         "respondToIt": "الرد عليه",
         "responseToRequest": "الرد على الطلب",
         "addFlight": "إضافة رحلة",
+        "addHotel": "إضافة فندق",
         "searchByAmadeus": "البحث بواسطة أميادوس",
         "editList": "تعديل القائمة",
         "show_all_photos": "عرض جميع الصور",
@@ -51,7 +52,10 @@
         "change_to_online": "تغيير إلى دائرة",
         "mark_as_done": "تم التوقيع",
         "mark_as_pending": "قيد الانتظار",
-        "mark_as_responded": "تم الرد"  
+        "mark_as_responded": "تم الرد",
+        "mark_all_as_seen": "تم الرد على الكل",
+        "countinue": "استمرار",
+        "back": "رجوع"
       },
       "statuses": {
         "success": "ناجح",
@@ -76,7 +80,9 @@
         "message_send": "تم إرسال الرسالة بنجاح.",
         "no_permission": "يمكنك فقط تعديل الاشتراك المعلق",
         "no_permissions": "ليس لديك صلاحيات",
-        "unlimited": "غير محدود"
+        "unlimited": "غير محدود",
+        "newRequest": "طلب جديد من عميل",
+        "newInvoice": "فاتورة جديدة من عميل"
       },
       "pagination": {
         "next": "التالي",
@@ -96,7 +102,9 @@
         "chats_label": "المحادثات",
         "contact_us_label": "تواصل معنا",
         "eSIM_label": "طلبات الايسيم",
-        "discounts_label": "الخصومات"
+        "discounts_label": "الخصومات",
+        "banners_label": "البانرات",
+        "notifications_label": "الإشعارات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -209,6 +217,12 @@
         "discount_end_date": "انتهاء الخصم",
         "discount_type_percentage": "نسبة مئوية",
         "discount_type_fixed": "مبلغ ثابت"
+      },
+      "banner": {
+        "title": "البانرات",
+        "add_banner": "إضافة بانر",
+        "edit_banner": "تعديل البانر",
+        "banner_detail": "تفاصيل البانر"
       }
     },
     "components": {
@@ -339,6 +353,7 @@
           "send_new_request" : "إرسال طلب جديد",
           "note_from_you" : "ملاحظة منك",
           "list_of_responses" : "قائمة الردود",
+          "edit_response" : "تعديل الرد",
           "class" : "الفئة",
           "accuracy": "الدقة",
           "room": "غرفة",
@@ -421,9 +436,78 @@
           "requested": "طلب",
           "pending": "قيد الإنتظار",
           "done": "مكتمل",
-          "inactive": "غير نشط"
+          "inactive": "غير نشط",
+          "all_images_of_hotel": "جميع صور الفندق",
+          "location": "الموقع",
+          "room_details": "تفاصيل الغرفة",
+          "bed_types": "أنواع الأسرة",
+          "see_less": "عرض أقل",
+          "see_more": "عرض أكثر",
+          "hotels": "الفنادق" ,
+          "search_by_name": "ابحث بالاسم",
+          "hide_search": "إخفاء البحث",
+          "show_hotels": "عرض الفنادق",
+          "search_hotels": "ابحث عن فنادق...",
+          "load_more": "تحميل المزيد",
+          "no_hotels_found": "لا يوجد فنادق متاحة",
+          "search_or_click_show_hotels": "ابحث أو انقر على 'عرض الفنادق' لعرض الخيارات المتاحة",
+          "search_hotels_button": "ابحث عن فنادق",
+          "change_hotel": "تغيير الفندق",
+          "no_rooms_available": "لا يوجد غرف متاحة",
+          "try_selecting_different_hotel": "حاول اختيار فندق مختلف أو تغيير التاريخ",
+          "no_image_available": "لا يوجد صورة متاحة",
+          "refundable": "قابل للاسترجاع",
+          "best_deal": "أفضل عرض",
+          "room_size": "حجم الغرفة",
+          "show_less": "عرض أقل",
+          "show_more": "عرض أكثر",
+          "show_all": "عرض جميع",
+          "try_again": "حاول مرة أخرى",
+          "error_loading_rooms": "خطأ في تحميل الغرف",
+          "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",
+          "try_selecting_different_hotel_or_changing_dates": "حاول اختيار فندق مختلف أو تغيير التاريخ",
+          "available_rooms": "الغرف المتاحة",
+          "see_all": "عرض جميع",
+          "items": "عناصر",
+          "facilities": "المرافق",
+          "all_images_of_room": "جميع صور الغرفة",
+          "luggage": "وزن الأمتعة",
+          "count": "عدد",
+          "luggage_count": " الأمتعة",
+          "selected_flight": "الرحلة المختارة",
+          "selected_hotel": "الفندق المختار",
+          "no_flight_found": "لا يوجد رحلات متاحة، يرجى تغيير المدة المطلوبة",
+          "economic": "اقتصادي",
+          "business": "عائلي",
+          "first_class": "فاخر",
+          "selectRoom": "اختر الغرفة",
+          "comfort": "الراحة",
+          "staff": "الموظفين",
+          "value_for_money": "القيمة المضافة",
+          "sleep_quality": "النوم",
+          "service": "الخدمة",
+          "name_ar": "الاسم باللغة العربية",
+          "name_en": "الاسم باللغة الانجليزية",
+          "banners": "البانرات",
+          "url": "الرابط",
+          "image": "الصورة",
+          "notifications": "الإشعارات",
+          "title": "العنوان",
+          "mark_as_seen": "تم الرد",
+          "mark_all_as_seen": "تم الرد على الكل"
         },
-        "emptyMessage": "لا توجد بيانات متاحة"
+        "emptyMessage": "لا توجد بيانات متاحة",
+        "status": {
+          "seen": "تم الرد",
+          "unseen": "لم يتم الرد"
+        },
+        "types": {
+          "new_invoice": "فاتورة جديدة",
+          "new_request": "طلب جديد"
+        } 
+      },
+      "form": {
+        "phone_number_format_help": "أدخل رقم هاتف صالح لبلدك"
       }
     },
     "auth": {
@@ -480,7 +564,7 @@
       "usernameIsRequired": "اسم المستخدم مطلوب",
       "whatsappPhoneIsRequired": "رقم واتساب مطلوب",
       "agencyNameIsRequired": "اسم الوكالة مطلوب",
-      "passwordIsTooShort": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+      "passwordIsTooShort": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
       "passwordIsRequired": "كلمة المرور مطلوبة",
       "agencyIsRequired": "الوكالة مطلوبة",
       "categoryIsRequired": "الفئة مطلوبة",
@@ -489,14 +573,31 @@
       "offerTypeIsRequired": "نوع العرض مطلوب",
       "typeOfPackageIsRequired": "نوع الباقة مطلوب",
       "please_fill_all_fields": "يرجى تعبئة جميع الحقول (من، إلى، تاريخ البدء)",
-      "invalidPhoneNumber": "رقم الهاتف غير صالح.",
+      "invalidPhoneNumber": "الرجاء إدخال رقم هاتف صالح للبلد المحدد",
       "phoneNumberIsRequired": "رقم الهاتف مطلوب.",
       "invalidOtp": "يجب أن يتكون رمز OTP من 6 أرقام.",
       "otpIsRequired": "رمز OTP مطلوب.",
       "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء",
       "isRequired": "الحقل مطلوب",
       "invalidEmailFormat": "تنسيق البريد الإلكتروني غير صالح",
-      "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com"
+      "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com",
+      "phoneIsRequired": "رقم الهاتف مطلوب",
+      "fileSizeExceeds": "حجم الملف يتجاوز 2MB. يرجى رفع ملف أصغر.",
+      "phoneNumberMustBeNumeric": "يجب أن يكون رقم الهاتف رقمًا عدديًا",
+      "phoneNumberTooShort": "يجب أن يكون رقم الهاتف 10 أرقام",
+      "phoneNumberTooLong": "يجب أن يكون رقم الهاتف 10 أرقام",
+      "amountCannotBeLessThanZero": "لا يمكن أن يكون المبلغ أقل من 0",
+      "amountIsRequired": "المبلغ مطلوب",
+      "percentageMustBeGreaterThanZero": "يجب أن يكون النسبة المئوية أكبر من 0",
+      "percentageCannotExceed99": "لا يمكن أن يكون النسبة المئوية أكبر من 99",
+      "amountMustBeGreaterThanZero": "يجب أن يكون المبلغ أكبر من 0",
+      "cannotBeNegative": "لا يمكن أن يكون المبلغ سالبًا",
+      "mustBeGreaterThanZero": "يجب أن يكون المبلغ أكبر من 0",
+      "dateCannotBeInPast": "لا يمكن أن يكون التاريخ في الماضي",
+      "urlIsRequired": "الرابط مطلوب",
+      "visibilityIsRequired": "الإعراض مطلوب",
+      "nameArIsRequired": "الاسم باللغة العربية مطلوب",
+      "nameEnIsRequired": "الاسم باللغة الانجليزية مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

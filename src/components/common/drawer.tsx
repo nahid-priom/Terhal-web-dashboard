@@ -28,17 +28,15 @@ const Drawer: React.FC<DrawerProps> = ({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 transition-opacity" />
         <Dialog.Content
-          className={`fixed z-50 h-screen bg-white shadow-lg transition-transform ${
-            positionClasses[position]
-          } data-[state=open]:translate-x-0 ${
-            position === 'right'
+          className={`fixed z-50 h-screen bg-white shadow-lg transition-transform ${positionClasses[position]
+            } data-[state=open]:translate-x-0 ${position === 'right'
               ? 'translate-x-full'
               : position === 'left'
                 ? '-translate-x-full'
                 : position === 'top'
                   ? '-translate-y-full'
                   : 'translate-y-full'
-          }`}
+            }`}
         >
           <Dialog.Close className="absolute top-4 ltr:right-4 rtl:left-4">
             <X />

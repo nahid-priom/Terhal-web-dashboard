@@ -3,7 +3,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import { useForm } from "react-hook-form";
 
 import { FloatingInput } from "@/components/common/floatingInput";
@@ -15,6 +15,7 @@ import CreateAgencySchema from "@/validations/CreateAgencySchema";
 import { Button } from "../common/button";
 import { Label } from "../common/label";
 import { Camera, Eye, EyeOff } from "../icons";
+import PhoneInput from "../common/phoneInput";
 
 interface CreateAgenciesFormProps {
   locale: string;
@@ -33,8 +34,11 @@ export default function CreateAgenciesForm({
   const [bannerImage, setBannerImage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const t = useTranslations("translations");
   const { uploadSingle } = useFileUpload();
+
+  const MAX_FILE_SIZE_MB = 2;
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -42,11 +46,20 @@ export default function CreateAgenciesForm({
     setPathCallback: (path: string) => void
   ) => {
     if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        toast({
+          variant: "error",
+          description: "File size exceeds 2MB. Please upload a smaller file."
+        });
+        return;
+      }
       try {
         setIsUploading(true);
         const formData = new FormData();
-        formData.append("file", e.target.files[0]);
-        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        formData.append("file", file);
+        setImageCallback(URL.createObjectURL(file));
         const uploadResp = await uploadSingle(formData);
         setPathCallback(uploadResp!.id);
       } catch (error) {
@@ -61,11 +74,41 @@ export default function CreateAgenciesForm({
     register,
     handleSubmit,
     formState: { errors },
+    setValue,
+    watch,
   } = useForm({
     resolver: yupResolver(CreateAgencySchema(t)),
+    mode: "onSubmit", // Only validate on submit
   });
 
+  // Track phone validity separately from the form
+  const [isPhoneValid, setIsPhoneValid] = useState(false);
+  console.log(isPhoneValid)
+  // Use ref to prevent circular updates
+  const phoneUpdateRef = useRef(false);
+  // Get current phone value from form
+  const currentPhoneValue = watch('phone');
+
+  // Handle phone changes from the PhoneInput component
+  const handlePhoneInputChange = useCallback((value: string, valid: boolean) => {
+    // Prevent circular updates by checking if we're already updating
+    if (!phoneUpdateRef.current) {
+      try {
+        phoneUpdateRef.current = true;
+        setValue('phone', value, { shouldValidate: isSubmitting });
+        setIsPhoneValid(valid);
+      } finally {
+        // Reset flag after a tick to ensure React has processed the state update
+        setTimeout(() => {
+          phoneUpdateRef.current = false;
+        }, 0);
+      }
+    }
+  }, [setValue, isSubmitting]);
+
   const onSubmit = async (formValues: any) => {
+    setIsSubmitting(true);
+
     const dataToSend = {
       ...formValues,
       avatar,
@@ -101,6 +144,7 @@ export default function CreateAgenciesForm({
             <Button
               variant="outline"
               onClick={() => router.push(`/${locale}/panel/agencies`)}
+              type="button"
             >
               {t("common.buttons.cancel")}
             </Button>
@@ -135,13 +179,13 @@ export default function CreateAgenciesForm({
               <Camera />
             </Label>
           </div>
-          <div className="mb-4 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+          <div className="mb-4 w-fit flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
             <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 1MB
+            Formats: PNG, JPG, JPEG • Max size: 2MB
           </div>
 
           {/* Banner Upload */}
@@ -175,13 +219,13 @@ export default function CreateAgenciesForm({
               <Camera />
             </Label>
           </div>
-          <div className="mb-4 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+          <div className="mb-4 w-fit flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
             <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 1MB
+            Formats: PNG, JPG, JPEG • Max size: 2MB
           </div>
 
           <div className="mb-4">
@@ -223,13 +267,15 @@ export default function CreateAgenciesForm({
           </div>
 
           <div className="mb-4">
-            <FloatingInput
-              label={t("components.table.fields.phoneNumber")}
-              {...register("phone")}
-              error={errors?.phone?.message}
-              type="text"
-              locale={locale}
-              placeholder="exp: 9XX XXX XXXX"
+            <PhoneInput
+              value={currentPhoneValue || ''}
+              onChange={handlePhoneInputChange}
+              name="phone"
+              errorMessage={isSubmitting ? errors?.phone?.message : undefined}
+              placeholder={t("components.table.fields.phoneNumber")}
+              defaultCountry="KW"
+              required
+              showAllCountries={true}
             />
             <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
               <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -237,7 +283,7 @@ export default function CreateAgenciesForm({
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
               </svg>
-              Format: 9XX XXX XXXX (without spaces)
+              {t("components.form.phone_number_format_help")}
             </div>
           </div>
 

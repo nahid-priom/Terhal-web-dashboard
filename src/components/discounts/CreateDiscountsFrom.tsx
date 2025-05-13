@@ -43,7 +43,20 @@ export default function CreateDiscountForm(props: any) {
 
   const onSubmit = async (data: any) => {
     try {
-      await createDiscount.mutateAsync(data);
+      const formData = { ...data };
+
+      // Remove fields based on discount type
+      if (formData.type === 'percentage') {
+        // Remove fixed_amount related fields
+        delete formData.fixedAmount;
+        delete formData.minimumPurchaseAmount;
+      } else if (formData.type === 'fixed_amount') {
+        // Remove percentage related fields
+        delete formData.percentageValue;
+        delete formData.maximumDiscountAmount;
+      }
+
+      await createDiscount.mutateAsync(formData);
       router.push(`/${locale}/panel/discounts`);
     } catch (error: any) {
       console.error('Error creating discount:', error.message);
@@ -220,6 +233,7 @@ export default function CreateDiscountForm(props: any) {
                           name="expiresAt"
                           form={form}
                           locale={locale}
+                          minDate={new Date(new Date().setHours(0, 0, 0, 0))}
                         />
                       </div>
                     </div>

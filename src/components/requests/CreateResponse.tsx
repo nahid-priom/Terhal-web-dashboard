@@ -9,10 +9,8 @@ import type { ICreateOffer } from "@/apis/offers";
 import { Checkbox } from "@/components/common/checkbox";
 import DatePickerField from "@/components/common/datePickerField";
 import { Input } from "@/components/common/input";
-import SelectOption from "@/components/common/selectOption";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { useFlights } from "@/components/hooks/flights/useFlights";
-import { useHotels } from "@/components/hooks/hotels/useHotels";
 import { useCreateOffer } from "@/components/hooks/offers/useCreateOffer";
 import { useRequest } from "@/components/hooks/requests";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
@@ -20,6 +18,8 @@ import RequestCard from "@/components/requests/RequestCard";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
 import { dateFormatter } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
+import HotelSection from "@/components/offers/HotelSection";
+import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
 
 import { Button } from "../common/button";
 import { Form } from "../common/form";
@@ -49,22 +49,176 @@ export default function CreateResponse({
     useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const { data: request } = useRequest(requestId);
-  const { data: hotels } = useHotels(request?.to?.code || "");
   const router = useRouter();
   const { toast } = useToast();
   const t = useTranslations("translations");
 
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
+  const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState<any>(null);
+  const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
+  const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const hotelSearch = useHotelSearchBooking();
+
+  // Pass request info to validation schema context when creating the form
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema()),
     defaultValues: {},
+    context: {
+      $requestInfo: {
+        offerType: request?.offerType,
+        roundTrip: request?.roundTrip
+      },
+      $offerType: request?.offerType
+    }
   });
+
   const {
     formState: { errors },
   } = form;
 
+  // Update form context when request data changes
+  useEffect(() => {
+    if (request) {
+      form.clearErrors();
+      // Re-create the form with updated context
+      form.reset(form.getValues(), {
+        keepValues: true,
+        keepDirty: true,
+        keepErrors: false,
+        keepIsSubmitted: false,
+        keepTouched: false,
+        keepIsValid: false,
+        keepSubmitCount: false,
+      });
+    }
+  }, [request, form]);
+
+  // Add validation before submission
+  const validateBeforeSubmit = () => {
+    const { offerType, roundTrip } = request || {};
+    const servicesIncluded = form.getValues('servicesIncluded') || {};
+    const hotel = servicesIncluded.hotel?.data;
+    const hotelRoom = servicesIncluded.hotel?.room;
+    const flights = servicesIncluded.flights || [];
+
+    // Hotel validation for hotel-only
+    if (offerType === 'hotelOnly') {
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required for hotel-only offers",
+        });
+        return false;
+      }
+
+      if (!hotelRoom) {
+        toast({
+          variant: "error",
+          description: "Please select a room for the hotel",
+        });
+        // Clear hotel selection
+        form.setValue('servicesIncluded.hotel.data', undefined);
+        form.setValue('servicesIncluded.hotel.room', undefined);
+        setSelectedHotel(null);
+        return false;
+      }
+
+      // Hotel-only offers should not have flight data
+      if (flights && flights.length > 0) {
+        toast({
+          variant: "error",
+          description: "Hotel-only offers should not include flight data",
+        });
+        return false;
+      }
+    }
+
+    // Flight validation for flight-only
+    if (offerType === 'flightOnly') {
+      // Validate at least one flight exists
+      if (!flights.length || !flights[0]) {
+        toast({
+          variant: "error",
+          description: "At least one flight is required for flight-only offers",
+        });
+        return false;
+      }
+
+      // Flight-only offers should not have hotel data
+      if (hotel) {
+        toast({
+          variant: "error",
+          description: "Flight-only offers should not include hotel data",
+        });
+        return false;
+      }
+
+      // For flightOnly, we don't require a return flight even if roundTrip is true
+      if (roundTrip && !flights[1]) {
+        toast({
+          variant: "error",
+          description: "Return flight is required for round trip packages",
+        });
+        return false;
+      }
+    }
+
+    // Full package validation
+    if (offerType === 'fullPackage') {
+      // Validate at least one flight exists
+      if (!hotel && !flights.length || !flights[0]) {
+        setTimeout(() => {
+          toast({
+            variant: "error",
+            description: "Hotel And At least one flight is required for full package offers",
+          });
+        }, 3000); // Show this message after 3 seconds
+        return false;
+      }
+
+      // Validate hotel exists
+      if (!hotel) {
+        toast({
+          variant: "error",
+          description: "Hotel is required for full package offers",
+        });
+        return false;
+      }
+
+      // Validate hotel room exists
+      if (!hotelRoom) {
+        toast({
+          variant: "error",
+          description: "Please select a room for the hotel",
+        });
+        // Clear hotel selection
+        form.setValue('servicesIncluded.hotel.data', undefined);
+        form.setValue('servicesIncluded.hotel.room', undefined);
+        setSelectedHotel(null);
+        return false;
+      }
+
+      // Validate return flight for round trips in full packages only
+      if (roundTrip && !flights[1]) {
+        toast({
+          variant: "error",
+          description: "Return flight is required for round trip packages",
+        });
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   const onSubmit = async (data: any) => {
+    // Run additional validations
+    if (!validateBeforeSubmit()) {
+      return;
+    }
+
     const { from, to, startDate, endDate, offerType } = request || {};
     const { description, expiredHours, totalPrice, servicesIncluded } = data;
 
@@ -91,16 +245,18 @@ export default function CreateResponse({
       offerType,
       servicesIncluded: {
         ...servicesIncluded,
-        hotel: {
+        hotel: servicesIncluded.hotel ? {
           data: servicesIncluded.hotel?.data,
-          roomType: "single",
-        },
+          room: servicesIncluded.hotel?.room
+        } : undefined,
+        flights: servicesIncluded.flights || [],
       },
       images: [],
       status: "active",
       request: requestId,
     };
 
+    // Clean up services included based on offerType
     if (offerType === "flightOnly") {
       delete payload.servicesIncluded.hotel;
     } else if (offerType === "hotelOnly") {
@@ -119,15 +275,13 @@ export default function CreateResponse({
       }
     }
 
-    console.log(payload);
     try {
       await createOffer.mutateAsync(payload);
-
       router.push(`/${locale}/panel/requests/${requestId}`);
-      toast({
-        variant: "success",
-        description: "Response created successfully!",
-      });
+      // toast({
+      //   variant: "success",
+      //   description: "Response created successfully!",
+      // });
     } catch (error: any) {
       console.error("Error creating Response:", error);
       toast({
@@ -150,7 +304,7 @@ export default function CreateResponse({
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
-        luggageKG: segment.luggageKG || 0,
+        luggageKG: selectedFlight.luggage || 0,
         from: {
           airport: segment?.from?.airport?.id || null,
           city: segment?.from?.city?.id || "",
@@ -189,7 +343,12 @@ export default function CreateResponse({
     const to = request?.to.code;
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
-    const adults = 2;
+
+    // Sum all traveler types for total passengers
+    const adults = request?.travelers?.adult || 0;
+    const children = request?.travelers?.children || 0;
+    const infants = request?.travelers?.infant || 0;
+    const totalPassengers = adults + children + infants;
 
     // Validate required fields and date order
     if (!from || !to || !startDate) {
@@ -211,7 +370,7 @@ export default function CreateResponse({
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults.toString(),
+      adults: totalPassengers, // Use the total passengers count
     };
 
     try {
@@ -229,7 +388,12 @@ export default function CreateResponse({
     const from = request?.from.code;
     const to = request?.to.code;
     const startDate = request?.endDate || form.getValues("endDate");
-    const adults = 2;
+
+    // Sum all traveler types for total passengers
+    const adults = request?.travelers?.adult || 0;
+    const children = request?.travelers?.children || 0;
+    const infants = request?.travelers?.infant || 0;
+    const totalPassengers = adults + children + infants;
 
     if (!from || !to || !startDate) {
       toast({
@@ -243,7 +407,7 @@ export default function CreateResponse({
       originLocationCode: to,
       destinationLocationCode: from,
       departureDate: dateFormatter(startDate as unknown as Date),
-      adults: adults.toString(),
+      adults: totalPassengers, // Use the total passengers count
     };
 
     try {
@@ -299,6 +463,86 @@ export default function CreateResponse({
       form.setValue("endDate", initialEndDate);
     }
   }, [isReady, request, form]);
+
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
+    const startDate = request?.startDate || form.getValues("startDate");
+    const endDate = request?.endDate || form.getValues("endDate");
+
+    if (!request?.to?.label) {
+      toast({
+        variant: "error",
+        description: "Destination city is required",
+      });
+      return [];
+    }
+
+    if (!startDate || !endDate) {
+      toast({
+        variant: "error",
+        description: t("validationMessages.please_fill_all_fields"),
+      });
+      return [];
+    }
+
+    setIsHotelSearchLoading(true);
+
+    const payload = {
+      // destinationCityCode: request?.to?.code,
+      arrival_date: dateFormatter(startDate as unknown as Date),
+      departure_date: dateFormatter(endDate as unknown as Date),
+      searchQuery: searchQuery || "",
+      page: page || 1,
+    };
+
+    try {
+      const response = await hotelSearch.mutateAsync(payload);
+      console.log('Search hotels response:', response);
+
+      // Process and store the response
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray(response.data)) {
+          hotelsData = response.data;
+        } else if (!Array.isArray(response)) {
+          // Single hotel object case
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
+
+      setSearchedHotels(hotelsData);
+      setIsHotelSearchLoading(false);
+      return hotelsData;
+    } catch (error: any) {
+      console.error('Error searching hotels:', error);
+      setIsHotelSearchLoading(false);
+      // Don't show toast if it's a 404 error
+      if (error?.response?.status !== 404) {
+        toast({
+          variant: "error",
+          description: "Error searching hotels",
+        });
+      }
+      return [];
+    }
+  };
+
+  const handleHotelSelection = (hotel: any) => {
+    if (!hotel) return;
+
+    // Store the hotel in component state
+    setSelectedHotel(hotel);
+
+    // Store the hotel ID in the form
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+    // Store complete room details if available
+    if (hotel.room) {
+      // Use type assertion to bypass TypeScript errors
+      (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
+    }
+  };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -361,162 +605,189 @@ export default function CreateResponse({
 
               {(request?.offerType === "fullPackage" ||
                 request?.offerType === "hotelOnly") && (
-                <div>
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t("components.table.fields.hotel")}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/4">
-                        <SelectOption
-                          form={form}
-                          name="servicesIncluded.hotel.data"
-                          label={t("components.table.fields.hotel_name")}
-                          options={hotels || []}
-                          displayValue={(hotel) => hotel.name}
-                          valueKey="id"
-                          placeholder="Search for a hotel"
-                          searchable
-                          searchKey="name"
-                        />
-                      </div>
+                  <div>
+                    <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                      {t("components.table.fields.hotel")}
+                      {(request?.offerType === "hotelOnly" || request?.offerType === "fullPackage") && (
+                        <span className="ml-1 text-red-500">*</span>
+                      )}
+                    </div>
+                    <div className="w-full lg:w-1/2">
+                      <HotelSection
+                        title={t("components.table.fields.hotel")}
+                        isOpen={isHotelModalOpen}
+                        setIsOpen={setIsHotelModalOpen}
+                        selectedHotel={selectedHotel}
+                        onHotelSelect={handleHotelSelection}
+                        hotels={searchedHotels}
+                        isLoading={isHotelSearchLoading}
+                        handleSearch={handleSearchHotels}
+                        locale={locale}
+                        startDate={form.watch("startDate") || request?.startDate}
+                        endDate={form.watch("endDate") || request?.endDate}
+                        fromCity={request?.from?.label || ""}
+                        toCity={request?.to?.label || ""}
+                      />
+                      {errors.servicesIncluded?.hotel?.data && (
+                        <p className="mt-1 text-xs text-red-500">
+                          Hotel is required
+                        </p>
+                      )}
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {(request?.offerType === "fullPackage" ||
                 request?.offerType === "flightOnly") && (
-                <div className="">
-                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
-                    {t("components.table.fields.flight")}
-                  </div>
-
-                  <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
-                    <Checkbox name="withoutHotel" />
-                    <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
-                      {t("components.table.fields.without_flight")}
-                    </Label>
-                  </div>
-
-                  <div className="w-full lg:w-1/2">
-                    {/* Departure Modal */}
-                    <div>
-                      <div className="my-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Departure />
-                          <div className="text-2xl font-semibold text-[#497D83]">
-                            {t("components.table.fields.departure")}
-                          </div>
-                        </div>
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            if (request.dateOption === "EXACT_DATES") {
-                              if (!request?.startDate || !request?.endDate) {
-                                toast({
-                                  variant: "error",
-                                  description: t(
-                                    "validationMessages.please_fill_all_fields"
-                                  ),
-                                });
-                                return;
-                              }
-                            } else if (
-                              request?.dateOption === "MONTH_DURATION"
-                            ) {
-                              if (
-                                !form.getValues("startDate") ||
-                                !form.getValues("endDate")
-                              ) {
-                                toast({
-                                  variant: "error",
-                                  description: t(
-                                    "validationMessages.please_fill_all_fields"
-                                  ),
-                                });
-                                return;
-                              }
-                            }
-                            setIsDepartureModalOpen(true);
-                          }}
-                        >
-                          {t("common.buttons.addFlight")}
-                          <Plus />
-                        </Button>
-                      </div>
-                      {selectedDepartureFlight && (
-                        <AmadeusAirlineCard
-                          key={selectedDepartureFlight?.id}
-                          data={selectedDepartureFlight}
-                          locale={locale}
-                        />
+                  <div className="">
+                    <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                      {t("components.table.fields.flight")}
+                      {(request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                        <span className="ml-1 text-red-500">*</span>
                       )}
-
-                      <AmadeusFlightDrawer
-                        isOpen={isDepartureModalOpen}
-                        onClose={setIsDepartureModalOpen}
-                        position={locale === "ar" ? "left" : "right"}
-                        title={t("common.buttons.searchByAmadeus")}
-                        locale={locale}
-                        flights={amadeusFlights}
-                        flightLoading={flightLoading}
-                        handleSearch={departureAmadeusSearch}
-                        onFlightSelect={(flight) =>
-                          handleFlightSelection(flight, "departure")
-                        }
-                      />
                     </div>
 
-                    {/* Divider */}
-                    <div className="my-3 h-px w-full bg-[#497D83]"></div>
+                    <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
+                      <Checkbox name="withoutHotel" />
+                      <Label className="text-sm font-normal text-[#344054] ltr:ml-2 rtl:mr-2">
+                        {t("components.table.fields.without_flight")}
+                      </Label>
+                    </div>
 
-                    {/* Return Modal */}
-                    {request.roundTrip && selectedDepartureFlight && (
+                    <div className="w-full lg:w-1/2">
+                      {/* Departure Modal */}
                       <div>
                         <div className="my-4 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Return />
+                            <Departure />
                             <div className="text-2xl font-semibold text-[#497D83]">
-                              {t("components.table.fields.return")}
+                              {t("components.table.fields.departure")}
+                              {(request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                                <span className="ml-1 text-red-500">*</span>
+                              )}
                             </div>
                           </div>
-
                           <Button
-                            className="flex   items-center justify-center  rounded-xl bg-[#5E9EA6] p-2  text-white"
                             type="button"
-                            onClick={() => setIsReturnModalOpen(true)}
+                            onClick={() => {
+                              if (request.dateOption === "EXACT_DATES") {
+                                if (!request?.startDate || !request?.endDate) {
+                                  toast({
+                                    variant: "error",
+                                    description: t(
+                                      "validationMessages.please_fill_all_fields"
+                                    ),
+                                  });
+                                  return;
+                                }
+                              } else if (
+                                request?.dateOption === "MONTH_DURATION"
+                              ) {
+                                if (
+                                  !form.getValues("startDate") ||
+                                  !form.getValues("endDate")
+                                ) {
+                                  toast({
+                                    variant: "error",
+                                    description: t(
+                                      "validationMessages.please_fill_all_fields"
+                                    ),
+                                  });
+                                  return;
+                                }
+                              }
+                              setIsDepartureModalOpen(true);
+                            }}
                           >
                             <Plus />
-
                             {t("common.buttons.addFlight")}
                           </Button>
                         </div>
-                        {selectedReturnFlight && (
+                        {selectedDepartureFlight && (
                           <AmadeusAirlineCard
-                            key={selectedReturnFlight?.id}
-                            data={selectedReturnFlight}
+                            key={selectedDepartureFlight?.id}
+                            data={selectedDepartureFlight}
                             locale={locale}
                           />
                         )}
+                        {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                          <p className="mb-3 text-xs text-red-500">
+                            Departure flight is required
+
+                          </p>
+                        )}
+
                         <AmadeusFlightDrawer
-                          isOpen={isReturnModalOpen}
-                          onClose={setIsReturnModalOpen}
+                          isOpen={isDepartureModalOpen}
+                          onClose={setIsDepartureModalOpen}
                           position={locale === "ar" ? "left" : "right"}
                           title={t("common.buttons.searchByAmadeus")}
                           locale={locale}
-                          flights={amadeusReturnFlights}
-                          flightLoading={returnFlightLoading}
-                          handleSearch={returnAmadeusSearch}
-                          onFlightSelect={(flight) =>
-                            handleFlightSelection(flight, "inbound")
+                          flights={amadeusFlights}
+                          flightLoading={flightLoading}
+                          handleSearch={departureAmadeusSearch}
+                          onFlightSelect={(flight, classType, luggageCount) =>
+                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "departure")
                           }
                         />
                       </div>
-                    )}
+
+                      {/* Divider */}
+                      <div className="my-3 h-px w-full bg-[#497D83]"></div>
+
+                      {/* Return Modal */}
+                      {request?.roundTrip && (
+                        <div>
+                          <div className="my-4 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Return />
+                              <div className="text-2xl font-semibold text-[#497D83]">
+                                {t("components.table.fields.return")}
+                                {request?.roundTrip && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
+                                  <span className="ml-1 text-red-500">*</span>
+                                )}
+                              </div>
+                            </div>
+
+                            <Button
+                              type="button"
+                              onClick={() => setIsReturnModalOpen(true)}
+                              disabled={!selectedDepartureFlight}
+                            >
+                              <Plus />
+                              {t("common.buttons.addFlight")}
+                            </Button>
+                          </div>
+                          {selectedReturnFlight && (
+                            <AmadeusAirlineCard
+                              key={selectedReturnFlight?.id}
+                              data={selectedReturnFlight}
+                              locale={locale}
+                            />
+                          )}
+                          {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && request?.offerType === 'fullPackage' && (
+                            <p className="mb-3 text-xs text-red-500">
+                              Return flight is required
+                            </p>
+                          )}
+                          <AmadeusFlightDrawer
+                            isOpen={isReturnModalOpen}
+                            onClose={setIsReturnModalOpen}
+                            position={locale === "ar" ? "left" : "right"}
+                            title={t("common.buttons.searchByAmadeus")}
+                            locale={locale}
+                            flights={amadeusReturnFlights}
+                            flightLoading={returnFlightLoading}
+                            handleSearch={returnAmadeusSearch}
+                            onFlightSelect={(flight, classType, luggageCount) =>
+                              handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "inbound")
+                            }
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">

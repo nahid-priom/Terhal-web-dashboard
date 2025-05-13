@@ -78,13 +78,13 @@ export default function OfferCard({
                 >
                   <div className="relative rounded-2xl">
                     <CarouselContent>
-                      {offer.images.map((img, index) => (
+                      {offer.images.map((img: any, index) => (
                         <CarouselItem key={index}>
                           <CardContent
                             className="flex aspect-square items-center justify-center rounded-2xl p-1"
                           >
                             <Image
-                              src={img || DEFAULT_IMAGE}
+                              src={img?.filePath || DEFAULT_IMAGE}
                               alt={offer.name || ''}
                               width={100}
                               height={80}
@@ -200,9 +200,8 @@ export default function OfferCard({
                   e.stopPropagation();
                   changeImage(index);
                 }}
-                className={`carousel-dot size-2 rounded-full ${
-                  index === current ? 'bg-white' : 'bg-[rgba(255,255,255,0.5)]'
-                }`}
+                className={`carousel-dot size-2 rounded-full ${index === current ? 'bg-white' : 'bg-[rgba(255,255,255,0.5)]'
+                  }`}
               />
             ))}
           </div>

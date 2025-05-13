@@ -8,6 +8,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { Spinner } from "@/components/common/loading";
 import RangeDatePicker from "@/components/common/RangeDatePicker";
@@ -70,8 +71,8 @@ interface DataTableProps<TData, TValue> {
 
 export default function BaseTable<TData, TValue>({
   columns,
-  dateFilter,
   data,
+  dateFilter,
   locale,
   sorting,
   onSortingChange,
@@ -90,6 +91,10 @@ export default function BaseTable<TData, TValue>({
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasInitialData, setHasInitialData] = useState(false);
+  const pathname = usePathname();
+
+  // Check if current route is dashboard
+  const isDashboardRoute = pathname.includes('/dashboard');
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -153,9 +158,9 @@ export default function BaseTable<TData, TValue>({
       debouncedSearchTerm !== lastSearchParams.current.search;
     const hasDateRangeChanged =
       (dateRange.startDate?.getTime() || null) !==
-        (lastSearchParams.current.fromDate?.getTime() || null) ||
+      (lastSearchParams.current.fromDate?.getTime() || null) ||
       (dateRange.endDate?.getTime() || null) !==
-        (lastSearchParams.current.toDate?.getTime() || null);
+      (lastSearchParams.current.toDate?.getTime() || null);
 
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
       SearchAction({
@@ -212,8 +217,8 @@ export default function BaseTable<TData, TValue>({
 
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
-          {dateFilter && (
-            <div className="flex w-full justify-end gap-3 lg:w-1/3">
+          {dateFilter && hasInitialData && (
+            <div className={`flex w-full justify-end gap-3 lg:${isDashboardRoute ? 'w-2/3' : 'w-1/3'}`}>
               {isDateRangeSet && (
                 <Button
                   variant="outline"
@@ -293,9 +298,8 @@ export default function BaseTable<TData, TValue>({
                 table.getRowModel().rows.map((row, rowIndex) => (
                   <TableRow
                     key={row.id}
-                    className={`${
-                      rowIndex % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"
-                    } border-b border-[#E4E7EC]`}
+                    className={`${rowIndex % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"
+                      } border-b border-[#E4E7EC]`}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell

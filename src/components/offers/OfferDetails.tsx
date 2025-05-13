@@ -29,6 +29,9 @@ import { Airplane, AirplaneOutline, Edit } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 import OfferInfoCard from "./OfferInfoCard";
 import { useCurrentUserAgencyPermissions } from "../hooks/agencies/useCurrentUserAgencyPermissions";
+import HotelCard from "@/components/unauth/common/HotelCard";
+
+
 
 export default function OfferDetails({
   offerId,
@@ -105,6 +108,7 @@ export default function OfferDetails({
   const closeModal = () => {
     setSelectedImage(null);
   };
+
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
     setRole(storedRole || "agency");
@@ -331,11 +335,6 @@ export default function OfferDetails({
                   </DialogContent>
                 </DialogPortal>
               </Dialog>
-              {/* <div */}
-              {/*  className="flex size-[88px] items-center justify-center rounded-[10px] border  border-solid border-[#E4E7EC]" */}
-              {/* > */}
-              {/*  {offer?.images.length} */}
-              {/* </div> */}
             </div>
           </div>
 
@@ -355,20 +354,16 @@ export default function OfferDetails({
           {(offer?.offerType === "hotelOnly" ||
             offer?.offerType === "fullPackage") && (
               <div>
-                <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                <div className="my-4 border-b border-[#E4E7EC] text-base font-medium leading-6 text-[#1A1A1E]">
                   {t("components.table.fields.hotel")}
                 </div>
 
-                <div className="mb-4 w-full lg:w-1/2">
-                  <OfferInfoCard
-                    title={t("components.table.fields.hotel_name")}
-                    message={offer?.servicesIncluded?.hotel?.data?.name}
-                  />
-                </div>
                 <div className="w-full lg:w-1/2">
-                  <OfferInfoCard
-                    title={t("components.table.fields.type_of_room")}
-                    message={offer?.servicesIncluded?.hotel?.roomType}
+                  <HotelCard
+                    data={{
+                      data: offer?.servicesIncluded?.hotel?.data,
+                      room: offer?.servicesIncluded?.hotel?.room
+                    }}
                   />
                 </div>
               </div>
@@ -432,14 +427,9 @@ export default function OfferDetails({
                                 className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
                         after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
                               >
-                                {flight.flightType === "departure" ? (
+                                {locale === 'ar' ? <div className="rtl:rotate-180">
                                   <Airplane />
-                                ) : (
-                                  <div className="rotate-180">
-                                    {" "}
-                                    <Airplane />
-                                  </div>
-                                )}
+                                </div> : <Airplane />}
                               </div>
                               <div className="text-center text-sm font-normal text-[#888888]">
                                 {flight?.segments[0]?.from?.hour}
@@ -452,8 +442,8 @@ export default function OfferDetails({
                               </div>
                               <div className="text-base font-medium text-[#353535]">
                                 {locale === "ar"
-                                  ? flight?.segments[0]?.to?.city?.labelAr
-                                  : flight?.segments[0]?.to?.city?.label}
+                                  ? flight?.segments[flight.segments.length - 1]?.to?.city?.labelAr
+                                  : flight?.segments[flight.segments.length - 1]?.to?.city?.label}
                               </div>
                             </div>
                           </div>
@@ -464,17 +454,22 @@ export default function OfferDetails({
                                 {t("components.table.fields.flight_type")}
                               </div>
                               <div className="text-sm font-medium text-[#353535]">
-                                {flight?.class}
+                                {flight?.class === "economic"
+                                  ? `${t("components.table.fields.economic")}`
+                                  : flight?.class === "business"
+                                    ? `${t("components.table.fields.business")}`
+                                    : flight?.class === "first_class"
+                                      ? `${t("components.table.fields.first_class")}`
+                                      : flight?.class}
                               </div>
                             </div>
                             <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                             <div>
                               <div className="text-xs font-normal text-[#888888]">
-                                {t("components.table.fields.baggage")}
+                                {t("components.table.fields.luggage_count")}
                               </div>
                               <div className="text-sm font-medium text-[#353535]">
                                 {flight?.segments[0]?.luggageKG}
-                                KG
                               </div>
                             </div>
                           </div>
@@ -535,10 +530,6 @@ export default function OfferDetails({
                                           ?.label}
                                     </div>
                                   </div>
-                                  {/* <div */}
-                                  {/*  className="w-fit rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]" */}
-                                  {/* > */}
-                                  {/* </div> */}
                                 </div>
                               )}
                             </div>
@@ -572,7 +563,7 @@ export default function OfferDetails({
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" type="button">
                   {t("common.buttons.cancel")}
                 </Button>
               </DialogClose>

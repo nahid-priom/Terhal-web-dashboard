@@ -1,6 +1,7 @@
 import axiosInstance from '@/libs/axiosInstance';
 import Statistics from '@/apis/statistics';
 import { useQuery } from '@tanstack/react-query';
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 const statistics = new Statistics(axiosInstance);
 
@@ -8,6 +9,7 @@ interface UseUserLoginTimeParams {
   startDate?: string;
   endDate?: string;
   userId?: string;
+  searchQuery?: string;
 }
 
 interface UserLoginData {
@@ -20,20 +22,18 @@ interface UserLoginData {
   ipAddress: string;
 }
 
-
-
 const getCurrentMonthDates = () => {
   const now = new Date();
   const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
   const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   
   return {
-    startDate: startDate.toISOString().split('T')[0],
-    endDate: endDate.toISOString().split('T')[0]
+    startDate: formatDateToLocalISOString(startDate),
+    endDate: formatDateToLocalISOString(endDate)
   };
 };
 
-export function useUserLoginTime({ startDate, endDate, userId }: UseUserLoginTimeParams = {}) {
+export function useUserLoginTime({ startDate, endDate, userId, searchQuery }: UseUserLoginTimeParams = {}) {
   const defaultDates = getCurrentMonthDates();
   const finalStartDate = startDate || defaultDates.startDate;
   const finalEndDate = endDate || defaultDates.endDate;
@@ -45,10 +45,10 @@ export function useUserLoginTime({ startDate, endDate, userId }: UseUserLoginTim
     error,
     refetch: getUserLoginTime,
   } = useQuery({
-    queryKey: ['userLoginTime', finalStartDate, finalEndDate, userId],
+    queryKey: ['userLoginTime', finalStartDate, finalEndDate, userId, searchQuery],
     queryFn: async () => {
-      // Correct parameter order: userId, startDate, endDate
-      const response = await statistics.getUserLogins(userId, finalStartDate, finalEndDate);
+      // Pass searchQuery as search parameter
+      const response = await statistics.getUserLogins(userId, finalStartDate, finalEndDate, searchQuery);
       
       // Transform the data for chart if needed
       // This assumes the API returns the data in the ChartDataModel format

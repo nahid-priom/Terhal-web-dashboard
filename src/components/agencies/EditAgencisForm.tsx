@@ -3,16 +3,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-
 import { FloatingInput } from '@/components/common/floatingInput';
 import { useAgency, useUpdateAgency } from '@/components/hooks/agencies';
 import { toast } from '@/components/hooks/common/use-toast';
 import EditAgencySchema from '@/validations/EditAgencySchema';
+import { parsePhoneNumber } from '@/utils/phoneValidation';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
+import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 
@@ -20,6 +21,8 @@ interface UpdateAgenciesFormProps {
   agencyId: string;
   locale: string;
 }
+
+const MAX_FILE_SIZE_MB = 2;
 
 export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesFormProps) {
   const { data: agency, refetch: refetchAgency } = useAgency(agencyId);
@@ -31,7 +34,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   const [banner, setBanner] = useState('');
   const [bannerImage, setBannerImage] = useState('');
   const [isUploading, setIsUploading] = useState(false);
-
+  const [currentPhoneValue, setCurrentPhoneValue] = useState('');
+  const initialLoadRef = useRef(false);
   const t = useTranslations('translations');
 
   const uploadFile = async (
@@ -40,16 +44,41 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     setPathCallback: (path: string) => void,
   ) => {
     if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        toast({
+          variant: "error",
+          description: "File size exceeds 2MB. Please upload a smaller file."
+        });
+        return;
+      }
       try {
         setIsUploading(true);
         const formData = new FormData();
-        formData.append('file', e.target.files[0]);
-        setImageCallback(URL.createObjectURL(e.target.files[0]));
+        formData.append('file', file);
+
+        // First set the local preview image
+        const previewUrl = URL.createObjectURL(file);
+        setImageCallback(previewUrl);
+
+        console.log('Uploading file...');
         const uploadResp = await uploadSingle(formData);
-        setPathCallback(uploadResp!.id);
+        console.log('Upload response:', uploadResp);
+
+        if (uploadResp && uploadResp.id) {
+          console.log('Setting path callback with ID:', uploadResp.id);
+          setPathCallback(uploadResp.id);
+        } else {
+          console.error('Upload response missing ID');
+        }
       }
       catch (error) {
-        console.error(error);
+        console.error('Error uploading file:', error);
+        toast({
+          variant: "error",
+          description: "Failed to upload image."
+        });
       }
       finally {
         setIsUploading(false);
@@ -62,6 +91,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm({
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
@@ -75,7 +105,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   });
 
   useEffect(() => {
-    if (agency) {
+    if (agency && !initialLoadRef.current) {
+      initialLoadRef.current = true;
       reset({
         agencyName: agency?.agencyName || '',
         avatar: agency?.avatar?.filePath || '',
@@ -85,14 +116,56 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         phone: agency?.phone || '',
       });
       setImage(agency?.avatar?.filePath || '');
-      setAvatar(agency?.avatar?.filePath || '');
-      setBanner(agency?.banner?.filePath || '');
       setBannerImage(agency?.banner?.filePath || '');
+
+      setAvatar(agency?.avatar?.id || '');
+      setBanner(agency?.banner?.id || '');
+
+      setCurrentPhoneValue(agency?.phone || '');
     }
   }, [agency, reset]);
 
+  const handlePhoneInputChange = (phone: string) => {
+    // Only update if value has changed to prevent infinite loops
+    if (phone !== currentPhoneValue) {
+      setCurrentPhoneValue(phone);
+      setValue('phone', phone);
+    }
+  };
+
+  // Parse phone number to get country code and national number on initial load
+  useEffect(() => {
+    if (agency?.phone && !currentPhoneValue) {
+      try {
+        const parsedNumber = parsePhoneNumber(agency.phone);
+        if (parsedNumber) {
+          // This should trigger the PhoneInput component to correctly set both
+          // the country code prefix and the subscriber number
+          setCurrentPhoneValue(agency.phone);
+        }
+      } catch (error) {
+        console.error('Error parsing phone number:', error);
+      }
+    }
+  }, [agency?.phone, currentPhoneValue]);
+
   const onSubmit = async (data: any) => {
-    const _data = { ...data, avatar, banner, firstName: '', lastName: '' };
+    // Determine what values to send for avatar and banner
+    // If we've uploaded a new file, send its ID
+    // Otherwise, keep the existing ID from the agency data
+    const avatarToSend = avatar || (agency?.avatar?.id || null);
+    const bannerToSend = banner || (agency?.banner?.id || null);
+
+    console.log('Submitting with avatar:', avatarToSend);
+    console.log('Submitting with banner:', bannerToSend);
+
+    const _data = {
+      ...data,
+      avatar: avatarToSend,
+      banner: bannerToSend,
+      firstName: '',
+      lastName: ''
+    };
 
     try {
       await updateAgency.mutateAsync({
@@ -100,10 +173,10 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         data: _data,
       });
 
-      toast({
-        variant: 'success',
-        description: t('common.message.item_updated'),
-      });
+      // toast({
+      //   variant: 'success',
+      //   description: t('common.message.item_updated'),
+      // });
 
       await refetchAgency();
       router.push(`/${locale}/panel/agencies/${agencyId}`);
@@ -177,6 +250,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </Label>
           </div>
 
+          <div className="mb-4 w-fit flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Formats: PNG, JPG, JPEG • Max size: 2MB
+          </div>
+
+
           {/* Banner Upload */}
           <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
             {bannerImage ? (
@@ -210,6 +293,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </Label>
           </div>
 
+          <div className="mb-4 w-fit flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Formats: PNG, JPG, JPEG • Max size: 2MB
+          </div>
+
+
           <div className="mb-4">
             <FloatingInput
               label={t('components.table.fields.agency_name')}
@@ -223,22 +316,33 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
           <div className="mb-4">
             <FloatingInput
-              label={t('components.table.fields.email')}
-              {...register('email')}
+              label={t("components.table.fields.email")}
+              {...register("email")}
               error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
               type="email"
+              locale={locale}
             />
           </div>
 
           <div className="mb-4">
-            <FloatingInput
-              label={t('components.table.fields.phoneNumber')}
-              error={errors?.phone?.message}
-              {...register('phone')}
-              placeholder={t('components.table.fields.phoneNumber')}
-              type="text"
+            <PhoneInput
+              value={currentPhoneValue}
+              onChange={handlePhoneInputChange}
+              name="phone"
+              errorMessage={errors?.phone?.message}
+              placeholder={t("components.table.fields.phoneNumber")}
+              required
+              showAllCountries={true}
             />
+            <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+              <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              {t("components.form.phone_number_format_help")}
+            </div>
           </div>
 
           <div className="mb-4">

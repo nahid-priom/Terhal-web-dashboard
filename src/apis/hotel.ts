@@ -24,14 +24,33 @@ export default class Hotels {
   }
 
   async getHotelByCity(cityCode: string) {
-    return this.axiosInstance.get<IOfferDetail>(`/hotels/by-city/${cityCode}`);
+    return this.axiosInstance.get<any>(`/hotels/by-city/${cityCode}`);
   }
 
   async getDetail(id: string) {
     return this.axiosInstance.get<IOfferDetail>(`/hotels/${id}`);
   }
 
-  async getReviewsDetail(id: string) {
-    return this.axiosInstance.get<IOfferDetail>(`/hotels/reviews/${id}`);
+  async getReviewsDetail(id: string, page: number, limit: number) {
+    return this.axiosInstance.get<any>(`/hotels/reviews/${id}?page=${page}&limit=${limit}`);
   }
+
+  async getReviewScores(id: string) {
+    return this.axiosInstance.get<any>(`/hotels/review-scores/${id}`);
+  }
+
+  async searchBooking(data: any) {
+    return this.axiosInstance.post('/hotels/search-booking', data);
+  }
+
+  async getRoomList(id: string, checkInDate: string, checkOutDate: string) {
+    let url = `/hotels/room-list/${id}`;
+    
+    if (checkInDate && checkOutDate) {
+      url += `?checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`;
+    }
+    
+    return this.axiosInstance.get(url);
+  }
+  
 }

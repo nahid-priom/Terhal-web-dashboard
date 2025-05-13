@@ -3,7 +3,7 @@ import "react-date-range/dist/theme/default.css";
 
 import { CalendarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Calendar } from "react-date-range";
 
 import { cn } from "@/libs/utils";
@@ -37,7 +37,7 @@ export default function FloatingDatePicker({
   const [displayDate, setDisplayDate] = useState<Date | undefined>(date);
   const t = useTranslations("translations");
 
-  React.useEffect(() => {
+  useEffect(() => {
     setDisplayDate(date);
   }, [date]);
 

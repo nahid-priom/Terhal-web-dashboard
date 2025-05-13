@@ -31,7 +31,10 @@ export default function CreateAgenciesSubscriptionForm({
 
   const onSubmit = async (formValues: any) => {
     const formatDate = (date: Date) => {
-      return date.toISOString().split("T")[0];
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
     };
 
     const dataToSend = {
@@ -42,6 +45,10 @@ export default function CreateAgenciesSubscriptionForm({
 
     try {
       await createSubscription.mutateAsync(dataToSend);
+      toast({
+        variant: "success",
+        description: t("common.message.item_created"),
+      });
       router.push(`/${locale}/panel/agencies/${agencyId}`);
     } catch (error: any) {
       const errorMessage =
@@ -101,6 +108,7 @@ export default function CreateAgenciesSubscriptionForm({
                   router.push(`/${locale}/panel/agencies/${agencyId}`)
                 }
                 disabled={createSubscription.isPending}
+                type="button"
               >
                 {t("common.buttons.cancel")}
               </Button>

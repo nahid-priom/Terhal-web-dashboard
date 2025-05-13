@@ -4,7 +4,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { ICity } from '@/apis/cities';
 import { FormControl, FormField, FormItem } from '@/components/common/form';
 import { Label } from '@/components/common/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/common/select';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
 import getNestedError from '@/utils/getNestedError';
 
@@ -16,6 +22,7 @@ interface DestinationSelectProps {
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
+  onCitySelect?: (cityLabel: string) => void;
 }
 
 export default function DestinationSelect({
@@ -26,110 +33,182 @@ export default function DestinationSelect({
   getCities,
   getHotelsByCity,
   label,
+  onCitySelect,
 }: DestinationSelectProps) {
-  const a = useTranslations('translations');
+  const tCommon = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
   const searchInputRef = useRef<HTMLInputElement>(null);
   const error = getNestedError(form.formState.errors, name);
+  const initialLoadDone = useRef(false);
 
+  // Add effect to focus search input when select opens
+  useEffect(() => {
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, []);
+
+  // 1) Keep your selected city object in state
+  const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
+
+  // 2) If form resets/initializes, try to find & restore that object
+  useEffect(() => {
+    const code = form.getValues()[name];
+
+    if (code) {
+      const found = cities.find(c => c.code === code);
+      if (found) {
+        setSelectedCity(found);
+        initialLoadDone.current = true;
+      } else if (!initialLoadDone.current && getCities && code) {
+        // If we haven't found the city yet and we're on the initial load,
+        // try searching for it by code - ONLY ONCE
+        initialLoadDone.current = true; // Mark as done before the API call to prevent additional calls
+        getCities(code);
+      } else {
+      }
+    } else {
+      // Clear selection if form value is empty
+      setSelectedCity(null);
+    }
+  }, [form, name, cities]); // Remove getCities from dependencies to prevent loops
+
+  // Add an effect to initialize on field value change - with a separate useEffect for watching
+  const formValues = form.watch();
+  useEffect(() => {
+    const currentCode = formValues[name];
+    if (currentCode && (!selectedCity || selectedCity.code !== currentCode)) {
+      const found = cities.find(c => c.code === currentCode);
+      if (found) {
+        setSelectedCity(found);
+        initialLoadDone.current = true;
+      } else if (!initialLoadDone.current && getCities && currentCode) {
+        // If watching a change and we don't have the city in our list yet - ONLY ONCE
+        initialLoadDone.current = true; // Mark as done before the API call
+        getCities(currentCode);
+      }
+    }
+  }, [formValues, name, cities, selectedCity]); // Remove getCities from dependencies
+
+  // 3) Fire off your API search whenever the user types
   useEffect(() => {
     if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
-      getCities(debouncedSearchTerm); // Fetch cities dynamically based on search input
+      getCities(debouncedSearchTerm);
       lastSearchTerm.current = debouncedSearchTerm;
     }
   }, [debouncedSearchTerm, getCities]);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-    e.stopPropagation();
-  };
+  // 4) Build the list you actually render:
+  //    → always prepend selectedCity if it's not already in your fetched array
+  const displayCities: ICity[] = React.useMemo(() => {
+    // Remove the selected city from the list if it exists to avoid duplicates
+    const filteredCities = selectedCity
+      ? cities.filter(c => c.id !== selectedCity.id)
+      : cities;
 
-  const handleSearchClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    e.stopPropagation();
-  };
+    // Place selected city at the top of the list if it exists
+    return selectedCity
+      ? [selectedCity, ...filteredCities]
+      : filteredCities;
+  }, [cities, selectedCity]);
 
-  // Generate a unique value for each city
-  const getCityValue = (city: ICity) => {
-    return `${city.id}:${city.code}`;
-  };
-
-  // Parse the combined value back to get the code
-  const parseValueForCode = (value: string): string => {
-    const parts = value.split(':');
-    return parts.length > 1 && parts[1] ? parts[1] : '';
-  };
+  // Helpers for packing/unpacking the Select value
+  const makeValue = (c: ICity) => `${c.id}:${c.code}`;
+  const pickCode = (v: string) => v.split(':')[1] || '';
 
   return (
-    <div>
-      <FormField
-        name={name}
-        control={form.control}
-        render={({ field }) => (
+    <FormField
+      name={name}
+      control={form.control}
+      render={({ field }) => {
+        const ctrlValue = selectedCity ? makeValue(selectedCity) : '';
+
+        return (
           <FormItem>
             <Label className="ml-0 text-sm font-medium text-[#344054]">
               {label}
             </Label>
             <FormControl>
               <Select
-                onValueChange={(value) => {
-                  const cityCode = parseValueForCode(value);
-                  field.onChange(cityCode); // Update form value with just the code
-
-                  if (getHotelsByCity && name === 'toCode' && cityCode) {
-                    getHotelsByCity(cityCode); // Use extracted code for API calls
+                value={ctrlValue}
+                onValueChange={(val) => {
+                  // Map the packed value back to your city object + form values
+                  const [id] = val.split(':');
+                  const city = displayCities.find(c => c.id.toString() === id);
+                  if (city) {
+                    setSelectedCity(city);
+                    // Call onCitySelect with the city label if the prop exists
+                    if (onCitySelect) {
+                      onCitySelect(locale === 'ar' ? city.labelAr : city.label);
+                    }
                   }
 
-                  const parts = value.split(':');
-                  const cityId = parts.length > 0 ? parts[0] : '';
-                  const selectedCity = cities.find(city => city.id.toString() === cityId);
-                  if (selectedCity) {
-                    form.setValue(name === 'toCode' ? 'to' : 'from', selectedCity.id);
+                  const code = pickCode(val);
+                  field.onChange(code);
+
+                  if (getHotelsByCity && name === 'toCode' && code) {
+                    getHotelsByCity(code);
+                  }
+
+                  form.setValue(
+                    name === 'toCode' ? 'to' : 'from',
+                    city?.id ?? ''
+                  );
+                }}
+                onOpenChange={(open) => {
+                  if (open && searchInputRef.current) {
+                    setTimeout(() => {
+                      searchInputRef.current?.focus();
+                    }, 0);
+                  } else if (!open && searchInputRef.current) {
+                    searchInputRef.current.blur();
                   }
                 }}
-                defaultValue={field.value ? (() => {
-                  const foundCity = cities.find(city => city.code === field.value);
-                  return foundCity ? `${foundCity.id}:${field.value}` : '';
-                })() : ''}
               >
-                <SelectTrigger className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
-                  }`}
+                <SelectTrigger
+                  className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
+                    }`}
                 >
-                  <SelectValue placeholder={a('common.buttons.search')} />
+                  <SelectValue placeholder={tCommon('common.buttons.search')} />
                 </SelectTrigger>
                 <SelectContent>
-                  {/* Search input */}
                   <div className="p-2">
                     <input
                       ref={searchInputRef}
                       type="text"
-                      placeholder={a('common.buttons.search')}
+                      placeholder={tCommon('common.buttons.search')}
                       value={searchTerm}
-                      onChange={handleSearchChange}
-                      onClick={handleSearchClick}
-                      onKeyDown={(e) => e.stopPropagation()}
+                      onChange={e => {
+                        setSearchTerm(e.target.value);
+                        e.stopPropagation();
+                      }}
+                      onClick={e => e.stopPropagation()}
+                      onKeyDown={e => e.stopPropagation()}
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                     />
                   </div>
-
-                  {/* Filtered cities */}
-                  {cities.map(city => (
-                    <SelectItem key={city.id} value={getCityValue(city)}>
-                      {' '}
+                  {displayCities.map(city => (
+                    <SelectItem key={city.id} value={makeValue(city)}>
                       {locale === 'ar' ? city.labelAr : city.label}
-                      <span> - </span>
-                      {locale === 'ar' ? city.country.labelAr : city.country.label}
-                      {' '}
+                      {' – '}
+                      {locale === 'ar'
+                        ? city.country.labelAr
+                        : city.country.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </FormControl>
-            {error && <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>}
+            {error && (
+              <p className="mt-1 text-start text-xs text-red-500">
+                {error.message}
+              </p>
+            )}
           </FormItem>
-        )}
-      />
-    </div>
+        );
+      }}
+    />
   );
 }

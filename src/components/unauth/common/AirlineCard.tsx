@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { Airplane } from '@/components/icons';
 
@@ -12,28 +12,80 @@ export default function AirlineCard({
 }) {
   const t = useTranslations('translations');
 
+  useEffect(() => {
+    // Debug output on component mount
+    console.log('AirlineCard mounted with data:', JSON.stringify(data, null, 2));
+    if (data?.segments?.[0]) {
+      console.log('First segment data:', JSON.stringify(data.segments[0], null, 2));
+      console.log('First segment airline:', JSON.stringify(data.segments[0].airline, null, 2));
+      console.log('First segment from city:', JSON.stringify(data.segments[0].from?.city, null, 2));
+      console.log('First segment to city:', JSON.stringify(data.segments[0].to?.city, null, 2));
+    }
+  }, [data]);
+
+  // Try different paths for airline logo
+  const airlines = data?.segments?.[0]?.airline;
+  const logoPath =
+    airlines?.avatar?.filePath ||
+    airlines?.logo?.filePath ||
+    airlines?.filePath ||
+    airlines?.avatar ||
+    airlines?.logo ||
+    airlines?.image ||
+    data?.airline?.avatar?.filePath ||
+    data?.airline?.logo?.filePath ||
+    data?.airline?.filePath ||
+    data?.airline?.avatar ||
+    data?.airline?.logo ||
+    data?.airline?.image ||
+    '/images/no-image-placeholder.jpg';
+
+  const airlineName = locale === 'ar' ? airlines?.nameAr : airlines?.name;
+
+  // Helper function to get city name regardless of data structure
+  const getCityName = (cityData: any, isArabic: boolean) => {
+    if (!cityData) return "Unknown";
+
+    // First try the direct path expected in the component
+    if (isArabic && cityData.labelAr) return cityData.labelAr;
+    if (!isArabic && cityData.label) return cityData.label;
+
+    // Try alternatives if the expected format is not available
+    if (isArabic) {
+      return cityData.nameAr || cityData.labelAr || cityData.name || cityData.label || cityData;
+    } else {
+      return cityData.name || cityData.label || cityData.nameEn || cityData.labelEn || cityData;
+    }
+  };
+
   return (
     <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-[33px] rounded-full">
-            <img
-              className="size-full rounded-full"
-              src={data?.segments[0].airline.avatar}
-              alt=""
-            />
+            {logoPath && (
+              <img
+                className="size-full rounded-full object-contain"
+                src={logoPath}
+                alt={airlineName || "Airline Logo"}
+                onError={(e) => {
+                  console.error('Failed to load airline image:', logoPath);
+                  e.currentTarget.src = '/images/no-image-placeholder.jpg';
+                }}
+              />
+            )}
           </div>
           <div>
-            <div className="text-sm font-medium text-[#353535]">{locale === 'ar' ? data.segments[0].airline.nameAr : data.segments[0].airline.name}</div>
+            <div className="text-sm font-medium text-[#353535]">{airlineName || "Unknown Airline"}</div>
             <div className="text-xs font-normal text-[#5D5D5D]">
-              {data.segments.length}
+              {data?.segments?.length || 0}
               {' '}
               {t('components.table.fields.layovers')}
             </div>
           </div>
         </div>
         <div className="rounded-full border-2 border-white px-4 py-2 text-xs font-medium text-[#353535] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.2)] backdrop-blur-[20px]">
-          {data.class}
+          {data?.class}
         </div>
       </div>
 
@@ -43,7 +95,7 @@ export default function AirlineCard({
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
           <div className="text-sm font-medium text-[#353535] lg:text-base">
-            {locale === 'ar' ? data.segments[0].from?.city?.labelAr : data.segments[0].from?.city?.label}
+            {getCityName(data?.segments?.[0]?.from?.city, locale === 'ar')}
           </div>
         </div>
 
@@ -51,25 +103,19 @@ export default function AirlineCard({
           <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
                         after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
           >
-            {data.flightType === 'departure' && (
+            {locale === 'ar' ? <div className="rtl:rotate-180">
               <Airplane />
-            )}
-
-            {data.flightType === 'inbound' && (
-              <div className="rotate-180">
-                <Airplane />
-              </div>
-            )}
+            </div> : <Airplane />}
           </div>
           <div className="text-center text-sm font-normal text-[#888888]">
-            {data.segments[0].from.hour}
+            {data?.segments?.[0]?.from?.hour}
           </div>
         </div>
 
         <div className="w-1/3">
           <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
           <div className="text-sm font-medium text-[#353535] lg:text-base">
-            {locale === 'ar' ? data.segments[data.segments.length - 1].to?.city?.labelAr : data.segments[data.segments.length - 1].to?.city?.label}
+            {getCityName(data?.segments?.[data?.segments?.length - 1]?.to?.city, locale === 'ar')}
           </div>
         </div>
       </div>

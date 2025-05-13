@@ -93,6 +93,24 @@ export default function useOfferColumns(locale: string) {
           enableSorting: false,
         },
         {
+          accessorKey: "offerType",
+          header: t("components.table.fields.package_type"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.offerType === "hotelOnly" && (
+                <div>{t("components.table.fields.only_hotel")}</div>
+              )}
+              {row.original.offerType === "flightOnly" && (
+                <div>{t("components.table.fields.only_flight")}</div>
+              )}
+              {row.original.offerType === "fullPackage" && (
+                <div>{t("components.table.fields.full_package")}</div>
+              )}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
           accessorKey: "price",
           header: t("components.table.fields.price"),
           cell: ({ row }) => (

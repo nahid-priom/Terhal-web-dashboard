@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 
 import {
   Agencies,
-  ContactUs,
+  Banner,
   Discount,
   Dollar,
   ESIM,
@@ -53,7 +53,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
   // Menu items
   const items = [
     {
-      access: ["agency", "admin"],
+      access: ["admin"],
       title: t("common.sidebar.home_label"),
       url: `/${props.params.locale}/panel/dashboard`,
       icon: Home,
@@ -96,12 +96,6 @@ export function AppSidebar(props: { params: { locale: any } }) {
     },
     {
       access: ["admin"],
-      title: t("common.sidebar.contact_us_label"),
-      url: `/${props.params.locale}/panel/contact-us`,
-      icon: ContactUs,
-    },
-    {
-      access: ["admin"],
       title: t("common.sidebar.eSIM_label"),
       url: `/${props.params.locale}/panel/eSIM`,
       icon: ESIM,
@@ -112,6 +106,18 @@ export function AppSidebar(props: { params: { locale: any } }) {
       url: `/${props.params.locale}/panel/discounts`,
       icon: Discount,
     },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.banners_label"),
+      url: `/${props.params.locale}/panel/banners`,
+      icon: Banner,
+    },
+    // {
+    //   access: ["agency"],
+    //   title: t("common.sidebar.notifications_label"),
+    //   url: `/${props.params.locale}/panel/notifications`,
+    //   icon: NotificationStatus,
+    // },
   ];
 
   return (

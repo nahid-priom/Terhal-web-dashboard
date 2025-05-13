@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Heart,
   MapPin,
-  MessageCircleMore,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -36,7 +35,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
       return (
         <div className="w-full rounded-2xl border">
           <Image
-            src={props.data[0]}
+            src={props.data[0].filePath}
             alt={offer.name}
             width={800}
             height={500}
@@ -51,7 +50,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex w-full gap-1 rounded-2xl border">
           <div className="w-1/2">
             <Image
-              src={props.data[0]}
+              src={props.data[0].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -61,7 +60,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           </div>
           <div className="w-1/2">
             <Image
-              src={props.data[1]}
+              src={props.data[1].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -77,7 +76,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
           <div className="w-1/2">
             <Image
-              src={props.data[0]}
+              src={props.data[0].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -88,7 +87,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="flex w-1/2 flex-col gap-1">
             <div className="w-full">
               <Image
-                src={props.data[1]}
+                src={props.data[1].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -98,7 +97,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
             <div className="w-full">
               <Image
-                src={props.data[2]}
+                src={props.data[2].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -116,7 +115,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="flex w-1/2 flex-col gap-1">
             <div className="w-full">
               <Image
-                src={props.data[0]}
+                src={props.data[0].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -126,7 +125,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
             <div className="w-full">
               <Image
-                src={props.data[1]}
+                src={props.data[1].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -138,7 +137,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           <div className="flex w-1/2 flex-col gap-1">
             <div className="w-full">
               <Image
-                src={props.data[2]}
+                src={props.data[2].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -148,7 +147,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
             <div className="w-full">
               <Image
-                src={props.data[3]}
+                src={props.data[3].filePath}
                 alt={offer.name}
                 width={800}
                 height={500}
@@ -165,7 +164,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex w-full flex-row-reverse gap-1 rounded-2xl border">
           <div className="relative w-1/2">
             <Image
-              src={props.data[0]}
+              src={props.data[0].filePath}
               alt={offer.name}
               width={800}
               height={500}
@@ -216,7 +215,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               <div className="flex w-1/2 flex-col gap-1">
                 <div className="w-full">
                   <Image
-                    src={props.data[1]}
+                    src={props.data[1].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -226,7 +225,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 </div>
                 <div className="w-full">
                   <Image
-                    src={props.data[2]}
+                    src={props.data[2].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -238,7 +237,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               <div className="flex w-1/2 flex-col gap-1">
                 <div className="w-full">
                   <Image
-                    src={props.data[3]}
+                    src={props.data[3].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -248,7 +247,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 </div>
                 <div className="w-full">
                   <Image
-                    src={props.data[4]}
+                    src={props.data[4].filePath}
                     alt={offer.name}
                     width={800}
                     height={500}
@@ -432,57 +431,52 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   </p>
                 </div>
               </div>
-              <div className="size-fit rounded-full bg-[#5F9AA5] p-4 text-[#ffffff] ">
-                <Link
-                  href={`https://wa.me/${offer.agency.whatsappPhone}`}
-                  passHref
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircleMore />
-                </Link>
+            </div>
+          </div>
 
+          {(offer.offerType === 'flightOnly' || offer.offerType === 'fullPackage') && (
+            <div className="my-4 space-y-4 px-3 lg:mx-10">
+              <div className="flex items-start justify-between">
+                <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.airline_details')}</h4>
+                <Link href={`/${locale}/airline/${offer.id}?offerId=${offer.id}`}>
+                  <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
+                    {t('components.table.fields.details')}
+                    <div className="rtl:rotate-180">
+                      <ChevronRight />
+                    </div>
+                  </h4>
+                </Link>
+              </div>
+
+              <div>
+                {offer?.servicesIncluded?.flights?.map((flight: any) => (
+                  <AirlineCard key={flight.id} data={flight} locale={locale} />
+                ))}
               </div>
             </div>
-          </div>
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
-            <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.airline_details')}</h4>
-              <Link href={`/${locale}/airline/${offer.id}?offerId=${offer.id}`}>
-                <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('components.table.fields.details')}
-                  <div className="rtl:rotate-180">
-                    <ChevronRight />
-                  </div>
-                </h4>
-              </Link>
-            </div>
+          )}
 
-            <div>
-              {offer?.servicesIncluded?.flights?.map((flight: any) => (
-                <AirlineCard key={flight.id} data={flight} locale={locale} />
-              ))}
-            </div>
-          </div>
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
-            <div className="flex items-start justify-between">
-              <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.hotel_details')}</h4>
-              <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}?offerId=${offer.id}`}>
-                <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
-                  {t('components.table.fields.details')}
-                  <div className="rtl:rotate-180">
-                    <ChevronRight />
-                  </div>
-                </h4>
-              </Link>
-            </div>
+          {(offer.offerType === 'hotelOnly' || offer.offerType === 'fullPackage') && (
+            <div className="my-4 space-y-4 px-3 lg:mx-10">
+              <div className="flex items-start justify-between">
+                <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.hotel_details')}</h4>
+                <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}?offerId=${offer.id}`}>
+                  <h4 className="flex items-center text-lg font-medium text-[#5F9AA5]">
+                    {t('components.table.fields.details')}
+                    <div className="rtl:rotate-180">
+                      <ChevronRight />
+                    </div>
+                  </h4>
+                </Link>
+              </div>
 
-            <HotelCard data={offer?.servicesIncluded?.hotel} />
-          </div>
+              <HotelCard data={offer?.servicesIncluded?.hotel} />
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] fixed inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
+      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] hidden inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>

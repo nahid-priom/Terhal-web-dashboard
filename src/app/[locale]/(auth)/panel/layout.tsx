@@ -4,9 +4,9 @@ import React from 'react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import ChatLink from '@/components/common/chatLink';
 import LanguageSwitcher from '@/components/common/languageSwitcher';
-import { Bell } from '@/components/icons';
 import { AppSidebar } from '@/components/panel/AppSidebar';
 import { SidebarProvider, SidebarTrigger } from '@/components/panel/Sidebar';
+import NotificationLink from '@/components/common/notificationLink';
 
 export default function DashboardLayout(props: { children: React.ReactNode; params: { locale: string } }) {
   const { locale } = props.params;
@@ -46,9 +46,9 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
 
               <div className=" flex items-center justify-between gap-3">
                 <LanguageSwitcher locale={props.params.locale} />
-                <div className="hidden size-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
-                  <Bell />
-                </div>
+
+
+                <NotificationLink locale={props.params.locale} />
 
                 <ChatLink locale={props.params.locale} />
               </div>

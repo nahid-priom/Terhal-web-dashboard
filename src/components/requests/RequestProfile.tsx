@@ -75,12 +75,16 @@ export default function RequestProfile({
               <div className="text-center text-lg font-medium text-[#344054]">
                 {request?.user.firstName} {request?.user.lastName}
               </div>
-              <div className="text-center text-sm font-normal text-[#51525C]">
-                {request?.user.email}
-              </div>
-              <div className="text-center text-sm font-normal text-[#51525C]">
-                {request?.user.phone}
-              </div>
+              {localStorage.getItem('role') === 'admin' && (
+                <>
+                  <div className="text-center text-sm font-normal text-[#51525C]">
+                    {request?.user.email}
+                  </div>
+                  <div className="text-center text-sm font-normal text-[#51525C]">
+                    {request?.user.phone}
+                  </div>
+                </>
+              )}
               <div className="flex w-fit mx-auto items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
                 <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
                 <div className=" text-sm font-medium text-[#344054]">
@@ -320,6 +324,17 @@ export default function RequestProfile({
           </div>
         </div>
       </div>
+
+      {request?.description && (
+        <div className="rounded-xl border border-[#F2F4F7] bg-white p-4">
+          <div className="mb-1 text-base font-normal text-[#667085]">
+            {t("components.table.fields.note")}
+          </div>
+          <div className="text-lg font-medium text-[#3F3F46]">
+            {request?.description}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

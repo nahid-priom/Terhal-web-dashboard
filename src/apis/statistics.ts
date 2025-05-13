@@ -49,15 +49,43 @@ export default class Statistics {
     });
   }
 
-   async getUserLogins(userId?: string, startDate?: string, endDate?: string) {
+   async getUserLogins(userId?: string, startDate?: string, endDate?: string, search?: string) {
     return this.axiosInstance.get<any>(`/statistics/user-logins`, {
       params: {
         startDate,
         endDate,
-        userId
+        userId,
+        search
       }
     });
   }
+
+  async getTopSearchedCities(dateFrom?: string, dateTo?: string) {
+    return this.axiosInstance.get<any>(`/statistics/top-searched-cities`, {
+      params: {
+        dateFrom,
+        dateTo
+      }
+    });
+  }
+
+  async getTopDestinationCities(startDate?: string, endDate?: string) {
+    return this.axiosInstance.get<any>(`/statistics/top-destination-cities`, {
+      params: {
+        startDate,
+        endDate
+      }
+    });
+  }
+
+  async getTopSearchedDates(dateFrom?: string, dateTo?: string) {
+    return this.axiosInstance.get<any>(`/statistics/top-searched-dates`, {
+      params: {
+        dateFrom,
+        dateTo
+      }
+    });
+  } 
 
   async getDashboard() {
     return this.axiosInstance.get<DashboardStatistics>(`/statistics/dashboard`);

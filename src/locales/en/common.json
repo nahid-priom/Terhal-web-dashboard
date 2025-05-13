@@ -33,6 +33,7 @@
         "respondToIt": "Respond to it",
         "responseToRequest": "Response to Request",
         "addFlight": "Add Flight",
+        "addHotel": "Add Hotel",
         "searchByAmadeus": "Search with Amadeus",
         "editList": "Edit List",
         "show_all_photos": "Show All Photos",
@@ -51,7 +52,10 @@
         "change_to_online" : "Change to Online",
         "mark_as_done" : "Mark as Done",
         "mark_as_pending" : "Mark as Pending",
-        "mark_as_responded" : "Mark as Responded"
+        "mark_as_responded" : "Mark as Responded",
+        "mark_all_as_seen" : "Mark All as Seen",
+        "countinue": "Countinue",
+        "back": "Back"
       },
       "statuses": {
         "success": "Success",
@@ -66,7 +70,7 @@
         "delete_title": "Are you sure to delete this item?",
         "delete_des": "If you delete this item, you will not be able to get it back",
         "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
-        "messageSent": "A message has been sent to the customer. If the client accepts your response, you will be notified. You can edit or delete the response until the customer sees your response.",
+        "messageSent": "Message sent. You can edit or delete your response until the customer views it.",
         "item_created": "Item is created.",
         "item_updated": "Item updated.",
         "item_removed": "Item removed.",
@@ -76,7 +80,9 @@
         "message_send": "Message Send Successfully.",
         "no_permission": "You can only edit a pending subscription",
         "no_permissions": "You Don't Have Permission",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "newRequest": "New Request Received",
+        "newInvoice": "New Offer Payment Received"
       },
       "pagination": {
         "next": "Next",
@@ -96,7 +102,9 @@
         "chats_label": "Chats",
         "contact_us_label": "Contact Us",
         "eSIM_label": "eSIM Requests",
-        "discounts_label": "Discounts"
+        "discounts_label": "Discounts",
+        "banners_label": "Banners",
+        "notifications_label": "Notifications"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -211,6 +219,12 @@
         "discount_status": "Discount Status",
         "discount_type_percentage": "Percentage",
         "discount_type_fixed": "Fixed"
+      },
+      "banner": {
+        "title": "Banners",
+        "add_banner": "Add Banner",
+        "edit_banner": "Edit Banner",
+        "banner_detail": "Banner Detail"
       }
     },
     "components": {
@@ -341,6 +355,7 @@
           "send_new_request" : "Send New Request",
           "note_from_you" : "Note from you",
           "list_of_responses" : "List of responses",
+          "edit_response" : "Edit Response",
           "class" : "Class",
           "accuracy": "Accuracy",
           "room": "Room",
@@ -423,9 +438,78 @@
           "requested": "Requested",
           "pending": "Pending",
           "done": "Done",
-          "inactive": "Inactive"
+          "inactive": "Inactive",
+          "all_images_of_hotel": "All Images of Hotel",
+          "location": "Location",
+          "room_details": "Room Details",
+          "bed_types": "Bed Types",
+          "see_less": "See less",
+          "see_more": "See more",
+          "hotels": "Hotels",
+          "search_by_name": "Search by Name",
+          "hide_search": "Hide Search",
+          "show_hotels": "Show Hotels",
+          "search_hotels": "Search hotels...",
+          "load_more": "Load More",
+          "no_hotels_found": "No hotels found",
+          "search_or_click_show_hotels": "Search or click 'Show Hotels' to view available options",
+          "search_hotels_button": "Search Hotels",
+          "change_hotel": "Change Hotel",
+          "no_rooms_available": "No rooms available",
+          "try_selecting_different_hotel": "Try selecting a different hotel or changing your dates",
+          "no_image_available": "No image available",
+          "refundable": "Refundable",
+          "best_deal": "Best Deal",
+          "room_size": "Room Size",
+          "show_less": "Show less",
+          "show_more": "Show more",
+          "show_all": "Show all",
+          "try_again": "Try again",
+          "error_loading_rooms": "Error loading rooms",
+          "error_loading_room_data": "There was a problem loading room data",
+          "try_selecting_different_hotel_or_changing_dates": "Try selecting a different hotel or changing your dates",
+          "available_rooms": "Available Rooms",
+          "see_all": "See all",
+          "items": "items",
+          "facilities": "Facilities",
+          "all_images_of_room": "All Images of Room",
+          "luggage": "Luggage",
+          "count": "Count",
+          "luggage_count": "Luggage",
+          "selected_flight": "Selected Flight",
+          "selected_hotel": "Selected Hotel",
+          "no_flight_found": "No Flight Found, please change your date range",
+          "economic": "Economic",
+          "business": "Business",
+          "first_class": "First Class",
+          "selectRoom": "Select Room",
+          "comfort": "Comfort",
+          "staff": "Staff",
+          "value_for_money": "Value for Money",
+          "sleep_quality": "Sleep Quality",
+          "service": "Service",
+          "name_ar": "Name Ar",
+          "name_en": "Name En",
+          "banners": "Banners",
+          "url": "URL",
+          "image": "Image",
+          "notifications": "Notifications",
+          "title": "Title",
+          "mark_as_seen": "Mark as Seen",
+          "mark_all_as_seen": "Mark All as Seen"
         },
-        "emptyMessage": "No data available"
+        "emptyMessage": "No data available",
+        "status": {
+          "seen": "Seen",
+          "unseen": "Unseen"
+        },
+        "types": {
+          "new_invoice": "New Invoice",
+          "new_request": "New Request"
+        }
+      },
+      "form": {
+        "phone_number_format_help": "Enter a valid phone number for your country"
       }
     },
     "auth": {
@@ -482,7 +566,7 @@
       "usernameIsRequired": "Username is required",
       "whatsappPhoneIsRequired": "Whatsapp phone is required",
       "agencyNameIsRequired": "Agency name is required",
-      "passwordIsTooShort": "Password must be at least 6 characters",
+      "passwordIsTooShort": "Password must be at least 8 characters",
       "passwordIsRequired": "Password is required",
       "agencyIsRequired": "Agency is Required",
       "categoryIsRequired": "Category is Required",
@@ -498,7 +582,26 @@
       "endDateMustBeAfterStartDate": "End date must be after start date",
       "isRequired": "Field is required",
       "invalidEmailFormat": "Invalid email format",
-      "invalidEmailTemplate": "Email must be in the format example@example.com"
+      "invalidEmailTemplate": "Email must be in the format example@example.com",
+      "phoneIsRequired": "Phone number is required",
+      "invalidPhoneNumber": "Please enter a valid phone number for the selected country",
+      "fileSizeExceeds": "File size exceeds 2MB. Please upload a smaller file.",
+      "phoneNumberMustBeNumeric": "Phone number must be numeric",
+      "phoneNumberTooShort": "Phone number must be 10 digits",
+      "phoneNumberTooLong": "Phone number must be 10 digits",
+      "amountCannotBeLessThanZero": "Amount cannot be less than 0",
+      "amountIsRequired": "Amount is required",
+      "percentageMustBeGreaterThanZero": "Percentage must be greater than 0",
+      "percentageCannotExceed99": "Percentage cannot exceed 99",
+      "amountMustBeGreaterThanZero": "Amount must be greater than 0",
+      "cannotBeNegative": "Cannot be negative",
+      "mustBeGreaterThanZero": "Must be greater than 0",
+      "dateCannotBeInPast": "Date cannot be in past",
+      "urlIsRequired": "URL is required",
+      "visibilityIsRequired": "Visibility is required",
+      "nameArIsRequired": "Name Ar is required",
+      "nameEnIsRequired": "Name En is required"
+      
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

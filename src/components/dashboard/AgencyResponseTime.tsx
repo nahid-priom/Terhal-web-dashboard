@@ -17,6 +17,7 @@ import { useAgencies } from "../hooks/agencies/useAgencies";
 import { useRequests } from "../hooks/requests/useRequests";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import SimpleSelectOption from "../common/simpleSelectOption";
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 
 ChartJS.register(
     CategoryScale,
@@ -34,7 +35,7 @@ const fallbackData = {
         labels: [],
         datasets: [
             {
-                label: "Response Time",
+                label: "Count",
                 data: []
             }
         ]
@@ -52,8 +53,8 @@ export function AgencyResponseTime() {
 
     // API requires string dates
     const [dateRange, setDateRange] = useState({
-        startDate: firstDayOfMonth.toISOString().split('T')[0],
-        endDate: lastDayOfMonth.toISOString().split('T')[0]
+        startDate: formatDateToLocalISOString(firstDayOfMonth),
+        endDate: formatDateToLocalISOString(lastDayOfMonth)
     });
 
     // Date objects for the date pickers
@@ -90,14 +91,14 @@ export function AgencyResponseTime() {
     const data = (responseTimeData && !isError) ? responseTimeData : fallbackData;
 
     // Add 'All' option to agencies and requests data
-    const agenciesOptions = [{ id: 'all', username: 'All', email: '', avatar: { filePath: '' } }, ...(agenciesData?.data || [])];
+    const agenciesOptions = [{ id: 'all', agencyName: '', email: '', avatar: { filePath: '' } }, ...(agenciesData?.data || [])];
     const requestsOptions = [{ id: 'all', createdAt: new Date().toISOString() }, ...(requestsData?.data || [])];
 
     // Handle date change for start date
     const handleStartDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, startDate: formattedDate }));
             setStartDateObj(date);
         }
@@ -107,7 +108,7 @@ export function AgencyResponseTime() {
     const handleEndDateChange = (name: string, date?: Date) => {
         console.log(name, date);
         if (date) {
-            const formattedDate = date.toISOString().split('T')[0];
+            const formattedDate = formatDateToLocalISOString(date);
             setDateRange(prev => ({ ...prev, endDate: formattedDate }));
             setEndDateObj(date);
         }
@@ -132,7 +133,7 @@ export function AgencyResponseTime() {
         labels: data.chartData?.labels || [],
         datasets: [
             {
-                label: "Response Time (seconds)",
+                label: "Count",
                 data: data.chartData?.datasets[0]?.data || [],
                 backgroundColor: "rgba(99, 102, 241, 0.4)",
                 borderColor: "rgb(99, 102, 241)",
@@ -221,8 +222,7 @@ export function AgencyResponseTime() {
                                             />
                                         )}
                                         <div>
-                                            <p className="font-medium">{agency.username}</p>
-                                            <p className="text-sm text-gray-500">{agency.email}</p>
+                                            <p className="font-medium">{(agency as { agencyName: string })?.agencyName || ''}</p>
                                         </div>
                                     </div>
                                 )}
@@ -242,7 +242,9 @@ export function AgencyResponseTime() {
                                     <div className="flex flex-col">
                                         <p className="font-medium">Request #{(request as { id: string }).id.substring(0, 8)}</p>
                                         <p className="text-sm text-gray-500">
-                                            {new Date((request as { createdAt: string }).createdAt).toLocaleDateString()}
+                                            {(request as any)?.user?.firstName || ''}
+                                            {(request as any)?.user?.lastName || ''}
+
                                         </p>
                                     </div>
                                 )}

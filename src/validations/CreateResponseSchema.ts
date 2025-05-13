@@ -18,8 +18,12 @@ const CreateResponseSchema = () =>
       .notRequired(),
     category: Yup.string().optional(),
     offerType: Yup.string().optional(),
-    expiredHours: Yup.number().optional(),
-    totalPrice: Yup.number().optional(),
+    expiredHours: Yup.number()
+      .transform(value => (Number.isNaN(value) ? undefined : value))
+      .required('Expiration hours is required'),
+    totalPrice: Yup.number()
+      .transform(value => (Number.isNaN(value) ? undefined : value))
+      .required('Total price is required'),
     price: Yup.object().shape({
       adult: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
@@ -31,10 +35,14 @@ const CreateResponseSchema = () =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .optional(),
     }),
-    servicesIncluded: Yup.object().optional().shape({
+    servicesIncluded: Yup.object().shape({
       hotel: Yup.object().shape({
-        data: Yup.string().optional(),
-        roomType: Yup.string().optional(),
+        data: Yup.string().when('$offerType', {
+          is: (offerType: string) => offerType === 'hotelOnly' || offerType === 'fullPackage',
+          then: (schema) => schema.required('Hotel is required'),
+          otherwise: (schema) => schema.optional(),
+        }),
+        room: Yup.object().optional(),
       }),
       flights: Yup.array().of(
         Yup.object().shape({
@@ -68,7 +76,85 @@ const CreateResponseSchema = () =>
             }),
           ),
         }),
-      ),
+      ).test({
+        name: 'flight-validation',
+        test: function(flights) {
+          const { offerType, roundTrip } = this.parent.$requestInfo || {};
+          
+          // Skip validation if offer type is hotelOnly
+          if (offerType === 'hotelOnly') {
+            return true;
+          }
+          
+          // For flight-only and full-package, at least one flight is required
+          if (offerType === 'flightOnly' || offerType === 'fullPackage') {
+            // Check if at least one flight exists (departure)
+            if (!flights || flights.length === 0 || !flights[0]) {
+              return this.createError({
+                path: `${this.path}[0]`,
+                message: 'Departure flight is required',
+              });
+            }
+            
+            // If roundTrip is true, validate the return flight
+            if (roundTrip && (!flights[1])) {
+              return this.createError({
+                path: `${this.path}[1]`,
+                message: 'Return flight is required',
+              });
+            }
+          }
+          
+          return true;
+        }
+      }),
+    }).test({
+      name: 'services-validation',
+      test: function(services) {
+        const { offerType } = this.parent.$requestInfo || {};
+        
+        if (!services) {
+          return this.createError({
+            path: this.path,
+            message: 'Services are required',
+          });
+        }
+        
+        // If hotel only, hotel data must be provided
+        if (offerType === 'hotelOnly' && (!services.hotel || !services.hotel.data)) {
+          return this.createError({
+            path: `${this.path}.hotel.data`,
+            message: 'Hotel is required for hotel-only packages',
+          });
+        }
+        
+        // If flight only, at least one flight must be provided
+        if (offerType === 'flightOnly' && (!services.flights || services.flights.length === 0)) {
+          return this.createError({
+            path: `${this.path}.flights[0]`,
+            message: 'At least one flight is required for flight-only packages',
+          });
+        }
+        
+        // If full package, both hotel and at least one flight must be provided
+        if (offerType === 'fullPackage') {
+          if (!services.hotel || !services.hotel.data) {
+            return this.createError({
+              path: `${this.path}.hotel.data`,
+              message: 'Hotel is required for full package',
+            });
+          }
+          
+          if (!services.flights || services.flights.length === 0) {
+            return this.createError({
+              path: `${this.path}.flights[0]`,
+              message: 'At least one flight is required for full package',
+            });
+          }
+        }
+        
+        return true;
+      }
     }),
   });
 

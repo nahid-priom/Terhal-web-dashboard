@@ -20,6 +20,7 @@ export function useFlights() {
     }
     catch (error) {
       console.error(`Failed to fetch airports for :`, error);
+      setFlights([]);
     }
     finally {
       setLoading(false);
@@ -29,10 +30,28 @@ export function useFlights() {
   const updateFlight = async (id: string, data: any) => {
     setLoading(true);
     try {
-      await flight.updateFlight(id, data);
+      const response = await flight.updateFlight(id, data);
+      const extractedFlights = extractData<IFlight[]>(response);
+      setFlights(extractedFlights);
     }
     catch (error) {
       console.error(`Failed to fetch airports for :`, error);
+    }
+    finally {
+      setLoading(false);
+    }
+  };
+
+  const addFlight = async (data: any) => {
+    setLoading(true);
+    try {
+      const response = await flight.addFlight(data);
+      const extractedFlights = extractData<IFlight>(response);
+      return extractedFlights;
+    }
+    catch (error) {
+      console.error(`Failed to fetch airports for :`, error);
+      return null;
     }
     finally {
       setLoading(false);
@@ -60,5 +79,6 @@ export function useFlights() {
     returnFlights,
     getReturnFlights,
     updateFlight,
+    addFlight,
   };
 }
