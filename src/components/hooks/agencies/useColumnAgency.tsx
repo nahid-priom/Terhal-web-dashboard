@@ -8,7 +8,7 @@ import { Switch } from "@/components/common/switch";
 import { useAgencies } from "@/components/hooks/agencies/useAgencies";
 import { useUpdateAgency } from "@/components/hooks/agencies/useUpdateAgency";
 import { useToast } from "@/components/hooks/common/use-toast";
-import type { UserListDataSchema } from "@/components/hooks/employees/useEmployee";
+import type { IAgencySchema } from "@/apis/users";
 import { Eye } from "@/components/icons";
 import { Chat } from "@/components/icons";
 
@@ -84,7 +84,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
   const updateAgency = useUpdateAgency();
   const agenciesQuery = useAgencies();
 
-  const columns = useMemo<ColumnDef<UserListDataSchema>[]>(
+  const columns = useMemo<ColumnDef<IAgencySchema>[]>(
     () => [
       {
         accessorKey: "agencyName",
@@ -115,7 +115,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
                   });
                   agenciesQuery.refetch();
                 } catch (error: any) {
-                  row.original.status = isActive ? "active" : "deactive";
+                  row.original.status = isActive ? "active" : "deactivated";
                   toast({
                     variant: "error",
                     description:

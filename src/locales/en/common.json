@@ -104,7 +104,8 @@
         "eSIM_label": "eSIM Requests",
         "discounts_label": "Discounts",
         "banners_label": "Banners",
-        "notifications_label": "Notifications"
+        "notifications_label": "Notifications",
+        "users_label": "Users Management"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -225,6 +226,10 @@
         "add_banner": "Add Banner",
         "edit_banner": "Edit Banner",
         "banner_detail": "Banner Detail"
+      },
+      "user": {
+        "user_detail": "User Detail",
+        "edit_user": "Edit User"
       }
     },
     "components": {
@@ -379,6 +384,8 @@
           "invoiceID" : "Invoice ID",
           "invoice" : "Invoice",
           "fullName" : "Full Name",
+          "firstName": "First Name",
+          "lastName": "Last Name",
           "birthDate" : "Date Of Birth",
           "passportNumber" : "Passport Number",
           "expirationDate" : "Expiration Date",
@@ -446,6 +453,7 @@
           "see_less": "See less",
           "see_more": "See more",
           "hotels": "Hotels",
+          "search": "Search",
           "search_by_name": "Search by Name",
           "hide_search": "Hide Search",
           "show_hotels": "Show Hotels",
@@ -496,7 +504,34 @@
           "notifications": "Notifications",
           "title": "Title",
           "mark_as_seen": "Mark as Seen",
-          "mark_all_as_seen": "Mark All as Seen"
+          "mark_all_as_seen": "Mark All as Seen",
+          "users": "Users",
+          "role": "Role",
+          "gender": "Gender",
+          "nationality": "Nationality",
+          "genders": {
+            "all": "All",
+            "male": "Male",
+            "female": "Female",
+            "other": "Other",
+            "prefer_not_to_say": "Prefer to not say"
+          },
+          "roles": {
+            "all": "All",
+            "user": "User",
+            "agency": "Agency",
+            "admin": "Admin",
+            "accountant": "Accountant"
+          },
+          "nationalities": {
+            "all": "All",
+            "kuwaiti": "Kuwaiti",
+            "other": "Other"
+          },
+          "select_gender": "Select Gender",
+          "select_nationality": "Select Nationality",
+          "select_role": "Select Role",
+          "birthday": "Birthday"
         },
         "emptyMessage": "No data available",
         "status": {
@@ -600,8 +635,9 @@
       "urlIsRequired": "URL is required",
       "visibilityIsRequired": "Visibility is required",
       "nameArIsRequired": "Name Ar is required",
-      "nameEnIsRequired": "Name En is required"
-      
+      "nameEnIsRequired": "Name En is required",
+      "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
+      "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

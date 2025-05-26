@@ -14,6 +14,8 @@ interface UseUsersOptions {
   order?: 'ASC' | 'DESC';
   status?: string;
   role?: string;
+  gender?: string;
+  nationality?: string;
 }
 
 export function useUsers({
@@ -25,14 +27,16 @@ export function useUsers({
   order = 'ASC',
   status,
   role,
+  gender,
+  nationality,
 }: UseUsersOptions = {}) {
   return useQuery<
     IGetUserListResp,
     Error,
     IGetUserListResp,
-    readonly [string, number, number, string, boolean, string?, string?, string?, string?]
+    readonly [string, number, number, string, boolean, string?, string?, string?, string?, string?, string?]
   >({
-    queryKey: ['users', page, take, searchTerm, all, sortBy, order, status, role] as const,
+    queryKey: ['users', page, take, searchTerm, all, sortBy, order, status, role, gender, nationality] as const,
     queryFn: async () => {
       const body: any = {
         pagination: { page, take, all },
@@ -52,8 +56,16 @@ export function useUsers({
         body.filters.push({ field: 'latestSubscriptionStatus', operation: 'equal', value: status });
       }
 
+      if (gender) {
+        body.filters.push({ field: 'gender', operation: 'equal', value: gender });
+      }
+
+      if (nationality) {
+        body.filters.push({ field: 'nationality', operation: 'equal', value: nationality });
+      }
+
       const resp = await usersApi.getUserList(body);
-      return resp.data;
+      return resp.data as unknown as IGetUserListResp;
     },
     staleTime: 0,
     retry: 3,
