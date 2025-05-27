@@ -165,7 +165,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
         <div className="w-full lg:w-1/2">
 
           {/* Category Icon Upload */}
-          <div className="relative mb-6 h-[100px] w-[100px] rounded-full border border-[#E7E7E7] bg-gray-200">
+          <div className="relative mb-6 h-[150px] w-[150px] rounded-full border border-[#E7E7E7] bg-gray-200">
             {categoryIcon ? (
               <Image
                 src={categoryIcon}
@@ -175,7 +175,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
                 className="rounded-full"
               />
             ) : (
-              <div className="flex size-full items-center justify-center text-gray-500">
+              <div className="flex size-full items-center text-sm justify-center text-gray-500">
 
                 {t("common.buttons.click_to_upload_icon")}
 
