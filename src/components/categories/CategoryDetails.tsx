@@ -75,12 +75,12 @@ export default function CategoryDetails({
           </div>
           <hr className="w-full bg-[#F2F4F7]" />
           <div className="flex flex-col space-y-4 p-4">
-            <div className="relative w-[100px] h-[100px] rounded-full  border border-gray-200">
+            <div className="relative w-[150px] h-[150px] rounded-full  border border-gray-200">
               <Image
                 src={category?.icon || "/images/no-image-placeholder.jpg"}
                 alt="Category upload"
-                width={100}
-                height={100}
+                width={150}
+                height={150}
                 className="size-full rounded-full  object-cover"
                 unoptimized
                 priority

@@ -125,17 +125,17 @@ export default function CreateCategoriesForm({
                 <div className="w-full lg:w-1/2">
 
                     {/* Banner Upload */}
-                    <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+                    <div className="relative mb-6 h-[150px] w-[150px] rounded-full border border-[#E7E7E7] bg-gray-200">
                         {iconImage ? (
                             <Image
                                 src={iconImage}
                                 alt="category upload"
                                 layout="fill"
                                 objectFit="cover"
-                                className="rounded-lg"
+                                className="rounded-full"
                             />
                         ) : (
-                            <div className="flex size-full items-center justify-center text-gray-500">
+                            <div className="flex size-full items-center text-sm justify-center text-gray-500">
                                 {t("common.buttons.click_to_upload_icon")}
                             </div>
                         )}
