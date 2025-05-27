@@ -55,7 +55,8 @@
         "mark_as_responded": "تم الرد",
         "mark_all_as_seen": "تم الرد على الكل",
         "countinue": "استمرار",
-        "back": "رجوع"
+        "back": "رجوع",
+        "click_to_upload_icon": "انقر لرفع الرمز"
       },
       "statuses": {
         "success": "ناجح",
@@ -105,7 +106,8 @@
         "discounts_label": "الخصومات",
         "banners_label": "البانرات",
         "notifications_label": "الإشعارات",
-        "users_label": "إدارة المستخدمين"
+        "users_label": "إدارة المستخدمين",
+        "categories_label": "الفئات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -228,6 +230,12 @@
       "user": {
         "user_detail": "تفاصيل المستخدم",
         "edit_user": "تعديل المستخدم"
+      },
+      "categories": {
+        "title": "الفئات",
+        "add_category": "إضافة فئة",
+        "edit_category": "تعديل الفئة",
+        "category_detail": "تفاصيل الفئة"
       }
     },
     "components": {
@@ -507,6 +515,9 @@
           "role": "الدور",
           "gender": "الجنس",
           "nationality": "الجنسية",
+          "categories": "الفئات",
+          "new_category": "فئة جديدة",
+          "icon": "الرمز",
           "genders": {
             "all": "الكل",
             "male": "ذكر",
@@ -539,7 +550,7 @@
         "types": {
           "new_invoice": "فاتورة جديدة",
           "new_request": "طلب جديد"
-        } 
+        }
       },
       "form": {
         "phone_number_format_help": "أدخل رقم هاتف صالح لبلدك"
@@ -634,7 +645,8 @@
       "nameArIsRequired": "الاسم باللغة العربية مطلوب",
       "nameEnIsRequired": "الاسم باللغة الانجليزية مطلوب",
       "birthdateCannotBeInFuture": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
-      "birthdateMustBeRealistic": "يجب أن يكون تاريخ الميلاد واقعيًا (ليس أكثر من 150 سنة مضت)"
+      "birthdateMustBeRealistic": "يجب أن يكون تاريخ الميلاد واقعيًا (ليس أكثر من 150 سنة مضت)",
+      "iconIsRequired": "الرمز مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

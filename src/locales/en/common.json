@@ -55,7 +55,8 @@
         "mark_as_responded" : "Mark as Responded",
         "mark_all_as_seen" : "Mark All as Seen",
         "countinue": "Countinue",
-        "back": "Back"
+        "back": "Back",
+        "click_to_upload_icon": "Click to upload icon"
       },
       "statuses": {
         "success": "Success",
@@ -105,7 +106,8 @@
         "discounts_label": "Discounts",
         "banners_label": "Banners",
         "notifications_label": "Notifications",
-        "users_label": "Users Management"
+        "users_label": "Users Management",
+        "categories_label": "Categories"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -230,6 +232,13 @@
       "user": {
         "user_detail": "User Detail",
         "edit_user": "Edit User"
+      },
+      "categories": {
+        "title": "Categories",
+        "add_category": "Add Category",
+        "edit_category": "Edit Category",
+        "category_detail": "Category Detail",
+        "category_icon": "Category Icon"
       }
     },
     "components": {
@@ -509,6 +518,9 @@
           "role": "Role",
           "gender": "Gender",
           "nationality": "Nationality",
+          "categories": "Categories",
+          "new_category": "New Category",
+          "icon": "Icon",
           "genders": {
             "all": "All",
             "male": "Male",
@@ -542,6 +554,7 @@
           "new_invoice": "New Invoice",
           "new_request": "New Request"
         }
+     
       },
       "form": {
         "phone_number_format_help": "Enter a valid phone number for your country"
@@ -637,7 +650,8 @@
       "nameArIsRequired": "Name Ar is required",
       "nameEnIsRequired": "Name En is required",
       "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
-      "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)"
+      "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)",
+      "iconIsRequired": "Icon is required"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",
