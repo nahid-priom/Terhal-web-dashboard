@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import {
   Agencies,
   Banner,
+  Category,
   Discount,
   Dollar,
   ESIM,
@@ -118,6 +119,12 @@ export function AppSidebar(props: { params: { locale: any } }) {
       title: t("common.sidebar.users_label"),
       url: `/${props.params.locale}/panel/users`,
       icon: User,
+    },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.categories_label"),
+      url: `/${props.params.locale}/panel/categories`,
+      icon: Category,
     },
   ];
 
