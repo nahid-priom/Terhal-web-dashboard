@@ -53,14 +53,15 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   } = useForm({
     resolver: yupResolver(EditUserSchema(t)),
     defaultValues: {
-      firstName: user?.firstName,
-      lastName: user?.lastName,
-      agencyName: user?.agencyName,
-      email: user?.email,
-      phone: user?.phone,
-      nationality: user?.nationality,
-      gender: user?.gender,
-      birthday: user?.birthday ? new Date(user.birthday) : null,
+      firstName: user?.firstName || '',
+      lastName: user?.lastName || '',
+      agencyName: user?.agencyName || '',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      nationality: user?.nationality?.id || '',
+      gender: user?.gender || '',
+      description: user?.description || '',
+      birthdate: user?.birthdate ? new Date(user.birthdate) : null,
     },
   });
 
@@ -87,12 +88,11 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         agencyName: user?.agencyName || '',
         email: user?.email || '',
         phone: user?.phone || '',
-        nationality: user?.nationality || '',
+        nationality: user?.nationality?.id || '',
         gender: user?.gender || '',
-        birthday: user?.birthday ? new Date(user.birthday) : null,
+        description: user?.description || '',
+        birthdate: user?.birthdate ? new Date(user.birthdate) : null,
       });
-
-
       setCurrentPhoneValue(user?.phone || '');
     }
   }, [user, reset]);
@@ -128,9 +128,24 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   const onSubmit = async (data: any) => {
     console.log('Form validation errors:', errors);
     console.log('Form data being submitted:', data);
+    console.log('Current form state:', {
+      nationality: watch('nationality'),
+      phone: watch('phone'),
+      currentPhoneValue,
+      userNationality: user?.nationality?.id
+    });
 
     // Prepare data based on user role
     const _data = { ...data };
+
+    // Format birthday to only include date part while preserving local date
+    if (_data.birthdate) {
+      const date = new Date(_data.birthdate);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      _data.birthdate = `${year}-${month}-${day}`;
+    }
 
     if (user?.role === 'agency') {
       // For agency users, remove firstName and lastName, keep agencyName
@@ -328,14 +343,14 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
           </div>
 
           <div className="mb-4">
-            <Label htmlFor="birthday" className="ml-0 text-sm font-medium text-[#344054]">
-              {t('components.table.fields.birthday')}
+            <Label htmlFor="birthdate" className="ml-0 text-sm font-medium text-[#344054]">
+              {t('components.table.fields.birthdate')}
             </Label>
             <FloatingDatePicker
               locale={locale}
-              date={watch('birthday') as Date}
-              name="birthday"
-              error={errors?.birthday}
+              date={watch('birthdate') as Date}
+              name="birthdate"
+              error={errors?.birthdate}
               setValue={(name: string, date?: Date) => {
                 setValue(name as any, date);
               }}

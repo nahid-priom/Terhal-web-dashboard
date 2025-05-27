@@ -529,7 +529,7 @@
           "select_gender": "اختر الجنس",
           "select_nationality": "اختر الجنسية",
           "select_role": "اختر الدور",
-          "birthday": "الميلاد"
+          "birthdate": "الميلاد"
         },
         "emptyMessage": "لا توجد بيانات متاحة",
         "status": {

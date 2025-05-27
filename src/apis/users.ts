@@ -68,6 +68,17 @@ export interface IGetUserListResp {
   };
 }
 
+export interface INationality {
+  id: string;
+  code: string;
+  name: string;
+  nationality: string;
+  isActive: boolean;
+  __v: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface IUserSchema {
   id: string;
   username: string;
@@ -84,9 +95,9 @@ export interface IUserSchema {
   whatsappPhone: string;
   phone: string;
   latestSubscriptionStatus: string;
-  nationality?: string;
+  nationality?: INationality;
   gender?: string;
-  birthday?: string | null;
+  birthdate?: string | null;
 }
 
 export interface IAgencySchema extends IUserSchema {

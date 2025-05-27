@@ -531,7 +531,7 @@
           "select_gender": "Select Gender",
           "select_nationality": "Select Nationality",
           "select_role": "Select Role",
-          "birthday": "Birthday"
+          "birthdate": "Birthdate"
         },
         "emptyMessage": "No data available",
         "status": {

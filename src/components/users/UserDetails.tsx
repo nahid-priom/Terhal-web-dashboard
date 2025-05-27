@@ -19,6 +19,17 @@ interface UserDetailsProps {
   locale: string;
 }
 
+interface NationalityObject {
+  id: string;
+  code: string;
+  name: string;
+  nationality: string;
+  isActive: boolean;
+  __v: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export default function UserDetails({
   userId,
   locale,
@@ -105,6 +116,18 @@ export default function UserDetails({
               <AgencyInfoCard
                 title={t("components.table.fields.phoneNumber")}
                 message={user?.phone ?? ""}
+              />
+              <AgencyInfoCard
+                title={t("components.table.fields.nationality")}
+                message={typeof user?.nationality === 'object' ? (user?.nationality as NationalityObject)?.nationality ?? "" : user?.nationality ?? ""}
+              />
+              <AgencyInfoCard
+                title={t("components.table.fields.gender")}
+                message={user?.gender ?? ""}
+              />
+              <AgencyInfoCard
+                title={t("components.table.fields.birthdate")}
+                message={user?.birthdate ? new Date(user.birthdate).toLocaleDateString() : ""}
               />
               <AgencyInfoCard
                 title={t("components.table.fields.description")}

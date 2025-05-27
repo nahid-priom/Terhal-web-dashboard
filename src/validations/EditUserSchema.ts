@@ -13,7 +13,7 @@ const EditUserSchema = (v: (key: any) => any) =>
     description: Yup.string().optional(),
     nationality: Yup.string().optional(),
     gender: Yup.string().optional(),
-    birthday: Yup.date()
+    birthdate: Yup.date()
       .nullable()
       .optional()
       .test('not-future', v('validationMessages.birthdateCannotBeInFuture'), function(value) {
