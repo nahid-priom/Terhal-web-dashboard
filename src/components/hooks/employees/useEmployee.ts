@@ -16,6 +16,8 @@ export interface UserListDataSchema {
   username: string;
   email: string;
   agencyName: string;
+  firstName: string;
+  lastName: string;
   role: string;
   status: string;
   avatar: {

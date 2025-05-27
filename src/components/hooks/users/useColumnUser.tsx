@@ -1,0 +1,72 @@
+import type { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { usePathname } from "next/navigation";
+import { useToast } from "@/components/hooks/common/use-toast";
+import type { UserListDataSchema } from "@/components/hooks/employees/useEmployee";
+import { Eye } from "@/components/icons";
+import { useUsers } from "./useUsers";
+import { useUpdateUser } from "./useUpdateUser";
+
+interface UseUserColumnsProps {
+    locale: string;
+}
+
+export default function useUserColumns({ locale }: UseUserColumnsProps) {
+    const t = useTranslations("translations");
+    const { toast } = useToast();
+    const pathname = usePathname();
+    const updateUser = useUpdateUser();
+    const usersQuery = useUsers();
+
+    const columns = useMemo<ColumnDef<UserListDataSchema>[]>(
+        () => [
+            {
+                accessorKey: "displayName",
+                header: t("components.table.fields.name"),
+                enableSorting: false,
+                cell: ({ row }) => {
+                    const data = row.original;
+                    if (data.role === "agency") {
+                        return <span>{data.agencyName}</span>;
+                    } else if (data.role === "user") {
+                        return <span>{data.firstName} {data.lastName}</span>;
+                    }
+                    return <span>{data.username}</span>;
+                }
+            },
+            {
+                accessorKey: "email",
+                header: t("components.table.fields.email"),
+                enableSorting: false,
+            },
+            {
+                accessorKey: "role",
+                header: t("components.table.fields.role"),
+                enableSorting: false,
+            },
+            {
+                accessorKey: "phone",
+                header: t("components.table.fields.phoneNumber"),
+                enableSorting: false,
+            },
+
+            {
+                id: "actions",
+                header: () => <div className="text-left" />,
+                cell: ({ row }) => (
+                    <div className="flex items-center gap-3">
+                        <Link href={`/${locale}/panel/users/${row.original.id}`}>
+                            <Eye />
+                        </Link>
+                    </div>
+                ),
+                enableSorting: false,
+            },
+        ],
+        [t, locale, updateUser, usersQuery, toast, pathname]
+    );
+
+    return columns;
+}

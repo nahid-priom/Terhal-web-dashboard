@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { IGetUserListResp } from '@/apis/users';
+import type { IGetAgencySchema } from '@/apis/users';
 import Users from '@/apis/users';
 import axiosInstance from '@/libs/axiosInstance';
 
@@ -25,9 +25,9 @@ export function useAgencies({
   status,
 }: UseAgenciesOptions = {}) {
   return useQuery<
-    IGetUserListResp,
+    IGetAgencySchema,
     Error,
-    IGetUserListResp,
+    IGetAgencySchema,
     readonly [string, number, number, string, boolean, string?, string?, string?]
   >({
     queryKey: ['agencies', page, take, searchTerm, all, sortBy, order, status] as const,

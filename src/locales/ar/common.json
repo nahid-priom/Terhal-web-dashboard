@@ -104,7 +104,8 @@
         "eSIM_label": "طلبات الايسيم",
         "discounts_label": "الخصومات",
         "banners_label": "البانرات",
-        "notifications_label": "الإشعارات"
+        "notifications_label": "الإشعارات",
+        "users_label": "إدارة المستخدمين"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -223,6 +224,10 @@
         "add_banner": "إضافة بانر",
         "edit_banner": "تعديل البانر",
         "banner_detail": "تفاصيل البانر"
+      },
+      "user": {
+        "user_detail": "تفاصيل المستخدم",
+        "edit_user": "تعديل المستخدم"
       }
     },
     "components": {
@@ -377,6 +382,8 @@
           "invoiceID": "معرف الفاتورة",
           "invoice": "فاتورة",
           "fullName": "الاسم الكامل",
+          "firstName": "الاسم الأول",
+          "lastName": "الاسم الأخير",
           "birthDate": "تاريخ الميلاد",
           "passportNumber": "رقم جواز السفر",
           "expirationDate": "تاريخ الانتهاء",
@@ -444,6 +451,7 @@
           "see_less": "عرض أقل",
           "see_more": "عرض أكثر",
           "hotels": "الفنادق" ,
+          "search": "بحث",
           "search_by_name": "ابحث بالاسم",
           "hide_search": "إخفاء البحث",
           "show_hotels": "عرض الفنادق",
@@ -494,7 +502,34 @@
           "notifications": "الإشعارات",
           "title": "العنوان",
           "mark_as_seen": "تم الرد",
-          "mark_all_as_seen": "تم الرد على الكل"
+          "mark_all_as_seen": "تم الرد على الكل",
+          "users": "المستخدمين",
+          "role": "الدور",
+          "gender": "الجنس",
+          "nationality": "الجنسية",
+          "genders": {
+            "all": "الكل",
+            "male": "ذكر",
+            "female": "أنثى",
+            "other": "أخرى",
+            "prefer_not_to_say": "يرغب في عدم الإعلان"
+          },
+          "roles": {
+            "all": "الكل",
+            "user": "مستخدم",
+            "agency": "وكالة",
+            "admin": "مدير",
+            "accountant": "محاسب"
+          },
+          "nationalities": {
+            "all": "الكل",
+            "kuwaiti": "كويتي",
+            "other": "أخرى"
+          },
+          "select_gender": "اختر الجنس",
+          "select_nationality": "اختر الجنسية",
+          "select_role": "اختر الدور",
+          "birthdate": "الميلاد"
         },
         "emptyMessage": "لا توجد بيانات متاحة",
         "status": {
@@ -597,7 +632,9 @@
       "urlIsRequired": "الرابط مطلوب",
       "visibilityIsRequired": "الإعراض مطلوب",
       "nameArIsRequired": "الاسم باللغة العربية مطلوب",
-      "nameEnIsRequired": "الاسم باللغة الانجليزية مطلوب"
+      "nameEnIsRequired": "الاسم باللغة الانجليزية مطلوب",
+      "birthdateCannotBeInFuture": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
+      "birthdateMustBeRealistic": "يجب أن يكون تاريخ الميلاد واقعيًا (ليس أكثر من 150 سنة مضت)"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

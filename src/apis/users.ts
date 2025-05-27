@@ -25,8 +25,8 @@ export interface IAvatar {
   id: string;
 }
 export interface ICreateUser {
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   username: string;
   email: string;
   agencyName: string;
@@ -68,20 +68,36 @@ export interface IGetUserListResp {
   };
 }
 
+export interface INationality {
+  id: string;
+  code: string;
+  name: string;
+  nationality: string;
+  isActive: boolean;
+  __v: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface IUserSchema {
   id: string;
   username: string;
   email: string;
   agencyName: string;
+  firstName?: string;
+  lastName?: string;
   role: string;
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactivated';
   avatar: any;
   banner: any;
   description: string;
   createdAt: string;
   whatsappPhone: string;
   phone: string;
-    latestSubscriptionStatus: string;
+  latestSubscriptionStatus: string;
+  nationality?: INationality;
+  gender?: string;
+  birthdate?: string | null;
 }
 
 export interface IAgencySchema extends IUserSchema {
@@ -102,14 +118,18 @@ interface IGetUserListProps {
   pagination?: {
     page: number;
     take: number;
+    all?: boolean;
   };
-  filters?: [
-    {
-      field: string;
-      operation: string;
-      value: any;
-    },
-  ];
+  filters?: Array<{
+    field: string;
+    operation: string;
+    value: any;
+  }>;
+  searchTerm?: string;
+  sort?: {
+    sortBy: string;
+    order: 'ASC' | 'DESC';
+  };
 }
 
 export default class Users {
