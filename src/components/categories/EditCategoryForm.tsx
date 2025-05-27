@@ -193,7 +193,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
             />
             <Label
               className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-1 rtl:left-1"
-              htmlFor="banner-image"
+              htmlFor="category-icon"
             >
               <Camera />
             </Label>
@@ -205,7 +205,8 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            {t('validationMessages.formats')}
+
           </div>
 
 

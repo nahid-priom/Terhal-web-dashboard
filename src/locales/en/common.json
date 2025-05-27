@@ -651,7 +651,8 @@
       "nameEnIsRequired": "Name En is required",
       "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
       "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)",
-      "iconIsRequired": "Icon is required"
+      "iconIsRequired": "Icon is required",
+      "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

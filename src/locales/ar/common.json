@@ -646,7 +646,8 @@
       "nameEnIsRequired": "الاسم باللغة الانجليزية مطلوب",
       "birthdateCannotBeInFuture": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
       "birthdateMustBeRealistic": "يجب أن يكون تاريخ الميلاد واقعيًا (ليس أكثر من 150 سنة مضت)",
-      "iconIsRequired": "الرمز مطلوب"
+      "iconIsRequired": "الرمز مطلوب",
+      "formats": "التنسيقات: SVG, PNG, JPG, JPEG • الحد الأقصى: 2MB"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",
