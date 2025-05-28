@@ -559,7 +559,6 @@
           "new_invoice": "New Invoice",
           "new_request": "New Request"
         }
-     
       },
       "form": {
         "phone_number_format_help": "Enter a valid phone number for your country"
@@ -657,7 +656,10 @@
       "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
       "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)",
       "iconIsRequired": "Icon is required",
-      "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB"
+      "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB",
+      "atLeastOneFlightRequired": "At least one flight is required",
+      "departureFlightRequired": "Departure flight is required",
+      "hotelRequired": "Hotel is required"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",
