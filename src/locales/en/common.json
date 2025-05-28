@@ -60,7 +60,8 @@
         "creating": "Creating...",
         "saving": "Saving...",
         "uploading": "Uploading...",
-        "deleting": "Deleting..."
+        "deleting": "Deleting...",
+        "loading" : "Loading..."
       },
       "statuses": {
         "success": "Success",

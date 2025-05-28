@@ -74,6 +74,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const [role, setRole] = useState<string>("agency");
+  const [updatingAgencyId, setUpdatingAgencyId] = useState<string | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -102,11 +103,14 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
         header: t("components.table.fields.visibility"),
         cell: ({ row }) => {
           const isActive = row.original.status === "active";
+          const isUpdating = updatingAgencyId === row.original.id;
           return role === "admin" ? (
             <Switch
               checked={isActive}
+              disabled={isUpdating}
               onCheckedChange={async () => {
                 try {
+                  setUpdatingAgencyId(row.original.id);
                   const newStatus = isActive ? "deactivated" : "active";
                   row.original.status = newStatus;
                   await updateAgency.mutateAsync({
@@ -121,6 +125,8 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
                     description:
                       error?.message || "Failed to update agency status.",
                   });
+                } finally {
+                  setUpdatingAgencyId(null);
                 }
               }}
             />
@@ -169,7 +175,7 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
         enableSorting: false,
       },
     ],
-    [t, locale, updateAgency, agenciesQuery, toast, role, pathname]
+    [t, locale, updateAgency, agenciesQuery, toast, role, pathname, updatingAgencyId]
   );
 
   return columns;

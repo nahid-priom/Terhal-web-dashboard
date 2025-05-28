@@ -29,6 +29,7 @@ export default function AgencyDetails({
 }: AgencyDetailsProps) {
   const { data: agency } = useAgency(agencyId);
   const [localAgencyStatus, setLocalAgencyStatus] = useState<string>("");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState<boolean>(false);
 
   useEffect(() => {
     if (agency?.status) {
@@ -50,8 +51,9 @@ export default function AgencyDetails({
   const t = useTranslations("translations");
 
   const handleUpdateStatus = async () => {
-    if (agency?.id) {
+    if (agency?.id && !isUpdatingStatus) {
       try {
+        setIsUpdatingStatus(true);
         const newStatus = localAgencyStatus === "active" ? "deactivated" : "active";
         await updateAgency.mutateAsync({
           id: agency.id,
@@ -63,6 +65,8 @@ export default function AgencyDetails({
           variant: "error",
           description: error?.message || "Failed to update agency status.",
         });
+      } finally {
+        setIsUpdatingStatus(false);
       }
     }
   };
@@ -104,6 +108,7 @@ export default function AgencyDetails({
                   <Switch
                     checked={localAgencyStatus === "active"}
                     onCheckedChange={handleUpdateStatus}
+                    disabled={isUpdatingStatus}
                   />
                   {localAgencyStatus === "active"
                     ? t("common.buttons.active")

@@ -46,6 +46,7 @@ export default function OfferDetails({
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const t = useTranslations("translations");
   const { data: permissions } = useCurrentUserAgencyPermissions({
     enabled: role === "agency"
@@ -69,10 +70,21 @@ export default function OfferDetails({
       return;
     }
 
-    await updateOffer({
-      id: offerId,
-      data: { status: offer.status === "active" ? "deactive" : "active" },
-    });
+    setIsUpdatingStatus(true);
+    try {
+      await updateOffer({
+        id: offerId,
+        data: { status: offer.status === "active" ? "deactive" : "active" },
+      });
+    } catch (error) {
+      console.error("Error updating offer status:", error);
+      toast({
+        variant: "error",
+        description: "Error updating offer status",
+      });
+    } finally {
+      setIsUpdatingStatus(false);
+    }
   };
 
   const handleDeleteOffer = () => {
@@ -148,6 +160,7 @@ export default function OfferDetails({
                 <Switch
                   checked={offer?.status === "active"}
                   onCheckedChange={handleStatusToggle}
+                  disabled={isUpdatingStatus}
                 />
               </Button>
             ) : (
@@ -157,7 +170,7 @@ export default function OfferDetails({
                   : t("common.buttons.deactive")}
                 <Switch
                   checked={offer?.status === "active"}
-
+                  disabled={isUpdatingStatus}
                 />
               </Button>
             )}
