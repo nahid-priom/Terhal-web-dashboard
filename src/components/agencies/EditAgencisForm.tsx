@@ -209,9 +209,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </Button>
             <Button
               type="submit"
-              disabled={isUploading}
+              disabled={isUploading || updateAgency.isPending}
             >
-              {t('common.buttons.update')}
+              {updateAgency.isPending ? t('common.buttons.saving') : t('common.buttons.save')}
             </Button>
           </div>
         </div>

@@ -128,6 +128,8 @@ export default function CreateAgenciesForm({
         variant: "error",
         description: error?.response?.data?.message,
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -148,8 +150,8 @@ export default function CreateAgenciesForm({
             >
               {t("common.buttons.cancel")}
             </Button>
-            <Button type="submit" disabled={isUploading || !avatar || !banner}>
-              {t("common.buttons.create")}
+            <Button type="submit" disabled={isUploading || !avatar || !banner || isSubmitting}>
+              {isSubmitting ? t("common.buttons.creating") || "Creating..." : t("common.buttons.create")}
             </Button>
           </div>
         </div>

@@ -117,8 +117,8 @@ export default function CreateCategoriesForm({
                         >
                             {t("common.buttons.cancel")}
                         </Button>
-                        <Button type="submit" disabled={isUploading || !icon}>
-                            {t("common.buttons.create")}
+                        <Button type="submit" disabled={isUploading || !icon || createCategory.isPending}>
+                            {createCategory.isPending ? t("common.buttons.creating") : t("common.buttons.create")}
                         </Button>
                     </div>
                 </div>
