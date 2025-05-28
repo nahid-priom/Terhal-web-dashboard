@@ -42,16 +42,31 @@ export default function useUserColumns({ locale }: UseUserColumnsProps) {
                 enableSorting: false,
             },
             {
-                accessorKey: "role",
-                header: t("components.table.fields.role"),
+                accessorKey: "phone",
+                header: t("components.table.fields.phoneNumber"),
+                cell: ({ row }) => {
+                    const data = row.original;
+                    return <bdi>
+                        {data?.phone}
+                    </bdi>;
+                },
                 enableSorting: false,
             },
             {
-                accessorKey: "phone",
-                header: t("components.table.fields.phoneNumber"),
+                accessorKey: "role",
+                header: t("components.table.fields.role"),
                 enableSorting: false,
+                cell: ({ row }) => {
+                    const role = row.original.role;
+                    const roleMap: Record<string, string> = {
+                        "agency": t("components.table.fields.roles.agency"),
+                        "user": t("components.table.fields.roles.user"),
+                        "admin": t("components.table.fields.roles.admin"),
+                        "accountant": t("components.table.fields.roles.accountant"),
+                    };
+                    return <span>{roleMap[role] || role}</span>;
+                },
             },
-
             {
                 id: "actions",
                 header: () => <div className="text-left" />,

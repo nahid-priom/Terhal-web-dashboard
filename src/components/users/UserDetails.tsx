@@ -115,7 +115,7 @@ export default function UserDetails({
               />
               <AgencyInfoCard
                 title={t("components.table.fields.phoneNumber")}
-                message={user?.phone ?? ""}
+                message={<bdi>{user?.phone ?? ""}</bdi>}
               />
               <AgencyInfoCard
                 title={t("components.table.fields.nationality")}
@@ -123,7 +123,7 @@ export default function UserDetails({
               />
               <AgencyInfoCard
                 title={t("components.table.fields.gender")}
-                message={user?.gender ?? ""}
+                message={user?.gender ? t(`components.table.fields.genders.${user.gender}` as any) : ""}
               />
               <AgencyInfoCard
                 title={t("components.table.fields.birthdate")}
