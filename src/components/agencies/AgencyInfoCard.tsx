@@ -2,7 +2,7 @@ import React from 'react';
 
 interface IAgencyInfoCardProps {
   title: string;
-  message: string;
+  message: any;
 }
 
 export default function AgencyInfoCard({

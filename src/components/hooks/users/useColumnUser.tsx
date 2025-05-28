@@ -23,35 +23,60 @@ export default function useUserColumns({ locale }: UseUserColumnsProps) {
     const columns = useMemo<ColumnDef<UserListDataSchema>[]>(
         () => [
             {
-                accessorKey: "displayName",
-                header: t("components.table.fields.name"),
-                enableSorting: false,
+                accessorKey: "agencyName",
+                header: t("components.table.fields.agency_name"),
+                enableSorting: true,
                 cell: ({ row }) => {
                     const data = row.original;
                     if (data.role === "agency") {
                         return <span>{data.agencyName}</span>;
-                    } else if (data.role === "user") {
+                    }
+                    return null;
+                }
+            },
+            {
+                accessorKey: "firstName",
+                header: t("components.table.fields.name"),
+                enableSorting: true,
+                cell: ({ row }) => {
+                    const data = row.original;
+                    if (data.role === "user" || data.role === "admin" || data.role === "accountant") {
                         return <span>{data.firstName} {data.lastName}</span>;
                     }
-                    return <span>{data.username}</span>;
+                    return null;
                 }
             },
             {
                 accessorKey: "email",
                 header: t("components.table.fields.email"),
-                enableSorting: false,
-            },
-            {
-                accessorKey: "role",
-                header: t("components.table.fields.role"),
-                enableSorting: false,
+                enableSorting: true,
             },
             {
                 accessorKey: "phone",
                 header: t("components.table.fields.phoneNumber"),
-                enableSorting: false,
+                cell: ({ row }) => {
+                    const data = row.original;
+                    return <bdi>
+                        {data?.phone}
+                    </bdi>;
+                },
+                enableSorting: true,
             },
-
+            {
+                accessorKey: "role",
+                header: t("components.table.fields.role"),
+                enableSorting: true,
+                cell: ({ row }) => {
+                    const role = row.original.role;
+                    const roleMap: Record<string, string> = {
+                        "agency": t("components.table.fields.roles.agency"),
+                        "user": t("components.table.fields.roles.user"),
+                        "admin": t("components.table.fields.roles.admin"),
+                        "accountant": t("components.table.fields.roles.accountant"),
+                    };
+                    return <span>{roleMap[role] || role}</span>;
+                }
+            },
             {
                 id: "actions",
                 header: () => <div className="text-left" />,
