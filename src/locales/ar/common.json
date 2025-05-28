@@ -60,7 +60,8 @@
         "creating": "يتم إنشاء...",
         "saving": "يتم حفظ...",
         "uploading": "يتم رفع...",
-        "deleting": "يتم حذف..."
+        "deleting": "يتم حذف...",
+        "loading" :"جارٍ التحميل..."
       },
       "statuses": {
         "success": "ناجح",

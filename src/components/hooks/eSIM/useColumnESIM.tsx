@@ -13,7 +13,7 @@ export default function useColumnEsim(
   locale: string,
 ) {
   const t = useTranslations("translations");
-  const { mutate: updateEsimStatus } = useUpdateEsimStatus();
+  const { mutate: updateEsimStatus, isPending } = useUpdateEsimStatus();
 
   const columns = useMemo(
     () =>
@@ -120,8 +120,9 @@ export default function useColumnEsim(
                   <Button
                     variant="outline"
                     onClick={handleMarkAsPending}
+                    disabled={isPending}
                   >
-                    {t("common.buttons.mark_as_pending")}
+                    {isPending ? t("common.buttons.loading") || "Loading..." : t("common.buttons.mark_as_pending")}
                   </Button>
                 </div>
               );
@@ -134,8 +135,9 @@ export default function useColumnEsim(
                   <Button
                     variant="outline"
                     onClick={handleMarkAsPaid}
+                    disabled={isPending}
                   >
-                    {t("common.buttons.mark_as_done")}
+                    {isPending ? t("common.buttons.loading") || "Loading..." : t("common.buttons.mark_as_done")}
                   </Button>
                 </div>
               );

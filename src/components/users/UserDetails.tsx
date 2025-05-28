@@ -88,6 +88,7 @@ export default function UserDetails({
                 <Switch
                   checked={localUserStatus === "active"}
                   onCheckedChange={handleUpdateStatus}
+                  disabled={updateUser.isPending}
                 />
                 {localUserStatus === "active"
                   ? t("common.buttons.active")
