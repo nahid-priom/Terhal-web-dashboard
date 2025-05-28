@@ -490,6 +490,20 @@ export default function CreateOfferForm(props: any) {
         });
         return;
       }
+
+      // Check for departure flight specifically
+      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) =>
+        flight && (flight.flightType === 'departure' || !flight.flightType)
+      );
+
+      if (!hasDepartureFlight) {
+        toast({
+          variant: 'error',
+          description: 'Departure flight is required for flight-only offers.',
+        });
+        return;
+      }
+
       if (data.servicesIncluded?.hotel?.data) {
         toast({
           variant: 'error',
@@ -514,6 +528,19 @@ export default function CreateOfferForm(props: any) {
         toast({
           variant: 'error',
           description: 'At least one flight is required for full-package offers.'
+        });
+        return;
+      }
+
+      // Check for departure flight specifically in full package
+      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) =>
+        flight && (flight.flightType === 'departure' || !flight.flightType)
+      );
+
+      if (!hasDepartureFlight) {
+        toast({
+          variant: 'error',
+          description: 'Departure flight is required for full-package offers.',
         });
         return;
       }
@@ -615,12 +642,12 @@ export default function CreateOfferForm(props: any) {
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
                 return Object.entries(obj).flatMap(([key, value]: [string, any]) => {
                   if (value.message) {
-                    // Only handle hotel and flights errors
+                    // Handle specific validation messages
                     if (key === 'hotel' && prefix === 'servicesIncluded') {
-                      return ['Please select a hotel!'];
+                      return [value.message || 'Please select a hotel!'];
                     }
                     if (key === 'flights' && prefix === 'servicesIncluded') {
-                      return ['Please select at least one flight!'];
+                      return [value.message || 'Please select at least one flight!'];
                     }
 
                     return [];
