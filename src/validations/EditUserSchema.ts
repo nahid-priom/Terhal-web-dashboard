@@ -1,11 +1,18 @@
-import { createPhoneValidationSchema } from '@/utils/phoneValidation';
+import { validatePhoneNumber } from '@/utils/phoneValidation';
 import * as Yup from 'yup';
 
 const EditUserSchema = (v: (key: any) => any) =>
   Yup.object().shape({
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
-    phone: createPhoneValidationSchema(v, 'IR'), // Using Iran as default country code
+    phone: Yup.string().optional().test(
+      'is-valid-phone',
+      v('validationMessages.invalidPhoneNumber'),
+      (value) => {
+        if (!value) return true; // Allow empty values
+        return validatePhoneNumber(value, 'IR');
+      }
+    ),
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
       .optional(),

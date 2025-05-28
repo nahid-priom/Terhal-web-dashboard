@@ -57,7 +57,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
       lastName: user?.lastName || '',
       agencyName: user?.agencyName || '',
       email: user?.email || '',
-      phone: user?.phone || '',
+      phone: user?.phone,
       nationality: user?.nationality?.id || '',
       gender: user?.gender || '',
       description: user?.description || '',
@@ -93,7 +93,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         description: user?.description || '',
         birthdate: user?.birthdate ? new Date(user.birthdate) : null,
       });
-      setCurrentPhoneValue(user?.phone || '');
+      setCurrentPhoneValue(user?.phone);
     }
   }, [user, reset]);
 
@@ -184,7 +184,10 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
       <form
         action=""
         className="w-full space-y-4"
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={(e) => {
+          console.log('Form validation errors:', errors);
+          handleSubmit(onSubmit)(e);
+        }}
       >
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
           <div>{t('pages.user.edit_user')}</div>
