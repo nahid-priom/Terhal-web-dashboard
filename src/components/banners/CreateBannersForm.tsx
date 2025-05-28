@@ -116,8 +116,8 @@ export default function CreateBannersForm({
             >
               {t("common.buttons.cancel")}
             </Button>
-            <Button type="submit" disabled={isUploading || !banner}>
-              {t("common.buttons.create")}
+            <Button type="submit" disabled={isUploading || !banner || createBanner.isPending}>
+              {createBanner.isPending ? t("common.buttons.creating") || "Creating..." : t("common.buttons.create")}
             </Button>
           </div>
         </div>

@@ -42,7 +42,7 @@ export default function OfferDetails({
 }) {
   const { data: offer, isLoading: offerLoading } = useOffer(offerId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
-  const { mutate: removeOffer } = useRemoveOffer();
+  const { mutate: removeOffer, isPending: isDeleting } = useRemoveOffer();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -133,7 +133,7 @@ export default function OfferDetails({
             )}
 
             <DialogTrigger>
-              <Button variant="dangerOutline" disabled={offerLoading}>
+              <Button variant="dangerOutline" disabled={offerLoading || isDeleting}>
                 <TrashIcon borderColor="#F04438" />
                 {t("common.buttons.delete")}
               </Button>
@@ -558,8 +558,9 @@ export default function OfferDetails({
                   onClick={handleDeleteOffer}
                   variant="dangerOutline"
                   className="w-full"
+                  disabled={isDeleting}
                 >
-                  {t("common.buttons.delete")}
+                  {isDeleting ? t("common.buttons.deleting") : t("common.buttons.delete")}
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">

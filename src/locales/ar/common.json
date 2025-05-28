@@ -56,7 +56,11 @@
         "mark_all_as_seen": "تم الرد على الكل",
         "countinue": "استمرار",
         "back": "رجوع",
-        "click_to_upload_icon": "انقر لرفع الرمز"
+        "click_to_upload_icon": "انقر لرفع الرمز",
+        "creating": "يتم إنشاء...",
+        "saving": "يتم حفظ...",
+        "uploading": "يتم رفع...",
+        "deleting": "يتم حذف..."
       },
       "statuses": {
         "success": "ناجح",

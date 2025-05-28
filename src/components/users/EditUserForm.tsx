@@ -202,8 +202,12 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
             </Button>
             <Button
               type="submit"
+              disabled={updateUser.isPending}
             >
-              {t('common.buttons.update')}
+              {updateUser.isPending
+                ? t('common.buttons.saving') || "Saving..."
+                : t('common.buttons.save')
+              }
             </Button>
           </div>
         </div>

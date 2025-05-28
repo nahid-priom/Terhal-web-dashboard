@@ -653,8 +653,9 @@ export default function CreateOfferForm(props: any) {
                 type="submit"
                 variant="default"
                 size="default"
+                disabled={createOffer.isPending}
               >
-                {t('common.buttons.create')}
+                {createOffer.isPending ? t('common.buttons.creating') : t('common.buttons.create')}
               </Button>
             </div>
 

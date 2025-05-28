@@ -31,6 +31,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
   const [categoryIcon, setCategoryIcon] = useState<any>('');
   const [categoryIconURL, setCategoryIconURL] = useState<any>('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const initialLoadRef = useRef(false);
   const t = useTranslations('translations');
 
@@ -119,6 +120,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
     }
 
     try {
+      setIsSubmitting(true);
       await updateCategory.mutateAsync({
         id: categoryId,
         data: _data,
@@ -132,6 +134,9 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
         variant: 'error',
         description: error?.message || 'Failed to update category details.',
       });
+    }
+    finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -155,9 +160,12 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
             </Button>
             <Button
               type="submit"
-              disabled={isUploading}
+              disabled={isUploading || isSubmitting}
             >
-              {t('common.buttons.update')}
+              {isSubmitting
+                ? t('common.buttons.saving') || "Saving..."
+                : t('common.buttons.save')
+              }
             </Button>
           </div>
         </div>

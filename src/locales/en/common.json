@@ -56,7 +56,11 @@
         "mark_all_as_seen" : "Mark All as Seen",
         "countinue": "Countinue",
         "back": "Back",
-        "click_to_upload_icon": "Click to upload icon"
+        "click_to_upload_icon": "Click to upload icon",
+        "creating": "Creating...",
+        "saving": "Saving...",
+        "uploading": "Uploading...",
+        "deleting": "Deleting..."
       },
       "statuses": {
         "success": "Success",

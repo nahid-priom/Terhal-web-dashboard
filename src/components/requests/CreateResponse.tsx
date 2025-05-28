@@ -554,7 +554,9 @@ export default function CreateResponse({
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>Create Response</div>
-              <Button type="submit">{t("common.buttons.create")}</Button>
+              <Button type="submit" disabled={createOffer.isPending}>
+                {createOffer.isPending ? t("common.buttons.creating") : t("common.buttons.create")}
+              </Button>
             </div>
 
             <div className="px-6">

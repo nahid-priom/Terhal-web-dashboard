@@ -1,9 +1,8 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/common/button';
@@ -27,6 +26,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
   const { mutateAsync: updateDiscount } = useUpdateDiscount();
   const router = useRouter();
   const t = useTranslations('translations');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Set minDate to today to only allow today and upcoming days
   const today = new Date();
@@ -53,6 +53,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
   const watchType = form.watch('type');
 
   const onSubmit = async (data: any) => {
+    setIsSubmitting(true);
     try {
       // Create a new object with only the common fields
       let submitData: any = {
@@ -82,6 +83,8 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
     } catch (error: any) {
       console.error('Error updating discount:', error);
       toast({ variant: 'error', description: error?.message || 'Error updating discount.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -115,9 +118,8 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
               <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/discounts/${discountId}`)}>
                 {t('common.buttons.cancel')}
               </Button>
-              <Button type="submit">
-                <Check />
-                {t('common.buttons.save')}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? t('common.buttons.saving') : t('common.buttons.save')}
               </Button>
             </div>
           </div>
