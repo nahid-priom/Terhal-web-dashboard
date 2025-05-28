@@ -486,11 +486,17 @@ export default function CreateResponse({
 
     setIsHotelSearchLoading(true);
 
+    // Always include both city and country in the search query
+    const destinationQuery = request?.to?.country?.label
+      ? `${request.to.label} ${request.to.country?.label}`
+      : request.to.label;
+
     const payload = {
-      // destinationCityCode: request?.to?.code,
       arrival_date: dateFormatter(startDate as unknown as Date),
       departure_date: dateFormatter(endDate as unknown as Date),
-      searchQuery: searchQuery || "",
+      searchQuery: searchQuery
+        ? `${searchQuery} ${request?.to?.country?.label || ''}`
+        : destinationQuery,
       page: page || 1,
     };
 

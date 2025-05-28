@@ -620,10 +620,19 @@ export default function EditResponseForm({
 
     setIsHotelSearchLoading(true);
 
+    // Get the country label from the offer data
+    const countryLabel = offer?.to?.country?.label || '';
+    const cityName = offer?.to?.label || '';
+
+    // Combine city name, country label and search query if provided
+    const finalSearchQuery = searchQuery
+      ? `${cityName} ${countryLabel} ${searchQuery}`
+      : `${cityName} ${countryLabel}`;
+
     const payload = {
       arrival_date: dateFormatter(offer.startDate as unknown as Date),
       departure_date: dateFormatter(offer.endDate as unknown as Date),
-      searchQuery: searchQuery || "",
+      searchQuery: finalSearchQuery,
       page: page || 1,
     };
 

@@ -10,15 +10,19 @@ const invoicesService = new Invoices(axiosInstance);
 export function useUpdateEsimStatus() {
   const queryClient = useQueryClient();
   const t = useTranslations('translations');
+  let toastShown = false;
 
   return useMutation({
     mutationFn: ({ id, data }: { id: any; data: any }) =>
       invoicesService.updateEsimStatus(id, data),
     onSuccess: () => {
-      toast({
-        variant: 'success',
-        description: t('common.message.item_updated'),
-      });
+      if (!toastShown) {
+        toast({
+          variant: 'success',
+          description: t('common.message.item_updated'),
+        });
+        toastShown = true;
+      }
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
     },
     onError: (error: any) => {

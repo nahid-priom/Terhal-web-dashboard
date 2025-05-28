@@ -87,18 +87,6 @@ export default function CreateAgenciesSubscriptionForm({
   const startDate = form.watch("startDate");
   const isLoading = isSubmitting || createSubscription.isPending;
 
-  const onError = (errors: any) => {
-    const errorMessages = Object.values(errors).map(
-      (error: any) => error.message
-    );
-    if (errorMessages.length > 0) {
-      toast({
-        variant: "error",
-        description: errorMessages[0],
-      });
-    }
-    console.log("Form Validation Errors:", errors);
-  };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
@@ -106,7 +94,7 @@ export default function CreateAgenciesSubscriptionForm({
         <form
           action=""
           className="w-full space-y-4 p-6"
-          onSubmit={form.handleSubmit(onSubmit, onError)}
+          onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t("pages.subscription.create_subscription")}</div>
