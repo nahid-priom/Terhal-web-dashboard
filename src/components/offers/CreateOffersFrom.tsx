@@ -286,11 +286,11 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-    // Default to city label if no search query provided
+    // Use the city label which already includes the country name
     const cityLabel = toCityLabel || toCity;
 
     // Use the search query as provided - the format is already handled in HotelDrawer
-    // Format expected: "City label + search term" or just the city name
+    // Format expected: "City label (which includes country) + search term" or just the city name with country
     const finalSearchQuery = searchQuery || cityLabel;
 
     const payload = {

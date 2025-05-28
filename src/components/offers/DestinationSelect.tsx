@@ -141,7 +141,9 @@ export default function DestinationSelect({
                     setSelectedCity(city);
                     // Call onCitySelect with the city label if the prop exists
                     if (onCitySelect) {
-                      onCitySelect(locale === 'ar' ? city.labelAr : city.label);
+                      const cityLabel = locale === 'ar' ? city.labelAr : city.label;
+                      const countryLabel = locale === 'ar' ? city.country.labelAr : city.country.label;
+                      onCitySelect(`${cityLabel} ${countryLabel}`);
                     }
                   }
 

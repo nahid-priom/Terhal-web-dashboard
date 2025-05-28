@@ -286,10 +286,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer.from) {
         didSearchRef.current.from = true;
         getCities('from', '', { ...offer.from, labelFr: offer.from.label });
+        // Set from city label with country name for display only
+        const fromCityLabel = locale === 'ar' ? offer.from.labelAr : offer.from.label;
+        const fromCountryLabel = locale === 'ar' ? offer.from.country?.labelAr : offer.from.country?.label;
+        setFromCityLabel(`${fromCityLabel} ${fromCountryLabel}`);
       }
       if (offer.to) {
         didSearchRef.current.to = true;
         getCities('to', '', { ...offer.to, labelFr: offer.to.label });
+        // Set to city label with country name for display only
+        const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
+        const toCountryLabel = locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
+        setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
       }
       if (offer?.images) {
         setImages(offer.images);
@@ -297,9 +305,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.imagesId) {
         setImagesId(offer.imagesId);
       }
-
-      setFromCityLabel(offer?.from?.label || '');
-      setToCityLabel(offer?.to?.label || '');
     }
   }, [offer]);
 
