@@ -46,6 +46,9 @@ const SimpleSelectOption = <T,>({
     const t = useTranslations('translations');
     const [searchTerm, setSearchTerm] = useState('');
     const debouncedSearchTerm = useRef<string>('');
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const [open, setOpen] = useState(false);
+    const contentRef = useRef<HTMLDivElement>(null);
 
     console.log(name)
     // Debounced search logic
@@ -59,6 +62,16 @@ const SimpleSelectOption = <T,>({
 
         return () => clearTimeout(timeoutId);
     }, [searchTerm, onSearch]);
+
+    // Focus management for search input
+    useEffect(() => {
+        if (open && searchable) {
+            const input = searchInputRef.current;
+            if (input) {
+                input.focus();
+            }
+        }
+    }, [open, searchable]);
 
     const filteredOptions = searchable
         ? options.filter(item =>
@@ -79,6 +92,26 @@ const SimpleSelectOption = <T,>({
         }
     };
 
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchTerm(e.target.value);
+    };
+
+    const handleSearchBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+        // Prevent blur if dropdown is still open
+        if (open) {
+            e.preventDefault();
+            e.target.focus();
+        }
+    };
+
+    const handleContentClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+    };
+
+    const handleInputClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+    };
+
     return (
         <div className={className}>
             {label && (
@@ -90,6 +123,7 @@ const SimpleSelectOption = <T,>({
             <Select
                 onValueChange={handleValueChange}
                 value={value || ''}
+                onOpenChange={setOpen}
             >
                 <SelectTrigger
                     className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''}`}
@@ -102,14 +136,17 @@ const SimpleSelectOption = <T,>({
                             : placeholder || t('common.buttons.select_option')}
                     </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent ref={contentRef} onClick={handleContentClick}>
                     {searchable && (
                         <div className="p-2">
                             <input
+                                ref={searchInputRef}
                                 type="text"
                                 placeholder={t('common.buttons.search')}
                                 value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
+                                onChange={handleSearchChange}
+                                onBlur={handleSearchBlur}
+                                onClick={handleInputClick}
                                 className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
                             />
                         </div>
