@@ -244,16 +244,31 @@ export default function CreateOfferForm(props: any) {
       };
     }) || [];
 
-    form.setValue(
-      `servicesIncluded.flights[${flightType === 'departure' ? 0 : 1}]` as any,
-      {
-        flightType,
-        flightNumber: selectedFlight?.flightNumber || '',
-        segments: mapSegments(processedSegments),
-        class: selectedFlight?.class || 'Economic',
-        luggage: luggageCount, // Also add luggage at the flight level for consistency
-      },
-    );
+    // Get current flights array
+    const currentFlights = form.getValues('servicesIncluded.flights') || [];
+
+    // Create new flight object
+    const newFlight = {
+      flightType,
+      flightNumber: selectedFlight?.flightNumber || '',
+      segments: mapSegments(processedSegments),
+      class: selectedFlight?.class || 'Economic',
+      luggage: luggageCount,
+    };
+
+    // Update flights array
+    let updatedFlights;
+    if (flightType === 'departure') {
+      // For departure, replace or add at index 0
+      updatedFlights = [newFlight, ...currentFlights.filter(f => f.flightType === 'inbound')];
+    } else {
+      // For inbound, keep departure flight and add/update inbound
+      const departureFlight = currentFlights.find(f => f.flightType === 'departure');
+      updatedFlights = departureFlight ? [departureFlight, newFlight] : [newFlight];
+    }
+
+    // Set the updated flights array
+    form.setValue('servicesIncluded.flights', updatedFlights);
 
     if (flightType === 'departure') {
       setSelectedDepartureFlight(selectedFlight);
@@ -286,11 +301,11 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-    // Use the city label which already includes the country name
+    // Default to city label if no search query provided
     const cityLabel = toCityLabel || toCity;
 
     // Use the search query as provided - the format is already handled in HotelDrawer
-    // Format expected: "City label (which includes country) + search term" or just the city name with country
+    // Format expected: "City label + search term" or just the city name
     const finalSearchQuery = searchQuery || cityLabel;
 
     const payload = {
@@ -483,6 +498,10 @@ export default function CreateOfferForm(props: any) {
 
     if (data.offerType === 'flightOnly') {
       delete data.servicesIncluded.hotel;
+      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
+      console.log('hasDepartureFlight', hasDepartureFlight);
+
+
       if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
         toast({
           variant: 'error',
@@ -490,20 +509,6 @@ export default function CreateOfferForm(props: any) {
         });
         return;
       }
-
-      // Check for departure flight specifically
-      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) =>
-        flight && (flight.flightType === 'departure' || !flight.flightType)
-      );
-
-      if (!hasDepartureFlight) {
-        toast({
-          variant: 'error',
-          description: 'Departure flight is required for flight-only offers.',
-        });
-        return;
-      }
-
       if (data.servicesIncluded?.hotel?.data) {
         toast({
           variant: 'error',
@@ -531,19 +536,23 @@ export default function CreateOfferForm(props: any) {
         });
         return;
       }
+    }
 
-      // Check for departure flight specifically in full package
-      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) =>
-        flight && (flight.flightType === 'departure' || !flight.flightType)
-      );
-
+    let hasError = false;
+    if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
+      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
+      console.log('hasDepartureFlight', hasDepartureFlight);
       if (!hasDepartureFlight) {
         toast({
           variant: 'error',
-          description: 'Departure flight is required for full-package offers.',
+          description: 'At least one departure flight is required for flight-only offers.',
         });
-        return;
+        hasError = true;
       }
+    }
+
+    if (hasError) {
+      return;
     }
 
     console.log('data', data);
@@ -642,12 +651,12 @@ export default function CreateOfferForm(props: any) {
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
                 return Object.entries(obj).flatMap(([key, value]: [string, any]) => {
                   if (value.message) {
-                    // Handle specific validation messages
+                    // Only handle hotel and flights errors
                     if (key === 'hotel' && prefix === 'servicesIncluded') {
-                      return [value.message || 'Please select a hotel!'];
+                      return ['Please select a hotel!'];
                     }
                     if (key === 'flights' && prefix === 'servicesIncluded') {
-                      return [value.message || 'Please select at least one flight!'];
+                      return ['Please select at least one flight!'];
                     }
 
                     return [];
@@ -680,9 +689,8 @@ export default function CreateOfferForm(props: any) {
                 type="submit"
                 variant="default"
                 size="default"
-                disabled={createOffer.isPending}
               >
-                {createOffer.isPending ? t('common.buttons.creating') : t('common.buttons.create')}
+                {t('common.buttons.create')}
               </Button>
             </div>
 
