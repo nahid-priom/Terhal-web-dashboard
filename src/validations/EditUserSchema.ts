@@ -5,7 +5,7 @@ const EditUserSchema = (v: (key: any) => any) =>
   Yup.object().shape({
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
-    phone: Yup.string().optional().test(
+    phone: Yup.string().required(v('validationMessages.phoneIsRequired')).test(
       'is-valid-phone',
       v('validationMessages.invalidPhoneNumber'),
       (value) => {
@@ -15,11 +15,11 @@ const EditUserSchema = (v: (key: any) => any) =>
     ),
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
-      .optional(),
+      .required(v('validationMessages.emailIsRequired')),
     agencyName: Yup.string().optional(),
     description: Yup.string().optional(),
-    nationality: Yup.string().optional(),
-    gender: Yup.string().optional(),
+    nationality: Yup.string().required(v('validationMessages.nationalityIsRequired')),
+    gender: Yup.string().required(v('validationMessages.genderIsRequired')),
     birthdate: Yup.date()
       .nullable()
       .optional()

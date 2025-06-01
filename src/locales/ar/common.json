@@ -655,7 +655,11 @@
       "formats": "التنسيقات: SVG, PNG, JPG, JPEG • الحد الأقصى: 2MB",
       "atLeastOneFlightRequired": "رحلة واحدة على الأقل مطلوبة",
       "departureFlightRequired": "رحلة المغادرة مطلوبة",
-      "hotelRequired": "الفندق مطلوب"
+      "hotelRequired": "الفندق مطلوب",
+      "validPhoneNumber": "رقم الهاتف صالح",
+      "invalidPhoneNumberText": "يرجى إدخال رقم هاتف صالح للبلد المحدد",
+      "nationalityIsRequired": "الجنسية مطلوبة",
+      "genderIsRequired": "الجنس مطلوب"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",
