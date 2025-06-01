@@ -659,7 +659,11 @@
       "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB",
       "atLeastOneFlightRequired": "At least one flight is required",
       "departureFlightRequired": "Departure flight is required",
-      "hotelRequired": "Hotel is required"
+      "hotelRequired": "Hotel is required",
+      "validPhoneNumber": "Valid phone number",
+      "invalidPhoneNumberText": "Please enter a valid phone number for the selected country",
+      "nationalityIsRequired": "Nationality is required",
+      "genderIsRequired": "Gender is required"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

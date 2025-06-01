@@ -50,6 +50,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
     reset,
     setValue,
     watch,
+    trigger,
   } = useForm({
     resolver: yupResolver(EditUserSchema(t)),
     defaultValues: {
@@ -69,7 +70,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   const nationalityValue = watch('nationality');
 
   const handleNationalityChange = (value: string) => {
-    setValue('nationality', value);
+    setValue('nationality', value, { shouldValidate: true });
     setIsNationalityOpen(false);
     setNationalitySearch('');
   };
@@ -92,21 +93,22 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         gender: user?.gender || '',
         description: user?.description || '',
         birthdate: user?.birthdate ? new Date(user.birthdate) : null,
-      });
+      }, { keepErrors: false, keepDirty: false, keepTouched: false });
+      trigger();
       setCurrentPhoneValue(user?.phone);
     }
-  }, [user, reset]);
+  }, [user, reset, trigger]);
 
   const handlePhoneInputChange = (phone: string) => {
     // Only update if value has changed to prevent infinite loops
     if (phone !== currentPhoneValue) {
       setCurrentPhoneValue(phone);
-      setValue('phone', phone);
+      setValue('phone', phone, { shouldValidate: true });
     }
   };
 
   const handleGenderChange = (value: string) => {
-    setValue('gender', value);
+    setValue('gender', value, { shouldValidate: true });
   };
 
   // Parse phone number to get country code and national number on initial load
