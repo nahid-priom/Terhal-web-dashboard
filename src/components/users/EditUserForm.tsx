@@ -3,10 +3,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { FloatingInput } from '@/components/common/floatingInput';
 import { toast } from '@/components/hooks/common/use-toast';
-import { parsePhoneNumber } from '@/utils/phoneValidation';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
@@ -51,6 +50,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
     setValue,
     watch,
     trigger,
+    control,
   } = useForm({
     resolver: yupResolver(EditUserSchema(t)),
     defaultValues: {
@@ -66,22 +66,17 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
     },
   });
 
-  const genderValue = watch('gender');
-  const nationalityValue = watch('nationality');
 
-  const handleNationalityChange = (value: string) => {
-    setValue('nationality', value, { shouldValidate: true });
-    setIsNationalityOpen(false);
-    setNationalitySearch('');
-  };
-
-  // Filter nationalities based on search
-  const filteredNationalities = nationalities?.filter((nationality) =>
-    nationality.nationality.toLowerCase().includes(nationalitySearch.toLowerCase())
-  ) || [];
 
   useEffect(() => {
     if (user && !initialLoadRef.current) {
+      console.log('Initializing form with user data:', {
+        phone: user.phone,
+        nationality: user.nationality?.id,
+        gender: user.gender,
+        nationalitiesLoaded: !!nationalities
+      });
+
       initialLoadRef.current = true;
       const formData = {
         firstName: user?.firstName || '',
@@ -96,17 +91,90 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
       };
 
       reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
-      trigger();
-      setCurrentPhoneValue(user?.phone || '');
+
+      // Ensure phone value is set in state
+      if (user?.phone) {
+        setCurrentPhoneValue(user.phone);
+      }
+
+      // Force trigger validation and set values after a short delay to ensure all values are set
+      setTimeout(() => {
+        trigger();
+
+        // Force set gender if it's not set correctly
+        if (user.gender && typeof user.gender === 'string' && !watch('gender')) { // Only set if no current value
+          console.log('Force setting gender after form reset:', user.gender);
+          setValue('gender', user.gender, { shouldValidate: false });
+        }
+
+        console.log('Form initialized successfully');
+      }, 100);
     }
-  }, [user, reset, trigger]);
+  }, [user, reset, trigger, setValue, watch]);
+
+  // Additional effect to handle nationality when nationalities data loads after user data
+  useEffect(() => {
+    if (user?.nationality?.id && nationalities && nationalities.length > 0 && initialLoadRef.current) {
+      const currentNationality = watch('nationality');
+      if (!currentNationality || currentNationality !== user.nationality.id) {
+        console.log('Setting nationality after nationalities loaded:', user.nationality.id);
+        setValue('nationality', user.nationality.id, { shouldValidate: true });
+      }
+    }
+  }, [nationalities, user?.nationality?.id, setValue, watch]);
+
+  // Force set nationality after both user and nationalities are loaded
+  useEffect(() => {
+    if (user?.nationality?.id && nationalities && nationalities.length > 0) {
+      // Check if the nationality exists in the nationalities list
+      const nationalityExists = nationalities.find(n => n.id === user.nationality?.id);
+      if (nationalityExists && user.nationality) {
+        const currentValue = watch('nationality');
+        if (currentValue !== user.nationality.id) {
+          console.log('Force setting nationality:', user.nationality.id, 'Current:', currentValue);
+          setValue('nationality', user.nationality.id, { shouldValidate: false });
+        }
+      } else {
+        console.warn('User nationality not found in nationalities list:', user.nationality?.id);
+      }
+    }
+  }, [user?.nationality?.id, nationalities, setValue, watch]);
+
+  // Simplified gender effect - runs only once when form is first initialized
+  useEffect(() => {
+    if (user?.gender && typeof user.gender === 'string' && initialLoadRef.current) {
+      const currentGender = watch('gender');
+      if (!currentGender) { // Only set if there's no current value
+        console.log('Initial gender setting:', user.gender);
+        setValue('gender', user.gender, { shouldValidate: false });
+      }
+    }
+  }, [user?.gender, setValue, watch]);
+
+  // Additional delayed gender setting for first load issues - also only if no current value
+  useEffect(() => {
+    if (user?.gender && typeof user.gender === 'string' && initialLoadRef.current) {
+      const timeoutId = setTimeout(() => {
+        const currentGender = watch('gender');
+        if (!currentGender && user.gender && typeof user.gender === 'string') { // Only set if there's no current value (don't override user changes)
+          console.log('Delayed gender setting:', user.gender);
+          setValue('gender', user.gender as string, { shouldValidate: false });
+        }
+      }, 300); // Longer delay for first load
+
+      return () => clearTimeout(timeoutId);
+    }
+    return undefined;
+  }, [user?.gender, setValue, watch]);
 
   // Reset initialLoadRef when userId changes to allow form reset for new user
   useEffect(() => {
     initialLoadRef.current = false;
+    setCurrentPhoneValue('');
   }, [userId]);
 
   const handlePhoneInputChange = (phone: string) => {
+    console.log('Phone input changed:', phone);
     // Only update if value has changed to prevent infinite loops
     if (phone !== currentPhoneValue) {
       setCurrentPhoneValue(phone);
@@ -114,25 +182,19 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
     }
   };
 
-  const handleGenderChange = (value: string) => {
-    setValue('gender', value, { shouldValidate: true });
-  };
-
-  // Parse phone number to get country code and national number on initial load
+  // Ensure phone value stays in sync - but only when form value changes
+  const phoneFormValue = watch('phone');
   useEffect(() => {
-    if (user?.phone && !currentPhoneValue) {
-      try {
-        const parsedNumber = parsePhoneNumber(user.phone);
-        if (parsedNumber) {
-          // This should trigger the PhoneInput component to correctly set both
-          // the country code prefix and the subscriber number
-          setCurrentPhoneValue(user.phone);
-        }
-      } catch (error) {
-        console.error('Error parsing phone number:', error);
-      }
+    if (phoneFormValue && phoneFormValue !== currentPhoneValue) {
+      console.log('Syncing phone value from form to state:', phoneFormValue);
+      setCurrentPhoneValue(phoneFormValue);
     }
-  }, [user?.phone, currentPhoneValue]);
+  }, [phoneFormValue]);
+
+  // Filter nationalities based on search
+  const filteredNationalities = nationalities?.filter((nationality) =>
+    nationality.nationality.toLowerCase().includes(nationalitySearch.toLowerCase())
+  ) || [];
 
   const onSubmit = async (data: any) => {
     console.log('Form validation errors:', errors);
@@ -271,6 +333,9 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
           </div>
 
           <div className="mb-4">
+            <Label className="ml-0 text-sm font-medium text-[#344054]">
+              {t("components.table.fields.phoneNumber")}
+            </Label>
             <PhoneInput
               value={currentPhoneValue}
               onChange={handlePhoneInputChange}
@@ -294,42 +359,68 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
             <Label htmlFor="nationality" className="ml-0 text-sm font-medium text-[#344054]">
               {t('components.table.fields.nationality')}
             </Label>
-            <Select
-              value={nationalityValue || ''}
-              onValueChange={handleNationalityChange}
-              disabled={nationalitiesLoading}
-              open={isNationalityOpen}
-              onOpenChange={setIsNationalityOpen}
-            >
-              <SelectTrigger className="h-14">
-                <SelectValue placeholder={t('components.table.fields.nationality') || 'Select nationality'} />
-              </SelectTrigger>
-              <SelectContent>
-                <div className="p-2" onMouseDown={(e) => e.preventDefault()}>
-                  <input
-                    type="text"
-                    placeholder={t('components.table.fields.search') || 'Search nationality...'}
-                    value={nationalitySearch}
-                    onChange={(e) => setNationalitySearch(e.target.value)}
-                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => e.stopPropagation()}
-                    autoFocus
-                  />
-                </div>
-                {filteredNationalities.length > 0 ? (
-                  filteredNationalities.map((nationality) => (
-                    <SelectItem key={nationality.id} value={nationality.id}>
-                      {nationality.nationality}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className="p-2 text-sm text-gray-500">
-                    No results found
-                  </div>
-                )}
-              </SelectContent>
-            </Select>
+            <Controller
+              name="nationality"
+              control={control}
+              render={({ field }) => {
+                console.log('Nationality Controller render:', {
+                  fieldValue: field.value,
+                  userNationality: user?.nationality?.id,
+                  nationalitiesCount: nationalities?.length || 0,
+                  nationalitiesLoaded: !!nationalities
+                });
+
+                return (
+                  <Select
+                    value={field.value || ''}
+                    onValueChange={(value) => {
+                      console.log('Nationality value changed:', value);
+                      field.onChange(value);
+                      setIsNationalityOpen(false);
+                      setNationalitySearch('');
+                    }}
+                    disabled={nationalitiesLoading}
+                    open={isNationalityOpen}
+                    onOpenChange={setIsNationalityOpen}
+                  >
+                    <SelectTrigger className="h-14">
+                      <SelectValue placeholder={t('components.table.fields.nationality') || 'Select nationality'}>
+                        {field.value ? (
+                          nationalities?.find(n => n.id === field.value)?.nationality || 'Unknown nationality'
+                        ) : (
+                          t('components.table.fields.nationality') || 'Select nationality'
+                        )}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <div className="p-2" onMouseDown={(e) => e.preventDefault()}>
+                        <input
+                          type="text"
+                          placeholder={t('components.table.fields.search') || 'Search nationality...'}
+                          value={nationalitySearch}
+                          onChange={(e) => setNationalitySearch(e.target.value)}
+                          className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                          onMouseDown={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          autoFocus
+                        />
+                      </div>
+                      {filteredNationalities.length > 0 ? (
+                        filteredNationalities.map((nationality) => (
+                          <SelectItem key={nationality.id} value={nationality.id}>
+                            {nationality.nationality}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="p-2 text-sm text-gray-500">
+                          No results found
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                );
+              }}
+            />
             {errors?.nationality?.message && (
               <p className="mt-1 text-xs text-red-500">{errors.nationality.message}</p>
             )}
@@ -339,20 +430,47 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
             <Label htmlFor="gender" className="ml-0 text-sm font-medium text-[#344054]">
               {t('components.table.fields.gender')}
             </Label>
-            <Select
-              value={genderValue || ''}
-              onValueChange={handleGenderChange}
-            >
-              <SelectTrigger className="h-14">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="male">{t('components.table.fields.genders.male')}</SelectItem>
-                <SelectItem value="female">{t('components.table.fields.genders.female')}</SelectItem>
-                <SelectItem value="other">{t('components.table.fields.genders.other')}</SelectItem>
-                <SelectItem value="prefer_not_to_say">{t('components.table.fields.genders.prefer_not_to_say')}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Controller
+              name="gender"
+              control={control}
+              render={({ field }) => {
+                console.log('Gender Controller render:', {
+                  fieldValue: field.value,
+                  userGender: user?.gender,
+                  formInitialized: initialLoadRef.current
+                });
+
+                return (
+                  <Select
+                    value={field.value || ''}
+                    onValueChange={(value) => {
+                      console.log('Gender value changed:', value);
+                      field.onChange(value);
+                    }}
+                  >
+                    <SelectTrigger className="h-14">
+                      <SelectValue placeholder="Select gender">
+                        {field.value ? (
+                          field.value === 'male' ? t('components.table.fields.genders.male') :
+                            field.value === 'female' ? t('components.table.fields.genders.female') :
+                              field.value === 'other' ? t('components.table.fields.genders.other') :
+                                field.value === 'prefer_not_to_say' ? t('components.table.fields.genders.prefer_not_to_say') :
+                                  field.value
+                        ) : (
+                          'Select gender'
+                        )}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">{t('components.table.fields.genders.male')}</SelectItem>
+                      <SelectItem value="female">{t('components.table.fields.genders.female')}</SelectItem>
+                      <SelectItem value="other">{t('components.table.fields.genders.other')}</SelectItem>
+                      <SelectItem value="prefer_not_to_say">{t('components.table.fields.genders.prefer_not_to_say')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                );
+              }}
+            />
             {errors?.gender?.message && (
               <p className="mt-1 text-xs text-red-500">{errors.gender.message}</p>
             )}
@@ -362,15 +480,21 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
             <Label htmlFor="birthdate" className="ml-0 text-sm font-medium text-[#344054]">
               {t('components.table.fields.birthdate')}
             </Label>
-            <FloatingDatePicker
-              locale={locale}
-              date={watch('birthdate') as Date}
+            <Controller
               name="birthdate"
-              error={errors?.birthdate}
-              setValue={(name: string, date?: Date) => {
-                setValue(name as any, date);
-              }}
-              maxDate={new Date()}
+              control={control}
+              render={({ field }) => (
+                <FloatingDatePicker
+                  locale={locale}
+                  date={field.value as Date}
+                  name="birthdate"
+                  error={errors?.birthdate}
+                  setValue={(_name: string, date?: Date) => {
+                    field.onChange(date);
+                  }}
+                  maxDate={new Date()}
+                />
+              )}
             />
           </div>
 
