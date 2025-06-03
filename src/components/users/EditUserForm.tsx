@@ -327,7 +327,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
               {...register("email")}
               error={errors?.email?.message}
               placeholder="exp: company@gmail.com"
-              type="email"
+              type="text"
               locale={locale}
             />
           </div>
@@ -393,7 +393,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <div className="p-2" onMouseDown={(e) => e.preventDefault()}>
+                      <div className="sticky top-[-4px] z-10 bg-white px-2 pt-2" onMouseDown={(e) => e.preventDefault()}>
                         <input
                           type="text"
                           placeholder={t('components.table.fields.search') || 'Search nationality...'}
