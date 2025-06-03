@@ -6,7 +6,7 @@ import useUserColumns from "../hooks/users/useColumnUser";
 import BaseTable from "../panel/BaseTable";
 import { useUsers } from "../hooks/users/useUsers";
 import UserFilters from "../filters/UserFilters";
-import { Gender, Nationality, Role } from "@/types/userEnums";
+import { Gender, Role } from "@/types/userEnums";
 
 interface UsersTableProps {
   locale: string;
@@ -33,7 +33,7 @@ export default function UsersTable({ locale }: UsersTableProps) {
     sortBy: apiSortBy,
     order: apiSortOrder,
     gender: searchParams.gender && searchParams.gender !== Gender.ALL ? searchParams.gender : undefined,
-    nationality: searchParams.nationality && searchParams.nationality !== Nationality.ALL ? searchParams.nationality : undefined,
+    nationality: searchParams.nationality ? searchParams.nationality : undefined,
     role: searchParams.role && searchParams.role !== Role.ALL ? searchParams.role : undefined,
   });
 

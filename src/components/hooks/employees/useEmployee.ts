@@ -27,6 +27,9 @@ export interface UserListDataSchema {
   createdAt: string;
   offerCount: number;
   latestSubscriptionStatus: string;
+  nationality?: {
+    name: string;
+  };
 }
 
 export interface IGetUserListResp {

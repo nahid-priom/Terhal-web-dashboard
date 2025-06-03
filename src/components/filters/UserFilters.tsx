@@ -2,7 +2,8 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 
 import SimpleSelectOption from '../common/simpleSelectOption';
-import { Gender, Nationality, Role } from '@/types/userEnums';
+import { Gender, Role } from '@/types/userEnums';
+import { useNationalities } from '../hooks/nationalities/useNationalities';
 
 interface UserFiltersProps {
     onFilterChange: (filters: { gender?: string; nationality?: string; role?: string }) => void;
@@ -18,6 +19,7 @@ const UserFilters: React.FC<UserFiltersProps> = ({
     selectedRole,
 }) => {
     const t = useTranslations('translations');
+    const { data: nationalities, isLoading: nationalitiesLoading } = useNationalities();
 
     // Convert Gender enum to array of objects for dropdown
     const genderOptions = Object.entries(Gender).map(([key, value]) => ({
@@ -26,12 +28,27 @@ const UserFilters: React.FC<UserFiltersProps> = ({
         value,
     }));
 
-    // Convert Nationality enum to array of objects for dropdown
-    const nationalityOptions = Object.entries(Nationality).map(([key, value]) => ({
-        id: value,
-        name: key.replace(/_/g, ' '),
-        value,
-    }));
+    // Convert nationalities API data to array of objects for dropdown
+    const nationalityOptions = nationalitiesLoading
+        ? [
+            {
+                id: 'loading',
+                name: 'Loading...',
+                value: 'loading',
+            }
+        ]
+        : [
+            {
+                id: 'all',
+                name: t('components.table.fields.nationalities.all') || 'All',
+                value: 'all',
+            },
+            ...(nationalities?.map((nationality) => ({
+                id: nationality.id,
+                name: nationality.nationality,
+                value: nationality.id,
+            })) || [])
+        ];
 
     // Convert Role enum to array of objects for dropdown
     const roleOptions = Object.entries(Role).map(([key, value]) => ({
@@ -45,7 +62,12 @@ const UserFilters: React.FC<UserFiltersProps> = ({
     };
 
     const handleNationalityChange = (value: string) => {
-        onFilterChange({ gender: selectedGender, nationality: value, role: selectedRole });
+        // Prevent changes during loading
+        if (value === 'loading') return;
+
+        // Convert "all" back to empty string for the API filter
+        const filterValue = value === 'all' ? '' : value;
+        onFilterChange({ gender: selectedGender, nationality: filterValue, role: selectedRole });
     };
 
     const handleRoleChange = (value: string) => {
@@ -70,7 +92,7 @@ const UserFilters: React.FC<UserFiltersProps> = ({
                 options={nationalityOptions}
                 displayValue={(item) => item.name}
                 valueKey="value"
-                value={selectedNationality}
+                value={selectedNationality === '' ? 'all' : selectedNationality}
                 onChange={handleNationalityChange}
                 placeholder={t('components.table.fields.select_nationality')}
                 searchable={true}
