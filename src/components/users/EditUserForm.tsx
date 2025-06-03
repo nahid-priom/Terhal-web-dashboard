@@ -42,6 +42,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   const debouncedNationalitySearch = useDebounce(nationalitySearch, 300);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const initialLoadRef = useRef(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const t = useTranslations('translations');
 
   const {
@@ -53,6 +54,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
     watch,
     trigger,
     control,
+    clearErrors,
   } = useForm({
     resolver: yupResolver(EditUserSchema(t)),
     defaultValues: {
@@ -78,6 +80,8 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
       });
 
       initialLoadRef.current = true;
+      setIsInitializing(true);
+
       const formData = {
         firstName: user?.firstName || '',
         lastName: user?.lastName || '',
@@ -90,6 +94,8 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         birthdate: user?.birthdate ? new Date(user.birthdate) : null,
       };
 
+      // Clear any existing errors before reset
+      clearErrors();
       reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
 
       // Ensure phone value is set in state
@@ -111,15 +117,15 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         }
 
         // Clear any validation errors that might have appeared during initialization
-        if (errors.nationality && user?.nationality?.id) {
-          console.log('Clearing nationality validation error after initialization');
-          trigger('nationality');
-        }
+        clearErrors();
+
+        // Mark initialization as complete
+        setIsInitializing(false);
 
         console.log('Form initialized successfully');
-      }, 150);
+      }, 200);
     }
-  }, [user, reset, trigger, setValue, watch, errors]);
+  }, [user, reset, trigger, setValue, watch, clearErrors]);
 
   // Handle nationality selection - similar to DestinationSelect pattern
   useEffect(() => {
@@ -159,6 +165,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
     initialLoadRef.current = false;
     setCurrentPhoneValue('');
     setSelectedNationality(null);
+    setIsInitializing(true);
   }, [userId]);
 
   const handlePhoneInputChange = (phone: string) => {
@@ -431,7 +438,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
                 );
               }}
             />
-            {errors?.nationality?.message && (
+            {errors?.nationality?.message && !isInitializing && (
               <p className="mt-1 text-xs text-red-500">{errors.nationality.message}</p>
             )}
           </div>
