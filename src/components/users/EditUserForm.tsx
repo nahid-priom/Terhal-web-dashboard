@@ -6,6 +6,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { FloatingInput } from '@/components/common/floatingInput';
 import { toast } from '@/components/hooks/common/use-toast';
+import { useDebounce } from '@/components/hooks/common/use-debounce';
 
 import { Button } from '../common/button';
 import { Label } from '../common/label';
@@ -37,10 +38,11 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
 
   const [currentPhoneValue, setCurrentPhoneValue] = useState('');
   const [nationalitySearch, setNationalitySearch] = useState('');
-  const [isNationalityOpen, setIsNationalityOpen] = useState(false);
+  const [selectedNationality, setSelectedNationality] = useState<any>(null);
+  const debouncedNationalitySearch = useDebounce(nationalitySearch, 300);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const initialLoadRef = useRef(false);
   const t = useTranslations('translations');
-
 
   const {
     register,
@@ -65,8 +67,6 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
       birthdate: null,
     },
   });
-
-
 
   useEffect(() => {
     if (user && !initialLoadRef.current) {
@@ -97,80 +97,68 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         setCurrentPhoneValue(user.phone);
       }
 
+      // Set selected nationality if available
+      if (user?.nationality) {
+        setSelectedNationality(user.nationality);
+      }
+
       // Force trigger validation and set values after a short delay to ensure all values are set
       setTimeout(() => {
-        trigger();
-
         // Force set gender if it's not set correctly
-        if (user.gender && typeof user.gender === 'string' && !watch('gender')) { // Only set if no current value
+        if (user.gender && typeof user.gender === 'string' && !watch('gender')) {
           console.log('Force setting gender after form reset:', user.gender);
           setValue('gender', user.gender, { shouldValidate: false });
         }
 
+        // Clear any validation errors that might have appeared during initialization
+        if (errors.nationality && user?.nationality?.id) {
+          console.log('Clearing nationality validation error after initialization');
+          trigger('nationality');
+        }
+
         console.log('Form initialized successfully');
-      }, 100);
+      }, 150);
     }
-  }, [user, reset, trigger, setValue, watch]);
+  }, [user, reset, trigger, setValue, watch, errors]);
 
-  // Additional effect to handle nationality when nationalities data loads after user data
+  // Handle nationality selection - similar to DestinationSelect pattern
   useEffect(() => {
-    if (user?.nationality?.id && nationalities && nationalities.length > 0 && initialLoadRef.current) {
-      const currentNationality = watch('nationality');
-      if (!currentNationality || currentNationality !== user.nationality.id) {
-        console.log('Setting nationality after nationalities loaded:', user.nationality.id);
-        setValue('nationality', user.nationality.id, { shouldValidate: true });
+    const nationalityId = watch('nationality');
+
+    if (nationalityId && nationalities && nationalities.length > 0) {
+      const found = nationalities.find(n => n.id === nationalityId);
+      if (found && (!selectedNationality || selectedNationality.id !== found.id)) {
+        console.log('Setting selected nationality from form value:', found);
+        setSelectedNationality(found);
       }
+    } else if (!nationalityId && selectedNationality) {
+      console.log('Clearing selected nationality');
+      setSelectedNationality(null);
     }
-  }, [nationalities, user?.nationality?.id, setValue, watch]);
+  }, [watch('nationality'), nationalities, selectedNationality]);
 
-  // Force set nationality after both user and nationalities are loaded
+  // Additional effect to handle nationality when user data loads but nationalities load later
   useEffect(() => {
-    if (user?.nationality?.id && nationalities && nationalities.length > 0) {
-      // Check if the nationality exists in the nationalities list
-      const nationalityExists = nationalities.find(n => n.id === user.nationality?.id);
-      if (nationalityExists && user.nationality) {
-        const currentValue = watch('nationality');
-        if (currentValue !== user.nationality.id) {
-          console.log('Force setting nationality:', user.nationality.id, 'Current:', currentValue);
-          setValue('nationality', user.nationality.id, { shouldValidate: false });
+    if (user?.nationality?.id && nationalities && nationalities.length > 0 && !selectedNationality) {
+      const found = nationalities.find(n => n.id === user.nationality?.id);
+      if (found) {
+        console.log('Setting nationality after nationalities loaded:', found);
+        setSelectedNationality(found);
+        // Also ensure the form value is set
+        const currentFormValue = watch('nationality');
+        if (currentFormValue !== found.id) {
+          console.log('Also setting form nationality value:', found.id);
+          setValue('nationality', found.id, { shouldValidate: false, shouldDirty: false });
         }
-      } else {
-        console.warn('User nationality not found in nationalities list:', user.nationality?.id);
       }
     }
-  }, [user?.nationality?.id, nationalities, setValue, watch]);
-
-  // Simplified gender effect - runs only once when form is first initialized
-  useEffect(() => {
-    if (user?.gender && typeof user.gender === 'string' && initialLoadRef.current) {
-      const currentGender = watch('gender');
-      if (!currentGender) { // Only set if there's no current value
-        console.log('Initial gender setting:', user.gender);
-        setValue('gender', user.gender, { shouldValidate: false });
-      }
-    }
-  }, [user?.gender, setValue, watch]);
-
-  // Additional delayed gender setting for first load issues - also only if no current value
-  useEffect(() => {
-    if (user?.gender && typeof user.gender === 'string' && initialLoadRef.current) {
-      const timeoutId = setTimeout(() => {
-        const currentGender = watch('gender');
-        if (!currentGender && user.gender && typeof user.gender === 'string') { // Only set if there's no current value (don't override user changes)
-          console.log('Delayed gender setting:', user.gender);
-          setValue('gender', user.gender as string, { shouldValidate: false });
-        }
-      }, 300); // Longer delay for first load
-
-      return () => clearTimeout(timeoutId);
-    }
-    return undefined;
-  }, [user?.gender, setValue, watch]);
+  }, [user?.nationality?.id, nationalities, selectedNationality, setValue, watch]);
 
   // Reset initialLoadRef when userId changes to allow form reset for new user
   useEffect(() => {
     initialLoadRef.current = false;
     setCurrentPhoneValue('');
+    setSelectedNationality(null);
   }, [userId]);
 
   const handlePhoneInputChange = (phone: string) => {
@@ -192,9 +180,27 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   }, [phoneFormValue]);
 
   // Filter nationalities based on search
-  const filteredNationalities = nationalities?.filter((nationality) =>
-    nationality.nationality.toLowerCase().includes(nationalitySearch.toLowerCase())
-  ) || [];
+  const filteredNationalities = React.useMemo(() => {
+    if (!nationalities) return [];
+
+    const searchTerm = debouncedNationalitySearch.toLowerCase();
+    const filtered = nationalities.filter((nationality) =>
+      nationality.nationality.toLowerCase().includes(searchTerm)
+    );
+
+    // Always show selected nationality at top if it exists and doesn't match search
+    if (selectedNationality && !filtered.find(n => n.id === selectedNationality.id)) {
+      return [selectedNationality, ...filtered];
+    }
+
+    // If selected nationality is in the filtered list, move it to the top
+    if (selectedNationality) {
+      const filteredWithoutSelected = filtered.filter(n => n.id !== selectedNationality.id);
+      return [selectedNationality, ...filteredWithoutSelected];
+    }
+
+    return filtered;
+  }, [nationalities, debouncedNationalitySearch, selectedNationality]);
 
   const onSubmit = async (data: any) => {
     console.log('Form validation errors:', errors);
@@ -363,46 +369,50 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
               name="nationality"
               control={control}
               render={({ field }) => {
-                console.log('Nationality Controller render:', {
-                  fieldValue: field.value,
-                  userNationality: user?.nationality?.id,
-                  nationalitiesCount: nationalities?.length || 0,
-                  nationalitiesLoaded: !!nationalities
-                });
+                const controlValue = selectedNationality ? selectedNationality.id : '';
 
                 return (
                   <Select
-                    value={field.value || ''}
+                    value={controlValue}
                     onValueChange={(value) => {
                       console.log('Nationality value changed:', value);
+                      const nationality = nationalities?.find(n => n.id === value);
+                      if (nationality) {
+                        setSelectedNationality(nationality);
+                      }
                       field.onChange(value);
-                      setIsNationalityOpen(false);
                       setNationalitySearch('');
                     }}
                     disabled={nationalitiesLoading}
-                    open={isNationalityOpen}
-                    onOpenChange={setIsNationalityOpen}
+                    onOpenChange={(open) => {
+                      if (open && searchInputRef.current) {
+                        setTimeout(() => {
+                          searchInputRef.current?.focus();
+                        }, 0);
+                      } else if (!open && searchInputRef.current) {
+                        searchInputRef.current.blur();
+                      }
+                    }}
                   >
                     <SelectTrigger className="h-14">
                       <SelectValue placeholder={t('components.table.fields.nationality') || 'Select nationality'}>
-                        {field.value ? (
-                          nationalities?.find(n => n.id === field.value)?.nationality || 'Unknown nationality'
-                        ) : (
-                          t('components.table.fields.nationality') || 'Select nationality'
-                        )}
+                        {selectedNationality ? selectedNationality.nationality : (t('components.table.fields.nationality') || 'Select nationality')}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <div className="sticky top-[-4px] z-10 bg-white px-2 pt-2" onMouseDown={(e) => e.preventDefault()}>
+                      <div className="p-2">
                         <input
+                          ref={searchInputRef}
                           type="text"
                           placeholder={t('components.table.fields.search') || 'Search nationality...'}
                           value={nationalitySearch}
-                          onChange={(e) => setNationalitySearch(e.target.value)}
-                          className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                          onMouseDown={(e) => e.stopPropagation()}
+                          onChange={(e) => {
+                            setNationalitySearch(e.target.value);
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
                           onKeyDown={(e) => e.stopPropagation()}
-                          autoFocus
+                          className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
                         />
                       </div>
                       {filteredNationalities.length > 0 ? (
