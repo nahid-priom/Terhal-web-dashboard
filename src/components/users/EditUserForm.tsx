@@ -54,15 +54,15 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   } = useForm({
     resolver: yupResolver(EditUserSchema(t)),
     defaultValues: {
-      firstName: user?.firstName || '',
-      lastName: user?.lastName || '',
-      agencyName: user?.agencyName || '',
-      email: user?.email || '',
-      phone: user?.phone,
-      nationality: user?.nationality?.id || '',
-      gender: user?.gender || '',
-      description: user?.description || '',
-      birthdate: user?.birthdate ? new Date(user.birthdate) : null,
+      firstName: '',
+      lastName: '',
+      agencyName: '',
+      email: '',
+      phone: '',
+      nationality: '',
+      gender: '',
+      description: '',
+      birthdate: null,
     },
   });
 
@@ -83,7 +83,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
   useEffect(() => {
     if (user && !initialLoadRef.current) {
       initialLoadRef.current = true;
-      reset({
+      const formData = {
         firstName: user?.firstName || '',
         lastName: user?.lastName || '',
         agencyName: user?.agencyName || '',
@@ -93,11 +93,18 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
         gender: user?.gender || '',
         description: user?.description || '',
         birthdate: user?.birthdate ? new Date(user.birthdate) : null,
-      }, { keepErrors: false, keepDirty: false, keepTouched: false });
+      };
+
+      reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
       trigger();
-      setCurrentPhoneValue(user?.phone);
+      setCurrentPhoneValue(user?.phone || '');
     }
   }, [user, reset, trigger]);
+
+  // Reset initialLoadRef when userId changes to allow form reset for new user
+  useEffect(() => {
+    initialLoadRef.current = false;
+  }, [userId]);
 
   const handlePhoneInputChange = (phone: string) => {
     // Only update if value has changed to prevent infinite loops
@@ -295,7 +302,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
               onOpenChange={setIsNationalityOpen}
             >
               <SelectTrigger className="h-14">
-                <SelectValue />
+                <SelectValue placeholder={t('components.table.fields.nationality') || 'Select nationality'} />
               </SelectTrigger>
               <SelectContent>
                 <div className="p-2" onMouseDown={(e) => e.preventDefault()}>
