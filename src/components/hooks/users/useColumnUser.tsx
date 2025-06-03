@@ -63,6 +63,15 @@ export default function useUserColumns({ locale }: UseUserColumnsProps) {
                 enableSorting: true,
             },
             {
+                accessorKey: "nationality",
+                header: t("components.table.fields.nationality"),
+                enableSorting: true,
+                cell: ({ row }) => {
+                    const nationality = row.original.nationality;
+                    return <span>{nationality?.name?.replace(/_/g, ' ')}</span>;
+                }
+            },
+            {
                 accessorKey: "role",
                 header: t("components.table.fields.role"),
                 enableSorting: true,

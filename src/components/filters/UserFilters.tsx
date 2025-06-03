@@ -30,7 +30,7 @@ const UserFilters: React.FC<UserFiltersProps> = ({
     const nationalityOptions = Object.entries(Nationality).map(([key, value]) => ({
         id: value,
         name: key.replace(/_/g, ' '),
-        value,
+        value: value,
     }));
 
     // Convert Role enum to array of objects for dropdown
