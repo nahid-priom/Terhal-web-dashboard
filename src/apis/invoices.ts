@@ -375,4 +375,13 @@ export default class Invoices {
   async remove(id: string) {
     return this.axiosInstance.delete(`/invoices/${id}`);
   }
+
+  async exportExcel(payload: IInvoiceListPayload) {
+    return this.axiosInstance.post('/invoices/export/excel', payload, {
+      headers: {
+        accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      },
+      responseType: 'blob',
+    });
+  }
 }
