@@ -61,7 +61,8 @@
         "saving": "يتم حفظ...",
         "uploading": "يتم رفع...",
         "deleting": "يتم حذف...",
-        "loading" :"جارٍ التحميل..."
+        "loading" :"جارٍ التحميل...",
+        "export_to_excel" : "تصدير إلى إكسل"
       },
       "statuses": {
         "success": "ناجح",

@@ -61,7 +61,8 @@
         "saving": "Saving...",
         "uploading": "Uploading...",
         "deleting": "Deleting...",
-        "loading" : "Loading..."
+        "loading" : "Loading...",
+        "export_to_excel" : "Export to Excel"
       },
       "statuses": {
         "success": "Success",
