@@ -126,8 +126,14 @@ export default function EditAgencySubscriptionsForm({
               >
                 {t("common.buttons.cancel")}
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {t("common.buttons.edit")}
+              <Button
+                type="submit"
+                disabled={isLoading || updateSubscription.isPending}
+              >
+                {isLoading || updateSubscription.isPending
+                  ? t("common.buttons.saving") || "Saving..."
+                  : t("common.buttons.save")
+                }
               </Button>
             </div>
           </div>

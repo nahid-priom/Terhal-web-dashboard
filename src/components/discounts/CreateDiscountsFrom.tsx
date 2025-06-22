@@ -76,6 +76,7 @@ export default function CreateDiscountForm(props: any) {
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={createDiscount.isPending}
                   onClick={() => router.push(`/${locale}/panel/discounts`)}
                 >
                   {t("common.buttons.cancel")}
@@ -84,8 +85,9 @@ export default function CreateDiscountForm(props: any) {
                   type="submit"
                   variant="default"
                   size="default"
+                  disabled={createDiscount.isPending}
                 >
-                  {t('common.buttons.create')}
+                  {createDiscount.isPending ? t('common.buttons.creating') : t('common.buttons.create')}
                 </Button>
               </div>
             </div>

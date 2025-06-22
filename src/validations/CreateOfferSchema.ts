@@ -36,41 +36,73 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     airlineCode: Yup.string().optional(),
     returnAirlineCode: Yup.string().optional(),
     servicesIncluded: Yup.object().optional().shape({
-      flights: Yup.array().of(
-        Yup.object().shape({
-          id: Yup.string().optional(),
-          flightId: Yup.string().optional(),
-          flightNumber: Yup.string().optional(),
-          class: Yup.string().optional(),
-          carryOnIncluded: Yup.boolean().optional(),
-          baggageIncluded: Yup.boolean().optional(),
-          nonExchangeable: Yup.boolean().optional(),
-          nonRefundable: Yup.boolean().optional(),
-          flightType: Yup.string().optional(),
-          segments: Yup.array().of(
-            Yup.object().shape({
-              segmentNumber: Yup.number().optional(),
-              flightNumber: Yup.string().optional(),
-              airline: Yup.string().optional(),
-              luggageKG: Yup.number().optional(),
-              from: Yup.object().shape({
-                city: Yup.string().optional(),
-                date: Yup.string().optional(),
-                hour: Yup.string().optional(),
+      flights: Yup.array()
+        .of(
+          Yup.object().shape({
+            id: Yup.string().optional(),
+            flightId: Yup.string().optional(),
+            flightNumber: Yup.string().optional(),
+            class: Yup.string().optional(),
+            carryOnIncluded: Yup.boolean().optional(),
+            baggageIncluded: Yup.boolean().optional(),
+            nonExchangeable: Yup.boolean().optional(),
+            nonRefundable: Yup.boolean().optional(),
+            flightType: Yup.string().optional(),
+            segments: Yup.array().of(
+              Yup.object().shape({
+                segmentNumber: Yup.number().optional(),
+                flightNumber: Yup.string().optional(),
+                airline: Yup.string().optional(),
+                luggageKG: Yup.number().optional(),
+                from: Yup.object().shape({
+                  city: Yup.string().optional(),
+                  date: Yup.string().optional(),
+                  hour: Yup.string().optional(),
+                }),
+                to: Yup.object().shape({
+                  city: Yup.string().optional(),
+                  date: Yup.string().optional(),
+                  hour: Yup.string().optional(),
+                }),
+                durationMinutes: Yup.number().optional(),
+                class: Yup.string().optional(),
               }),
-              to: Yup.object().shape({
-                city: Yup.string().optional(),
-                date: Yup.string().optional(),
-                hour: Yup.string().optional(),
-              }),
-              durationMinutes: Yup.number().optional(),
-              class: Yup.string().optional(),
+            ),
+          }),
+        )
+        .when('offerType', {
+          is: (offerType: string) => offerType === 'fullPackage' || offerType === 'flightOnly',
+          then: (schema) => schema
+            .min(1, v('validationMessages.atLeastOneFlightRequired'))
+            .test('departure-flight-required', v('validationMessages.departureFlightRequired'), function(flights) {
+              if (!flights || flights.length === 0) {
+                return this.createError({
+                  message: v('validationMessages.departureFlightRequired'),
+                });
+              }
+              
+              // Check if there's at least one departure flight
+              const hasDepartureFlight = flights.some((flight: any) => 
+                flight && (flight.flightType === 'departure' || !flight.flightType)
+              );
+              
+              if (!hasDepartureFlight) {
+                return this.createError({
+                  message: v('validationMessages.departureFlightRequired'),
+                });
+              }
+              
+              return true;
             }),
-          ),
+          otherwise: (schema) => schema.optional(),
         }),
-      ),
       hotel: Yup.object().shape({
-        data: Yup.string().optional(),
+        data: Yup.string()
+          .when('offerType', {
+            is: (offerType: string) => offerType === 'fullPackage' || offerType === 'hotelOnly',
+            then: (schema) => schema.required(v('validationMessages.hotelRequired')),
+            otherwise: (schema) => schema.optional(),
+          }),
         room: Yup.object().optional(),
       }),
     }),

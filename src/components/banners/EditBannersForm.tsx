@@ -157,9 +157,12 @@ export default function UpdateBannersForm({ bannerId, locale }: UpdateBannersFor
             </Button>
             <Button
               type="submit"
-              disabled={isUploading}
+              disabled={isUploading || updateBanner.updateBanner.isPending}
             >
-              {t('common.buttons.update')}
+              {isUploading || updateBanner.updateBanner.isPending
+                ? t('common.buttons.saving') || "Saving..."
+                : t('common.buttons.save')
+              }
             </Button>
           </div>
         </div>

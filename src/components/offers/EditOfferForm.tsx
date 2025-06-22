@@ -1,6 +1,5 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
@@ -41,7 +40,7 @@ const MAX_FILE_SIZE_MB = 2;
 
 export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { data: offer } = useOffer(offerId);
-  const { mutateAsync: updateOffer } = useUpdateOffer();
+  const { mutateAsync: updateOffer, isPending: isUpdatingOffer } = useUpdateOffer();
   const router = useRouter();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
@@ -75,6 +74,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
 
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
+
+  // Comprehensive loading state for submit button
+  const isFormSubmitting = isUpdatingOffer || uploadLoading || flightLoading || returnFlightLoading || isHotelSearchLoading;
 
   const packageOptions = useMemo(() => [
     { value: 'fullPackage', label: t('components.table.fields.full_package') },
@@ -284,10 +286,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer.from) {
         didSearchRef.current.from = true;
         getCities('from', '', { ...offer.from, labelFr: offer.from.label });
+        // Set from city label with country name for display only
+        const fromCityLabel = locale === 'ar' ? offer.from.labelAr : offer.from.label;
+        const fromCountryLabel = locale === 'ar' ? offer.from.country?.labelAr : offer.from.country?.label;
+        setFromCityLabel(`${fromCityLabel} ${fromCountryLabel}`);
       }
       if (offer.to) {
         didSearchRef.current.to = true;
         getCities('to', '', { ...offer.to, labelFr: offer.to.label });
+        // Set to city label with country name for display only
+        const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
+        const toCountryLabel = locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
+        setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
       }
       if (offer?.images) {
         setImages(offer.images);
@@ -295,9 +305,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.imagesId) {
         setImagesId(offer.imagesId);
       }
-
-      setFromCityLabel(offer?.from?.label || '');
-      setToCityLabel(offer?.to?.label || '');
     }
   }, [offer]);
 
@@ -868,7 +875,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/offers/${offer.id}`)}>
                 {t('common.buttons.cancel')}
               </Button>
-              <Button type="submit" onClick={() => {
+              <Button type="submit" disabled={isFormSubmitting} onClick={() => {
                 if (Object.keys(form.formState.errors).length > 0) {
                   console.log('Form has validation errors!', form);
                   const errorMessages = Object.entries(form.formState.errors)
@@ -883,8 +890,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   });
                 }
               }}>
-                <Check />
-                {t('common.buttons.save')}
+                {isFormSubmitting ? (uploadLoading ? t('common.buttons.uploading') : t('common.buttons.saving')) : t('common.buttons.save')}
               </Button>
             </div>
           </div>

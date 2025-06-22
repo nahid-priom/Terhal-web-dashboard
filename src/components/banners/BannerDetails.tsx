@@ -86,6 +86,7 @@ export default function BannerDetails({
                 <Switch
                   checked={banner?.visibility}
                   onCheckedChange={handleUpdateStatus}
+                  disabled={updateBanner.updateBanner.isPending}
                 />
                 {banner?.visibility
                   ? t("common.buttons.active")

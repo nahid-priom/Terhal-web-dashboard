@@ -16,6 +16,9 @@ export interface UserListDataSchema {
   username: string;
   email: string;
   agencyName: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
   role: string;
   status: string;
   avatar: {
@@ -24,6 +27,9 @@ export interface UserListDataSchema {
   createdAt: string;
   offerCount: number;
   latestSubscriptionStatus: string;
+  nationality?: {
+    name: string;
+  };
 }
 
 export interface IGetUserListResp {

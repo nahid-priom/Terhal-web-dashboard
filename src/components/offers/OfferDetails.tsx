@@ -42,10 +42,11 @@ export default function OfferDetails({
 }) {
   const { data: offer, isLoading: offerLoading } = useOffer(offerId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
-  const { mutate: removeOffer } = useRemoveOffer();
+  const { mutate: removeOffer, isPending: isDeleting } = useRemoveOffer();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const t = useTranslations("translations");
   const { data: permissions } = useCurrentUserAgencyPermissions({
     enabled: role === "agency"
@@ -69,10 +70,21 @@ export default function OfferDetails({
       return;
     }
 
-    await updateOffer({
-      id: offerId,
-      data: { status: offer.status === "active" ? "deactive" : "active" },
-    });
+    setIsUpdatingStatus(true);
+    try {
+      await updateOffer({
+        id: offerId,
+        data: { status: offer.status === "active" ? "deactive" : "active" },
+      });
+    } catch (error) {
+      console.error("Error updating offer status:", error);
+      toast({
+        variant: "error",
+        description: "Error updating offer status",
+      });
+    } finally {
+      setIsUpdatingStatus(false);
+    }
   };
 
   const handleDeleteOffer = () => {
@@ -133,7 +145,7 @@ export default function OfferDetails({
             )}
 
             <DialogTrigger>
-              <Button variant="dangerOutline" disabled={offerLoading}>
+              <Button variant="dangerOutline" disabled={offerLoading || isDeleting}>
                 <TrashIcon borderColor="#F04438" />
                 {t("common.buttons.delete")}
               </Button>
@@ -148,6 +160,7 @@ export default function OfferDetails({
                 <Switch
                   checked={offer?.status === "active"}
                   onCheckedChange={handleStatusToggle}
+                  disabled={isUpdatingStatus}
                 />
               </Button>
             ) : (
@@ -157,7 +170,7 @@ export default function OfferDetails({
                   : t("common.buttons.deactive")}
                 <Switch
                   checked={offer?.status === "active"}
-
+                  disabled={isUpdatingStatus}
                 />
               </Button>
             )}
@@ -558,8 +571,9 @@ export default function OfferDetails({
                   onClick={handleDeleteOffer}
                   variant="dangerOutline"
                   className="w-full"
+                  disabled={isDeleting}
                 >
-                  {t("common.buttons.delete")}
+                  {isDeleting ? t("common.buttons.deleting") : t("common.buttons.delete")}
                 </Button>
               </DialogClose>
               <DialogClose className="w-full">

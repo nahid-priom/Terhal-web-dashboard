@@ -23,6 +23,7 @@ export default function useOfferColumns(locale: string) {
   const updateOffer = useUpdateOffer();
   const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
   const [role, setRole] = useState<string>("agency");
+  const [updatingOfferId, setUpdatingOfferId] = useState<string | null>(null);
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role") || "agency";
@@ -140,6 +141,8 @@ export default function useOfferColumns(locale: string) {
                   const newStatus =
                     row.original.status === "active" ? "deactive" : "active";
 
+                  setUpdatingOfferId(row.original.id);
+
                   await updateOffer.mutateAsync({
                     id: row.original.id,
                     data: { status: newStatus },
@@ -148,8 +151,11 @@ export default function useOfferColumns(locale: string) {
                   offersQuery.refetch();
                 } catch (error: any) {
                   console.error("Error updating offer status:", error);
+                } finally {
+                  setUpdatingOfferId(null);
                 }
               }}
+              disabled={updatingOfferId === row.original.id}
             />
           ),
           enableSorting: false,
@@ -243,6 +249,7 @@ export default function useOfferColumns(locale: string) {
       removeTrend,
       removeNewly,
       role,
+      updatingOfferId,
     ]
   );
 

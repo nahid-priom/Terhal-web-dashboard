@@ -55,7 +55,14 @@
         "mark_as_responded" : "Mark as Responded",
         "mark_all_as_seen" : "Mark All as Seen",
         "countinue": "Countinue",
-        "back": "Back"
+        "back": "Back",
+        "click_to_upload_icon": "Click to upload icon",
+        "creating": "Creating...",
+        "saving": "Saving...",
+        "uploading": "Uploading...",
+        "deleting": "Deleting...",
+        "loading" : "Loading...",
+        "export_to_excel" : "Export to Excel"
       },
       "statuses": {
         "success": "Success",
@@ -104,7 +111,9 @@
         "eSIM_label": "eSIM Requests",
         "discounts_label": "Discounts",
         "banners_label": "Banners",
-        "notifications_label": "Notifications"
+        "notifications_label": "Notifications",
+        "users_label": "Users Management",
+        "categories_label": "Categories"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -225,6 +234,17 @@
         "add_banner": "Add Banner",
         "edit_banner": "Edit Banner",
         "banner_detail": "Banner Detail"
+      },
+      "user": {
+        "user_detail": "User Detail",
+        "edit_user": "Edit User"
+      },
+      "categories": {
+        "title": "Categories",
+        "add_category": "Add Category",
+        "edit_category": "Edit Category",
+        "category_detail": "Category Detail",
+        "category_icon": "Category Icon"
       }
     },
     "components": {
@@ -379,6 +399,8 @@
           "invoiceID" : "Invoice ID",
           "invoice" : "Invoice",
           "fullName" : "Full Name",
+          "firstName": "First Name",
+          "lastName": "Last Name",
           "birthDate" : "Date Of Birth",
           "passportNumber" : "Passport Number",
           "expirationDate" : "Expiration Date",
@@ -446,6 +468,7 @@
           "see_less": "See less",
           "see_more": "See more",
           "hotels": "Hotels",
+          "search": "Search",
           "search_by_name": "Search by Name",
           "hide_search": "Hide Search",
           "show_hotels": "Show Hotels",
@@ -496,7 +519,37 @@
           "notifications": "Notifications",
           "title": "Title",
           "mark_as_seen": "Mark as Seen",
-          "mark_all_as_seen": "Mark All as Seen"
+          "mark_all_as_seen": "Mark All as Seen",
+          "users": "Users",
+          "role": "Role",
+          "gender": "Gender",
+          "nationality": "Nationality",
+          "categories": "Categories",
+          "new_category": "New Category",
+          "icon": "Icon",
+          "genders": {
+            "all": "All",
+            "male": "Male",
+            "female": "Female",
+            "other": "Other",
+            "prefer_not_to_say": "Prefer to not say"
+          },
+          "roles": {
+            "all": "All",
+            "user": "User",
+            "agency": "Agency",
+            "admin": "Admin",
+            "accountant": "Accountant"
+          },
+          "nationalities": {
+            "all": "All",
+            "kuwaiti": "Kuwaiti",
+            "other": "Other"
+          },
+          "select_gender": "Select Gender",
+          "select_nationality": "Select Nationality",
+          "select_role": "Select Role",
+          "birthdate": "Birthdate"
         },
         "emptyMessage": "No data available",
         "status": {
@@ -600,8 +653,18 @@
       "urlIsRequired": "URL is required",
       "visibilityIsRequired": "Visibility is required",
       "nameArIsRequired": "Name Ar is required",
-      "nameEnIsRequired": "Name En is required"
-      
+      "nameEnIsRequired": "Name En is required",
+      "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
+      "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)",
+      "iconIsRequired": "Icon is required",
+      "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB",
+      "atLeastOneFlightRequired": "At least one flight is required",
+      "departureFlightRequired": "Departure flight is required",
+      "hotelRequired": "Hotel is required",
+      "validPhoneNumber": "Valid phone number",
+      "invalidPhoneNumberText": "Please enter a valid phone number for the selected country",
+      "nationalityIsRequired": "Nationality is required",
+      "genderIsRequired": "Gender is required"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

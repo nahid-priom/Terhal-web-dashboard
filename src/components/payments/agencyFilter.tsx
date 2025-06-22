@@ -7,10 +7,10 @@ import React, { useState } from 'react';
 import { Button } from '@/components/common/button';
 import { useAgencies } from '@/components/hooks/agencies';
 import AgencySelect from '@/components/payments/AgencySelect';
-import { UserListDataSchema } from '@/components/hooks/employees/useEmployee';
+import { IAgencySchema } from '@/apis/users';
 
-// Transform UserListDataSchema to Agency format
-const transformToAgency = (agency: UserListDataSchema) => ({
+// Transform IAgencySchema to Agency format
+const transformToAgency = (agency: IAgencySchema) => ({
   ...agency,
   avatar: agency.avatar?.filePath || ''
 });

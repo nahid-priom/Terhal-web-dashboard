@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import {
   Agencies,
   Banner,
+  Category,
   Discount,
   Dollar,
   ESIM,
@@ -19,6 +20,7 @@ import {
   Offer,
   Request,
   Settings,
+  User,
 } from "@/components/icons";
 import useAuthStore from "@/store/authStore";
 
@@ -112,12 +114,18 @@ export function AppSidebar(props: { params: { locale: any } }) {
       url: `/${props.params.locale}/panel/banners`,
       icon: Banner,
     },
-    // {
-    //   access: ["agency"],
-    //   title: t("common.sidebar.notifications_label"),
-    //   url: `/${props.params.locale}/panel/notifications`,
-    //   icon: NotificationStatus,
-    // },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.users_label"),
+      url: `/${props.params.locale}/panel/users`,
+      icon: User,
+    },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.categories_label"),
+      url: `/${props.params.locale}/panel/categories`,
+      icon: Category,
+    },
   ];
 
   return (

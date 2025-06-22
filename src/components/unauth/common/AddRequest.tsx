@@ -149,9 +149,8 @@ export default function AddRequests({ locale }: { locale: string }) {
               ].map(({ type, label, Icon }) => (
                 <div
                   key={type}
-                  className={`flex cursor-pointer items-center gap-2 rounded-full p-2 ${
-                    selectedBookingType === type ? 'bg-[#5F9AA5] text-white' : 'bg-[#F6F6F6] text-[#5D5D5D]'
-                  }`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-full p-2 ${selectedBookingType === type ? 'bg-[#5F9AA5] text-white' : 'bg-[#F6F6F6] text-[#5D5D5D]'
+                    }`}
                   onClick={() => handleBookingTypeSelect(type)}
                 >
                   <div
@@ -197,9 +196,8 @@ export default function AddRequests({ locale }: { locale: string }) {
 
             <div className="flex gap-3">
               <div
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 ${
-                  dateActiveTab === 'not-yet' ? 'bg-[#5F9AA5] text-white' : 'bg-[#F6F6F6] text-[#5D5D5D]'
-                }`}
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 ${dateActiveTab === 'not-yet' ? 'bg-[#5F9AA5] text-white' : 'bg-[#F6F6F6] text-[#5D5D5D]'
+                  }`}
                 onClick={() => handleDateTabChange('not-yet')}
               >
                 <div className="text-base font-normal">
@@ -208,9 +206,8 @@ export default function AddRequests({ locale }: { locale: string }) {
               </div>
 
               <div
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 ${
-                  dateActiveTab === 'selectDate' ? 'bg-[#5F9AA5] text-white' : 'bg-[#F6F6F6] text-[#5D5D5D]'
-                }`}
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 ${dateActiveTab === 'selectDate' ? 'bg-[#5F9AA5] text-white' : 'bg-[#F6F6F6] text-[#5D5D5D]'
+                  }`}
                 onClick={() => handleDateTabChange('selectDate')}
               >
                 <div className="text-base font-normal">
@@ -262,9 +259,8 @@ export default function AddRequests({ locale }: { locale: string }) {
               {(['adults', 'children', 'infants'] as TravelerType[]).map((type, index) => (
                 <div
                   key={type}
-                  className={`flex items-center justify-between ${
-                    index < 2 ? 'border-b border-[#F6F6F6]' : ''
-                  } py-4`}
+                  className={`flex items-center justify-between ${index < 2 ? 'border-b border-[#F6F6F6]' : ''
+                    } py-4`}
                 >
                   <div>
                     <div className="text-lg font-medium text-[#3D3D3D]">
@@ -505,88 +501,88 @@ export default function AddRequests({ locale }: { locale: string }) {
     <>
       {stepper === true
         ? (
-            <div>
-              <div className="bg-[#F6F6F6]">
-                <div className="flex justify-end p-4">
-                  <div
-                    className="flex w-fit items-center justify-between gap-2 rounded-full border border-[#5F9AA5] bg-[#F2F9F9] py-1 pl-4 pr-1 drop-shadow-[0px_0px_0px_4px_rgba(95,154,165,0.2)]"
-                  >
-                    <div className="text-sm font-medium text-[#353535]">
-                      Online Agencies
-                    </div>
-
-                    <div className="flex size-8 items-center justify-center rounded-full border border-[#F2F9F9] bg-[#DDEDF0] text-xxs font-medium text-[#5F9AA5]">
-                      20 +
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-t-xl bg-white px-4 pb-4 pt-6">
-                  <div>
-                    {mode?.title && (
-                      <div className="mb-2 text-sm font-normal uppercase text-[#5F9AA5]">
-                        {mode.title}
-                      </div>
-                    )}
-                    {mode?.progress && (
-                      <div className="h-1.5 w-[160px] rounded-full bg-[#E7E7E7]">
-                        <div
-                          className={`h-full rounded-full bg-[#5F9AA5] ${mode.progress}`}
-                        >
-                        </div>
-                      </div>
-                    )}
+          <div>
+            <div className="bg-[#F6F6F6]">
+              <div className="flex justify-end p-4">
+                <div
+                  className="flex w-fit items-center justify-between gap-2 rounded-full border border-[#5F9AA5] bg-[#F2F9F9] py-1 pl-4 pr-1 drop-shadow-[0px_0px_0px_4px_rgba(95,154,165,0.2)]"
+                >
+                  <div className="text-sm font-medium text-[#353535]">
+                    Online Agencies
                   </div>
 
-                  <Form {...form}>
-                    <form
-                      className="w-full space-y-8"
-                      // onSubmit={form.handleSubmit(
-                      //     onSubmit,
-                      // )}
-                    >
-                      <ModePreview mode={mode?.level} form={form} />
-                    </form>
-                  </Form>
+                  <div className="flex size-8 items-center justify-center rounded-full border border-[#F2F9F9] bg-[#DDEDF0] text-xxs font-medium text-[#5F9AA5]">
+                    20 +
+                  </div>
                 </div>
               </div>
+
+              <div className="rounded-t-xl bg-white px-4 pb-4 pt-6">
+                <div>
+                  {mode?.title && (
+                    <div className="mb-2 text-sm font-normal uppercase text-[#5F9AA5]">
+                      {mode.title}
+                    </div>
+                  )}
+                  {mode?.progress && (
+                    <div className="h-1.5 w-[160px] rounded-full bg-[#E7E7E7]">
+                      <div
+                        className={`h-full rounded-full bg-[#5F9AA5] ${mode.progress}`}
+                      >
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <Form {...form}>
+                  <form
+                    className="w-full space-y-8"
+                  // onSubmit={form.handleSubmit(
+                  //     onSubmit,
+                  // )}
+                  >
+                    <ModePreview mode={mode?.level} form={form} />
+                  </form>
+                </Form>
+              </div>
             </div>
-          )
+          </div>
+        )
         : (
-            <div className="flex h-[calc(100vh-100px)] flex-col justify-between bg-white p-4">
-              <div>
-                <div className="mx-auto my-8 w-fit">
-                  <AddRequest />
-                </div>
-                <div className="text-center text-4xl font-normal text-[#353535]">
-                  Your request has been successfully submitted!
-                </div>
-                <div className="text-center text-sm text-[#888888]">
-                  Thank you for submitting your request. The available travel agencies will review your requirements
-                  and send suitable offers soon.
-                </div>
+          <div className="flex h-[calc(100vh-100px)] flex-col justify-between bg-white p-4">
+            <div>
+              <div className="mx-auto my-8 w-fit">
+                <AddRequest />
               </div>
-
-              <div className="flex flex-col gap-3">
-                <Button
-                  type="submit"
-                  className=" h-14 w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
-                >
-                  View Request
-                </Button>
-
-                <Link
-                  href="/"
-                >
-                  <div
-                    className=" flex h-14 w-full items-center justify-center rounded-[12px] border-[#E7E7E7] bg-[#F6F6F6] text-[16px] font-[600] text-[#5D5D5D]"
-                  >
-                    Go Home
-                  </div>
-                </Link>
+              <div className="text-center text-4xl font-normal text-[#353535]">
+                Your request has been successfully submitted!
+              </div>
+              <div className="text-center text-sm text-[#888888]">
+                Thank you for submitting your request. The available travel agencies will review your requirements
+                and send suitable offers soon.
               </div>
             </div>
-          )}
+
+            <div className="flex flex-col gap-3">
+              <Button
+                type="submit"
+                className=" h-14 w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+              >
+                View Request
+              </Button>
+
+              <Link
+                href="/"
+              >
+                <div
+                  className=" flex h-14 w-full items-center justify-center rounded-[12px] border-[#E7E7E7] bg-[#F6F6F6] text-[16px] font-[600] text-[#5D5D5D]"
+                >
+                  Go Home
+                </div>
+              </Link>
+            </div>
+          </div>
+        )}
     </>
   );
 };
@@ -643,14 +639,16 @@ function DestinationSelect({
                   const selectedCity = cities.find(city => city.code === value);
                   if (selectedCity) {
                     form.setValue(name, selectedCity.id);
-                    onCitySelect?.(locale === 'ar' ? selectedCity.labelAr : selectedCity.label); // Update state
+                    // Update state with both city and country names
+                    const cityLabel = locale === 'ar' ? selectedCity.labelAr : selectedCity.label;
+                    const countryLabel = locale === 'ar' ? selectedCity.country.labelAr : selectedCity.country.label;
+                    onCitySelect?.(`${cityLabel} – ${countryLabel}`);
                   }
                 }}
                 defaultValue={field.value || ''}
               >
-                <SelectTrigger className={`h-14 ${
-                  error ? 'border-red-500 focus:ring-red-500' : ''
-                }`}
+                <SelectTrigger className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
+                  }`}
                 >
                   <SelectValue placeholder={t('common.buttons.search')} />
                 </SelectTrigger>
@@ -669,11 +667,9 @@ function DestinationSelect({
                   {/* Filtered cities */}
                   {cities.map(city => (
                     <SelectItem key={city.id} value={city.code}>
-                      {' '}
                       {locale === 'ar' ? city.labelAr : city.label}
-                      <span> - </span>
+                      {' – '}
                       {locale === 'ar' ? city.country.labelAr : city.country.label}
-                      {' '}
                     </SelectItem>
                   ))}
                 </SelectContent>

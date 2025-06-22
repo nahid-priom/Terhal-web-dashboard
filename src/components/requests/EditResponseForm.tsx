@@ -1,6 +1,5 @@
 "use client";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
@@ -59,6 +58,7 @@ export default function EditResponseForm({
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
   const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const hotelSearch = useHotelSearchBooking();
 
   const t = useTranslations("translations");
@@ -549,43 +549,55 @@ export default function EditResponseForm({
       return;
     }
 
-    const { offerType, servicesIncluded } = data;
+    setIsSubmitting(true);
 
-    // Clean up payload based on offer type
-    if (offerType === "flightOnly") {
-      delete servicesIncluded.hotel;
-    } else if (offerType === "hotelOnly") {
-      delete servicesIncluded.flights;
-    }
+    try {
+      const { offerType, servicesIncluded } = data;
 
-    if (data.price) {
-      delete (data.price as Partial<typeof data.price>).adult;
-      delete (data.price as Partial<typeof data.price>).children;
-      delete (data.price as Partial<typeof data.price>).infant;
-
-      // Check if price object is now empty
-      if (Object.keys(data.price).length === 0) {
-        (data as Partial<typeof data>).price = undefined;
+      // Clean up payload based on offer type
+      if (offerType === "flightOnly") {
+        delete servicesIncluded.hotel;
+      } else if (offerType === "hotelOnly") {
+        delete servicesIncluded.flights;
       }
+
+      if (data.price) {
+        delete (data.price as Partial<typeof data.price>).adult;
+        delete (data.price as Partial<typeof data.price>).children;
+        delete (data.price as Partial<typeof data.price>).infant;
+
+        // Check if price object is now empty
+        if (Object.keys(data.price).length === 0) {
+          (data as Partial<typeof data>).price = undefined;
+        }
+      }
+
+      const updatedServicesIncluded = {
+        ...servicesIncluded,
+        flights: servicesIncluded?.flights?.map((f: any) => f.id),
+      };
+
+      const { ...rest } = {
+        ...data,
+        servicesIncluded: updatedServicesIncluded,
+      };
+
+      const payload = {
+        ...rest,
+        request: requestId,
+      };
+      await updateOffer({ id: offer?.id, data: payload });
+
+      router.push(`/${locale}/panel/requests/${requestId}`);
+    } catch (error) {
+      console.error("Error updating offer:", error);
+      toast({
+        variant: "error",
+        description: "Error updating offer. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const updatedServicesIncluded = {
-      ...servicesIncluded,
-      flights: servicesIncluded?.flights?.map((f: any) => f.id),
-    };
-
-    const { ...rest } = {
-      ...data,
-      servicesIncluded: updatedServicesIncluded,
-    };
-
-    const payload = {
-      ...rest,
-      request: requestId,
-    };
-    await updateOffer({ id: offer?.id, data: payload });
-
-    router.push(`/${locale}/panel/requests/${requestId}`);
   };
 
   // Add hotel search function
@@ -608,10 +620,19 @@ export default function EditResponseForm({
 
     setIsHotelSearchLoading(true);
 
+    // Get the country label from the offer data
+    const countryLabel = offer?.to?.country?.label || '';
+    const cityName = offer?.to?.label || '';
+
+    // Combine city name, country label and search query if provided
+    const finalSearchQuery = searchQuery
+      ? `${cityName} ${countryLabel} ${searchQuery}`
+      : `${cityName} ${countryLabel}`;
+
     const payload = {
       arrival_date: dateFormatter(offer.startDate as unknown as Date),
       departure_date: dateFormatter(offer.endDate as unknown as Date),
-      searchQuery: searchQuery || "",
+      searchQuery: finalSearchQuery,
       page: page || 1,
     };
 
@@ -669,9 +690,8 @@ export default function EditResponseForm({
               >
                 <p>{t("common.buttons.cancel")}</p>
               </Button>
-              <Button type="submit">
-                <Check />
-                <p>{t("common.buttons.save")}</p>
+              <Button type="submit" disabled={isSubmitting}>
+                <p>{isSubmitting ? t("common.buttons.saving") || "Saving..." : t("common.buttons.save")}</p>
               </Button>
             </div>
           </div>

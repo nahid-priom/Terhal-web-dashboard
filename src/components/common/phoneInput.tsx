@@ -7,6 +7,7 @@ import {
   validatePhoneNumber,
   parsePhoneNumber
 } from '@/utils/phoneValidation';
+import { useTranslations } from 'next-intl';
 
 interface PhoneInputProps {
   value: string;
@@ -232,6 +233,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     return undefined; // Explicitly return undefined when no cleanup is needed
   }, [isOpen, searchQuery]); // Re-run when searchQuery changes too
 
+  const t = useTranslations('translations');
   return (
     <div className="flex flex-col w-full">
       <div className={`flex w-full items-center overflow-hidden rounded-xl border ${errorMessage ? 'border-red-500' : 'border-[#5F9AA5]'
@@ -360,7 +362,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
           ? 'text-green-500' : 'text-amber-600'
           }`}>
           {validatePhoneNumber(prefix + subscriber, selectedCountry)
-            ? 'Valid phone number' : 'Please enter a valid phone number for the selected country'}
+            ? t('validationMessages.validPhoneNumber') : t('validationMessages.invalidPhoneNumberText')}
         </div>
       )}
     </div>

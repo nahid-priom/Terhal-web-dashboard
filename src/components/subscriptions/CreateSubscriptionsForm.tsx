@@ -26,10 +26,17 @@ export default function CreateAgenciesSubscriptionForm({
   const createSubscription = useCreateSubscription(agencyId);
   const router = useRouter();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const t = useTranslations("translations");
 
   const onSubmit = async (formValues: any) => {
+    if (isSubmitting || createSubscription.isPending) {
+      return; // Prevent multiple submissions
+    }
+
+    setIsSubmitting(true);
+
     const formatDate = (date: Date) => {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -60,6 +67,7 @@ export default function CreateAgenciesSubscriptionForm({
         description: errorMessage,
       });
     } finally {
+      setIsSubmitting(false);
       // Reset form state after submission (success or error)
       form.reset();
     }
@@ -77,19 +85,8 @@ export default function CreateAgenciesSubscriptionForm({
   });
 
   const startDate = form.watch("startDate");
+  const isLoading = isSubmitting || createSubscription.isPending;
 
-  const onError = (errors: any) => {
-    const errorMessages = Object.values(errors).map(
-      (error: any) => error.message
-    );
-    if (errorMessages.length > 0) {
-      toast({
-        variant: "error",
-        description: errorMessages[0],
-      });
-    }
-    console.log("Form Validation Errors:", errors);
-  };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
@@ -97,7 +94,7 @@ export default function CreateAgenciesSubscriptionForm({
         <form
           action=""
           className="w-full space-y-4 p-6"
-          onSubmit={form.handleSubmit(onSubmit, onError)}
+          onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t("pages.subscription.create_subscription")}</div>
@@ -107,13 +104,16 @@ export default function CreateAgenciesSubscriptionForm({
                 onClick={() =>
                   router.push(`/${locale}/panel/agencies/${agencyId}`)
                 }
-                disabled={createSubscription.isPending}
+                disabled={isLoading}
                 type="button"
               >
                 {t("common.buttons.cancel")}
               </Button>
-              <Button type="submit" disabled={createSubscription.isPending}>
-                {t("common.buttons.create")}
+              <Button type="submit" disabled={isLoading}>
+                {isLoading
+                  ? t("common.buttons.creating") || "Creating..."
+                  : t("common.buttons.create")
+                }
               </Button>
             </div>
           </div>
@@ -148,6 +148,7 @@ export default function CreateAgenciesSubscriptionForm({
                 name="price"
                 locale={locale}
                 type="number"
+                disabled={isLoading}
               />
             </div>
 
@@ -155,8 +156,9 @@ export default function CreateAgenciesSubscriptionForm({
               <textarea
                 {...form.register("notes")}
                 placeholder={t("components.table.fields.note")}
-                className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
+                className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085] disabled:opacity-50 disabled:cursor-not-allowed"
                 rows={5}
+                disabled={isLoading}
               />
             </div>
           </div>

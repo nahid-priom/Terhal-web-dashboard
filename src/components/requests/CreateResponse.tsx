@@ -486,11 +486,17 @@ export default function CreateResponse({
 
     setIsHotelSearchLoading(true);
 
+    // Always include both city and country in the search query
+    const destinationQuery = request?.to?.country?.label
+      ? `${request.to.label} ${request.to.country?.label}`
+      : request.to.label;
+
     const payload = {
-      // destinationCityCode: request?.to?.code,
       arrival_date: dateFormatter(startDate as unknown as Date),
       departure_date: dateFormatter(endDate as unknown as Date),
-      searchQuery: searchQuery || "",
+      searchQuery: searchQuery
+        ? `${searchQuery} ${request?.to?.country?.label || ''}`
+        : destinationQuery,
       page: page || 1,
     };
 
@@ -554,7 +560,9 @@ export default function CreateResponse({
           >
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>Create Response</div>
-              <Button type="submit">{t("common.buttons.create")}</Button>
+              <Button type="submit" disabled={createOffer.isPending}>
+                {createOffer.isPending ? t("common.buttons.creating") : t("common.buttons.create")}
+              </Button>
             </div>
 
             <div className="px-6">
