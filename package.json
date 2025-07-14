@@ -53,6 +53,7 @@
 		"embla-carousel-react": "^8.3.1",
 		"flag-icons": "^7.2.3",
 		"framer-motion": "^12.4.7",
+		"jwt-decode": "^4.0.0",
 		"libphonenumber-js": "^1.12.7",
 		"lodash": "^4.17.21",
 		"lodash.debounce": "^4.0.8",
