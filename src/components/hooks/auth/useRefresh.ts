@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Auth from '@/apis/auth';
 import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
+import { shouldRefreshToken } from '@/utils/authUtils';
 
 import { useToast } from '../common/use-toast';
 
@@ -55,9 +56,12 @@ export const useRefreshToken = () => {
   useEffect(() => {
     const timer = setInterval(
       () => {
-        callRefreshToken();
+        // Only refresh if token needs refresh (expires within 5 minutes)
+        if (shouldRefreshToken(5)) {
+          callRefreshToken();
+        }
       },
-      2 * 60 * 1000,
+      2 * 60 * 1000, // Check every 2 minutes
 
       // 5 * 24 * 60 * 60 * 1000, // Code for 5 days
 
