@@ -170,11 +170,14 @@ export const usePublicOffers = () => {
     }
     catch (error: any) {
       console.error(error);
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
+      // Don't show toast for 401 (unauthorized) errors
+      if (error.response?.status !== 401) {
+        toast({
+          variant: 'error',
+          type: 'foreground',
+          description: error.message,
+        });
+      }
     }
     finally {
       setLoading(false);
