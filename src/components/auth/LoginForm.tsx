@@ -55,7 +55,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
             <Input
               {...register("identifier")}
               error={errors.identifier}
-              className="w-full"
+              className="w-full rtl:font-['GOTHAM']"
             />
           </div>
           <div className="relative flex w-full flex-col items-start gap-[4px]">
