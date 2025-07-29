@@ -139,6 +139,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                       name="code"
                       type="text"
                       locale={locale}
+                      className='rtl:font-["GOTHAM"]'
                     />
                   </div>
                 </div>
@@ -183,6 +184,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                           name="percentageValue"
                           type="number"
                           locale={locale}
+                          className='rtl:font-["GOTHAM"]'
                         />
                       </div>
                     </div>
@@ -203,6 +205,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                           name="maximumDiscountAmount"
                           type="number"
                           locale={locale}
+                          className='rtl:font-["GOTHAM"]'
                         />
                       </div>
                     </div>
@@ -227,6 +230,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                           name="fixedAmount"
                           type="number"
                           locale={locale}
+                          className='rtl:font-["GOTHAM"]'
                         />
                       </div>
                     </div>
@@ -247,6 +251,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                           name="minimumPurchaseAmount"
                           type="number"
                           locale={locale}
+                          className='rtl:font-["GOTHAM"]'
                         />
                       </div>
                     </div>
@@ -289,6 +294,7 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
                       name="maxUsage"
                       type="number"
                       locale={locale}
+                      className='rtl:font-["GOTHAM"]'
                     />
                   </div>
                 </div>

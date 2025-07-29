@@ -173,6 +173,7 @@ export default function EditSubscriptionForm({
                   name="price"
                   locale={locale}
                   type="number"
+                  className='rtl:font-["GOTHAM"]'
                 />
               </div>
 
