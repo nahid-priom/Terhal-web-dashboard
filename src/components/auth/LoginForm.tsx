@@ -64,6 +64,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
               {...register("password")}
               type={showPassword ? "text" : "password"}
               error={errors.password}
+              className="w-full rtl:font-['GOTHAM']"
             />
             <span
               onClick={() => setShowPassword(!showPassword)}

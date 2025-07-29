@@ -18,6 +18,7 @@ interface PhoneInputProps {
   defaultCountry?: string;
   required?: boolean;
   showAllCountries?: boolean;
+  className?: string;
 }
 
 const PhoneInput: React.FC<PhoneInputProps> = ({
@@ -342,6 +343,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
             className="
               peer h-16 w-full bg-transparent px-3 pb-1 pt-6 text-sm font-medium
               text-[#353535] placeholder:text-transparent focus:outline-none
+              ${className}
             "
           />
           <label className="

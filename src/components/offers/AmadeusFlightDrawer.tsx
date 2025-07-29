@@ -224,7 +224,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 </div>
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
-                    {t('components.table.fields.luggage_count')}
+                    {t('components.table.fields.luggage_count')} (kg)
                   </label>
                   <Input
                     type="number"
@@ -234,7 +234,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       const value = parseInt(e.target.value);
                       setLuggageCount(value > 0 ? value : null);
                     }}
-                    className="h-14"
+                    className="h-14 rtl:font-['GOTHAM']"
                   />
                 </div>
               </div>
