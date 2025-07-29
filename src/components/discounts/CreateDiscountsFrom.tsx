@@ -108,6 +108,7 @@ export default function CreateDiscountForm(props: any) {
                           form={form}
                           name="code"
                           locale={locale}
+                          className='rtl:font-["GOTHAM"]'
                         />
                       </div>
                     </div>
@@ -151,6 +152,7 @@ export default function CreateDiscountForm(props: any) {
                               name="percentageValue"
                               type="number"
                               locale={locale}
+                              className='rtl:font-["GOTHAM"]'
                             />
                           </div>
                         </div>
@@ -171,6 +173,7 @@ export default function CreateDiscountForm(props: any) {
                               name="maximumDiscountAmount"
                               type="number"
                               locale={locale}
+                              className='rtl:font-["GOTHAM"]'
                             />
                           </div>
                         </div>
@@ -195,6 +198,7 @@ export default function CreateDiscountForm(props: any) {
                               name="fixedAmount"
                               type="number"
                               locale={locale}
+                              className='rtl:font-["GOTHAM"]'
                             />
                           </div>
                         </div>
@@ -215,6 +219,7 @@ export default function CreateDiscountForm(props: any) {
                               name="minimumPurchaseAmount"
                               type="number"
                               locale={locale}
+                              className='rtl:font-["GOTHAM"]'
                             />
                           </div>
                         </div>
@@ -256,6 +261,7 @@ export default function CreateDiscountForm(props: any) {
                           name="maxUsage"
                           type="number"
                           locale={locale}
+                          className='rtl:font-["GOTHAM"]'
                         />
                       </div>
                     </div>

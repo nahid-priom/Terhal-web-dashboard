@@ -149,6 +149,7 @@ export default function CreateAgenciesSubscriptionForm({
                 locale={locale}
                 type="number"
                 disabled={isLoading}
+                className='rtl:font-["GOTHAM"]'
               />
             </div>
 

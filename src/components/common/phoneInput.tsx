@@ -29,7 +29,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   placeholder = 'Phone Number',
   defaultCountry = 'KW',
   required = false,
-  showAllCountries = true,
+  showAllCountries = true
 }) => {
   const [selectedCountry, setSelectedCountry] = useState(defaultCountry);
   const [subscriber, setSubscriber] = useState(''); // everything *after* "+XX "
@@ -343,7 +343,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
             className="
               peer h-16 w-full bg-transparent px-3 pb-1 pt-6 text-sm font-medium
               text-[#353535] placeholder:text-transparent focus:outline-none
-              ${className}
+              rtl:font-['GOTHAM']
             "
           />
           <label className="

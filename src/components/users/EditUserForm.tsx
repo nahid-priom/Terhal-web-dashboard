@@ -307,6 +307,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
                 placeholder="Company name"
                 type="text"
                 locale={locale}
+                className="rtl:font-['GOTHAM']"
               />
             </div>
           ) : (
