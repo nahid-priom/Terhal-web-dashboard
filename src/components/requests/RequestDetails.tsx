@@ -479,7 +479,7 @@ export default function RequestDetails({
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                               <div>
                                 <div className="text-xs font-normal text-[#888888]">
-                                  {t("components.table.fields.luggage_count")}
+                                  {t("components.table.fields.luggage_count")} (kg)
                                 </div>
                                 <div className="text-sm font-medium text-[#353535]">
                                   {flight?.segments[0]?.luggageKG}

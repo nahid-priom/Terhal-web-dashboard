@@ -804,6 +804,7 @@ export default function CreateResponse({
                     placeholder={t("components.table.fields.enterPrice")}
                     {...form.register("totalPrice")}
                     error={errors.totalPrice}
+                    className="rtl:font-['GOTHAM']"
                   />
                 </div>
               </div>
@@ -815,6 +816,7 @@ export default function CreateResponse({
                     placeholder="24 hours"
                     {...form.register("expiredHours")}
                     error={errors.expiredHours}
+                    className="rtl:font-['GOTHAM']"
                   />
                 </div>
               </div>
