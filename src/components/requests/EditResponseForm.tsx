@@ -838,6 +838,7 @@ export default function EditResponseForm({
               <Input
                 placeholder={t("components.table.fields.enterPrice")}
                 {...form.register("totalPrice")}
+                className="rtl:font-['GOTHAM']"
               />
             </div>
           </div>
@@ -847,6 +848,7 @@ export default function EditResponseForm({
               <Input
                 placeholder="24 hours"
                 {...form.register("expiredHours")}
+                className="rtl:font-['GOTHAM']"
               />
             </div>
           </div>
