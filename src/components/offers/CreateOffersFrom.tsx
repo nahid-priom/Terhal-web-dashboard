@@ -732,6 +732,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.adult"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -741,6 +742,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.children"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -750,6 +752,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.infant"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
                       />
                     </div>
                   </div>

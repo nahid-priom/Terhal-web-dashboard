@@ -249,6 +249,7 @@ export default function CreateAgenciesForm({
               placeholder="exp: company@gmail.com"
               type="email"
               locale={locale}
+              className="rtl:font-['GOTHAM']"
             />
           </div>
 
@@ -259,6 +260,7 @@ export default function CreateAgenciesForm({
               error={errors?.password?.message}
               type={showPassword ? "text" : "password"}
               locale={locale}
+              className="rtl:font-['GOTHAM']"
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
