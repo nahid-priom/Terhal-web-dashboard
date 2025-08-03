@@ -23,40 +23,36 @@ export function TabSection({
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
-      <div className="flex w-full justify-between">
-        <div className="flex  mb-6 w-1/2">
-          <button
-            onClick={() => setActiveTab("offers")}
-            className={`relative flex items-center justify-center bg-white px-4 py-2 w-1/2 text-[#497D83] ${activeTab === "offers"
-              ? "border-b border-b-2 border-[#497D83]"
-              : " border-b border-[#E4E7EC]"
-              }`}
-          >
-            <span>{t("common.sidebar.offers_label")}</span>
-            {offersCount && offersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 text-xs font-medium border border-[#375E62] bg-[#DEEBED] text-[#375E62] rounded-full">
-                {offersCount}
-              </span>
-            )}
-          </button>
+      <div className="flex mb-6 border-b border-[#E4E7EC] relative">
+        <button
+          onClick={() => setActiveTab("offers")}
+          className={`relative flex items-center justify-center px-6 py-3 font-medium transition-colors duration-200 ${activeTab === "offers"
+              ? "text-[#497D83] border-b-2 border-[#497D83] -mb-px"
+              : "text-[#6B7280] hover:text-[#497D83]"
+            }`}
+        >
+          <span>{t("common.sidebar.offers_label")}</span>
+          {offersCount && offersCount > 0 && (
+            <span className="ml-2 px-2 py-0.5 text-xs font-medium border border-[#375E62] bg-[#DEEBED] text-[#375E62] rounded-full">
+              {offersCount}
+            </span>
+          )}
+        </button>
 
-          <button
-            onClick={() => setActiveTab("requests")}
-            className={`relative flex items-center justify-center bg-white px-4 py-2 w-1/2 text-[#497D83]  ${activeTab === "requests"
-              ? "border-b border-b-2 border-[#497D83]"
-              : "border-b border-[#E4E7EC]"
-              }`}
-          >
-            <span>{t("common.sidebar.request_label")}</span>
-            {requestsCount && requestsCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 text-xs font-medium border border-[#375E62] bg-[#DEEBED] text-[#375E62] rounded-full">
-                {requestsCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        {/* <div>Date picker</div> */}
+        <button
+          onClick={() => setActiveTab("requests")}
+          className={`relative flex items-center justify-center px-6 py-3 font-medium transition-colors duration-200 ${activeTab === "requests"
+              ? "text-[#497D83] border-b-2 border-[#497D83] -mb-px"
+              : "text-[#6B7280] hover:text-[#497D83]"
+            }`}
+        >
+          <span>{t("common.sidebar.request_label")}</span>
+          {requestsCount && requestsCount > 0 && (
+            <span className="ml-2 px-2 py-0.5 text-xs font-medium border border-[#375E62] bg-[#DEEBED] text-[#375E62] rounded-full">
+              {requestsCount}
+            </span>
+          )}
+        </button>
       </div>
 
       <motion.div

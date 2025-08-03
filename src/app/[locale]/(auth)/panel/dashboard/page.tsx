@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { Download } from "lucide-react";
 
 import { Header } from "@/components/common/header";
 import { MetricCard } from "@/components/dashboard/MetricCard";
@@ -20,12 +21,28 @@ import { TopSearchedDates } from "@/components/dashboard/TopSearchedDates";
 import { useDashboard } from "@/components/hooks/statistics/useDashboard";
 import { useOffers } from "@/components/hooks/offers/useOffers";
 import { useRequests } from "@/components/hooks/requests/useRequests";
+import { usePdfExport } from "@/components/hooks/common/usePdfExport";
+import { useToast } from "@/components/hooks/common/use-toast";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.5 },
 };
+
+/**
+ * Dashboard Page Component with PDF Export Functionality
+ * 
+ * Features:
+ * - Export entire dashboard as PDF using browser's print dialog (A3 format)
+ * - Responsive design that adapts for print media
+ * - Real-time notifications for export status
+ * - Print-optimized styling for better PDF output
+ * 
+ * Usage:
+ * Click the "Export PDF" button in the header to open a print-optimized view
+ * in a new window. Use the browser's print function to save as PDF.
+ */
 
 export default function DashboardPage({
   params: { locale },
@@ -34,6 +51,9 @@ export default function DashboardPage({
 }) {
   const t = useTranslations("translations");
   const { data: dashboardData } = useDashboard();
+  const { exportToPdf } = usePdfExport();
+  const { toast } = useToast();
+  const [isExporting, setIsExporting] = useState(false);
 
   // Fetch offers and requests counts
   const { data: offersData } = useOffers({
@@ -46,15 +66,74 @@ export default function DashboardPage({
     take: 1
   });
 
+  const handleExportPdf = async () => {
+    setIsExporting(true);
+    const dashboardElement = document.getElementById('dashboard-content');
+
+    toast({
+      title: 'Preparing PDF export...',
+      description: 'Please wait while we generate your dashboard report.',
+    });
+
+    try {
+      // Add PDF-specific styling class temporarily
+      if (dashboardElement) {
+        dashboardElement.classList.add('pdf-export-container');
+      }
+
+      const result = await exportToPdf('dashboard-content', {
+        filename: `dashboard-report-${new Date().toISOString().split('T')[0]}.pdf`,
+        title: `Dashboard Report - ${new Date().toLocaleDateString()}`,
+        format: 'a3',
+        orientation: 'portrait',
+        margin: 0.5,
+        quality: 0.98
+      });
+
+      if (result.success) {
+        toast({
+          title: 'PDF Export Complete!',
+          description: 'Your dashboard report has been downloaded successfully.',
+          variant: 'success',
+        });
+      } else {
+        toast({
+          title: 'Export Failed',
+          description: result.message,
+          variant: 'error',
+        });
+      }
+    } catch (error) {
+      console.error('Export error:', error);
+      toast({
+        title: 'Export Error',
+        description: 'Failed to export PDF. Please try again.',
+        variant: 'error',
+      });
+    } finally {
+      // Remove PDF-specific styling class
+      if (dashboardElement) {
+        dashboardElement.classList.remove('pdf-export-container');
+      }
+      setIsExporting(false);
+    }
+  };
+
   return (
     <>
-      <Header
-        title={t("common.sidebar.home_label")}
-        locale={locale}
-        type="default"
-      />
+      <div className="">
+        <Header
+          title={t("common.sidebar.home_label")}
+          locale={locale}
+          type="default"
+          buttonLabel={isExporting ? "Exporting..." : "Export PDF"}
+          buttonIcon={<Download className="w-4 h-4" />}
+          onButtonClick={handleExportPdf}
+        />
+      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 py-8">
+      <div id="dashboard-content" className="px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {/* Metrics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
             <MetricCard
@@ -86,9 +165,8 @@ export default function DashboardPage({
             />
           </motion.div>
         </div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* Completed Responses and Top Offers */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <motion.div
             className="lg:col-span-2"
@@ -101,9 +179,8 @@ export default function DashboardPage({
             <TopOffers />
           </motion.div>
         </div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* Tab Section and Offers Status */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <motion.div
             className="lg:col-span-2"
@@ -123,45 +200,40 @@ export default function DashboardPage({
             <OffersStatus />
           </motion.div>
         </div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* Offers Count */}
         <motion.div
           {...fadeInUp}
           transition={{ delay: 0.6 }}
         >
           <OffersCount />
         </motion.div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* Active Users */}
         <motion.div
           {...fadeInUp}
           transition={{ delay: 0.6 }}
         >
           <ActiveUsers />
         </motion.div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* Agency Response Time */}
         <motion.div
           {...fadeInUp}
           transition={{ delay: 0.9 }}
         >
           <AgencyResponseTime />
         </motion.div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* User Login Time */}
         <motion.div
           {...fadeInUp}
           transition={{ delay: 1.0 }}
         >
           <UserLoginTime />
         </motion.div>
-      </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
+        {/* Top Searched Cities and Dates */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <motion.div
             {...fadeInUp}

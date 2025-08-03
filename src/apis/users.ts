@@ -10,6 +10,7 @@ export interface IGetMeResp {
     firstName: string;
     lastName: string;
     email: string;
+    phone: string;
     agencyName: string;
     role: string;
     status: 'active' | 'deactive';
