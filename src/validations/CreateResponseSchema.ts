@@ -20,7 +20,9 @@ const CreateResponseSchema = () =>
     offerType: Yup.string().optional(),
     expiredHours: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
-      .required('Expiration hours is required'),
+      .required('Expiration time is required')
+      .min(10, 'Expiration time must be at least 10 minutes')
+      .max(1440, 'Expiration time must be at most 1440 minutes (24 hours)'),
     totalPrice: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .required('Total price is required'),

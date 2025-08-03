@@ -20,7 +20,7 @@ import { dateFormatter } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
 import HotelSection from "@/components/offers/HotelSection";
-import { Form } from "../common/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../common/form";
 import { Label } from "../common/label";
 import { Departure, Edit as EditIcon, Return } from "../icons";
 import { useRequest } from "../hooks/requests/useRequest";
@@ -843,14 +843,28 @@ export default function EditResponseForm({
             </div>
           </div>
           <div className="my-4 w-full lg:w-1/4">
-            <div className="w-full">
-              <Label>{t("components.table.fields.expiration_hours")}</Label>
-              <Input
-                placeholder="24 hours"
-                {...form.register("expiredHours")}
-                className="rtl:font-['GOTHAM']"
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="expiredHours"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("components.table.fields.expiration_time")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder={t("components.table.fields.minutes")}
+                      {...field}
+                      className="rtl:font-['GOTHAM']"
+                      onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                    />
+                  </FormControl>
+                  <p className="text-sm text-muted-foreground">
+                    {t("components.table.fields.expiration_time_help")}
+                  </p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
 
           <div className="my-4 w-full lg:w-1/2 ">

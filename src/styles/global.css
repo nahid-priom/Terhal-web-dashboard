@@ -50,6 +50,113 @@ html[dir='ltr'] {
   font-family: 'English-Medium';
 }
 
+/* Print-specific styles for PDF export */
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: white !important;
+    color: black !important;
+  }
+
+  #dashboard-content {
+    padding: 16px !important;
+    margin: 0 !important;
+  }
+
+  /* Hide elements that shouldn't appear in PDF */
+  button,
+  .no-print,
+  header,
+  nav,
+  .print-hidden {
+    display: none !important;
+  }
+
+  /* Preserve grid layout for better PDF output */
+  .grid {
+    display: grid !important;
+    gap: 1rem !important;
+  }
+
+  .grid-cols-1 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .lg\:grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .lg\:grid-cols-3 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .lg\:col-span-2 {
+    grid-column: span 2 !important;
+  }
+
+  .grid > * {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Card styling for print */
+  .bg-white {
+    background: white !important;
+    border: 1px solid #e5e7eb !important;
+  }
+
+  /* Text color adjustments */
+  .text-gray-500,
+  .text-gray-600,
+  .text-gray-700 {
+    color: #374151 !important;
+  }
+
+  .text-white {
+    color: #111827 !important;
+  }
+
+  /* Chart and graph styling */
+  svg,
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Spacing preservation */
+  .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1.5rem !important;
+  }
+
+  .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1rem !important;
+  }
+
+  /* Padding preservation */
+  .p-6 {
+    padding: 1rem !important;
+  }
+
+  .p-4 {
+    padding: 0.75rem !important;
+  }
+
+  @page {
+    margin: 0.5in;
+    size: A3;
+  }
+}
+
 [dir='rtl'] {
   text-align: right;
 }
@@ -182,4 +289,235 @@ html[dir='ltr'] {
     transform: translateY(5px);
     transition: visibility 0s linear 0.2s, opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
   }
+}
+
+/* PDF Export Optimizations */
+.pdf-export-container {
+  background: white !important;
+  color: #000 !important;
+}
+
+.pdf-export-container * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color-adjust: exact !important;
+  box-sizing: border-box !important;
+}
+
+.pdf-export-container .grid {
+  display: grid !important;
+  gap: 1.5rem !important;
+}
+
+.pdf-export-container .grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .md\:grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .md\:grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .lg\:grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .lg\:grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.pdf-export-container .lg\:col-span-2 {
+  grid-column: span 2 / span 2 !important;
+}
+
+.pdf-export-container .shadow-lg,
+.pdf-export-container .shadow-md,
+.pdf-export-container .shadow-sm {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.pdf-export-container .bg-gradient-to-r,
+.pdf-export-container .bg-gradient-to-br {
+  background: linear-gradient(to right, var(--tw-gradient-from), var(--tw-gradient-to)) !important;
+}
+
+.pdf-export-container .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 2rem !important;
+}
+
+.pdf-export-container .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1.5rem !important;
+}
+
+.pdf-export-container .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1rem !important;
+}
+
+/* Layout preservation */
+.pdf-export-container .rounded-lg {
+  border-radius: 0.5rem !important;
+}
+
+.pdf-export-container .p-6 {
+  padding: 1.5rem !important;
+}
+
+.pdf-export-container .p-4 {
+  padding: 1rem !important;
+}
+
+.pdf-export-container .px-4 {
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+.pdf-export-container .py-8 {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+
+/* Background colors */
+.pdf-export-container .bg-white {
+  background: white !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+.pdf-export-container .bg-gray-50 {
+  background: #f9fafb !important;
+}
+
+/* Text colors */
+.pdf-export-container .text-gray-500 {
+  color: #6b7280 !important;
+}
+
+.pdf-export-container .text-gray-600 {
+  color: #4b5563 !important;
+}
+
+.pdf-export-container .text-gray-700 {
+  color: #374151 !important;
+}
+
+.pdf-export-container .text-gray-800 {
+  color: #1f2937 !important;
+}
+
+.pdf-export-container .text-gray-900 {
+  color: #111827 !important;
+}
+
+/* Typography */
+.pdf-export-container .font-medium {
+  font-weight: 500 !important;
+}
+
+.pdf-export-container .font-semibold {
+  font-weight: 600 !important;
+}
+
+.pdf-export-container .font-bold {
+  font-weight: 700 !important;
+}
+
+.pdf-export-container .text-lg {
+  font-size: 1.125rem !important;
+}
+
+.pdf-export-container .text-xl {
+  font-size: 1.25rem !important;
+}
+
+.pdf-export-container .text-2xl {
+  font-size: 1.5rem !important;
+}
+
+.pdf-export-container .text-sm {
+  font-size: 0.875rem !important;
+}
+
+/* Flexbox */
+.pdf-export-container .flex {
+  display: flex !important;
+}
+
+.pdf-export-container .items-center {
+  align-items: center !important;
+}
+
+.pdf-export-container .justify-between {
+  justify-content: space-between !important;
+}
+
+/* Dimensions */
+.pdf-export-container .w-full {
+  width: 100% !important;
+}
+
+.pdf-export-container .h-full {
+  height: 100% !important;
+}
+
+/* Charts and images */
+.pdf-export-container canvas,
+.pdf-export-container svg {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+/* Tables */
+.pdf-export-container table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+.pdf-export-container th,
+.pdf-export-container td {
+  padding: 0.75rem !important;
+  border: 1px solid #e5e7eb !important;
+  text-align: left !important;
+}
+
+.pdf-export-container th {
+  background: #f9fafb !important;
+  font-weight: 600 !important;
+}
+
+/* Progress bars and colors */
+.pdf-export-container .progress-bar,
+.pdf-export-container .bg-primary {
+  background-color: #3b82f6 !important;
+}
+
+.pdf-export-container .bg-green-500 {
+  background-color: #10b981 !important;
+}
+
+.pdf-export-container .bg-blue-500 {
+  background-color: #3b82f6 !important;
+}
+
+.pdf-export-container .bg-yellow-500 {
+  background-color: #f59e0b !important;
+}
+
+.pdf-export-container .bg-red-500 {
+  background-color: #ef4444 !important;
+}
+
+.no-print {
+  display: none !important;
 }

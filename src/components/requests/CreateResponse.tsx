@@ -811,13 +811,21 @@ export default function CreateResponse({
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{t("components.table.fields.expiration_hours")}</Label>
+                  <Label>{t("components.table.fields.expiration_time")}</Label>
                   <Input
-                    placeholder="24 hours"
+                    type="number"
+                    placeholder={t("components.table.fields.minutes")}
                     {...form.register("expiredHours")}
                     error={errors.expiredHours}
                     className="rtl:font-['GOTHAM']"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      form.setValue("expiredHours", value ? Number(value) : 0);
+                    }}
                   />
+                  <p className="text-sm text-muted-foreground">
+                    {t("components.table.fields.expiration_time_help")}
+                  </p>
                 </div>
               </div>
 

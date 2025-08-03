@@ -218,7 +218,10 @@ export default function BaseTable<TData, TValue>({
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
           {dateFilter && hasInitialData && (
-            <div className={`flex w-full justify-end gap-3 lg:${isDashboardRoute ? 'w-2/3' : 'w-1/3'}`}>
+            <div className={isDashboardRoute
+              ? "flex w-full justify-end gap-3 lg:w-2/3"
+              : "flex w-full justify-end gap-3 lg:w-1/3"
+            }>
               {isDateRangeSet && (
                 <Button
                   variant="outline"

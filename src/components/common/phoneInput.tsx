@@ -125,7 +125,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
 
     const valid = validatePhoneNumber(full, selectedCountry);
     onChange(full, valid);
-  }, [prefix, subscriber, selectedCountry, onChange]);
+  }, [prefix, subscriber, selectedCountry]);
 
   // 3) Handle typing in the input—never allow more than one prefix
   const handlePhoneInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

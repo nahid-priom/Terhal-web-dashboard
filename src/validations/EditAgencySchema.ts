@@ -17,6 +17,9 @@ const EditAgencySchema = (v: (key: any) => any) =>
     banner: Yup.string().optional(),
     password: Yup.string()
       .optional(),
+    confirmPassword: Yup.string()
+      .optional()
+      .oneOf([Yup.ref('password')], 'Passwords must match'),
   });
 
 export default EditAgencySchema;
