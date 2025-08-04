@@ -8,6 +8,10 @@ const EditAgencySchema = (v: (key: any) => any) =>
     phone: createPhoneValidationSchema(v, 'IR'), // Using Iran as default country code
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
+      .matches(
+        /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+        v('validationMessages.invalidEmailPattern')
+      )
       .optional(),
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),
     role: Yup.string().default('agency'),
@@ -16,10 +20,11 @@ const EditAgencySchema = (v: (key: any) => any) =>
     description: Yup.string().optional(),
     banner: Yup.string().optional(),
     password: Yup.string()
-      .optional(),
+      .optional()
+      .min(8, v('validationMessages.passwordIsTooShort')),
     confirmPassword: Yup.string()
       .optional()
-      .oneOf([Yup.ref('password')], 'Passwords must match'),
+      .oneOf([Yup.ref('password')], v('validationMessages.passwordsDoNotMatch')),
   });
 
 export default EditAgencySchema;

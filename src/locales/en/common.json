@@ -62,7 +62,8 @@
         "uploading": "Uploading...",
         "deleting": "Deleting...",
         "loading": "Loading...",
-        "export_to_excel": "Export to Excel"
+        "export_to_excel": "Export to Excel",
+        "change_password": "Change Password"
       },
       "statuses": {
         "success": "Success",
@@ -74,6 +75,7 @@
       },
       "message": {
         "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
+        "formats": "Formats: PNG, JPG, JPEG • Max size: 2MB",
         "delete_title": "Are you sure to delete this item?",
         "delete_des": "If you delete this item, you will not be able to get it back",
         "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
@@ -530,6 +532,11 @@
           "categories": "Categories",
           "new_category": "New Category",
           "icon": "Icon",
+          "password": "Password",
+          "new_password": "New Password",
+          "confirm_password": "Confirm Password",
+          "cancel": "Cancel",
+          "change_password": "Change Password",
           "genders": {
             "all": "All",
             "male": "Male",
@@ -624,6 +631,7 @@
       "agencyNameIsRequired": "Agency name is required",
       "passwordIsTooShort": "Password must be at least 8 characters",
       "passwordIsRequired": "Password is required",
+      "passwordsDoNotMatch": "Passwords do not match",
       "agencyIsRequired": "Agency is Required",
       "categoryIsRequired": "Category is Required",
       "fromWhereIsRequired": "From Where is Required",
@@ -638,6 +646,7 @@
       "endDateMustBeAfterStartDate": "End date must be after start date",
       "isRequired": "Field is required",
       "invalidEmailFormat": "Invalid email format",
+      "invalidEmailPattern": "Please enter a valid email address (e.g., user@domain.com)",
       "invalidEmailTemplate": "Email must be in the format example@example.com",
       "phoneIsRequired": "Phone number is required",
       "invalidPhoneNumber": "Please enter a valid phone number for the selected country",
