@@ -676,7 +676,10 @@
       "validPhoneNumber": "Valid phone number",
       "invalidPhoneNumberText": "Please enter a valid phone number for the selected country",
       "nationalityIsRequired": "Nationality is required",
-      "genderIsRequired": "Gender is required"
+      "genderIsRequired": "Gender is required",
+      "expirationTimeIsRequired": "Expiration time is required",
+      "expirationTimeMustBeAtLeast10Minutes": "Expiration time must be at least 10 minutes",
+      "expirationTimeMustBeAtMost1440Minutes": "Expiration time must be at most 1440 minutes (24 hours)"
     },
     "landing": {
       "titleLine1": "Let's Make Your Best",

@@ -671,7 +671,10 @@
       "validPhoneNumber": "رقم الهاتف صالح",
       "invalidPhoneNumberText": "يرجى إدخال رقم هاتف صالح للبلد المحدد",
       "nationalityIsRequired": "الجنسية مطلوبة",
-      "genderIsRequired": "الجنس مطلوب"
+      "genderIsRequired": "الجنس مطلوب",
+      "expirationTimeIsRequired": "وقت الانتهاء مطلوب",
+      "expirationTimeMustBeAtLeast10Minutes": "يجب أن يكون وقت الانتهاء على الأقل 10 دقيقة",
+      "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",

@@ -1,6 +1,6 @@
 import * as Yup from 'yup';
 
-const CreateResponseSchema = () =>
+const CreateResponseSchema = (v: any) =>
   Yup.object().shape({
     name: Yup.string().optional(),
     toCode: Yup.string().optional(),
@@ -20,9 +20,9 @@ const CreateResponseSchema = () =>
     offerType: Yup.string().optional(),
     expiredHours: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
-      .required('Expiration time is required')
-      .min(10, 'Expiration time must be at least 10 minutes')
-      .max(1440, 'Expiration time must be at most 1440 minutes (24 hours)'),
+      .required(v('validationMessages.expirationTimeIsRequired'))
+      .min(10, v('validationMessages.expirationTimeMustBeAtLeast10Minutes'))
+      .max(1440, v('validationMessages.expirationTimeMustBeAtMost1440Minutes')),
     totalPrice: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .required('Total price is required'),
