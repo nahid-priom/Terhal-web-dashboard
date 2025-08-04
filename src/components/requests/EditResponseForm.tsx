@@ -869,7 +869,7 @@ export default function EditResponseForm({
                       onChange={(e) => {
                         const value = e.target.value;
                         if (value === "") {
-                          field.onChange(undefined);
+                          field.onChange(0);
                           form.clearErrors("expiredHours");
                         } else {
                           const numValue = Number(value);
