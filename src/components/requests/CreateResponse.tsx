@@ -63,7 +63,8 @@ export default function CreateResponse({
 
   // Pass request info to validation schema context when creating the form
   const form = useForm({
-    resolver: yupResolver(CreateResponseSchema()),
+    resolver: yupResolver(CreateResponseSchema(t)),
+    mode: "onBlur",
     defaultValues: {},
     context: {
       $requestInfo: {
@@ -102,6 +103,16 @@ export default function CreateResponse({
     const hotel = servicesIncluded.hotel?.data;
     const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
+    const expiredHours = form.getValues('expiredHours');
+
+    // Validate expiredHours
+    if (!expiredHours || expiredHours < 10 || expiredHours > 1440) {
+      toast({
+        variant: "error",
+        description: "Expiration time is required and must be between 10 and 1440 minutes",
+      });
+      return false;
+    }
 
     // Hotel validation for hotel-only
     if (offerType === 'hotelOnly') {
@@ -820,7 +831,19 @@ export default function CreateResponse({
                     className="rtl:font-['GOTHAM']"
                     onChange={(e) => {
                       const value = e.target.value;
-                      form.setValue("expiredHours", value ? Number(value) : 0);
+                      if (value === "") {
+                        form.setValue("expiredHours", 0);
+                        form.clearErrors("expiredHours");
+                      } else {
+                        const numValue = Number(value);
+                        if (!isNaN(numValue)) {
+                          form.setValue("expiredHours", numValue);
+                          // Clear error if value is valid
+                          if (numValue >= 10 && numValue <= 1440) {
+                            form.clearErrors("expiredHours");
+                          }
+                        }
+                      }
                     }}
                   />
                   <p className="text-sm text-muted-foreground">

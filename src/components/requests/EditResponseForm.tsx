@@ -66,7 +66,8 @@ export default function EditResponseForm({
   const flights = offer?.servicesIncluded?.flights || [];
 
   const form = useForm({
-    resolver: yupResolver(CreateResponseSchema()),
+    resolver: yupResolver(CreateResponseSchema(t)),
+    mode: "onBlur",
     defaultValues: {
       name: offer?.name || "",
       description: offer?.description,
@@ -476,6 +477,16 @@ export default function EditResponseForm({
     const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
+    const expiredHours = form.getValues('expiredHours');
+
+    // Validate expiredHours
+    if (!expiredHours || expiredHours < 10 || expiredHours > 1440) {
+      toast({
+        variant: "error",
+        description: "Expiration time is required and must be between 10 and 1440 minutes",
+      });
+      return false;
+    }
 
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
@@ -853,15 +864,31 @@ export default function EditResponseForm({
                     <Input
                       type="number"
                       placeholder={t("components.table.fields.minutes")}
-                      {...field}
+                      value={field.value || ""}
                       className="rtl:font-['GOTHAM']"
-                      onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "") {
+                          field.onChange(undefined);
+                          form.clearErrors("expiredHours");
+                        } else {
+                          const numValue = Number(value);
+                          if (!isNaN(numValue)) {
+                            field.onChange(numValue);
+                            // Clear error if value is valid
+                            if (numValue >= 10 && numValue <= 1440) {
+                              form.clearErrors("expiredHours");
+                            }
+                          }
+                        }
+                      }}
+                      onBlur={field.onBlur}
                     />
                   </FormControl>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs  text-muted-foreground">
                     {t("components.table.fields.expiration_time_help")}
                   </p>
-                  <FormMessage />
+                  <FormMessage className="text-red-500" />
                 </FormItem>
               )}
             />

@@ -62,7 +62,8 @@
         "uploading": "يتم رفع...",
         "deleting": "يتم حذف...",
         "loading": "جارٍ التحميل...",
-        "export_to_excel": "تصدير إلى إكسل"
+        "export_to_excel": "تصدير إلى إكسل",
+        "change_password": "تغيير كلمة المرور"
       },
       "statuses": {
         "success": "ناجح",
@@ -74,6 +75,7 @@
       },
       "message": {
         "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
+        "formats": "الأشكال: PNG, JPG, JPEG • الحد الأقصى للحجم: 2MB",
         "delete_title": "هل أنت متأكد من حذف هذا العنصر؟",
         "delete_des": "إذا قمت بحذف هذا العنصر، فلن تتمكن من استعادته.",
         "unansweredRequest": "لم يتم الرد على هذا الطلب. كن سريعًا في الرد على طلب العميل.",
@@ -527,6 +529,11 @@
           "categories": "الفئات",
           "new_category": "فئة جديدة",
           "icon": "الرمز",
+          "password": "كلمة المرور",
+          "new_password": "كلمة المرور الجديدة",
+          "confirm_password": "تأكيد كلمة المرور",
+          "cancel": "إلغاء",
+          "change_password": "تغيير كلمة المرور",
           "genders": {
             "all": "الكل",
             "male": "ذكر",
@@ -635,6 +642,7 @@
       "endDateMustBeAfterStartDate": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء",
       "isRequired": "الحقل مطلوب",
       "invalidEmailFormat": "تنسيق البريد الإلكتروني غير صالح",
+      "invalidEmailPattern": "يرجى إدخال عنوان بريد إلكتروني صالح (مثال: user@domain.com)",
       "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com",
       "phoneIsRequired": "رقم الهاتف مطلوب",
       "fileSizeExceeds": "حجم الملف يتجاوز 2MB. يرجى رفع ملف أصغر.",
@@ -663,7 +671,10 @@
       "validPhoneNumber": "رقم الهاتف صالح",
       "invalidPhoneNumberText": "يرجى إدخال رقم هاتف صالح للبلد المحدد",
       "nationalityIsRequired": "الجنسية مطلوبة",
-      "genderIsRequired": "الجنس مطلوب"
+      "genderIsRequired": "الجنس مطلوب",
+      "expirationTimeIsRequired": "وقت الانتهاء مطلوب",
+      "expirationTimeMustBeAtLeast10Minutes": "يجب أن يكون وقت الانتهاء على الأقل 10 دقيقة",
+      "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",
