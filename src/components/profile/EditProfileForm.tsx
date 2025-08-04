@@ -97,12 +97,12 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     } = useForm({
         resolver: yupResolver(EditAgencySchema(t)),
         defaultValues: {
-            agencyName: userData?.agencyName,
-            avatar: userData?.avatar?.filePath,
-            email: userData?.email,
-            description: userData?.description,
-            banner: userData?.banner?.filePath,
-            phone: userData?.phone,
+            agencyName: userData?.agencyName || '',
+            avatar: userData?.avatar?.filePath || '',
+            email: userData?.email || '',
+            description: userData?.description || '',
+            banner: userData?.banner?.filePath || '',
+            phone: userData?.phone || '',
             password: '',
             confirmPassword: '',
         },
@@ -111,6 +111,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
             initialLoadRef.current = true;
+            console.log('EditProfileForm: Setting initial values with userData:', userData);
             reset({
                 agencyName: userData?.agencyName || '',
                 avatar: userData?.avatar?.filePath || '',
@@ -127,9 +128,19 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             setAvatar(userData?.avatar?.id || '');
             setBanner(userData?.banner?.id || '');
 
+            console.log('EditProfileForm: Setting currentPhoneValue to:', userData?.phone || '');
             setCurrentPhoneValue(userData?.phone || '');
         }
-    }, [userData]);
+    }, [userData, reset]);
+
+    // Ensure phone value is updated when userData changes
+    useEffect(() => {
+        if (userData?.phone && userData.phone !== currentPhoneValue) {
+            console.log('EditProfileForm: Updating phone value from userData:', userData.phone);
+            setCurrentPhoneValue(userData.phone);
+            setValue('phone', userData.phone);
+        }
+    }, [userData?.phone, currentPhoneValue, setValue]);
 
     const handlePhoneInputChange = useCallback((phone: string, _isValid: boolean) => {
         // Only update if value has changed to prevent infinite loops
@@ -143,8 +154,13 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     useEffect(() => {
         if (userData?.phone && !currentPhoneValue) {
             try {
+                console.log('Setting phone value:', userData.phone);
                 const parsedNumber = parsePhoneNumber(userData.phone);
                 if (parsedNumber) {
+                    console.log('Parsed phone number:', parsedNumber);
+                    console.log('Country:', parsedNumber.country);
+                    console.log('National number:', parsedNumber.nationalNumber);
+                    console.log('International format:', parsedNumber.formatInternational());
                     // This should trigger the PhoneInput component to correctly set both
                     // the country code prefix and the subscriber number
                     setCurrentPhoneValue(userData.phone);
@@ -368,6 +384,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             placeholder={t("components.table.fields.phoneNumber")}
                             required
                             showAllCountries={true}
+                            defaultCountry="IR"
                             className="rtl:font-['GOTHAM']"
                         />
                         <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
