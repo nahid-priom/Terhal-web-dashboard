@@ -21,7 +21,12 @@ const EditAgencySchema = (v: (key: any) => any) =>
     banner: Yup.string().optional(),
     password: Yup.string()
       .optional()
-      .min(8, v('validationMessages.passwordIsTooShort')),
+      .test('password-length', v('validationMessages.passwordIsTooShort'), function(value) {
+        if (!value || value.length === 0) {
+          return true; // Password is optional, so empty/null is valid
+        }
+        return value.length >= 8; // If password has value, it must be at least 8 characters
+      }),
     confirmPassword: Yup.string()
       .optional()
       .oneOf([Yup.ref('password')], v('validationMessages.passwordsDoNotMatch')),
