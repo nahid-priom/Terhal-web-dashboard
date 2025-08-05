@@ -674,7 +674,8 @@
       "genderIsRequired": "الجنس مطلوب",
       "expirationTimeIsRequired": "وقت الانتهاء مطلوب",
       "expirationTimeMustBeAtLeast10Minutes": "يجب أن يكون وقت الانتهاء على الأقل 10 دقيقة",
-      "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)"
+      "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)",
+      "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين"
     },
     "landing": {
       "titleLine1": "لنصنع رحلتك الأفضل",
