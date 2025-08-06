@@ -36,6 +36,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const [isUploading, setIsUploading] = useState(false);
     const [currentPhoneValue, setCurrentPhoneValue] = useState('');
     const [showPasswordFields, setShowPasswordFields] = useState(false);
+    const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
     const initialLoadRef = useRef(false);
     const t = useTranslations('translations');
 
@@ -98,12 +99,12 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     } = useForm({
         resolver: yupResolver(EditAgencySchema(t)),
         defaultValues: {
-            agencyName: userData?.agencyName || '',
-            avatar: userData?.avatar?.filePath || '',
-            email: userData?.email || '',
-            description: userData?.description || '',
-            banner: userData?.banner?.filePath || '',
-            phone: userData?.phone || '',
+            agencyName: '',
+            avatar: '',
+            email: '',
+            description: '',
+            banner: '',
+            phone: '',
             password: '',
             confirmPassword: '',
         },
@@ -151,7 +152,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 console.log('Form initialized successfully');
             }, 200);
         }
-    }, [userData, reset, clearErrors]);
+    }, [userData, reset, clearErrors]); // Re-run when userData changes (first load and user changes)
 
     const handlePhoneInputChange = (phone: string) => {
         console.log('Phone input changed:', phone);
@@ -171,13 +172,17 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [phoneFormValue]);
 
-    // Reset initialLoadRef when userData changes to allow form reset for new user
+    // Additional effect to ensure phone value is set when userData loads
     useEffect(() => {
-        if (userData?.id) {
-            initialLoadRef.current = false;
-            setCurrentPhoneValue('');
+        if (userData?.phone && !currentPhoneValue) {
+            console.log('Setting phone value from userData:', userData.phone);
+            setCurrentPhoneValue(userData.phone);
+            // Also set the form value
+            setValue('phone', userData.phone, { shouldValidate: false });
         }
-    }, [userData?.id]);
+    }, [userData?.phone, currentPhoneValue, setValue]);
+
+
 
     const onSubmit = async (data: any) => {
         if (!me?.id) {
@@ -217,6 +222,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             delete updateData.password;
         }
 
+        // Set loading state
+        setIsUpdatingProfile(true);
+
         // Use the mutation to update the profile
         updateProfileMutation.mutate(
             { id: me.id, data: updateData },
@@ -230,22 +238,18 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         setAvatar('');
                         setBanner('');
 
-                        // Reset password fields only
-                        reset({
-                            ...updateData,
-                            password: '',
-                            confirmPassword: '',
-                        });
-
                         // Refetch data and wait for it to complete
                         await Promise.all([
                             refetchMe(),
                             refetchAgency()
                         ]);
 
-                        // Force re-initialization of form data
-                        initialLoadRef.current = false;
+                        // Don't reset initialLoadRef to prevent form from re-initializing with old data
+                        // The form will be updated with new data from the refetch
                     }
+
+                    // Clear loading state
+                    setIsUpdatingProfile(false);
                 }
             }
         );
@@ -264,10 +268,19 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     }
 
     return (
-        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
+        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8 relative">
+            {/* Loading overlay */}
+            {isUpdatingProfile && (
+                <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+                    <div className="flex flex-col items-center gap-3">
+                        <Spinner />
+                        <p className="text-sm text-gray-600">{t('common.buttons.saving')}</p>
+                    </div>
+                </div>
+            )}
             <form
                 action=""
-                className="w-full space-y-4"
+                className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
                 onSubmit={handleSubmit(onSubmit)}
             >
                 <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
