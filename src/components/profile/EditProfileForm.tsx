@@ -25,8 +25,8 @@ interface EditProfileFormProps {
 const MAX_FILE_SIZE_MB = 2;
 
 export default function EditProfileForm({ locale }: EditProfileFormProps) {
-    const { me, loading: userLoading } = useMeSimple(locale);
-    const { data: userData } = useAgency(me?.id);
+    const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
+    const { data: userData, refetch: refetchAgency } = useAgency(me?.id);
     const updateProfileMutation = useUpdateProfile();
     const { uploadSingle } = useFileUpload();
     const [image, setImage] = useState('');
@@ -221,21 +221,36 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         updateProfileMutation.mutate(
             { id: me.id, data: updateData },
             {
-                onSuccess: () => {
-                    // Reset form state after successful update
-                    setShowPasswordFields(false);
-                    setAvatar('');
-                    setBanner('');
+                onSettled: async (error) => {
+                    if (!error) {
+                        console.log('Profile update successful, refetching data...');
 
-                    // Reset password fields only
-                    reset({
-                        ...data,
-                        password: '',
-                        confirmPassword: '',
-                    });
+                        // Reset form state after successful update
+                        setShowPasswordFields(false);
+                        setAvatar('');
+                        setBanner('');
+
+                        // Reset password fields only
+                        reset({
+                            ...updateData,
+                            password: '',
+                            confirmPassword: '',
+                        });
+
+                        // Refetch data and wait for it to complete
+                        await Promise.all([
+                            refetchMe(),
+                            refetchAgency()
+                        ]);
+
+                        // Force re-initialization of form data
+                        initialLoadRef.current = false;
+                    }
                 }
             }
         );
+
+
     };
 
     if (userLoading || !userData) {
