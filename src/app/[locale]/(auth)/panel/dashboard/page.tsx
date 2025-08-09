@@ -21,8 +21,16 @@ import { TopSearchedDates } from "@/components/dashboard/TopSearchedDates";
 import { useDashboard } from "@/components/hooks/statistics/useDashboard";
 import { useOffers } from "@/components/hooks/offers/useOffers";
 import { useRequests } from "@/components/hooks/requests/useRequests";
+import { useCompletedResponses } from "@/components/hooks/statistics/useComplatedResponses";
+import { useOfferByStatus } from "@/components/hooks/statistics/useOfferByStatus";
+import { useActiveUsers } from "@/components/hooks/statistics/useActiveUsers";
+import { useAgencyResponseTime } from "@/components/hooks/statistics/useAgencyResponseTime";
+import { useUserLoginTime } from "@/components/hooks/statistics/useUserLoginTime";
+import { useTopSearchedCities } from "@/components/hooks/statistics/useTopSearchedCities";
+import { useTopSearchedDates } from "@/components/hooks/statistics/useTopSearchedDates";
 import { usePdfExport } from "@/components/hooks/common/usePdfExport";
 import { useToast } from "@/components/hooks/common/use-toast";
+import { captureChartsAsImages, waitForChartsToRender } from "@/utils/chartToImage";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -66,9 +74,43 @@ export default function DashboardPage({
     take: 1
   });
 
+  // Fetch chart data for PDF
+  const { completedResponses: completedResponsesData } = useCompletedResponses("LAST_30_DAYS");
+  const { data: offersStatusData } = useOfferByStatus();
+
+  // Get current month dates for chart data
+  const today = new Date();
+  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+  // Fetch additional chart data for PDF
+  const { activeUsers: activeUsersData } = useActiveUsers({
+    startDate: firstDayOfMonth.toISOString().split('T')[0],
+    endDate: lastDayOfMonth.toISOString().split('T')[0]
+  });
+
+  const { responseTimeData: agencyResponseTimeData } = useAgencyResponseTime({
+    startDate: firstDayOfMonth.toISOString().split('T')[0],
+    endDate: lastDayOfMonth.toISOString().split('T')[0]
+  });
+
+  const { userLoginTime: userLoginTimeData } = useUserLoginTime({
+    startDate: firstDayOfMonth.toISOString().split('T')[0],
+    endDate: lastDayOfMonth.toISOString().split('T')[0]
+  });
+
+  const { data: topSearchedCitiesData } = useTopSearchedCities({
+    startDate: firstDayOfMonth.toISOString().split('T')[0],
+    endDate: lastDayOfMonth.toISOString().split('T')[0]
+  });
+
+  const { data: topSearchedDatesData } = useTopSearchedDates({
+    startDate: firstDayOfMonth.toISOString().split('T')[0],
+    endDate: lastDayOfMonth.toISOString().split('T')[0]
+  });
+
   const handleExportPdf = async () => {
     setIsExporting(true);
-    const dashboardElement = document.getElementById('dashboard-content');
 
     toast({
       title: 'Preparing PDF export...',
@@ -76,10 +118,118 @@ export default function DashboardPage({
     });
 
     try {
-      // Add PDF-specific styling class temporarily
-      if (dashboardElement) {
-        dashboardElement.classList.add('pdf-export-container');
-      }
+      // Wait for all charts to render completely
+      await waitForChartsToRender(3000);
+
+      // Capture all charts as images
+      const chartIds = [
+        'completed-responses-chart',
+        'top-offers-chart',
+        'offers-status-chart',
+        'tab-section-chart',
+        'offers-count-chart',
+        'active-users-chart',
+        'agency-response-time-chart',
+        'user-login-time-chart',
+        'top-searched-cities-chart',
+        'top-searched-dates-chart'
+      ];
+
+      const chartImages = await captureChartsAsImages(chartIds, {
+        scale: 2,
+        backgroundColor: '#ffffff'
+      });
+
+      console.log('Captured chart images:', chartImages.map(img => ({ id: img.id, width: img.width, height: img.height })));
+      // Prepare dashboard data for PDF
+      const pdfData = {
+        activeRequests: dashboardData?.activeRequests || 0,
+        requestResponses: dashboardData?.requestResponses || 0,
+        directOffers: dashboardData?.directOffers || 0,
+        offersCount: offersData?.meta?.itemCount || 0,
+        requestsCount: requestsData?.meta?.itemCount || 0,
+        chartImages: chartImages,
+        chartData: {
+          completedResponses: completedResponsesData ? {
+            labels: completedResponsesData.chartData?.map((item: any) => {
+              const date = new Date(item.date);
+              return date.toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', {
+                day: 'numeric',
+                month: 'short'
+              });
+            }) || [],
+            datasets: [{
+              label: 'Completed Responses',
+              data: completedResponsesData.chartData?.map((item: any) => item.count) || [],
+              borderColor: 'rgb(99, 102, 241)',
+              backgroundColor: 'rgba(99, 102, 241, 0.1)',
+            }]
+          } : null,
+          offersStatus: offersStatusData ? {
+            labels: ['Active', 'Inactive'],
+            datasets: [{
+              label: 'Offers Status',
+              data: [offersStatusData.active || 0, offersStatusData.deactive || 0],
+              backgroundColor: ['#10b981', '#ef4444'],
+            }]
+          } : null,
+          activeUsers: activeUsersData ? {
+            labels: activeUsersData.rawData?.map((item: any) => {
+              const date = new Date(item.date);
+              return date.toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', {
+                day: 'numeric',
+                month: 'short'
+              });
+            }) || [],
+            datasets: [{
+              label: 'Active Users',
+              data: activeUsersData.rawData?.map((item: any) => item.count) || [],
+              borderColor: 'rgb(34, 197, 94)',
+              backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            }]
+          } : null,
+          agencyResponseTime: agencyResponseTimeData ? {
+            labels: agencyResponseTimeData.rawData?.map((item: any) => item.agencyName || 'Unknown Agency') || [],
+            datasets: [{
+              label: 'Response Time (hours)',
+              data: agencyResponseTimeData.rawData?.map((item: any) =>
+                Math.round((item.averageResponseTime || 0) / 3600 * 100) / 100
+              ) || [],
+              borderColor: 'rgb(245, 158, 11)',
+              backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            }]
+          } : null,
+          userLoginTime: userLoginTimeData ? {
+            labels: userLoginTimeData.chartData?.labels || [],
+            datasets: [{
+              label: 'Login Count',
+              data: userLoginTimeData.chartData?.datasets?.[0]?.data || [],
+              borderColor: 'rgb(168, 85, 247)',
+              backgroundColor: 'rgba(168, 85, 247, 0.1)',
+            }]
+          } : null,
+          topSearchedCities: topSearchedCitiesData ? {
+            labels: topSearchedCitiesData.from?.map((item: any) => item.city) || [],
+            datasets: [{
+              label: 'Search Count',
+              data: topSearchedCitiesData.from?.map((item: any) => item.count) || [],
+              borderColor: 'rgb(236, 72, 153)',
+              backgroundColor: 'rgba(236, 72, 153, 0.1)',
+            }]
+          } : null,
+          topSearchedDates: topSearchedDatesData ? {
+            labels: topSearchedDatesData.from?.map((item: any) => item.date) || [],
+            datasets: [{
+              label: 'Search Count',
+              data: topSearchedDatesData.from?.map((item: any) => item.count) || [],
+              borderColor: 'rgb(59, 130, 246)',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            }]
+          } : null,
+        }
+      };
+
+      console.log('PDF Data being sent:', pdfData);
 
       const result = await exportToPdf('dashboard-content', {
         filename: `dashboard-report-${new Date().toISOString().split('T')[0]}.pdf`,
@@ -87,8 +237,9 @@ export default function DashboardPage({
         format: 'a3',
         orientation: 'portrait',
         margin: 0.5,
-        quality: 0.98
-      });
+        quality: 0.98,
+        locale: locale
+      }, pdfData);
 
       if (result.success) {
         toast({
@@ -111,10 +262,6 @@ export default function DashboardPage({
         variant: 'error',
       });
     } finally {
-      // Remove PDF-specific styling class
-      if (dashboardElement) {
-        dashboardElement.classList.remove('pdf-export-container');
-      }
       setIsExporting(false);
     }
   };
@@ -173,10 +320,14 @@ export default function DashboardPage({
             {...fadeInUp}
             transition={{ delay: 0.4 }}
           >
-            <CompletedResponses />
+            <div id="completed-responses-chart">
+              <CompletedResponses />
+            </div>
           </motion.div>
           <motion.div {...fadeInUp} transition={{ delay: 0.5 }}>
-            <TopOffers />
+            <div id="top-offers-chart">
+              <TopOffers />
+            </div>
           </motion.div>
         </div>
 
@@ -187,17 +338,21 @@ export default function DashboardPage({
             {...fadeInUp}
             transition={{ delay: 0.8 }}
           >
-            <TabSection
-              offersCount={offersData?.meta?.itemCount || 0}
-              requestsCount={requestsData?.meta?.itemCount || 0}
-            />
+            <div id="tab-section-chart">
+              <TabSection
+                offersCount={offersData?.meta?.itemCount || 0}
+                requestsCount={requestsData?.meta?.itemCount || 0}
+              />
+            </div>
           </motion.div>
 
           <motion.div
             {...fadeInUp}
             transition={{ delay: 0.7 }}
           >
-            <OffersStatus />
+            <div id="offers-status-chart">
+              <OffersStatus />
+            </div>
           </motion.div>
         </div>
 
@@ -206,7 +361,9 @@ export default function DashboardPage({
           {...fadeInUp}
           transition={{ delay: 0.6 }}
         >
-          <OffersCount />
+          <div id="offers-count-chart">
+            <OffersCount />
+          </div>
         </motion.div>
 
         {/* Active Users */}
@@ -214,7 +371,9 @@ export default function DashboardPage({
           {...fadeInUp}
           transition={{ delay: 0.6 }}
         >
-          <ActiveUsers />
+          <div id="active-users-chart">
+            <ActiveUsers />
+          </div>
         </motion.div>
 
         {/* Agency Response Time */}
@@ -222,7 +381,9 @@ export default function DashboardPage({
           {...fadeInUp}
           transition={{ delay: 0.9 }}
         >
-          <AgencyResponseTime />
+          <div id="agency-response-time-chart">
+            <AgencyResponseTime />
+          </div>
         </motion.div>
 
         {/* User Login Time */}
@@ -230,7 +391,9 @@ export default function DashboardPage({
           {...fadeInUp}
           transition={{ delay: 1.0 }}
         >
-          <UserLoginTime />
+          <div id="user-login-time-chart">
+            <UserLoginTime />
+          </div>
         </motion.div>
 
         {/* Top Searched Cities and Dates */}
@@ -239,13 +402,17 @@ export default function DashboardPage({
             {...fadeInUp}
             transition={{ delay: 1.1 }}
           >
-            <TopSearchedCities />
+            <div id="top-searched-cities-chart">
+              <TopSearchedCities />
+            </div>
           </motion.div>
           <motion.div
             {...fadeInUp}
             transition={{ delay: 1.1 }}
           >
-            <TopSearchedDates />
+            <div id="top-searched-dates-chart">
+              <TopSearchedDates />
+            </div>
           </motion.div>
         </div>
       </div>
