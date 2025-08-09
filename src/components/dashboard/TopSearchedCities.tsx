@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useTranslations } from 'next-intl';
 
 import { useTopSearchedCities } from "../hooks/statistics/useTopSearchedCities";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import { formatDateToLocalISOString } from "@/utils/dateUtils";
+import { Spinner } from "../common/loading";
 
 interface CityDataPoint {
     cityId: string;
@@ -18,6 +20,7 @@ interface TopSearchedCitiesData {
 }
 
 export function TopSearchedCities() {
+    const t = useTranslations('translations');
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -78,10 +81,10 @@ export function TopSearchedCities() {
     return (
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC] h-full">
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
-                <h2 className="text-xl font-semibold">Top Searched Cities</h2>
+                <h2 className="text-xl font-semibold">{t('pages.dashboard.top_searched_cities')}</h2>
                 <div className="flex items-center gap-2">
                     <div className="flex flex-col space-y-1.5">
-                        <label className="text-sm font-medium text-[#344054]">Start Date</label>
+                        <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.start_date')}</label>
                         <FloatingDatePicker
                             date={startDateObj}
                             setValue={handleStartDateChange}
@@ -90,7 +93,7 @@ export function TopSearchedCities() {
                         />
                     </div>
                     <div className="flex flex-col space-y-1.5">
-                        <label className="text-sm font-medium text-[#344054]">End Date</label>
+                        <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.end_date')}</label>
                         <FloatingDatePicker
                             date={endDateObj}
                             setValue={handleEndDateChange}
@@ -103,13 +106,16 @@ export function TopSearchedCities() {
             <div className="space-y-8 mt-8">
                 {loading ? (
                     <div className="flex items-center justify-center h-full">
-                        <div className="animate-pulse text-gray-500">Loading...</div>
+                        <div className="animate-pulse text-gray-500">
+                            <Spinner
+                            />
+                        </div>
                     </div>
                 ) : (
                     <>
                         {Array.isArray(fromCity) && fromCity.length > 0 && (
                             <div className="space-y-2">
-                                <h3 className="font-medium text-gray-800">From Cities:</h3>
+                                <h3 className="font-medium text-gray-800">{t('components.table.fields.from_cities')}</h3>
                                 {fromCity.map((item: CityDataPoint, index: number) => (
                                     <div key={item.cityId || index} className="space-y-2">
                                         <div className="flex justify-between text-sm">
@@ -136,7 +142,7 @@ export function TopSearchedCities() {
 
                         {Array.isArray(toCity) && toCity.length > 0 && (
                             <div className="space-y-2">
-                                <h3 className="font-medium text-gray-800">To Cities:</h3>
+                                <h3 className="font-medium text-gray-800">{t('components.table.fields.to_cities')}</h3>
                                 {toCity.map((item: CityDataPoint, index: number) => (
                                     <div key={item.cityId || index} className="space-y-2">
                                         <div className="flex justify-between text-sm">
@@ -164,7 +170,7 @@ export function TopSearchedCities() {
                         {(!Array.isArray(fromCity) || fromCity.length === 0) &&
                             (!Array.isArray(toCity) || toCity.length === 0) && (
                                 <div className="flex items-center justify-center h-full">
-                                    <div className="text-gray-500">No data available</div>
+                                    <div className="text-gray-500">{t('components.table.fields.no_data_available')}</div>
                                 </div>
                             )}
                     </>

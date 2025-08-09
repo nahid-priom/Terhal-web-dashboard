@@ -26,9 +26,9 @@ export function TabSection({
       <div className="flex mb-6 border-b border-[#E4E7EC] relative">
         <button
           onClick={() => setActiveTab("offers")}
-          className={`relative flex items-center justify-center px-6 py-3 font-medium transition-colors duration-200 ${activeTab === "offers"
-              ? "text-[#497D83] border-b-2 border-[#497D83] -mb-px"
-              : "text-[#6B7280] hover:text-[#497D83]"
+          className={`relative flex items-center gap-2 justify-center px-6 py-3 font-medium transition-colors duration-200 ${activeTab === "offers"
+            ? "text-[#497D83] border-b-2 border-[#497D83] -mb-px"
+            : "text-[#6B7280] hover:text-[#497D83]"
             }`}
         >
           <span>{t("common.sidebar.offers_label")}</span>
@@ -41,9 +41,9 @@ export function TabSection({
 
         <button
           onClick={() => setActiveTab("requests")}
-          className={`relative flex items-center justify-center px-6 py-3 font-medium transition-colors duration-200 ${activeTab === "requests"
-              ? "text-[#497D83] border-b-2 border-[#497D83] -mb-px"
-              : "text-[#6B7280] hover:text-[#497D83]"
+          className={`relative flex items-center gap-2  justify-center px-6 py-3 font-medium transition-colors duration-200 ${activeTab === "requests"
+            ? "text-[#497D83] border-b-2 border-[#497D83] -mb-px"
+            : "text-[#6B7280] hover:text-[#497D83]"
             }`}
         >
           <span>{t("common.sidebar.request_label")}</span>
@@ -64,12 +64,12 @@ export function TabSection({
       >
         {activeTab === "offers" ? (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">Latest Offers</h3>
+            <h3 className="text-lg font-medium">{t("components.table.fields.latest_offers")}</h3>
             <DashboardOffersTable locale={locale} />
           </div>
         ) : (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">Latest Requests</h3>
+            <h3 className="text-lg font-medium">{t("components.table.fields.latest_requests")}</h3>
             <DashboardRequestsTable locale={locale} />
           </div>
         )}

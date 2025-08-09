@@ -14,6 +14,7 @@ import {
 } from "chart.js";
 import { useTranslations } from "next-intl";
 import { useCompletedResponses } from "../hooks/statistics/useComplatedResponses";
+import { Spinner } from "../common/loading";
 
 ChartJS.register(
   CategoryScale,
@@ -141,7 +142,9 @@ export function CompletedResponses() {
           <h2 className="text-xl font-semibold">{t("pages.dashboard.completed_responses")}</h2>
           <div className="text-sm text-gray-500 mt-1">
             {loading ?
-              <span className="animate-pulse">Loading...</span> :
+              <span className="animate-pulse">
+                <Spinner />
+              </span> :
               <>{data.totalCount} {t("pages.dashboard.completed")}</>
             }
           </div>
@@ -165,7 +168,9 @@ export function CompletedResponses() {
       <div className="h-[300px]">
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-pulse text-gray-500">Loading...</div>
+            <div className="animate-pulse text-gray-500">
+              <Spinner />
+            </div>
           </div>
         ) : (
           <Line data={chartData} options={options} />
