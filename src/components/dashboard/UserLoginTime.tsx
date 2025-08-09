@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useTranslations } from 'next-intl';
 import { useUserLoginTime } from "../hooks/statistics/useUserLoginTime";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import { useUsers } from "../hooks/users/useUsers";
@@ -17,6 +18,7 @@ import {
 } from "chart.js";
 import { Line } from "react-chartjs-2";
 import { getTimezoneConsistentDateString } from "@/utils/dateUtils";
+import { Spinner } from "../common/loading";
 
 // Register ChartJS components
 ChartJS.register(
@@ -79,6 +81,7 @@ const fallbackData: ChartDataModel = {
 };
 
 export function UserLoginTime() {
+    const t = useTranslations('translations');
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -206,15 +209,15 @@ export function UserLoginTime() {
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div>
-                    <h2 className="text-xl font-semibold">User Login Activity</h2>
-                    <p className="text-sm text-gray-500 mt-1">Number of logins per day</p>
+                    <h2 className="text-xl font-semibold">{t('pages.dashboard.user_login_activity')}</h2>
+                    <p className="text-sm text-gray-500 mt-1">{t('components.table.fields.number_of_logins_per_day')}</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <div className="flex flex-col sm:flex-row items-center gap-2">
                         <div className="w-full sm:w-auto">
                             <SimpleSelectOption
                                 name="userId"
-                                label="Select User"
+                                label={t('components.table.fields.select_user')}
                                 options={[{ id: "all", agencyName: "All Users" }, ...(!usersLoading && usersData?.data ? usersData.data : [])]}
                                 displayValue={(item: User) => item.agencyName || item.userName || (item.firstName && item.lastName ? `${item.firstName} ${item.lastName}` : "")}
                                 valueKey="id"
@@ -227,7 +230,7 @@ export function UserLoginTime() {
 
                         <div className="flex items-center gap-2 mt-3 sm:mt-0">
                             <div className="flex flex-col space-y-1.5">
-                                <label className="text-sm font-medium text-[#344054]">Start Date</label>
+                                <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.start_date')}</label>
                                 <FloatingDatePicker
                                     name="startDate"
                                     date={startDateObj}
@@ -236,7 +239,7 @@ export function UserLoginTime() {
                             </div>
 
                             <div className="flex flex-col space-y-1.5">
-                                <label className="text-sm font-medium text-[#344054]">End Date</label>
+                                <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.end_date')}</label>
                                 <FloatingDatePicker
                                     name="endDate"
                                     date={endDateObj}
@@ -251,13 +254,17 @@ export function UserLoginTime() {
             <div className="h-[300px]">
                 {loading ? (
                     <div className="flex items-center justify-center h-full">
-                        <div className="animate-pulse text-gray-500">Loading...</div>
+                        <div className="animate-pulse text-gray-500">
+                            <Spinner
+
+                            />
+                        </div>
                     </div>
                 ) : chartData.labels.length > 0 ? (
                     <Line data={chartData} options={options} />
                 ) : (
                     <div className="flex items-center justify-center h-full">
-                        <div className="text-gray-500">No data available</div>
+                        <div className="text-gray-500">{t('components.table.fields.no_data_available')}</div>
                     </div>
                 )}
             </div>

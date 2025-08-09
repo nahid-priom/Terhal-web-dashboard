@@ -113,8 +113,9 @@ export default function DashboardPage({
     setIsExporting(true);
 
     toast({
-      title: 'Preparing PDF export...',
-      description: 'Please wait while we generate your dashboard report.',
+      title: t("components.table.fields.exportingTitle"),
+      description: t("components.table.fields.exportingDescription"),
+      variant: 'success',
     });
 
     try {
@@ -243,13 +244,13 @@ export default function DashboardPage({
 
       if (result.success) {
         toast({
-          title: 'PDF Export Complete!',
-          description: 'Your dashboard report has been downloaded successfully.',
+          title: t("components.table.fields.exportingComplete"),
+          description: t("components.table.fields.exportingDescriptionComplete"),
           variant: 'success',
         });
       } else {
         toast({
-          title: 'Export Failed',
+          title: t("components.table.fields.exportFailed"),
           description: result.message,
           variant: 'error',
         });
@@ -257,8 +258,8 @@ export default function DashboardPage({
     } catch (error) {
       console.error('Export error:', error);
       toast({
-        title: 'Export Error',
-        description: 'Failed to export PDF. Please try again.',
+        title: t("components.table.fields.exportFailed"),
+        description: t("components.table.fields.exportFailedDescription"),
         variant: 'error',
       });
     } finally {
@@ -273,7 +274,7 @@ export default function DashboardPage({
           title={t("common.sidebar.home_label")}
           locale={locale}
           type="default"
-          buttonLabel={isExporting ? "Exporting..." : "Export PDF"}
+          buttonLabel={isExporting ? t("common.buttons.exporting") : t("common.buttons.export_pdf")}
           buttonIcon={<Download className="w-4 h-4" />}
           onButtonClick={handleExportPdf}
         />

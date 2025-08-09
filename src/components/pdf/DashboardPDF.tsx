@@ -1,6 +1,10 @@
 import React from 'react';
 import { Document, Page, Text, View, StyleSheet, Font, Image } from '@react-pdf/renderer';
 
+// Import translation files
+import enTranslations from '@/locales/en/common.json';
+import arTranslations from '@/locales/ar/common.json';
+
 // Register fonts for Arabic and English support
 Font.register({
     family: 'Arabic',
@@ -255,6 +259,22 @@ export const DashboardPDF: React.FC<DashboardPDFProps> = ({
     const isRTL = locale === 'ar';
     const fontFamily = isRTL ? 'Arabic' : 'English';
 
+    // Helper function to get translations
+    const getTranslation = (key: string): string => {
+        const translations = locale === 'ar' ? arTranslations : enTranslations;
+        const keys = key.split('.');
+        let result: any = translations;
+
+        for (const k of keys) {
+            result = result?.[k];
+            if (result === undefined) {
+                return key; // Return key if translation not found
+            }
+        }
+
+        return result || key;
+    };
+
     // Helper function to find chart image by ID
     const getChartImage = (chartId: string) => {
         return chartImages.find(img => img.id === chartId);
@@ -268,15 +288,15 @@ export const DashboardPDF: React.FC<DashboardPDFProps> = ({
                 {/* Top Row - Key Metrics Cards */}
                 <View style={styles.metricsGrid}>
                     <View style={styles.metricCard}>
-                        <Text style={styles.metricTitle}>Active requests</Text>
+                        <Text style={styles.metricTitle}>{getTranslation('translations.pages.dashboard.active_requests')}</Text>
                         <Text style={styles.metricValue}>{data?.activeRequests || 0}</Text>
                     </View>
                     <View style={styles.metricCard}>
-                        <Text style={styles.metricTitle}>Total responses</Text>
+                        <Text style={styles.metricTitle}>{getTranslation('translations.pages.dashboard.total_responses')}</Text>
                         <Text style={styles.metricValue}>{data?.requestResponses || 0}</Text>
                     </View>
                     <View style={styles.metricCard}>
-                        <Text style={styles.metricTitle}>All offers</Text>
+                        <Text style={styles.metricTitle}>{getTranslation('translations.pages.dashboard.all_offers')}</Text>
                         <Text style={styles.metricValue}>{data?.directOffers || 0}</Text>
                     </View>
                 </View>
