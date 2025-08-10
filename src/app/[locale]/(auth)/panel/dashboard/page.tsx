@@ -31,6 +31,7 @@ import { useTopSearchedDates } from "@/components/hooks/statistics/useTopSearche
 import { usePdfExport } from "@/components/hooks/common/usePdfExport";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { captureChartsAsImages, waitForChartsToRender } from "@/utils/chartToImage";
+import { usePdfExportStore } from "@/store/pdfExportStore";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -62,6 +63,7 @@ export default function DashboardPage({
   const { exportToPdf } = usePdfExport();
   const { toast } = useToast();
   const [isExporting, setIsExporting] = useState(false);
+  const { setPdfExportMode } = usePdfExportStore();
 
   // Fetch offers and requests counts
   const { data: offersData } = useOffers({
@@ -111,6 +113,7 @@ export default function DashboardPage({
 
   const handleExportPdf = async () => {
     setIsExporting(true);
+    setPdfExportMode(true);
 
     toast({
       title: t("components.table.fields.exportingTitle"),
@@ -264,6 +267,7 @@ export default function DashboardPage({
       });
     } finally {
       setIsExporting(false);
+      setPdfExportMode(false);
     }
   };
 

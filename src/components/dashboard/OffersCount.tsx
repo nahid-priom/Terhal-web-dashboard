@@ -17,6 +17,7 @@ import { useOffersCount } from "../hooks/statistics/useOffersCount";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import SimpleSelectOption from "../common/simpleSelectOption";
 import { formatDateToLocalISOString } from "@/utils/dateUtils";
+import { usePdfExportStore } from "@/store/pdfExportStore";
 
 ChartJS.register(
     CategoryScale,
@@ -44,7 +45,7 @@ const fallbackData = {
     averagePerTimeframe: 0
 };
 
-export function OffersCount() {
+export function OffersCount({ pdfMode: pdfModeProp = false }: { pdfMode?: boolean }) {
     const t = useTranslations('translations');
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -62,6 +63,9 @@ export function OffersCount() {
 
     // Selected timeframe
     const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("daily");
+
+    const { isPdfExportMode } = usePdfExportStore();
+    const pdfMode = pdfModeProp || isPdfExportMode;
 
     const {
         offersData,
@@ -176,11 +180,16 @@ export function OffersCount() {
     };
 
     const timeframeOptions = [
-        { value: "hourly", label: t('components.table.fields.hourly') },
         { value: "daily", label: t('components.table.fields.daily') },
         { value: "weekly", label: t('components.table.fields.weekly') },
         { value: "monthly", label: t('components.table.fields.monthly') }
     ];
+
+    // Get the display label for the current timeframe
+    const getTimeframeLabel = (value: string) => {
+        const option = timeframeOptions.find(option => option.value === value);
+        return option ? option.label : value;
+    };
 
     return (
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
@@ -216,15 +225,22 @@ export function OffersCount() {
                         <div className="w-full sm:w-auto">
                             <div className="flex flex-col space-y-1.5">
                                 <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.timeframe')}</label>
-                                <SimpleSelectOption
-                                    name="timeframe"
-                                    value={timeframe}
-                                    onChange={(value) => handleTimeframeChange(value as "daily" | "weekly" | "monthly")}
-                                    options={timeframeOptions}
-                                    displayValue={(option) => option.label}
-                                    valueKey="value"
-                                    className="w-full sm:w-44"
-                                />
+
+                                {pdfMode ? (
+                                    <div className="flex rtl:flex-row-reverse h-14 w-full sm:w-44 items-center  rounded-xl border border-input bg-background px-3  text-sm">
+                                        {getTimeframeLabel(timeframe)}
+                                    </div>
+                                ) : (
+                                    <SimpleSelectOption
+                                        name="timeframe"
+                                        value={timeframe}
+                                        onChange={(value) => handleTimeframeChange(value as "daily" | "weekly" | "monthly")}
+                                        options={timeframeOptions}
+                                        displayValue={(option) => option.label}
+                                        valueKey="value"
+                                        className="w-full sm:w-44"
+                                    />
+                                )}
                             </div>
                         </div>
                     </div>

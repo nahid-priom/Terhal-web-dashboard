@@ -6,20 +6,27 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import DashboardOffersTable from "../offers/DashboardOffersTable";
 import DashboardRequestsTable from "../requests/DashboardRequestTable";
+import { usePdfExportStore } from "@/store/pdfExportStore";
 
 interface TabSectionProps {
   offersCount?: number;
   requestsCount?: number;
+  hideSearch?: boolean; // New prop to hide search input for PDF export
 }
 
 export function TabSection({
   offersCount,
   requestsCount,
+  hideSearch = false,
 }: TabSectionProps) {
   const [activeTab, setActiveTab] = useState("offers");
   const t = useTranslations("translations");
   const params = useParams();
   const locale = params.locale as string;
+  const { isPdfExportMode } = usePdfExportStore();
+
+  // Hide search input when in PDF export mode or when explicitly requested
+  const shouldHideSearch = hideSearch || isPdfExportMode;
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
@@ -65,12 +72,12 @@ export function TabSection({
         {activeTab === "offers" ? (
           <div className="space-y-4">
             <h3 className="text-lg font-medium">{t("components.table.fields.latest_offers")}</h3>
-            <DashboardOffersTable locale={locale} />
+            <DashboardOffersTable locale={locale} hideSearch={shouldHideSearch} />
           </div>
         ) : (
           <div className="space-y-4">
             <h3 className="text-lg font-medium">{t("components.table.fields.latest_requests")}</h3>
-            <DashboardRequestsTable locale={locale} />
+            <DashboardRequestsTable locale={locale} hideSearch={shouldHideSearch} />
           </div>
         )}
       </motion.div>
