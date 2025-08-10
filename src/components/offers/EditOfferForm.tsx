@@ -10,6 +10,7 @@ import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
 import SelectOption from '@/components/common/selectOption';
+import MultiCheckboxGroup from '@/components/common/MultiCheckboxGroup';
 import { useAgencies } from '@/components/hooks/agencies';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { toast } from '@/components/hooks/common/use-toast';
@@ -148,7 +149,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       startDate: offer?.startDate,
       endDate: offer?.endDate,
       agency: offer?.agency.id,
-      category: offer?.category.id,
+      // Prefer new categories array; fallback to legacy single category
+      categories: Array.isArray(offer?.categories)
+        ? offer?.categories?.map((c: any) => c.id)
+        : ((offer as any)?.category?.id ? [(offer as any)?.category?.id] : []),
       offerType: offer?.offerType,
       servicesIncluded: {
         flights: offer?.servicesIncluded?.flights?.map((flight) => ({
@@ -230,7 +234,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
           agency: currentValues.agency || offer?.agency.id,
-          category: currentValues.category || offer?.category.id,
+          categories: (currentValues.categories && currentValues.categories.length)
+            ? currentValues.categories
+            : (Array.isArray(offer?.categories)
+              ? offer?.categories?.map((c: any) => c.id)
+              : ((offer as any)?.category?.id ? [(offer as any)?.category?.id] : [])),
           offerType: currentValues.offerType || offer?.offerType,
           servicesIncluded: {
             flights: offer?.servicesIncluded?.flights?.map((flight) => ({
@@ -778,6 +786,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       servicesIncluded: updatedServicesIncluded,
     };
 
+    // Normalize categories to array of string IDs (guard against any objects)
+    if (Array.isArray(rest.categories)) {
+      rest.categories = rest.categories
+        .map((c: any) => (typeof c === 'object' && c !== null) ? String(c.id ?? '') : String(c))
+        .filter((c: string) => c);
+    } else {
+      rest.categories = [];
+    }
+
     const payload = {
       ...rest,
       imagesId: imagesId,
@@ -989,15 +1006,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               {t('components.table.fields.category')}
             </div>
             <div className="flex flex-wrap gap-4">
-              <div className="w-full lg:w-1/4">
-                <SelectOption
+              <div className="w-full lg:w-1/2">
+                <MultiCheckboxGroup
                   form={form}
-                  name="category"
+                  name="categories"
                   label="Category"
-                  options={categories}
-                  displayValue={cat => (locale === 'ar' ? cat.nameAr : cat.nameEn)}
+                  options={categories || []}
+                  displayValue={(cat: any) => (locale === 'ar' ? cat.nameAr : cat.nameEn)}
                   valueKey="id"
-                  placeholder="Select a category"
                 />
               </div>
             </div>

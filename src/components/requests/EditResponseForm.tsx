@@ -86,7 +86,6 @@ export default function EditResponseForm({
       startDate: offer?.startDate,
       endDate: offer?.endDate,
       agency: offer?.agency.id,
-      category: offer?.category.id,
       offerType: offer?.offerType,
       servicesIncluded: {
         flights: offer?.servicesIncluded?.flights?.map((flight) => ({
@@ -177,7 +176,6 @@ export default function EditResponseForm({
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
           agency: currentValues.agency || offer?.agency.id,
-          category: currentValues.category || offer?.category.id,
           offerType: currentValues.offerType || offer?.offerType,
           servicesIncluded: {
             flights: offer?.servicesIncluded?.flights?.map((flight) => ({

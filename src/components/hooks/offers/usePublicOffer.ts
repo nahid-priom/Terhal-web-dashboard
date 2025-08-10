@@ -116,6 +116,7 @@ export const usePublicOffers = () => {
     searchTerm = '',
     infinite = false,
     category = '',
+    categories = [],
     agency = '',
     status = '',
     fromDate = null, // Single date for filtering
@@ -124,7 +125,8 @@ export const usePublicOffers = () => {
     page?: number;
     take?: number;
     searchTerm?: string;
-    category?: string;
+    category?: string; // deprecated
+    categories?: string[];
     agency?: string;
     status?: string;
     infinite?: boolean;
@@ -140,8 +142,10 @@ export const usePublicOffers = () => {
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
-      if (category) {
-        body.filters.push({ field: 'category', operation: 'equal', value: category });
+      if (categories && categories.length > 0) {
+        body.filters.push({ field: 'categories', operation: 'equal', value: categories });
+      } else if (category) {
+        body.filters.push({ field: 'categories', operation: 'equal', value: [category] });
       }
       if (agency) {
         body.filters.push({ field: 'agency', operation: 'equal', value: agency });
