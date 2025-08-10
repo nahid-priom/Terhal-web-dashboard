@@ -11,7 +11,7 @@ export interface ICreateOffer {
   to: string;
   startDate: any;
   endDate: any;
-  expiredHours: number;
+  expireDuration: number;
   totalPrice: number;
   description: any;
   offerType: any;
@@ -34,7 +34,7 @@ export interface ICreateOfferResp {
     to: string;
     startDate: any;
     endDate: any;
-    expiredHours: number;
+    expireDuration: number;
     totalPrice: number;
     description: any;
     offerType: any;
@@ -76,7 +76,7 @@ export interface IOfferDetail {
   id: string;
   name?: string;
   description?: string;
-  expiredHours?: number;
+  expireDuration?: number;
   totalPrice?: number;
   flags?: string[];
   price: {
