@@ -18,7 +18,7 @@ const CreateResponseSchema = (v: any) =>
       .notRequired(),
     category: Yup.string().optional(),
     offerType: Yup.string().optional(),
-    expiredHours: Yup.number()
+    expireDuration: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .required(v('validationMessages.expirationTimeIsRequired'))
       .min(10, v('validationMessages.expirationTimeMustBeAtLeast10Minutes'))

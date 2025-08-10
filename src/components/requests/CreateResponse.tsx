@@ -103,10 +103,10 @@ export default function CreateResponse({
     const hotel = servicesIncluded.hotel?.data;
     const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
-    const expiredHours = form.getValues('expiredHours');
+    const expireDuration = form.getValues('expireDuration');
 
-    // Validate expiredHours
-    if (!expiredHours || expiredHours < 10 || expiredHours > 1440) {
+    // Validate expireDuration
+    if (!expireDuration || expireDuration < 10 || expireDuration > 1440) {
       toast({
         variant: "error",
         description: "Expiration time is required and must be between 10 and 1440 minutes",
@@ -231,7 +231,7 @@ export default function CreateResponse({
     }
 
     const { from, to, startDate, endDate, offerType } = request || {};
-    const { description, expiredHours, totalPrice, servicesIncluded } = data;
+    const { description, expireDuration, totalPrice, servicesIncluded } = data;
 
     const payload: ICreateOffer = {
       name: "offer",
@@ -245,7 +245,7 @@ export default function CreateResponse({
         request?.dateOption === "MONTH_DURATION"
           ? form.getValues("endDate")
           : endDate,
-      expiredHours: Number(expiredHours) ?? {},
+      expireDuration: Number(expireDuration) ?? {},
       totalPrice: Number(totalPrice) ?? {},
       description: description ?? "",
       price: {
@@ -826,21 +826,21 @@ export default function CreateResponse({
                   <Input
                     type="number"
                     placeholder={t("components.table.fields.minutes")}
-                    {...form.register("expiredHours")}
-                    error={errors.expiredHours}
+                    {...form.register("expireDuration")}
+                    error={errors.expireDuration}
                     className="rtl:font-['GOTHAM']"
                     onChange={(e) => {
                       const value = e.target.value;
                       if (value === "") {
-                        form.setValue("expiredHours", 0);
-                        form.clearErrors("expiredHours");
+                        form.setValue("expireDuration", 0);
+                        form.clearErrors("expireDuration");
                       } else {
                         const numValue = Number(value);
                         if (!isNaN(numValue)) {
-                          form.setValue("expiredHours", numValue);
+                          form.setValue("expireDuration", numValue);
                           // Clear error if value is valid
                           if (numValue >= 10 && numValue <= 1440) {
-                            form.clearErrors("expiredHours");
+                            form.clearErrors("expireDuration");
                           }
                         }
                       }

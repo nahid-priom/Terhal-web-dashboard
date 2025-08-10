@@ -71,7 +71,7 @@ export default function EditResponseForm({
     defaultValues: {
       name: offer?.name || "",
       description: offer?.description,
-      expiredHours: offer?.expiredHours,
+      expireDuration: offer?.expireDuration,
       totalPrice: offer?.totalPrice,
       price: {
         adult: offer?.price?.adult,
@@ -162,7 +162,7 @@ export default function EditResponseForm({
           // Only update the offer data that's needed but don't override user changes
           name: currentValues.name || offer?.name || "",
           description: currentValues.description || offer?.description,
-          expiredHours: currentValues.expiredHours || offer?.expiredHours,
+          expireDuration: currentValues.expireDuration || offer?.expireDuration,
           totalPrice: currentValues.totalPrice || offer?.totalPrice,
           price: {
             adult: currentValues.price?.adult || offer?.price?.adult,
@@ -477,10 +477,10 @@ export default function EditResponseForm({
     const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
-    const expiredHours = form.getValues('expiredHours');
+    const expireDuration = form.getValues('expireDuration');
 
-    // Validate expiredHours
-    if (!expiredHours || expiredHours < 10 || expiredHours > 1440) {
+    // Validate expireDuration
+    if (!expireDuration || expireDuration < 10 || expireDuration > 1440) {
       toast({
         variant: "error",
         description: "Expiration time is required and must be between 10 and 1440 minutes",
@@ -856,7 +856,7 @@ export default function EditResponseForm({
           <div className="my-4 w-full lg:w-1/4">
             <FormField
               control={form.control}
-              name="expiredHours"
+              name="expireDuration"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("components.table.fields.expiration_time")}</FormLabel>
@@ -870,14 +870,14 @@ export default function EditResponseForm({
                         const value = e.target.value;
                         if (value === "") {
                           field.onChange(0);
-                          form.clearErrors("expiredHours");
+                          form.clearErrors("expireDuration");
                         } else {
                           const numValue = Number(value);
                           if (!isNaN(numValue)) {
                             field.onChange(numValue);
                             // Clear error if value is valid
                             if (numValue >= 10 && numValue <= 1440) {
-                              form.clearErrors("expiredHours");
+                              form.clearErrors("expireDuration");
                             }
                           }
                         }
