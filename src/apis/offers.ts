@@ -16,6 +16,8 @@ export interface ICreateOffer {
   description: any;
   offerType: any;
   agency?: string;
+  // categories is an array of category IDs
+  categories?: string[];
   images: string[];
   status: 'active' | 'deactive';
   servicesIncluded: any;
@@ -39,6 +41,7 @@ export interface ICreateOfferResp {
     description: any;
     offerType: any;
     agency?: string;
+    categories?: string[];
     images: string[];
     status: 'active' | 'deactive';
     servicesIncluded: any;
@@ -58,7 +61,8 @@ export interface IOfferSchema {
   };
   from: string;
   to: string;
-  category: string;
+  // Array of category IDs
+  categories: string[];
   agency: string;
   startDate: string;
   endDate: string;
@@ -114,7 +118,7 @@ export interface IOfferDetail {
   status: 'active' | 'deactive';
   createdAt: string;
   offerType: string;
-  // agency and category can either be an object with detailed information or just a string (ID)
+  // agency and categories can either be objects with detailed information or just strings (IDs)
   agency: {
     id: string;
     username: string;
@@ -127,14 +131,14 @@ export interface IOfferDetail {
     createdAt: string;
   };
 
-  category: {
+  categories: Array<{
     id: string;
     nameAr: string;
     nameEn: string;
     icon: string;
     createdAt: string;
     updatedAt: string;
-  };
+  }>;
 
   servicesIncluded: {
     flights: Array<{

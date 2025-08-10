@@ -9,7 +9,8 @@ export function useOffers(params: {
   page?: number;
   take?: number;
   searchTerm?: string;
-  category?: string;
+  category?: string; // deprecated, kept for backward compatibility
+  categories?: string[];
   agency?: string;
   status?: string;
   fromDate?: Date | null;
@@ -23,8 +24,11 @@ export function useOffers(params: {
   if (params.searchTerm) {
     body.searchTerm = params.searchTerm;
   }
-  if (params.category) {
-    body.filters.push({ field: 'category', operation: 'equal', value: params.category });
+  // Support legacy single category and new multi-categories
+  if (params.categories && params.categories.length > 0) {
+    body.filters.push({ field: 'categories', operation: 'equal', value: params.categories });
+  } else if (params.category) {
+    body.filters.push({ field: 'categories', operation: 'equal', value: [params.category] });
   }
   if (params.agency) {
     body.filters.push({ field: 'agency', operation: 'equal', value: params.agency });

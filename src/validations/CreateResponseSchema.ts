@@ -16,7 +16,9 @@ const CreateResponseSchema = (v: any) =>
     endDate: Yup.date()
       .nullable()
       .notRequired(),
+    // legacy single category; new API uses categories[] on create/update
     category: Yup.string().optional(),
+    categories: Yup.array().of(Yup.string()).optional(),
     offerType: Yup.string().optional(),
     expireDuration: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
