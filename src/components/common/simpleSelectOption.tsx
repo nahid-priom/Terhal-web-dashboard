@@ -21,6 +21,10 @@ interface SimpleSelectOptionProps<T> {
     placeholder?: string;
     searchable?: boolean;
     searchKey?: keyof T;
+    // When true, filters by the stringified result of displayValue(item)
+    // This is useful when you want to search across multiple fields
+    // that are already composed in displayValue
+    searchByDisplayValue?: boolean;
     onSearch?: (search: string) => void;
     onFetchAdditionalData?: (value: string, selectedItem: T | undefined) => void;
     className?: string;
@@ -38,6 +42,7 @@ const SimpleSelectOption = <T,>({
     placeholder,
     searchable = false,
     searchKey,
+    searchByDisplayValue = false,
     onSearch,
     onFetchAdditionalData,
     className = '',
@@ -74,11 +79,14 @@ const SimpleSelectOption = <T,>({
     }, [open, searchable]);
 
     const filteredOptions = searchable
-        ? options.filter(item =>
-            String(item[searchKey as keyof T])
-                .toLowerCase()
-                .includes(searchTerm.toLowerCase()),
-        )
+        ? options.filter(item => {
+            const rawValue = searchByDisplayValue
+                ? displayValue(item)
+                : (searchKey ? (item[searchKey as keyof T] as unknown) : '');
+            const haystack = String(rawValue ?? '').toLowerCase();
+            const needle = searchTerm.toLowerCase();
+            return haystack.includes(needle);
+        })
         : options;
 
     const handleValueChange = (newValue: string) => {

@@ -19,6 +19,7 @@ import {
 import { Line } from "react-chartjs-2";
 import { getTimezoneConsistentDateString } from "@/utils/dateUtils";
 import { Spinner } from "../common/loading";
+import { usePdfExportStore } from "@/store/pdfExportStore";
 
 // Register ChartJS components
 ChartJS.register(
@@ -82,6 +83,7 @@ const fallbackData: ChartDataModel = {
 
 export function UserLoginTime() {
     const t = useTranslations('translations');
+    const { isPdfExportMode } = usePdfExportStore();
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -114,6 +116,18 @@ export function UserLoginTime() {
 
     // Transform the data for the chart if needed
     const chartData = data.chartData || fallbackData.chartData;
+
+    const usersOptions: any[] = [
+        { id: "all", agencyName: "" },
+        ...(!usersLoading && usersData?.data ? usersData.data : [])
+    ];
+
+    const getSelectedUserLabel = () => {
+        if (!selectedUserId) return t('components.table.fields.select_user');
+        const user: any = usersOptions.find((u: any) => String(u.id) === String(selectedUserId));
+        const label = (user?.agencyName || user?.userName || (user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : '')) as string;
+        return label || t('components.table.fields.select_user');
+    };
 
     // Handle date change for start date
     const handleStartDateChange = (name: string, date?: Date) => {
@@ -215,17 +229,27 @@ export function UserLoginTime() {
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <div className="flex flex-col sm:flex-row items-center gap-2">
                         <div className="w-full sm:w-auto">
-                            <SimpleSelectOption
-                                name="userId"
-                                label={t('components.table.fields.select_user')}
-                                options={[{ id: "all", agencyName: "All Users" }, ...(!usersLoading && usersData?.data ? usersData.data : [])]}
-                                displayValue={(item: User) => item.agencyName || item.userName || (item.firstName && item.lastName ? `${item.firstName} ${item.lastName}` : "")}
-                                valueKey="id"
-                                value={selectedUserId || "all"}
-                                onChange={handleUserChange}
-                                placeholder="All Users"
-                                className="w-full sm:w-[200px]"
-                            />
+                            {isPdfExportMode ? (
+                                <div className="flex flex-col space-y-1.5">
+                                    <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.select_user')}</label>
+                                    <div className="flex rtl:flex-row-reverse h-14 w-full sm:w-44 items-center rounded-xl border border-input bg-background px-3 text-sm">
+                                        {getSelectedUserLabel()}
+                                    </div>
+                                </div>
+                            ) : (
+                                <SimpleSelectOption
+                                    name="userId"
+                                    label={t('components.table.fields.select_user')}
+                                    options={[{ id: "all", agencyName: "All Users" }, ...(!usersLoading && usersData?.data ? usersData.data : [])]}
+                                    displayValue={(item: User) => item.agencyName || item.userName || (item.firstName && item.lastName ? `${item.firstName} ${item.lastName}` : "")}
+                                    valueKey="id"
+                                    value={selectedUserId || "all"}
+                                    onChange={handleUserChange}
+                                    searchable
+                                    searchByDisplayValue
+                                    className="w-full sm:w-[200px]"
+                                />
+                            )}
                         </div>
 
                         <div className="flex items-center gap-2 mt-3 sm:mt-0">

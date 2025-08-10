@@ -5,7 +5,13 @@ import { useOffers } from '../hooks/offers/useOffers';
 import BaseTable from '../panel/BaseTable';
 import useColumnDashboardOffers from '../hooks/offers/useColumnDashboardOffers';
 
-export default function DashboardOffersTable({ locale }: { locale: string }) {
+export default function DashboardOffersTable({
+  locale,
+  hideSearch = false
+}: {
+  locale: string;
+  hideSearch?: boolean;
+}) {
   const [pagination, setPagination] = useState({ page: 1, take: 2 });
   const [searchParams, setSearchParams] = useState<{
     searchTerm: string;
@@ -69,6 +75,7 @@ export default function DashboardOffersTable({ locale }: { locale: string }) {
             fromDate: fromDate || null,
             toDate: toDate || null,
           })}
+        hideSearch={hideSearch}
       />
     </div>
   );
