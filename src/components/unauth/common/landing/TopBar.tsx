@@ -1,12 +1,18 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 export default function TopBar() {
     const locale = useLocale();
     const pathname = usePathname();
     const t = useTranslations('translations');
+    const sectionRef = useRef<HTMLDivElement | null>(null);
+    const isInView = useInView(sectionRef, { once: true, margin: '0px' });
     const getLocaleHref = (targetLocale: string) => {
         // Fallback to base locale route if pathname is not available
         if (!pathname) return `/${targetLocale}`;
@@ -15,9 +21,19 @@ export default function TopBar() {
     };
     return (
         <header className="w-full">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between gap-6 py-4">
-                    <a style={{ animation: 'fadeIn .6s ease-out both' }}>
+            <div ref={sectionRef} className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <motion.div
+                    initial="hidden"
+                    animate={isInView ? "visible" : "hidden"}
+                    variants={{
+                        hidden: { opacity: 0, y: 18 },
+                        visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut', staggerChildren: 0.08 } },
+                    }}
+                    className="flex items-center justify-between gap-6 py-4"
+                >
+                    <motion.div
+                        variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}
+                    >
                         <Link href={`/${locale}`}>
                             <Image
                                 src="/images/logo.svg"
@@ -27,21 +43,21 @@ export default function TopBar() {
                                 className="object-cover"
                             />
                         </Link>
-                    </a>
+                    </motion.div>
                     <nav className="hidden md:flex items-center gap-7">
-                        <a href="#how" className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.howItWorks')}</a>
-                        <a href="#why" className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</a>
-                        <a href="#faq" className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</a>
-                        <a href="#signin" className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all">
+                        <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href="#how" className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.howItWorks')}</motion.a>
+                        <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href="#why" className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</motion.a>
+                        <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href="#faq" className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</motion.a>
+                        <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href="#signin" className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
                             {t('landing.signIn')}
-                        </a>
-                        <a href="#download" className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white shadow-sm ring-1 ring-slate-900/10 hover:brightness-110 transition-colors" style={{ backgroundColor: '#5E9EA6' }}>
+                        </motion.a>
+                        <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href="#download" className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white shadow-sm ring-1 ring-slate-900/10 hover:brightness-110 transition-colors" style={{ backgroundColor: '#5E9EA6' }}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
                             {t('landing.getTheApp')}
-                        </a>
+                        </motion.a>
                     </nav>
-                    <div className="flex items-center gap-4">
+                    <motion.div className="flex items-center gap-4" variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
                         <Link
                             href={getLocaleHref("en")}
                             className={`text-sm Arabic-Medium font-normal transition-colors hidden sm:inline ${locale === "en" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
@@ -60,8 +76,8 @@ export default function TopBar() {
                         <button className="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-md ring-1 ring-slate-900/10 hover:bg-slate-50 transition-colors" aria-label="Open menu">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-slate-700"><path d="M4 12h16"></path><path d="M4 18h16"></path><path d="M4 6h16"></path></svg>
                         </button>
-                    </div>
-                </div>
+                    </motion.div>
+                </motion.div>
             </div>
             <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
         </header>

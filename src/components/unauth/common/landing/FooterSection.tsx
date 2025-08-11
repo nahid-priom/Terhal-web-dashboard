@@ -2,11 +2,15 @@ import Link from "next/link";
 
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 export default function FooterSection() {
     const locale = useLocale();
     const pathname = usePathname();
     const t = useTranslations('translations');
+    const sectionRef = useRef<HTMLDivElement | null>(null);
+    const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
     const getLocaleHref = (targetLocale: string) => {
         // Fallback to base locale route if pathname is not available
         if (!pathname) return `/${targetLocale}`;
@@ -15,8 +19,13 @@ export default function FooterSection() {
     };
     return (
         <footer className="pt-10 pb-12">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid md:grid-cols-2 gap-8 items-start">
+            <div ref={sectionRef} className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                    className="grid md:grid-cols-2 gap-8 items-start"
+                >
                     <div>
                         <div className="flex items-center gap-3">
                             <Link href={`/${locale}`}>
@@ -94,9 +103,14 @@ export default function FooterSection() {
                             </div>
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
-                <div className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
+                    className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4"
+                >
                     <div className="text-xs text-slate-500">© <span id="year">{new Date().getFullYear()}</span> Terhal. All rights reserved.</div>
                     <div className="flex items-center gap-4">
                         <a href="#" className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900">
@@ -108,7 +122,7 @@ export default function FooterSection() {
                             terhal.app
                         </a>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </footer>
     );

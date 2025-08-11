@@ -19,7 +19,6 @@ export default function LandingWrap({ locale }: { locale: string }) {
       <WhyChooseSection />
       <FAQSection />
       <DownloadCTASection />
-
     </div>
   );
 }
