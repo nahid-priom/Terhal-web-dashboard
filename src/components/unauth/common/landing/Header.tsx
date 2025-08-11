@@ -23,7 +23,7 @@ export default function HeaderSite({ locale }: { locale: string }) {
       initial={{ opacity: 0, y: -50 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: 'easeOut' }}
-      className={`border-b-solid sticky top-0 z-30 h-[73px] border-b border-[#e4e7c] bg-white ${scrolled ? 'bg-opacity-90 shadow-md backdrop-blur-md' : ''}`}
+      className={` sticky top-0 z-30 h-[73px]  bg-white ${scrolled ? 'bg-opacity-90 shadow-md backdrop-blur-md' : ''}`}
     >
 
       <div className="container mx-auto flex size-full items-center justify-between">

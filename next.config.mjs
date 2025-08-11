@@ -24,17 +24,35 @@ export default withSentryConfig(
 			},
 			poweredByHeader: false,
 			reactStrictMode: true,
-			images: {
-				remotePatterns: [
-					{
-						protocol: "https",
-						hostname: "fra1.digitaloceanspaces.com",
-						port: "",
-						pathname: "/terhal/**", // Allow any images under the /images/ path
-					},
-				],
-				domains: ["fra1.digitaloceanspaces.com"],
-			},
+            images: {
+                remotePatterns: [
+                    {
+                        protocol: "https",
+                        hostname: "fra1.digitaloceanspaces.com",
+                        port: "",
+                        pathname: "/terhal/**", // Allow any images under the /images/ path
+                    },
+                    {
+                        protocol: "https",
+                        hostname: "picsum.photos",
+                        port: "",
+                        pathname: "/**",
+                    },
+                    {
+                        protocol: "https",
+                        hostname: "i.picsum.photos",
+                        port: "",
+                        pathname: "/**",
+                    },
+                    {
+                        protocol: "https",
+                        hostname: "cdn.prod.website-files.com",
+                        port: "",
+                        pathname: "/**",
+                    },
+                ],
+                domains: ["fra1.digitaloceanspaces.com", "picsum.photos", "i.picsum.photos", "cdn.prod.website-files.com"],
+            },
 
 			webpack(config) {
 				// Grab the existing rule that handles SVG imports
