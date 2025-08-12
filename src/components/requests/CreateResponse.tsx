@@ -253,6 +253,7 @@ export default function CreateResponse({
         children: Number(totalPrice) ?? {},
         infant: Number(totalPrice) ?? {},
       },
+      quantity: 1,
       offerType,
       servicesIncluded: {
         ...servicesIncluded,
