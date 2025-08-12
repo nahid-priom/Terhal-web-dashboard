@@ -13,6 +13,7 @@ import { useFileUpload } from "@/components/hooks/files/useUpload";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 
 enum PaymentStatus {
   PENDING = "PENDING",
@@ -84,6 +85,8 @@ export default function InvoiceDetails({
   const [editingDescription, setEditingDescription] = useState("");
   const [editingFile, setEditingFile] = useState<File | null>(null);
   const [editingSubmitting, setEditingSubmitting] = useState(false);
+  const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
+  const [viewerSrc, setViewerSrc] = useState<string | null>(null);
 
   const getErrorNodes = useCallback((error: any): React.ReactNode => {
     const data = error?.response?.data;
@@ -114,7 +117,16 @@ export default function InvoiceDetails({
   const onEditFileSelected = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = (e.target.files && e.target.files[0]) || null;
     setEditingFile(file);
-  }, []);
+    try {
+      if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);
+    } catch { }
+    if (file && file.type?.startsWith("image/")) {
+      const url = URL.createObjectURL(file);
+      setEditingPreviewUrl(url);
+    } else {
+      setEditingPreviewUrl(null);
+    }
+  }, [editingPreviewUrl]);
 
   const saveEdit = useCallback(async (fileId: string) => {
     try {
@@ -139,8 +151,12 @@ export default function InvoiceDetails({
       toast({ variant: "error", description: getErrorNodes(e) });
     } finally {
       setEditingSubmitting(false);
+      try {
+        if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);
+      } catch { }
+      setEditingPreviewUrl(null);
     }
-  }, [cancelEdit, editTicketMutation, editingDescription, editingFile, getErrorNodes, t, toast, uploadSingle]);
+  }, [cancelEdit, editTicketMutation, editingDescription, editingFile, getErrorNodes, t, toast, uploadSingle, editingPreviewUrl]);
 
   // const { bg, text } = getStatusStyles(invoice?.status);
 
@@ -372,7 +388,8 @@ export default function InvoiceDetails({
                           <img
                             src={tkt.file?.filePath || ""}
                             alt={tkt.file?.originalName || "ticket"}
-                            className="h-12 w-12 rounded object-cover"
+                            className="h-12 w-12 cursor-zoom-in rounded object-cover"
+                            onClick={() => setViewerSrc(tkt.file?.filePath || "")}
                           />
                         ) : (
                           <Picture className="h-8 w-8 text-gray-400" />
@@ -389,7 +406,19 @@ export default function InvoiceDetails({
                               onChange={(e) => setEditingDescription(e.target.value)}
                             />
                             <div className="flex items-center gap-2">
-                              <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} />
+                              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                {t("pages.invoice.tickets.choose_files")}
+                                <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
+                              </label>
+                              {editingPreviewUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={editingPreviewUrl}
+                                  alt="preview"
+                                  className="h-10 w-10 cursor-zoom-in rounded object-cover"
+                                  onClick={() => setViewerSrc(editingPreviewUrl)}
+                                />
+                              ) : null}
                             </div>
                           </div>
                         ) : (
@@ -502,6 +531,19 @@ export default function InvoiceDetails({
           </div>
         </div>
       </div>
+      {/* Lightbox Viewer */}
+      <Dialog open={!!viewerSrc} onOpenChange={(open) => !open && setViewerSrc(null)}>
+        <DialogPortal>
+          <DialogContent className="max-w-full bg-white">
+            {viewerSrc && (
+              <div className="flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={viewerSrc} alt="ticket" className="max-h-[80vh] w-auto" />
+              </div>
+            )}
+          </DialogContent>
+        </DialogPortal>
+      </Dialog>
     </div>
   );
 }

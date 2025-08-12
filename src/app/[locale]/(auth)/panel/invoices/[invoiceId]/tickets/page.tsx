@@ -12,6 +12,7 @@ import { useFileUpload } from "@/components/hooks/files/useUpload";
 import { useAppendInvoiceTickets, useEditInvoiceTicket, useInvoiceTickets, useRemoveInvoiceTicket } from "@/components/hooks/payments/useInvoiceTickets";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { Spinner } from "@/components/common/loading";
+import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 
 type PageProps = {
     params: { locale: string; invoiceId: string };
@@ -35,6 +36,8 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
     const [editingDescription, setEditingDescription] = useState("");
     const [editingFile, setEditingFile] = useState<File | null>(null);
     const [editingSubmitting, setEditingSubmitting] = useState(false);
+    const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
+    const [viewerSrc, setViewerSrc] = useState<string | null>(null);
 
     const { toast } = useToast();
     const { uploadSingle } = useFileUpload();
@@ -76,7 +79,13 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
     }, []);
 
     const handleRemove = useCallback((id: string) => {
-        setTickets((prev) => prev.filter((t) => t.id !== id));
+        setTickets((prev) => {
+            const toRemove = prev.find((t) => t.id === id);
+            try {
+                if (toRemove?.previewUrl) URL.revokeObjectURL(toRemove.previewUrl);
+            } catch { }
+            return prev.filter((t) => t.id !== id);
+        });
     }, []);
 
     const updateDescription = useCallback((id: string, value: string) => {
@@ -131,12 +140,25 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
         setEditingId(null);
         setEditingDescription("");
         setEditingFile(null);
-    }, []);
+        try {
+            if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);
+        } catch { }
+        setEditingPreviewUrl(null);
+    }, [editingPreviewUrl]);
 
     const onEditFileSelected = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const file = (e.target.files && e.target.files[0]) || null;
         setEditingFile(file);
-    }, []);
+        try {
+            if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);
+        } catch { }
+        if (file && file.type?.startsWith("image/")) {
+            const url = URL.createObjectURL(file);
+            setEditingPreviewUrl(url);
+        } else {
+            setEditingPreviewUrl(null);
+        }
+    }, [editingPreviewUrl]);
 
     const saveEdit = useCallback(async (fileId: string) => {
         try {
@@ -210,7 +232,12 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                                         <div className="flex items-center gap-3">
                                             {item.previewUrl ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
-                                                <img src={item.previewUrl} alt={item.file?.name || "ticket"} className="h-12 w-12 rounded object-cover" />
+                                                <img
+                                                    src={item.previewUrl}
+                                                    alt={item.file?.name || "ticket"}
+                                                    className="h-12 w-12 cursor-zoom-in rounded object-cover"
+                                                    onClick={() => setViewerSrc(item.previewUrl!)}
+                                                />
                                             ) : (
                                                 <Picture className="h-8 w-8 text-gray-400" />
                                             )}
@@ -274,7 +301,12 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                                             <div className="flex-shrink-0">
                                                 {((tkt.file?.mimeType && tkt.file.mimeType.startsWith('image/')) || /\.(png|jpe?g|gif|webp|svg)$/i.test(tkt.file?.filePath || '')) ? (
                                                     // eslint-disable-next-line @next/next/no-img-element
-                                                    <img src={tkt.file?.filePath || ''} alt={tkt.file?.originalName || 'ticket'} className="h-12 w-12 rounded object-cover" />
+                                                    <img
+                                                        src={tkt.file?.filePath || ''}
+                                                        alt={tkt.file?.originalName || 'ticket'}
+                                                        className="h-12 w-12 cursor-zoom-in rounded object-cover"
+                                                        onClick={() => setViewerSrc(tkt.file?.filePath || '')}
+                                                    />
                                                 ) : (
                                                     <Picture className="h-8 w-8 text-gray-400" />
                                                 )}
@@ -290,11 +322,19 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                                                             onChange={(e) => setEditingDescription(e.target.value)}
                                                         />
                                                         <div className="flex items-center gap-2">
-                                                            <input
-                                                                type="file"
-                                                                accept="image/*,application/pdf"
-                                                                onChange={onEditFileSelected}
-                                                            />
+                                                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                                                {t("pages.invoice.tickets.choose_files")}
+                                                                <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
+                                                            </label>
+                                                            {editingPreviewUrl ? (
+                                                                // eslint-disable-next-line @next/next/no-img-element
+                                                                <img
+                                                                    src={editingPreviewUrl}
+                                                                    alt="preview"
+                                                                    className="h-10 w-10 cursor-zoom-in rounded object-cover"
+                                                                    onClick={() => setViewerSrc(editingPreviewUrl)}
+                                                                />
+                                                            ) : null}
                                                         </div>
                                                     </div>
                                                 ) : (
@@ -358,6 +398,19 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                     )}
                 </div>
             </div>
+            {/* Lightbox Viewer */}
+            <Dialog open={!!viewerSrc} onOpenChange={(open) => !open && setViewerSrc(null)}>
+                <DialogPortal>
+                    <DialogContent className="max-w-full bg-white">
+                        {viewerSrc && (
+                            <div className="flex items-center justify-center">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={viewerSrc} alt="ticket" className="max-h-[80vh] w-auto" />
+                            </div>
+                        )}
+                    </DialogContent>
+                </DialogPortal>
+            </Dialog>
         </div>
     );
 }
