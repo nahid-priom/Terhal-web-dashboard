@@ -594,6 +594,7 @@ export default function EditResponseForm({
       const payload = {
         ...rest,
         request: requestId,
+        quantity: offer?.quantity ?? 1,
       };
       await updateOffer({ id: offer?.id, data: payload });
 

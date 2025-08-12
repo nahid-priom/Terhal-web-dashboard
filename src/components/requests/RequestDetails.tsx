@@ -147,7 +147,7 @@ export default function RequestDetails({
 
           {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
             <>
-              {(!responses || responses.length === 0) && role === "agency" && !isPermissionsLoading && (
+              {role === "agency" && !isPermissionsLoading && (
                 <Link
                   href={`/${locale}/panel/requests/${requestId}/response/new`}
                   onClick={handleResponseClick}
