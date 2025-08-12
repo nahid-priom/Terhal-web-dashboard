@@ -80,21 +80,21 @@ export default function TopBar() {
                         </motion.a>
                     </nav>
                     <motion.div className="flex items-center gap-4" variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
-                        <Link
-                            href={getLocaleHref("en")}
-                            className={`text-sm Arabic-Medium font-normal transition-colors hidden sm:inline ${locale === "en" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
-                            aria-current={locale === "en" ? "true" : undefined}
-                        >
-                            English
-                        </Link>
-                        <span className="hidden sm:inline text-slate-400">|</span>
-                        <Link
-                            href={getLocaleHref("ar")}
-                            className={`text-sm Arabic-Medium font-normal  transition-colors hidden sm:inline ${locale === "ar" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
-                            aria-current={locale === "ar" ? "true" : undefined}
-                        >
-                            العربية
-                        </Link>
+                        {locale === "en" ? (
+                            <Link
+                                href={getLocaleHref("ar")}
+                                className="text-sm Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                            >
+                                العربية
+                            </Link>
+                        ) : (
+                            <Link
+                                href={getLocaleHref("en")}
+                                className="text-sm Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                            >
+                                English
+                            </Link>
+                        )}
                         <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                             <SheetTrigger asChild>
                                 <button className="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-md ring-1 ring-slate-900/10 hover:bg-slate-50 transition-colors" aria-label="Open menu">
@@ -143,23 +143,23 @@ export default function TopBar() {
                                     </a>
                                     <div className="h-px my-2 bg-slate-200" />
                                     <div className="flex items-center gap-3 px-3 py-1">
-                                        <Link
-                                            href={getLocaleHref("en")}
-                                            onClick={() => setIsSheetOpen(false)}
-                                            className={`text-sm Arabic-Medium font-normal ${locale === "en" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
-                                            aria-current={locale === "en" ? "true" : undefined}
-                                        >
-                                            English
-                                        </Link>
-                                        <span className="text-slate-400">|</span>
-                                        <Link
-                                            href={getLocaleHref("ar")}
-                                            onClick={() => setIsSheetOpen(false)}
-                                            className={`text-sm Arabic-Medium font-normal ${locale === "ar" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"}`}
-                                            aria-current={locale === "ar" ? "true" : undefined}
-                                        >
-                                            العربية
-                                        </Link>
+                                        {locale === "en" ? (
+                                            <Link
+                                                href={getLocaleHref("ar")}
+                                                onClick={() => setIsSheetOpen(false)}
+                                                className="text-sm Arabic-Medium font-normal text-slate-600 hover:text-slate-900"
+                                            >
+                                                العربية
+                                            </Link>
+                                        ) : (
+                                            <Link
+                                                href={getLocaleHref("en")}
+                                                onClick={() => setIsSheetOpen(false)}
+                                                className="text-sm Arabic-Medium font-normal text-slate-600 hover:text-slate-900"
+                                            >
+                                                English
+                                            </Link>
+                                        )}
                                     </div>
                                 </nav>
                             </SheetContent>

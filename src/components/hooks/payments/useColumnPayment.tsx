@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IInvoice } from '@/apis/invoices';
-import { Eye } from '@/components/icons';
+import { Eye, Ticket } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 // Define Payment Status Enum
@@ -150,6 +150,9 @@ export default function useColumnPayment(locale: string) {
               <div className="flex items-center gap-3">
                 <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
                   <Eye />
+                </Link>
+                <Link href={`/${locale}/panel/invoices/${row.original.id}/tickets`}>
+                  <Ticket />
                 </Link>
               </div>
             );

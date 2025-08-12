@@ -45,7 +45,7 @@ export default function OffersSection({ locale }: { locale: string }) {
             href={`/${locale}/offers`}
             className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-slate-900 hover:text-slate-700 transition-colors"
           >
-            {t('landing.exploreHowItWorks')}
+            {t('components.table.fields.see_all')}
             <div className='rtl:rotate-180'>
               <svg
                 xmlns="http://www.w3.org/2000/svg"

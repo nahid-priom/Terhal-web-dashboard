@@ -133,22 +133,6 @@ export default function HowItWorksSection() {
                         </ul>
                     </motion.div>
                 </div>
-
-                <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.5, ease: 'easeOut', delay: 0.35 }}
-                    className="mt-8"
-                >
-                    <a
-                        href="#download"
-                        className="inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-sm ring-1 ring-slate-900/10 hover:brightness-110 transition-colors"
-                        style={{ backgroundColor: '#5E9EA6' }}
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-                        {t('landing.getTheApp')} & {t('landing.startToday')}
-                    </a>
-                </motion.div>
             </div>
         </section>
     );
