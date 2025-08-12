@@ -152,7 +152,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                         asChild
                         className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
-                        <a
+                        <Link
                           href={item.url}
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
@@ -160,7 +160,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                             <item.icon />
                           </div>
                           <p>{item.title}</p>
-                        </a>
+                        </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )

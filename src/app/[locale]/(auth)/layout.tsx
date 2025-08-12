@@ -1,3 +1,4 @@
+"use client";
 import AuthLayoutClient from '@/app/[locale]/(auth)/AuthLayoutClient';
 import ReactQueryProvider from '@/components/common/ReactQueryProvider';
 

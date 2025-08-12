@@ -11,7 +11,7 @@ import {
 } from './select';
 
 interface SimpleSelectOptionProps<T> {
-    name?: string;
+    name?: string; // optional for callers; not destructured to avoid unused var warning
     label?: string;
     options: T[];
     displayValue: (item: T) => any;
@@ -32,7 +32,6 @@ interface SimpleSelectOptionProps<T> {
 }
 
 const SimpleSelectOption = <T,>({
-    name,
     label,
     options = [],
     displayValue,
@@ -55,7 +54,6 @@ const SimpleSelectOption = <T,>({
     const [open, setOpen] = useState(false);
     const contentRef = useRef<HTMLDivElement>(null);
 
-    console.log(name)
     // Debounced search logic
     useEffect(() => {
         const timeoutId = setTimeout(() => {
@@ -104,13 +102,7 @@ const SimpleSelectOption = <T,>({
         setSearchTerm(e.target.value);
     };
 
-    const handleSearchBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-        // Prevent blur if dropdown is still open
-        if (open) {
-            e.preventDefault();
-            e.target.focus();
-        }
-    };
+    // Removing forced refocus on blur to avoid scroll jumping when selecting items
 
     const handleContentClick = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -153,7 +145,6 @@ const SimpleSelectOption = <T,>({
                                 placeholder={t('common.buttons.search')}
                                 value={searchTerm}
                                 onChange={handleSearchChange}
-                                onBlur={handleSearchBlur}
                                 onClick={handleInputClick}
                                 className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
                             />
