@@ -143,9 +143,9 @@ export const usePublicOffers = () => {
         body.searchTerm = searchTerm;
       }
       if (categories && categories.length > 0) {
-        body.filters.push({ field: 'categories', operation: 'equal', value: categories });
+        body.filters.push({ field: 'categories', operation: 'in', value: categories });
       } else if (category) {
-        body.filters.push({ field: 'categories', operation: 'equal', value: [category] });
+        body.filters.push({ field: 'categories', operation: 'in', value: [category] });
       }
       if (agency) {
         body.filters.push({ field: 'agency', operation: 'equal', value: agency });
