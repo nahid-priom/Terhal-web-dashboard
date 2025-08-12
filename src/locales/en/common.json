@@ -19,6 +19,7 @@
         "delete": "Delete",
         "create": "Create",
         "update": "Update",
+        "remove": "Remove",
         "edit": "Edit",
         "reset": "Reset",
         "approve": "Approve",
@@ -201,7 +202,23 @@
         "title": "Invoices",
         "wallet": "Wallet",
         "transactions": "Transactions",
-        "kw": "kw"
+        "kw": "kw",
+        "tickets": {
+          "title": "Upload tickets and descriptions",
+          "attach_files": "Attach files",
+          "choose_files": "Choose files",
+          "no_tickets_found": "No tickets found for this invoice.",
+          "loading": "Loading...",
+          "no_tickets_description": "No tickets found for this invoice.",
+          "max_size": "PNG, JPG, JPEG, PDF • Max size: 2MB each",
+          "no_tickets_added_yet": "No tickets added yet",
+          "use_the_button_above_to_select_one_or_more_files": "Use the button above to select one or more files",
+          "description": "Description",
+          "add_description": "Add a short description for this ticket",
+          "existing_tickets": "Existing tickets",
+          "file_id": "File ID",
+          "add_tickets": "Add tickets"
+        }
       },
       "subscription": {
         "title": "Subscriptions",

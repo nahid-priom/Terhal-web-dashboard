@@ -327,6 +327,26 @@ export interface IInvoiceGetStatus {
   gateway: string;
 }
 
+// ----- Tickets -----
+export interface IInvoiceTicketFileMeta {
+  id: string;
+  originalName?: string;
+  mimeType?: string;
+  size?: number;
+  filePath?: string;
+}
+
+export interface IInvoiceTicket {
+  fileId: string;
+  description: string;
+  id?: string;
+  file?: IInvoiceTicketFileMeta;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type IInvoiceTicketInput = Pick<IInvoiceTicket, 'fileId' | 'description'>;
+
 export default class Invoices {
   private axiosInstance: AxiosInstance;
 
@@ -383,5 +403,32 @@ export default class Invoices {
       },
       responseType: 'blob',
     });
+  }
+
+  // ----- Tickets APIs -----
+  async listTickets(invoiceId: string) {
+    return this.axiosInstance.get<IInvoiceTicket[]>(`/invoices/${invoiceId}/tickets`);
+  }
+
+  // Append one or more tickets to an invoice
+  async appendTickets(invoiceId: string, tickets: IInvoiceTicketInput[]) {
+    // Backend expects a raw array payload
+    return this.axiosInstance.post(`/invoices/${invoiceId}/tickets`, tickets);
+  }
+
+  // Replace all tickets for an invoice
+  async setTickets(invoiceId: string, tickets: IInvoiceTicketInput[]) {
+    // Backend expects a raw array payload
+    return this.axiosInstance.put(`/invoices/${invoiceId}/tickets`, tickets);
+  }
+
+  // Edit a single ticket by fileId (update description or replace file via new fileId)
+  async editTicket(invoiceId: string, fileId: string, payload: Partial<IInvoiceTicketInput> & { fileId?: string }) {
+    return this.axiosInstance.patch(`/invoices/${invoiceId}/tickets/${fileId}`, payload);
+  }
+
+  // Delete a single ticket by fileId
+  async removeTicket(invoiceId: string, fileId: string) {
+    return this.axiosInstance.delete(`/invoices/${invoiceId}/tickets/${fileId}`);
   }
 }

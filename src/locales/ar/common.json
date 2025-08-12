@@ -20,6 +20,7 @@
         "create": "إنشاء",
         "update": "تحديث",
         "edit": "تعديل",
+        "remove": "حذف",
         "reset": "إعادة تعيين",
         "approve": "موافقة",
         "apply": "تطبيق",
@@ -200,7 +201,23 @@
         "title": "الفواتير",
         "wallet": "المحفظة",
         "kw": "ك.و",
-        "transactions": "المعاملات"
+        "transactions": "المعاملات",
+        "tickets": {
+          "title": "رفع التذاكر والوصفات",
+          "attach_files": "رفع الملفات",
+          "choose_files": "اختر الملفات",
+          "no_tickets_found": "لا توجد تذاكر لهذه الفاتورة.",
+          "loading": "جاري التحميل...",
+          "no_tickets_description": "لا توجد تذاكر لهذه الفاتورة.",
+          "max_size": "PNG, JPG, JPEG, PDF • الحد الأقصى للحجم: 2MB لكل ملف",
+          "no_tickets_added_yet": "لا توجد تذاكر مضافة بعد",
+          "use_the_button_above_to_select_one_or_more_files": "استخدم الزر أعلاه لاختيار واحد أو أكثر من الملفات",
+          "description": "الوصف",
+          "add_description": "أضف وصفًا قصيرًا لهذه التذكرة",
+          "existing_tickets": "التذاكر الموجودة",
+          "file_id": "رقم الملف",
+          "add_tickets": "إضافة التذاكر"
+        }
       },
       "subscription": {
         "title": "الاشتراكات",
