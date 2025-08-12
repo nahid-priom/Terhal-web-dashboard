@@ -61,9 +61,9 @@ export default function FooterSection() {
                         <div>
                             <div className="text-sm font-medium text-slate-900">{t('landing.quickLinks')}</div>
                             <ul className="mt-3 space-y-2">
-                                <li><a href="#how" className="text-sm text-slate-600 hover:text-slate-900 transition-colors">{t('landing.howItWorks')}</a></li>
-                                <li><a href="#why" className="text-sm text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</a></li>
-                                <li><a href="#faq" className="text-sm text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</a></li>
+                                <li><a href={`/${locale}#how`} className="text-sm text-slate-600 hover:text-slate-900 transition-colors">{t('landing.howItWorks')}</a></li>
+                                <li><a href={`/${locale}#why`} className="text-sm text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</a></li>
+                                <li><a href={`/${locale}#faq`} className="text-sm text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</a></li>
                                 <li>
                                     <Link href={`/${locale}/contact-us`} className="text-sm text-slate-600 hover:text-slate-900 transition-colors">
                                         {t('landing.support.contactUs')}

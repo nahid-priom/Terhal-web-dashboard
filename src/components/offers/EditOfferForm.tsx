@@ -141,6 +141,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         children: offer?.price?.children,
         infant: offer?.price?.infant,
       },
+      quantity: offer?.quantity,
       status: offer?.status,
       from: offer?.from?.id,
       to: offer?.to?.id,
@@ -964,7 +965,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   className='rtl:font-["GOTHAM"]'
                 />
               </div>
+              <div className="w-full md:w-1/4">
+                <FloatingInputField
+                  label={t('components.table.fields.quantity')}
+                  placeholder=" "
+                  form={form}
+                  name="quantity"
+                  type="number"
+                  className='rtl:font-["GOTHAM"]'
+                />
+              </div>
             </div>
+
           </div>
 
           {role === 'admin' && (

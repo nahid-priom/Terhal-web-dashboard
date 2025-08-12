@@ -265,6 +265,19 @@ export default function OfferDetails({
 
           <div className="mb-4 w-full space-y-4">
             <p className="text-[16px] font-medium">
+              {t("components.table.fields.quantity")}
+            </p>
+            <hr className="w-full bg-[#F2F4F7]" />
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.quantity")}
+                message={`${offer?.quantity ?? '-'}`}
+              />
+            </div>
+          </div>
+
+          <div className="mb-4 w-full space-y-4">
+            <p className="text-[16px] font-medium">
               {t("components.table.fields.travel_destination")}
             </p>
             <hr className="w-full bg-[#F2F4F7]" />

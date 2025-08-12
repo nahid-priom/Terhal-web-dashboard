@@ -91,6 +91,7 @@ export default function CreateOfferForm(props: any) {
       hour: '0',
       startDate: new Date(),
       endDate: new Date(),
+      quantity: undefined,
       price: {
         adult: undefined,
         children: undefined,
@@ -762,6 +763,17 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.infant"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
+                      />
+                    </div>
+                    <div className="w-full md:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.quantity')}
+                        placeholder=" "
+                        form={form}
+                        name="quantity"
+                        locale={locale}
+                        type="number"
                         className='rtl:font-["GOTHAM"]'
                       />
                     </div>

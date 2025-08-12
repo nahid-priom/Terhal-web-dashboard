@@ -318,6 +318,7 @@
           "flight_type": "Flight Type",
           "baggage": "Baggage",
           "baggage_include": "Baggage Include",
+          "quantity": "Quantity",
           "carry_on": "Carry on 1x10 kg",
           "non_exchangeable": "Non Exchangeable",
           "layover_in": "Layover in",

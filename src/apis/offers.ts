@@ -7,6 +7,7 @@ export interface ICreateOffer {
     children: number;
     infant: number;
   };
+  quantity?: number;
   from?: string;
   to: string;
   startDate: any;
@@ -32,6 +33,7 @@ export interface ICreateOfferResp {
       children: number;
       infant: number;
     };
+    quantity?: number;
     from: string;
     to: string;
     startDate: any;
@@ -82,6 +84,7 @@ export interface IOfferDetail {
   description?: string;
   expireDuration?: number;
   totalPrice?: number;
+  quantity?: number;
   flags?: string[];
   price: {
     id: string;
