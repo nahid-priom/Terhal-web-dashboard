@@ -14,6 +14,11 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
+    quantity: Yup.number()
+      .transform(value => (Number.isNaN(value) ? undefined : value))
+      .integer()
+      .min(1, v('validationMessages.mustBeGreaterThanZero'))
+      .optional(),
     status: Yup.string().optional().default('active'),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
     endDate: Yup.date()

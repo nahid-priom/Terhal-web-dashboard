@@ -315,6 +315,7 @@
           "flight_type": "نوع الرحلة",
           "baggage": "الأمتعة",
           "baggage_include": "شاملة الأمتعة",
+          "quantity": "الكمية",
           "carry_on": "حقيبة يد 1x10 كجم",
           "non_exchangeable": "غير قابلة للتبديل",
           "layover_in": "توقف في",
