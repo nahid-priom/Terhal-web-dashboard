@@ -588,6 +588,7 @@
           "exportingDescriptionComplete": "Your dashboard report has been downloaded successfully.",
           "exportFailed": "Export Failed",
           "exportFailedDescription": "Failed to export PDF. Please try again.",
+          "requestId": "Request ID",
           "genders": {
             "all": "All",
             "male": "Male",

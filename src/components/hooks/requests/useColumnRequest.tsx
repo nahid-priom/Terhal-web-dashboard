@@ -23,6 +23,12 @@ export default function useRequestColumns(
     () =>
       [
         {
+          accessorKey: "requestId",
+          header: t("components.table.fields.requestId"),
+          cell: ({ row }) => <div>{row.original.requestId}</div>,
+          enableSorting: false,
+        },
+        {
           accessorKey: "destination",
           header: t("components.table.fields.destination"),
           cell: ({ row }) => (
