@@ -15,11 +15,9 @@ const PaymentResponse = (props: { params: { locale: string } }) => {
   unstable_setRequestLocale(props.params.locale);
 
   return (
-    <div className="container mx-auto block w-full">
-      <Suspense fallback={<div>Loading...</div>}>
-        <PaymentLayout locale={props.params.locale} />
-      </Suspense>
-    </div>
+    <Suspense fallback={null}>
+      <PaymentLayout locale={props.params.locale} />
+    </Suspense>
   );
 };
 
