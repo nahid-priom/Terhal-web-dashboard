@@ -22,7 +22,8 @@ const isProtectedRoute = (pathname: string) => {
 
 // Custom function to check if user is authenticated
 const isAuthenticated = (request: NextRequest) => {
-  // Check a lightweight cookie set on client login. This avoids reading localStorage on server.
+  // Replace with your own authentication logic
+  // Example: check for a valid (center) token in cookies
   const token = request.cookies.get('authToken')?.value;
   return !!token;
 };
@@ -31,17 +32,13 @@ export default function middleware(
   request: NextRequest,
   // event: NextFetchEvent
 ) {
-  // If visiting root or sign-in and already authenticated, redirect immediately to panel to avoid flash
-  const { pathname, origin } = request.nextUrl;
-  const localeFromRoot = pathname.match(/^\/(en|ar)(?:\/$|$)/)?.[1];
-  const visitingSignIn = /^\/(en|ar)\/sign-in\/?$/.test(pathname);
-  const visitingRootLocale = /^\/(en|ar)\/?$/.test(pathname);
+  // if (request.nextUrl.pathname == "/") {
+  // 	const locale = request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
+  // 	const signInUrl = response URL(`${locale}/sign-in`, request.url);
 
-  if ((visitingRootLocale || visitingSignIn) && isAuthenticated(request)) {
-    const locale = localeFromRoot ?? AppConfig.defaultLocale;
-    const redirectUrl = new URL(`/${locale}/panel/offers`, origin);
-    return Response.redirect(redirectUrl);
-  }
+  // 	// Redirect to sign-in if the user is not authenticated
+  // 	return Response.redirect(signInUrl.toString());
+  // }
   // Check if the request is for a protected route
   if (isProtectedRoute(request.nextUrl.pathname)) {
     if (!isAuthenticated(request)) {
