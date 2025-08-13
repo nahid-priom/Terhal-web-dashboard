@@ -35,6 +35,21 @@ export default function useEmployeeColumns(
           enableSorting: false,
         },
         {
+          id: 'agency',
+          header: t('components.table.fields.agency'),
+          cell: ({ row: { original } }) => {
+            const employee: any = original as IEmployee;
+            const agencyName =
+              employee?.agency?.agencyName ??
+              employee?.agency?.name ??
+              employee?.agencyName ??
+              employee?.agencyDetail?.name ??
+              '';
+            return <span>{agencyName}</span>;
+          },
+          enableSorting: false,
+        },
+        {
           id: 'actions',
           header: () => <div className="text-left"></div>,
           cell: ({ row: { original } }) => {
