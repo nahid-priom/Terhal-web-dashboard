@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { IRequestSchema } from "@/apis/request";
 import { Airplane, Eye, RoundTrip, Trash } from "@/components/icons";
-import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { dateFormatterLocale } from "@/utils/locale-date";
 
 export default function useRequestColumns(
   locale: string,
@@ -32,14 +32,16 @@ export default function useRequestColumns(
           accessorKey: "destination",
           header: t("components.table.fields.destination"),
           cell: ({ row }) => (
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-1 ">
               {(row.original.offerType === "flightOnly" ||
                 row.original.offerType === "fullPackage") && (
                   <>
                     {locale === "ar"
                       ? row?.original?.from?.labelAr
                       : row?.original?.from?.label}
-                    {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
+                    <div>
+                      {row?.original?.roundTrip ? <RoundTrip /> : <Airplane />}
+                    </div>
                   </>
                 )}
 
@@ -87,7 +89,7 @@ export default function useRequestColumns(
           header: t("components.table.fields.requestDate"),
           cell: ({ row }) => (
             <div>
-              {dateWithMonthFormatterLocale(
+              {dateFormatterLocale(
                 (row.original.createdAt ?? new Date()) as unknown as Date,
                 locale
               )}
@@ -101,7 +103,7 @@ export default function useRequestColumns(
           cell: ({ row }) => (
             <div>
               {row.original.expireDate
-                ? dateWithMonthFormatterLocale(
+                ? dateFormatterLocale(
                   row.original.expireDate as unknown as Date,
                   locale
                 )
@@ -183,25 +185,25 @@ export default function useRequestColumns(
           ),
           enableSorting: false,
         },
-        {
-          accessorKey: "description",
-          size: 200,
-          header: t("components.table.fields.customerNote"),
-          cell: ({ row }) => (
-            <div
-              className="max-w-[200px] truncate"
-              title={row.original.description}
-            >
-              {row.original.description}
-            </div>
-          ),
-          enableSorting: false,
-        },
+        // {
+        //   accessorKey: "description",
+        //   size: 200,
+        //   header: t("components.table.fields.customerNote"),
+        //   cell: ({ row }) => (
+        //     <div
+        //       className="max-w-[200px] truncate"
+        //       title={row.original.description}
+        //     >
+        //       {row.original.description}
+        //     </div>
+        //   ),
+        //   enableSorting: false,
+        // },
         {
           id: "actions",
           header: () => <div className="text-left"></div>,
           cell: ({ row: { original } }) => (
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-center">
               <Link
                 href={`/${locale}/panel/requests/${original.id}`}
                 className="text-blue-600 hover:text-blue-800"
