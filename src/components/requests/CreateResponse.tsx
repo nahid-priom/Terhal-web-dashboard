@@ -253,7 +253,10 @@ export default function CreateResponse({
         children: Number(totalPrice) ?? {},
         infant: Number(totalPrice) ?? {},
       },
-      quantity: 1,
+      quantity:
+        (request?.travelers?.adult || 0) +
+        (request?.travelers?.children || 0) +
+        (request?.travelers?.infant || 0),
       offerType,
       servicesIncluded: {
         ...servicesIncluded,
