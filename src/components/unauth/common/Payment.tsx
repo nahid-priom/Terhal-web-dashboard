@@ -1,6 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/common/button';
@@ -17,6 +17,7 @@ declare global {
 
 export default function PaymentLayout({ locale }: { locale: string }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   const invoiceId = searchParams.get('invoiceId');
 
@@ -56,6 +57,20 @@ export default function PaymentLayout({ locale }: { locale: string }) {
       console.log('FlutterChannel not available');
     }
   };
+
+  // Auto call and redirect after 2.5s when status is resolved
+  useEffect(() => {
+    if (!loading && status !== null) {
+      const timerId = setTimeout(() => {
+        sendMessageToFlutter();
+        // Fallback redirect in case Flutter handler is not available
+        router.push(`/${locale}`);
+      }, 2500);
+
+      return () => clearTimeout(timerId);
+    }
+    return undefined;
+  }, [loading, status, router, locale]);
 
   return (
     <div className="my-10 rounded-lg bg-[#F6F6F6] p-2 text-[#5D5D5D] lg:p-10">
