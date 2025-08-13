@@ -29,6 +29,13 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
     const t = useTranslations("translations");
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const isAccountant = typeof window !== 'undefined' && localStorage.getItem('role') === 'accountant';
+
+    if (isAccountant) {
+        // Redirect accountants away from tickets page
+        router.replace(`/${locale}/panel/invoices/${invoiceId}`);
+        return null;
+    }
 
     const [tickets, setTickets] = useState<LocalTicket[]>([]);
     const [submitting, setSubmitting] = useState(false);
