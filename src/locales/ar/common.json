@@ -585,6 +585,7 @@
           "exportingDescriptionComplete": "تم تصدير تقريرك بنجاح.",
           "exportFailed": "فشل التصدير",
           "exportFailedDescription": "فشل تصدير PDF. يرجى المحاولة مرة أخرى.",
+          "requestId": "رقم الطلب",
           "genders": {
             "all": "الكل",
             "male": "ذكر",
