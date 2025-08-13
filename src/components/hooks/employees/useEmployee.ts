@@ -122,10 +122,12 @@ export const useEmployee = () => {
     page = 1,
     take = 10,
     searchTerm = '',
+    agencyId,
   }: {
     page?: number;
     take?: number;
     searchTerm?: string;
+    agencyId?: string;
   }) => {
     try {
       setLoading(true);
@@ -135,6 +137,9 @@ export const useEmployee = () => {
       };
       if (searchTerm) {
         body.searchTerm = searchTerm;
+      }
+      if (agencyId) {
+        body.filters.push({ field: 'agency', operation: 'equal', value: agencyId });
       }
       const resp = await employeesApi.getList(body);
       setEmployees(resp.data.data);

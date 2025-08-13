@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import useEmployeeColumns from '@/components/hooks/employees/useColumnEmployee';
+import AgencyFilters from '@/components/payments/agencyFilter';
 
 import { Button } from '../common/button';
 import {
@@ -25,12 +26,14 @@ export default function EmployeesTable({ locale }: { locale: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [role, setRole] = useState<string | null>(null);
 
   const initialState = useMemo(() => {
     const pageParam = Number(searchParams.get('page')) || 1;
     const takeParam = Number(searchParams.get('take')) || 10;
     const searchTermParam = searchParams.get('searchTerm') || '';
-    return { page: pageParam, take: takeParam, searchTerm: searchTermParam };
+    const agencyIdParam = searchParams.get('agencyId') || '';
+    return { page: pageParam, take: takeParam, searchTerm: searchTermParam, agencyId: agencyIdParam };
   }, [searchParams]);
 
   const [pagination, setPagination] = useState<{ page: number; take: number }>({
@@ -38,23 +41,26 @@ export default function EmployeesTable({ locale }: { locale: string }) {
     take: initialState.take,
   });
   const [searchTerm, setSearchTerm] = useState<string>(initialState.searchTerm);
+  const [agencyId, setAgencyId] = useState<string>(initialState.agencyId);
 
-  const syncUrl = (next: { page?: number; take?: number; searchTerm?: string }) => {
+  useEffect(() => {
+    const storedRole = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
+    setRole(storedRole || 'agency');
+  }, []);
+
+  const syncUrl = (next: { page?: number; take?: number; searchTerm?: string; agencyId?: string }) => {
     const params = new URLSearchParams(searchParams.toString());
     if (next.page !== undefined) params.set('page', String(next.page));
     if (next.take !== undefined) params.set('take', String(next.take));
-    if (next.searchTerm !== undefined) {
-      if (next.searchTerm) params.set('searchTerm', next.searchTerm);
-      else params.delete('searchTerm');
-    }
+    // Do not sync filter parameters to URL
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   useEffect(() => {
     // Intentionally exclude getEmployees to avoid effect re-running on every render
-    getEmployees({ page: pagination.page, take: pagination.take, searchTerm });
+    getEmployees({ page: pagination.page, take: pagination.take, searchTerm, agencyId });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagination.page, pagination.take, searchTerm]);
+  }, [pagination.page, pagination.take, searchTerm, agencyId]);
 
   // edit moved to a dedicated page; local state retained only for delete
 
@@ -78,7 +84,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
     if (!selectedEmployee) return;
     await onRemoveEmployee(selectedEmployee);
     setSelectedEmployee(null);
-    await getEmployees({ page: pagination.page, take: pagination.take, searchTerm });
+    await getEmployees({ page: pagination.page, take: pagination.take, searchTerm, agencyId });
   };
 
   // edit moved to a dedicated page
@@ -98,6 +104,17 @@ export default function EmployeesTable({ locale }: { locale: string }) {
           setPagination(prev => ({ ...prev, page: 1 }));
           syncUrl({ page: 1, searchTerm: search });
         }}
+        FiltersComponent={
+          role === 'admin' ? (
+            <div className="flex gap-3">
+              <AgencyFilters onChange={(id: string) => {
+                setAgencyId(id);
+                setPagination(prev => ({ ...prev, page: 1 }));
+                syncUrl({ page: 1, agencyId: id });
+              }} />
+            </div>
+          ) : undefined
+        }
       />
 
       {/* Delete Confirmation Dialog */}
