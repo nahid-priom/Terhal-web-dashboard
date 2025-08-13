@@ -594,7 +594,10 @@ export default function EditResponseForm({
       const payload = {
         ...rest,
         request: requestId,
-        quantity: offer?.quantity ?? 1,
+        quantity:
+          (request?.travelers?.adult || 0) +
+          (request?.travelers?.children || 0) +
+          (request?.travelers?.infant || 0),
       };
       await updateOffer({ id: offer?.id, data: payload });
 
