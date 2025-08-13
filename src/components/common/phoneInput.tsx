@@ -83,8 +83,8 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
       console.log('PhoneInput parsed number:', parsedNumber);
       if (parsedNumber && parsedNumber.country) {
         console.log('PhoneInput detected country:', parsedNumber.country);
-        // Update country if it has changed
-        if (parsedNumber.country !== selectedCountry) {
+        // Update country if it has changed and is allowed
+        if (parsedNumber.country !== 'IL' && parsedNumber.country !== selectedCountry) {
           setSelectedCountry(parsedNumber.country);
         }
 
@@ -165,7 +165,12 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     if (fullValue.startsWith('+') && fullValue.length > 3) {
       try {
         const parsedNumber = parsePhoneNumber(fullValue);
-        if (parsedNumber && parsedNumber.country && parsedNumber.country !== selectedCountry) {
+        if (
+          parsedNumber &&
+          parsedNumber.country &&
+          parsedNumber.country !== 'IL' &&
+          parsedNumber.country !== selectedCountry
+        ) {
           setSelectedCountry(parsedNumber.country);
         }
       } catch (error) {
@@ -332,7 +337,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
               if (pastedText.startsWith('+')) {
                 try {
                   const parsedNumber = parsePhoneNumber(pastedText);
-                  if (parsedNumber && parsedNumber.country) {
+                  if (parsedNumber && parsedNumber.country && parsedNumber.country !== 'IL') {
                     e.preventDefault(); // Prevent default paste
                     setSelectedCountry(parsedNumber.country);
                     // Set the national part only
