@@ -15,15 +15,17 @@ export const parsePhoneNumber = (phoneNumber: string, defaultCountry?: CountryCo
   return libParsePhoneNumber(phoneNumber, defaultCountry);
 };
 
-// Get all countries supported by libphonenumber-js
-export const allCountries = getCountries().map(country => {
+// Get all countries supported by libphonenumber-js, excluding Israel (IL)
+export const allCountries = getCountries()
+  .filter(country => country !== 'IL')
+  .map(country => {
   return {
     code: country,
     name: new Intl.DisplayNames(['en'], { type: 'region' }).of(country) || country,
     dialCode: `+${getCountryCallingCode(country as CountryCode)}`,
     flag: countryCodeToFlag(country)
   };
-}).sort((a, b) => a.name.localeCompare(b.name));
+  }).sort((a, b) => a.name.localeCompare(b.name));
 
 // Define a list of popular country codes for UI dropdowns (sorted alphabetically)
 export const commonCountries = [
