@@ -72,6 +72,7 @@ export default function InvoiceDetails({
   locale: string;
 }) {
   const t = useTranslations("translations");
+  const isAccountant = typeof window !== 'undefined' && localStorage.getItem('role') === 'accountant';
   const { data: invoice } = useInvoice(invoiceId);
   const { data: transactions } = useTransactions(invoiceId);
   const { data: tickets } = useInvoiceTickets(invoiceId);
@@ -362,7 +363,7 @@ export default function InvoiceDetails({
           </div>
         </div>
 
-        {Array.isArray(tickets) && tickets.length > 0 && (
+        {!isAccountant && Array.isArray(tickets) && tickets.length > 0 && (
           <div className="mb-4 w-full space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-base font-medium text-[#1A1A1E]">

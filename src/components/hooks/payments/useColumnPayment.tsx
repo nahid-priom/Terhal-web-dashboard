@@ -53,6 +53,7 @@ const getStatusStyles = (status: PaymentStatus) => {
 
 export default function useColumnPayment(locale: string) {
   const t = useTranslations('translations');
+  const isAccountant = typeof window !== 'undefined' && localStorage.getItem('role') === 'accountant';
 
   const columns = useMemo(
     () =>
@@ -151,7 +152,7 @@ export default function useColumnPayment(locale: string) {
                 <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
                   <Eye />
                 </Link>
-                {row.original.status === PaymentStatus.PAID && (
+                {row.original.status === PaymentStatus.PAID && !isAccountant && (
                   <Link href={`/${locale}/panel/invoices/${row.original.id}/tickets`}>
                     <Ticket />
                   </Link>
