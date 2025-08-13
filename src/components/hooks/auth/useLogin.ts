@@ -30,7 +30,7 @@ export const useLogin = (locale: string) => {
       localStorage.setItem('accessToken', resp.data.accessToken);
       localStorage.setItem('refreshToken', resp.data.refreshToken);
       localStorage.setItem('role', resp.data.role);
-      router.push(`/${locale}/panel`);
+      router.push(`/${locale}/panel/offers`);
       toast({
         variant: 'success',
         description: t('rootLayout.welcome_to_panel'),
