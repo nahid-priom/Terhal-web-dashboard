@@ -140,7 +140,7 @@ export default function TopBar() {
                                         {t('landing.faq')}
                                     </a>
                                     <div className="h-px my-2 bg-slate-200" />
-                                    <Link href={`/${locale}${isLoggedIn ? '/panel' : '/sign-in'}`} onClick={() => setIsSheetOpen(false)} className="rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50">
+                                    <Link href={`/${locale}${isLoggedIn ? '/panel/offers' : '/sign-in'}`} onClick={() => setIsSheetOpen(false)} className="rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50">
                                         {isLoggedIn ? t('rootLayout.panel_link') : t('landing.signIn')}
                                     </Link>
                                     <a
