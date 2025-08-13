@@ -47,6 +47,8 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
     const appendTicketsMutation = useAppendInvoiceTickets(invoiceId);
     const existingTicketsArray = Array.isArray(existingTickets) ? existingTickets : [];
 
+    const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+
     const getErrorNodes = useCallback((error: any): React.ReactNode => {
         const data = error?.response?.data;
         const errors: unknown = data?.errors ?? data?.error ?? data?.message ?? error?.message;
@@ -67,7 +69,16 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
 
     const onFilesSelected = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
-        const newItems: LocalTicket[] = files.map((file) => ({
+        const oversizedFiles = files.filter((f) => f.size > MAX_FILE_SIZE_BYTES);
+        if (oversizedFiles.length > 0) {
+            toast({ variant: "error", description: t("validationMessages.fileSizeExceeds") });
+        }
+        const allowedFiles = files.filter((f) => f.size <= MAX_FILE_SIZE_BYTES);
+        if (allowedFiles.length === 0) {
+            if (fileInputRef.current) fileInputRef.current.value = "";
+            return;
+        }
+        const newItems: LocalTicket[] = allowedFiles.map((file) => ({
             id: `${file.name}-${file.size}-${file.lastModified}-${crypto.randomUUID()}`,
             file,
             previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
@@ -148,6 +159,16 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
 
     const onEditFileSelected = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const file = (e.target.files && e.target.files[0]) || null;
+        if (file && file.size > MAX_FILE_SIZE_BYTES) {
+            toast({ variant: "error", description: t("validationMessages.fileSizeExceeds") });
+            setEditingFile(null);
+            try {
+                if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);
+            } catch { }
+            setEditingPreviewUrl(null);
+            e.currentTarget.value = "";
+            return;
+        }
         setEditingFile(file);
         try {
             if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);

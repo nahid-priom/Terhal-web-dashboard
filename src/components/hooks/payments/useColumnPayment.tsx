@@ -151,9 +151,11 @@ export default function useColumnPayment(locale: string) {
                 <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
                   <Eye />
                 </Link>
-                <Link href={`/${locale}/panel/invoices/${row.original.id}/tickets`}>
-                  <Ticket />
-                </Link>
+                {row.original.status === PaymentStatus.PAID && (
+                  <Link href={`/${locale}/panel/invoices/${row.original.id}/tickets`}>
+                    <Ticket />
+                  </Link>
+                )}
               </div>
             );
           },
