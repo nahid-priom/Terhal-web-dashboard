@@ -586,6 +586,7 @@
           "exportFailed": "فشل التصدير",
           "exportFailedDescription": "فشل تصدير PDF. يرجى المحاولة مرة أخرى.",
           "requestId": "رقم الطلب",
+          "soldOut": "تم البيع",
           "genders": {
             "all": "الكل",
             "male": "ذكر",

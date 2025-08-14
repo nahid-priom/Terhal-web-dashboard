@@ -20,7 +20,7 @@ export interface ICreateOffer {
   // categories is an array of category IDs
   categories?: string[];
   images: string[];
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactive' | 'soldOut';
   servicesIncluded: any;
   request: any;
 }
@@ -45,7 +45,7 @@ export interface ICreateOfferResp {
     agency?: string;
     categories?: string[];
     images: string[];
-    status: 'active' | 'deactive';
+    status: 'active' | 'deactive' | 'soldOut';
     servicesIncluded: any;
     request: any;
   };
@@ -70,7 +70,7 @@ export interface IOfferSchema {
   endDate: string;
   images: string[];
   imagesId: string[];
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
 }
 
@@ -118,7 +118,7 @@ export interface IOfferDetail {
   endDate: Date;
   images: string[];
   imagesId: string[];
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
   offerType: string;
   // agency and categories can either be objects with detailed information or just strings (IDs)
