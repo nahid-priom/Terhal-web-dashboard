@@ -94,7 +94,8 @@
         "no_permissions": "ليس لديك صلاحيات",
         "unlimited": "غير محدود",
         "newRequest": "طلب جديد من عميل",
-        "newInvoice": "فاتورة جديدة من عميل"
+        "newInvoice": "فاتورة جديدة من عميل",
+        "soldOut": "تم البيع"
       },
       "pagination": {
         "next": "التالي",

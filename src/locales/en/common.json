@@ -94,7 +94,8 @@
         "no_permissions": "You Don't Have Permission",
         "unlimited": "Unlimited",
         "newRequest": "New Request Received",
-        "newInvoice": "New Offer Payment Received"
+        "newInvoice": "New Offer Payment Received",
+        "soldOut": "This offer is sold out"
       },
       "pagination": {
         "next": "Next",
