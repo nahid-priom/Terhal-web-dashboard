@@ -363,18 +363,20 @@ export default function InvoiceDetails({
           </div>
         </div>
 
-        {!isAccountant && Array.isArray(tickets) && tickets.length > 0 && (
+        {Array.isArray(tickets) && tickets.length > 0 && (
           <div className="mb-4 w-full space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-base font-medium text-[#1A1A1E]">
                 {t("pages.invoice.tickets.existing_tickets")}
               </p>
-              <Link
-                href={`/${locale}/panel/invoices/${invoiceId}/tickets`}
-                className="text-sm font-medium text-primary-600 "
-              >
-                {t("pages.invoice.tickets.add_tickets")}
-              </Link>
+              {!isAccountant && (
+                <Link
+                  href={`/${locale}/panel/invoices/${invoiceId}/tickets`}
+                  className="text-sm font-medium text-primary-600 "
+                >
+                  {t("pages.invoice.tickets.add_tickets")}
+                </Link>
+              )}
             </div>
             <hr className="w-full bg-[#F2F4F7]" />
             <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -431,43 +433,44 @@ export default function InvoiceDetails({
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-
-                      {editingId === tkt.fileId ? (
-                        <>
-                          <Button variant="ghost" onClick={cancelEdit} disabled={editingSubmitting}>
-                            {t("common.buttons.cancel")}
-                          </Button>
-                          <Button onClick={() => saveEdit(tkt.fileId)} disabled={editingSubmitting}>
-                            {editingSubmitting ? t("common.buttons.saving") : t("common.buttons.save")}
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
-                            <Edit />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            type="button"
-                            onClick={() =>
-                              removeTicketMutation.mutate(tkt.fileId, {
-                                onSuccess: async () => {
-                                  toast({ variant: "success", description: t("common.message.item_removed") });
-                                  await queryClient.invalidateQueries({ queryKey: ["invoice", invoiceId] });
-                                },
-                                onError: (e: any) => {
-                                  toast({ variant: "error", description: getErrorNodes(e) });
-                                },
-                              })
-                            }
-                            disabled={removeTicketMutation.isPending}
-                          >
-                            <Delete />
-                          </Button>
-                        </>
-                      )}
-                    </div>
+                    {!isAccountant && (
+                      <div className="flex items-center gap-2">
+                        {editingId === tkt.fileId ? (
+                          <>
+                            <Button variant="ghost" onClick={cancelEdit} disabled={editingSubmitting}>
+                              {t("common.buttons.cancel")}
+                            </Button>
+                            <Button onClick={() => saveEdit(tkt.fileId)} disabled={editingSubmitting}>
+                              {editingSubmitting ? t("common.buttons.saving") : t("common.buttons.save")}
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
+                              <Edit />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              type="button"
+                              onClick={() =>
+                                removeTicketMutation.mutate(tkt.fileId, {
+                                  onSuccess: async () => {
+                                    toast({ variant: "success", description: t("common.message.item_removed") });
+                                    await queryClient.invalidateQueries({ queryKey: ["invoice", invoiceId] });
+                                  },
+                                  onError: (e: any) => {
+                                    toast({ variant: "error", description: getErrorNodes(e) });
+                                  },
+                                })
+                              }
+                              disabled={removeTicketMutation.isPending}
+                            >
+                              <Delete />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}
