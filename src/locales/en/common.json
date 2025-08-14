@@ -589,6 +589,7 @@
           "exportFailed": "Export Failed",
           "exportFailedDescription": "Failed to export PDF. Please try again.",
           "requestId": "Request ID",
+          "soldOut": "Sold Out",
           "genders": {
             "all": "All",
             "male": "Male",

@@ -133,30 +133,40 @@ export default function useOfferColumns(locale: string) {
           accessorKey: "status",
           header: t("components.table.fields.visibility"),
           cell: ({ row }) => (
-            <Switch
-              checked={row.original.status === "active"}
-              onCheckedChange={async () => {
-                try {
-                  // Optimistically update the status in the UI
-                  const newStatus =
-                    row.original.status === "active" ? "deactive" : "active";
+            row.original.status === "soldOut" ? (
+              <span className="text-sm font-medium text-red-600">{t("components.table.fields.soldOut")}</span>
+            ) : (
+              <Switch
+                checked={row.original.status === "active"}
+                onCheckedChange={async () => {
+                  if (row.original.status === "soldOut") {
+                    // Lazy import to avoid top-level import cycles
+                    const { toast } = await import("@/components/hooks/common/use-toast");
+                    toast({ variant: "error", description: "This offer is sold out" });
+                    return;
+                  }
+                  try {
+                    // Optimistically update the status in the UI
+                    const newStatus =
+                      row.original.status === "active" ? "deactive" : "active";
 
-                  setUpdatingOfferId(row.original.id);
+                    setUpdatingOfferId(row.original.id);
 
-                  await updateOffer.mutateAsync({
-                    id: row.original.id,
-                    data: { status: newStatus },
-                  });
+                    await updateOffer.mutateAsync({
+                      id: row.original.id,
+                      data: { status: newStatus },
+                    });
 
-                  offersQuery.refetch();
-                } catch (error: any) {
-                  console.error("Error updating offer status:", error);
-                } finally {
-                  setUpdatingOfferId(null);
-                }
-              }}
-              disabled={updatingOfferId === row.original.id}
-            />
+                    offersQuery.refetch();
+                  } catch (error: any) {
+                    console.error("Error updating offer status:", error);
+                  } finally {
+                    setUpdatingOfferId(null);
+                  }
+                }}
+                disabled={updatingOfferId === row.original.id}
+              />
+            )
           ),
           enableSorting: false,
         },

@@ -62,6 +62,14 @@ export default function OfferDetails({
       return;
     }
 
+    if (offer.status === "soldOut") {
+      toast({
+        variant: "error",
+        description: "This offer is sold out",
+      });
+      return;
+    }
+
     if (role !== "admin" && !permissions?.canEditOffers) {
       toast({
         variant: "error",
@@ -99,6 +107,14 @@ export default function OfferDetails({
   };
 
   const handleEditClick = () => {
+    if (offer?.status === "soldOut") {
+      toast({
+        variant: "error",
+        description: "This offer is sold out",
+      });
+      return;
+    }
+
     if (role !== "admin" && !permissions?.canEditOffers) {
       toast({
         variant: "error",

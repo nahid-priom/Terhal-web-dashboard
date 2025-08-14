@@ -752,6 +752,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   });
 
   const onSubmit = async (data: any) => {
+    if (offer?.status === 'soldOut') {
+      toast({ variant: 'error', description: 'This offer is sold out' });
+      return;
+    }
+
     const { offerType, servicesIncluded } = data;
 
     // Check if hotel is selected but room is not selected
