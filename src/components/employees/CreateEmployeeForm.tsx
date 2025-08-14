@@ -66,7 +66,8 @@ export default function CreateEmployeeForm({ locale }: CreateEmployeeFormProps) 
                 password: z
                     .string({ required_error: t('validationMessages.passwordIsRequired') })
                     .trim()
-                    .min(1, t('validationMessages.passwordIsRequired')),
+                    .min(1, t('validationMessages.passwordIsRequired'))
+                    .min(8, t('validationMessages.passwordIsTooShort')),
                 status: z.string().optional(),
                 agency: z
                     .string({ required_error: t('validationMessages.agencyIsRequired') })
@@ -88,7 +89,8 @@ export default function CreateEmployeeForm({ locale }: CreateEmployeeFormProps) 
                 password: z
                     .string({ required_error: t('validationMessages.passwordIsRequired') })
                     .trim()
-                    .min(1, t('validationMessages.passwordIsRequired')),
+                    .min(1, t('validationMessages.passwordIsRequired'))
+                    .min(8, t('validationMessages.passwordIsTooShort')),
                 status: z.string().optional(),
             });
 
