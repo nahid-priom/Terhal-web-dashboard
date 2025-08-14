@@ -37,7 +37,6 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
     ), [agenciesResp?.data]);
 
     const [submitting, setSubmitting] = useState(false);
-    const [serverErrors, setServerErrors] = useState<string[]>([]);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [selectedAgency, setSelectedAgency] = useState<any | null>(null);
     const [form, setForm] = useState({
@@ -114,7 +113,14 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
                     .string({ required_error: t('validationMessages.phoneIsRequired') })
                     .trim()
                     .min(1, t('validationMessages.phoneIsRequired')),
-                password: z.string().trim().optional(),
+                password: z
+                    .string()
+                    .trim()
+                    .optional()
+                    .refine(
+                        (val) => val === undefined || val.length === 0 || val.length >= 8,
+                        t('validationMessages.passwordIsTooShort')
+                    ),
                 status: z.string().optional(),
                 agency: z
                     .string({ required_error: t('validationMessages.agencyIsRequired') })
@@ -133,7 +139,14 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
                     .string({ required_error: t('validationMessages.phoneIsRequired') })
                     .trim()
                     .min(1, t('validationMessages.phoneIsRequired')),
-                password: z.string().trim().optional(),
+                password: z
+                    .string()
+                    .trim()
+                    .optional()
+                    .refine(
+                        (val) => val === undefined || val.length === 0 || val.length >= 8,
+                        t('validationMessages.passwordIsTooShort')
+                    ),
                 status: z.string().optional(),
             });
 
@@ -159,7 +172,6 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
                 delete payload.password;
             }
             await onUpdateEmployee(employeeId, payload);
-            setServerErrors([]);
             setFieldErrors({});
             router.push(`/${locale}/panel/employees`);
         } catch (error) {
@@ -190,7 +202,6 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
             };
 
             const messages: string[] = extractMessages(error);
-            setServerErrors(messages);
 
             const nextFieldErrors: Record<string, string> = {};
             messages.forEach((msg) => {
@@ -227,15 +238,6 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
                     </div>
                 </div>
 
-                {serverErrors.length > 0 && (
-                    <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                        <ul className="list-disc space-y-1 pl-5 rtl:pl-0 rtl:pr-5">
-                            {serverErrors.map((err, idx) => (
-                                <li key={idx}>{err}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
 
                 <div className="grid w-full gap-4 lg:w-1/2">
                     {!meLoading && me?.role !== 'agency' && (
@@ -307,14 +309,16 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
                             className="rtl:font-['GOTHAM']"
                             errorMessage={fieldErrors.phone}
                         />
-                        <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                <line x1="12" y1="9" x2="12" y2="13"></line>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                            </svg>
-                            {t('components.form.phone_number_format_help')}
-                        </div>
+                        {/* {!isPhoneValid && (
+                            <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                {t('components.form.phone_number_format_help')}
+                            </div>
+                        )} */}
                     </div>
 
                     <FloatingInput
