@@ -92,6 +92,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     formState: { errors },
     reset,
     setValue,
+    setError,
   } = useForm({
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
@@ -182,9 +183,18 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       router.push(`/${locale}/panel/agencies/${agencyId}`);
     }
     catch (error: any) {
+      const status = error?.response?.status;
+      const backendMessage = error?.response?.data?.message || error?.response?.data?.errors || error?.message;
+      const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
+
+      // If duplicate/conflict on agency name, surface error on the field
+      if (status === 409 || /exist|duplicate/i.test(String(description))) {
+        setError('agencyName', { type: 'server', message: description });
+      }
+
       toast({
         variant: 'error',
-        description: error?.message || 'Failed to update agency details.',
+        description,
       });
     }
   };
