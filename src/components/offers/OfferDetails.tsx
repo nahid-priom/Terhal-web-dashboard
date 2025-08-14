@@ -65,7 +65,7 @@ export default function OfferDetails({
     if (offer.status === "soldOut") {
       toast({
         variant: "error",
-        description: "This offer is sold out",
+        description: locale === "ar" ? "تم البيع" : "This offer is sold out",
       });
       return;
     }
@@ -110,7 +110,7 @@ export default function OfferDetails({
     if (offer?.status === "soldOut") {
       toast({
         variant: "error",
-        description: "This offer is sold out",
+        description: locale === "ar" ? "تم البيع" : "This offer is sold out",
       });
       return;
     }
