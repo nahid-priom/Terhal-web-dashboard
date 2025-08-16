@@ -93,6 +93,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     reset,
     setValue,
     setError,
+    clearErrors,
   } = useForm({
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
@@ -126,11 +127,19 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     }
   }, [agency, reset]);
 
-  const handlePhoneInputChange = (phone: string) => {
+  // Ensure phone field is registered for RHF when using custom component
+  useEffect(() => {
+    register('phone');
+  }, [register]);
+
+  const handlePhoneInputChange = (phone: string, isValid?: boolean) => {
     // Only update if value has changed to prevent infinite loops
     if (phone !== currentPhoneValue) {
       setCurrentPhoneValue(phone);
-      setValue('phone', phone);
+      setValue('phone', phone, { shouldValidate: true, shouldDirty: true });
+      if (phone && isValid) {
+        clearErrors('phone');
+      }
     }
   };
 
@@ -343,6 +352,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               name="phone"
               errorMessage={errors?.phone?.message}
               placeholder={t("components.table.fields.phoneNumber")}
+              defaultCountry="IR"
               required
               showAllCountries={true}
               className="rtl:font-['GOTHAM']"

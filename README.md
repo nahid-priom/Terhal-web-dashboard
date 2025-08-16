@@ -38,21 +38,16 @@ This document describes the folder structure and organization of the **TERHAL-WE
 │   ├── /services                 # API calls and business logic
 │   ├── /styles                   # Global and component-specific styles (CSS/SCSS)
 │   ├── /templates                # Page or component templates
-│   │   ├── BaseTemplate.stories.tsx  # Storybook file for BaseTemplate
-│   │   ├── BaseTemplate.test.tsx     # Unit tests for BaseTemplate
 │   │   └── BaseTemplate.tsx          # Base template component
 │   ├── /types                    # TypeScript types and interfaces
 │   ├── /utils                    # Utility functions used across the project
 │   └── /validations              # Validation logic (e.g., form validations with Yup/Joi)
-├── /tests                        # Test directory
-│   ├── /e2e                      # End-to-end tests (Cypress or Playwright)
-│   ├── /integration              # Integration tests to ensure app modules work together
-│   └── /unit                     # Unit tests for individual components/functions
+
 ├── .env                          # Environment variables for production
 ├── .env.development              # Environment variables for development
 ├── .env.local                    # Local environment variables
 ├── .env.production               # Environment variables for production environments
-├── .env.test                     # Environment variables for testing
+
 ├── .eslint.json                  # ESLint configuration for linting the project
 ├── .gitignore                    # Files and directories to be ignored by git
 ├── bestOfBothStructure.md        # Documentation for the project's folder structure
@@ -82,16 +77,12 @@ This document describes the folder structure and organization of the **TERHAL-WE
   - `/locales`: Contains translation files for i18n, useful for multilingual support.
   - `/services`: API calls and business logic are stored here.
   - `/styles`: Global styles and CSS/SCSS files to maintain the styling of the application.
-  - `/templates`: Page or component templates, including storybook and test files.
+  - `/templates`: Page or component templates.
   - `/types`: TypeScript types and interfaces are defined here to ensure strong typing.
   - `/utils`: Helper functions and general utility methods used throughout the project.
   - `/validations`: Form or data validation logic using libraries such as Yup or Joi.
 
-### `/tests`
-- **Purpose**: Test folder for different types of tests:
-  - `/e2e`: End-to-end tests using tools like Cypress or Playwright to simulate real user behavior.
-  - `/integration`: Integration tests to validate the cooperation of various app modules.
-  - `/unit`: Unit tests to validate individual functions, utilities, or components.
+
 
 ### Root Config Files:
 - `.env`, `.env.local`, `.env.development`, `.env.production`, `.env.test`: Different environment variable files for production, development, and testing.
@@ -113,13 +104,7 @@ This document describes the folder structure and organization of the **TERHAL-WE
 2. **Run the App**:
    Use `npm run dev` or `yarn dev` to start the development server locally.
 
-3. **Run Tests**:
-   - For unit tests: `npm run test:unit`
-   - For integration tests: `npm run test:integration`
-   - For end-to-end tests: `npm run test:e2e`
 
-4. **Storybook**:
-   Run `npm run storybook` to launch the Storybook interface and see the components in isolation.
 
 ---
 
@@ -129,6 +114,6 @@ Different environment files are provided to handle specific configurations for:
 - `.env.local`: Used for local development.
 - `.env.development`: For development environments.
 - `.env.production`: For production environments.
-- `.env.test`: Used during testing.
+
 
 ---

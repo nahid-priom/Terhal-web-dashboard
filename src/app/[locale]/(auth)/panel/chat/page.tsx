@@ -2,7 +2,7 @@
 
 import "moment/locale/ar";
 
-import { CloseIcon } from "@storybook/icons";
+import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import { useTranslations } from "next-intl";
@@ -1020,7 +1020,7 @@ export default function ChatPage({
                       onClick={() => removeFile(id)}
                       className="absolute right-0 top-0 rounded-full bg-red-500 p-1 text-white"
                     >
-                      <CloseIcon />
+                      <X />
                     </button>
                   </div>
                 ))}
