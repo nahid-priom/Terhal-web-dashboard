@@ -3,7 +3,13 @@ import { Suspense } from 'react';
 
 import PaymentLayout from '@/components/unauth/common/Payment';
 
-export async function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
+
+  const {
+    locale
+  } = params;
+
   console.log(locale);
 
   return {
@@ -11,12 +17,12 @@ export async function generateMetadata({ params: { locale } }: { params: { local
   };
 }
 
-const PaymentResponse = (props: { params: { locale: string } }) => {
-  unstable_setRequestLocale(props.params.locale);
+const PaymentResponse = async (props: { params: Promise<{ locale: string }> }) => {
+  unstable_setRequestLocale((await props.params).locale);
 
   return (
     <Suspense fallback={null}>
-      <PaymentLayout locale={props.params.locale} />
+      <PaymentLayout locale={(await props.params).locale} />
     </Suspense>
   );
 };

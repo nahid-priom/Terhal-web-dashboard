@@ -1,18 +1,22 @@
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { use } from "react";
 
 import CreateAgenciesForm from "@/components/agencies/CreateAgenciesForm";
 import { Header } from "@/components/common/header";
 
 interface NewAgencyPageProps {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 }
 
-export default function NewAgencyPage({
-  params: { locale },
-}: NewAgencyPageProps) {
+export default function NewAgencyPage(props: NewAgencyPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
   return (
     <>

@@ -1,11 +1,11 @@
 import { unstable_setRequestLocale } from 'next-intl/server';
 
-export async function generateMetadata(props: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   // const t = await getTranslations({
   //   locale: props.params.locale,
   //   namespace: 'About',
   // });
-  console.log(props.params.locale)
+  console.log((await props.params).locale)
 
   return {
     title: 'Terhal',
@@ -15,8 +15,8 @@ export async function generateMetadata(props: { params: { locale: string } }) {
   };
 }
 
-const About = (props: { params: { locale: string } }) => {
-  unstable_setRequestLocale(props.params.locale);
+const About = async (props: { params: Promise<{ locale: string }> }) => {
+  unstable_setRequestLocale((await props.params).locale);
   // const t = useTranslations('About');
 
   return (

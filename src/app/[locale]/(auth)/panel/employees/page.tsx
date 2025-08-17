@@ -1,18 +1,24 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import EmployeesTable from '@/components/employees/EmployeesTable';
 import { Plus } from '@/components/icons';
 import { useRouter } from 'next/navigation';
 
-export default function EmployeesListPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function EmployeesListPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   const router = useRouter();
   const handleGoToNew = () => router.push(`/${locale}/panel/employees/new`);

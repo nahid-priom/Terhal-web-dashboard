@@ -1,17 +1,24 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import { Warning } from '@/components/icons';
 import RequestDetails from '@/components/requests/RequestDetails';
 
 interface RequestDetailsPageProps {
-  params: {
+  params: Promise<{
     requestId: string;
     locale: string;
-  };
+  }>;
 }
-export default function RequestDetailsPage({ params: { requestId, locale } }: RequestDetailsPageProps) {
+export default function RequestDetailsPage(props: RequestDetailsPageProps) {
+  const params = use(props.params);
+
+  const {
+    requestId,
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   return (
     <>

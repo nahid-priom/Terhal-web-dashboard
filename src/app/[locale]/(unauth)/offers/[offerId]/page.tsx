@@ -5,11 +5,18 @@ import OfferDetail from '@/components/unauth/common/OfferDetail';
 import { publicAxiosInstance } from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
 
-export default async function OfferDetailPage({
-  params: { offerId, locale },
-}: {
-  params: { offerId: string; locale: string };
-}) {
+export default async function OfferDetailPage(
+  props: {
+    params: Promise<{ offerId: string; locale: string }>;
+  }
+) {
+  const params = await props.params;
+
+  const {
+    offerId,
+    locale
+  } = params;
+
   const offers = new Offers(publicAxiosInstance);
 
   try {

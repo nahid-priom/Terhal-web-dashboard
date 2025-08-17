@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import React from 'react';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
@@ -8,15 +8,16 @@ import { AppSidebar } from '@/components/panel/AppSidebar';
 import { SidebarProvider, SidebarTrigger } from '@/components/panel/Sidebar';
 import NotificationLink from '@/components/common/notificationLink';
 
-export default function DashboardLayout(props: { children: React.ReactNode; params: { locale: string } }) {
-  const { locale } = props.params;
+export default async function DashboardLayout(props: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params;
+  console.log({ locale });
 
   // Determine if the layout should be RTL or LTR
   const isRTL = locale === 'ar';
   const direction = isRTL ? 'rtl' : 'ltr';
   const layoutClass = isRTL ? 'rtl' : 'ltr';
 
-  const t = useTranslations('translations');
+  const t = await getTranslations({ locale, namespace: 'translations' });
 
   // const [role, setRole] = useState<string | null>(null);
   //
@@ -29,7 +30,7 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
     <ProtectedRoute locale={locale}>
       <div dir={direction} className={`dashboard-layout ${layoutClass}`}>
         <SidebarProvider>
-          <AppSidebar params={props.params} />
+          <AppSidebar params={{ locale }} />
           <main className="relative w-full">
             <div className="border-b-solid sticky top-0 z-30 flex h-[83px] items-center justify-between border-b border-b-[#E4E7EC] bg-white px-3">
               <div className="flex items-center justify-start">
@@ -45,12 +46,12 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
               </div>
 
               <div className=" flex items-center justify-between gap-3">
-                <LanguageSwitcher locale={props.params.locale} />
+                <LanguageSwitcher locale={locale} />
 
 
-                <NotificationLink locale={props.params.locale} />
+                <NotificationLink locale={locale} />
 
-                <ChatLink locale={props.params.locale} />
+                <ChatLink locale={locale} />
               </div>
             </div>
             {props.children}
@@ -62,3 +63,4 @@ export default function DashboardLayout(props: { children: React.ReactNode; para
 }
 
 export const dynamic = 'force-dynamic';
+

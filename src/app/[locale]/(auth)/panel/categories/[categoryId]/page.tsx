@@ -1,17 +1,22 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 import { Header } from '@/components/common/header';
 import CategoryDetails from '@/components/categories/CategoryDetails';
 
 interface CategoryDetailsPageProps {
-    params: {
+    params: Promise<{
         categoryId: string;
         locale: string;
-    };
+    }>;
 }
-export default function CategoryDetailsPage({
-    params: { categoryId, locale },
-}: CategoryDetailsPageProps) {
+export default function CategoryDetailsPage(props: CategoryDetailsPageProps) {
+    const params = use(props.params);
+
+    const {
+        categoryId,
+        locale
+    } = params;
+
     const t = useTranslations('translations');
 
     return (

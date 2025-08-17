@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 
 import { Header } from '@/components/common/header';
 import { Plus } from '@/components/icons';
@@ -10,12 +10,18 @@ import { useCurrentUserAgencyPermissions } from '@/components/hooks/agencies/use
 import { useToast } from '@/components/hooks/common/use-toast';
 
 interface OffersListPageProps {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 }
 
-export default function OffersListPage({ params: { locale } }: OffersListPageProps) {
+export default function OffersListPage(props: OffersListPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   const [role, setRole] = useState<string | null>(null);
   const { toast } = useToast();

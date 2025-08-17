@@ -1,19 +1,24 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import InvoiceDetails from '@/components/payments/InvoiceDetails';
 
 interface InvoiceDetailsPageProps {
-  params: {
+  params: Promise<{
     invoiceId: string;
     locale: string;
-  };
+  }>;
 }
 
-export default function InvoiceDetailsPage({
-  params: { invoiceId, locale },
-}: InvoiceDetailsPageProps) {
+export default function InvoiceDetailsPage(props: InvoiceDetailsPageProps) {
+  const params = use(props.params);
+
+  const {
+    invoiceId,
+    locale
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

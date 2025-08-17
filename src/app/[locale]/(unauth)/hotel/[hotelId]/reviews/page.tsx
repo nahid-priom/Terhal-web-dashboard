@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, use } from 'react';
 
 import Hotels from '@/apis/hotel';
 import ReviewDetail from '@/components/unauth/common/ReviewDetail';
@@ -24,13 +24,25 @@ interface ReviewsResponse {
   totalReviews: number;
 }
 
-export default function ReviewsDetailPage({
-  params: { hotelId, locale },
-  searchParams: { offerId },
-}: {
-  params: { hotelId: string; locale: string };
-  searchParams: { offerId?: string };
-}) {
+export default function ReviewsDetailPage(
+  props: {
+    params: Promise<{ hotelId: string; locale: string }>;
+    searchParams: Promise<{ offerId?: string }>;
+  }
+) {
+  const searchParams = use(props.searchParams);
+
+  const {
+    offerId
+  } = searchParams;
+
+  const params = use(props.params);
+
+  const {
+    hotelId,
+    locale
+  } = params;
+
   const [currentPage, setCurrentPage] = useState(1);
   const [reviews, setReviews] = useState<ReviewsResponse | null>(null);
   const [loading, setLoading] = useState(false);

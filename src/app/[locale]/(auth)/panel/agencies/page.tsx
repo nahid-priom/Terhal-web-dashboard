@@ -1,18 +1,22 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, use } from "react";
 
 import AgenciesTable from "@/components/agencies/AgenciesTable";
 import { Header } from "@/components/common/header";
 import { Plus } from "@/components/icons";
 
 interface AgenciesListPageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default function AgenciesListPage({
-  params: { locale },
-}: AgenciesListPageProps) {
+export default function AgenciesListPage(props: AgenciesListPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
   const [role, setRole] = useState<string>("agency");
 

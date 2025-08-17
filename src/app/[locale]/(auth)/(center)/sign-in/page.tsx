@@ -1,21 +1,22 @@
 "use client";
 
 import Image from 'next/image';
-import { useEffect } from 'react';
+import { useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { isAuthenticated as checkIsAuthenticated } from '@/utils/authUtils';
 
 import LoginForm from '@/components/auth/LoginForm';
 
-const SignInPage = (props: { params: { locale: string } }) => {
+const SignInPage = (props: { params: Promise<{ locale: string }> }) => {
+  const params = use(props.params);
   const router = useRouter();
 
   useEffect(() => {
     if (checkIsAuthenticated()) {
-      router.replace(`/${props.params.locale}/panel/offers`);
+      router.replace(`/${params.locale}/panel/offers`);
     }
-  }, [router, props.params.locale]);
+  }, [router, params.locale]);
 
   return (
     <div className="flex h-screen w-full flex-col items-start bg-[#deebed] md:flex-row md:bg-white">
@@ -36,7 +37,7 @@ const SignInPage = (props: { params: { locale: string } }) => {
         />
       </div>
       <div className="flex h-[60vh] w-full items-center justify-center rounded-[16px] bg-white md:h-screen md:flex-[.33] md:rounded-none">
-        <LoginForm params={props.params} />
+        <LoginForm params={params} />
       </div>
     </div>
   );

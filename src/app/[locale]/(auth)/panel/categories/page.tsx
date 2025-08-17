@@ -1,18 +1,22 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { use } from "react";
 
 import { Header } from "@/components/common/header";
 import { Plus } from "@/components/icons";
 import CategoriesTable from "@/components/categories/CategoriesTable";
 
 interface CategoriesListPageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default function CategoriesListPage({
-  params: { locale },
-}: CategoriesListPageProps) {
+export default function CategoriesListPage(props: CategoriesListPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
 
 

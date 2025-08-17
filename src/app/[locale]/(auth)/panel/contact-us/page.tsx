@@ -1,17 +1,21 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { use } from "react";
 
 import { Header } from "@/components/common/header";
 import ContactUsTable from "@/components/contact-us/ContactUsTable";
 
 interface ContactUsListPageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default function ContactUsListPage({
-  params: { locale },
-}: ContactUsListPageProps) {
+export default function ContactUsListPage(props: ContactUsListPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
 
 

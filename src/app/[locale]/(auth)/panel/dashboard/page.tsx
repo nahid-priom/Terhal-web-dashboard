@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useState, use } from "react";
 import { motion } from "framer-motion";
 import { Download } from "lucide-react";
 
@@ -53,11 +53,17 @@ const fadeInUp = {
  * in a new window. Use the browser's print function to save as PDF.
  */
 
-export default function DashboardPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function DashboardPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
   const { data: dashboardData } = useDashboard();
   const { exportToPdf } = usePdfExport();

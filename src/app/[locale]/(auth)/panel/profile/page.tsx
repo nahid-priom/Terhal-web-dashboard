@@ -1,17 +1,23 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import SubscriptionDetails from '@/components/subscriptions/SubscriptionDetails';
 import EditProfileForm from '@/components/profile/EditProfileForm';
 
-export default function ProfilePage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function ProfilePage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

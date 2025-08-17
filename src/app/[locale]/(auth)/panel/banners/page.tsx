@@ -1,18 +1,22 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { use } from "react";
 
 import BannersTable from "@/components/banners/BannersTable";
 import { Header } from "@/components/common/header";
 import { Plus } from "@/components/icons";
 
 interface BannersListPageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default function BannersListPage({
-  params: { locale },
-}: BannersListPageProps) {
+export default function BannersListPage(props: BannersListPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
 
 

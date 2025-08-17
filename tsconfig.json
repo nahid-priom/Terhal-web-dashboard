@@ -37,7 +37,7 @@
     "incremental": true,
 
     // Load types
-    "types": ["vitest/globals"],
+    "types": [],
 
     // Path aliases
     "baseUrl": ".",
@@ -55,15 +55,12 @@
   },
   "exclude": [
     "./out/**/*",
-    "./node_modules/**/*",
-    "**/*.spec.ts",
-    "**/*.e2e.ts"
+    "./node_modules/**/*"
   ],
   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".storybook/*.ts",
     ".next/types/**/*.ts",
     "**/*.mts"
   ]
