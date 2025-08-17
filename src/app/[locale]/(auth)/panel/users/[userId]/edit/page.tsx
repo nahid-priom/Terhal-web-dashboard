@@ -1,17 +1,24 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import UpdateUserForm from '@/components/users/EditUserForm';
 import { Header } from '@/components/common/header';
 
 interface EditUserPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     userId: string;
-  };
+  }>;
 }
 
-export default function EditUserPage({ params: { locale, userId } }: EditUserPageProps) {
+export default function EditUserPage(props: EditUserPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale,
+    userId
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

@@ -1,18 +1,24 @@
-import React from "react";
+import React, { use } from "react";
 
 import { Header } from "@/components/common/header";
 import EditAgencySubscriptionsForm from "@/components/subscriptions/EditAgencySubscriptionsForm";
 import { useTranslations } from "next-intl";
 interface EditAgencySubscriptionPageProps {
-  params: {
+  params: Promise<{
     subscriptionId: string;
     agencyId: string;
     locale: string;
-  };
+  }>;
 }
-export default function EditAgencySubscriptionPage({
-  params: { subscriptionId, agencyId, locale },
-}: EditAgencySubscriptionPageProps) {
+export default function EditAgencySubscriptionPage(props: EditAgencySubscriptionPageProps) {
+  const params = use(props.params);
+
+  const {
+    subscriptionId,
+    agencyId,
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   return (
     <>

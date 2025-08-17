@@ -5,13 +5,25 @@ import AirlineDetail from '@/components/unauth/common/AirlineDetial';
 import { publicAxiosInstance } from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
 
-export default async function OfferDetailPage({
-  params: { airlineId, locale },
-  searchParams: { offerId },
-}: {
-  params: { airlineId: string; locale: string };
-  searchParams: { offerId?: string };
-}) {
+export default async function OfferDetailPage(
+  props: {
+    params: Promise<{ airlineId: string; locale: string }>;
+    searchParams: Promise<{ offerId?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+
+  const {
+    offerId
+  } = searchParams;
+
+  const params = await props.params;
+
+  const {
+    airlineId,
+    locale
+  } = params;
+
   const offers = new Offers(publicAxiosInstance);
 
   try {

@@ -1,17 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 
 import { Header } from "@/components/common/header";
 import PaymentsTable from "@/components/payments/PaymentsTable";
 import useAuthStore from "@/store/authStore";
 
-export default function InvoicesListPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function InvoicesListPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
   const { agencyBalance } = useAuthStore();
   const [role, setRole] = useState<string>("agency");

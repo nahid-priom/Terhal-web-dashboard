@@ -4,14 +4,19 @@ import { Header } from "@/components/common/header";
 import EditAgenciesSubscriptionForm from "@/components/subscriptions/EditSubscriptionsForm";
 
 interface EditAgencySubscriptionPageProps {
-    params: {
+    params: Promise<{
         subscriptionId: string;
         locale: string;
-    };
+    }>;
 }
-export default function EditAgencySubscriptionPage({
-                                                       params: { subscriptionId, locale },
-                                                   }: EditAgencySubscriptionPageProps) {
+export default async function EditAgencySubscriptionPage(props: EditAgencySubscriptionPageProps) {
+    const params = await props.params;
+
+    const {
+        subscriptionId,
+        locale
+    } = params;
+
     return (
         <>
             <Header

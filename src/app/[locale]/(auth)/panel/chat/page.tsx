@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, use } from "react";
 import { useInView } from "react-intersection-observer";
 
 import { Dialog, DialogContent } from "@/components/common/dialog";
@@ -29,14 +29,23 @@ import {
 import useSocketStore from "@/store/useSocketStore";
 
 interface ChatPageProps {
-  params: { locale: string };
-  searchParams: { agencyId?: string };
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ agencyId?: string }>;
 }
 
-export default function ChatPage({
-  params: { locale },
-  searchParams: { agencyId },
-}: ChatPageProps) {
+export default function ChatPage(props: ChatPageProps) {
+  const searchParams = use(props.searchParams);
+
+  const {
+    agencyId
+  } = searchParams;
+
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
   const queryClient = useQueryClient();
   const { mutate: createMessage } = useCreateMessage();
@@ -651,7 +660,6 @@ export default function ChatPage({
           )}
         </div>
       </div>
-
       {/* ---------------------- Right Column: Active Conversation ---------------------- */}
       <div className="w-3/5">
         {allMessages.length > 0 ? (

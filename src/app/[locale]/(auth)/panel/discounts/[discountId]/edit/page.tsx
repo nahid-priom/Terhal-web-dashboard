@@ -1,19 +1,24 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import EditDiscountForm from '@/components/discounts/EditDiscountForm';
 
 interface EditDiscountPageProps {
-    params: {
+    params: Promise<{
         discountId: string;
         locale: string;
-    };
+    }>;
 }
 
-export default function EditDiscountPage({
-    params: { discountId, locale },
-}: EditDiscountPageProps) {
+export default function EditDiscountPage(props: EditDiscountPageProps) {
+    const params = use(props.params);
+
+    const {
+        discountId,
+        locale
+    } = params;
+
     const t = useTranslations('translations');
 
     return (

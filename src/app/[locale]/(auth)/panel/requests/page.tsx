@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { use } from "react";
 import { useTranslations } from 'next-intl';
 
 import { Spinner } from "@/components/common/loading";
@@ -56,11 +56,17 @@ const OfflinePrompt = ({
   );
 };
 
-export default function RequestsListPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function RequestsListPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const { me, onUpdateUser, loading } = useMe(locale);
 
   const handleStatusChange = async (isOnline: boolean) => {

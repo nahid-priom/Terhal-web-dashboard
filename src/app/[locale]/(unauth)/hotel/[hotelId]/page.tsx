@@ -22,13 +22,25 @@ interface ReviewsResponse {
   totalReviews: number;
 }
 
-export default async function OfferDetailPage({
-  params: { hotelId, locale },
-  searchParams: { offerId },
-}: {
-  params: { hotelId: string; locale: string };
-  searchParams: { offerId?: string };
-}) {
+export default async function OfferDetailPage(
+  props: {
+    params: Promise<{ hotelId: string; locale: string }>;
+    searchParams: Promise<{ offerId?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+
+  const {
+    offerId
+  } = searchParams;
+
+  const params = await props.params;
+
+  const {
+    hotelId,
+    locale
+  } = params;
+
   const hotels = new Hotels(publicAxiosInstance);
 
   try {

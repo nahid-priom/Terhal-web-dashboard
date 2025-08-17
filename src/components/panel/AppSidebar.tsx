@@ -38,7 +38,7 @@ import {
   SidebarMenuItem,
 } from "./Sidebar";
 
-export function AppSidebar(props: { params: { locale: any } }) {
+export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>("agency");

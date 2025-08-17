@@ -1,13 +1,19 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 
-export default function NewSubscriptionPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function NewSubscriptionPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   return (
     <>

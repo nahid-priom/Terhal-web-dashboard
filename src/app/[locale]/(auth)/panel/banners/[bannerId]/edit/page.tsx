@@ -1,17 +1,24 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import UpdateBannersForm from '@/components/banners/EditBannersForm';
 import { Header } from '@/components/common/header';
 
 interface EditBannerPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     bannerId: string;
-  };
+  }>;
 }
 
-export default function EditBannerPage({ params: { locale, bannerId } }: EditBannerPageProps) {
+export default function EditBannerPage(props: EditBannerPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale,
+    bannerId
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

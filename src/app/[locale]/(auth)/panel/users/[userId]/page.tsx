@@ -1,18 +1,23 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import UserDetails from '@/components/users/UserDetails';
 import { Header } from '@/components/common/header';
 
 interface UserDetailsPageProps {
-  params: {
+  params: Promise<{
     userId: string;
     locale: string;
-  };
+  }>;
 }
-export default function UserDetailsPage({
-  params: { userId, locale },
-}: UserDetailsPageProps) {
+export default function UserDetailsPage(props: UserDetailsPageProps) {
+  const params = use(props.params);
+
+  const {
+    userId,
+    locale
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

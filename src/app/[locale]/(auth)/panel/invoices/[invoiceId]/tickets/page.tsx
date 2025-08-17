@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState, use } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -15,7 +15,7 @@ import { Spinner } from "@/components/common/loading";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 
 type PageProps = {
-    params: { locale: string; invoiceId: string };
+    params: Promise<{ locale: string; invoiceId: string }>;
 };
 
 type LocalTicket = {
@@ -25,7 +25,14 @@ type LocalTicket = {
     description: string;
 };
 
-export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId } }: PageProps) {
+export default function InvoiceTicketsUploadPage(props: PageProps) {
+    const params = use(props.params);
+
+    const {
+        locale,
+        invoiceId
+    } = params;
+
     const t = useTranslations("translations");
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -220,7 +227,6 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                 backLink={`/${locale}/panel/invoices/${invoiceId}`}
                 type="back"
             />
-
             <div className="w-full px-6 py-6">
                 <div className="mb-6 flex items-center justify-between">
                     <div className="text-lg font-semibold">{t("pages.invoice.tickets.title")}</div>
@@ -260,12 +266,12 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                                         <div className="flex items-center gap-3">
                                             {item.previewUrl ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
-                                                <img
+                                                (<img
                                                     src={item.previewUrl}
                                                     alt={item.file?.name || "ticket"}
                                                     className="h-12 w-12 cursor-zoom-in rounded object-cover"
                                                     onClick={() => setViewerSrc(item.previewUrl!)}
-                                                />
+                                                />)
                                             ) : (
                                                 <Picture className="h-8 w-8 text-gray-400" />
                                             )}
@@ -309,7 +315,6 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
 
                 </div>
             </div>
-
             {/* Existing tickets list */}
             <div className="w-full px-6 pb-10">
                 <div className="mb-3 text-base font-semibold">{t("pages.invoice.tickets.existing_tickets")}</div>
@@ -329,12 +334,12 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                                             <div className="flex-shrink-0">
                                                 {((tkt.file?.mimeType && tkt.file.mimeType.startsWith('image/')) || /\.(png|jpe?g|gif|webp|svg)$/i.test(tkt.file?.filePath || '')) ? (
                                                     // eslint-disable-next-line @next/next/no-img-element
-                                                    <img
+                                                    (<img
                                                         src={tkt.file?.filePath || ''}
                                                         alt={tkt.file?.originalName || 'ticket'}
                                                         className="h-12 w-12 cursor-zoom-in rounded object-cover"
                                                         onClick={() => setViewerSrc(tkt.file?.filePath || '')}
-                                                    />
+                                                    />)
                                                 ) : (
                                                     <Picture className="h-8 w-8 text-gray-400" />
                                                 )}
@@ -356,12 +361,12 @@ export default function InvoiceTicketsUploadPage({ params: { locale, invoiceId }
                                                             </label>
                                                             {editingPreviewUrl ? (
                                                                 // eslint-disable-next-line @next/next/no-img-element
-                                                                <img
+                                                                (<img
                                                                     src={editingPreviewUrl}
                                                                     alt="preview"
                                                                     className="h-10 w-10 cursor-zoom-in rounded object-cover"
                                                                     onClick={() => setViewerSrc(editingPreviewUrl)}
-                                                                />
+                                                                />)
                                                             ) : null}
                                                         </div>
                                                     </div>

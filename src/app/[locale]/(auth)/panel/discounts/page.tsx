@@ -1,17 +1,23 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import DiscountsTable from '@/components/discounts/DiscountsTable';
 import { Plus } from '@/components/icons';
 
-export default function DiscountsListPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function DiscountsListPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

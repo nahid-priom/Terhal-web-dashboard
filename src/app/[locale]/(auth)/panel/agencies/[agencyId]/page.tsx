@@ -1,18 +1,23 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import AgencyDetails from '@/components/agencies/AgencyDetails';
 import { Header } from '@/components/common/header';
 
 interface AgencyDetailsPageProps {
-  params: {
+  params: Promise<{
     agencyId: string;
     locale: string;
-  };
+  }>;
 }
-export default function AgencyDetailsPage({
-  params: { agencyId, locale },
-}: AgencyDetailsPageProps) {
+export default function AgencyDetailsPage(props: AgencyDetailsPageProps) {
+  const params = use(props.params);
+
+  const {
+    agencyId,
+    locale
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

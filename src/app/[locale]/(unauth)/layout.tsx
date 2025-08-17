@@ -8,12 +8,11 @@ import TopBar from '@/components/unauth/common/landing/TopBar';
 
 export default function Layout(props: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
   return (
     <ReactQueryProvider>
       <TopBar />
-
       <div className="relative px-5 text-xl lg:px-0 [&_p]:my-6">
         <div>{props.children}</div>
       </div>

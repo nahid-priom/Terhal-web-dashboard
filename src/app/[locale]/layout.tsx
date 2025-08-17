@@ -1,9 +1,9 @@
 import '@/styles/global.css';
 
 import type { Metadata } from 'next';
-import Head from 'next/head';
-import { NextIntlClientProvider, useMessages } from 'next-intl';
+import { NextIntlClientProvider } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
+import { getMessages } from 'next-intl/server';
 
 import { Toaster } from '@/components/common/toaster';
 import { AppConfig } from '@/utils/AppConfig';
@@ -38,25 +38,23 @@ export function generateStaticParams() {
   return AppConfig.locales.map(locale => ({ locale }));
 }
 
-export default function RootLayout(props: {
+type RootLayoutProps = {
   children: React.ReactNode;
-  params: { locale: string };
-}) {
-  unstable_setRequestLocale(props.params.locale);
-  const messages = useMessages();
+  params: Promise<{ locale: string }>;
+};
+
+export default async function RootLayout(props: RootLayoutProps) {
+  const { children } = props;
+  const params = await props.params;
+  const { locale } = params;
+  unstable_setRequestLocale(locale);
+  const messages = await getMessages();
 
   return (
-    <html lang={props.params.locale} dir={props.params.locale === 'ar' ? 'rtl' : 'ltr'}>
-      <Head>
-        <title>Terhal</title>
-        <meta name="description" content="Terhal" />
-      </Head>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <body suppressHydrationWarning>
-        <NextIntlClientProvider
-          locale={props.params.locale}
-          messages={messages}
-        >
-          {props.children}
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
         </NextIntlClientProvider>
         <Toaster />
       </body>

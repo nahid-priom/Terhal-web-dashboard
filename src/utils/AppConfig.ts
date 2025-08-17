@@ -1,13 +1,97 @@
 import type { LocalePrefix } from 'node_modules/next-intl/dist/types/src/routing/types';
 
+// ============================================================================
+// TYPES
+// ============================================================================
+
+/**
+ * Application configuration interface
+ */
+interface AppConfigType {
+  name: string;
+  locales: readonly string[];
+  defaultLocale: string;
+  localePrefix: LocalePrefix;
+  baseURL: string;
+  requestTimeOut: number;
+}
+
+// ============================================================================
+// ENVIRONMENT VALIDATION
+// ============================================================================
+
+/**
+ * Validate required environment variables
+ */
+const validateEnvironment = (): void => {
+  const requiredEnvVars = ['NEXT_PUBLIC_API_URL'] as const;
+  
+  for (const envVar of requiredEnvVars) {
+    if (!process.env[envVar]) {
+      throw new Error(`Missing required environment variable: ${envVar}`);
+    }
+  }
+};
+
+// ============================================================================
+// CONFIGURATION CONSTANTS
+// ============================================================================
+
 const localePrefix: LocalePrefix = 'always';
 
-// FIXME: Update this configuration file based on your project information
-export const AppConfig = {
+/**
+ * Application configuration object
+ * Contains all app-wide settings and constants
+ */
+export const AppConfig: AppConfigType = {
   name: 'Nextjs Starter',
-  locales: ['en', 'ar'],
+  locales: ['en', 'ar'] as const,
   defaultLocale: 'en',
   localePrefix,
-  baseURL: process.env.NEXT_PUBLIC_API_URL, // Use environment variables
-  requestTimeOut: 1000000, // 10-second timeout
+  baseURL: process.env.NEXT_PUBLIC_API_URL!,
+  requestTimeOut: 10000, // 10 seconds (reduced from 1000000ms)
+};
+
+// ============================================================================
+// VALIDATION
+// ============================================================================
+
+// Validate environment variables in development
+if (process.env.NODE_ENV === 'development') {
+  try {
+    validateEnvironment();
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.warn('Environment validation failed:', errorMessage);
+    console.warn('Please set up your .env.local file with required environment variables');
+  }
+}
+
+// ============================================================================
+// UTILITY FUNCTIONS
+// ============================================================================
+
+/**
+ * Check if a locale is supported
+ * @param locale - Locale to check
+ * @returns boolean indicating if locale is supported
+ */
+export const isSupportedLocale = (locale: string): boolean => {
+  return AppConfig.locales.includes(locale);
+};
+
+/**
+ * Get the default locale
+ * @returns Default locale string
+ */
+export const getDefaultLocale = (): string => {
+  return AppConfig.defaultLocale;
+};
+
+/**
+ * Get all supported locales
+ * @returns Array of supported locales
+ */
+export const getSupportedLocales = (): readonly string[] => {
+  return AppConfig.locales;
 };

@@ -1,18 +1,22 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import CreateEmployeeForm from '@/components/employees/CreateEmployeeForm';
 
 interface NewEmployeePageProps {
-    params: {
+    params: Promise<{
         locale: string;
-    };
+    }>;
 }
 
-export default function NewEmployeePage({
-    params: { locale },
-}: NewEmployeePageProps) {
+export default function NewEmployeePage(props: NewEmployeePageProps) {
+    const params = use(props.params);
+
+    const {
+        locale
+    } = params;
+
     const t = useTranslations('translations');
     return (
         <>

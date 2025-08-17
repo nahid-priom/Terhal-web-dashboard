@@ -1,10 +1,16 @@
 import { unstable_setRequestLocale } from "next-intl/server";
 
-const TermsConditions = ({
-  params: { locale },
-}: {
-  params: { locale: "en" | "ar" };
-}) => {
+const TermsConditions = async (
+  props: {
+    params: Promise<{ locale: "en" | "ar" }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    locale
+  } = params;
+
   unstable_setRequestLocale(locale);
 
   const content = {

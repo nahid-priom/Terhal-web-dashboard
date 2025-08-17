@@ -1,16 +1,23 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import EditOfferForm from '@/components/offers/EditOfferForm';
 
 interface EditOfferPageProps {
-  params: {
+  params: Promise<{
     locale: string;
     offerId: string;
-  };
+  }>;
 }
-export default function EditOfferPage({ params: { locale, offerId } }: EditOfferPageProps) {
+export default function EditOfferPage(props: EditOfferPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale,
+    offerId
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

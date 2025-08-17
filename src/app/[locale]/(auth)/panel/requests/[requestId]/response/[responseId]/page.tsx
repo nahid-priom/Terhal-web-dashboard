@@ -1,20 +1,26 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import EditResponseForm from '@/components/requests/EditResponseForm';
 
 interface EditResponsePageProps {
-  params: {
+  params: Promise<{
     locale: string;
     responseId: string;
     requestId: string;
-  };
+  }>;
 }
 
-export default function EditResponsePage({
-  params: { locale, responseId, requestId },
-}: EditResponsePageProps) {
+export default function EditResponsePage(props: EditResponsePageProps) {
+  const params = use(props.params);
+
+  const {
+    locale,
+    responseId,
+    requestId
+  } = params;
+
   const t = useTranslations('translations');
 
   return (
