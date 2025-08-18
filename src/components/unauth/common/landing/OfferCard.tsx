@@ -39,7 +39,8 @@ function getInclusions(offer: IOfferDetail): string {
 }
 
 export default function OfferCardLanding({ offer, locale, href, style }: OfferCardLandingProps) {
-    const imageUrl = offer?.images?.[0];
+    const imageUrl = offer?.images?.[0] as string | { filePath: string } | undefined;
+    const filePath = typeof imageUrl === 'string' ? imageUrl : imageUrl?.filePath || '';
     const priceText = `${offer?.price?.adult ?? ''} KD`;
     const title = offer?.name || '';
     const subtitle = getInclusions(offer);
@@ -67,7 +68,7 @@ export default function OfferCardLanding({ offer, locale, href, style }: OfferCa
             <div className="relative aspect-[16/10] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                    src={imageUrl}
+                    src={filePath}
                     alt={title}
                     className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
