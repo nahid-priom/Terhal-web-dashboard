@@ -1,16 +1,23 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 import UpdateCategoriesForm from '@/components/categories/EditCategoryForm';
 import { Header } from '@/components/common/header';
 
 interface EditCategoryPageProps {
-    params: {
+    params: Promise<{
         locale: string;
         categoryId: string;
-    };
+    }>;
 }
 
-export default function EditCategoryPage({ params: { locale, categoryId } }: EditCategoryPageProps) {
+export default function EditCategoryPage(props: EditCategoryPageProps) {
+    const params = use(props.params);
+
+    const {
+        locale,
+        categoryId
+    } = params;
+
     const t = useTranslations('translations');
 
     return (

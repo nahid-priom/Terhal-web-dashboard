@@ -5,7 +5,13 @@ import { useRequests } from '../hooks/requests/useRequests';
 import BaseTable from '../panel/BaseTable';
 import useColumnRequestOffers from '../hooks/requests/useColumnRequestOffers';
 
-export default function DashboardRequestsTable({ locale }: { locale: string }) {
+export default function DashboardRequestsTable({
+  locale,
+  hideSearch = false
+}: {
+  locale: string;
+  hideSearch?: boolean;
+}) {
   const [pagination, setPagination] = useState({ page: 1, take: 2 });
   const [searchParams, setSearchParams] = useState<{
     searchTerm: string;
@@ -69,6 +75,7 @@ export default function DashboardRequestsTable({ locale }: { locale: string }) {
             fromDate: fromDate || null,
             toDate: toDate || null,
           })}
+        hideSearch={hideSearch}
       />
     </div>
   );

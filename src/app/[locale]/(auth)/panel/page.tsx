@@ -1,10 +1,10 @@
-export async function generateMetadata(props: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   // const t = await getTranslations({
   //   locale: props.params.locale,
   //   namespace: 'Dashboard',
   // });
 
-    console.log(props.params.locale)
+    console.log((await props.params).locale)
   return {
     title: 'Terhal',
     // title: props.params.locale,

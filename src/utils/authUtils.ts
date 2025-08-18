@@ -22,6 +22,14 @@ export const clearAuthData = (): void => {
   authStore.setPhoneNumber('');
   authStore.setAgencyBalance('');
   authStore.setUserRole('');
+
+  // Clear lightweight auth cookie used by middleware-based redirects
+  try {
+    document.cookie = 'authToken=; path=/; max-age=0';
+  }
+  catch (_) {
+    // ignore cookie errors
+  }
 };
 
 /**

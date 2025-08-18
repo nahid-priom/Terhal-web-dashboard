@@ -6,7 +6,7 @@ interface ImagesSectionProps {
     loading: boolean;
     onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onContainerClick: () => void;
-    fileInputRef: React.RefObject<HTMLInputElement>;
+    fileInputRef: React.RefObject<HTMLInputElement | null>;
     onDelete: (image: string) => void;
 }
 

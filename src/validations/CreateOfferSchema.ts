@@ -14,6 +14,11 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
+    quantity: Yup.number()
+      .transform(value => (Number.isNaN(value) ? undefined : value))
+      .integer()
+      .min(1, v('validationMessages.mustBeGreaterThanZero'))
+      .optional(),
     status: Yup.string().optional().default('active'),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
     endDate: Yup.date()
@@ -25,7 +30,9 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         then: schema => schema.required(v('validationMessages.agencyIsRequired')),
         otherwise: schema => schema.optional(),
       }),
-    category: Yup.string().required(v('validationMessages.categoryIsRequired')),
+    // accept either legacy single category or new categories array
+    category: Yup.string().optional(),
+    categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).optional(),
     from: Yup.string().optional(),
     fromCode: Yup.string().required(v('validationMessages.fromWhereIsRequired')),
     hour: Yup.string().optional(),

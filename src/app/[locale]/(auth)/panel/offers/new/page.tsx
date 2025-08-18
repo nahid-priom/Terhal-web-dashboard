@@ -1,14 +1,20 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import CreateOfferForm from '@/components/offers/CreateOffersFrom';
 
-export default function NewOfferPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function NewOfferPage(
+  props0: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props0.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   return (
     <>

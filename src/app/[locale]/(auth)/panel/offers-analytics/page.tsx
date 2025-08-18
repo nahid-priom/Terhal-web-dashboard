@@ -1,15 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { use } from "react";
 
 import { Header } from "@/components/common/header";
 import { OffersPerTimeframe } from "@/components/dashboard/OffersPerTimeframe";
 
-export default function OffersAnalyticsPage({
-    params: { locale },
-}: {
-    params: { locale: string };
-}) {
+export default function OffersAnalyticsPage(
+    props: {
+        params: Promise<{ locale: string }>;
+    }
+) {
+    const params = use(props.params);
+
+    const {
+        locale
+    } = params;
+
     return (
         <>
             <Header

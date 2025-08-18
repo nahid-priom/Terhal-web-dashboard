@@ -1,16 +1,23 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import CreateResponse from '@/components/requests/CreateResponse';
 
 interface NewResponsePageProps {
-  params: {
+  params: Promise<{
     requestId: string;
     locale: string;
-  };
+  }>;
 }
-export default function NewResponsePage({ params: { requestId, locale } }: NewResponsePageProps) {
+export default function NewResponsePage(props: NewResponsePageProps) {
+  const params = use(props.params);
+
+  const {
+    requestId,
+    locale
+  } = params;
+
   const t = useTranslations('translations');
   return (
     <>

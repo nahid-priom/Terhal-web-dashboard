@@ -3,25 +3,20 @@
 import React from 'react';
 
 import ReactQueryProvider from '@/components/common/ReactQueryProvider';
-import HeaderSite from '@/components/unauth/common/landing/Header';
-import Footer from '@/components/unauth/common/landing/Footer';
-import { useTranslations } from 'next-intl';
+import FooterSection from '@/components/unauth/common/landing/FooterSection';
+import TopBar from '@/components/unauth/common/landing/TopBar';
 
 export default function Layout(props: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
-  const t = useTranslations('translations');
-
   return (
     <ReactQueryProvider>
-      <HeaderSite locale={props.params.locale} />
-
+      <TopBar />
       <div className="relative px-5 text-xl lg:px-0 [&_p]:my-6">
         <div>{props.children}</div>
       </div>
-      <Footer locale={props.params.locale} t={t} />
-
+      <FooterSection />
     </ReactQueryProvider>
   );
 }

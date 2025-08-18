@@ -10,6 +10,7 @@ import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
 import SelectOption from '@/components/common/selectOption';
+import MultiCheckboxGroup from '@/components/common/MultiCheckboxGroup';
 import { useAgencies } from '@/components/hooks/agencies';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useCities } from '@/components/hooks/cities/useCities';
@@ -90,6 +91,7 @@ export default function CreateOfferForm(props: any) {
       hour: '0',
       startDate: new Date(),
       endDate: new Date(),
+      quantity: undefined,
       price: {
         adult: undefined,
         children: undefined,
@@ -102,6 +104,8 @@ export default function CreateOfferForm(props: any) {
           data: '',
         },
       },
+      // initialize multi-select categories as empty array
+      categories: [],
     },
   });
 
@@ -592,6 +596,13 @@ export default function CreateOfferForm(props: any) {
         delete data.servicesIncluded.hotel;
       }
 
+      // Normalize categories to array of string IDs (guard against any objects)
+      if (Array.isArray(data.categories)) {
+        data.categories = data.categories
+          .map((c: any) => (typeof c === 'object' && c !== null) ? String(c.id ?? '') : String(c))
+          .filter((c: string) => c);
+      }
+
       const payload = { ...data, images: avatars };
       console.log('payload', payload);
       await createOffer.mutateAsync(payload);
@@ -732,6 +743,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.adult"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -741,6 +753,7 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.children"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -750,6 +763,18 @@ export default function CreateOfferForm(props: any) {
                         form={form}
                         name="price.infant"
                         locale={locale}
+                        className='rtl:font-["GOTHAM"]'
+                      />
+                    </div>
+                    <div className="w-full md:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.quantity')}
+                        placeholder=" "
+                        form={form}
+                        name="quantity"
+                        locale={locale}
+                        type="number"
+                        className='rtl:font-["GOTHAM"]'
                       />
                     </div>
                   </div>
@@ -801,15 +826,14 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <SelectOption
+                    <div className="w-full lg:w-1/2">
+                      <MultiCheckboxGroup
                         form={form}
-                        name="category"
-                        label="Category"
-                        options={categories}
-                        displayValue={category => locale === 'ar' ? category.nameAr : category.nameEn}
+                        name="categories"
+                        label={t('components.table.fields.category')}
+                        options={categories || []}
+                        displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
                         valueKey="id"
-                        placeholder="Select a category"
                       />
                     </div>
                   </div>

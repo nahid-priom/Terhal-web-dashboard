@@ -1,7 +1,8 @@
-import * as Popover from '@radix-ui/react-popover';
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import type { UseFormReturn } from 'react-hook-form';
+import SelectOption from '../common/selectOption';
+import SimpleSelectOption from '../common/simpleSelectOption';
 
 interface Agency {
   id: string;
@@ -16,95 +17,71 @@ interface AgencySelectProps {
   onSelect?: (selectedAgency: Agency) => void;
   selectedAgency?: Agency | null;
   placeholder?: string;
+  // Optional form integration
+  form?: UseFormReturn<any>;
+  name?: string;
+  label?: string;
+  searchable?: boolean;
+  error?: string;
 }
 
-const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, selectedAgency, placeholder }) => {
+const AgencySelect: React.FC<AgencySelectProps> = ({ agencies = [], onSelect, selectedAgency, placeholder, form, name = 'agencyId', label, searchable = true, error }) => {
   const t = useTranslations('translations');
   const [internalSelected, setInternalSelected] = useState<Agency | null>(selectedAgency ?? null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     setInternalSelected(selectedAgency ?? null);
-    if (!selectedAgency) {
-      setSearchTerm(''); // Reset search input when agency selection is cleared
-    }
   }, [selectedAgency]);
 
-  // Filter agencies based on search input
-  const filteredAgencies = agencies.filter((agency: any) =>
-    agency.agencyName.toLowerCase().includes(searchTerm.toLowerCase()),
+  const renderOption = (agency: Agency) => (
+    <div className="flex items-center gap-2">
+      {agency?.avatar && (
+        <img src={agency.avatar} alt="" className="size-8 rounded-full border" />
+      )}
+      <div>
+        <p className="font-medium">{agency.agencyName}</p>
+        <p className="text-sm text-gray-500">{agency.email}</p>
+      </div>
+    </div>
   );
 
-  return (
-    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger asChild>
-        <button
-          className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left focus:outline-none"
-        >
-          {internalSelected
-            ? (
-                <div className="flex items-center gap-2">
-                  <img src={internalSelected.avatar || ''} alt="" className="size-8 rounded-full border" />
-                  <div>
-                    <p className="font-medium">{internalSelected.agencyName}</p>
-                    <p className="text-sm text-gray-500">{internalSelected.email}</p>
-                  </div>
-                </div>
-              )
-            : (
-                <span className="text-gray-500">{placeholder || t('common.buttons.select_option')}</span>
-              )}
-          <ChevronDown />
-        </button>
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          className="mt-2 w-full rounded-xl border bg-white p-4 shadow-lg"
-          align="end"
-          side="bottom"
-        >
-          {/* Search Input - No Focus Loss */}
-          <div className="p-2">
-            <input
-              type="text"
-              placeholder={t('common.buttons.search')}
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="w-full rounded-md border px-3 py-2 focus:outline-none"
-              autoFocus
-            />
-          </div>
+  if (form) {
+    return (
+      <SelectOption
+        form={form}
+        name={name}
+        label={label}
+        options={agencies}
+        displayValue={renderOption}
+        valueKey={'id'}
+        placeholder={placeholder || t('common.buttons.select_option')}
+        searchable={searchable}
+        searchKey={'agencyName'}
+        onSelect={(_value, item) => {
+          if (item) onSelect?.(item as Agency);
+        }}
+      />
+    );
+  }
 
-          {/* Agency List */}
-          {filteredAgencies.length > 0
-            ? (
-                <div className="max-h-60 overflow-y-auto">
-                  {filteredAgencies.map((agency: any) => (
-                    <div
-                      key={agency.id}
-                      onClick={() => {
-                        setInternalSelected(agency);
-                        onSelect?.(agency);
-                        setIsOpen(false);
-                      }}
-                      className="flex cursor-pointer items-center gap-2 p-2 hover:bg-gray-100"
-                    >
-                      <img src={agency.avatar || ''} alt="" className="size-8 rounded-full border" />
-                      <div>
-                        <p className="font-medium">{agency.agencyName}</p>
-                        <p className="text-sm text-gray-500">{agency.email}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )
-            : (
-                <div className="p-3 text-center text-gray-500">No agencies found</div>
-              )}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+  return (
+    <SimpleSelectOption
+      label={label}
+      options={agencies}
+      displayValue={renderOption}
+      valueKey={'id'}
+      value={internalSelected?.id ?? ''}
+      onChange={(value, item) => {
+        const selected = item || agencies.find(a => String(a.id) === value) || null;
+        setInternalSelected(selected as Agency | null);
+        if (selected) onSelect?.(selected as Agency);
+      }}
+      placeholder={placeholder || t('common.buttons.select_option')}
+      searchable={searchable}
+      searchKey={'agencyName'}
+      searchByDisplayValue={false}
+      error={error}
+    />
   );
 };
 

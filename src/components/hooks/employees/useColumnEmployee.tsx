@@ -2,14 +2,14 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
-import type { IAgencySchema } from '@/apis/users';
+import type { IEmployee } from '@/apis/employees';
+import Link from 'next/link';
 import { Button } from '@/components/common/button';
 import { Edit, Trash } from '@/components/icons';
 
 export default function useEmployeeColumns(
   locale: string,
   setSelectedEmployee: (id: string | null) => void,
-  setEditEmployee: (employee: IAgencySchema | null) => void,
 ) {
   const t = useTranslations('translations');
 
@@ -17,8 +17,11 @@ export default function useEmployeeColumns(
     () =>
       [
         {
-          accessorKey: 'employee',
-          header: t('pages.employee.title'),
+          id: 'fullName',
+          header: t('components.table.fields.fullName'),
+          cell: ({ row: { original } }) => (
+            <span>{`${(original as IEmployee).firstName ?? ''} ${(original as IEmployee).lastName ?? ''}`.trim()}</span>
+          ),
           enableSorting: false,
         },
         {
@@ -27,33 +30,53 @@ export default function useEmployeeColumns(
           enableSorting: false,
         },
         {
-          accessorKey: 'phoneNumber',
+          accessorKey: 'phone',
           header: t('components.table.fields.phoneNumber'),
+          enableSorting: false,
+        },
+        {
+          id: 'agency',
+          header: t('components.table.fields.agency'),
+          cell: ({ row: { original } }) => {
+            const employee: any = original as IEmployee;
+            const agencyName =
+              employee?.agency?.agencyName ??
+              employee?.agency?.name ??
+              employee?.agencyName ??
+              employee?.agencyDetail?.name ??
+              '';
+            return <span>{agencyName}</span>;
+          },
           enableSorting: false,
         },
         {
           id: 'actions',
           header: () => <div className="text-left"></div>,
-          cell: ({ row: { original } }) => (
-            <div className="flex gap-2">
-              <Button
-                variant="link"
-                onClick={() => setEditEmployee(original)} // Open edit dialog
-              >
-                <Edit />
-              </Button>
-              <Button
-                variant="link"
-                onClick={() => setSelectedEmployee(original.id)} // Open delete dialog
-              >
-                <Trash />
-              </Button>
-            </div>
-          ),
+          cell: ({ row: { original } }) => {
+            const employee = original as IEmployee;
+            return (
+              <div className="flex gap-2">
+                <Link href={`/${locale}/panel/employees/${employee.id}/edit`} className="inline-flex items-center">
+                  <Edit />
+                </Link>
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedEmployee(employee.id);
+                  }} // Open delete dialog
+                >
+                  <Trash />
+                </Button>
+              </div>
+            );
+          },
           enableSorting: false,
         },
-      ] as ColumnDef<IAgencySchema>[],
-    [locale, setSelectedEmployee, setEditEmployee],
+      ] as ColumnDef<IEmployee>[],
+    [locale, setSelectedEmployee],
   );
 
   return columns;

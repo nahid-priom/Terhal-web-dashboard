@@ -179,6 +179,7 @@ export default function CreateCategoriesForm({
                             label={t("components.table.fields.name_en")}
                             error={errors?.nameEn?.message}
                             {...register("nameEn")}
+                            className="rtl:font-['GOTHAM']"
                         />
                     </div>
 

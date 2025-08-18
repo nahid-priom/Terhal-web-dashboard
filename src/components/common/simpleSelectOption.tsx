@@ -11,7 +11,7 @@ import {
 } from './select';
 
 interface SimpleSelectOptionProps<T> {
-    name?: string;
+    name?: string; // optional for callers; not destructured to avoid unused var warning
     label?: string;
     options: T[];
     displayValue: (item: T) => any;
@@ -21,6 +21,10 @@ interface SimpleSelectOptionProps<T> {
     placeholder?: string;
     searchable?: boolean;
     searchKey?: keyof T;
+    // When true, filters by the stringified result of displayValue(item)
+    // This is useful when you want to search across multiple fields
+    // that are already composed in displayValue
+    searchByDisplayValue?: boolean;
     onSearch?: (search: string) => void;
     onFetchAdditionalData?: (value: string, selectedItem: T | undefined) => void;
     className?: string;
@@ -28,7 +32,6 @@ interface SimpleSelectOptionProps<T> {
 }
 
 const SimpleSelectOption = <T,>({
-    name,
     label,
     options = [],
     displayValue,
@@ -38,6 +41,7 @@ const SimpleSelectOption = <T,>({
     placeholder,
     searchable = false,
     searchKey,
+    searchByDisplayValue = false,
     onSearch,
     onFetchAdditionalData,
     className = '',
@@ -50,7 +54,6 @@ const SimpleSelectOption = <T,>({
     const [open, setOpen] = useState(false);
     const contentRef = useRef<HTMLDivElement>(null);
 
-    console.log(name)
     // Debounced search logic
     useEffect(() => {
         const timeoutId = setTimeout(() => {
@@ -74,11 +77,14 @@ const SimpleSelectOption = <T,>({
     }, [open, searchable]);
 
     const filteredOptions = searchable
-        ? options.filter(item =>
-            String(item[searchKey as keyof T])
-                .toLowerCase()
-                .includes(searchTerm.toLowerCase()),
-        )
+        ? options.filter(item => {
+            const rawValue = searchByDisplayValue
+                ? displayValue(item)
+                : (searchKey ? (item[searchKey as keyof T] as unknown) : '');
+            const haystack = String(rawValue ?? '').toLowerCase();
+            const needle = searchTerm.toLowerCase();
+            return haystack.includes(needle);
+        })
         : options;
 
     const handleValueChange = (newValue: string) => {
@@ -96,13 +102,7 @@ const SimpleSelectOption = <T,>({
         setSearchTerm(e.target.value);
     };
 
-    const handleSearchBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-        // Prevent blur if dropdown is still open
-        if (open) {
-            e.preventDefault();
-            e.target.focus();
-        }
-    };
+    // Removing forced refocus on blur to avoid scroll jumping when selecting items
 
     const handleContentClick = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -145,7 +145,6 @@ const SimpleSelectOption = <T,>({
                                 placeholder={t('common.buttons.search')}
                                 value={searchTerm}
                                 onChange={handleSearchChange}
-                                onBlur={handleSearchBlur}
                                 onClick={handleInputClick}
                                 className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
                             />

@@ -63,7 +63,8 @@ export default function CreateResponse({
 
   // Pass request info to validation schema context when creating the form
   const form = useForm({
-    resolver: yupResolver(CreateResponseSchema()),
+    resolver: yupResolver(CreateResponseSchema(t)),
+    mode: "onBlur",
     defaultValues: {},
     context: {
       $requestInfo: {
@@ -102,6 +103,16 @@ export default function CreateResponse({
     const hotel = servicesIncluded.hotel?.data;
     const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
+    const expireDuration = form.getValues('expireDuration');
+
+    // Validate expireDuration
+    if (!expireDuration || expireDuration < 10 || expireDuration > 1440) {
+      toast({
+        variant: "error",
+        description: "Expiration time is required and must be between 10 and 1440 minutes",
+      });
+      return false;
+    }
 
     // Hotel validation for hotel-only
     if (offerType === 'hotelOnly') {
@@ -220,7 +231,7 @@ export default function CreateResponse({
     }
 
     const { from, to, startDate, endDate, offerType } = request || {};
-    const { description, expiredHours, totalPrice, servicesIncluded } = data;
+    const { description, expireDuration, totalPrice, servicesIncluded } = data;
 
     const payload: ICreateOffer = {
       name: "offer",
@@ -234,7 +245,7 @@ export default function CreateResponse({
         request?.dateOption === "MONTH_DURATION"
           ? form.getValues("endDate")
           : endDate,
-      expiredHours: Number(expiredHours) ?? {},
+      expireDuration: Number(expireDuration) ?? {},
       totalPrice: Number(totalPrice) ?? {},
       description: description ?? "",
       price: {
@@ -242,6 +253,10 @@ export default function CreateResponse({
         children: Number(totalPrice) ?? {},
         infant: Number(totalPrice) ?? {},
       },
+      quantity:
+        (request?.travelers?.adult || 0) +
+        (request?.travelers?.children || 0) +
+        (request?.travelers?.infant || 0),
       offerType,
       servicesIncluded: {
         ...servicesIncluded,
@@ -804,18 +819,40 @@ export default function CreateResponse({
                     placeholder={t("components.table.fields.enterPrice")}
                     {...form.register("totalPrice")}
                     error={errors.totalPrice}
+                    className="rtl:font-['GOTHAM']"
                   />
                 </div>
               </div>
 
               <div className="my-4 w-full lg:w-1/4">
                 <div className="w-full">
-                  <Label>{t("components.table.fields.expiration_hours")}</Label>
+                  <Label>{t("components.table.fields.expiration_time")}</Label>
                   <Input
-                    placeholder="24 hours"
-                    {...form.register("expiredHours")}
-                    error={errors.expiredHours}
+                    type="number"
+                    placeholder={t("components.table.fields.minutes")}
+                    {...form.register("expireDuration")}
+                    error={errors.expireDuration}
+                    className="rtl:font-['GOTHAM']"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value === "") {
+                        form.setValue("expireDuration", 0);
+                        form.clearErrors("expireDuration");
+                      } else {
+                        const numValue = Number(value);
+                        if (!isNaN(numValue)) {
+                          form.setValue("expireDuration", numValue);
+                          // Clear error if value is valid
+                          if (numValue >= 10 && numValue <= 1440) {
+                            form.clearErrors("expireDuration");
+                          }
+                        }
+                      }
+                    }}
                   />
+                  <p className="text-sm text-muted-foreground">
+                    {t("components.table.fields.expiration_time_help")}
+                  </p>
                 </div>
               </div>
 

@@ -62,6 +62,14 @@ export default function OfferDetails({
       return;
     }
 
+    if (offer.status === "soldOut") {
+      toast({
+        variant: "error",
+        description: locale === "ar" ? "تم البيع" : "This offer is sold out",
+      });
+      return;
+    }
+
     if (role !== "admin" && !permissions?.canEditOffers) {
       toast({
         variant: "error",
@@ -99,6 +107,14 @@ export default function OfferDetails({
   };
 
   const handleEditClick = () => {
+    if (offer?.status === "soldOut") {
+      toast({
+        variant: "error",
+        description: locale === "ar" ? "تم البيع" : "This offer is sold out",
+      });
+      return;
+    }
+
     if (role !== "admin" && !permissions?.canEditOffers) {
       toast({
         variant: "error",
@@ -211,15 +227,29 @@ export default function OfferDetails({
               {t("components.table.fields.category")}
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
-            <div className="w-full min-w-[100px] lg:w-1/4">
-              <OfferInfoCard
-                title={t("components.table.fields.category")}
-                message={
-                  locale === "ar"
-                    ? offer?.category?.nameAr
-                    : (offer?.category?.nameEn ?? "")
-                }
-              />
+            <div className="w-full min-w-[100px] lg:w-1/2">
+              {Array.isArray(offer?.categories) && offer?.categories?.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {offer.categories.map((cat: any) => (
+                    <OfferInfoCard
+                      key={cat.id}
+                      title={t("components.table.fields.category")}
+                      message={locale === "ar" ? cat?.nameAr : (cat?.nameEn ?? "")}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="w-full min-w-[100px] lg:w-1/4">
+                  <OfferInfoCard
+                    title={t("components.table.fields.category")}
+                    message={
+                      locale === "ar"
+                        ? offer?.categories[0]?.nameAr
+                        : (offer?.categories[0]?.nameEn ?? "")
+                    }
+                  />
+                </div>
+              )}
             </div>
           </div>
           <div className="mb-4 w-full space-y-4">
@@ -246,6 +276,19 @@ export default function OfferDetails({
                   message={`${offer?.price?.infant} ${t("common.buttons.kd")}`}
                 />
               </div>
+            </div>
+          </div>
+
+          <div className="mb-4 w-full space-y-4">
+            <p className="text-[16px] font-medium">
+              {t("components.table.fields.quantity")}
+            </p>
+            <hr className="w-full bg-[#F2F4F7]" />
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.quantity")}
+                message={`${offer?.quantity ?? '-'}`}
+              />
             </div>
           </div>
 
@@ -479,7 +522,7 @@ export default function OfferDetails({
                             <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                             <div>
                               <div className="text-xs font-normal text-[#888888]">
-                                {t("components.table.fields.luggage_count")}
+                                {t("components.table.fields.luggage_count")} (kg)
                               </div>
                               <div className="text-sm font-medium text-[#353535]">
                                 {flight?.segments[0]?.luggageKG}

@@ -235,6 +235,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
               error={errors?.nameEn?.message}
               type="text"
               locale={locale}
+              className="rtl:font-['GOTHAM']"
             />
           </div>
         </div>

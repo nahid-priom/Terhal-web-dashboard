@@ -1,0 +1,495 @@
+'use client';
+import { yupResolver } from '@hookform/resolvers/yup';
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import React, { useEffect, useState, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { FloatingInput } from '@/components/common/floatingInput';
+import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
+import { useAgency } from '@/components/hooks/agencies/useAgency';
+import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
+import { toast } from '@/components/hooks/common/use-toast';
+import EditAgencySchema from '@/validations/EditAgencySchema';
+
+import { Button } from '../common/button';
+import { Label } from '../common/label';
+import PhoneInput from '../common/phoneInput';
+import { useFileUpload } from '../hooks/files/useUpload';
+import { Camera } from '../icons';
+import { Spinner } from '../common/loading';
+
+interface EditProfileFormProps {
+    locale: string;
+}
+
+const MAX_FILE_SIZE_MB = 2;
+
+export default function EditProfileForm({ locale }: EditProfileFormProps) {
+    const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
+    const { data: userData, refetch: refetchAgency } = useAgency(me?.id);
+    const updateProfileMutation = useUpdateProfile();
+    const { uploadSingle } = useFileUpload();
+    const [image, setImage] = useState('');
+    const [avatar, setAvatar] = useState('');
+    const [banner, setBanner] = useState('');
+    const [bannerImage, setBannerImage] = useState('');
+    const [isUploading, setIsUploading] = useState(false);
+    const [currentPhoneValue, setCurrentPhoneValue] = useState('');
+    const [showPasswordFields, setShowPasswordFields] = useState(false);
+    const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
+    const initialLoadRef = useRef(false);
+    const t = useTranslations('translations');
+
+    const uploadFile = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+        setImageCallback: (imageUrl: string) => void,
+        setPathCallback: (path: string) => void,
+    ) => {
+        if (e.target.files?.[0]) {
+            const file = e.target.files[0];
+            const fileSizeMB = file.size / (1024 * 1024);
+            if (fileSizeMB > MAX_FILE_SIZE_MB) {
+                toast({
+                    variant: "error",
+                    description: "File size exceeds 2MB. Please upload a smaller file."
+                });
+                return;
+            }
+            try {
+                setIsUploading(true);
+                const formData = new FormData();
+                formData.append('file', file);
+
+                // First set the local preview image
+                const previewUrl = URL.createObjectURL(file);
+                setImageCallback(previewUrl);
+
+                console.log('Uploading file...');
+                const uploadResp = await uploadSingle(formData);
+                console.log('Upload response:', uploadResp);
+
+                if (uploadResp && uploadResp.id) {
+                    console.log('Setting path callback with ID:', uploadResp.id);
+                    setPathCallback(uploadResp.id);
+                } else {
+                    console.error('Upload response missing ID');
+                }
+            }
+            catch (error) {
+                console.error('Error uploading file:', error);
+                toast({
+                    variant: "error",
+                    description: "Failed to upload image."
+                });
+            }
+            finally {
+                setIsUploading(false);
+            }
+        }
+    };
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+        setValue,
+        watch,
+        clearErrors,
+    } = useForm({
+        resolver: yupResolver(EditAgencySchema(t)),
+        defaultValues: {
+            agencyName: '',
+            avatar: '',
+            email: '',
+            description: '',
+            banner: '',
+            phone: '',
+            password: '',
+            confirmPassword: '',
+        },
+    });
+
+    useEffect(() => {
+        if (userData && !initialLoadRef.current) {
+            console.log('Initializing form with user data:', {
+                phone: userData.phone,
+                agencyName: userData.agencyName,
+                email: userData.email
+            });
+
+            initialLoadRef.current = true;
+
+            const formData = {
+                agencyName: userData?.agencyName || '',
+                avatar: userData?.avatar?.filePath || '',
+                email: userData?.email || '',
+                description: userData?.description || '',
+                banner: userData?.banner?.filePath || '',
+                phone: userData?.phone || '',
+                password: '',
+                confirmPassword: '',
+            };
+
+            // Clear any existing errors before reset
+            reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
+
+            setImage(userData?.avatar?.filePath || '');
+            setBannerImage(userData?.banner?.filePath || '');
+            setAvatar(userData?.avatar?.id || '');
+            setBanner(userData?.banner?.id || '');
+
+            // Ensure phone value is set in state
+            if (userData?.phone) {
+                setCurrentPhoneValue(userData.phone);
+            }
+
+            // Force trigger validation and set values after a short delay to ensure all values are set
+            setTimeout(() => {
+                // Clear any validation errors that might have appeared during initialization
+                clearErrors();
+
+                console.log('Form initialized successfully');
+            }, 200);
+        }
+    }, [userData, reset, clearErrors]); // Re-run when userData changes (first load and user changes)
+
+    const handlePhoneInputChange = (phone: string) => {
+        console.log('Phone input changed:', phone);
+        // Only update if value has changed to prevent infinite loops
+        if (phone !== currentPhoneValue) {
+            setCurrentPhoneValue(phone);
+            setValue('phone', phone, { shouldValidate: true });
+        }
+    };
+
+    // Ensure phone value stays in sync - but only when form value changes
+    const phoneFormValue = watch('phone');
+    useEffect(() => {
+        if (phoneFormValue && phoneFormValue !== currentPhoneValue) {
+            console.log('Syncing phone value from form to state:', phoneFormValue);
+            setCurrentPhoneValue(phoneFormValue);
+        }
+    }, [phoneFormValue]);
+
+    // Additional effect to ensure phone value is set when userData loads
+    useEffect(() => {
+        if (userData?.phone && !currentPhoneValue) {
+            console.log('Setting phone value from userData:', userData.phone);
+            setCurrentPhoneValue(userData.phone);
+            // Also set the form value
+            setValue('phone', userData.phone, { shouldValidate: false });
+        }
+    }, [userData?.phone, currentPhoneValue, setValue]);
+
+
+
+    const onSubmit = async (data: any) => {
+        if (!me?.id) {
+            toast({
+                variant: 'error',
+                description: 'User not found.',
+            });
+            return;
+        }
+
+        // Check if passwords match when password is being changed
+        if (data.password && data.password !== data.confirmPassword) {
+            toast({
+                variant: 'error',
+                description: t('validationMessages.passwordsDoNotMatch'),
+            });
+            return;
+        }
+
+        // Determine what values to send for avatar and banner
+        const avatarToSend = avatar || (userData?.avatar?.id || null);
+        const bannerToSend = banner || (userData?.banner?.id || null);
+
+        const updateData = {
+            ...data,
+            avatar: avatarToSend,
+            banner: bannerToSend,
+            firstName: '',
+            lastName: '',
+        };
+
+        // Remove confirmPassword from the data sent to API
+        delete updateData.confirmPassword;
+
+        // Only include password if it's being changed
+        if (!data.password) {
+            delete updateData.password;
+        }
+
+        // Set loading state
+        setIsUpdatingProfile(true);
+
+        // Use the mutation to update the profile
+        updateProfileMutation.mutate(
+            { id: me.id, data: updateData },
+            {
+                onSettled: async (error) => {
+                    if (!error) {
+                        console.log('Profile update successful, refetching data...');
+
+                        // Reset form state after successful update
+                        setShowPasswordFields(false);
+                        setAvatar('');
+                        setBanner('');
+
+                        // Refetch data and wait for it to complete
+                        await Promise.all([
+                            refetchMe(),
+                            refetchAgency()
+                        ]);
+
+                        // Don't reset initialLoadRef to prevent form from re-initializing with old data
+                        // The form will be updated with new data from the refetch
+                    }
+
+                    // Clear loading state
+                    setIsUpdatingProfile(false);
+                }
+            }
+        );
+
+
+    };
+
+    if (userLoading || !userData) {
+        return (
+            <div className="flex items-center justify-center p-8">
+                <div className="text-lg">
+                    <Spinner />
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8 relative">
+            {/* Loading overlay */}
+            {isUpdatingProfile && (
+                <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+                    <div className="flex flex-col items-center gap-3">
+                        <Spinner />
+                        <p className="text-sm text-gray-600">{t('common.buttons.saving')}</p>
+                    </div>
+                </div>
+            )}
+            <form
+                action=""
+                className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
+                onSubmit={handleSubmit(onSubmit)}
+            >
+                <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+                    <div className="text-lg font-semibold">{t('pages.agency.agency_profile')}</div>
+
+                    <div className="flex gap-3">
+                        <Button
+                            type="submit"
+                            disabled={isUploading || updateProfileMutation.isPending}
+                        >
+                            {updateProfileMutation.isPending ? (
+                                <div className="flex items-center gap-2">
+                                    <Spinner />
+                                    {t('common.buttons.saving')}
+                                </div>
+                            ) : (
+                                t('common.buttons.save')
+                            )}
+                        </Button>
+                    </div>
+                </div>
+
+                <div className="w-full lg:w-1/2">
+                    {/* Avatar Upload */}
+                    <div className="relative mb-6 size-[120px] ">
+                        {image ? (
+                            <Image
+                                src={image}
+                                alt="upload"
+                                height={100}
+                                width={100}
+                                className="size-full rounded-full border border-[#E7E7E7] object-cover"
+                            />
+                        ) : (
+                            <div className="flex size-full items-center justify-center rounded-full border border-[#E7E7E7] bg-gray-200">
+                                <p className="text-gray-500">{t('common.buttons.click_to_upload_icon')}</p>
+                            </div>
+                        )}
+                        <input
+                            onChange={e => uploadFile(e, setImage, setAvatar)}
+                            type="file"
+                            name="file-upload-avatar"
+                            hidden
+                            id="avatar-image"
+                            className="hidden"
+                            size={500000}
+                            accept="image/png, image/jpeg"
+                        />
+                        <Label
+                            className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-1 ltr:right-1 rtl:left-1"
+                            htmlFor="avatar-image"
+                        >
+                            <Camera />
+                        </Label>
+                    </div>
+
+                    <div className="mb-4 w-fit gap-2 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        {t('common.message.formats')}
+                    </div>
+
+                    {/* Banner Upload */}
+                    <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+                        {bannerImage ? (
+                            <Image
+                                src={bannerImage}
+                                alt="banner upload"
+                                layout="fill"
+                                objectFit="cover"
+                                className="rounded-lg"
+                            />
+                        ) : (
+                            <div className="flex size-full items-center justify-center text-gray-500">
+                                <p>{t('common.buttons.click_to_upload_banner')}</p>
+                            </div>
+                        )}
+                        <input
+                            onChange={e => uploadFile(e, setBannerImage, setBanner)}
+                            type="file"
+                            name="file-upload-banner"
+                            hidden
+                            id="banner-image"
+                            className="hidden"
+                            size={500000}
+                            accept="image/png, image/jpeg"
+                        />
+                        <Label
+                            className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-2 rtl:left-2"
+                            htmlFor="banner-image"
+                        >
+                            <Camera />
+                        </Label>
+                    </div>
+
+                    <div className="mb-4 w-fit gap-2 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        {t('common.message.formats')}
+                    </div>
+
+                    <div className="mb-4">
+                        <FloatingInput
+                            label={t('components.table.fields.agency_name')}
+                            error={errors?.agencyName?.message}
+                            {...register('agencyName')}
+                            placeholder="Company name"
+                            type="text"
+                            locale={locale}
+                        />
+                    </div>
+
+                    <div className="mb-4">
+                        <FloatingInput
+                            label={t("components.table.fields.email")}
+                            {...register("email")}
+                            error={errors?.email?.message}
+                            placeholder="exp: company@gmail.com"
+                            type="email"
+                            locale={locale}
+                            className="rtl:font-['GOTHAM']"
+                        />
+                    </div>
+
+                    <div className="mb-4">
+                        <Label className="ml-0 text-sm font-medium text-[#344054]">
+                            {t("components.table.fields.phoneNumber")}
+                        </Label>
+                        <PhoneInput
+                            value={currentPhoneValue}
+                            onChange={handlePhoneInputChange}
+                            name="phone"
+                            errorMessage={errors?.phone?.message}
+                            placeholder={t("components.table.fields.phoneNumber")}
+                            required
+                            showAllCountries={true}
+                            className="rtl:font-['GOTHAM']"
+                        />
+                        <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            {t("components.form.phone_number_format_help")}
+                        </div>
+                    </div>
+
+                    <div className="mb-4">
+                        <textarea
+                            {...register('description')}
+                            placeholder={t('components.table.fields.description')}
+                            className="w-full
+                                         rounded-[10px]
+                                         border
+                                       border-[#D0D5DD]
+                                         bg-transparent
+                                         p-3
+                                         font-medium
+                                       text-[#667085]"
+                            rows={5}
+                        />
+                    </div>
+
+                    {/* Password Change Section */}
+                    <div className="mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-medium">{t('components.table.fields.password')}</h3>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowPasswordFields(!showPasswordFields)}
+                            >
+                                {showPasswordFields ? t('common.buttons.cancel') : t('common.buttons.change_password')}
+                            </Button>
+                        </div>
+
+                        {showPasswordFields && (
+                            <div className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                                <div>
+                                    <FloatingInput
+                                        label={t('components.table.fields.new_password')}
+                                        {...register('password')}
+                                        error={errors?.password?.message}
+                                        type="password"
+                                        locale={locale}
+                                    />
+                                </div>
+
+                                <div>
+                                    <FloatingInput
+                                        label={t('components.table.fields.confirm_password')}
+                                        {...register('confirmPassword')}
+                                        error={errors?.confirmPassword?.message}
+                                        type="password"
+                                        locale={locale}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </form>
+        </div>
+    );
+} 

@@ -1,10 +1,10 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { Input } from '@/components/common/input';
-import { Label } from '@/components/common/label';
 import useEmployeeColumns from '@/components/hooks/employees/useColumnEmployee';
+import AgencyFilters from '@/components/payments/agencyFilter';
 
 import { Button } from '../common/button';
 import {
@@ -19,31 +19,75 @@ import { useEmployee } from '../hooks/employees/useEmployee';
 import BaseTable from '../panel/BaseTable';
 
 export default function EmployeesTable({ locale }: { locale: string }) {
-  const { employees, getEmployees, meta } = useEmployee();
-  const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null); // Manage selected employee for deletion
-  const [editEmployee, setEditEmployee] = useState<any | null>(null); // Manage employee for editing
-  const columns = useEmployeeColumns(locale, setSelectedEmployee, setEditEmployee); // Pass setters to the columns hook
+  const { employees, getEmployees, meta, onRemoveEmployee, loading } = useEmployee();
+  const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null);
+  const columns = useEmployeeColumns(locale, setSelectedEmployee);
   const t = useTranslations('translations');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [role, setRole] = useState<string | null>(null);
+
+  const initialState = useMemo(() => {
+    const pageParam = Number(searchParams.get('page')) || 1;
+    const takeParam = Number(searchParams.get('take')) || 10;
+    const searchTermParam = searchParams.get('searchTerm') || '';
+    const agencyIdParam = searchParams.get('agencyId') || '';
+    return { page: pageParam, take: takeParam, searchTerm: searchTermParam, agencyId: agencyIdParam };
+  }, [searchParams]);
+
+  const [pagination, setPagination] = useState<{ page: number; take: number }>({
+    page: initialState.page,
+    take: initialState.take,
+  });
+  const [searchTerm, setSearchTerm] = useState<string>(initialState.searchTerm);
+  const [agencyId, setAgencyId] = useState<string>(initialState.agencyId);
 
   useEffect(() => {
-    getEmployees({ page: meta.page, take: meta.take });
+    const storedRole = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
+    setRole(storedRole || 'agency');
   }, []);
+
+  const syncUrl = (next: { page?: number; take?: number; searchTerm?: string; agencyId?: string }) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next.page !== undefined) params.set('page', String(next.page));
+    if (next.take !== undefined) params.set('take', String(next.take));
+    // Do not sync filter parameters to URL
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  useEffect(() => {
+    // Intentionally exclude getEmployees to avoid effect re-running on every render
+    getEmployees({ page: pagination.page, take: pagination.take, searchTerm, agencyId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagination.page, pagination.take, searchTerm, agencyId]);
+
+  // edit moved to a dedicated page; local state retained only for delete
 
   const handleNextPage = () => {
     if (meta.hasNextPage) {
-      getEmployees({ page: meta.page + 1, take: meta.take });
+      const nextPage = meta.page + 1;
+      setPagination(prev => ({ ...prev, page: nextPage }));
+      syncUrl({ page: nextPage });
     }
   };
 
   const handlePreviousPage = () => {
     if (meta.hasPreviousPage) {
-      getEmployees({ page: meta.page - 1, take: meta.take });
+      const prevPage = meta.page - 1;
+      setPagination(prev => ({ ...prev, page: prevPage }));
+      syncUrl({ page: prevPage });
     }
   };
 
   const handleConfirmDelete = async () => {
-
+    if (!selectedEmployee) return;
+    await onRemoveEmployee(selectedEmployee);
+    setSelectedEmployee(null);
+    await getEmployees({ page: pagination.page, take: pagination.take, searchTerm, agencyId });
   };
+
+  // edit moved to a dedicated page
   return (
     <div className="px-6 py-9">
       <BaseTable
@@ -51,10 +95,26 @@ export default function EmployeesTable({ locale }: { locale: string }) {
         dateFilter={false}
         data={employees}
         locale={locale}
+        loading={loading}
         meta={meta}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search }) => getEmployees({ page: 1, take: meta.take, searchTerm: search })}
+        SearchAction={({ search }) => {
+          setSearchTerm(search);
+          setPagination(prev => ({ ...prev, page: 1 }));
+          syncUrl({ page: 1, searchTerm: search });
+        }}
+        FiltersComponent={
+          role === 'admin' ? (
+            <div className="flex gap-3">
+              <AgencyFilters onChange={(id: string) => {
+                setAgencyId(id);
+                setPagination(prev => ({ ...prev, page: 1 }));
+                syncUrl({ page: 1, agencyId: id });
+              }} />
+            </div>
+          ) : undefined
+        }
       />
 
       {/* Delete Confirmation Dialog */}
@@ -90,49 +150,8 @@ export default function EmployeesTable({ locale }: { locale: string }) {
         </Dialog>
       )}
 
-      {/* Edit Dialog */}
-      {editEmployee && (
-        <Dialog open={!!editEmployee} onOpenChange={() => setEditEmployee(null)}>
-          <DialogContent className="bg-white">
-            <DialogHeader>
-              <DialogTitle className="text-lg font-[600] rtl:text-right">{t('common.buttons.editList')}</DialogTitle>
-              <DialogDescription className="w-full">
-
-                <div className="my-4 flex items-center gap-4">
-                  <div className="size-20 rounded-full border border-[rgba(0,0,0,0.08)] bg-gray-400"></div>
-                  <div>
-                    <div className="mb-2 text-xl font-semibold text-[#101828]">Travel Agency</div>
-                    <div className="text-base font-normal text-[#475467]">olivia@untitledui.com</div>
-                  </div>
-                </div>
-                <div className="mb-4 w-full">
-                  <Label>Full Name</Label>
-                  <Input
-                    type="text"
-                    defaultValue=""
-                    locale={locale}
-                  />
-                </div>
-                <div className="mb-4 w-full">
-                  <Label>Phone Number</Label>
-                  <Input
-                    type="text"
-                    defaultValue=""
-                    locale={locale}
-                  />
-                </div>
-                <div className="my-5 w-full">
-                  <Button
-                    className="w-full bg-[#5E9EA6] text-white"
-                  >
-                    {t('common.buttons.save')}
-                  </Button>
-                </div>
-              </DialogDescription>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>
-      )}
+      {/* Edit moved to its own page */
+      }
     </div>
   );
 }

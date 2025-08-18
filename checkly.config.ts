@@ -27,16 +27,8 @@ export const config = defineConfig({
     runtimeId: '2024.02',
     browserChecks: {
       frequency: Frequency.EVERY_24H,
-      testMatch: '**/tests/e2e/**/*.check.e2e.ts',
+      testMatch: '**/*.check.ts',
       alertChannels: [emailChannel],
-    },
-    playwrightConfig: {
-      use: {
-        // baseURL: process.env.ENVIRONMENT_URL || productionURL,
-        extraHTTPHeaders: {
-          'x-vercel-protection-bypass': process.env.VERCEL_BYPASS_TOKEN,
-        },
-      },
     },
   },
   cli: {

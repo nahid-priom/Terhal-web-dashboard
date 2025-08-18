@@ -7,17 +7,20 @@ export interface ICreateOffer {
     children: number;
     infant: number;
   };
+  quantity?: number;
   from?: string;
   to: string;
   startDate: any;
   endDate: any;
-  expiredHours: number;
+  expireDuration: number;
   totalPrice: number;
   description: any;
   offerType: any;
   agency?: string;
+  // categories is an array of category IDs
+  categories?: string[];
   images: string[];
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactive' | 'soldOut';
   servicesIncluded: any;
   request: any;
 }
@@ -30,17 +33,19 @@ export interface ICreateOfferResp {
       children: number;
       infant: number;
     };
+    quantity?: number;
     from: string;
     to: string;
     startDate: any;
     endDate: any;
-    expiredHours: number;
+    expireDuration: number;
     totalPrice: number;
     description: any;
     offerType: any;
     agency?: string;
+    categories?: string[];
     images: string[];
-    status: 'active' | 'deactive';
+    status: 'active' | 'deactive' | 'soldOut';
     servicesIncluded: any;
     request: any;
   };
@@ -58,13 +63,14 @@ export interface IOfferSchema {
   };
   from: string;
   to: string;
-  category: string;
+  // Array of category IDs
+  categories: string[];
   agency: string;
   startDate: string;
   endDate: string;
   images: string[];
   imagesId: string[];
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
 }
 
@@ -76,8 +82,9 @@ export interface IOfferDetail {
   id: string;
   name?: string;
   description?: string;
-  expiredHours?: number;
+  expireDuration?: number;
   totalPrice?: number;
+  quantity?: number;
   flags?: string[];
   price: {
     id: string;
@@ -111,10 +118,10 @@ export interface IOfferDetail {
   endDate: Date;
   images: string[];
   imagesId: string[];
-  status: 'active' | 'deactive';
+  status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
   offerType: string;
-  // agency and category can either be an object with detailed information or just a string (ID)
+  // agency and categories can either be objects with detailed information or just strings (IDs)
   agency: {
     id: string;
     username: string;
@@ -127,14 +134,14 @@ export interface IOfferDetail {
     createdAt: string;
   };
 
-  category: {
+  categories: Array<{
     id: string;
     nameAr: string;
     nameEn: string;
     icon: string;
     createdAt: string;
     updatedAt: string;
-  };
+  }>;
 
   servicesIncluded: {
     flights: Array<{

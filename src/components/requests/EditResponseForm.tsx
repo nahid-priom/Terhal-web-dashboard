@@ -20,7 +20,7 @@ import { dateFormatter } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
 import HotelSection from "@/components/offers/HotelSection";
-import { Form } from "../common/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../common/form";
 import { Label } from "../common/label";
 import { Departure, Edit as EditIcon, Return } from "../icons";
 import { useRequest } from "../hooks/requests/useRequest";
@@ -66,11 +66,12 @@ export default function EditResponseForm({
   const flights = offer?.servicesIncluded?.flights || [];
 
   const form = useForm({
-    resolver: yupResolver(CreateResponseSchema()),
+    resolver: yupResolver(CreateResponseSchema(t)),
+    mode: "onBlur",
     defaultValues: {
       name: offer?.name || "",
       description: offer?.description,
-      expiredHours: offer?.expiredHours,
+      expireDuration: offer?.expireDuration,
       totalPrice: offer?.totalPrice,
       price: {
         adult: offer?.price?.adult,
@@ -85,7 +86,6 @@ export default function EditResponseForm({
       startDate: offer?.startDate,
       endDate: offer?.endDate,
       agency: offer?.agency.id,
-      category: offer?.category.id,
       offerType: offer?.offerType,
       servicesIncluded: {
         flights: offer?.servicesIncluded?.flights?.map((flight) => ({
@@ -161,7 +161,7 @@ export default function EditResponseForm({
           // Only update the offer data that's needed but don't override user changes
           name: currentValues.name || offer?.name || "",
           description: currentValues.description || offer?.description,
-          expiredHours: currentValues.expiredHours || offer?.expiredHours,
+          expireDuration: currentValues.expireDuration || offer?.expireDuration,
           totalPrice: currentValues.totalPrice || offer?.totalPrice,
           price: {
             adult: currentValues.price?.adult || offer?.price?.adult,
@@ -176,7 +176,6 @@ export default function EditResponseForm({
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
           agency: currentValues.agency || offer?.agency.id,
-          category: currentValues.category || offer?.category.id,
           offerType: currentValues.offerType || offer?.offerType,
           servicesIncluded: {
             flights: offer?.servicesIncluded?.flights?.map((flight) => ({
@@ -476,6 +475,16 @@ export default function EditResponseForm({
     const hotelRoom = servicesIncluded.hotel?.room;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
+    const expireDuration = form.getValues('expireDuration');
+
+    // Validate expireDuration
+    if (!expireDuration || expireDuration < 10 || expireDuration > 1440) {
+      toast({
+        variant: "error",
+        description: "Expiration time is required and must be between 10 and 1440 minutes",
+      });
+      return false;
+    }
 
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
@@ -585,6 +594,10 @@ export default function EditResponseForm({
       const payload = {
         ...rest,
         request: requestId,
+        quantity:
+          (request?.travelers?.adult || 0) +
+          (request?.travelers?.children || 0) +
+          (request?.travelers?.infant || 0),
       };
       await updateOffer({ id: offer?.id, data: payload });
 
@@ -838,17 +851,49 @@ export default function EditResponseForm({
               <Input
                 placeholder={t("components.table.fields.enterPrice")}
                 {...form.register("totalPrice")}
+                className="rtl:font-['GOTHAM']"
               />
             </div>
           </div>
           <div className="my-4 w-full lg:w-1/4">
-            <div className="w-full">
-              <Label>{t("components.table.fields.expiration_hours")}</Label>
-              <Input
-                placeholder="24 hours"
-                {...form.register("expiredHours")}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="expireDuration"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("components.table.fields.expiration_time")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder={t("components.table.fields.minutes")}
+                      value={field.value || ""}
+                      className="rtl:font-['GOTHAM']"
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "") {
+                          field.onChange(0);
+                          form.clearErrors("expireDuration");
+                        } else {
+                          const numValue = Number(value);
+                          if (!isNaN(numValue)) {
+                            field.onChange(numValue);
+                            // Clear error if value is valid
+                            if (numValue >= 10 && numValue <= 1440) {
+                              form.clearErrors("expireDuration");
+                            }
+                          }
+                        }
+                      }}
+                      onBlur={field.onBlur}
+                    />
+                  </FormControl>
+                  <p className="text-xs  text-muted-foreground">
+                    {t("components.table.fields.expiration_time_help")}
+                  </p>
+                  <FormMessage className="text-red-500" />
+                </FormItem>
+              )}
+            />
           </div>
 
           <div className="my-4 w-full lg:w-1/2 ">

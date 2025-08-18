@@ -307,6 +307,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
                 placeholder="Company name"
                 type="text"
                 locale={locale}
+                className="rtl:font-['GOTHAM']"
               />
             </div>
           ) : (
@@ -342,6 +343,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
               placeholder="exp: company@gmail.com"
               type="text"
               locale={locale}
+              className="rtl:font-['GOTHAM']"
             />
           </div>
 
@@ -357,6 +359,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
               placeholder={t("components.table.fields.phoneNumber")}
               required
               showAllCountries={true}
+              className="rtl:font-['GOTHAM']"
             />
             <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
               <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -38,7 +38,7 @@ import {
   SidebarMenuItem,
 } from "./Sidebar";
 
-export function AppSidebar(props: { params: { locale: any } }) {
+export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string>("agency");
@@ -61,7 +61,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
       icon: Home,
     },
     {
-      access: ["agency", "admin"],
+      access: ["agency", "admin", "employee"],
       title: t("common.sidebar.offers_label"),
       url: `/${props.params.locale}/panel/offers`,
       icon: Offer,
@@ -73,19 +73,19 @@ export function AppSidebar(props: { params: { locale: any } }) {
       icon: Agencies,
     },
     {
-      access: ["agency", "admin"],
+      access: ["agency", "admin", "employee"],
       title: t("common.sidebar.request_label"),
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
     },
-    // {
-    //   access: ["admin"],
-    //   title: t("common.sidebar.employee_label"),
-    //   url: `/${props.params.locale}/panel/employees`,
-    //   icon: Employee,
-    // },
     {
-      access: ["admin", "agency", "accountant"],
+      access: ["admin", "agency"],
+      title: t("common.sidebar.employee_label"),
+      url: `/${props.params.locale}/panel/employees`,
+      icon: User,
+    },
+    {
+      access: ["admin", "agency", "accountant", "employee"],
       title: t("common.sidebar.invoice_label"),
       url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
@@ -152,7 +152,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                         asChild
                         className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
-                        <a
+                        <Link
                           href={item.url}
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
@@ -160,7 +160,7 @@ export function AppSidebar(props: { params: { locale: any } }) {
                             <item.icon />
                           </div>
                           <p>{item.title}</p>
-                        </a>
+                        </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )

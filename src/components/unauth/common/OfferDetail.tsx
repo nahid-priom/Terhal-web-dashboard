@@ -330,6 +330,17 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   {t('common.buttons.kd')}
                 </h6>
               </div>
+              <div className="flex items-center justify-start gap-3">
+                <h4 className="text-[14px] font-normal">
+                  {t('components.table.fields.quantity')}
+                  {' '}
+                  :
+                  {' '}
+                </h4>
+                <h6 className="text-[15px] font-medium">
+                  {offer.quantity ?? '-'}
+                </h6>
+              </div>
               {/* <div>|</div> */}
               {/* <div className="flex items-center justify-start gap-3"> */}
               {/*  <h4 className="text-[14px] font-normal"> */}

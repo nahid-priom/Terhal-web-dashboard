@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IInvoice } from '@/apis/invoices';
-import { Eye } from '@/components/icons';
+import { Eye, Ticket } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 // Define Payment Status Enum
@@ -53,6 +53,7 @@ const getStatusStyles = (status: PaymentStatus) => {
 
 export default function useColumnPayment(locale: string) {
   const t = useTranslations('translations');
+  const isAccountant = typeof window !== 'undefined' && localStorage.getItem('role') === 'accountant';
 
   const columns = useMemo(
     () =>
@@ -151,6 +152,11 @@ export default function useColumnPayment(locale: string) {
                 <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
                   <Eye />
                 </Link>
+                {row.original.status === PaymentStatus.PAID && !isAccountant && (
+                  <Link href={`/${locale}/panel/invoices/${row.original.id}/tickets`}>
+                    <Ticket />
+                  </Link>
+                )}
               </div>
             );
           },

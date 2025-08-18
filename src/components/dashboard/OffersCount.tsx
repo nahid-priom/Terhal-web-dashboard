@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useTranslations } from 'next-intl';
 import { Line } from "react-chartjs-2";
 import {
     Chart as ChartJS,
@@ -16,6 +17,7 @@ import { useOffersCount } from "../hooks/statistics/useOffersCount";
 import FloatingDatePicker from "../common/floatingDatePicker";
 import SimpleSelectOption from "../common/simpleSelectOption";
 import { formatDateToLocalISOString } from "@/utils/dateUtils";
+import { usePdfExportStore } from "@/store/pdfExportStore";
 
 ChartJS.register(
     CategoryScale,
@@ -43,7 +45,8 @@ const fallbackData = {
     averagePerTimeframe: 0
 };
 
-export function OffersCount() {
+export function OffersCount({ pdfMode: pdfModeProp = false }: { pdfMode?: boolean }) {
+    const t = useTranslations('translations');
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -60,6 +63,9 @@ export function OffersCount() {
 
     // Selected timeframe
     const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("daily");
+
+    const { isPdfExportMode } = usePdfExportStore();
+    const pdfMode = pdfModeProp || isPdfExportMode;
 
     const {
         offersData,
@@ -174,23 +180,28 @@ export function OffersCount() {
     };
 
     const timeframeOptions = [
-        { value: "hourly", label: "Hourly" },
-        { value: "daily", label: "Daily" },
-        { value: "weekly", label: "Weekly" },
-        { value: "monthly", label: "Monthly" }
+        { value: "daily", label: t('components.table.fields.daily') },
+        { value: "weekly", label: t('components.table.fields.weekly') },
+        { value: "monthly", label: t('components.table.fields.monthly') }
     ];
+
+    // Get the display label for the current timeframe
+    const getTimeframeLabel = (value: string) => {
+        const option = timeframeOptions.find(option => option.value === value);
+        return option ? option.label : value;
+    };
 
     return (
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#E4E7EC]">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-semibold">Number of Offers</h2>
+                    <h2 className="text-xl font-semibold">{t('pages.dashboard.number_of_offers')}</h2>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <div className="flex flex-wrap gap-3 w-full sm:w-auto">
                         <div className="w-full sm:w-auto">
                             <div className="flex flex-col space-y-1.5">
-                                <label className="text-sm font-medium text-[#344054]">Start Date</label>
+                                <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.start_date')}</label>
                                 <FloatingDatePicker
                                     date={startDateObj}
                                     setValue={handleStartDateChange}
@@ -202,7 +213,7 @@ export function OffersCount() {
                         <div className="w-full sm:w-auto">
 
                             <div className="flex flex-col space-y-1.5">
-                                <label className="text-sm font-medium text-[#344054]">End Date</label>
+                                <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.end_date')}</label>
                                 <FloatingDatePicker
                                     date={endDateObj}
                                     setValue={handleEndDateChange}
@@ -213,16 +224,23 @@ export function OffersCount() {
                         </div>
                         <div className="w-full sm:w-auto">
                             <div className="flex flex-col space-y-1.5">
-                                <label className="text-sm font-medium text-[#344054]">Timeframe</label>
-                                <SimpleSelectOption
-                                    name="timeframe"
-                                    value={timeframe}
-                                    onChange={(value) => handleTimeframeChange(value as "daily" | "weekly" | "monthly")}
-                                    options={timeframeOptions}
-                                    displayValue={(option) => option.label}
-                                    valueKey="value"
-                                    className="w-full sm:w-44"
-                                />
+                                <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.timeframe')}</label>
+
+                                {pdfMode ? (
+                                    <div className="flex rtl:flex-row-reverse h-14 w-full sm:w-44 items-center  rounded-xl border border-input bg-background px-3  text-sm">
+                                        {getTimeframeLabel(timeframe)}
+                                    </div>
+                                ) : (
+                                    <SimpleSelectOption
+                                        name="timeframe"
+                                        value={timeframe}
+                                        onChange={(value) => handleTimeframeChange(value as "daily" | "weekly" | "monthly")}
+                                        options={timeframeOptions}
+                                        displayValue={(option) => option.label}
+                                        valueKey="value"
+                                        className="w-full sm:w-44"
+                                    />
+                                )}
                             </div>
                         </div>
                     </div>
@@ -239,7 +257,7 @@ export function OffersCount() {
                     ) : (
                         data.chartData?.labels?.length === 0 ? (
                             <div className="absolute inset-0 flex items-center justify-center">
-                                <p className="text-gray-500">No data available</p>
+                                <p className="text-gray-500">{t('components.table.fields.no_data_available')}</p>
                             </div>
                         ) : (
                             <Line data={chartData} options={options} />

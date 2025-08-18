@@ -92,6 +92,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     formState: { errors },
     reset,
     setValue,
+    setError,
+    clearErrors,
   } = useForm({
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
@@ -125,11 +127,19 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     }
   }, [agency, reset]);
 
-  const handlePhoneInputChange = (phone: string) => {
+  // Ensure phone field is registered for RHF when using custom component
+  useEffect(() => {
+    register('phone');
+  }, [register]);
+
+  const handlePhoneInputChange = (phone: string, isValid?: boolean) => {
     // Only update if value has changed to prevent infinite loops
     if (phone !== currentPhoneValue) {
       setCurrentPhoneValue(phone);
-      setValue('phone', phone);
+      setValue('phone', phone, { shouldValidate: true, shouldDirty: true });
+      if (phone && isValid) {
+        clearErrors('phone');
+      }
     }
   };
 
@@ -182,9 +192,18 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       router.push(`/${locale}/panel/agencies/${agencyId}`);
     }
     catch (error: any) {
+      const status = error?.response?.status;
+      const backendMessage = error?.response?.data?.message || error?.response?.data?.errors || error?.message;
+      const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
+
+      // If duplicate/conflict on agency name, surface error on the field
+      if (status === 409 || /exist|duplicate/i.test(String(description))) {
+        setError('agencyName', { type: 'server', message: description });
+      }
+
       toast({
         variant: 'error',
-        description: error?.message || 'Failed to update agency details.',
+        description,
       });
     }
   };
@@ -322,6 +341,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               placeholder="exp: company@gmail.com"
               type="email"
               locale={locale}
+              className="rtl:font-['GOTHAM']"
             />
           </div>
 
@@ -332,8 +352,10 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               name="phone"
               errorMessage={errors?.phone?.message}
               placeholder={t("components.table.fields.phoneNumber")}
+              defaultCountry="IR"
               required
               showAllCountries={true}
+              className="rtl:font-['GOTHAM']"
             />
             <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
               <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

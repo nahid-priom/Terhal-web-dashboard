@@ -1,18 +1,22 @@
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { use } from "react";
 
 import CreateBannersForm from "@/components/banners/CreateBannersForm";
 import { Header } from "@/components/common/header";
 
 interface NewBannerPageProps {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 }
 
-export default function NewBannerPage({
-  params: { locale },
-}: NewBannerPageProps) {
+export default function NewBannerPage(props: NewBannerPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
   return (
     <>

@@ -1,16 +1,22 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { use } from 'react';
 
 import { Header } from '@/components/common/header';
 import ESIMTable from '@/components/eSIM/ESIMTable';
 
-export default function ESIMListPage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function ESIMListPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations('translations');
 
   return (

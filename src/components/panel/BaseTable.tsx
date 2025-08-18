@@ -67,6 +67,7 @@ interface DataTableProps<TData, TValue> {
   onNextPage: () => void;
   onPreviousPage: () => void;
   FiltersComponent?: React.ReactNode; // New prop for custom filters
+  hideSearch?: boolean; // New prop to hide search input for PDF export
 }
 
 export default function BaseTable<TData, TValue>({
@@ -88,6 +89,7 @@ export default function BaseTable<TData, TValue>({
   onNextPage,
   onPreviousPage,
   FiltersComponent,
+  hideSearch = false,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasInitialData, setHasInitialData] = useState(false);
@@ -201,7 +203,7 @@ export default function BaseTable<TData, TValue>({
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
         <div className="flex w-full items-center justify-between">
-          {SearchAction && hasInitialData && (
+          {SearchAction && hasInitialData && !hideSearch && (
             <form action="" className="w-full min-w-[200px] lg:w-1/3">
               <Input
                 name="search"
@@ -218,7 +220,10 @@ export default function BaseTable<TData, TValue>({
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
           {dateFilter && hasInitialData && (
-            <div className={`flex w-full justify-end gap-3 lg:${isDashboardRoute ? 'w-2/3' : 'w-1/3'}`}>
+            <div className={isDashboardRoute
+              ? "flex w-full justify-end gap-3 lg:w-2/3"
+              : "flex w-full justify-end gap-3 lg:w-1/3"
+            }>
               {isDateRangeSet && (
                 <Button
                   variant="outline"

@@ -1,21 +1,33 @@
 import { unstable_setRequestLocale } from "next-intl/server";
 
-export async function generateMetadata({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
+
+  const {
+    locale
+  } = params;
+
   console.log(locale);
   return {
     title: "Terhal",
   };
 }
 
-const PrivacyPolicy = ({
-  params: { locale },
-}: {
-  params: { locale: "en" | "ar" };
-}) => {
+const PrivacyPolicy = async (
+  props: {
+    params: Promise<{ locale: "en" | "ar" }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    locale
+  } = params;
+
   unstable_setRequestLocale(locale);
 
   return (

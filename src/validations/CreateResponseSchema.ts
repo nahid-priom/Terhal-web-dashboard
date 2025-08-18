@@ -1,6 +1,6 @@
 import * as Yup from 'yup';
 
-const CreateResponseSchema = () =>
+const CreateResponseSchema = (v: any) =>
   Yup.object().shape({
     name: Yup.string().optional(),
     toCode: Yup.string().optional(),
@@ -16,11 +16,15 @@ const CreateResponseSchema = () =>
     endDate: Yup.date()
       .nullable()
       .notRequired(),
+    // legacy single category; new API uses categories[] on create/update
     category: Yup.string().optional(),
+    categories: Yup.array().of(Yup.string()).optional(),
     offerType: Yup.string().optional(),
-    expiredHours: Yup.number()
+    expireDuration: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
-      .required('Expiration hours is required'),
+      .required(v('validationMessages.expirationTimeIsRequired'))
+      .min(10, v('validationMessages.expirationTimeMustBeAtLeast10Minutes'))
+      .max(1440, v('validationMessages.expirationTimeMustBeAtMost1440Minutes')),
     totalPrice: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .required('Total price is required'),

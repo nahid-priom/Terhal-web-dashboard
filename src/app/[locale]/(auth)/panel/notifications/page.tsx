@@ -1,17 +1,21 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { use } from "react";
 
 import { Header } from "@/components/common/header";
 import NotificationsTable from "@/components/notifications/NotificationsTable";
 
 interface NotificationsListPageProps {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }
 
-export default function NotificationsListPage({
-  params: { locale },
-}: NotificationsListPageProps) {
+export default function NotificationsListPage(props: NotificationsListPageProps) {
+  const params = use(props.params);
+
+  const {
+    locale
+  } = params;
+
   const t = useTranslations("translations");
 
 

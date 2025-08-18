@@ -63,6 +63,7 @@ interface AccommodationPreferences {
 
 export interface IRequestSchema {
   id: string;
+  requestId?: string;
   from: LocationDetails;
   to: LocationDetails;
   roundTrip: boolean;

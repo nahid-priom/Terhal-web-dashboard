@@ -1,9 +1,10 @@
+"use client";
 import AuthLayoutClient from '@/app/[locale]/(auth)/AuthLayoutClient';
 import ReactQueryProvider from '@/components/common/ReactQueryProvider';
 
 export default function AuthLayout(props: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
   return (
     <>
