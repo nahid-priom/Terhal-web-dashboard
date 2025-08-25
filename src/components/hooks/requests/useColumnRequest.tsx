@@ -25,7 +25,7 @@ export default function useRequestColumns(
         {
           accessorKey: "requestId",
           header: t("components.table.fields.requestId"),
-          cell: ({ row }) => <div>{row.original.requestId}</div>,
+          cell: ({ row }) => <div className="en-medium">{row.original.requestId}</div>,
           enableSorting: false,
         },
         {
