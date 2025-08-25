@@ -73,3 +73,4 @@ export { default as Discount } from './svgs/ticket-discount.svg';
 export { default as Banner } from './svgs/gallery-import.svg';
 export { default as NotificationStatus } from './svgs/notification-status.svg';
 export { default as Category } from './svgs/element-plus.svg';
+export { default as Bookings } from './svgs/free-cancellation.svg';

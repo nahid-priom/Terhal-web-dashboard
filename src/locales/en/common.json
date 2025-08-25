@@ -119,7 +119,8 @@
         "banners_label": "Banners",
         "notifications_label": "Notifications",
         "users_label": "Users Management",
-        "categories_label": "Categories"
+        "categories_label": "Categories",
+        "bookings_label": "Bookings"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -274,6 +275,9 @@
         "edit_category": "Edit Category",
         "category_detail": "Category Detail",
         "category_icon": "Category Icon"
+      },
+      "bookings": {
+        "title": "Bookings"
       }
     },
     "components": {
@@ -590,6 +594,7 @@
           "exportFailed": "Export Failed",
           "exportFailedDescription": "Failed to export PDF. Please try again.",
           "requestId": "Request ID",
+          "bookingID": "Booking ID",
           "soldOut": "Sold Out",
           "genders": {
             "all": "All",

@@ -1,5 +1,4 @@
 import '@/styles/global.css';
-
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { unstable_setRequestLocale } from 'next-intl/server';
@@ -43,20 +42,22 @@ type RootLayoutProps = {
   params: Promise<{ locale: string }>;
 };
 
-export default async function RootLayout(props: RootLayoutProps) {
+export default async function LocaleLayout(props: RootLayoutProps) {
   const { children } = props;
   const params = await props.params;
   const { locale } = params;
   unstable_setRequestLocale(locale);
   const messages = await getMessages();
 
+  const isRTL = locale === 'ar';
+
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <body suppressHydrationWarning>
+    <html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
+      <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
+          <Toaster />
         </NextIntlClientProvider>
-        <Toaster />
       </body>
     </html>
   );
