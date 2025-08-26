@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { IRequestSchema } from "@/apis/request";
 import { Airplane, Eye, RoundTrip, Trash } from "@/components/icons";
-import { dateFormatterLocale } from "@/utils/locale-date";
+import { dateFormatterLocale, dateTimeFormatterLocale } from "@/utils/locale-date";
 
 export default function useRequestColumns(
   locale: string,
@@ -103,7 +103,7 @@ export default function useRequestColumns(
           cell: ({ row }) => (
             <div>
               {row.original.expireDate
-                ? dateFormatterLocale(
+                ? dateTimeFormatterLocale(
                   row.original.expireDate as unknown as Date,
                   locale
                 )

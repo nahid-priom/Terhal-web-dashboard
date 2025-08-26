@@ -298,19 +298,21 @@ export default function OfferDetails({
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+              {offer?.offerType !== "hotelOnly" && (
+                <div className="w-full lg:w-1/4">
+                  <OfferInfoCard
+                    title={t("components.table.fields.from_where")}
+                    message={
+                      locale === "ar"
+                        ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
+                        : `${offer?.from?.country?.label} - ${offer?.from?.label}`
+                    }
+                  />
+                </div>
+              )}
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t("components.table.fields.from_where")}
-                  message={
-                    locale === "ar"
-                      ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
-                      : `${offer?.from?.country?.label} - ${offer?.from?.label}`
-                  }
-                />
-              </div>
-              <div className="w-full lg:w-1/4">
-                <OfferInfoCard
-                  title={t("components.table.fields.to_where")}
+                  title={offer?.offerType === "hotelOnly" ? "Destination" : t("components.table.fields.to_where")}
                   message={
                     locale === "ar"
                       ? `${offer?.to?.country?.labelAr} - ${offer?.to?.labelAr}`

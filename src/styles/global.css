@@ -170,76 +170,94 @@ html[dir='ltr'] {
 /* Arabic Fonts */
 @font-face {
   font-family: 'Arabic-Bold';
-  src: url('/fonts/ar/GE_SS_Two_Bold.woff') format('woff');
+  src: url('/fonts/ar/GE_SS_Two_Bold.woff') format('woff'),
+       url('/fonts/ar/GE_SS_Two_Bold.ttf') format('truetype'),
+       url('/fonts/ar/GE_SS_Two_Bold.otf') format('opentype');
   font-weight: bold;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Arabic-Light';
-  src: url('/fonts/ar/GE_SS_Two_Light.woff') format('woff');
+  src: url('/fonts/ar/GE_SS_Two_Light.woff') format('woff'),
+       url('/fonts/ar/GE_SS_Two_Light.ttf') format('truetype'),
+       url('/fonts/ar/GE_SS_Two_Light.otf') format('opentype');
   font-weight: 300;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Arabic-Medium';
-  src: url('/fonts/ar/GE_SS_Two_Medium.woff') format('woff');
+  src: url('/fonts/ar/GE_SS_Two_Medium.woff') format('woff'),
+       url('/fonts/ar/GE_SS_Two_Medium.ttf') format('truetype'),
+       url('/fonts/ar/GE_SS_Two_Medium.otf') format('opentype');
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 
 /* English Fonts */
 @font-face {
   font-family: 'English-Bold';
-  src: url('/fonts/en/GOTHAM-BOLD.woff') format('woff');
+  src: url('/fonts/en/GOTHAM-BOLD.woff') format('woff'),
+       url('/fonts/en/GOTHAM-BOLD.TTF') format('truetype'),
+       url('/fonts/en/GOTHAM-BOLD.otf') format('opentype');
   font-weight: bold;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'English-Light';
-  src: url('/fonts/en/GOTHAM-LIGHT.woff') format('woff');
+  src: url('/fonts/en/GOTHAM-LIGHT.woff') format('woff'),
+       url('/fonts/en/GOTHAM-LIGHT.TTF') format('truetype'),
+       url('/fonts/en/GOTHAM-LIGHT.otf') format('opentype');
   font-weight: 300;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'English-Medium';
-  src: url('/fonts/en/GOTHAM-MEDIUM.woff') format('woff');
+  src: url('/fonts/en/GOTHAM-MEDIUM.woff') format('woff'),
+       url('/fonts/en/GOTHAM-MEDIUM.TTF') format('truetype'),
+       url('/fonts/en/GOTHAM-MEDIUM.otf') format('opentype');
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 
 /* Arabic Styles */
 .ar {
-  font-family: 'Arabic-Light', sans-serif;
+  font-family: 'Arabic-Light', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
   font-weight: 300;
 }
 
 .ar-bold {
-  font-family: 'Arabic-Bold', sans-serif;
+  font-family: 'Arabic-Bold', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
   font-weight: bold;
 }
 
 .ar-medium {
-  font-family: 'Arabic-Medium', sans-serif;
+  font-family: 'Arabic-Medium', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
   font-weight: 500;
 }
 
 /* English Styles */
 .en {
-  font-family: 'English-Light', sans-serif;
+  font-family: 'English-Light', 'Helvetica Neue', 'Arial', sans-serif;
   font-weight: 300;
 }
 
 .en-bold {
-  font-family: 'English-Bold', sans-serif;
+  font-family: 'English-Bold', 'Helvetica Neue', 'Arial', sans-serif;
   font-weight: bold;
 }
 
 .en-medium {
-  font-family: 'English-Medium', sans-serif;
+  font-family: 'English-Medium', 'Helvetica Neue', 'Arial', sans-serif;
   font-weight: 500;
 }
 
