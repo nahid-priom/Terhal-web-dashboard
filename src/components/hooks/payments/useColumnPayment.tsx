@@ -146,11 +146,14 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'actions',
           header: '',
           cell: ({ row }) => {
+            const status = row.original.status as PaymentStatus;
             return (
               <div className="flex items-center gap-3">
-                <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
-                  <Eye />
-                </Link>
+                {status === PaymentStatus.PAID && (
+                  <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
+                    <Eye />
+                  </Link>
+                )}
               </div>
             );
           },
