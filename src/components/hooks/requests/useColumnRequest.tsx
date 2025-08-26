@@ -76,7 +76,7 @@ export default function useRequestColumns(
             }
 
             return (
-              <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium text-[#344054]">
+              <div className="flex w-fit items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white p-1 text-xs font-medium text-[#344054]">
                 <div className={`size-1.5 rounded-full ${bgColor}`} />
                 {label}
               </div>
@@ -137,7 +137,7 @@ export default function useRequestColumns(
             <div className="flex gap-2">
               {row.original.travelers.adult &&
                 row.original.travelers.adult > 0 ? (
-                <div className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]">
+                <div className="w-fit rounded-full flex items-center justify-center  min-w-fit border border-[#E9D7FE] bg-[#F9F5FF] px-1.5 py-0.5 text-[10px] font-medium text-[#6941C6]">
                   {row.original.travelers.adult}{" "}
                   {t("components.table.fields.adult_type")}
                 </div>
@@ -145,7 +145,7 @@ export default function useRequestColumns(
 
               {row.original.travelers.children &&
                 row.original.travelers.children > 0 ? (
-                <div className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]">
+                <div className="w-fit rounded-full flex items-center justify-center  min-w-fit border border-[#B2DDFF] bg-[#EFF8FF] px-1.5 py-0.5 text-[10px] font-medium text-[#175CD3]">
                   {row.original.travelers.children}{" "}
                   {t("components.table.fields.children_type")}
                 </div>
@@ -153,7 +153,7 @@ export default function useRequestColumns(
 
               {row.original.travelers.infant &&
                 row.original.travelers.children > 0 ? (
-                <div className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]">
+                <div className="w-fit rounded-full flex items-center justify-center  min-w-fit border border-[#5E9EA6] bg-[#EFF8FF] px-1.5 py-0.5 text-[10px] font-medium text-[#5E9EA6]">
                   {row.original.travelers.infant}{" "}
                   {t("components.table.fields.infant_type")}
                 </div>
