@@ -457,7 +457,8 @@ export default function CreateOfferForm(props: any) {
   }, []);
 
   const onSubmit = useCallback(async (data: any) => {
-    if (data.fromCode === data.toCode) {
+    // Only check if fromCode equals toCode for non-hotel-only offers
+    if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
       toast({
         variant: 'error',
         description: 'Destination cannot be same as origin',
@@ -625,7 +626,8 @@ export default function CreateOfferForm(props: any) {
 
   useEffect(() => {
     const subscription = form.watch((values) => {
-      if (values.fromCode && values.toCode && values.fromCode === values.toCode) {
+      // Only validate fromCode equals toCode for non-hotel-only offers
+      if (values.offerType !== 'hotelOnly' && values.fromCode && values.toCode && values.fromCode === values.toCode) {
         form.setError('toCode', {
           type: 'manual',
           message: 'Destination cannot be same as origin',
@@ -847,25 +849,27 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <DestinationSelect
-                        form={form}
-                        name="fromCode"
-                        cities={cities?.from || []}
-                        locale={locale}
-                        getCities={(search: string) => getCities('from', search)}
-                        label={t('components.table.fields.from_where')}
-                        onCitySelect={(label: string) => setFromCityLabel(label)}
-                      />
-                    </div>
-                    <div className="w-full lg:w-1/4">
+                    {form.watch('offerType') !== 'hotelOnly' && (
+                      <div className="w-full lg:w-1/4">
+                        <DestinationSelect
+                          form={form}
+                          name="fromCode"
+                          cities={cities?.from || []}
+                          locale={locale}
+                          getCities={(search: string) => getCities('from', search)}
+                          label={t('components.table.fields.from_where')}
+                          onCitySelect={(label: string) => setFromCityLabel(label)}
+                        />
+                      </div>
+                    )}
+                    <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
                       <DestinationSelect
                         form={form}
                         name="toCode"
                         cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                         locale={locale}
                         getCities={(search: string) => getCities('to', search)}
-                        label={t('components.table.fields.to_where')}
+                        label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
                         onCitySelect={(label: string) => setToCityLabel(label)}
                       />
                     </div>
@@ -948,7 +952,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
               </div>
 
-              {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
+              {((form.watch('offerType') === 'hotelOnly' && form.watch('toCode')) || (form.watch('offerType') === 'fullPackage' && form.watch('fromCode') && form.watch('toCode'))) && (
                 <div>
                   <div
                     className="my-4 border-b border-[#E4E7EC] items-center pb-4 flex justify-between text-base font-medium leading-6 text-[#1A1A1E]"

@@ -9,12 +9,12 @@ export default {
       //   serif: ['Merriweather', 'serif'],
       // },
       fontFamily: {
-        'arabic': ['Arabic-Light', 'sans-serif'],
-        'arabic-bold': ['Arabic-Bold', 'sans-serif'],
-        'arabic-medium': ['Arabic-Medium', 'sans-serif'],
-        'english': ['English-Light', 'sans-serif'],
-        'english-bold': ['English-Bold', 'sans-serif'],
-        'english-medium': ['English-Medium', 'sans-serif'],
+        'arabic': ['Arabic-Light', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        'arabic-bold': ['Arabic-Bold', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        'arabic-medium': ['Arabic-Medium', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+        'english': ['English-Light', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        'english-bold': ['English-Bold', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        'english-medium': ['English-Medium', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       fontSize: {
         'xxs': ['10px', '12px'],

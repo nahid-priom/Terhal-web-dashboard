@@ -218,7 +218,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       const currentValues = form.getValues();
 
-      if (offer?.from?.code && offer?.to?.code) {
+      // For hotel-only offers, we only need toCode, for others we need both fromCode and toCode
+      if ((offer?.offerType === 'hotelOnly' && offer?.to?.code) ||
+        (offer?.offerType !== 'hotelOnly' && offer?.from?.code && offer?.to?.code)) {
         form.reset({
           ...currentValues,
           name: currentValues.name || offer?.name || "",
@@ -274,7 +276,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               })),
             })),
             hotel: {
-              data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
+              data: currentValues.servicesIncluded?.hotel?.data ||
+                (offer?.servicesIncluded?.hotel?.data?.id ||
+                  (typeof offer?.servicesIncluded?.hotel?.data === 'string'
+                    ? offer?.servicesIncluded?.hotel?.data
+                    : undefined)),
               room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.room,
             },
           },
@@ -362,15 +368,24 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
     const endDate = form.getValues('endDate');
+    const offerType = form.getValues('offerType');
     const adults = 1;
 
-    if (!from || !to || !startDate) {
-      toast({ variant: 'error', description: 'Please fill all fields.' });
-      return;
+    // For hotel-only offers, we don't need fromCode
+    if (offerType === 'hotelOnly') {
+      if (!to || !startDate) {
+        toast({ variant: 'error', description: 'Please fill all required fields.' });
+        return;
+      }
+    } else {
+      if (!from || !to || !startDate) {
+        toast({ variant: 'error', description: 'Please fill all fields.' });
+        return;
+      }
     }
 
     let params: any = {
-      originLocationCode: from,
+      originLocationCode: from || '',
       destinationLocationCode: to,
       departureDate: dateFormatter(startDate as Date),
       adults: adults.toString(),
@@ -537,18 +552,30 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const from = form.getValues('fromCode');
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
+    const offerType = form.getValues('offerType');
     const adults = 1;
 
-    if (!from || !to || !startDate) {
-      toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
-      });
-      return;
+    // For hotel-only offers, we don't need fromCode
+    if (offerType === 'hotelOnly') {
+      if (!to || !startDate) {
+        toast({
+          variant: 'error',
+          description: t('validationMessages.please_fill_all_fields'),
+        });
+        return;
+      }
+    } else {
+      if (!from || !to || !startDate) {
+        toast({
+          variant: 'error',
+          description: t('validationMessages.please_fill_all_fields'),
+        });
+        return;
+      }
     }
 
     const params = {
-      originLocationCode: from,
+      originLocationCode: from || '',
       destinationLocationCode: to,
       departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
@@ -760,7 +787,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const { offerType, servicesIncluded } = data;
 
     // Check if hotel is selected but room is not selected
-    if ((offerType === "fullPackage" || offerType === "hotelOnly") &&
+    // For hotel-only offers, we're more lenient as the room might be handled differently
+    if (offerType === "fullPackage" &&
       servicesIncluded.hotel?.data &&
       !servicesIncluded.hotel?.room) {
       toast({
@@ -769,6 +797,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       });
       setSelectedHotel(null);
       form.setValue('servicesIncluded.hotel.data', undefined);
+      return;
+    }
+
+    // For hotel-only offers, just ensure we have a hotel selected
+    if (offerType === "hotelOnly" && !servicesIncluded.hotel?.data) {
+      toast({
+        variant: "error",
+        description: 'Please select a hotel before proceeding.',
+      });
       return;
     }
 
@@ -1041,25 +1078,27 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               {t('components.table.fields.travel_destination')}
             </div>
             <div className="flex flex-wrap gap-4">
-              <div className="w-full lg:w-1/4">
-                <DestinationSelect
-                  form={form}
-                  name="fromCode"
-                  cities={cities?.from || []}
-                  locale={locale}
-                  getCities={(search: string) => getCities('from', search)}
-                  label={t('components.table.fields.from_where')}
-                  onCitySelect={(label: string) => setFromCityLabel(label)}
-                />
-              </div>
-              <div className="w-full lg:w-1/4">
+              {form.watch('offerType') !== 'hotelOnly' && (
+                <div className="w-full lg:w-1/4">
+                  <DestinationSelect
+                    form={form}
+                    name="fromCode"
+                    cities={cities?.from || []}
+                    locale={locale}
+                    getCities={(search: string) => getCities('from', search)}
+                    label={t('components.table.fields.from_where')}
+                    onCitySelect={(label: string) => setFromCityLabel(label)}
+                  />
+                </div>
+              )}
+              <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
                 <DestinationSelect
                   form={form}
                   name="toCode"
                   cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
                   locale={locale}
                   getCities={(search: string) => getCities('to', search)}
-                  label={t('components.table.fields.to_where')}
+                  label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
                   onCitySelect={(label: string) => setToCityLabel(label)}
                 />
               </div>
@@ -1134,10 +1173,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
           </div>
 
-          {(form.watch('offerType') === 'hotelOnly' ||
-            form.watch('offerType') === 'fullPackage') &&
-            form.watch('fromCode') &&
-            form.watch('toCode') && (
+          {((form.watch('offerType') === 'hotelOnly' && (form.watch('toCode') || selectedHotel)) || (form.watch('offerType') === 'fullPackage' && form.watch('fromCode') && form.watch('toCode'))) && (
+            <div>
+              <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
+                {t('components.table.fields.hotel')}
+              </div>
+
               <div className="w-full lg:w-1/2">
                 <HotelSection
                   title={t('components.table.fields.hotel')}
@@ -1155,7 +1196,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   toCity={toCityLabel || cities?.to?.find(c => c.code === form.watch('toCode'))?.label || offer?.to?.label}
                 />
               </div>
-            )}
+            </div>
+          )}
 
           {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
             <div>

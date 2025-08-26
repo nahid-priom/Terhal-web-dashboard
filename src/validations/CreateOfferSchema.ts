@@ -34,7 +34,12 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     category: Yup.string().optional(),
     categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).optional(),
     from: Yup.string().optional(),
-    fromCode: Yup.string().required(v('validationMessages.fromWhereIsRequired')),
+    fromCode: Yup.string()
+      .when('offerType', {
+        is: (offerType: string) => offerType === 'hotelOnly',
+        then: (schema) => schema.optional(),
+        otherwise: (schema) => schema.required(v('validationMessages.fromWhereIsRequired')),
+      }),
     hour: Yup.string().optional(),
     returnHour: Yup.string().optional(),
     toCode: Yup.string().required(v('validationMessages.toWhereIsRequired')),
