@@ -42,7 +42,7 @@
 /* Global Styles */
 html[dir='rtl'] {
   direction: rtl;
-  font-family: 'Arabic-Medium';
+  font-family: 'Cairo-Medium';
 }
 
 html[dir='ltr'] {
@@ -165,6 +165,45 @@ html[dir='ltr'] {
   text-align: left;
 }
 
+@font-face {
+  font-family: 'Cairo-Bold';
+  src: url('/fonts/ar/cairo/Cairo-Bold.woff') format('woff'),
+       url('/fonts/ar/cairo/Cairo-Bold.ttf') format('truetype'),
+       url('/fonts/ar/cairo/Cairo-Bold.otf') format('opentype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cairo-Light';
+  src: url('/fonts/ar/cairo/Cairo-Light.woff') format('woff'),
+       url('/fonts/ar/cairo/Cairo-Light.ttf') format('truetype'),
+       url('/fonts/ar/cairo/Cairo-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cairo-Medium';
+  src: url('/fonts/ar/cairo/Cairo-Medium.woff') format('woff'),
+       url('/fonts/ar/cairo/Cairo-Medium.ttf') format('truetype'),
+       url('/fonts/ar/cairo/Cairo-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cairo-Regular';
+  src: url('/fonts/ar/cairo/Cairo-Regular.woff') format('woff'),
+       url('/fonts/ar/cairo/Cairo-Regular.ttf') format('truetype'),
+       url('/fonts/ar/cairo/Cairo-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 
 /* Arabic Fonts */
@@ -231,17 +270,17 @@ html[dir='ltr'] {
 
 /* Arabic Styles */
 .ar {
-  font-family: 'Arabic-Light', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+  font-family: 'Cairo-Light', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
   font-weight: 300;
 }
 
 .ar-bold {
-  font-family: 'Arabic-Bold', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+  font-family: 'Cairo-Bold', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
   font-weight: bold;
 }
 
 .ar-medium {
-  font-family: 'Arabic-Medium', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+  font-family: 'Cairo-Medium', 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
   font-weight: 500;
 }
 
