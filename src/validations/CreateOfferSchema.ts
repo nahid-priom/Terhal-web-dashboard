@@ -3,6 +3,7 @@ import * as Yup from 'yup';
 const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
   Yup.object().shape({
     name: Yup.string().required(v('validationMessages.nameIsRequired')),
+    nameAr: Yup.string().required(v('validationMessages.nameArIsRequired')),
     price: Yup.object().shape({
       adult: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))

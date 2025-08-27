@@ -136,6 +136,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     resolver: yupResolver(CreateOfferSchema(t, role)),
     defaultValues: {
       name: offer?.name || "",
+      nameAr: offer?.nameAr || "",
       price: {
         adult: offer?.price?.adult,
         children: offer?.price?.children,
@@ -966,6 +967,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   placeholder=" "
                   form={form}
                   name="name"
+                  locale={locale}
+                />
+              </div>
+              <div className="w-full lg:w-1/4">
+                <FloatingInputField
+                  label={t('components.table.fields.offer_name_ar')}
+                  placeholder=" "
+                  form={form}
+                  name="nameAr"
                   locale={locale}
                 />
               </div>
