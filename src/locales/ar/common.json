@@ -460,6 +460,7 @@
           "responseCount": " الردود",
           "latestSubscriptionStatus": "حالة الاشتراك الأخيرة",
           "expireDate": "تاريخ الانتهاء",
+          "latestResponseExpireDuration": "مدة انتهاء آخر رد",
           "yes": "نعم",
           "no": "لا",
           "ocean_view": "إطلالة على المحيط",
@@ -630,6 +631,11 @@
       },
       "form": {
         "phone_number_format_help": "أدخل رقم هاتف صالح لبلدك"
+      },
+      "time": {
+        "seconds": "ث",
+        "minutes": "د",
+        "and": "و"
       }
     },
     "auth": {

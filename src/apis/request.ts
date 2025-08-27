@@ -81,6 +81,7 @@ export interface IRequestSchema {
   createdAt: string;
   expireDate: string;
   responseCount: number;
+  latestResponseExpireDuration?: string;
   needsESim: boolean;
 }
 

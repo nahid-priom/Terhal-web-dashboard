@@ -465,6 +465,7 @@
           "yes": "Yes",
           "no": "No",
           "expireDate": "Expire Date",
+          "latestResponseExpireDuration": "Latest Response Expire Duration",
           "ocean_view": "Ocean View",
           "mountain_view": "Mountain View",
           "pool_view": "Pool View",
@@ -633,6 +634,11 @@
       },
       "form": {
         "phone_number_format_help": "Enter a valid phone number for your country"
+      },
+      "time": {
+        "seconds": "s",
+        "minutes": "m",
+        "and": "and"
       }
     },
     "auth": {

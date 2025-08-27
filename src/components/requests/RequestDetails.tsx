@@ -23,6 +23,7 @@ import {
   dateFormatterWithMonthLocale,
   dateWithMonthFormatterLocale,
 } from "@/utils/locale-date";
+import { formatDurationToMinutesSeconds } from "@/utils/dateUtils";
 import HotelCard from "@/components/unauth/common/HotelCard";
 
 import { Airplane, AirplaneOutline, Edit } from "../icons";
@@ -345,6 +346,20 @@ export default function RequestDetails({
                     <RequestInfoCard
                       title={t("components.table.fields.price")}
                       message={response?.totalPrice}
+                    />
+                  </div>
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={t("components.table.fields.latestResponseExpireDuration")}
+                      message={formatDurationToMinutesSeconds(
+                        (response?.expireDuration || 0) * 60, // Convert minutes to seconds
+                        {
+                          seconds: "s",
+                          minutes: "m",
+                          hours: "h",
+                          and: "and"
+                        }
+                      )}
                     />
                   </div>
                 </div>

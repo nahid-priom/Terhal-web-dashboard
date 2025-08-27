@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { IRequestSchema } from "@/apis/request";
 import { Airplane, Eye, RoundTrip, Trash } from "@/components/icons";
 import { dateFormatterLocale, dateTimeFormatterLocale } from "@/utils/locale-date";
+import { formatDurationToMinutesSeconds } from "@/utils/dateUtils";
 
 export default function useRequestColumns(
   locale: string,
@@ -171,6 +172,27 @@ export default function useRequestColumns(
               {row.original.responseCount > 0
                 ? t("components.table.fields.yes")
                 : t("components.table.fields.no")}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "latestResponseExpireDuration",
+          header: t("components.table.fields.latestResponseExpireDuration"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.latestResponseExpireDuration
+                ? formatDurationToMinutesSeconds(
+                  (parseFloat(row.original.latestResponseExpireDuration) || 0) * 60, // Convert minutes to seconds
+                  {
+                    seconds: "s",
+                    minutes: "m",
+                    hours: "h",
+                    and: "and"
+                  }
+                )
+                : "-"
+              }
             </div>
           ),
           enableSorting: false,
