@@ -34,6 +34,13 @@ export default function useColumnDashboardOffers(locale: string) {
         {
           accessorKey: "name",
           header: t("components.table.fields.offer_name"),
+          cell: ({ row }) => (
+            <p>
+              {locale === "ar"
+                ? (row.original.nameAr || row.original.name)
+                : row.original.name}
+            </p>
+          ),
           enableSorting: false,
         },
         {

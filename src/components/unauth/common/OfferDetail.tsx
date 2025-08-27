@@ -311,7 +311,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
 
           <div className="my-4 space-y-4 px-3 lg:mx-10">
             <h4 className="text-xl font-medium text-[#3D3D3D] md:text-[36px] ">
-              {offer.name}
+              {locale === 'ar' ? (offer.nameAr || offer.name) : offer.name}
             </h4>
             <div
               className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]"

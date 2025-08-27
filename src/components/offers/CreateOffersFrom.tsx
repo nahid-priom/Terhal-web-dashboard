@@ -87,6 +87,7 @@ export default function CreateOfferForm(props: any) {
     resolver: yupResolver(CreateOfferSchema(t, role)),
     defaultValues: {
       name: '',
+      nameAr: '',
       returnHour: '0',
       hour: '0',
       startDate: new Date(),
@@ -722,6 +723,15 @@ export default function CreateOfferForm(props: any) {
                         placeholder=" "
                         form={form}
                         name="name"
+                        locale={locale}
+                      />
+                    </div>
+                    <div className="w-full lg:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.offer_name_ar')}
+                        placeholder=" "
+                        form={form}
+                        name="nameAr"
                         locale={locale}
                       />
                     </div>

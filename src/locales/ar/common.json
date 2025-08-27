@@ -288,6 +288,7 @@
         "fields": {
           "all": "الكل",
           "offer_name": "اسم العرض",
+          "offer_name_ar": "اسم العرض (عربي)",
           "offer_price": "سعر العرض",
           "agency_name": "اسم الوكالة",
           "destination": "الوجهة",
@@ -662,6 +663,7 @@
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
+      "nameArIsRequired": "الاسم العربي مطلوب",
       "emailIsRequired": "البريد الإلكتروني مطلوب",
       "messageIsRequired": "الرسالة مطلوبة",
       "priceForAdultIsRequired": "سعر البالغ مطلوب",
