@@ -16,7 +16,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
-    status: "",
+    status: "PAID",
     agencyId: "",
   });
 
@@ -119,7 +119,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
         }
         FiltersComponent={
           <div className="flex gap-3">
-            <StatusFilters onChange={handleStatusChange} />
+            <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
             )}

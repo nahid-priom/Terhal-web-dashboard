@@ -92,7 +92,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
       icon: Money,
     },
     {
-      access: ["admin"],
+      access: ["admin", "agency"],
       title: t("common.sidebar.bookings_label"),
       url: `/${props.params.locale}/panel/bookings`,
       icon: Bookings,
