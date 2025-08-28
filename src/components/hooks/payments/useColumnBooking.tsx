@@ -98,13 +98,19 @@ export default function useColumnBooking(locale: string) {
         {
           accessorKey: 'customer',
           header: t('components.table.fields.customer'),
-          cell: ({ row }) => (
-            <>
-              {row?.original?.user?.firstName}
-              {' '}
-              {row?.original?.user?.lastName}
-            </>
-          ),
+          cell: ({ row }) => {
+            const status = row.original.status as PaymentStatus;
+            if (status === PaymentStatus.PAID) {
+              return (
+                <>
+                  {row?.original?.user?.firstName}
+                  {' '}
+                  {row?.original?.user?.lastName}
+                </>
+              );
+            }
+            return <>-</>;
+          },
           enableSorting: false,
         },
         {
@@ -149,9 +155,11 @@ export default function useColumnBooking(locale: string) {
           cell: ({ row }) => {
             return (
               <div className="flex items-center gap-3">
-                <Link href={`/${locale}/panel/bookings/${row.original.id}`}>
-                  <Eye />
-                </Link>
+                {row.original.status === PaymentStatus.PAID && (
+                  <Link href={`/${locale}/panel/bookings/${row.original.id}`}>
+                    <Eye />
+                  </Link>
+                )}
                 {row.original.status === PaymentStatus.PAID && !isAccountant && (
                   <Link href={`/${locale}/panel/bookings/${row.original.id}/tickets`}>
                     <Ticket />

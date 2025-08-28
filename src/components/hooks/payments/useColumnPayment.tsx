@@ -97,13 +97,19 @@ export default function useColumnPayment(locale: string) {
         {
           accessorKey: 'customer',
           header: t('components.table.fields.customer'),
-          cell: ({ row }) => (
-            <>
-              {row?.original?.user?.firstName}
-              {' '}
-              {row?.original?.user?.lastName}
-            </>
-          ),
+          cell: ({ row }) => {
+            const status = row.original.status as PaymentStatus;
+            if (status === PaymentStatus.PAID) {
+              return (
+                <>
+                  {row?.original?.user?.firstName}
+                  {' '}
+                  {row?.original?.user?.lastName}
+                </>
+              );
+            }
+            return <>-</>;
+          },
           enableSorting: false,
         },
         {
