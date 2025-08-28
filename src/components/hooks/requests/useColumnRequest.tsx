@@ -179,22 +179,39 @@ export default function useRequestColumns(
         {
           accessorKey: "latestResponseExpireDuration",
           header: t("components.table.fields.latestResponseExpireDuration"),
-          cell: ({ row }) => (
-            <div>
-              {row.original.latestResponseExpireDuration
-                ? formatDurationToMinutesSeconds(
-                  (parseFloat(row.original.latestResponseExpireDuration) || 0) * 60, // Convert minutes to seconds
-                  {
-                    seconds: "s",
-                    minutes: "m",
-                    hours: "h",
-                    and: "and"
-                  }
-                )
-                : "-"
-              }
-            </div>
-          ),
+          cell: ({ row }) => {
+            const minutesStr = row.original.latestResponseExpireDuration;
+            const updatedAtStr = (row.original as any).latestResponseUpdatedAt;
+
+            if (!minutesStr || !updatedAtStr) {
+              return <div>-</div>;
+            }
+
+            const minutesNum = parseFloat(minutesStr);
+            const updatedAtMs = new Date(updatedAtStr as unknown as string).getTime();
+
+            if (isNaN(minutesNum) || isNaN(updatedAtMs)) {
+              return <div>-</div>;
+            }
+
+            const expireAtMs = updatedAtMs + minutesNum * 60 * 1000;
+            const remainingSeconds = Math.floor((expireAtMs - Date.now()) / 1000);
+
+            if (remainingSeconds <= 0) {
+              return <div>-</div>;
+            }
+
+            return (
+              <div>
+                {formatDurationToMinutesSeconds(remainingSeconds, {
+                  seconds: "s",
+                  minutes: "m",
+                  hours: "h",
+                  and: "and",
+                })}
+              </div>
+            );
+          },
           enableSorting: false,
         },
         {
