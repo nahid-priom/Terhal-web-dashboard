@@ -529,7 +529,7 @@ const TermsConditions = async (
             {policy.sections.map((section, index) => (
               <div className="mb-6" key={index}>
                 {section.heading && (
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">
                     {section.heading}
                   </h2>
                 )}
