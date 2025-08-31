@@ -91,7 +91,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">1. Information We Collect</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">1. Information We Collect</h2>
 
                   <ul className="list-disc pl-5 space-y-2 marker:text-[#5E9EA6]">
                     <li className="text-md">
@@ -126,7 +126,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">
                     2. HOW WE USE YOUR INFORMATION
                   </h2>
 
@@ -205,7 +205,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">4. Sale of Data</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">4. Sale of Data</h2>
 
                   <div className="my-2 text-base font-bold">
                     We may sell aggregated, non-personally identifiable information
@@ -215,7 +215,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">5. Data Security</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">5. Data Security</h2>
 
                   <div className="my-2 text-base font-bold">
                     We implement industry-standard security measures to protect your
@@ -226,7 +226,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">6. Your Rights</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">6. Your Rights</h2>
 
                   <div className="my-2 text-base font-bold">
                     You have the following rights:
@@ -259,7 +259,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">7. Third-Party Links</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">7. Third-Party Links</h2>
 
                   <div className="my-2 text-base font-bold">
                     Our Platform may contain links to third-party websites. We are
@@ -269,7 +269,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">8. Retention of Data</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">8. Retention of Data</h2>
 
                   <div className="my-2 text-base font-bold">
                     We retain your data for as long as necessary to provide our
@@ -279,7 +279,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">
                     9. Changes to This Privacy Policy
                   </h2>
 
@@ -292,7 +292,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">10. Contact Us</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2 mb-2">10. Contact Us</h2>
 
                   <div className="my-2 text-base font-bold">
                     For any questions or concerns regarding this Privacy Policy,
@@ -331,7 +331,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">1. المعلومات التي نقوم بجمعها</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">1. المعلومات التي نقوم بجمعها</h2>
 
                   <ul className="list-disc pl-5 space-y-2 marker:text-[#5E9EA6]">
                     <li className="text-md">
@@ -360,7 +360,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">2. كيفية استخدام معلوماتك</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">2. كيفية استخدام معلوماتك</h2>
 
                   <ul className="list-disc pl-5 space-y-2 marker:text-[#5E9EA6]">
                     <li className="text-md">
@@ -397,7 +397,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">3. مشاركة معلوماتك</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">3. مشاركة معلوماتك</h2>
 
                   <div className="my-2 text-base font-bold">
                     قد نشارك معلوماتك مع:
@@ -432,7 +432,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">4. بيع البيانات</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">4. بيع البيانات</h2>
 
                   <div className="my-2 text-base font-bold">
                     قد نقوم ببيع بيانات مجمعة ومجهولة الهوية لأطراف ثالثة لأغراض
@@ -441,7 +441,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">5. أمان البيانات</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">5. أمان البيانات</h2>
 
                   <div className="my-2 text-base font-bold">
                     نحن نطبق تدابير الأمان القياسية لحماية بياناتك من الوصول غير المصرح به أو الفقدان أو سوء الاستخدام. ومع ذلك، لا توجد طريقة نقل عبر الإنترنت آمنة تمامًا، ولا يمكننا ضمان الأمان المطلق.
@@ -449,7 +449,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">6. حقوقك</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">6. حقوقك</h2>
 
                   <div className="my-2 text-base font-bold">
                     لديك الحقوق التالية:
@@ -482,7 +482,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">7. روابط الطرف الثالث</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">7. روابط الطرف الثالث</h2>
 
                   <div className="my-2 text-base font-bold">
                     قد تحتوي منصتنا على روابط لمواقع أطراف ثالثة. نحن لسنا مسؤولين عن ممارسات الخصوصية لديهم ونشجعك على مراجعة سياساتهم.
@@ -490,7 +490,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">8. الاحتفاظ بالبيانات</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">8. الاحتفاظ بالبيانات</h2>
 
                   <div className="my-2 text-base font-bold">
                     نحن نحتفظ ببياناتك طالما كان ذلك ضروريًا لتقديم خدماتنا، والامتثال للالتزامات القانونية، وحل النزاعات، وإنفاذ اتفاقياتنا.
@@ -498,7 +498,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">9. التعديلات على سياسة الخصوصية</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">9. التعديلات على سياسة الخصوصية</h2>
 
                   <div className="my-2 text-base font-bold">
                     قد نقوم بتحديث سياسة الخصوصية هذه بشكل دوري. سيتم إبلاغك بالتغييرات المهمة عبر المنصة، ويعد استمرار استخدامك للمنصة موافقة على السياسة المحدثة.
@@ -506,7 +506,7 @@ const PrivacyPolicy = async (
                 </div>
 
                 <div className="mb-5 mx-4">
-                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2">10. الاتصال بنا</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-2">10. الاتصال بنا</h2>
 
                   <div className="my-2 text-base font-bold">
                     لأي استفسارات أو مخاوف بشأن سياسة الخصوصية هذه، يرجى التواصل
