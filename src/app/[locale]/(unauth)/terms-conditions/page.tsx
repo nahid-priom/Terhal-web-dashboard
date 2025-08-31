@@ -150,7 +150,7 @@ const TermsConditions = async (
             {
               heading: "6.1 Internal Resolution",
               content:
-                "Users must report any disputes to Terhal by contacting [support@terhal.com]. Terhal will make reasonable efforts to resolve disputes internally through mediation.",
+                "Users must report any disputes to Terhal by contacting [customerservice@terhal.app]. Terhal will make reasonable efforts to resolve disputes internally through mediation.",
             },
             {
               heading: "6.2 External Resolution",
@@ -241,7 +241,7 @@ const TermsConditions = async (
         {
           heading: "14. CONTACT INFORMATION",
           content:
-            "For questions, concerns, or support, please contact [support@terhal.com].",
+            "For questions, concerns, or support, please contact [customerservice@terhal.app].",
         },
         {
           heading: "",
@@ -256,7 +256,7 @@ const TermsConditions = async (
         {
           heading: "",
           content:
-            'تشكل شروط الخدمة هذه ("الشروط") اتفاقية ملزمة قانونيًا بينك ("المستخدم") وترحال ("نحن" أو "لنا") وتنظم وصولك إلى واستخدامك لتطبيق ترحال، والموقع الإلكتروني، والخدمات ذات الصلة (يُشار إليها مجتمعة بـ "المنصة"). من خلال التسجيل أو الوصول إلى المنصة أو استخدامها، فإنك توافق على الامتثال لهذه الشروط.',
+            'تشكل شروط الخدمة هذه ("الشروط") اتفاقية ملزمة قانونيًا بينك ("المستخدم") و ترحال ("نحن" أو "لنا" أو "خاصتنا") تحكم وصولك إلى واستخدامك لتطبيق ترحال المحمول، والموقع الإلكتروني، والخدمات ذات الصلة (يشار إليها مجتمعة باسم "المنصة"). من خلال التسجيل في المنصة أو الوصول إليها أو استخدامها، فإنك توافق على الامتثال لهذه الشروط.',
           boldWords: ["الشروط", "المستخدم", "نحن", "لنا", "المنصة"],
         },
         {
@@ -297,17 +297,17 @@ const TermsConditions = async (
             {
               heading: "2.3 الرسوم والتكاليف",
               content:
-                "لا تفرض ترحال رسوم حجز؛ يجب على المستخدمين دفع السعر الذي تحدده وكالة السفر المعنية.",
+                "لا تفرض ترحال أي رسوم حجز؛ يجب على المستخدمين دفع السعر المحدد من قبل السفريات المعنية.",
             },
             {
               heading: "2.4 سياسة الإلغاء",
               content:
-                "يجب إجراء الإلغاءات قبل أسبوعين (2) على الأقل من تاريخ السفر لاسترداد كامل. الإلغاءات التي تتم خلال الأسبوعين السابقين للسفر قد تخضع لتكاليف أو تكون غير قابلة للاسترداد وفقًا لشروط وكالة السفر.",
+                "يجب إجراء الإلغاءات قبل أسبوعين (2) على الأقل من تاريخ السفر لاسترداد كامل المبلغ. قد تخضع الإلغاءات التي تتم خلال الأسبوعين السابقين لتكاليف أو تكون غير قابلة للاسترداد وفقًا لشروط السفريات.",
             },
             {
               heading: "2.5 استرداد الأموال",
               content:
-                "تتم معالجة المبالغ المستردة وفقًا لسياسات وكالة السفر. لا تتحمل ترحال مسؤولية التأخيرات أو النزاعات المتعلقة بالاسترداد، ولكنها ستساعد عند الإمكان.",
+                "تتم معالجة المبالغ المستردة وفقًا لسياسات السفريات. لا تتحمل ترحال مسؤولية التأخيرات أو النزاعات في الاسترداد ولكنها ستساعد في التواصل عند الإمكان.",
             },
             {
               heading: "2.6 النزاعات المالية",
@@ -323,7 +323,7 @@ const TermsConditions = async (
             {
               heading: "3.1 تفاصيل الرحلة",
               content:
-                "يجب على المستخدمين قراءة جميع تفاصيل الرحلة بعناية، بما في ذلك المسارات والشروط والأحكام المقدمة من الوكالة قبل الحجز.",
+                "يجب على المستخدمين قراءة جميع تفاصيل الرحلة بعناية، بما في ذلك مسارات السفر والشروط والأحكام التي تقدمها السفريات قبل إجراء الحجز.",
             },
             {
               heading: "3.2 وثائق السفر",
@@ -344,17 +344,17 @@ const TermsConditions = async (
             {
               heading: "4.1 التواصل",
               content:
-                "يجب أن تتم جميع الاتصالات مع وكالات السفر داخل نظام المراسلة داخل المنصة.",
+                "يجب أن تتم جميع الاتصالات مع السفريات عبر نظام المراسلة داخل المنصة.",
             },
             {
               heading: "4.2 السلوك المحظور",
               content:
-                "يُحظر على المستخدمين استخدام لغة مسيئة أو الانخراط في مضايقات أو محاولة التواصل مع وكالات السفر خارج المنصة.",
+                "يُحظر على المستخدمين استخدام لغة مسيئة أو الانخراط في المضايقات أو محاولة التواصل مع السفريات خارج المنصة.",
             },
             {
               heading: "4.3 إساءة استخدام المنصة",
               content:
-                "لا يجوز للمستخدمين إساءة استخدام المنصة للأنشطة الاحتيالية، بما في ذلك الحجوزات أو الاحتيال في الدفع.",
+                "لا يجوز للمستخدمين إساءة استخدام المنصة للأنشطة الاحتيالية، بما في ذلك الحجوزات المزيفة أو الاحتيال في الدفع.",
             },
           ],
         },
@@ -370,7 +370,7 @@ const TermsConditions = async (
             {
               heading: "5.2 مشكلات السفر",
               content:
-                "لا تتحمل ترحال مسؤولية أي مشكلات تحدث أثناء السفر، بما في ذلك الكوارث الطبيعية، الحوادث، الأمراض، أو الأحداث غير المتوقعة. ينصح المستخدمون بالحصول على تأمين سفر مناسب.",
+                "لا تتحمل ترحال مسؤولية أي مشكلات تحدث أثناء السفر، بما في ذلك الكوارث الطبيعية، الحوادث، الأمراض، أو الأحداث غير المتوقعة الأخرى. يُنصح المستخدمون بالحصول على تأمين سفر مناسب.",
             },
             {
               heading: "5.3 دقة المعلومات",
@@ -386,7 +386,7 @@ const TermsConditions = async (
             {
               heading: "6.1 التسوية الداخلية",
               content:
-                "يجب على المستخدمين الإبلاغ عن أي نزاعات إلى ترحال عن طريق الاتصال بـ [support@terhal.com]. ستبذل ترحال جهودًا معقولة لحل النزاعات داخليًا عبر الوساطة.",
+                "يجب على المستخدمين الإبلاغ عن أي نزاعات إلى ترحال عن طريق الاتصال بـ [customerservice@terhal.app]. ستبذل ترحال جهودًا معقولة لحل النزاعات داخليًا من خلال الوساطة.",
             },
             {
               heading: "6.2 التسوية الخارجية",
@@ -407,19 +407,19 @@ const TermsConditions = async (
             {
               heading: "7.2 خدمات الجهات الخارجية",
               content:
-                "لا تتحمل ترحال مسؤولية الخدمات المقدمة من جهات خارجية عبر المنصة، بما في ذلك النقل، الإقامة، والأنشطة.",
+                "لا تتحمل ترحال مسؤولية الخدمات المقدمة من جهات خارجية عبر المنصة، بما في ذلك الإقامة، والنقل، والأنشطة.",
             },
           ],
         },
         {
           heading: "8. إنهاء الحساب",
           content:
-            "تحتفظ ترحال بالحق في إنهاء أو تعليق حسابات المستخدمين في أي وقت في حال انتهاك الشروط، تقديم معلومات خاطئة، سلوك غير قانوني، أو أي تصرف يعتبر غير مناسب. يمكن للمستخدمين أيضًا إنهاء حساباتهم في أي وقت عبر التواصل مع دعم ترحال.",
+            "تحتفظ ترحال بالحق في تعليق أو إنهاء حسابات المستخدمين في حالة انتهاك هذه الشروط، أو تقديم معلومات خاطئة، أو السلوك غير القانوني، أو أي تصرف آخر يعتبر غير مناسب. يمكن للمستخدمين أيضًا إنهاء حساباتهم في أي وقت عن طريق الاتصال بدعم ترحال.",
         },
         {
           heading: "9. تعديلات الشروط",
           content:
-            "تحتفظ ترحال بالحق في تعديل أو تحديث هذه الشروط وفقًا لتقديرها الخاص مع إخطار مسبق للمستخدمين. يشكل استمرار استخدام المنصة بعد التعديلات قبولًا للشروط المحدثة.",
+            "تحتفظ ترحال بالحق في تعديل أو تحديث هذه الشروط وفقًا لتقديرها الخاص، مع إخطار المستخدمين مسبقًا. يشكل استمرار استخدام المنصة بعد هذه التعديلات قبولًا للشروط المحدثة.",
         },
         {
           heading: "10. الخصوصية واستخدام البيانات",
@@ -428,12 +428,12 @@ const TermsConditions = async (
             {
               heading: "10.1 جمع البيانات",
               content:
-                "تخضع عملية جمع، استخدام، وتخزين بيانات المستخدم لسياسة الخصوصية الخاصة بترحال، والتي تشكل جزءًا لا يتجزأ من هذه الشروط.",
+                "تخضع عملية جمع واستخدام وتخزين بيانات المستخدم لسياسة الخصوصية الخاصة ب ترحال، والتي تشكل جزءًا لا يتجزأ من هذه الشروط.",
             },
             {
               heading: "10.2 مشاركة البيانات",
               content:
-                "يوافق المستخدمون على إمكانية مشاركة بياناتهم مع جهات خارجية لتقديم الخدمات، والتحليل، والتسويق، كما هو مفصل في سياسة الخصوصية.",
+                "يوافق المستخدمون على إمكانية مشاركة بياناتهم مع جهات خارجية لتقديم الخدمات، والتسويق، والتحليل، كما هو مفصل في سياسة الخصوصية.",
             },
           ],
         },
@@ -444,7 +444,7 @@ const TermsConditions = async (
             {
               heading: "11.1 مسؤوليات المستخدم",
               content:
-                "يتحمل المستخدمون مسؤولية الامتثال لجميع متطلبات السفر، بما في ذلك التأشيرات، وثائق السفر، ومتطلبات الصحة والسلامة.",
+                "يتحمل المستخدمون مسؤولية الامتثال لجميع متطلبات السفر، بما في ذلك لوائح الصحة والسلامة، ومتطلبات التأشيرات، والمستندات الإلزامية الأخرى.",
             },
             {
               heading: "11.2 عدم الامتثال",
@@ -456,7 +456,7 @@ const TermsConditions = async (
         {
           heading: "12. القوة القاهرة",
           content:
-            "لا تتحمل ترحال أي مسؤولية عن التأخير أو الفشل في أداء التزاماتها بسبب ظروف خارجة عن إرادتها، بما في ذلك الكوارث الطبيعية، الأوبئة، الحروب، الإجراءات الحكومية، أو الأعطال التقنية. في مثل هذه الحالات، قد يتم تعديل أو إلغاء الرحلات مع إمكانية تقديم خيارات سفر بديلة حيثما أمكن.",
+            "لا تتحمل ترحال أي مسؤولية عن أي فشل أو تأخير في أداء التزاماتها بسبب ظروف خارجة عن سيطرتها، بما في ذلك الكوارث الطبيعية، الأوبئة، الحروب، الإجراءات الحكومية، أو الأعطال التقنية. في مثل هذه الحالات، قد يتم إلغاء الرحلات أو تعديلها، وقد يتم تقديم استردادات أو خيارات سفر بديلة للمستخدمين حيثما أمكن.",
         },
         {
           heading: "13. الاتفاقية الكاملة",
@@ -465,7 +465,7 @@ const TermsConditions = async (
             {
               heading: "13.1 نطاق الاتفاقية",
               content:
-                "تشكل هذه الشروط، إلى جانب سياسة الخصوصية، الاتفاقية الكاملة بين المستخدم وترحال، وتُلغي أي اتفاقيات أو اتصالات سابقة.",
+                "تشكل هذه الشروط، إلى جانب سياسة الخصوصية، الاتفاقية الكاملة بين المستخدم و ترحال، وتلغي أي اتفاقيات أو اتصالات سابقة.",
             },
             {
               heading: "13.2 الأحكام غير الصالحة",
@@ -477,7 +477,7 @@ const TermsConditions = async (
         {
           heading: "14. معلومات الاتصال",
           content:
-            "للاستفسارات أو الدعم، يرجى التواصل عبر [support@terhal.com].",
+            "لأي استفسارات أو مخاوف أو دعم، يرجى التواصل عبر [customerservice@terhal.app].",
         },
         {
           heading: "",
@@ -491,53 +491,89 @@ const TermsConditions = async (
   const policy = content[locale] ?? content.en; // Ensures a fallback to English
 
   return (
-    <div className="container mx-auto block w-full">
-      <div className="my-10 rounded-lg bg-[#F6F6F6] p-10 text-[#5D5D5D]">
-        <div className="text-3xl font-semibold text-center">{policy.title}</div>
-        <hr />
-        <br />
-        {policy.sections.map((section, index) => (
-          <div className="mb-5" key={index}>
-            <h2 className="font-bold">{section.heading}</h2>
-            <div className="my-2 text-base">
-              {section.boldWords ? (
-                section.content
-                  .split(" ")
-                  .map((word, i) => (
-                    <span key={i}>
-                      {section.boldWords.includes(word.replace(/[",]/g, "")) ? (
-                        <span className="font-bold">{word} </span>
-                      ) : (
-                        word + " "
-                      )}
-                    </span>
-                  ))
-              ) : (
-                <span className="font-bold">{section.content}</span>
-              )}
-            </div>
-            {section.subsections && (
-              <div className="ml-4 rtl:mr-4">
-                {section.subsections.map((subsection, subIndex) => (
-                  <div key={subIndex} className="mb-3">
-                    <h3 className="font-semibold">{subsection.heading}</h3>
-                    <p className="text-base">{subsection.content}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {"list" in section && section.list ? (
-              <ul className="list-inside list-disc">
-                {(section.list as string[]).map((item: string, i: number) => (
-                  <li className="text-md" key={i}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+    <div className="relative">
+      <section className="container mx-auto relative overflow-hidden">
+        <div className="absolute inset-0 -z-10">
+          <div className="h-full w-full bg-white"></div>
+        </div>
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="py-12 sm:py-16 lg:py-20 text-center">
+            <h1
+              className="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900"
+              style={{ animation: 'slideUp .7s ease-out both' }}
+            >
+              {policy.title}
+            </h1>
+            <p
+              className="mt-4 text-base sm:text-lg text-slate-600"
+              style={{ animation: 'fadeIn .8s ease-out both', animationDelay: '.1s' as unknown as string }}
+            >
+              {locale === 'en' ? 'Please read these terms carefully.' : 'يرجى قراءة هذه الشروط بعناية.'}
+            </p>
           </div>
-        ))}
-      </div>
+        </div>
+      </section>
+
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 lg:pb-20">
+        <div
+          className="rounded-2xl ring-1 ring-slate-900/10 shadow-lg overflow-hidden bg-white"
+          style={{ animation: 'slideUp .7s ease-out both', animationDelay: '.15s' as unknown as string }}
+        >
+          <div className="h-1 w-full bg-gradient-to-r from-[#5E9EA6] via-[#5E9EA6]/40 to-transparent" />
+          <div className="p-6 sm:p-8 lg:p-10 text-slate-700">
+            <div className="sr-only">
+              <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900">
+                {policy.title}
+              </h1>
+            </div>
+            {policy.sections.map((section, index) => (
+              <div className="mb-6" key={index}>
+                {section.heading && (
+                  <h2 className="text-lg sm:text-xl font-semibold uppercase text-slate-900 border-b border-slate-200 pb-2">
+                    {section.heading}
+                  </h2>
+                )}
+                <div className="my-3 text-base leading-relaxed">
+                  {section.boldWords ? (
+                    section.content
+                      .split(" ")
+                      .map((word, i) => (
+                        <span key={i}>
+                          {section.boldWords!.includes(word.replace(/[",]/g, "")) ? (
+                            <span className="font-bold">{word} </span>
+                          ) : (
+                            word + " "
+                          )}
+                        </span>
+                      ))
+                  ) : (
+                    <span>{section.content}</span>
+                  )}
+                </div>
+                {section.subsections && (
+                  <div className="ml-4 rtl:mr-4">
+                    {section.subsections.map((subsection, subIndex) => (
+                      <div key={subIndex} className="mb-4">
+                        <h3 className="text-base font-semibold text-slate-900">{subsection.heading}</h3>
+                        <p className="text-base mt-1">{subsection.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {"list" in section && section.list ? (
+                  <ul className="list-disc pl-5 space-y-2 marker:text-[#5E9EA6]">
+                    {(section.list as string[]).map((item: string, i: number) => (
+                      <li className="text-md" key={i}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
