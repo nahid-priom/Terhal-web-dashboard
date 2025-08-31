@@ -130,6 +130,30 @@ export default function RequestDetails({
     }
   };
 
+  const getRemainingExpiryText = (resp: any) => {
+    const updatedAt = resp?.updatedAt;
+    const expireMinutes = resp?.expireDuration;
+    if (!updatedAt || expireMinutes == null) {
+      return "-";
+    }
+    const updatedAtMs = new Date(updatedAt).getTime();
+    if (Number.isNaN(updatedAtMs)) {
+      return "-";
+    }
+    const expiresAtMs = updatedAtMs + Number(expireMinutes) * 60 * 1000;
+    const nowMs = Date.now();
+    const remainingSeconds = Math.floor((expiresAtMs - nowMs) / 1000);
+    if (remainingSeconds <= 0) {
+      return "-";
+    }
+    return formatDurationToMinutesSeconds(remainingSeconds, {
+      seconds: "s",
+      minutes: "m",
+      hours: "h",
+      and: "and"
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="flex h-[80vh] w-full items-center justify-center">
@@ -351,15 +375,7 @@ export default function RequestDetails({
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={t("components.table.fields.latestResponseExpireDuration")}
-                      message={formatDurationToMinutesSeconds(
-                        (response?.expireDuration || 0) * 60, // Convert minutes to seconds
-                        {
-                          seconds: "s",
-                          minutes: "m",
-                          hours: "h",
-                          and: "and"
-                        }
-                      )}
+                      message={getRemainingExpiryText(response)}
                     />
                   </div>
                 </div>
