@@ -8,6 +8,7 @@ const intlMiddleware = createMiddleware({
   locales: AppConfig.locales,
   localePrefix: AppConfig.localePrefix,
   defaultLocale: AppConfig.defaultLocale,
+  localeDetection: true,
 });
 
 // Define protected routes (e.g., requiring authentication)

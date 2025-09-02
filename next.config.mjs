@@ -74,7 +74,15 @@ export default withSentryConfig(
 						resourceQuery: {
 							not: [...fileLoaderRule.resourceQuery.not, /url/],
 						}, // exclude if *.svg?url
-						use: ["@svgr/webpack"],
+						use: [
+							{
+								loader: "@svgr/webpack",
+								options: {
+									svgrConfigFile: false,
+									svgo: false,
+								},
+							},
+						],
 					}
 				);
 
@@ -84,9 +92,7 @@ export default withSentryConfig(
 				return config;
 			},
 
-			experimental: {
-				serverComponentsExternalPackages: ["@electric-sql/pglite"],
-			},
+			serverExternalPackages: ["@electric-sql/pglite"],
 		})
 	),
 	{

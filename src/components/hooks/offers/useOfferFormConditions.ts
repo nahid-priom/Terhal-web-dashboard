@@ -86,21 +86,14 @@ export const useOfferFormConditions = ({
 
     if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
       if (offerType === 'hotelOnly') {
+        // For hotel-only offers, we don't automatically clear the hotel when destination changes
+        // as the hotel might still be valid for the new destination
         const hasHotel = form?.getValues('servicesIncluded.hotel')?.data;
         if (hasHotel) {
-          form?.setValue('servicesIncluded.hotel', {
-            data: undefined,
-            room: undefined
-          });
-          setSelectedHotel?.(null);
-          setSearchedHotels?.([]);
-          setHotelSelectionReset?.(true);
-          if (searchIdRef) {
-            searchIdRef.current = null;
-          }
+          // Only show a warning, don't clear the hotel
           toast({ 
             variant: 'error', 
-            description: 'To City changed! Please select a new hotel for your stay.' 
+            description: 'Destination changed. Please verify if the selected hotel is still available for the new destination.' 
           });
         }
       } else if (offerType === 'fullPackage') {
@@ -181,7 +174,7 @@ export const useOfferFormConditions = ({
       }
     }
 
-    if ((startDateChanged || endDateChanged) && (offerType === 'hotelOnly' || offerType === 'fullPackage')) {
+    if ((startDateChanged || endDateChanged) && offerType === 'fullPackage') {
       const currentHotel = form?.getValues('servicesIncluded.hotel.data');
       if (currentHotel) {
         form?.setValue('servicesIncluded.hotel', {
@@ -195,6 +188,14 @@ export const useOfferFormConditions = ({
           searchIdRef.current = null;
         }
         toast({ variant: 'error', description: 'Dates changed! Please select a new hotel.' });
+      }
+    }
+    
+    // For hotel-only offers, don't clear hotel on date changes, just show a warning
+    if ((startDateChanged || endDateChanged) && offerType === 'hotelOnly') {
+      const currentHotel = form?.getValues('servicesIncluded.hotel.data');
+      if (currentHotel) {
+        toast({ variant: 'error', description: 'Dates changed! Please verify if the selected hotel is still available for the new dates.' });
       }
     }
    

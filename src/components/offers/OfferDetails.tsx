@@ -146,7 +146,7 @@ export default function OfferDetails({
     <Dialog>
       <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
         <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
-          <div> {offer?.name ?? ""}</div>
+          <div> {locale === 'ar' ? (offer?.nameAr ?? offer?.name ?? "") : (offer?.name ?? "")}</div>
           <div className="flex flex-row flex-wrap items-center justify-center gap-3">
             {(role === "admin" || permissions?.canEditOffers) ? (
               <Button variant="outline" onClick={handleEditClick}>
@@ -202,7 +202,7 @@ export default function OfferDetails({
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.offer_name")}
-                message={offer?.name ?? ""}
+                message={locale === 'ar' ? (offer?.nameAr ?? offer?.name ?? "") : (offer?.name ?? "")}
               />
             </div>
           </div>
@@ -298,19 +298,21 @@ export default function OfferDetails({
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+              {offer?.offerType !== "hotelOnly" && (
+                <div className="w-full lg:w-1/4">
+                  <OfferInfoCard
+                    title={t("components.table.fields.from_where")}
+                    message={
+                      locale === "ar"
+                        ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
+                        : `${offer?.from?.country?.label} - ${offer?.from?.label}`
+                    }
+                  />
+                </div>
+              )}
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
-                  title={t("components.table.fields.from_where")}
-                  message={
-                    locale === "ar"
-                      ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
-                      : `${offer?.from?.country?.label} - ${offer?.from?.label}`
-                  }
-                />
-              </div>
-              <div className="w-full lg:w-1/4">
-                <OfferInfoCard
-                  title={t("components.table.fields.to_where")}
+                  title={offer?.offerType === "hotelOnly" ? "Destination" : t("components.table.fields.to_where")}
                   message={
                     locale === "ar"
                       ? `${offer?.to?.country?.labelAr} - ${offer?.to?.labelAr}`

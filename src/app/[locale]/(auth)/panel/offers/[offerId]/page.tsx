@@ -1,5 +1,5 @@
-import { useTranslations } from 'next-intl';
-import React, { use } from 'react';
+import { getTranslations } from 'next-intl/server';
+import React from 'react';
 
 import { Header } from '@/components/common/header';
 import OfferDetails from '@/components/offers/OfferDetails';
@@ -11,15 +11,15 @@ interface OfferDetailsPageProps {
   }>;
 }
 
-export default function OfferDetailsPage(props: OfferDetailsPageProps) {
-  const params = use(props.params);
+export default async function OfferDetailsPage(props: OfferDetailsPageProps) {
+  const params = await props.params;
 
   const {
     offerId,
     locale
   } = params;
 
-  const t = useTranslations('translations');
+  const t = await getTranslations('translations');
 
   return (
     <>

@@ -151,7 +151,7 @@ export default function OfferCard({
               <div className="my-3 flex items-start justify-between px-3">
                 <div className="space-y-1">
                   <h4 className="text-sm font-medium text-[#3D3D3D] md:text-[14px] lg:text-base">
-                    {offer.name}
+                    {locale === 'ar' ? (offer.nameAr || offer.name) : offer.name}
                   </h4>
                   <p className="text-xs font-[400] text-[#5D5D5D] lg:text-sm">
                     {offer.agency.agencyName}

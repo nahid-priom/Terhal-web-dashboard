@@ -15,7 +15,7 @@ import { Spinner } from "@/components/common/loading";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 
 type PageProps = {
-    params: Promise<{ locale: string; invoiceId: string }>;
+    params: Promise<{ locale: string; bookId: string }>;
 };
 
 type LocalTicket = {
@@ -30,7 +30,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     const {
         locale,
-        invoiceId
+        bookId
     } = params;
 
     const t = useTranslations("translations");
@@ -40,7 +40,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     if (isAccountant) {
         // Redirect accountants away from tickets page
-        router.replace(`/${locale}/panel/invoices/${invoiceId}`);
+        router.replace(`/${locale}/panel/bookings/${bookId}`);
         return null;
     }
 
@@ -55,10 +55,10 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     const { toast } = useToast();
     const { uploadSingle } = useFileUpload();
-    const { data: existingTickets, isLoading: loadingExisting } = useInvoiceTickets(invoiceId);
-    const removeTicketMutation = useRemoveInvoiceTicket(invoiceId);
-    const editTicketMutation = useEditInvoiceTicket(invoiceId);
-    const appendTicketsMutation = useAppendInvoiceTickets(invoiceId);
+    const { data: existingTickets, isLoading: loadingExisting } = useInvoiceTickets(bookId);
+    const removeTicketMutation = useRemoveInvoiceTicket(bookId);
+    const editTicketMutation = useEditInvoiceTicket(bookId);
+    const appendTicketsMutation = useAppendInvoiceTickets(bookId);
     const existingTicketsArray = Array.isArray(existingTickets) ? existingTickets : [];
 
     const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
@@ -146,14 +146,14 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
             await appendTicketsMutation.mutateAsync(payload);
 
             toast({ variant: "success", description: "Tickets uploaded successfully" });
-            router.push(`/${locale}/panel/invoices/${invoiceId}`);
+            router.push(`/${locale}/panel/bookings/${bookId}`);
         } catch (e: any) {
             console.error(e);
             toast({ variant: "error", description: getErrorNodes(e) });
         } finally {
             setSubmitting(false);
         }
-    }, [appendTicketsMutation, canSubmit, getErrorNodes, invoiceId, locale, router, tickets, toast, uploadSingle]);
+    }, [appendTicketsMutation, canSubmit, getErrorNodes, bookId, locale, router, tickets, toast, uploadSingle]);
 
     const beginEdit = useCallback((fileId: string, currentDescription: string) => {
         setEditingId(fileId);
@@ -223,8 +223,8 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     return (
         <div className="flex flex-col">
-            <Header title={`${t("pages.invoice.title")} • ${t("components.table.fields.invoiceID")}: ${invoiceId}`} locale={locale}
-                backLink={`/${locale}/panel/invoices/${invoiceId}`}
+            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${bookId}`} locale={locale}
+                backLink={`/${locale}/panel/bookings/${bookId}`}
                 type="back"
             />
             <div className="w-full px-6 py-6">

@@ -7,9 +7,9 @@ import React, { useState } from 'react';
 import { Button } from '@/components/common/button';
 import { StatusFilter } from '@/components/common/statusFilter';
 
-function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
+function StatusFilters({ onChange, selectedStatus }: { onChange: (status: string) => void; selectedStatus?: string }) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(selectedStatus || '');
   const t = useTranslations('translations');
 
   const statusOptions = [
@@ -19,6 +19,11 @@ function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
     { label: t('common.status.cancelled'), value: 'CANCELLED' },
     { label: t('common.status.refunded'), value: 'REFUNDED' },
   ];
+
+  const getSelectedStatusLabel = () => {
+    const selectedOption = statusOptions.find(option => option.value === selectedStatus);
+    return selectedOption ? selectedOption.label : t('components.table.fields.status');
+  };
 
   const handleApply = () => {
     onChange(status);
@@ -32,7 +37,7 @@ function StatusFilters({ onChange }: { onChange: (status: string) => void }) {
           ${isPopoverOpen ? 'bg-secondary text-primary border-primary' : 'bg-gray text-gray-text border-gray-100'}
         `}
         >
-          {t('components.table.fields.status')}
+          {getSelectedStatusLabel()}
           <ChevronDown />
         </button>
       </Popover.Trigger>

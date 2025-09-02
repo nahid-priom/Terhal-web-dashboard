@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import type { IInvoice } from '@/apis/invoices';
-import { Eye, Ticket } from '@/components/icons';
+import { Eye } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 
 // Define Payment Status Enum
@@ -53,7 +53,6 @@ const getStatusStyles = (status: PaymentStatus) => {
 
 export default function useColumnPayment(locale: string) {
   const t = useTranslations('translations');
-  const isAccountant = typeof window !== 'undefined' && localStorage.getItem('role') === 'accountant';
 
   const columns = useMemo(
     () =>
@@ -98,13 +97,19 @@ export default function useColumnPayment(locale: string) {
         {
           accessorKey: 'customer',
           header: t('components.table.fields.customer'),
-          cell: ({ row }) => (
-            <>
-              {row?.original?.user?.firstName}
-              {' '}
-              {row?.original?.user?.lastName}
-            </>
-          ),
+          cell: ({ row }) => {
+            const status = row.original.status as PaymentStatus;
+            if (status === PaymentStatus.PAID) {
+              return (
+                <>
+                  {row?.original?.user?.firstName}
+                  {' '}
+                  {row?.original?.user?.lastName}
+                </>
+              );
+            }
+            return <>-</>;
+          },
           enableSorting: false,
         },
         {
@@ -147,14 +152,12 @@ export default function useColumnPayment(locale: string) {
           accessorKey: 'actions',
           header: '',
           cell: ({ row }) => {
+            const status = row.original.status as PaymentStatus;
             return (
               <div className="flex items-center gap-3">
-                <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
-                  <Eye />
-                </Link>
-                {row.original.status === PaymentStatus.PAID && !isAccountant && (
-                  <Link href={`/${locale}/panel/invoices/${row.original.id}/tickets`}>
-                    <Ticket />
+                {status === PaymentStatus.PAID && (
+                  <Link href={`/${locale}/panel/invoices/${row.original.id}`}>
+                    <Eye />
                   </Link>
                 )}
               </div>

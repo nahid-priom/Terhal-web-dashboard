@@ -3,6 +3,7 @@ import * as Yup from 'yup';
 const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
   Yup.object().shape({
     name: Yup.string().required(v('validationMessages.nameIsRequired')),
+    nameAr: Yup.string().required(v('validationMessages.nameArIsRequired')),
     price: Yup.object().shape({
       adult: Yup.number()
         .transform(value => (Number.isNaN(value) ? undefined : value))
@@ -34,7 +35,12 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     category: Yup.string().optional(),
     categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).optional(),
     from: Yup.string().optional(),
-    fromCode: Yup.string().required(v('validationMessages.fromWhereIsRequired')),
+    fromCode: Yup.string()
+      .when('offerType', {
+        is: (offerType: string) => offerType === 'hotelOnly',
+        then: (schema) => schema.optional(),
+        otherwise: (schema) => schema.required(v('validationMessages.fromWhereIsRequired')),
+      }),
     hour: Yup.string().optional(),
     returnHour: Yup.string().optional(),
     toCode: Yup.string().required(v('validationMessages.toWhereIsRequired')),

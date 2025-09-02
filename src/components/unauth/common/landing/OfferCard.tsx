@@ -39,7 +39,8 @@ function getInclusions(offer: IOfferDetail): string {
 }
 
 export default function OfferCardLanding({ offer, locale, href, style }: OfferCardLandingProps) {
-    const imageUrl = offer?.images?.[0];
+    const imageUrl = offer?.images?.[0] as string | { filePath: string } | undefined;
+    const filePath = typeof imageUrl === 'string' ? imageUrl : imageUrl?.filePath || '';
     const priceText = `${offer?.price?.adult ?? ''} KD`;
     const title = offer?.name || '';
     const subtitle = getInclusions(offer);
@@ -55,7 +56,7 @@ export default function OfferCardLanding({ offer, locale, href, style }: OfferCa
             : offer.categories[0].nameEn
         : 'Offer';
     const { Icon } = getBadgeMeta(offer, locale);
-
+    const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';
     const linkHref = href || `/${locale}/offers/${offer.id}`;
 
     return (
@@ -67,7 +68,7 @@ export default function OfferCardLanding({ offer, locale, href, style }: OfferCa
             <div className="relative aspect-[16/10] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                    src={imageUrl}
+                    src={filePath || DEFAULT_IMAGE}
                     alt={title}
                     className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
@@ -80,7 +81,7 @@ export default function OfferCardLanding({ offer, locale, href, style }: OfferCa
                                 className="inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-[10px] font-medium text-slate-900 ring-1 ring-slate-900/10"
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={cat.icon} alt={cat.name} className="w-3.5 h-3.5" />
+                                <img src={cat.icon || DEFAULT_IMAGE} alt={cat.name} className="w-3.5 h-3.5" />
                                 {cat.name}
                             </div>
                         ))}

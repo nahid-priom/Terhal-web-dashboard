@@ -119,7 +119,8 @@
         "banners_label": "البانرات",
         "notifications_label": "الإشعارات",
         "users_label": "إدارة المستخدمين",
-        "categories_label": "الفئات"
+        "categories_label": "الفئات",
+        "bookings_label": "الحجوزات"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -271,6 +272,9 @@
         "add_category": "إضافة فئة",
         "edit_category": "تعديل الفئة",
         "category_detail": "تفاصيل الفئة"
+      },
+      "bookings": {
+        "title": "الحجوزات"
       }
     },
     "components": {
@@ -284,6 +288,7 @@
         "fields": {
           "all": "الكل",
           "offer_name": "اسم العرض",
+          "offer_name_ar": "اسم العرض (عربي)",
           "offer_price": "سعر العرض",
           "agency_name": "اسم الوكالة",
           "destination": "الوجهة",
@@ -455,6 +460,7 @@
           "responseCount": " الردود",
           "latestSubscriptionStatus": "حالة الاشتراك الأخيرة",
           "expireDate": "تاريخ الانتهاء",
+          "latestResponseExpireDuration": "مدة انتهاء آخر رد",
           "yes": "نعم",
           "no": "لا",
           "ocean_view": "إطلالة على المحيط",
@@ -587,6 +593,7 @@
           "exportFailed": "فشل التصدير",
           "exportFailedDescription": "فشل تصدير PDF. يرجى المحاولة مرة أخرى.",
           "requestId": "رقم الطلب",
+          "bookingID": "رقم الحجز",
           "soldOut": "تم البيع",
           "genders": {
             "all": "الكل",
@@ -624,6 +631,11 @@
       },
       "form": {
         "phone_number_format_help": "أدخل رقم هاتف صالح لبلدك"
+      },
+      "time": {
+        "seconds": "ث",
+        "minutes": "د",
+        "and": "و"
       }
     },
     "auth": {
@@ -657,6 +669,7 @@
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
+      "nameArIsRequired": "الاسم العربي مطلوب",
       "emailIsRequired": "البريد الإلكتروني مطلوب",
       "messageIsRequired": "الرسالة مطلوبة",
       "priceForAdultIsRequired": "سعر البالغ مطلوب",

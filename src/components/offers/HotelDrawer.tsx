@@ -521,7 +521,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className="h-[60vh] overflow-y-auto">
+                                <div ref={scrollContainerRef} className="h-[60vh] overflow-y-auto pb-[50px]">
                                     {filteredHotels.length > 0 ? (
                                         <>
                                             <div className="space-y-4">
@@ -642,7 +642,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         <div className="py-4  h-[10vh]">
                             <Button
                                 type="button"
-                                className="w-full"
+                                className="w-full relative z-50"
                                 size="xl"
                                 onClick={handleSave}
                             >

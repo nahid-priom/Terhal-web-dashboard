@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { IRequestSchema } from "@/apis/request";
 import { Airplane, Eye, RoundTrip, Trash } from "@/components/icons";
-import { dateFormatterLocale } from "@/utils/locale-date";
+import { dateFormatterLocale, dateTimeFormatterLocale } from "@/utils/locale-date";
+import { formatDurationToMinutesSeconds } from "@/utils/dateUtils";
 
 export default function useRequestColumns(
   locale: string,
@@ -25,7 +26,7 @@ export default function useRequestColumns(
         {
           accessorKey: "requestId",
           header: t("components.table.fields.requestId"),
-          cell: ({ row }) => <div>{row.original.requestId}</div>,
+          cell: ({ row }) => <div className="en-medium">{row.original.requestId}</div>,
           enableSorting: false,
         },
         {
@@ -76,7 +77,7 @@ export default function useRequestColumns(
             }
 
             return (
-              <div className="flex w-fit items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-sm font-medium text-[#344054]">
+              <div className="flex w-fit items-center gap-1 rounded-lg border border-[#D0D5DD] bg-white p-1 text-xs font-medium text-[#344054]">
                 <div className={`size-1.5 rounded-full ${bgColor}`} />
                 {label}
               </div>
@@ -103,7 +104,7 @@ export default function useRequestColumns(
           cell: ({ row }) => (
             <div>
               {row.original.expireDate
-                ? dateFormatterLocale(
+                ? dateTimeFormatterLocale(
                   row.original.expireDate as unknown as Date,
                   locale
                 )
@@ -137,7 +138,7 @@ export default function useRequestColumns(
             <div className="flex gap-2">
               {row.original.travelers.adult &&
                 row.original.travelers.adult > 0 ? (
-                <div className="w-fit rounded-full border border-[#E9D7FE] bg-[#F9F5FF] px-2 py-0.5 text-xs font-medium text-[#6941C6]">
+                <div className="w-fit rounded-full flex items-center justify-center  min-w-fit border border-[#E9D7FE] bg-[#F9F5FF] px-1.5 py-0.5 text-[10px] font-medium text-[#6941C6]">
                   {row.original.travelers.adult}{" "}
                   {t("components.table.fields.adult_type")}
                 </div>
@@ -145,7 +146,7 @@ export default function useRequestColumns(
 
               {row.original.travelers.children &&
                 row.original.travelers.children > 0 ? (
-                <div className="w-fit rounded-full border border-[#B2DDFF] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#175CD3]">
+                <div className="w-fit rounded-full flex items-center justify-center  min-w-fit border border-[#B2DDFF] bg-[#EFF8FF] px-1.5 py-0.5 text-[10px] font-medium text-[#175CD3]">
                   {row.original.travelers.children}{" "}
                   {t("components.table.fields.children_type")}
                 </div>
@@ -153,7 +154,7 @@ export default function useRequestColumns(
 
               {row.original.travelers.infant &&
                 row.original.travelers.children > 0 ? (
-                <div className="w-fit rounded-full border border-[#5E9EA6] bg-[#EFF8FF] px-2 py-0.5 text-xs font-medium text-[#5E9EA6]">
+                <div className="w-fit rounded-full flex items-center justify-center  min-w-fit border border-[#5E9EA6] bg-[#EFF8FF] px-1.5 py-0.5 text-[10px] font-medium text-[#5E9EA6]">
                   {row.original.travelers.infant}{" "}
                   {t("components.table.fields.infant_type")}
                 </div>
@@ -173,6 +174,44 @@ export default function useRequestColumns(
                 : t("components.table.fields.no")}
             </div>
           ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "latestResponseExpireDuration",
+          header: t("components.table.fields.latestResponseExpireDuration"),
+          cell: ({ row }) => {
+            const minutesStr = row.original.latestResponseExpireDuration;
+            const updatedAtStr = (row.original as any).latestResponseUpdatedAt;
+
+            if (!minutesStr || !updatedAtStr) {
+              return <div>-</div>;
+            }
+
+            const minutesNum = parseFloat(minutesStr);
+            const updatedAtMs = new Date(updatedAtStr as unknown as string).getTime();
+
+            if (isNaN(minutesNum) || isNaN(updatedAtMs)) {
+              return <div>-</div>;
+            }
+
+            const expireAtMs = updatedAtMs + minutesNum * 60 * 1000;
+            const remainingSeconds = Math.floor((expireAtMs - Date.now()) / 1000);
+
+            if (remainingSeconds <= 0) {
+              return <div>-</div>;
+            }
+
+            return (
+              <div>
+                {formatDurationToMinutesSeconds(remainingSeconds, {
+                  seconds: "s",
+                  minutes: "m",
+                  hours: "h",
+                  and: "and",
+                })}
+              </div>
+            );
+          },
           enableSorting: false,
         },
         {

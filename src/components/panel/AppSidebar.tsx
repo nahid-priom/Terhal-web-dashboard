@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import {
   Agencies,
   Banner,
+  Bookings,
   Category,
   Discount,
   Dollar,
@@ -89,6 +90,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       title: t("common.sidebar.invoice_label"),
       url: `/${props.params.locale}/panel/invoices`,
       icon: Money,
+    },
+    {
+      access: ["admin", "agency"],
+      title: t("common.sidebar.bookings_label"),
+      url: `/${props.params.locale}/panel/bookings`,
+      icon: Bookings,
     },
     {
       access: ["admin"],

@@ -3,13 +3,25 @@ import { getRequestConfig } from 'next-intl/server';
 
 import { AppConfig } from '@/utils/AppConfig';
 
-export default getRequestConfig(async ({ locale }) => {
-  if (!AppConfig.locales.includes(locale)) {
+export default getRequestConfig(async ({ requestLocale }) => {
+  // This function gets called on every request
+  const locale = await requestLocale;
+  
+  // Validate that the incoming `locale` parameter is valid
+  if (!locale || !AppConfig.locales.includes(locale as any)) {
     notFound();
   }
 
-  return {
-    locale,
-    messages: (await import(`../locales/${locale}/common.json`)).default,
-  };
+  try {
+    const messages = (await import(`../locales/${locale}/common.json`)).default;
+    
+    return {
+      locale,
+      messages,
+      timeZone: 'Asia/Kuwait',
+    };
+  } catch (error) {
+    console.error(`Failed to load messages for locale: ${locale}`, error);
+    notFound();
+  }
 });
