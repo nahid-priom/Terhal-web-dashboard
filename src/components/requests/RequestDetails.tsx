@@ -29,6 +29,62 @@ import HotelCard from "@/components/unauth/common/HotelCard";
 import { Airplane, AirplaneOutline, Edit } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 
+// Live countdown component
+function LiveCountdown({
+  response
+}: {
+  response: any;
+}) {
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+
+  useEffect(() => {
+    const updatedAt = response?.updatedAt;
+    const expireMinutes = response?.expireDuration;
+
+    if (!updatedAt || expireMinutes == null) {
+      setRemainingSeconds(null);
+      return;
+    }
+
+    const updatedAtMs = new Date(updatedAt).getTime();
+    if (Number.isNaN(updatedAtMs)) {
+      setRemainingSeconds(null);
+      return;
+    }
+
+    const expiresAtMs = updatedAtMs + Number(expireMinutes) * 60 * 1000;
+
+    const updateCountdown = () => {
+      const nowMs = Date.now();
+      const remaining = Math.floor((expiresAtMs - nowMs) / 1000);
+      setRemainingSeconds(remaining <= 0 ? null : remaining);
+    };
+
+    // Update immediately
+    updateCountdown();
+
+    // Update every second
+    const interval = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, [response?.updatedAt, response?.expireDuration]);
+
+  if (remainingSeconds === null) {
+    return <div>-</div>;
+  }
+
+  return (
+    <div>
+      {formatDurationToMinutesSeconds(remainingSeconds, {
+        seconds: "s",
+        minutes: "m",
+        hours: "h",
+        and: "and"
+      })}
+    </div>
+  );
+}
+
 export default function RequestDetails({
   requestId,
   locale,
@@ -130,29 +186,6 @@ export default function RequestDetails({
     }
   };
 
-  const getRemainingExpiryText = (resp: any) => {
-    const updatedAt = resp?.updatedAt;
-    const expireMinutes = resp?.expireDuration;
-    if (!updatedAt || expireMinutes == null) {
-      return "-";
-    }
-    const updatedAtMs = new Date(updatedAt).getTime();
-    if (Number.isNaN(updatedAtMs)) {
-      return "-";
-    }
-    const expiresAtMs = updatedAtMs + Number(expireMinutes) * 60 * 1000;
-    const nowMs = Date.now();
-    const remainingSeconds = Math.floor((expiresAtMs - nowMs) / 1000);
-    if (remainingSeconds <= 0) {
-      return "-";
-    }
-    return formatDurationToMinutesSeconds(remainingSeconds, {
-      seconds: "s",
-      minutes: "m",
-      hours: "h",
-      and: "and"
-    });
-  };
 
   if (isLoading) {
     return (
@@ -375,7 +408,7 @@ export default function RequestDetails({
                   <div className="w-full lg:w-1/4">
                     <RequestInfoCard
                       title={t("components.table.fields.latestResponseExpireDuration")}
-                      message={getRemainingExpiryText(response)}
+                      message={<LiveCountdown response={response} />}
                     />
                   </div>
                 </div>
