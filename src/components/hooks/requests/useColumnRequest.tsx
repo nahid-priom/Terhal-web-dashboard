@@ -5,8 +5,65 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { IRequestSchema } from "@/apis/request";
 import { Airplane, Eye, RoundTrip, Trash } from "@/components/icons";
-import { dateFormatterLocale, dateTimeFormatterLocale } from "@/utils/locale-date";
+import { dateTimeFormatterLocale } from "@/utils/locale-date";
 import { formatDurationToMinutesSeconds } from "@/utils/dateUtils";
+
+// Live countdown component
+function LiveCountdown({
+  minutesStr,
+  updatedAtStr
+}: {
+  minutesStr: string;
+  updatedAtStr: string;
+}) {
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!minutesStr || !updatedAtStr) {
+      setRemainingSeconds(null);
+      return;
+    }
+
+    const minutesNum = parseFloat(minutesStr);
+    const updatedAtMs = new Date(updatedAtStr).getTime();
+
+    if (isNaN(minutesNum) || isNaN(updatedAtMs)) {
+      setRemainingSeconds(null);
+      return;
+    }
+
+    const expireAtMs = updatedAtMs + minutesNum * 60 * 1000;
+
+    const updateCountdown = () => {
+      const now = Date.now();
+      const remaining = Math.floor((expireAtMs - now) / 1000);
+      setRemainingSeconds(remaining <= 0 ? null : remaining);
+    };
+
+    // Update immediately
+    updateCountdown();
+
+    // Update every second
+    const interval = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, [minutesStr, updatedAtStr]);
+
+  if (remainingSeconds === null) {
+    return <div>-</div>;
+  }
+
+  return (
+    <div>
+      {formatDurationToMinutesSeconds(remainingSeconds, {
+        seconds: "s",
+        minutes: "m",
+        hours: "h",
+        and: "and",
+      })}
+    </div>
+  );
+}
 
 export default function useRequestColumns(
   locale: string,
@@ -90,7 +147,7 @@ export default function useRequestColumns(
           header: t("components.table.fields.requestDate"),
           cell: ({ row }) => (
             <div>
-              {dateFormatterLocale(
+              {dateTimeFormatterLocale(
                 (row.original.createdAt ?? new Date()) as unknown as Date,
                 locale
               )}
@@ -183,33 +240,11 @@ export default function useRequestColumns(
             const minutesStr = row.original.latestResponseExpireDuration;
             const updatedAtStr = (row.original as any).latestResponseUpdatedAt;
 
-            if (!minutesStr || !updatedAtStr) {
-              return <div>-</div>;
-            }
-
-            const minutesNum = parseFloat(minutesStr);
-            const updatedAtMs = new Date(updatedAtStr as unknown as string).getTime();
-
-            if (isNaN(minutesNum) || isNaN(updatedAtMs)) {
-              return <div>-</div>;
-            }
-
-            const expireAtMs = updatedAtMs + minutesNum * 60 * 1000;
-            const remainingSeconds = Math.floor((expireAtMs - Date.now()) / 1000);
-
-            if (remainingSeconds <= 0) {
-              return <div>-</div>;
-            }
-
             return (
-              <div>
-                {formatDurationToMinutesSeconds(remainingSeconds, {
-                  seconds: "s",
-                  minutes: "m",
-                  hours: "h",
-                  and: "and",
-                })}
-              </div>
+              <LiveCountdown
+                minutesStr={minutesStr || ""}
+                updatedAtStr={updatedAtStr || ""}
+              />
             );
           },
           enableSorting: false,
