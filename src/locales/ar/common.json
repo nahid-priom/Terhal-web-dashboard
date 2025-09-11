@@ -595,6 +595,7 @@
           "requestId": "رقم الطلب",
           "bookingID": "رقم الحجز",
           "soldOut": "تم البيع",
+          "expireOn": "تاريخ الانتهاء",
           "genders": {
             "all": "الكل",
             "male": "ذكر",
