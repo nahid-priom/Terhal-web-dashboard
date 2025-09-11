@@ -146,7 +146,7 @@ export default function CreateCategoriesForm({
                             hidden
                             id="category-image"
                             className="hidden"
-                            accept="image/png, image/jpeg, image/jpg"
+                            accept="image/png, image/jpeg, image/jpg, image/svg+xml, image/webp, image/gif"
                         />
                         <Label
                             className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-2 rtl:left-2"
