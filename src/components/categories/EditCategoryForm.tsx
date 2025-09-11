@@ -197,7 +197,7 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
               id="category-icon"
               className="hidden"
               size={500000}
-              accept="image/png, image/jpeg"
+              accept="image/png, image/jpeg, image/jpg, image/svg+xml, image/webp, image/gif"
             />
             <Label
               className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-1 rtl:left-1"
