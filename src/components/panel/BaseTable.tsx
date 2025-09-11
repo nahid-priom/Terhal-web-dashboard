@@ -247,7 +247,7 @@ export default function BaseTable<TData, TValue>({
 
       {loading && <Spinner />}
       {!loading && data.length > 0 && (
-        <div className="w-full overflow-hidden rounded-2xl border border-[#E4E7EC]">
+        <div className="w-full overflow-x-auto rounded-2xl border border-[#E4E7EC]">
           <Table className="w-full">
             {/* Table Header */}
             <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
@@ -256,7 +256,7 @@ export default function BaseTable<TData, TValue>({
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="cursor-pointer select-none px-4 py-3 text-left text-sm font-medium text-gray-700 rtl:text-right"
+                      className="cursor-pointer select-none px-2 xl:px-4 py-1 pxl:y-3 text-left text-xs xl:text-sm font-medium text-gray-700 rtl:text-right"
                       onClick={() =>
                         header.column.toggleSorting(
                           header.column.getIsSorted() === "asc"
@@ -294,7 +294,7 @@ export default function BaseTable<TData, TValue>({
                 <TableRow>
                   <TableCell
                     colSpan={columns.length}
-                    className="py-4 text-center text-gray-500"
+                    className="xl:py-4 py-2 text-center text-gray-500"
                   >
                     Loading...
                   </TableCell>
@@ -309,7 +309,7 @@ export default function BaseTable<TData, TValue>({
                     {row.getVisibleCells().map((cell) => (
                       <TableCell
                         key={cell.id}
-                        className="px-4 py-3 text-sm text-gray-600"
+                        className="xl:px-4 xl:py-3 px-2 py-1 text-xs xl:text-sm text-gray-600"
                       >
                         {flexRender(
                           cell.column.columnDef.cell,

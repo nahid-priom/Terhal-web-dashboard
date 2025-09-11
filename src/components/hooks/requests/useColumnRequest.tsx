@@ -235,7 +235,7 @@ export default function useRequestColumns(
         },
         {
           accessorKey: "latestResponseExpireDuration",
-          header: t("components.table.fields.latestResponseExpireDuration"),
+          header: t("components.table.fields.expireOn"),
           cell: ({ row }) => {
             const minutesStr = row.original.latestResponseExpireDuration;
             const updatedAtStr = (row.original as any).latestResponseUpdatedAt;

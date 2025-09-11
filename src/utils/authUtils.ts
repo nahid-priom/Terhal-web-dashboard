@@ -43,7 +43,9 @@ export const redirectToLogin = (): void => {
   const localeMatch = currentPath.match(/^\/([a-z]{2})\//);
   const locale = localeMatch ? localeMatch[1] : 'en';
   
-  window.location.href = `/${locale}/sign-in`;
+  // Use window.location.replace to avoid adding to browser history
+  // This prevents back button issues and is more appropriate for auth redirects
+  window.location.replace(`/${locale}/sign-in`);
 };
 
 /**
@@ -53,6 +55,14 @@ export const handleExpiredToken = (): void => {
   console.warn('Token has expired. Clearing authentication data and redirecting to login.');
   clearAuthData();
   redirectToLogin();
+};
+
+/**
+ * Handle expired token without redirecting (for login errors)
+ */
+export const handleExpiredTokenNoRedirect = (): void => {
+  console.warn('Token has expired. Clearing authentication data.');
+  clearAuthData();
 };
 
 /**
