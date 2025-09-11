@@ -105,7 +105,7 @@ export default function EmployeesTable({ locale }: { locale: string }) {
           syncUrl({ page: 1, searchTerm: search });
         }}
         FiltersComponent={
-          role === 'admin' ? (
+          role === 'admin' && employees.length > 0 ? (
             <div className="flex gap-3">
               <AgencyFilters onChange={(id: string) => {
                 setAgencyId(id);

@@ -20,11 +20,22 @@ axiosInstance.interceptors.request.use(
     if (accessToken) {
       // Check if token is expired before sending request
       if (isTokenExpired(accessToken)) {
-        console.warn('Access token has expired. Redirecting to login...');
-        handleExpiredToken();
+        // Check if this is a login request - don't redirect on login attempts
+        const isLoginRequest = config.url?.includes('/auth/login');
         
-        // Return a rejected promise to prevent the request from being sent
-        return Promise.reject(new Error('Token expired'));
+        if (isLoginRequest) {
+          console.warn('Access token has expired during login attempt. Clearing auth data.');
+          // Clear auth data but don't redirect
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('role');
+        } else {
+          console.warn('Access token has expired. Redirecting to login...');
+          handleExpiredToken();
+          
+          // Return a rejected promise to prevent the request from being sent
+          return Promise.reject(new Error('Token expired'));
+        }
       }
       
       // Token is valid, add to headers
@@ -43,8 +54,16 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      console.warn('Received 401 response. Token may be expired or invalid.');
-      handleExpiredToken();
+      // Check if this is a login request - don't redirect on login errors
+      const isLoginRequest = error.config?.url?.includes('/auth/login');
+      
+      if (isLoginRequest) {
+        console.warn('Login failed with 401. Not redirecting.');
+        // Don't redirect on login errors, just let the error bubble up
+      } else {
+        console.warn('Received 401 response. Token may be expired or invalid.');
+        handleExpiredToken();
+      }
     }
     return Promise.reject(error);
   }

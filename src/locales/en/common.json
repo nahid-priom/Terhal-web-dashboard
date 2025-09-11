@@ -598,6 +598,7 @@
           "requestId": "Request ID",
           "bookingID": "Booking ID",
           "soldOut": "Sold Out",
+          "expireOn": "Expire On",
           "genders": {
             "all": "All",
             "male": "Male",
