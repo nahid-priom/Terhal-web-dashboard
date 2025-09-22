@@ -211,13 +211,13 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-3 gap-4 mb-4">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
                     {t('components.table.fields.flight_type')}
                   </label>
                   <Select value={classess} onValueChange={setClassess}>
-                    <SelectTrigger className="h-14">
+                    <SelectTrigger className="h-14 mt-3">
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
