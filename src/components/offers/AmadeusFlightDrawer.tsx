@@ -39,6 +39,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
+  const [pieces, setPieces] = useState<number | null>(1);
   const t = useTranslations('translations');
 
   // Update state when initial values change
@@ -55,13 +56,15 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (!isOpen) {
       setSelectedFlight(null);
       setLuggageCount(null);
+      setPieces(1);
     }
   }, [isOpen]);
 
-  // Update luggage count when selected flight changes
+  // Update luggage count and pieces when selected flight changes
   useEffect(() => {
     if (selectedFlight) {
       setLuggageCount(selectedFlight.segments[0].luggageKG);
+      setPieces(selectedFlight.pieces || 1);
     }
   }, [selectedFlight]);
 
@@ -69,14 +72,16 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (selectedFlight) {
       // Use segment's luggageKG if no luggage count is set
       const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
-      // Add class and luggage information to the selectedFlight object
+      // Add class, luggage, and pieces information to the selectedFlight object
       const flightWithDetails = {
         ...selectedFlight,
         class: classess,
-        luggage: finalLuggageCount
+        luggage: finalLuggageCount,
+        pieces: pieces || 1
       };
       onFlightSelect(flightWithDetails, classess, finalLuggageCount);
       setLuggageCount(null); // Reset luggage count to null after saving
+      setPieces(1); // Reset pieces to default value of 1 after saving
       onClose(false); // Close the drawer
     }
   };
@@ -217,6 +222,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     </SelectTrigger>
                     <SelectContent className="bg-white">
                       <SelectItem value="economic">{t('components.table.fields.economic')}</SelectItem>
+                      <SelectItem value="premium_economic">{t('components.table.fields.premium_economic')}</SelectItem>
                       <SelectItem value="business">{t('components.table.fields.business')}</SelectItem>
                       <SelectItem value="first_class">{t('components.table.fields.first_class')}</SelectItem>
                     </SelectContent>
@@ -233,6 +239,21 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     onChange={(e) => {
                       const value = parseInt(e.target.value);
                       setLuggageCount(value > 0 ? value : null);
+                    }}
+                    className="h-14 rtl:font-['GOTHAM']"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#344054]">
+                    {t('components.table.fields.pieces')}
+                  </label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={pieces?.toString() ?? ''}
+                    onChange={(e) => {
+                      const value = parseInt(e.target.value);
+                      setPieces(value > 0 ? value : null);
                     }}
                     className="h-14 rtl:font-['GOTHAM']"
                   />

@@ -80,6 +80,9 @@ export default function AmadeusAirlineCard({
   // Get luggage information
   const luggage = data?.luggage || data?.baggage || '';
 
+  // Get pieces information
+  const pieces = data?.pieces || 1;
+
   return (
     <div
       className={`mb-2 rounded-2xl border bg-[#F6F6F6] p-4 hover:cursor-pointer ${isSelected ? 'border-[#497D83] bg-[#F9FAFB]' : 'border-[#E7E7E7] '}`}
@@ -135,6 +138,13 @@ export default function AmadeusAirlineCard({
           <span className="text-xs text-[#5D5D5D]">
             {luggage ? (typeof luggage === 'number' ? `${luggage}` : luggage)
               : data?.segments?.[0]?.luggageKG ? `${data.segments[0].luggageKG} ` : '0'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.pieces')}: </span>
+          <span className="text-xs text-[#5D5D5D]">
+            {pieces}
           </span>
         </div>
 
