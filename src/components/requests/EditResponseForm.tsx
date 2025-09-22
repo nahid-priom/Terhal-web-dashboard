@@ -98,6 +98,7 @@ export default function EditResponseForm({
           nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
+          pieces: (flight as any)?.pieces || 1,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
@@ -188,6 +189,7 @@ export default function EditResponseForm({
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
+              pieces: (flight as any)?.pieces || 1,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
@@ -296,6 +298,7 @@ export default function EditResponseForm({
           segments: mapSegments(selectedFlight?.segments || []),
           class: selectedFlight?.class || 'Economic',
           luggage: selectedFlight?.luggage || 0,
+          pieces: (selectedFlight as any)?.pieces || 1,
         }
         : flight,
     );
@@ -308,6 +311,7 @@ export default function EditResponseForm({
         segments: mapSegments(selectedFlight?.segments || []),
         class: selectedFlight?.class || 'Economic',
         luggage: selectedFlight?.luggage || 0,
+        pieces: selectedFlight?.pieces || 1,
       });
     }
 

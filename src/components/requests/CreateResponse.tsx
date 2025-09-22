@@ -344,6 +344,8 @@ export default function CreateResponse({
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
         class: selectedFlight?.class || "Economic",
+        luggage: selectedFlight?.luggage || 0,
+        pieces: selectedFlight?.pieces || 1,
       }
     );
     if (flightType === "departure") {

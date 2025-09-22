@@ -259,6 +259,7 @@ export default function CreateOfferForm(props: any) {
       segments: mapSegments(processedSegments),
       class: selectedFlight?.class || 'Economic',
       luggage: luggageCount,
+      pieces: selectedFlight?.pieces || 1,
     };
 
     // Update flights array
