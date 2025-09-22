@@ -167,6 +167,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
+          pieces: (flight as any)?.pieces || 1,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
@@ -255,6 +256,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
+              pieces: (flight as any)?.pieces || 1,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
