@@ -140,6 +140,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       url: `/${props.params.locale}/panel/cities`,
       icon: City,
     },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.settings_label"),
+      url: `/${props.params.locale}/panel/settings`,
+      icon: Settings,
+    },
   ];
 
   return (

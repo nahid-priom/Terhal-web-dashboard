@@ -607,6 +607,8 @@
           "bookingID": "رقم الحجز",
           "soldOut": "تم البيع",
           "expireOn": "تاريخ الانتهاء",
+          "default_hotel_provider": "الفندق الافتراضي",
+          "default_flight_provider": "الرحلة الافتراضية",
           "genders": {
             "all": "الكل",
             "male": "ذكر",
