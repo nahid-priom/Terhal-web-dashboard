@@ -120,7 +120,8 @@
         "notifications_label": "الإشعارات",
         "users_label": "إدارة المستخدمين",
         "categories_label": "الفئات",
-        "bookings_label": "الحجوزات"
+        "bookings_label": "الحجوزات",
+        "cities_label": "المدن"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -262,6 +263,12 @@
         "add_banner": "إضافة بانر",
         "edit_banner": "تعديل البانر",
         "banner_detail": "تفاصيل البانر"
+      },
+      "cities": {
+        "title": "المدن",
+        "add_city": "إضافة مدينة",
+        "edit_city": "تعديل المدينة",
+        "city_detail": "تفاصيل المدينة"
       },
       "user": {
         "user_detail": "تفاصيل المستخدم",
@@ -499,6 +506,7 @@
           "inactive": "غير نشط",
           "all_images_of_hotel": "جميع صور الفندق",
           "location": "الموقع",
+          "country": "الدولة",
           "room_details": "تفاصيل الغرفة",
           "bed_types": "أنواع الأسرة",
           "see_less": "عرض أقل",
@@ -563,6 +571,7 @@
           "gender": "الجنس",
           "nationality": "الجنسية",
           "categories": "الفئات",
+          "cities": "المدن",
           "new_category": "فئة جديدة",
           "icon": "الرمز",
           "password": "كلمة المرور",

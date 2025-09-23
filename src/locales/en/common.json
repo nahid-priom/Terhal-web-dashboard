@@ -120,7 +120,8 @@
         "notifications_label": "Notifications",
         "users_label": "Users Management",
         "categories_label": "Categories",
-        "bookings_label": "Bookings"
+        "bookings_label": "Bookings",
+        "cities_label": "Cities"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -264,6 +265,12 @@
         "add_banner": "Add Banner",
         "edit_banner": "Edit Banner",
         "banner_detail": "Banner Detail"
+      },
+      "cities": {
+        "title": "Cities",
+        "add_city": "Add City",
+        "edit_city": "Edit City",
+        "city_detail": "City Detail"
       },
       "user": {
         "user_detail": "User Detail",
@@ -502,6 +509,7 @@
           "inactive": "Inactive",
           "all_images_of_hotel": "All Images of Hotel",
           "location": "Location",
+          "country": "Country",
           "room_details": "Room Details",
           "bed_types": "Bed Types",
           "see_less": "See less",
@@ -566,6 +574,7 @@
           "gender": "Gender",
           "nationality": "Nationality",
           "categories": "Categories",
+          "cities": "Cities",
           "new_category": "New Category",
           "icon": "Icon",
           "password": "Password",
