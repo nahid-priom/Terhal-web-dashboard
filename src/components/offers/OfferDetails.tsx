@@ -202,7 +202,14 @@ export default function OfferDetails({
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.offer_name")}
-                message={locale === 'ar' ? (offer?.nameAr ?? offer?.name ?? "") : (offer?.name ?? "")}
+                message={offer?.name ?? ""}
+              />
+            </div>
+
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.offer_name_ar")}
+                message={offer?.nameAr ?? ""}
               />
             </div>
           </div>
