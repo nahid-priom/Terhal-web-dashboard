@@ -448,6 +448,7 @@
           "lastName": "Last Name",
           "birthDate": "Date Of Birth",
           "passportNumber": "Passport Number",
+          "issueCountry": "Country of Issue",
           "expirationDate": "Expiration Date",
           "paymentInfo": "Payment Info",
           "customerInfo": "Customer Info",
