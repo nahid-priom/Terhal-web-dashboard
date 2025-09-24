@@ -445,6 +445,7 @@
           "lastName": "الاسم الأخير",
           "birthDate": "تاريخ الميلاد",
           "passportNumber": "رقم جواز السفر",
+          "issueCountry": "بلد الإصدار",
           "expirationDate": "تاريخ الانتهاء",
           "paymentInfo": "معلومات الدفع",
           "customerInfo": "معلومات العميل",

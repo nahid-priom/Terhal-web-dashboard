@@ -229,6 +229,30 @@ export default function BookDetails({
                         </p>
                       </div>
                     </div>
+                    <div className="w-full">
+                      <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                        <p className="mb-2 text-sm font-normal text-[#51525C]">
+                          {t("components.table.fields.nationality")}
+                        </p>
+                        <p className="text-base font-medium capitalize text-[#667085]">
+                          {typeof (item as any)?.nationality === "object"
+                            ? ((item as any)?.nationality?.name ?? (item as any)?.nationality?.label ?? "")
+                            : ((item as any)?.nationality ?? "")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="w-full">
+                      <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                        <p className="mb-2 text-sm font-normal text-[#51525C]">
+                          {t("components.table.fields.issueCountry")}
+                        </p>
+                        <p className="text-base font-medium capitalize text-[#667085]">
+                          {typeof (item as any)?.issueCountry === "object"
+                            ? ((item as any)?.issueCountry?.name ?? (item as any)?.issueCountry?.label ?? "")
+                            : ((item as any)?.issueCountry ?? "")}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </>
               );
