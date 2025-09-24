@@ -68,7 +68,7 @@ export default function CityDetails({ locale, cityId }: CityDetailsProps) {
                     <div>
                         <AgencyInfoCard
                             title={t("components.table.fields.country")}
-                            message={city?.country ?? ""}
+                            message={locale === "ar" ? city?.country.labelAr : city?.country.label ?? ""}
                         />
                     </div>
                 </div>
