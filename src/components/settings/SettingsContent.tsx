@@ -53,12 +53,6 @@ export default function SettingsContent(_: SettingsContentProps) {
             <div className="mb-6 flex items-center justify-between border-b border-[#F2F4F7] pb-4">
                 <div className="text-lg font-semibold">{t('common.sidebar.settings_label')}</div>
                 <div className="flex gap-3">
-                    <Button variant="outline" onClick={() => {
-                        setHotelProvider((allSettings?.data?.default_hotel_provider || '') as HotelProvider | '');
-                        setFlightProvider((allSettings?.data?.default_flight_provider || '') as FlightProvider | '');
-                    }}>
-                        {t('common.buttons.cancel')}
-                    </Button>
                     <Button onClick={handleSaveAll} disabled={updateSettings.isPending}>
                         {updateSettings.isPending ? t('common.buttons.saving') : t('common.buttons.save')}
                     </Button>
