@@ -533,11 +533,13 @@ export default function RequestDetails({
                                 <div className="text-sm font-medium text-[#353535]">
                                   {flight?.class === "economic"
                                     ? `${t("components.table.fields.economic")}`
-                                    : flight?.class === "business"
-                                      ? `${t("components.table.fields.business")}`
-                                      : flight?.class === "first_class"
-                                        ? `${t("components.table.fields.first_class")}`
-                                        : flight?.class}
+                                    : flight?.class === "premium_economic"
+                                      ? `${t("components.table.fields.premium_economic")}`
+                                      : flight?.class === "business"
+                                        ? `${t("components.table.fields.business")}`
+                                        : flight?.class === "first_class"
+                                          ? `${t("components.table.fields.first_class")}`
+                                          : flight?.class}
                                 </div>
                               </div>
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
