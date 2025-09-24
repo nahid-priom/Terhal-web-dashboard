@@ -25,7 +25,7 @@ export default function CitiesTable({ locale }: CitiesTableProps) {
         { accessorKey: "label", header: t("components.table.fields.name_en") },
         { accessorKey: "labelAr", header: t("components.table.fields.name_ar") },
         { accessorKey: "code", header: t("components.table.fields.code") },
-        { accessorKey: "country", header: t("components.table.fields.location"), cell: ({ row }) => row.original.country?.label },
+        { accessorKey: "country", header: t("components.table.fields.country"), cell: ({ row }) => row.original.country?.label },
         {
             id: "actions",
             header: () => <div className="text-left" />,
