@@ -417,6 +417,12 @@ export default function EditResponseForm({
             flightNumber: segment.flightNumber || "",
             airline: segment?.airline?.id || "",
             luggageKG: updatedFlight?.luggage || 0,
+            pieces:
+              typeof updatedFlight?.pieces === 'number' && updatedFlight.pieces > 0
+                ? updatedFlight.pieces
+                : (typeof segment?.pieces === 'number')
+                  ? segment.pieces
+                  : (parseInt((segment as any)?.pieces) || 1),
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
