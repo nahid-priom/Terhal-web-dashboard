@@ -56,6 +56,10 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
             flightId: Yup.string().optional(),
             flightNumber: Yup.string().optional(),
             class: Yup.string().optional(),
+            // Preserve luggage (kg) aggregated at flight level
+            luggage: Yup.number().optional(),
+            // Preserve number of pieces aggregated at flight level
+            pieces: Yup.number().optional(),
             carryOnIncluded: Yup.boolean().optional(),
             baggageIncluded: Yup.boolean().optional(),
             nonExchangeable: Yup.boolean().optional(),
