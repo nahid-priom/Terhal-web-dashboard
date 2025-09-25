@@ -126,7 +126,7 @@ export default function RequestProfile({
             </div>
           </div>
           {/* Dates & Traveler info */}
-          <div className="grid grid-cols-1 gap-2 mdg:grid-cols-5 lg:gap-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
             {request?.dateOption === "MONTH_DURATION" && (
               <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
                 <div className="mb-1 text-base font-normal text-[#667085]">
