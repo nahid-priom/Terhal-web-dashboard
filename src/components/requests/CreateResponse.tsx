@@ -333,7 +333,7 @@ export default function CreateResponse({
           hour: segment?.to?.hour || "",
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || "",
+        class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : "",
       }));
 
     // Update only the departure flight
@@ -343,7 +343,7 @@ export default function CreateResponse({
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
-        class: selectedFlight?.class || "economy",
+        class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 1,
       }

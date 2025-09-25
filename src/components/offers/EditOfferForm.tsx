@@ -461,7 +461,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           hour: segment?.to?.hour || '',
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || '',
+        class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : '',
       };
     });
   }, []);
@@ -499,14 +499,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
-      class: selectedFlight?.class || 'economiy',
+      class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
     };
     const flighToShow = {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: selectedFlight?.segments || [],
-      class: selectedFlight?.class || 'economy',
+      class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
     }
 
