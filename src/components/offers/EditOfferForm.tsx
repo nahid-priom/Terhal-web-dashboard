@@ -303,7 +303,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       };
       if (offer.from) {
         didSearchRef.current.from = true;
-        getCities('from', '', { ...offer.from, labelFr: offer.from.label });
+        getCities('from', '', { ...offer.from, labelFr: offer.from.label, isActive: offer.from?.isActive ?? true });
         // Set from city label with country name for display only
         const fromCityLabel = locale === 'ar' ? offer.from.labelAr : offer.from.label;
         const fromCountryLabel = locale === 'ar' ? offer.from.country?.labelAr : offer.from.country?.label;
@@ -311,7 +311,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
       if (offer.to) {
         didSearchRef.current.to = true;
-        getCities('to', '', { ...offer.to, labelFr: offer.to.label });
+        getCities('to', '', { ...offer.to, labelFr: offer.to.label, isActive: offer.to?.isActive ?? true });
         // Set to city label with country name for display only
         const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
         const toCountryLabel = locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
@@ -499,7 +499,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
-      class: selectedFlight?.class || 'economy',
+      class: selectedFlight?.class || 'economiy',
       luggage: luggageCount,
     };
     const flighToShow = {

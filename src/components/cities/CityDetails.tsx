@@ -2,11 +2,11 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import React from "react";
-import { useRouter } from "next/navigation";
+
 
 import { Button } from "@/components/common/button";
 import { useCity, useUpdateCity } from "@/components/hooks/cities";
-import { TrashIcon } from "../icons/Icons";
+import { Switch } from "@/components/common/switch";
 import { Edit } from "../icons";
 import AgencyInfoCard from "../agencies/AgencyInfoCard";
 
@@ -18,8 +18,7 @@ interface CityDetailsProps {
 export default function CityDetails({ locale, cityId }: CityDetailsProps) {
     const t = useTranslations("translations");
     const { data } = useCity(cityId);
-    const { deleteCity } = useUpdateCity();
-    const router = useRouter();
+    const { updateCity } = useUpdateCity();
 
     const city = data?.data;
 
@@ -27,25 +26,24 @@ export default function CityDetails({ locale, cityId }: CityDetailsProps) {
         <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
                 <div className="text-lg font-semibold">{city?.label} / {city?.labelAr}</div>
-                <div className="flex gap-3">
+                <div className="flex items-center gap-3">
                     <Link href={`/${locale}/panel/cities/${cityId}/edit`}>
                         <Button variant="outline">
                             <Edit />
                             {t("common.buttons.edit")}</Button>
                     </Link>
 
-                    <Button
-                        variant="dangerOutline"
-                        onClick={() =>
-                            deleteCity.mutate(cityId, {
-                                onSuccess: () => router.push(`/${locale}/panel/cities`),
-                            })
-                        }
-                        disabled={deleteCity.isPending}
-                    >
-                        <TrashIcon borderColor="#F04438" />
-
-                        {deleteCity.isPending ? t("common.buttons.deleting") : t("common.buttons.delete")}
+                    <Button variant="outline">
+                        {city?.isActive ? t("common.buttons.active") : t("common.buttons.deactive")}
+                        <Switch
+                            checked={Boolean(city?.isActive)}
+                            onCheckedChange={async (checked) => {
+                                try {
+                                    await updateCity.mutateAsync({ id: cityId, data: { isActive: checked } });
+                                } catch { }
+                            }}
+                            disabled={updateCity.isPending}
+                        />
                     </Button>
                 </div>
             </div>

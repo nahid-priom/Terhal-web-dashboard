@@ -100,16 +100,5 @@ export function useUpdateCity() {
     },
   });
 
-  const deleteCity = useMutation<{ message: string }, Error, string>({
-    mutationFn: async (id: string) => {
-      const resp = await citiesApi.deleteCity(id);
-      return resp.data;
-    },
-    onSuccess: () => {
-      toast({ variant: 'success', description: t('common.message.item_removed') });
-      queryClient.invalidateQueries({ queryKey: ['cities'] });
-    },
-  });
-
-  return { updateCity, deleteCity };
+  return { updateCity };
 }

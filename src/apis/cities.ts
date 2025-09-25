@@ -6,6 +6,7 @@ export interface ICity {
   labelAr: string;
   labelFr: string;
   code: string;
+  isActive: boolean;
   country: {
     id: string;
     label: string;
@@ -18,6 +19,7 @@ export interface ICreateCityPayload {
   labelAr: string;
   country: string;
   code: string;
+  isActive?: boolean;
 }
 
 export interface ICityResp {
@@ -80,9 +82,5 @@ export default class Cities {
 
   async updateCity(id: string, payload: Partial<ICreateCityPayload>) {
     return this.axiosInstance.put<ICityResp>(`/location/cities/${id}`, payload);
-  }
-
-  async deleteCity(id: string) {
-    return this.axiosInstance.delete<{ message: string }>(`/location/cities/${id}`);
   }
 }
