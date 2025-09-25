@@ -54,6 +54,9 @@ const CreateResponseSchema = (v: any) =>
           flightId: Yup.string().optional(),
           flightNumber: Yup.string().optional(),
           class: Yup.string().optional(),
+          // Preserve aggregated luggage (kg) and pieces at flight level
+          luggage: Yup.number().optional(),
+          pieces: Yup.number().optional(),
           carryOnIncluded: Yup.boolean().optional(),
           baggageIncluded: Yup.boolean().optional(),
           nonExchangeable: Yup.boolean().optional(),
