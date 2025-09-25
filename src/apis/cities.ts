@@ -24,6 +24,36 @@ export interface ICityResp {
   data: ICity;
   message: string;
 }
+
+export interface IGetCityListPayload {
+  pagination?: {
+    page: number;
+    take: number;
+    all?: boolean;
+  };
+  filters?: Array<{
+    field: string;
+    operation: string;
+    value: unknown;
+  }>;
+  searchTerm?: string;
+  sort?: {
+    sortBy: string;
+    order: 'ASC' | 'DESC';
+  };
+}
+
+export interface IGetCityListResp {
+  data: ICity[];
+  meta: {
+    page: number;
+    take: number;
+    itemCount: number;
+    pageCount: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+  };
+}
 export default class Cities {
   private axiosInstance: AxiosInstance;
 
@@ -34,6 +64,10 @@ export default class Cities {
   async getCityList(search?: string) {
     const url = search ? `/location/cities?search=${encodeURIComponent(search)}` : '/location/cities';
     return this.axiosInstance.get<ICity[]>(url);
+  }
+
+  async getCitiesList(payload: IGetCityListPayload) {
+    return this.axiosInstance.post<IGetCityListResp>('/location/cities/list', payload);
   }
 
   async getCityById(id: string) {

@@ -72,6 +72,7 @@ export default function CreateCityForm({ locale }: CreateCityFormProps) {
                                 options={countries}
                                 displayValue={(c: any) => (locale === 'ar' ? c.labelAr : c.label)}
                                 valueKey="id"
+                                searchKey={locale === 'ar' ? 'labelAr' : 'label'}
                                 placeholder={t("common.buttons.select_option")}
                                 searchable
                                 rules={{ required: t("validationMessages.isRequired") }}

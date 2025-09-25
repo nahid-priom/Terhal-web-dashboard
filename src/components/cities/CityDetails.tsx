@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import React from "react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/common/button";
 import { useCity, useUpdateCity } from "@/components/hooks/cities";
@@ -18,6 +19,7 @@ export default function CityDetails({ locale, cityId }: CityDetailsProps) {
     const t = useTranslations("translations");
     const { data } = useCity(cityId);
     const { deleteCity } = useUpdateCity();
+    const router = useRouter();
 
     const city = data?.data;
 
@@ -34,7 +36,11 @@ export default function CityDetails({ locale, cityId }: CityDetailsProps) {
 
                     <Button
                         variant="dangerOutline"
-                        onClick={() => deleteCity.mutate(cityId)}
+                        onClick={() =>
+                            deleteCity.mutate(cityId, {
+                                onSuccess: () => router.push(`/${locale}/panel/cities`),
+                            })
+                        }
                         disabled={deleteCity.isPending}
                     >
                         <TrashIcon borderColor="#F04438" />

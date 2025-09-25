@@ -14,12 +14,21 @@ interface CitiesTableProps {
 }
 
 export default function CitiesTable({ locale }: CitiesTableProps) {
-    const [pagination] = useState({ page: 1, take: 1000 });
+    const [pagination, setPagination] = useState({ page: 1, take: 10 });
     const [searchParams, setSearchParams] = useState({ searchTerm: "" });
     const [sorting, setSorting] = useState<SortingState>([]);
     const t = useTranslations("translations");
 
-    const { data: cities = [], isLoading } = useCitiesList(searchParams.searchTerm);
+    const apiSortBy = sorting?.[0]?.id;
+    const apiSortOrder = sorting?.[0]?.desc ? "DESC" : "ASC";
+
+    const { data: citiesData, isLoading } = useCitiesList({
+        page: pagination.page,
+        take: pagination.take,
+        searchTerm: searchParams.searchTerm,
+        sortBy: apiSortBy,
+        order: apiSortOrder,
+    });
 
     const columns: ColumnDef<ICity>[] = [
         { accessorKey: "label", header: t("components.table.fields.name_en") },
@@ -40,8 +49,21 @@ export default function CitiesTable({ locale }: CitiesTableProps) {
         },
     ];
 
+    const handleNextPage = () => {
+        if (citiesData?.meta?.hasNextPage) {
+            setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (citiesData?.meta?.hasPreviousPage) {
+            setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
+        }
+    };
+
     const handleSearch = ({ search }: { search: string }) => {
         setSearchParams((prev) => ({ ...prev, searchTerm: search }));
+        setPagination((prev) => ({ ...prev, page: 1 }));
     };
 
     const handleSortingChange = (
@@ -50,6 +72,7 @@ export default function CitiesTable({ locale }: CitiesTableProps) {
         setSorting((prevSorting) =>
             typeof updaterOrValue === "function" ? updaterOrValue(prevSorting) : updaterOrValue
         );
+        setPagination((prev) => ({ ...prev, page: 1 }));
     };
 
     return (
@@ -57,14 +80,23 @@ export default function CitiesTable({ locale }: CitiesTableProps) {
             <BaseTable
                 columns={columns}
                 dateFilter={false}
-                data={cities}
+                data={citiesData?.data || []}
                 sorting={sorting}
                 onSortingChange={handleSortingChange}
                 locale={locale}
-                meta={{ page: 1, pageCount: 1, hasNextPage: false, hasPreviousPage: false, take: pagination.take }}
+                meta={
+                    citiesData?.meta || {
+                        page: 1,
+                        take: 10,
+                        itemCount: 0,
+                        pageCount: 0,
+                        hasPreviousPage: false,
+                        hasNextPage: false,
+                    }
+                }
                 loading={isLoading}
-                onNextPage={() => { }}
-                onPreviousPage={() => { }}
+                onNextPage={handleNextPage}
+                onPreviousPage={handlePreviousPage}
                 SearchAction={({ search }) => handleSearch({ search })}
             />
         </div>
