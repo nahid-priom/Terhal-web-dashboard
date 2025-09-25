@@ -167,12 +167,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
-          pieces: (flight as any)?.pieces || 1,
+          pieces: (typeof (flight as any)?.pieces === 'number' && (flight as any)?.pieces > 0)
+            ? (flight as any)?.pieces
+            : (flight?.segments?.[0] as any)?.pieces || 1,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -262,6 +265,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -448,6 +452,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         flightNumber: segment.flightNumber || '',
         airline: airlineId,
         luggageKG: luggageKG, // Ensure luggageKG is set
+        pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 1),
         from: {
           airport: segment?.from?.airport?.id || null,
           city: fromCityId,
@@ -475,6 +480,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return {
         ...segment,
         luggageKG: luggageCount,
+        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 1,
         airline: {
           id: segment.airline?.id || segment.airline || '',
           ...segment.airline
@@ -506,7 +512,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const flighToShow = {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
-      segments: selectedFlight?.segments || [],
+      segments: (selectedFlight?.segments || []).map((segment: any) => ({
+        ...segment,
+        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 1,
+      })),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
       pieces: (selectedFlight as any)?.pieces || 1,
@@ -1274,6 +1283,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   initialLuggage={
                     (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
                   }
+
                   initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
                 />
               )}

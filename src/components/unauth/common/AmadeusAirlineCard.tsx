@@ -81,7 +81,7 @@ export default function AmadeusAirlineCard({
   const luggage = data?.luggage || data?.baggage || '';
 
   // Get pieces information
-  const pieces = data?.pieces || 1;
+  const pieces = data?.pieces || data?.segments?.[0]?.pieces || 1;
 
   return (
     <div
@@ -146,7 +146,7 @@ export default function AmadeusAirlineCard({
         <div className="flex items-center gap-1">
           <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.pieces')}: </span>
           <span className="text-xs text-[#5D5D5D]">
-            {pieces}
+            {pieces ? pieces : data?.segments?.[0]?.pieces || 1}
           </span>
         </div>
 

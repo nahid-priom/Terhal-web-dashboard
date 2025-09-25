@@ -104,6 +104,7 @@ export default function EditResponseForm({
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -195,6 +196,7 @@ export default function EditResponseForm({
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -295,7 +297,14 @@ export default function EditResponseForm({
         ? {
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
-          segments: mapSegments(selectedFlight?.segments || []),
+          segments: mapSegments(
+            (selectedFlight?.segments || []).map((s: any) => ({
+              ...s,
+              pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
+                ? selectedFlight.pieces
+                : (s?.pieces || 1),
+            }))
+          ),
           class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
           pieces: (selectedFlight as any)?.pieces || 1,
@@ -308,7 +317,14 @@ export default function EditResponseForm({
       updatedFlights.push({
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
-        segments: mapSegments(selectedFlight?.segments || []),
+        segments: mapSegments(
+          (selectedFlight?.segments || []).map((s: any) => ({
+            ...s,
+            pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
+              ? selectedFlight.pieces
+              : (s?.pieces || 1),
+          }))
+        ),
         class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 1,
@@ -332,6 +348,7 @@ export default function EditResponseForm({
       flightNumber: segment.flightNumber || '',
       airline: segment?.airline?.id || '',
       luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+      pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 1),
       from: {
         airport: segment?.from?.airport?.id || null,
         city: segment?.from?.city?.id || '',
@@ -423,6 +440,9 @@ export default function EditResponseForm({
           segments: mapSegments(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'economy',
           luggage: updatedFlight?.luggage || 0,
+          pieces: typeof updatedFlight?.pieces === 'number'
+            ? updatedFlight.pieces
+            : (updatedFlight?.segments?.[0]?.pieces || 1),
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
