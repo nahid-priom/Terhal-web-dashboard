@@ -551,6 +551,15 @@ export default function RequestDetails({
                                   {flight?.segments[0]?.luggageKG}
                                 </div>
                               </div>
+                              <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
+                              <div>
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.pieces")}
+                                </div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {flight?.segments[0]?.pieces || 1}
+                                </div>
+                              </div>
                             </div>
                           </div>
 

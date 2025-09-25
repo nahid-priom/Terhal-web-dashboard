@@ -501,6 +501,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       segments: mapSegments(processedSegments),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
+      pieces: (selectedFlight as any)?.pieces || 1,
     };
     const flighToShow = {
       flightType,
@@ -508,6 +509,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       segments: selectedFlight?.segments || [],
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
+      pieces: (selectedFlight as any)?.pieces || 1,
     }
 
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
