@@ -138,14 +138,16 @@ const SelectOption = <T,>({
                     </div>
                   )}
 
-                  {filteredOptions.map(option => (
-                    <SelectItem
-                      key={String(option[valueKey])}
-                      value={String(option[valueKey])}
-                    >
-                      {displayValue(option)}
-                    </SelectItem>
-                  ))}
+                  <div className="max-h-60 overflow-y-auto overscroll-contain">
+                    {filteredOptions.map(option => (
+                      <SelectItem
+                        key={String(option[valueKey])}
+                        value={String(option[valueKey])}
+                      >
+                        {displayValue(option)}
+                      </SelectItem>
+                    ))}
+                  </div>
                 </SelectContent>
               </Select>
             </FormControl>
