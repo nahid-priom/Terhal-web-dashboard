@@ -599,6 +599,15 @@ export default function CreateOfferForm(props: any) {
         delete data.servicesIncluded.hotel;
       }
 
+      // Ensure flight-level pieces and luggage are present and numeric
+      if (Array.isArray(data?.servicesIncluded?.flights)) {
+        data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
+          ...flight,
+          pieces: typeof flight?.pieces === 'number' ? flight.pieces : (parseInt(flight?.pieces) || 1),
+          luggage: typeof flight?.luggage === 'number' ? flight.luggage : (parseInt(flight?.luggage) || 0),
+        }));
+      }
+
       // Normalize categories to array of string IDs (guard against any objects)
       if (Array.isArray(data.categories)) {
         data.categories = data.categories
