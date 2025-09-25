@@ -45,7 +45,8 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
       fixedAmount: 0,
       minimumPurchaseAmount: 0,
       maximumDiscountAmount: 0,
-      expiresAt: new Date(),
+      // Avoid defaulting to today; let the fetched discount set this value
+      expiresAt: undefined as unknown as Date,
       maxUsage: 0
     },
   });
@@ -103,7 +104,6 @@ export default function EditDiscountForm({ discountId, locale }: EditDiscountFor
     }
   }, [discount, form]);
 
-  console.log(form.getValues());
   if (!discount) {
     return <div>Loading...</div>;
   }
