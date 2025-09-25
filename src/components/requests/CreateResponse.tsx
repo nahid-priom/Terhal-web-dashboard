@@ -343,7 +343,7 @@ export default function CreateResponse({
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
-        class: selectedFlight?.class || "Economic",
+        class: selectedFlight?.class || "economy",
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 1,
       }

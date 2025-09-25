@@ -121,10 +121,10 @@ export default function AmadeusAirlineCard({
             <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.flight_type')}:</span>
             <span className="text-xs text-[#5D5D5D] uppercase">
               <div className="text-sm font-medium text-[#353535]">
-                {data?.class === "economic"
-                  ? `${t("components.table.fields.economic")}`
-                  : data?.class === "premium_economic"
-                    ? `${t("components.table.fields.premium_economic")}`
+                {data?.class === "economy"
+                  ? `${t("components.table.fields.economy")}`
+                  : data?.class === "premium_economy"
+                    ? `${t("components.table.fields.premium_economy")}`
                     : data?.class === "business"
                       ? `${t("components.table.fields.business")}`
                       : data?.class === "first_class"

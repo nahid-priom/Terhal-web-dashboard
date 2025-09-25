@@ -296,7 +296,7 @@ export default function EditResponseForm({
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(selectedFlight?.segments || []),
-          class: selectedFlight?.class || 'Economic',
+          class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
           pieces: (selectedFlight as any)?.pieces || 1,
         }
@@ -309,7 +309,7 @@ export default function EditResponseForm({
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(selectedFlight?.segments || []),
-        class: selectedFlight?.class || 'Economic',
+        class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 1,
       });
@@ -364,7 +364,7 @@ export default function EditResponseForm({
         luggage
       } as any; // Use type assertion to avoid TypeScript error
       if (flights[index]) {
-        flights[index].class = flights[index].class || 'economic';
+        flights[index].class = flights[index].class || 'economy';
       }
     }
 
@@ -413,7 +413,7 @@ export default function EditResponseForm({
               hour: segment?.to?.hour || "",
             },
             durationMinutes: segment.durationMinutes || 0,
-            class: updatedFlight?.class || 'economic',
+            class: updatedFlight?.class || 'economy',
           }));
 
         // Update only the departure flight
@@ -421,7 +421,7 @@ export default function EditResponseForm({
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
-          class: updatedFlight?.class || 'economic',
+          class: updatedFlight?.class || 'economy',
           luggage: updatedFlight?.luggage || 0,
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
@@ -839,7 +839,7 @@ export default function EditResponseForm({
                     flights={amadeusFlights}
                     flightLoading={flightLoading}
                     onFlightSelect={(flight: any) => handleFlightSave(flight)}
-                    initialClass={flights[editingFlightIndex]?.class || 'economic'}
+                    initialClass={flights[editingFlightIndex]?.class || 'economy'}
                     initialLuggage={
                       (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
                     }

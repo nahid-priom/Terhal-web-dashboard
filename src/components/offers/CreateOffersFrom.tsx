@@ -257,7 +257,7 @@ export default function CreateOfferForm(props: any) {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
-      class: selectedFlight?.class || 'Economic',
+      class: selectedFlight?.class || 'economy',
       luggage: luggageCount,
       pieces: selectedFlight?.pieces || 1,
     };
