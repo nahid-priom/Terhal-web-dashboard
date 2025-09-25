@@ -108,7 +108,7 @@ export const FlightSection = ({
                     flights={amadeusFlights}
                     flightLoading={flightLoading}
                     onFlightSelect={handleFlightSave}
-                    initialClass={flights[editingFlightIndex]?.class || 'economic'}
+                    initialClass={flights[editingFlightIndex]?.class || 'economy'}
                     initialLuggage={
                         (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
                     }

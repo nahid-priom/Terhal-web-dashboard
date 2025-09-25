@@ -31,7 +31,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   flights,
   flightLoading,
   onFlightSelect,
-  initialClass = 'economic',
+  initialClass = 'economy',
   initialSelectedFlight = null,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
@@ -221,8 +221,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
-                      <SelectItem value="economic">{t('components.table.fields.economic')}</SelectItem>
-                      <SelectItem value="premium_economic">{t('components.table.fields.premium_economic')}</SelectItem>
+                      <SelectItem value="economy">{t('components.table.fields.economy')}</SelectItem>
+                      <SelectItem value="premium_economy">{t('components.table.fields.premium_economy')}</SelectItem>
                       <SelectItem value="business">{t('components.table.fields.business')}</SelectItem>
                       <SelectItem value="first_class">{t('components.table.fields.first_class')}</SelectItem>
                     </SelectContent>

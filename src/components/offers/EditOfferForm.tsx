@@ -338,7 +338,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         luggage
       } as any;
       if (flights[index]) {
-        flights[index].class = flights[index].class || 'economic';
+        flights[index].class = flights[index].class || 'economy';
       }
     }
 
@@ -499,14 +499,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
-      class: selectedFlight?.class || 'Economic',
+      class: selectedFlight?.class || 'economy',
       luggage: luggageCount,
     };
     const flighToShow = {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: selectedFlight?.segments || [],
-      class: selectedFlight?.class || 'Economic',
+      class: selectedFlight?.class || 'economy',
       luggage: luggageCount,
     }
 
@@ -1268,7 +1268,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   flights={amadeusFlights}
                   flightLoading={flightLoading}
                   onFlightSelect={handleFlightSave}
-                  initialClass={flights[editingFlightIndex]?.class || 'economic'}
+                  initialClass={flights[editingFlightIndex]?.class || 'economy'}
                   initialLuggage={
                     (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
                   }

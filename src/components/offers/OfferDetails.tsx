@@ -519,10 +519,10 @@ export default function OfferDetails({
                                 {t("components.table.fields.flight_type")}
                               </div>
                               <div className="text-sm font-medium text-[#353535]">
-                                {flight?.class === "economic"
-                                  ? `${t("components.table.fields.economic")}`
-                                  : flight?.class === "premium_economic"
-                                    ? `${t("components.table.fields.premium_economic")}`
+                                {flight?.class === "economy"
+                                  ? `${t("components.table.fields.economy")}`
+                                  : flight?.class === "premium_economy"
+                                    ? `${t("components.table.fields.premium_economy")}`
                                     : flight?.class === "business"
                                       ? `${t("components.table.fields.business")}`
                                       : flight?.class === "first_class"
