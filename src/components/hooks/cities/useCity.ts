@@ -2,19 +2,49 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import Cities, { type ICity, type ICreateCityPayload, type ICityResp } from '@/apis/cities';
+import Cities, { type ICreateCityPayload, type ICityResp, type IGetCityListResp } from '@/apis/cities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import axiosInstance from '@/libs/axiosInstance';
-import { extractData } from '@/utils/apiUtils';
 
 const citiesApi = new Cities(axiosInstance);
 
-export function useCitiesList(search?: string) {
-  return useQuery<ICity[], Error>({
-    queryKey: ['cities', search],
+interface UseCitiesOptions {
+  page?: number;
+  take?: number;
+  searchTerm?: string;
+  all?: boolean;
+  sortBy?: string;
+  order?: 'ASC' | 'DESC';
+}
+
+export function useCitiesList({
+  page = 1,
+  take = 10,
+  searchTerm = '',
+  all = false,
+  sortBy,
+  order = 'ASC',
+}: UseCitiesOptions = {}) {
+  return useQuery<
+    IGetCityListResp,
+    Error,
+    IGetCityListResp,
+    readonly [string, number, number, string, boolean, string?, string?]
+  >({
+    queryKey: ['cities', page, take, searchTerm, all, sortBy, order] as const,
     queryFn: async () => {
-      const resp = await citiesApi.getCityList(search);
-      return extractData<ICity[]>(resp);
+      const body: any = {
+        pagination: { page, take, all },
+        filters: [],
+        sort: sortBy ? { sortBy, order } : undefined,
+      };
+
+      if (searchTerm) {
+        body.searchTerm = searchTerm;
+      }
+
+      const resp = await citiesApi.getCitiesList(body);
+      return resp.data;
     },
     staleTime: 0,
     retry: 3,

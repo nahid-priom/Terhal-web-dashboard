@@ -6,9 +6,9 @@ const countriesApi = new Countries(axiosInstance);
 
 export function useCountriesList() {
   return useQuery<ICountry[], Error>({
-    queryKey: ['countries'],
+    queryKey: ['countries', 'all'],
     queryFn: async () => {
-      const resp = await countriesApi.getCountriesList();
+      const resp = await countriesApi.getCountriesList({ all: true });
       const body = resp.data as any;
       if (Array.isArray(body)) return body as ICountry[];
       if (Array.isArray(body?.data)) return body.data as ICountry[];

@@ -14,7 +14,14 @@ export default class Countries {
     this.axiosInstance = axiosInstance;
   }
 
-  async getCountriesList() {
-    return this.axiosInstance.get<ICountry[]>('/location/countries');
+  async getCountriesList(params?: { all?: boolean; page?: number; take?: number; search?: string }) {
+    const query = new URLSearchParams();
+    if (params?.all) query.set('all', 'true');
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.take) query.set('take', String(params.take));
+    if (params?.search) query.set('search', params.search);
+    const qs = query.toString();
+    const url = qs ? `/location/countries?${qs}` : '/location/countries';
+    return this.axiosInstance.get<ICountry[]>(url);
   }
 }
