@@ -70,6 +70,9 @@ export default function InvoiceDetails({
   const paymentMethodKey = invoice?.paymentMethod != null
     ? String(invoice.paymentMethod).replace(/\s+/g, "_").toUpperCase()
     : null;
+  const isCreditCardRail =
+    invoice?.walletRail != null &&
+    String(invoice.walletRail).toUpperCase() === 'CREDIT_CARD';
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -136,9 +139,23 @@ export default function InvoiceDetails({
                   {t("components.table.fields.paymentMethod")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {paymentMethodKey
-                    ? t(`common.paymentMethods.${paymentMethodKey as 'KNET' | 'CREDIT_CARD' | 'VISA' | 'MASTERCARD' | 'AMEX' | 'APPLE_PAY' | 'GOOGLE_PAY'}`)
-                    : String(invoice?.paymentMethod ?? '-')}
+                  {paymentMethodKey ? (
+                    <>
+                      {t(
+                        `common.paymentMethods.${paymentMethodKey as
+                        | 'KNET'
+                        | 'CREDIT_CARD'
+                        | 'VISA'
+                        | 'MASTERCARD'
+                        | 'AMEX'
+                        | 'APPLE_PAY'
+                        | 'GOOGLE_PAY'}`,
+                      )}
+                      {isCreditCardRail && ` (${t('common.walletRail')})`}
+                    </>
+                  ) : (
+                    String(invoice?.paymentMethod ?? '-')
+                  )}
                 </p>
               </div>
             </div>
