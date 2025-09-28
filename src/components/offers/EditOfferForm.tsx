@@ -24,7 +24,8 @@ import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import { Form } from '../common/form';
+import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
+import { Checkbox } from '../common/checkbox';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
@@ -58,6 +59,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [images, setImages] = useState<string[]>(offer?.images ?? []);
   const [imagesId, setImagesId] = useState<string[]>(offer?.imagesId ?? []);
   const flights = offer?.servicesIncluded?.flights || [];
+  const hasReturnFlight = Array.isArray(flights) && flights.some((f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return'));
   const [fromCityLabel, setFromCityLabel] = useState<string>(offer?.from?.label || '');
   const [toCityLabel, setToCityLabel] = useState<string>(offer?.to?.label || '');
 
@@ -148,6 +150,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       to: offer?.to?.id,
       fromCode: offer?.from?.code,
       toCode: offer?.to?.code,
+      roundTrip: offer?.offerType === 'flightOnly' ? hasReturnFlight : true,
       startDate: offer?.startDate,
       endDate: offer?.endDate,
       agency: offer?.agency.id,
@@ -758,7 +761,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   useEffect(() => {
     if (isHotelModalOpen && (hotelSelectionReset || searchedHotels.length === 0)) {
-      const searchId = `${toCityLabel}_${dateFormatter(form.watch('startDate'))}_${dateFormatter(form.watch('endDate'))}`;
+      const start = form.watch('startDate');
+      const end = form.watch('endDate');
+      if (!start || !end) return;
+      const searchId = `${toCityLabel}_${dateFormatter(start)}_${dateFormatter(end)}`;
 
       if (searchIdRef.current !== searchId) {
         searchIdRef.current = searchId;
@@ -1098,6 +1104,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
+              {t('components.table.fields.package_type')}
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <div className="w-full lg:w-1/4">
+                <SelectOption
+                  form={form}
+                  name="offerType"
+                  label={t('components.table.fields.type_of_package')}
+                  options={packageOptions}
+                  displayValue={option => option.label}
+                  valueKey="value"
+                />
+              </div>
+            </div>
+          </div>
+
+          {form.watch('offerType') === 'flightOnly' && (
+            <div className="my-4 border-b border-t border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
+              <div className="my-2 flex items-center gap-3">
+                <FormField
+                  control={form.control}
+                  name="roundTrip"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center gap-2">
+                      <FormControl>
+                        <Checkbox
+                          checked={!!field.value}
+                          onCheckedChange={(checked) => field.onChange(checked === true)}
+                        />
+                      </FormControl>
+                      <FormLabel className="!m-0">{t('components.table.fields.round_trip')}</FormLabel>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.travel_destination')}
             </div>
             <div className="flex flex-wrap gap-4">
@@ -1128,6 +1174,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
           </div>
 
+
+
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.travel_date')}
@@ -1143,16 +1191,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   onChange={() => form.trigger('endDate')}
                 />
               </div>
-              <div className="w-full lg:w-1/4">
-                <DatePickerField
-                  label={t('components.table.fields.end_date')}
-                  name="endDate"
-                  form={form}
-                  locale={locale}
-                  minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
-                  onChange={() => form.trigger('endDate')}
-                />
-              </div>
+              {!(form.watch('offerType') === 'flightOnly' && form.watch('roundTrip') === false) && (
+                <div className="w-full lg:w-1/4">
+                  <DatePickerField
+                    label={t('components.table.fields.end_date')}
+                    name="endDate"
+                    form={form}
+                    locale={locale}
+                    minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
+                    onChange={() => form.trigger('endDate')}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -1178,23 +1228,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             />
           </div>
 
-          <div>
-            <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
-              {t('components.table.fields.package_type')}
-            </div>
-            <div className="flex flex-wrap gap-4">
-              <div className="w-full lg:w-1/4">
-                <SelectOption
-                  form={form}
-                  name="offerType"
-                  label={t('components.table.fields.type_of_package')}
-                  options={packageOptions}
-                  displayValue={option => option.label}
-                  valueKey="value"
-                />
-              </div>
-            </div>
-          </div>
+
 
           {((form.watch('offerType') === 'hotelOnly' && (form.watch('toCode') || selectedHotel)) || (form.watch('offerType') === 'fullPackage' && form.watch('fromCode') && form.watch('toCode'))) && (
             <div>

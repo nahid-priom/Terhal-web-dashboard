@@ -21,9 +21,14 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       .min(1, v('validationMessages.mustBeGreaterThanZero'))
       .optional(),
     status: Yup.string().optional().default('active'),
+    roundTrip: Yup.boolean().optional().default(true),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
     endDate: Yup.date()
-      .required(v('validationMessages.endDateIsRequired'))
+      .when(['offerType', 'roundTrip'], {
+        is: (offerType: string, roundTrip: boolean) => offerType === 'flightOnly' && roundTrip === false,
+        then: (schema) => schema.optional(),
+        otherwise: (schema) => schema.required(v('validationMessages.endDateIsRequired')),
+      })
       .min(Yup.ref('startDate'), v('validationMessages.endDateMustBeAfterStartDate')),
     agency: Yup.string()
       .when([], {

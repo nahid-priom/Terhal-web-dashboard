@@ -153,6 +153,9 @@ export default function OfferDetails({
     ? OFFER_TYPE_LABEL_KEYS[offer.offerType as keyof typeof OFFER_TYPE_LABEL_KEYS]
     : undefined;
 
+  const isRoundTrip = (offer as any)?.roundTrip === true;
+  const showEndDate = offer?.offerType !== 'flightOnly' || isRoundTrip;
+
   return (
     <Dialog>
       <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -310,65 +313,7 @@ export default function OfferDetails({
             </div>
           </div>
 
-          <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">
-              {t("components.table.fields.travel_destination")}
-            </p>
-            <hr className="w-full bg-[#F2F4F7]" />
-            <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-              {offer?.offerType !== "hotelOnly" && (
-                <div className="w-full lg:w-1/4">
-                  <OfferInfoCard
-                    title={t("components.table.fields.from_where")}
-                    message={
-                      locale === "ar"
-                        ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
-                        : `${offer?.from?.country?.label} - ${offer?.from?.label}`
-                    }
-                  />
-                </div>
-              )}
-              <div className="w-full lg:w-1/4">
-                <OfferInfoCard
-                  title={offer?.offerType === "hotelOnly" ? "Destination" : t("components.table.fields.to_where")}
-                  message={
-                    locale === "ar"
-                      ? `${offer?.to?.country?.labelAr} - ${offer?.to?.labelAr}`
-                      : `${offer?.to?.country?.label} - ${offer?.to?.label}`
-                  }
-                />
-              </div>
-            </div>
-          </div>
 
-          <div className="mb-4 w-full space-y-4">
-            <p className="text-[16px] font-medium">
-              {t("components.table.fields.travel_date")}
-            </p>
-            <hr className="w-full bg-[#F2F4F7]" />
-            <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
-              <div className="w-full lg:w-1/4">
-                <OfferInfoCard
-                  title={t("components.table.fields.start_date")}
-                  message={dateWithMonthFormatterLocale(
-                    (offer?.startDate ??
-                      new Date().toString()) as unknown as Date,
-                    locale
-                  )}
-                />
-              </div>
-              <div className="w-full lg:w-1/4">
-                <OfferInfoCard
-                  title={t("components.table.fields.end_date")}
-                  message={dateWithMonthFormatterLocale(
-                    (offer?.endDate ??
-                      new Date().toString()) as unknown as Date,
-                    locale
-                  )}
-                />
-              </div>
-            </div>
-          </div>
 
           <div className="mb-4 w-full space-y-4">
             <p className="text-[16px] font-medium">
@@ -424,6 +369,78 @@ export default function OfferDetails({
                 title={t("components.table.fields.package")}
                 message={offerTypeLabelKey ? t(offerTypeLabelKey) : (offer?.offerType ?? '')}
               />
+            </div>
+
+            {offer?.offerType !== 'hotelOnly' && (
+              <div className="w-full lg:w-1/4">
+                <OfferInfoCard
+                  title={t("components.table.fields.round_trip")}
+                  message={isRoundTrip ? t("components.table.fields.yes") : t("components.table.fields.no")}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="mb-4 w-full space-y-4">
+            <p className="text-[16px] font-medium">
+              {t("components.table.fields.travel_destination")}
+            </p>
+            <hr className="w-full bg-[#F2F4F7]" />
+            <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+              {offer?.offerType !== "hotelOnly" && (
+                <div className="w-full lg:w-1/4">
+                  <OfferInfoCard
+                    title={t("components.table.fields.from_where")}
+                    message={
+                      locale === "ar"
+                        ? `${offer?.from?.country?.labelAr} - ${offer?.from?.labelAr}`
+                        : `${offer?.from?.country?.label} - ${offer?.from?.label}`
+                    }
+                  />
+                </div>
+              )}
+              <div className="w-full lg:w-1/4">
+                <OfferInfoCard
+                  title={offer?.offerType === "hotelOnly" ? "Destination" : t("components.table.fields.to_where")}
+                  message={
+                    locale === "ar"
+                      ? `${offer?.to?.country?.labelAr} - ${offer?.to?.labelAr}`
+                      : `${offer?.to?.country?.label} - ${offer?.to?.label}`
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-4 w-full space-y-4">
+            <p className="text-[16px] font-medium">
+              {t("components.table.fields.travel_date")}
+            </p>
+            <hr className="w-full bg-[#F2F4F7]" />
+            <div className="flex w-full flex-col items-center justify-start gap-4 lg:flex-row">
+
+              <div className="w-full lg:w-1/4">
+                <OfferInfoCard
+                  title={t("components.table.fields.start_date")}
+                  message={dateWithMonthFormatterLocale(
+                    (offer?.startDate ??
+                      new Date().toString()) as unknown as Date,
+                    locale
+                  )}
+                />
+              </div>
+              {showEndDate && (
+                <div className="w-full lg:w-1/4">
+                  <OfferInfoCard
+                    title={t("components.table.fields.end_date")}
+                    message={dateWithMonthFormatterLocale(
+                      (offer?.endDate ??
+                        new Date().toString()) as unknown as Date,
+                      locale
+                    )}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
