@@ -636,6 +636,7 @@
           "expireOn": "Expire On",
           "default_hotel_provider": "Default Hotel Provider",
           "default_flight_provider": "Default Flight Provider",
+          "roomName": "Room Name",
           "genders": {
             "all": "All",
             "male": "Male",
