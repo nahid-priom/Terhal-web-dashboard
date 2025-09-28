@@ -42,8 +42,17 @@ export function useUpdateAirline() {
       const resp = await airlinesApi.update(id, data);
       return resp.data;
     },
-    onSuccess: () => {
+    onSuccess: (updatedAirline, variables) => {
       queryClient.invalidateQueries({ queryKey: ['airlines'] });
+      if (variables?.id) {
+        queryClient.invalidateQueries({ queryKey: ['airline', variables.id] });
+        if (updatedAirline) {
+          queryClient.setQueryData(['airline', variables.id], (prev: IAirline | undefined) => ({
+            ...(prev || ({} as IAirline)),
+            ...updatedAirline,
+          }));
+        }
+      }
     },
     onError: (error: any) => {
       toast({ variant: 'error', description: error?.message});
@@ -60,8 +69,17 @@ export function useUpdateAirlineLogo() {
       const resp = await airlinesApi.updateLogo(id, { fileId });
       return resp.data;
     },
-    onSuccess: () => {
+    onSuccess: (updatedAirline, variables) => {
       queryClient.invalidateQueries({ queryKey: ['airlines'] });
+      if (variables?.id) {
+        queryClient.invalidateQueries({ queryKey: ['airline', variables.id] });
+        if (updatedAirline) {
+          queryClient.setQueryData(['airline', variables.id], (prev: IAirline | undefined) => ({
+            ...(prev || ({} as IAirline)),
+            ...updatedAirline,
+          }));
+        }
+      }
     },
     onError: (error: any) => {
       toast({ variant: 'error', description: error?.message});
