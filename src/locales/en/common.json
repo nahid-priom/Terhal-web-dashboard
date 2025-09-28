@@ -326,7 +326,7 @@
           "created_at": "Created At",
           "price": "Price",
           "visibility": "Visibility",
-          "full_package": "Full Package",
+          "full_package": "Flight + Hotel",
           "only_flight": "Flight Only",
           "only_hotel": "Hotel Only",
           "adult_price": "Adult Price",
