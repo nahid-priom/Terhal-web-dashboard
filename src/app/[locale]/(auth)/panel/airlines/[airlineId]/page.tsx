@@ -92,8 +92,7 @@ export default function AirlineDetailPage(props: AirlineDetailPageProps) {
                                             <img src={data.avatar as any} alt={data?.name || "airline"} className="h-32 w-32 rounded-full object-cover" />
                                         )}
                                         <div>
-                                            <div className="text-lg font-semibold">{data?.name}</div>
-                                            {data?.nameAr && <div className="text-sm text-muted-foreground">{data?.nameAr}</div>}
+                                            <div className="text-lg font-semibold">{locale === 'ar' ? data?.nameAr : data?.name}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -102,7 +101,7 @@ export default function AirlineDetailPage(props: AirlineDetailPageProps) {
 
                                     <AgencyInfoCard
                                         title={t("components.table.fields.code")}
-                                        message={data?.code ?? ""}
+                                        message={[data?.iataCode, data?.icaoCode].filter(Boolean).join(" / ")}
                                     />
                                     <AgencyInfoCard
                                         title={t("components.table.fields.status")}

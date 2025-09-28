@@ -5,6 +5,8 @@ export interface IAirline {
   name: string;
   nameAr?: string;
   code?: string;
+  iataCode?: string;
+  icaoCode?: string;
   isActive: boolean;
   logo?: any;
   avatar?: any;

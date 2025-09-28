@@ -93,9 +93,12 @@ export default function AirlinesTable({ locale }: AirlinesTableProps) {
                     const airline = row.original;
                     return (
                         <div className="flex items-center gap-2">
-                            <span className="font-medium">{airline?.name}</span>
-                            {airline?.nameAr && <span className="text-gray-500">/ {airline?.nameAr}</span>}
-                            {airline?.code && <span className="text-xs text-gray-400">({airline.code})</span>}
+                            <span className="font-medium">{locale === 'ar' ? airline?.nameAr : airline?.name}</span>
+                            {(airline?.iataCode || airline?.icaoCode) && (
+                                <span className="text-xs text-gray-400">
+                                    ({[airline?.iataCode, airline?.icaoCode].filter(Boolean).join(' / ')})
+                                </span>
+                            )}
                         </div>
                     );
                 },
