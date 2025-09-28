@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -12,9 +12,10 @@ import { extractData } from "@/utils/apiUtils";
 import { Header } from "@/components/common/header";
 import { Button } from "@/components/common/button";
 import { Label } from "@/components/common/label";
+import { FloatingInput } from "@/components/common/floatingInput";
 import { Camera } from "@/components/icons";
 import { useFileUpload } from "@/components/hooks/files/useUpload";
-import { useUpdateAirlineLogo } from "@/components/hooks/airlines/useAirlines";
+import { useUpdateAirline, useUpdateAirlineLogo } from "@/components/hooks/airlines/useAirlines";
 import { toast } from "@/components/hooks/common/use-toast";
 
 interface PageProps {
@@ -41,6 +42,17 @@ export default function EditAirlineLogoPage(props: PageProps) {
 
     const { uploadSingle } = useFileUpload();
     const updateLogo = useUpdateAirlineLogo();
+    const updateAirline = useUpdateAirline();
+
+    const [nameEn, setNameEn] = useState<string>("");
+    const [nameAr, setNameAr] = useState<string>("");
+
+    useEffect(() => {
+        if (data) {
+            setNameEn(data.name || "");
+            setNameAr(data.nameAr || "");
+        }
+    }, [data]);
 
     async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
         if (!e.target.files?.[0]) return;
@@ -70,8 +82,13 @@ export default function EditAirlineLogoPage(props: PageProps) {
     }
 
     async function handleSave() {
-        // Logo already saved on upload. Simply navigate back.
-        router.push(`/${locale}/panel/airlines/${airlineId}`);
+        try {
+            await updateAirline.mutateAsync({ id: airlineId, data: { name: nameEn, nameAr } });
+            router.push(`/${locale}/panel/airlines/${airlineId}`);
+        } catch (error: any) {
+            const description = error?.response?.data?.message || error?.message || "Failed to update airline.";
+            toast({ variant: "error", description });
+        }
     }
 
     return (
@@ -86,8 +103,8 @@ export default function EditAirlineLogoPage(props: PageProps) {
                             <Button variant="outline" type="button" onClick={handleCancel}>
                                 {t("common.buttons.cancel")}
                             </Button>
-                            <Button type="button" onClick={handleSave} disabled={updateLogo.isPending}>
-                                {updateLogo.isPending ? t("common.buttons.saving") : t("common.buttons.save")}
+                            <Button type="button" onClick={handleSave} disabled={updateLogo.isPending || updateAirline.isPending}>
+                                {updateLogo.isPending || updateAirline.isPending ? t("common.buttons.saving") : t("common.buttons.save")}
                             </Button>
                         </div>
                     </div>
@@ -130,6 +147,25 @@ export default function EditAirlineLogoPage(props: PageProps) {
                             </svg>
                             {t("validationMessages.formats")}
                         </div>
+
+                        <div className="grid grid-cols-1 gap-4">
+                            <FloatingInput
+                                label={t("components.table.fields.name_en")}
+                                placeholder=" "
+                                value={nameEn}
+                                onChange={(e) => setNameEn(e.target.value)}
+                                locale={locale}
+                            />
+                            <FloatingInput
+                                label={t("components.table.fields.name_ar")}
+                                placeholder=" "
+                                value={nameAr}
+                                onChange={(e) => setNameAr(e.target.value)}
+                                locale={locale}
+                            />
+                        </div>
+
+
                     </div>
                 </div>
             </div>

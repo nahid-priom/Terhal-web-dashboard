@@ -771,7 +771,7 @@
       "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
       "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)",
       "iconIsRequired": "Icon is required",
-      "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB",
+      "formats": "Formats: PNG, JPG, JPEG • Max size: 2MB",
       "atLeastOneFlightRequired": "At least one flight is required",
       "departureFlightRequired": "Departure flight is required",
       "hotelRequired": "Hotel is required",

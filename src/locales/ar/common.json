@@ -766,7 +766,7 @@
       "birthdateCannotBeInFuture": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
       "birthdateMustBeRealistic": "يجب أن يكون تاريخ الميلاد واقعيًا (ليس أكثر من 150 سنة مضت)",
       "iconIsRequired": "الرمز مطلوب",
-      "formats": "التنسيقات: SVG, PNG, JPG, JPEG • الحد الأقصى: 2MB",
+      "formats": "التنسيقات:  PNG, JPG, JPEG • الحد الأقصى: 2MB",
       "atLeastOneFlightRequired": "رحلة واحدة على الأقل مطلوبة",
       "departureFlightRequired": "رحلة المغادرة مطلوبة",
       "hotelRequired": "الفندق مطلوب",
