@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 
 import {
   Agencies,
+  Airlines,
   Banner,
   Bookings,
   Category,
@@ -145,6 +146,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       title: t("common.sidebar.settings_label"),
       url: `/${props.params.locale}/panel/settings`,
       icon: Settings,
+    },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.airlines_label"),
+      url: `/${props.params.locale}/panel/airlines`,
+      icon: Airlines,
     },
   ];
 

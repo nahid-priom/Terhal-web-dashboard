@@ -50,8 +50,14 @@ export default withSentryConfig(
                         port: "",
                         pathname: "/**",
                     },
+                    {
+                        protocol: "https",
+                        hostname: "www.logo-designer.co",
+                        port: "",
+                        pathname: "/**",
+                    },
                 ],
-                domains: ["fra1.digitaloceanspaces.com", "picsum.photos", "i.picsum.photos", "cdn.prod.website-files.com"],
+                domains: ["fra1.digitaloceanspaces.com", "picsum.photos", "i.picsum.photos", "cdn.prod.website-files.com", "www.logo-designer.co"],
             },
 
 			webpack(config) {

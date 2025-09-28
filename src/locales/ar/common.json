@@ -121,7 +121,8 @@
         "users_label": "إدارة المستخدمين",
         "categories_label": "الفئات",
         "bookings_label": "الحجوزات",
-        "cities_label": "المدن"
+        "cities_label": "المدن",
+        "airlines_label": "الخطوط الجوية"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -282,6 +283,15 @@
       },
       "bookings": {
         "title": "الحجوزات"
+      },
+      "airlines": {
+        "title": "الخطوط الجوية",
+        "edit_airline": "تعديل الخط الجوي",
+        "airline_detail": "تفاصيل الخط الجوي",
+        "logo": "الشعار",
+        "status": "الحالة",
+        "code": "الكود",
+        "name": "الاسم"
       }
     },
     "components": {

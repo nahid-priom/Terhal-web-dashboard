@@ -121,7 +121,8 @@
         "users_label": "Users Management",
         "categories_label": "Categories",
         "bookings_label": "Bookings",
-        "cities_label": "Cities"
+        "cities_label": "Cities",
+        "airlines_label": "Airlines"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -285,6 +286,15 @@
       },
       "bookings": {
         "title": "Bookings"
+      },
+      "airlines": {
+        "title": "Airlines",
+        "edit_airline": "Edit Airline",
+        "airline_detail": "Airline Detail",
+        "logo": "Logo",
+        "status": "Status",
+        "code": "Code",
+        "name": "Name"
       }
     },
     "components": {
