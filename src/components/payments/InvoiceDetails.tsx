@@ -73,6 +73,7 @@ export default function InvoiceDetails({
   const isCreditCardRail =
     invoice?.walletRail != null &&
     String(invoice.walletRail).toUpperCase() === 'CREDIT_CARD';
+  const isAppleOrGooglePay = paymentMethodKey === 'APPLE_PAY' || paymentMethodKey === 'GOOGLE_PAY';
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -152,6 +153,7 @@ export default function InvoiceDetails({
                         | 'GOOGLE_PAY'}`,
                       )}
                       {isCreditCardRail && ` (${t('common.walletRail')})`}
+                      {!isCreditCardRail && isAppleOrGooglePay && ` (${t('common.paymentMethods.KNET')})`}
                     </>
                   ) : (
                     String(invoice?.paymentMethod ?? '-')
