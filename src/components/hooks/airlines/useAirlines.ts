@@ -56,8 +56,8 @@ export function useUpdateAirlineLogo() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, formData }: { id: string; formData: FormData }) => {
-      const resp = await airlinesApi.updateLogo(id, formData);
+    mutationFn: async ({ id, fileId }: { id: string; fileId: string }) => {
+      const resp = await airlinesApi.updateLogo(id, { fileId });
       return resp.data;
     },
     onSuccess: () => {

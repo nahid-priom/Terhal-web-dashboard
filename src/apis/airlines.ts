@@ -53,10 +53,8 @@ export default class AirlinesApi {
     return this.axiosInstance.put<IAirline>(`/airlines/${id}`, payload);
   }
 
-  async updateLogo(id: string, formData: FormData) {
-    return this.axiosInstance.put<IAirline>(`/airlines/${id}/logo`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+  async updateLogo(id: string, payload: { fileId: string }) {
+    return this.axiosInstance.put<IAirline>(`/airlines/${id}/logo`, payload);
   }
 }
 
