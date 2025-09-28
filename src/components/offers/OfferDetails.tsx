@@ -53,11 +53,12 @@ export default function OfferDetails({
   });
   const { toast } = useToast();
 
+  // Use existing keys from locales to satisfy MessageKeys typing
   const OFFER_TYPE_LABEL_KEYS = {
     hotelOnly: 'components.table.fields.hotelOnly',
     flightOnly: 'components.table.fields.flightOnly',
     fullPackage: 'components.table.fields.fullPackage',
-  } as const;
+  } as const satisfies Record<string, Parameters<typeof t>[0]>;
 
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
