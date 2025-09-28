@@ -144,15 +144,15 @@
         "inactive": "غير نشط"
       },
       "paymentMethods": {
-        "KNET": "KNET",
-        "CREDIT_CARD": "CREDIT CARD",
-        "VISA": "VISA",
-        "MASTERCARD": "MASTERCARD",
-        "AMEX": "AMEX",
-        "APPLE_PAY": "APPLE PAY",
-        "GOOGLE_PAY": "GOOGLE PAY"
+        "KNET": "كي نت",
+        "CREDIT_CARD": "بطاقة ائتمان",
+        "VISA": "فيزا",
+        "MASTERCARD": "ماستركارد",
+        "AMEX": "اميكس",
+        "APPLE_PAY": "أبل باي",
+        "GOOGLE_PAY": "جوجل باي"
       },
-      "walletRail": "CREDIT CARD"
+      "walletRail": "بطاقة ائتمان"
     },
     "pages": {
       "dashboard": {

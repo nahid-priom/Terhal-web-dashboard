@@ -203,6 +203,7 @@ export interface IInvoiceDetail {
   passports: IPassport[];
   amount: number;
   paymentMethod: number;
+  walletRail?: string;
   currency: string;
   status: string;
   gateway: string;
