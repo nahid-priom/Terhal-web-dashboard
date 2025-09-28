@@ -32,7 +32,9 @@ export default function BookDetails({
   const { uploadSingle } = useFileUpload();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-
+  const paymentMethodKey = invoice?.paymentMethod != null
+    ? String(invoice.paymentMethod).replace(/\s+/g, "_").toUpperCase()
+    : null;
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingDescription, setEditingDescription] = useState("");
   const [editingFile, setEditingFile] = useState<File | null>(null);
@@ -272,7 +274,9 @@ export default function BookDetails({
                   {t("components.table.fields.paymentMethod")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.paymentMethod}
+                  {paymentMethodKey
+                    ? t(`common.paymentMethods.${paymentMethodKey as 'KNET' | 'CREDIT_CARD' | 'VISA' | 'MASTERCARD' | 'AMEX' | 'APPLE_PAY' | 'GOOGLE_PAY'}`)
+                    : String(invoice?.paymentMethod ?? '-')}
                 </p>
               </div>
             </div>

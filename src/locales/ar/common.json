@@ -142,7 +142,17 @@
         "expired": "منتهي الصلاحية",
         "active": "نشط",
         "inactive": "غير نشط"
-      }
+      },
+      "paymentMethods": {
+        "KNET": "KNET",
+        "CREDIT_CARD": "CREDIT CARD",
+        "VISA": "VISA",
+        "MASTERCARD": "MASTERCARD",
+        "AMEX": "AMEX",
+        "APPLE_PAY": "APPLE PAY",
+        "GOOGLE_PAY": "GOOGLE PAY"
+      },
+      "walletRail": "CREDIT CARD"
     },
     "pages": {
       "dashboard": {
