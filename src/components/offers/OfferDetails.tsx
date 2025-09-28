@@ -53,6 +53,13 @@ export default function OfferDetails({
   });
   const { toast } = useToast();
 
+  // Use existing keys from locales to satisfy MessageKeys typing
+  const OFFER_TYPE_LABEL_KEYS = {
+    hotelOnly: 'components.table.fields.hotelOnly',
+    flightOnly: 'components.table.fields.flightOnly',
+    fullPackage: 'components.table.fields.fullPackage',
+  } as const satisfies Record<string, Parameters<typeof t>[0]>;
+
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
   };
@@ -141,6 +148,10 @@ export default function OfferDetails({
     const storedRole = localStorage.getItem("role");
     setRole(storedRole || "agency");
   }, []);
+
+  const offerTypeLabelKey = offer?.offerType
+    ? OFFER_TYPE_LABEL_KEYS[offer.offerType as keyof typeof OFFER_TYPE_LABEL_KEYS]
+    : undefined;
 
   return (
     <Dialog>
@@ -411,7 +422,7 @@ export default function OfferDetails({
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.package")}
-                message={offer?.offerType}
+                message={offerTypeLabelKey ? t(offerTypeLabelKey) : (offer?.offerType ?? '')}
               />
             </div>
           </div>
