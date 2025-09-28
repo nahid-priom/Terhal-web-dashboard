@@ -70,11 +70,7 @@ export default function EditAirlineLogoPage(props: PageProps) {
         const uploaded = await uploadSingle(formData);
         if (!uploaded?.id) return;
 
-        const logoForm = new FormData();
-        // Backend expects multipart for logo update. Use fileId for server-side linking.
-        logoForm.append("fileId", uploaded.id);
-
-        await updateLogo.mutateAsync({ id: airlineId, formData: logoForm });
+        await updateLogo.mutateAsync({ id: airlineId, fileId: uploaded.id });
     }
 
     function handleCancel() {
