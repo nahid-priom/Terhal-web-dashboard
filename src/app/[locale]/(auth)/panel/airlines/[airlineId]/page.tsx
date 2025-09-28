@@ -49,7 +49,7 @@ export default function AirlineDetailPage(props: AirlineDetailPageProps) {
                 <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
                     <div className="my-2 flex h-fit flex-col items-center justify-between gap-4 px-[24px] lg:flex-row">
                         <p className="flex-[3] text-lg font-semibold">
-                            {locale === 'ar' ? data?.name : data?.nameAr}
+                            {locale === 'en' ? data?.name : data?.nameAr}
                         </p>
                         <div className="flex flex-row-reverse flex-wrap items-center justify-center gap-3">
 
