@@ -87,9 +87,13 @@ export default function AirlineDetailPage(props: AirlineDetailPageProps) {
                             <>
                                 <div className="rounded-[10px] border border-[D0D5DD] mb-4 p-4">
                                     <div className="flex items-center gap-4">
-                                        {data?.avatar && (
+                                        {(data?.avatar || data?.logo) && (
                                             // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={data.avatar as any} alt={data?.name || "airline"} className="h-32 w-32 rounded-full object-cover" />
+                                            <img
+                                                src={`${((data?.avatar as any) || (data?.logo as any))}${data?.updatedAt ? `?t=${encodeURIComponent(data.updatedAt)}` : ''}`}
+                                                alt={data?.name || "airline"}
+                                                className="h-32 w-32 rounded-full object-cover"
+                                            />
                                         )}
                                         <div>
                                             <div className="text-lg font-semibold">{locale === 'ar' ? data?.nameAr : data?.name}</div>
