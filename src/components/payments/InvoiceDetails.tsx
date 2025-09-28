@@ -67,6 +67,9 @@ export default function InvoiceDetails({
   const { data: invoice } = useInvoice(invoiceId);
   const { data: transactions } = useTransactions(invoiceId);
   const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+  const paymentMethodKey = invoice?.paymentMethod != null
+    ? String(invoice.paymentMethod).replace(/\s+/g, "_").toUpperCase()
+    : null;
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -133,7 +136,9 @@ export default function InvoiceDetails({
                   {t("components.table.fields.paymentMethod")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.paymentMethod}
+                  {paymentMethodKey
+                    ? t(`common.paymentMethods.${paymentMethodKey as 'KNET' | 'CREDIT_CARD' | 'VISA' | 'MASTERCARD' | 'AMEX' | 'APPLE_PAY' | 'GOOGLE_PAY'}`)
+                    : String(invoice?.paymentMethod ?? '-')}
                 </p>
               </div>
             </div>
