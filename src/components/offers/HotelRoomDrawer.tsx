@@ -317,7 +317,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                         )}
                                                     </div>
                                                     <div className="flex-1 p-3 sm:p-0">
-                                                        <h4 className="mb-2 text-lg font-medium text-[#1A1A1E]">{room.roomName}</h4>
+                                                        <h4 className="mb-2 text-base font-medium text-[#1A1A1E]">{room.roomName}</h4>
 
                                                         <div className="mb-3 flex flex-wrap gap-2">
                                                             {room.isRefundable && (
