@@ -150,7 +150,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       to: offer?.to?.id,
       fromCode: offer?.from?.code,
       toCode: offer?.to?.code,
-      roundTrip: offer?.offerType === 'flightOnly' ? hasReturnFlight : true,
+      roundTrip: offer?.offerType === 'hotelOnly' ? false : (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'flightOnly' ? hasReturnFlight : true)),
       startDate: offer?.startDate,
       endDate: offer?.endDate,
       agency: offer?.agency.id,
@@ -244,7 +244,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           toCode: currentValues.toCode || offer?.to?.code,
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
-          roundTrip: currentValues.roundTrip !== undefined ? currentValues.roundTrip : (offer?.offerType === 'flightOnly' ? hasReturnFlight : true),
+          roundTrip: currentValues.roundTrip !== undefined ? currentValues.roundTrip : (offer?.offerType === 'hotelOnly' ? false : (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'flightOnly' ? hasReturnFlight : true))),
           agency: currentValues.agency || offer?.agency.id,
           categories: (currentValues.categories && currentValues.categories.length)
             ? currentValues.categories
@@ -703,13 +703,34 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const selectedCity = cities?.to?.find(city => city.id === toCity) ||
       cities?.from?.find(city => city.id === toCity);
 
-    const cityName = selectedCity?.label || cityLabel;
-    const countryName = selectedCity?.country?.label || '';
+    // Extract city name and country name separately
+    let cityName = '';
+    let countryName = '';
+
+    if (selectedCity) {
+      cityName = selectedCity.label || '';
+      countryName = selectedCity.country?.label || '';
+    } else {
+      // Fallback: try to extract from cityLabel if it contains both city and country
+      const parts = cityLabel.split(' ');
+      if (parts.length > 1) {
+        // Assume last part is country, rest is city
+        countryName = parts[parts.length - 1] || '';
+        cityName = parts.slice(0, -1).join(' ');
+      } else {
+        cityName = cityLabel;
+      }
+    }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery) {
-      finalSearchQuery += ` - ${searchQuery}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
     }
 
     const payload = {
@@ -915,6 +936,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
       else {
         form.clearErrors('toCode');
+      }
+
+      // Set roundTrip to false when offer type is hotelOnly
+      if (values.offerType === 'hotelOnly' && values.roundTrip !== false) {
+        form.setValue('roundTrip', false);
       }
     });
 
