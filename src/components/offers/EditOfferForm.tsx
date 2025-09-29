@@ -244,6 +244,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           toCode: currentValues.toCode || offer?.to?.code,
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
+          roundTrip: currentValues.roundTrip !== undefined ? currentValues.roundTrip : (offer?.offerType === 'flightOnly' ? hasReturnFlight : true),
           agency: currentValues.agency || offer?.agency.id,
           categories: (currentValues.categories && currentValues.categories.length)
             ? currentValues.categories
@@ -831,8 +832,34 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     if (offerType === "flightOnly") {
       delete servicesIncluded.hotel;
+
+      // Check if round trip is required but return flight is missing
+      const hasReturnFlight = servicesIncluded.flights?.some((flight: any) =>
+        flight && (flight.flightType === 'inbound' || flight.flightType === 'return')
+      );
+
+      if (data.roundTrip && !hasReturnFlight) {
+        toast({
+          variant: "error",
+          description: 'Return flight is required for round trip offers.',
+        });
+        return;
+      }
     } else if (offerType === "hotelOnly") {
       delete servicesIncluded.flights;
+    } else if (offerType === "fullPackage") {
+      // Check if round trip is required but return flight is missing for full package
+      const hasReturnFlight = servicesIncluded.flights?.some((flight: any) =>
+        flight && (flight.flightType === 'inbound' || flight.flightType === 'return')
+      );
+
+      if (data.roundTrip && !hasReturnFlight) {
+        toast({
+          variant: "error",
+          description: 'Return flight is required for round trip offers.',
+        });
+        return;
+      }
     }
     // Ensure we only include valid flights with IDs
     const flightIds = servicesIncluded?.flights
@@ -1120,8 +1147,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
           </div>
 
-          {form.watch('offerType') === 'flightOnly' && (
-            <div className="my-4 border-b border-t border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
+          {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
+            <div className="my-4 border-b  border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
               <div className="my-2 flex items-center gap-3">
                 <FormField
                   control={form.control}
@@ -1282,7 +1309,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
                   <AmadeusAirlineCard key={selectedDepartureFlight?.id} data={selectedDepartureFlight} locale={locale} />
                 </div>}
-                {selectedReturnFlight && <div className="mb-3" key={selectedReturnFlight?.id}>
+                {form.watch('roundTrip') !== false && selectedReturnFlight && <div className="mb-3" key={selectedReturnFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
                     <div className="flex items-center gap-2">
                       <Return />
@@ -1343,7 +1370,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     <div className="my-3 h-px w-full bg-[#497D83]"></div>
                   )}
 
-                  {!selectedReturnFlight && (
+                  {form.watch('roundTrip') !== false && !selectedReturnFlight && (
                     <FlightSection
                       title={t('components.table.fields.return')}
                       isOpen={isReturnModalOpen}
