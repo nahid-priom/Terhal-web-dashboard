@@ -19,7 +19,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .integer()
       .min(1, v('validationMessages.mustBeGreaterThanZero'))
-      .optional(),
+      .required(v('validationMessages.quantityIsRequired')),
     status: Yup.string().optional().default('active'),
     roundTrip: Yup.boolean().optional().default(true),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
@@ -38,7 +38,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       }),
     // accept either legacy single category or new categories array
     category: Yup.string().optional(),
-    categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).optional(),
+    categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).required(v('validationMessages.categoryIsRequired')),
     from: Yup.string().optional(),
     fromCode: Yup.string()
       .when('offerType', {
