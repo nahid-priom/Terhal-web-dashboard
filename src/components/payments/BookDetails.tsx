@@ -35,6 +35,15 @@ export default function BookDetails({
   const paymentMethodKey = invoice?.paymentMethod != null
     ? String(invoice.paymentMethod).replace(/\s+/g, "_").toUpperCase()
     : null;
+  const walletRailKey = invoice?.walletRail != null
+    ? String(invoice.walletRail)
+      .trim()
+      .replace(/[^A-Za-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .toUpperCase()
+    : null;
+  const isCreditCardRail = walletRailKey === "CREDIT_CARD";
+  const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingDescription, setEditingDescription] = useState("");
   const [editingFile, setEditingFile] = useState<File | null>(null);
@@ -274,9 +283,15 @@ export default function BookDetails({
                   {t("components.table.fields.paymentMethod")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {paymentMethodKey
-                    ? t(`common.paymentMethods.${paymentMethodKey as 'KNET' | 'CREDIT_CARD' | 'VISA' | 'MASTERCARD' | 'AMEX' | 'APPLE_PAY' | 'GOOGLE_PAY'}`)
-                    : String(invoice?.paymentMethod ?? '-')}
+                  {paymentMethodKey ? (
+                    <>
+                      {t(`common.paymentMethods.${paymentMethodKey as 'KNET' | 'CREDIT_CARD' | 'VISA' | 'MASTERCARD' | 'AMEX' | 'APPLE_PAY' | 'GOOGLE_PAY'}`)}
+                      {isCreditCardRail && !isCreditCardMethod && ` (${t('common.walletRail')})`}
+                      {(paymentMethodKey === 'APPLE_PAY' || paymentMethodKey === 'GOOGLE_PAY') && !walletRailKey && ` (${t('common.paymentMethods.KNET')})`}
+                    </>
+                  ) : (
+                    String(invoice?.paymentMethod ?? '-')
+                  )}
                 </p>
               </div>
             </div>
