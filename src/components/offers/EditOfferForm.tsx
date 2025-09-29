@@ -150,7 +150,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       to: offer?.to?.id,
       fromCode: offer?.from?.code,
       toCode: offer?.to?.code,
-      roundTrip: offer?.offerType === 'hotelOnly' ? false : (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'flightOnly' ? hasReturnFlight : true)),
+      roundTrip: offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'hotelOnly' ? false : hasReturnFlight),
       startDate: offer?.startDate,
       endDate: offer?.endDate,
       agency: offer?.agency.id,
@@ -244,7 +244,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           toCode: currentValues.toCode || offer?.to?.code,
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
-          roundTrip: currentValues.roundTrip !== undefined ? currentValues.roundTrip : (offer?.offerType === 'hotelOnly' ? false : (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'flightOnly' ? hasReturnFlight : true))),
+          roundTrip: currentValues.roundTrip !== undefined ? currentValues.roundTrip : (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'hotelOnly' ? false : hasReturnFlight)),
           agency: currentValues.agency || offer?.agency.id,
           categories: (currentValues.categories && currentValues.categories.length)
             ? currentValues.categories
@@ -892,6 +892,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     if (offerType === "flightOnly") {
       delete servicesIncluded.hotel;
+
+      // For one-way flights, set endDate to null
+      if (data.roundTrip === false) {
+        data.endDate = null;
+      }
 
       // Check if round trip is required but return flight is missing
       const hasReturnFlight = servicesIncluded.flights?.some((flight: any) =>
