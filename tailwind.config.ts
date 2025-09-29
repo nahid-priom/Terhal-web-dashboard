@@ -96,6 +96,10 @@ export default {
           800: 'var(--csk-7cb-800)',
           900: 'var(--csk-7cb-900)',
         },
+        destructive: {
+          DEFAULT: '#ef4444',
+          foreground: '#ffffff',
+        },
       },
     },
   },

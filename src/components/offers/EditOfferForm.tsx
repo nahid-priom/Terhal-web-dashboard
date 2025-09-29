@@ -678,8 +678,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
-    console.log('toCityLabel---------------------------------', toCityLabel);
-    const toCity = toCityLabel;
+    const toCity = form.watch('toCode');
 
     if (!startDate || !endDate) {
       toast({
@@ -697,10 +696,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return null;
     }
 
-    // Use toCityLabel if available, otherwise use the code
+    // Get city and country information
     const cityLabel = toCityLabel || toCity;
 
-    const finalSearchQuery = searchQuery || cityLabel;
+    // Find the selected city from cities data to get country information
+    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
+      cities?.from?.find(city => city.id === toCity);
+
+    const cityName = selectedCity?.label || cityLabel;
+    const countryName = selectedCity?.country?.label || '';
+
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery) {
+      finalSearchQuery += ` - ${searchQuery}`;
+    }
 
     const payload = {
       searchQuery: finalSearchQuery,
@@ -736,7 +746,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
       return null;
     }
-  }, [form, searchHotels, toast, t, toCityLabel]);
+  }, [form, searchHotels, toast, t, toCityLabel, cities]);
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;

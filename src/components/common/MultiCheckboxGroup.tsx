@@ -4,7 +4,7 @@ import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import { Checkbox } from '@/components/common/checkbox';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/common/form';
+import { FormControl, FormField, FormItem, FormMessage } from '@/components/common/form';
 
 type MultiCheckboxGroupProps<T> = {
     form: UseFormReturn<any>;
@@ -42,7 +42,7 @@ export default function MultiCheckboxGroup<T>({
 
                 return (
                     <FormItem className={className}>
-                        {label && <FormLabel>{label}</FormLabel>}
+                        {label && <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{label}</label>}
                         <FormControl>
                             <div className="flex flex-wrap gap-3 py-2">
                                 {options.map((opt, idx) => {
