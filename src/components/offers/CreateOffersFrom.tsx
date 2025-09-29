@@ -327,9 +327,38 @@ export default function CreateOfferForm(props: any) {
       // Fallback: try to extract from cityLabel if it contains both city and country
       const parts = cityLabel.split(' ');
       if (parts.length > 1) {
-        // Assume last part is country, rest is city
-        countryName = parts[parts.length - 1];
-        cityName = parts.slice(0, -1).join(' ');
+        // For multi-word countries like "united arab emirates", "united states", etc.
+        // Check if the last 2-3 words form a common country pattern
+        const lastTwoWords = parts.slice(-2).join(' ').toLowerCase();
+        const lastThreeWords = parts.slice(-3).join(' ').toLowerCase();
+
+        // Common multi-word country patterns
+        const multiWordCountries = [
+          'united arab emirates',
+          'united states',
+          'united kingdom',
+          'south africa',
+          'new zealand',
+          'sri lanka',
+          'costa rica',
+          'dominican republic',
+          'puerto rico',
+          'el salvador',
+          'saudi arabia',
+          'united states of america'
+        ];
+
+        if (multiWordCountries.includes(lastThreeWords)) {
+          countryName = parts.slice(-3).join(' ');
+          cityName = parts.slice(0, -3).join(' ');
+        } else if (multiWordCountries.includes(lastTwoWords)) {
+          countryName = parts.slice(-2).join(' ');
+          cityName = parts.slice(0, -2).join(' ');
+        } else {
+          // Default: assume last part is country, rest is city
+          countryName = parts[parts.length - 1];
+          cityName = parts.slice(0, -1).join(' ');
+        }
       } else {
         cityName = cityLabel;
       }
