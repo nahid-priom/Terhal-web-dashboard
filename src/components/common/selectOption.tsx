@@ -25,6 +25,7 @@ interface SelectOptionProps<T> {
   onSearch?: (search: string) => void;
   onSelect?: (value: string, selectedItem: T | undefined) => void;
   onFetchAdditionalData?: (value: string, selectedItem: T | undefined) => void;
+  rules?: any;
 }
 
 const SelectOption = <T,>({
@@ -40,6 +41,7 @@ const SelectOption = <T,>({
   onSearch,
   onSelect,
   onFetchAdditionalData,
+  rules,
 }: SelectOptionProps<T>) => {
   const t = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
@@ -83,6 +85,7 @@ const SelectOption = <T,>({
       <FormField
         control={form?.control}
         name={name}
+        rules={rules}
         render={({ field }) => (
           <FormItem>
             {label && (
@@ -135,14 +138,16 @@ const SelectOption = <T,>({
                     </div>
                   )}
 
-                  {filteredOptions.map(option => (
-                    <SelectItem
-                      key={String(option[valueKey])}
-                      value={String(option[valueKey])}
-                    >
-                      {displayValue(option)}
-                    </SelectItem>
-                  ))}
+                  <div className="max-h-60 overflow-y-auto overscroll-contain">
+                    {filteredOptions.map(option => (
+                      <SelectItem
+                        key={String(option[valueKey])}
+                        value={String(option[valueKey])}
+                      >
+                        {displayValue(option)}
+                      </SelectItem>
+                    ))}
+                  </div>
                 </SelectContent>
               </Select>
             </FormControl>

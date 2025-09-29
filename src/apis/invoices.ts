@@ -141,6 +141,8 @@ export interface IPassport {
   expirationDate: string;
   fullName: string;
   passportNumber: string;
+  nationality?: string | { name?: string; label?: string };
+  issueCountry?: string | { name?: string; label?: string };
 }
 export interface IAgency {
   agencyName: string;
@@ -201,6 +203,7 @@ export interface IInvoiceDetail {
   passports: IPassport[];
   amount: number;
   paymentMethod: number;
+  walletRail?: string;
   currency: string;
   status: string;
   gateway: string;

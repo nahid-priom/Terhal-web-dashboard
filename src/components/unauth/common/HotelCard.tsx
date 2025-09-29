@@ -172,6 +172,12 @@ export default function HotelCard({
       {/* Room Information Section */}
       <div className="mt-4">
         <div className="text-base font-semibold text-[#353535] mb-2">{t("components.table.fields.room_details")}</div>
+        {data?.room?.roomName && (
+          <div className="mt-3">
+            <div className="text-sm text-gray-600 mb-1">{t("components.table.fields.roomName")}:</div>
+            <div className="text-sm">{data?.room?.roomName}</div>
+          </div>
+        )}
         {/* Bed Types */}
         {data?.room && data?.room?.bedTypes.length > 0 && (
           <div className="mt-3">

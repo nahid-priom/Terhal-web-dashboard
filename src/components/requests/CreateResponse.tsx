@@ -320,6 +320,9 @@ export default function CreateResponse({
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
         luggageKG: selectedFlight.luggage || 0,
+        pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
+          ? selectedFlight.pieces
+          : (segment?.pieces || 1),
         from: {
           airport: segment?.from?.airport?.id || null,
           city: segment?.from?.city?.id || "",
@@ -333,7 +336,7 @@ export default function CreateResponse({
           hour: segment?.to?.hour || "",
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || "",
+        class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : "",
       }));
 
     // Update only the departure flight
@@ -343,7 +346,7 @@ export default function CreateResponse({
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
-        class: selectedFlight?.class || "Economic",
+        class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 1,
       }
@@ -503,17 +506,25 @@ export default function CreateResponse({
 
     setIsHotelSearchLoading(true);
 
-    // Always include both city and country in the search query
-    const destinationQuery = request?.to?.country?.label
-      ? `${request.to.label} ${request.to.country?.label}`
-      : request.to.label;
+    // Get city and country information from request data
+    const cityName = request?.to?.label || '';
+    const countryName = request?.to?.country?.label || '';
+
+    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
+    }
 
     const payload = {
       arrival_date: dateFormatter(startDate as unknown as Date),
       departure_date: dateFormatter(endDate as unknown as Date),
-      searchQuery: searchQuery
-        ? `${searchQuery} ${request?.to?.country?.label || ''}`
-        : destinationQuery,
+      searchQuery: finalSearchQuery,
       page: page || 1,
     };
 

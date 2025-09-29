@@ -31,7 +31,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   flights,
   flightLoading,
   onFlightSelect,
-  initialClass = 'economic',
+  initialClass = 'economy',
   initialSelectedFlight = null,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
@@ -63,8 +63,14 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   // Update luggage count and pieces when selected flight changes
   useEffect(() => {
     if (selectedFlight) {
-      setLuggageCount(selectedFlight.segments[0].luggageKG);
-      setPieces(selectedFlight.pieces || 1);
+      const segmentLuggage = selectedFlight?.segments?.[0]?.luggageKG;
+      const segmentPieces = selectedFlight?.segments?.[0]?.pieces;
+      setLuggageCount(segmentLuggage ?? selectedFlight.luggage ?? null);
+      setPieces(
+        typeof selectedFlight.pieces === 'number'
+          ? selectedFlight.pieces
+          : (typeof segmentPieces === 'number' ? segmentPieces : 1)
+      );
     }
   }, [selectedFlight]);
 
@@ -77,7 +83,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         ...selectedFlight,
         class: classess,
         luggage: finalLuggageCount,
-        pieces: pieces || 1
+        pieces: typeof pieces === 'number' && pieces > 0
+          ? pieces
+          : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 1)
       };
       onFlightSelect(flightWithDetails, classess, finalLuggageCount);
       setLuggageCount(null); // Reset luggage count to null after saving
@@ -221,8 +229,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
-                      <SelectItem value="economic">{t('components.table.fields.economic')}</SelectItem>
-                      <SelectItem value="premium_economic">{t('components.table.fields.premium_economic')}</SelectItem>
+                      <SelectItem value="economy">{t('components.table.fields.economy')}</SelectItem>
+                      <SelectItem value="premium_economy">{t('components.table.fields.premium_economy')}</SelectItem>
                       <SelectItem value="business">{t('components.table.fields.business')}</SelectItem>
                       <SelectItem value="first_class">{t('components.table.fields.first_class')}</SelectItem>
                     </SelectContent>

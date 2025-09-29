@@ -9,9 +9,11 @@ import { useEffect, useState } from "react";
 
 import {
   Agencies,
+  Airlines,
   Banner,
   Bookings,
   Category,
+  City,
   Discount,
   Dollar,
   ESIM,
@@ -132,6 +134,24 @@ export function AppSidebar(props: { params: { locale: string } }) {
       title: t("common.sidebar.categories_label"),
       url: `/${props.params.locale}/panel/categories`,
       icon: Category,
+    },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.cities_label"),
+      url: `/${props.params.locale}/panel/cities`,
+      icon: City,
+    },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.settings_label"),
+      url: `/${props.params.locale}/panel/settings`,
+      icon: Settings,
+    },
+    {
+      access: ["admin"],
+      title: t("common.sidebar.airlines_label"),
+      url: `/${props.params.locale}/panel/airlines`,
+      icon: Airlines,
     },
   ];
 

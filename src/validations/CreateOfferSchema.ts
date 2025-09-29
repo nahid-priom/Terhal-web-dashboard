@@ -19,12 +19,26 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .integer()
       .min(1, v('validationMessages.mustBeGreaterThanZero'))
-      .optional(),
+      .required(v('validationMessages.quantityIsRequired')),
     status: Yup.string().optional().default('active'),
+    roundTrip: Yup.boolean().optional().default(false),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
     endDate: Yup.date()
-      .required(v('validationMessages.endDateIsRequired'))
-      .min(Yup.ref('startDate'), v('validationMessages.endDateMustBeAfterStartDate')),
+      .nullable()
+      .when(['offerType', 'roundTrip'], {
+        is: (offerType: string, roundTrip: boolean) => {
+          return offerType === 'flightOnly' && roundTrip === false;
+        },
+        then: (schema) => schema.optional(),
+        otherwise: (schema) => schema.required(v('validationMessages.endDateIsRequired')),
+      })
+      .when(['offerType', 'roundTrip'], {
+        is: (offerType: string, roundTrip: boolean) => {
+          return offerType === 'flightOnly' && roundTrip === false;
+        },
+        then: (schema) => schema.optional(),
+        otherwise: (schema) => schema.min(Yup.ref('startDate'), v('validationMessages.endDateMustBeAfterStartDate')),
+      }),
     agency: Yup.string()
       .when([], {
         is: () => role === 'admin', // Only required if role is "admin"
@@ -33,7 +47,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       }),
     // accept either legacy single category or new categories array
     category: Yup.string().optional(),
-    categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).optional(),
+    categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).required(v('validationMessages.categoryIsRequired')),
     from: Yup.string().optional(),
     fromCode: Yup.string()
       .when('offerType', {
@@ -56,6 +70,10 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
             flightId: Yup.string().optional(),
             flightNumber: Yup.string().optional(),
             class: Yup.string().optional(),
+            // Preserve luggage (kg) aggregated at flight level
+            luggage: Yup.number().optional(),
+            // Preserve number of pieces aggregated at flight level
+            pieces: Yup.number().optional(),
             carryOnIncluded: Yup.boolean().optional(),
             baggageIncluded: Yup.boolean().optional(),
             nonExchangeable: Yup.boolean().optional(),

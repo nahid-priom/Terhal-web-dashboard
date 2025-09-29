@@ -104,6 +104,7 @@ export default function EditResponseForm({
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -195,6 +196,7 @@ export default function EditResponseForm({
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -295,8 +297,15 @@ export default function EditResponseForm({
         ? {
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
-          segments: mapSegments(selectedFlight?.segments || []),
-          class: selectedFlight?.class || 'Economic',
+          segments: mapSegments(
+            (selectedFlight?.segments || []).map((s: any) => ({
+              ...s,
+              pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
+                ? selectedFlight.pieces
+                : (s?.pieces || 1),
+            }))
+          ),
+          class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
           pieces: (selectedFlight as any)?.pieces || 1,
         }
@@ -308,8 +317,15 @@ export default function EditResponseForm({
       updatedFlights.push({
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
-        segments: mapSegments(selectedFlight?.segments || []),
-        class: selectedFlight?.class || 'Economic',
+        segments: mapSegments(
+          (selectedFlight?.segments || []).map((s: any) => ({
+            ...s,
+            pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
+              ? selectedFlight.pieces
+              : (s?.pieces || 1),
+          }))
+        ),
+        class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 1,
       });
@@ -332,6 +348,7 @@ export default function EditResponseForm({
       flightNumber: segment.flightNumber || '',
       airline: segment?.airline?.id || '',
       luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
+      pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 1),
       from: {
         airport: segment?.from?.airport?.id || null,
         city: segment?.from?.city?.id || '',
@@ -364,7 +381,7 @@ export default function EditResponseForm({
         luggage
       } as any; // Use type assertion to avoid TypeScript error
       if (flights[index]) {
-        flights[index].class = flights[index].class || 'economic';
+        flights[index].class = flights[index].class || 'economy';
       }
     }
 
@@ -400,6 +417,12 @@ export default function EditResponseForm({
             flightNumber: segment.flightNumber || "",
             airline: segment?.airline?.id || "",
             luggageKG: updatedFlight?.luggage || 0,
+            pieces:
+              typeof updatedFlight?.pieces === 'number' && updatedFlight.pieces > 0
+                ? updatedFlight.pieces
+                : (typeof segment?.pieces === 'number')
+                  ? segment.pieces
+                  : (parseInt((segment as any)?.pieces) || 1),
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -413,7 +436,7 @@ export default function EditResponseForm({
               hour: segment?.to?.hour || "",
             },
             durationMinutes: segment.durationMinutes || 0,
-            class: updatedFlight?.class || 'economic',
+            class: updatedFlight?.class || 'economy',
           }));
 
         // Update only the departure flight
@@ -421,8 +444,11 @@ export default function EditResponseForm({
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
-          class: updatedFlight?.class || 'economic',
+          class: updatedFlight?.class || 'economy',
           luggage: updatedFlight?.luggage || 0,
+          pieces: typeof updatedFlight?.pieces === 'number'
+            ? updatedFlight.pieces
+            : (updatedFlight?.segments?.[0]?.pieces || 1),
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
@@ -637,14 +663,20 @@ export default function EditResponseForm({
 
     setIsHotelSearchLoading(true);
 
-    // Get the country label from the offer data
-    const countryLabel = offer?.to?.country?.label || '';
+    // Get city and country information from offer data
     const cityName = offer?.to?.label || '';
+    const countryName = offer?.to?.country?.label || '';
 
-    // Combine city name, country label and search query if provided
-    const finalSearchQuery = searchQuery
-      ? `${cityName} ${countryLabel} ${searchQuery}`
-      : `${cityName} ${countryLabel}`;
+    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
+    }
 
     const payload = {
       arrival_date: dateFormatter(offer.startDate as unknown as Date),
@@ -839,7 +871,7 @@ export default function EditResponseForm({
                     flights={amadeusFlights}
                     flightLoading={flightLoading}
                     onFlightSelect={(flight: any) => handleFlightSave(flight)}
-                    initialClass={flights[editingFlightIndex]?.class || 'economic'}
+                    initialClass={flights[editingFlightIndex]?.class || 'economy'}
                     initialLuggage={
                       (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
                     }

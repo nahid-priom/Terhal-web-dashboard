@@ -531,13 +531,15 @@ export default function RequestDetails({
                                   {t("components.table.fields.flight_type")}
                                 </div>
                                 <div className="text-sm font-medium text-[#353535]">
-                                  {flight?.class === "economic"
-                                    ? `${t("components.table.fields.economic")}`
-                                    : flight?.class === "business"
-                                      ? `${t("components.table.fields.business")}`
-                                      : flight?.class === "first_class"
-                                        ? `${t("components.table.fields.first_class")}`
-                                        : flight?.class}
+                                  {flight?.class === "economy"
+                                    ? `${t("components.table.fields.economy")}`
+                                    : flight?.class === "premium_economy"
+                                      ? `${t("components.table.fields.premium_economy")}`
+                                      : flight?.class === "business"
+                                        ? `${t("components.table.fields.business")}`
+                                        : flight?.class === "first_class"
+                                          ? `${t("components.table.fields.first_class")}`
+                                          : flight?.class}
                                 </div>
                               </div>
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
@@ -547,6 +549,15 @@ export default function RequestDetails({
                                 </div>
                                 <div className="text-sm font-medium text-[#353535]">
                                   {flight?.segments[0]?.luggageKG}
+                                </div>
+                              </div>
+                              <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
+                              <div>
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.pieces")}
+                                </div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {flight?.segments[0]?.pieces || 1}
                                 </div>
                               </div>
                             </div>

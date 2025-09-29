@@ -87,6 +87,7 @@ export interface IOfferDetail {
   totalPrice?: number;
   quantity?: number;
   flags?: string[];
+  roundTrip?: boolean;
   price: {
     id: string;
     adult: number;
@@ -98,6 +99,7 @@ export interface IOfferDetail {
     label: string;
     code: string;
     labelAr: string;
+    isActive?: boolean;
     country: {
       id: string;
       label: string;
@@ -109,6 +111,7 @@ export interface IOfferDetail {
     label: string;
     code: string;
     labelAr: string;
+    isActive?: boolean;
     country: {
       id: string;
       label: string;

@@ -35,7 +35,7 @@
         "responseToRequest": "Response to Request",
         "addFlight": "Add Flight",
         "addHotel": "Add Hotel",
-        "searchByAmadeus": "Search with Amadeus",
+        "searchByAmadeus": "Search Flights",
         "editList": "Edit List",
         "show_all_photos": "Show All Photos",
         "book_now": "Book Now",
@@ -120,7 +120,9 @@
         "notifications_label": "Notifications",
         "users_label": "Users Management",
         "categories_label": "Categories",
-        "bookings_label": "Bookings"
+        "bookings_label": "Bookings",
+        "cities_label": "Cities",
+        "airlines_label": "Airlines"
       },
       "footer": {
         "copyright": "© 2025 Company Name",
@@ -140,7 +142,17 @@
         "expired": "Expired",
         "active": "Active",
         "inactive": "Inactive"
-      }
+      },
+      "paymentMethods": {
+        "KNET": "KNET",
+        "CREDIT_CARD": "CREDIT CARD",
+        "VISA": "VISA",
+        "MASTERCARD": "MASTERCARD",
+        "AMEX": "AMEX",
+        "APPLE_PAY": "APPLE PAY",
+        "GOOGLE_PAY": "GOOGLE PAY"
+      },
+      "walletRail": "CREDIT CARD"
     },
     "pages": {
       "dashboard": {
@@ -265,6 +277,12 @@
         "edit_banner": "Edit Banner",
         "banner_detail": "Banner Detail"
       },
+      "cities": {
+        "title": "Cities",
+        "add_city": "Add City",
+        "edit_city": "Edit City",
+        "city_detail": "City Detail"
+      },
       "user": {
         "user_detail": "User Detail",
         "edit_user": "Edit User"
@@ -278,6 +296,15 @@
       },
       "bookings": {
         "title": "Bookings"
+      },
+      "airlines": {
+        "title": "Airlines",
+        "edit_airline": "Edit Airline",
+        "airline_detail": "Airline Detail",
+        "logo": "Logo",
+        "status": "Status",
+        "code": "Code",
+        "name": "Name"
       }
     },
     "components": {
@@ -299,9 +326,12 @@
           "created_at": "Created At",
           "price": "Price",
           "visibility": "Visibility",
-          "full_package": "Full Package",
+          "full_package": "Flight + Hotel",
+          "fullPackage": "Flight + Hotel",
           "only_flight": "Flight Only",
+          "flightOnly": "Flight Only",
           "only_hotel": "Hotel Only",
+          "hotelOnly": "Hotel Only",
           "adult_price": "Adult Price",
           "children_price": "Children Price",
           "infant_price": "Infant Price",
@@ -441,6 +471,7 @@
           "lastName": "Last Name",
           "birthDate": "Date Of Birth",
           "passportNumber": "Passport Number",
+          "issueCountry": "Country of Issue",
           "expirationDate": "Expiration Date",
           "paymentInfo": "Payment Info",
           "customerInfo": "Customer Info",
@@ -502,6 +533,7 @@
           "inactive": "Inactive",
           "all_images_of_hotel": "All Images of Hotel",
           "location": "Location",
+          "country": "Country",
           "room_details": "Room Details",
           "bed_types": "Bed Types",
           "see_less": "See less",
@@ -542,9 +574,9 @@
           "selected_flight": "Selected Flight",
           "selected_hotel": "Selected Hotel",
           "no_flight_found": "No Flight Found, please change your date range",
-          "economic": "Economic",
-          "premium_economic": "Premium Economic",
-          "business": "Business",
+          "economy": "Economy",
+          "premium_economy": "Premium Economy",
+          "business": "Business Class",
           "first_class": "First Class",
           "selectRoom": "Select Room",
           "comfort": "Comfort",
@@ -566,6 +598,7 @@
           "gender": "Gender",
           "nationality": "Nationality",
           "categories": "Categories",
+          "cities": "Cities",
           "new_category": "New Category",
           "icon": "Icon",
           "password": "Password",
@@ -601,6 +634,10 @@
           "bookingID": "Booking ID",
           "soldOut": "Sold Out",
           "expireOn": "Expire On",
+          "default_hotel_provider": "Default Hotel Provider",
+          "default_flight_provider": "Default Flight Provider",
+          "roomName": "Room Name",
+          "round_trip": "Round Trip",
           "genders": {
             "all": "All",
             "male": "Male",
@@ -739,7 +776,7 @@
       "birthdateCannotBeInFuture": "Birthdate cannot be in the future",
       "birthdateMustBeRealistic": "Birthdate must be realistic (not more than 150 years ago)",
       "iconIsRequired": "Icon is required",
-      "formats": "Formats: SVG, PNG, JPG, JPEG • Max size: 2MB",
+      "formats": "Formats: PNG, JPG, JPEG • Max size: 2MB",
       "atLeastOneFlightRequired": "At least one flight is required",
       "departureFlightRequired": "Departure flight is required",
       "hotelRequired": "Hotel is required",
@@ -749,7 +786,8 @@
       "genderIsRequired": "Gender is required",
       "expirationTimeIsRequired": "Expiration time is required",
       "expirationTimeMustBeAtLeast10Minutes": "Expiration time must be at least 10 minutes",
-      "expirationTimeMustBeAtMost1440Minutes": "Expiration time must be at most 1440 minutes (24 hours)"
+      "expirationTimeMustBeAtMost1440Minutes": "Expiration time must be at most 1440 minutes (24 hours)",
+      "quantityIsRequired": "Quantity is required"
     },
     "landing": {
       "titleLine1": "Travel Your Way — Packages or Custom Offers, All in One App",

@@ -35,7 +35,7 @@
         "responseToRequest": "الرد على الطلب",
         "addFlight": "إضافة رحلة",
         "addHotel": "إضافة فندق",
-        "searchByAmadeus": "البحث بواسطة أميادوس",
+        "searchByAmadeus": "البحث بواسطة",
         "editList": "تعديل القائمة",
         "show_all_photos": "عرض جميع الصور",
         "book_now": "احجز الآن",
@@ -120,7 +120,9 @@
         "notifications_label": "الإشعارات",
         "users_label": "إدارة المستخدمين",
         "categories_label": "الفئات",
-        "bookings_label": "الحجوزات"
+        "bookings_label": "الحجوزات",
+        "cities_label": "المدن",
+        "airlines_label": "الخطوط الجوية"
       },
       "footer": {
         "copyright": "© 2025 اسم الشركة",
@@ -140,7 +142,17 @@
         "expired": "منتهي الصلاحية",
         "active": "نشط",
         "inactive": "غير نشط"
-      }
+      },
+      "paymentMethods": {
+        "KNET": "كي نت",
+        "CREDIT_CARD": "بطاقة ائتمان",
+        "VISA": "فيزا",
+        "MASTERCARD": "ماستركارد",
+        "AMEX": "اميكس",
+        "APPLE_PAY": "أبل باي",
+        "GOOGLE_PAY": "جوجل باي"
+      },
+      "walletRail": "بطاقة ائتمان"
     },
     "pages": {
       "dashboard": {
@@ -263,6 +275,12 @@
         "edit_banner": "تعديل البانر",
         "banner_detail": "تفاصيل البانر"
       },
+      "cities": {
+        "title": "المدن",
+        "add_city": "إضافة مدينة",
+        "edit_city": "تعديل المدينة",
+        "city_detail": "تفاصيل المدينة"
+      },
       "user": {
         "user_detail": "تفاصيل المستخدم",
         "edit_user": "تعديل المستخدم"
@@ -275,6 +293,15 @@
       },
       "bookings": {
         "title": "الحجوزات"
+      },
+      "airlines": {
+        "title": "الخطوط الجوية",
+        "edit_airline": "تعديل الخط الجوي",
+        "airline_detail": "تفاصيل الخط الجوي",
+        "logo": "الشعار",
+        "status": "الحالة",
+        "code": "الكود",
+        "name": "الاسم"
       }
     },
     "components": {
@@ -296,9 +323,12 @@
           "created_at": "تاريخ الإنشاء",
           "price": "السعر",
           "visibility": "الرؤية",
-          "full_package": "الباقة الكاملة",
+          "full_package": "رحلة + فندق",
+          "fullPackage": "رحلة + فندق",
           "only_flight": "رحلة فقط",
+          "flightOnly": "رحلة فقط",
           "only_hotel": "فندق فقط",
+          "hotelOnly": "فندق فقط",
           "adult_price": "سعر البالغين",
           "children_price": "سعر الأطفال",
           "infant_price": "سعر الرضّع",
@@ -438,6 +468,7 @@
           "lastName": "الاسم الأخير",
           "birthDate": "تاريخ الميلاد",
           "passportNumber": "رقم جواز السفر",
+          "issueCountry": "بلد الإصدار",
           "expirationDate": "تاريخ الانتهاء",
           "paymentInfo": "معلومات الدفع",
           "customerInfo": "معلومات العميل",
@@ -499,6 +530,7 @@
           "inactive": "غير نشط",
           "all_images_of_hotel": "جميع صور الفندق",
           "location": "الموقع",
+          "country": "الدولة",
           "room_details": "تفاصيل الغرفة",
           "bed_types": "أنواع الأسرة",
           "see_less": "عرض أقل",
@@ -539,10 +571,10 @@
           "selected_flight": "الرحلة المختارة",
           "selected_hotel": "الفندق المختار",
           "no_flight_found": "لا يوجد رحلات متاحة، يرجى تغيير المدة المطلوبة",
-          "economic": "درجة سياحية",
-          "premium_economic": "درجة سياحية أعلى",
-          "business": "رجال أعمال",
-          "first_class": "درجة أولى",
+          "economy": "درجة سياحية",
+          "premium_economy": "درجة سياحية ممتازة",
+          "business": "درجة رجال الأعمال",
+          "first_class": "الدرجة الأولى",
           "selectRoom": "اختر الغرفة",
           "comfort": "الراحة",
           "staff": "الموظفين",
@@ -563,6 +595,7 @@
           "gender": "الجنس",
           "nationality": "الجنسية",
           "categories": "الفئات",
+          "cities": "المدن",
           "new_category": "فئة جديدة",
           "icon": "الرمز",
           "password": "كلمة المرور",
@@ -598,6 +631,10 @@
           "bookingID": "رقم الحجز",
           "soldOut": "تم البيع",
           "expireOn": "تاريخ الانتهاء",
+          "default_hotel_provider": "الفندق الافتراضي",
+          "default_flight_provider": "الرحلة الافتراضية",
+          "roomName": "اسم الغرفة",
+          "round_trip": "رحلة ذهاب وعودة",
           "genders": {
             "all": "الكل",
             "male": "ذكر",
@@ -734,7 +771,7 @@
       "birthdateCannotBeInFuture": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
       "birthdateMustBeRealistic": "يجب أن يكون تاريخ الميلاد واقعيًا (ليس أكثر من 150 سنة مضت)",
       "iconIsRequired": "الرمز مطلوب",
-      "formats": "التنسيقات: SVG, PNG, JPG, JPEG • الحد الأقصى: 2MB",
+      "formats": "التنسيقات:  PNG, JPG, JPEG • الحد الأقصى: 2MB",
       "atLeastOneFlightRequired": "رحلة واحدة على الأقل مطلوبة",
       "departureFlightRequired": "رحلة المغادرة مطلوبة",
       "hotelRequired": "الفندق مطلوب",
@@ -745,7 +782,8 @@
       "expirationTimeIsRequired": "وقت الانتهاء مطلوب",
       "expirationTimeMustBeAtLeast10Minutes": "يجب أن يكون وقت الانتهاء على الأقل 10 دقيقة",
       "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)",
-      "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين"
+      "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
+      "quantityIsRequired": "الكمية مطلوبة"
     },
     "landing": {
       "titleLine1": "سافر بثقة وراحة بال مع ",

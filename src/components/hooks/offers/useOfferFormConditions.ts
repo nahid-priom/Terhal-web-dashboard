@@ -282,10 +282,14 @@ export const useOfferFormConditions = ({
   // Validation before submit
   const validateBeforeSubmit = () => {
     const offerType = form?.getValues('offerType');
+    const roundTrip = form?.getValues('roundTrip');
     const servicesIncluded = form?.getValues('servicesIncluded') || { hotel: { data: null }, flights: [] };
     const hotel = servicesIncluded?.hotel?.data;
     const flights = Array.isArray(servicesIncluded.flights) ? servicesIncluded.flights : [];
     const departureFlight = flights.find((flight: any) => flight.flightType === 'departure');
+    const returnFlight = flights.find((flight: any) => 
+      flight && (flight.flightType === 'inbound' || flight.flightType === 'return')
+    );
 
     if (offerType === 'hotelOnly') {
       if (!hotel) {
@@ -327,6 +331,15 @@ export const useOfferFormConditions = ({
         return false;
       }
 
+      // Check if round trip is required but return flight is missing
+      if (roundTrip && !returnFlight) {
+        toast({
+          variant: "error",
+          description: "Return flight is required for round trip offers",
+        });
+        return false;
+      }
+
       if (hotel) {
         toast({
           variant: "error",
@@ -358,6 +371,15 @@ export const useOfferFormConditions = ({
             variant: "error",
             description: "Departure flight is required for full package offers",
           });
+        return false;
+      }
+
+      // Check if round trip is required but return flight is missing for full package
+      if (roundTrip && !returnFlight) {
+        toast({
+          variant: "error",
+          description: "Return flight is required for round trip offers",
+        });
         return false;
       }
     }

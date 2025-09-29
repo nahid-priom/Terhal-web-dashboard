@@ -67,6 +67,19 @@ export default function InvoiceDetails({
   const { data: invoice } = useInvoice(invoiceId);
   const { data: transactions } = useTransactions(invoiceId);
   const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+  const normalizeKey = (value: unknown) => {
+    if (value == null) return null;
+    return String(value)
+      .trim()
+      .replace(/[^A-Za-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .toUpperCase();
+  };
+  const paymentMethodKey = normalizeKey(invoice?.paymentMethod);
+  const walletRailKey = normalizeKey(invoice?.walletRail);
+  const isCreditCardRail = walletRailKey === 'CREDIT_CARD';
+  // Apple/Google flags no longer used; we always show method label + optional wallet rail
+  const isCreditCardMethod = paymentMethodKey === 'CREDIT_CARD';
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -133,7 +146,24 @@ export default function InvoiceDetails({
                   {t("components.table.fields.paymentMethod")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.paymentMethod}
+                  {paymentMethodKey ? (
+                    <>
+                      {t(
+                        `common.paymentMethods.${paymentMethodKey as
+                        | 'KNET'
+                        | 'CREDIT_CARD'
+                        | 'VISA'
+                        | 'MASTERCARD'
+                        | 'AMEX'
+                        | 'APPLE_PAY'
+                        | 'GOOGLE_PAY'}`,
+                      )}
+                      {isCreditCardRail && !isCreditCardMethod && ` (${t('common.walletRail')})`}
+                      {(paymentMethodKey === 'APPLE_PAY' || paymentMethodKey === 'GOOGLE_PAY') && !walletRailKey && ` (${t('common.paymentMethods.KNET')})`}
+                    </>
+                  ) : (
+                    String(invoice?.paymentMethod ?? '-')
+                  )}
                 </p>
               </div>
             </div>

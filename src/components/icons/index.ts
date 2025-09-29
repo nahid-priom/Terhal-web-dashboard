@@ -74,3 +74,5 @@ export { default as Banner } from './svgs/gallery-import.svg';
 export { default as NotificationStatus } from './svgs/notification-status.svg';
 export { default as Category } from './svgs/element-plus.svg';
 export { default as Bookings } from './svgs/free-cancellation.svg';
+export { default as City } from './svgs/globe-location-pin.svg';
+export { default as Airlines } from './svgs/airlines.svg';

@@ -26,7 +26,8 @@ import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 
 import { Button } from '../common/button';
-import { Form } from '../common/form';
+import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
+import { Checkbox } from '../common/checkbox';
 import { useFileUpload } from '../hooks/files/useUpload';
 
 const FlightSection = dynamic(
@@ -83,15 +84,16 @@ export default function CreateOfferForm(props: any) {
     getCategories();
   }, []);
 
-  const form = useForm({
+  const form = useForm<any>({
     resolver: yupResolver(CreateOfferSchema(t, role)),
     defaultValues: {
       name: '',
       nameAr: '',
       returnHour: '0',
       hour: '0',
+      roundTrip: false,
       startDate: new Date(),
-      endDate: new Date(),
+      endDate: null,
       quantity: undefined,
       price: {
         adult: undefined,
@@ -202,7 +204,7 @@ export default function CreateOfferForm(props: any) {
           hour: segment?.to?.hour || '',
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: segment?.class || '',
+        class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : '',
       };
     });
   }, []);
@@ -257,19 +259,19 @@ export default function CreateOfferForm(props: any) {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
-      class: selectedFlight?.class || 'Economic',
+      class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
       pieces: selectedFlight?.pieces || 1,
     };
 
     // Update flights array
-    let updatedFlights;
+    let updatedFlights: any[];
     if (flightType === 'departure') {
       // For departure, replace or add at index 0
-      updatedFlights = [newFlight, ...currentFlights.filter(f => f.flightType === 'inbound')];
+      updatedFlights = [newFlight, ...currentFlights.filter((f: any) => f.flightType === 'inbound')];
     } else {
       // For inbound, keep departure flight and add/update inbound
-      const departureFlight = currentFlights.find(f => f.flightType === 'departure');
+      const departureFlight = currentFlights.find((f: any) => f.flightType === 'departure');
       updatedFlights = departureFlight ? [departureFlight, newFlight] : [newFlight];
     }
 
@@ -307,12 +309,71 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-    // Default to city label if no search query provided
+    // Get city and country information
     const cityLabel = toCityLabel || toCity;
 
-    // Use the search query as provided - the format is already handled in HotelDrawer
-    // Format expected: "City label + search term" or just the city name
-    const finalSearchQuery = searchQuery || cityLabel;
+    // Find the selected city from cities data to get country information
+    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
+      cities?.from?.find(city => city.id === toCity);
+
+    // Extract city name and country name separately
+    let cityName = '';
+    let countryName = '';
+
+    if (selectedCity) {
+      cityName = selectedCity.label || '';
+      countryName = selectedCity.country?.label || '';
+    } else {
+      // Fallback: try to extract from cityLabel if it contains both city and country
+      const parts = cityLabel.split(' ');
+      if (parts.length > 1) {
+        // For multi-word countries like "united arab emirates", "united states", etc.
+        // Check if the last 2-3 words form a common country pattern
+        const lastTwoWords = parts.slice(-2).join(' ').toLowerCase();
+        const lastThreeWords = parts.slice(-3).join(' ').toLowerCase();
+
+        // Common multi-word country patterns
+        const multiWordCountries = [
+          'united arab emirates',
+          'united states',
+          'united kingdom',
+          'south africa',
+          'new zealand',
+          'sri lanka',
+          'costa rica',
+          'dominican republic',
+          'puerto rico',
+          'el salvador',
+          'saudi arabia',
+          'united states of america'
+        ];
+
+        if (multiWordCountries.includes(lastThreeWords)) {
+          countryName = parts.slice(-3).join(' ');
+          cityName = parts.slice(0, -3).join(' ');
+        } else if (multiWordCountries.includes(lastTwoWords)) {
+          countryName = parts.slice(-2).join(' ');
+          cityName = parts.slice(0, -2).join(' ');
+        } else {
+          // Default: assume last part is country, rest is city
+          countryName = parts[parts.length - 1];
+          cityName = parts.slice(0, -1).join(' ');
+        }
+      } else {
+        cityName = cityLabel;
+      }
+    }
+
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
+    }
 
     const payload = {
       searchQuery: finalSearchQuery,
@@ -351,7 +412,7 @@ export default function CreateOfferForm(props: any) {
       }
       return null;
     }
-  }, [form, searchHotels, toast, t, toCityLabel]);
+  }, [form, searchHotels, toast, t, toCityLabel, cities]);
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
@@ -506,8 +567,8 @@ export default function CreateOfferForm(props: any) {
     if (data.offerType === 'flightOnly') {
       delete data.servicesIncluded.hotel;
       const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
+      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
       console.log('hasDepartureFlight', hasDepartureFlight);
-
 
       if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
         toast({
@@ -516,6 +577,16 @@ export default function CreateOfferForm(props: any) {
         });
         return;
       }
+
+      // Check if round trip is required but return flight is missing
+      if (data.roundTrip && !hasReturnFlight) {
+        toast({
+          variant: 'error',
+          description: 'Return flight is required for round trip offers.',
+        });
+        return;
+      }
+
       if (data.servicesIncluded?.hotel?.data) {
         toast({
           variant: 'error',
@@ -528,6 +599,7 @@ export default function CreateOfferForm(props: any) {
     if (data.offerType === 'fullPackage') {
       const hotelData = data.servicesIncluded?.hotel?.data;
       const flightsData = data.servicesIncluded?.flights && data.servicesIncluded.flights.length > 0;
+      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
 
       if (!hotelData) {
         toast({
@@ -540,6 +612,15 @@ export default function CreateOfferForm(props: any) {
         toast({
           variant: 'error',
           description: 'At least one flight is required for full-package offers.'
+        });
+        return;
+      }
+
+      // Check if round trip is required but return flight is missing
+      if (data.roundTrip && !hasReturnFlight) {
+        toast({
+          variant: 'error',
+          description: 'Return flight is required for round trip offers.',
         });
         return;
       }
@@ -597,6 +678,19 @@ export default function CreateOfferForm(props: any) {
       }
       else if (data.offerType === 'flightOnly') {
         delete data.servicesIncluded.hotel;
+        // For one-way flights, set endDate to null
+        if (data.roundTrip === false) {
+          data.endDate = null;
+        }
+      }
+
+      // Ensure flight-level pieces and luggage are present and numeric
+      if (Array.isArray(data?.servicesIncluded?.flights)) {
+        data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
+          ...flight,
+          pieces: typeof flight?.pieces === 'number' ? flight.pieces : (parseInt(flight?.pieces) || 1),
+          luggage: typeof flight?.luggage === 'number' ? flight.luggage : (parseInt(flight?.luggage) || 0),
+        }));
       }
 
       // Normalize categories to array of string IDs (guard against any objects)
@@ -637,6 +731,11 @@ export default function CreateOfferForm(props: any) {
       }
       else {
         form.clearErrors('toCode');
+      }
+
+      // Set roundTrip to false when offer type is hotelOnly
+      if (values.offerType === 'hotelOnly' && values.roundTrip !== false) {
+        form.setValue('roundTrip', false);
       }
     });
 
@@ -852,70 +951,125 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-              <div className="">
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.travel_destination')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    {form.watch('offerType') !== 'hotelOnly' && (
-                      <div className="w-full lg:w-1/4">
-                        <DestinationSelect
-                          form={form}
-                          name="fromCode"
-                          cities={cities?.from || []}
-                          locale={locale}
-                          getCities={(search: string) => getCities('from', search)}
-                          label={t('components.table.fields.from_where')}
-                          onCitySelect={(label: string) => setFromCityLabel(label)}
-                        />
-                      </div>
-                    )}
-                    <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
-                      <DestinationSelect
-                        form={form}
-                        name="toCode"
-                        cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
-                        locale={locale}
-                        getCities={(search: string) => getCities('to', search)}
-                        label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
-                        onCitySelect={(label: string) => setToCityLabel(label)}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
               <div>
                 <div
                   className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('components.table.fields.travel_date')}
+                  {t('components.table.fields.package_type')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
-                      <DatePickerField
-                        label={t('components.table.fields.start_date')}
-                        name="startDate"
+                      <SelectOption
                         form={form}
-                        locale={locale}
-                        minDate={new Date()}
-                      />
-                    </div>
-                    <div className="w-full lg:w-1/4">
-                      <DatePickerField
-                        label={t('components.table.fields.end_date')}
-                        name="endDate"
-                        form={form}
-                        locale={locale}
-                        minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
+                        name="offerType"
+                        label={t('components.table.fields.type_of_package')}
+                        options={packageOptions}
+                        displayValue={option => option.label}
+                        valueKey="value"
+                        placeholder=" "
                       />
                     </div>
                   </div>
                 </div>
               </div>
+
+              {form.watch('offerType') && (
+                <>
+                  {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
+                    <div className="my-4 border-b border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                      <div className="my-2 flex items-center gap-3">
+                        <FormField
+                          control={form.control}
+                          name="roundTrip"
+                          render={({ field }) => (
+                            <FormItem className="flex items-center gap-2">
+                              <FormControl>
+                                <Checkbox
+                                  checked={!!field.value}
+                                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                                />
+                              </FormControl>
+                              <FormLabel className="!m-0">{t('components.table.fields.round_trip')}</FormLabel>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {form.watch('offerType') && (
+                <div className="">
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('components.table.fields.travel_destination')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      {form.watch('offerType') !== 'hotelOnly' && (
+                        <div className="w-full lg:w-1/4">
+                          <DestinationSelect
+                            form={form}
+                            name="fromCode"
+                            cities={cities?.from || []}
+                            locale={locale}
+                            getCities={(search: string) => getCities('from', search)}
+                            label={t('components.table.fields.from_where')}
+                            onCitySelect={(label: string) => setFromCityLabel(label)}
+                          />
+                        </div>
+                      )}
+                      <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
+                        <DestinationSelect
+                          form={form}
+                          name="toCode"
+                          cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
+                          locale={locale}
+                          getCities={(search: string) => getCities('to', search)}
+                          label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
+                          onCitySelect={(label: string) => setToCityLabel(label)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {form.watch('offerType') && (
+                <div>
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('components.table.fields.travel_date')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/4">
+                        <DatePickerField
+                          label={t('components.table.fields.start_date')}
+                          name="startDate"
+                          form={form}
+                          locale={locale}
+                          minDate={new Date()}
+                        />
+                      </div>
+                      {!(form.watch('offerType') === 'flightOnly' && form.watch('roundTrip') === false) && (
+                        <div className="w-full lg:w-1/4">
+                          <DatePickerField
+                            label={t('components.table.fields.end_date')}
+                            name="endDate"
+                            form={form}
+                            locale={locale}
+                            minDate={form.watch('startDate') ? new Date(form.watch('startDate')) : new Date()}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <div
@@ -940,28 +1094,7 @@ export default function CreateOfferForm(props: any) {
                   onDelete={handleDelete}
                 />
               </div>
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.package_type')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <SelectOption
-                        form={form}
-                        name="offerType"
-                        label={t('components.table.fields.type_of_package')}
-                        options={packageOptions}
-                        displayValue={option => option.label}
-                        valueKey="value"
-                        placeholder=" "
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
+
 
               {((form.watch('offerType') === 'hotelOnly' && form.watch('toCode')) || (form.watch('offerType') === 'fullPackage' && form.watch('fromCode') && form.watch('toCode'))) && (
                 <div>
@@ -1015,18 +1148,20 @@ export default function CreateOfferForm(props: any) {
 
                     <div className="my-3 h-px w-full bg-[#497D83]"></div>
 
-                    <FlightSection
-                      title={t('components.table.fields.return')}
-                      isOpen={isReturnModalOpen}
-                      setIsOpen={setIsReturnModalOpen}
-                      selectedFlight={selectedReturnFlight}
-                      onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
-                      flights={amadeusReturnFlights}
-                      flightLoading={returnFlightLoading}
-                      handleSearch={returnAmadeusSearch}
-                      type="return"
-                      locale={locale}
-                    />
+                    {form.watch('roundTrip') !== false && (
+                      <FlightSection
+                        title={t('components.table.fields.return')}
+                        isOpen={isReturnModalOpen}
+                        setIsOpen={setIsReturnModalOpen}
+                        selectedFlight={selectedReturnFlight}
+                        onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
+                        flights={amadeusReturnFlights}
+                        flightLoading={returnFlightLoading}
+                        handleSearch={returnAmadeusSearch}
+                        type="return"
+                        locale={locale}
+                      />
+                    )}
                   </div>
                 </div>
               )}

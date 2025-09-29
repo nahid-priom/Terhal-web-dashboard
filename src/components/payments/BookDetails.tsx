@@ -32,7 +32,18 @@ export default function BookDetails({
   const { uploadSingle } = useFileUpload();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-
+  const paymentMethodKey = invoice?.paymentMethod != null
+    ? String(invoice.paymentMethod).replace(/\s+/g, "_").toUpperCase()
+    : null;
+  const walletRailKey = invoice?.walletRail != null
+    ? String(invoice.walletRail)
+      .trim()
+      .replace(/[^A-Za-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .toUpperCase()
+    : null;
+  const isCreditCardRail = walletRailKey === "CREDIT_CARD";
+  const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingDescription, setEditingDescription] = useState("");
   const [editingFile, setEditingFile] = useState<File | null>(null);
@@ -229,6 +240,30 @@ export default function BookDetails({
                         </p>
                       </div>
                     </div>
+                    <div className="w-full">
+                      <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                        <p className="mb-2 text-sm font-normal text-[#51525C]">
+                          {t("components.table.fields.nationality")}
+                        </p>
+                        <p className="text-base font-medium capitalize text-[#667085]">
+                          {typeof (item as any)?.nationality === "object"
+                            ? ((item as any)?.nationality?.name ?? (item as any)?.nationality?.label ?? "")
+                            : ((item as any)?.nationality ?? "")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="w-full">
+                      <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
+                        <p className="mb-2 text-sm font-normal text-[#51525C]">
+                          {t("components.table.fields.issueCountry")}
+                        </p>
+                        <p className="text-base font-medium capitalize text-[#667085]">
+                          {typeof (item as any)?.issueCountry === "object"
+                            ? ((item as any)?.issueCountry?.name ?? (item as any)?.issueCountry?.label ?? "")
+                            : ((item as any)?.issueCountry ?? "")}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </>
               );
@@ -248,7 +283,15 @@ export default function BookDetails({
                   {t("components.table.fields.paymentMethod")}
                 </p>
                 <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.paymentMethod}
+                  {paymentMethodKey ? (
+                    <>
+                      {t(`common.paymentMethods.${paymentMethodKey as 'KNET' | 'CREDIT_CARD' | 'VISA' | 'MASTERCARD' | 'AMEX' | 'APPLE_PAY' | 'GOOGLE_PAY'}`)}
+                      {isCreditCardRail && !isCreditCardMethod && ` (${t('common.walletRail')})`}
+                      {(paymentMethodKey === 'APPLE_PAY' || paymentMethodKey === 'GOOGLE_PAY') && !walletRailKey && ` (${t('common.paymentMethods.KNET')})`}
+                    </>
+                  ) : (
+                    String(invoice?.paymentMethod ?? '-')
+                  )}
                 </p>
               </div>
             </div>
