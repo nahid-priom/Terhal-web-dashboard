@@ -24,6 +24,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     roundTrip: Yup.boolean().optional().default(false),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
     endDate: Yup.date()
+      .nullable()
       .when(['offerType', 'roundTrip'], {
         is: (offerType: string, roundTrip: boolean) => {
           return offerType === 'flightOnly' && roundTrip === false;

@@ -93,7 +93,7 @@ export default function CreateOfferForm(props: any) {
       hour: '0',
       roundTrip: false,
       startDate: new Date(),
-      endDate: new Date(),
+      endDate: null,
       quantity: undefined,
       price: {
         adult: undefined,
@@ -678,6 +678,10 @@ export default function CreateOfferForm(props: any) {
       }
       else if (data.offerType === 'flightOnly') {
         delete data.servicesIncluded.hotel;
+        // For one-way flights, set endDate to null
+        if (data.roundTrip === false) {
+          data.endDate = null;
+        }
       }
 
       // Ensure flight-level pieces and luggage are present and numeric

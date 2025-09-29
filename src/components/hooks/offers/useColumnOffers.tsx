@@ -77,11 +77,15 @@ export default function useOfferColumns(locale: string) {
               {dateFormatterLocale(
                 row.original.startDate as unknown as Date,
                 locale
-              )}{" "}
-              | {" "}
-              {dateFormatterLocale(
-                row.original.endDate as unknown as Date,
-                locale
+              )}
+              {row.original.endDate && (
+                <>
+                  {" "}| {" "}
+                  {dateFormatterLocale(
+                    row.original.endDate as unknown as Date,
+                    locale
+                  )}
+                </>
               )}
             </div>
           ),
