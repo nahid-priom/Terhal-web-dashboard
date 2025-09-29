@@ -159,6 +159,7 @@ export default function InvoiceDetails({
                         | 'GOOGLE_PAY'}`,
                       )}
                       {isCreditCardRail && !isCreditCardMethod && ` (${t('common.walletRail')})`}
+                      {(paymentMethodKey === 'APPLE_PAY' || paymentMethodKey === 'GOOGLE_PAY') && !walletRailKey && ` (${t('common.paymentMethods.KNET')})`}
                     </>
                   ) : (
                     String(invoice?.paymentMethod ?? '-')
