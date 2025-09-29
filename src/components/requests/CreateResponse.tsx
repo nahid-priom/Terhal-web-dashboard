@@ -506,17 +506,25 @@ export default function CreateResponse({
 
     setIsHotelSearchLoading(true);
 
-    // Always include both city and country in the search query
-    const destinationQuery = request?.to?.country?.label
-      ? `${request.to.label} ${request.to.country?.label}`
-      : request.to.label;
+    // Get city and country information from request data
+    const cityName = request?.to?.label || '';
+    const countryName = request?.to?.country?.label || '';
+
+    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
+    }
 
     const payload = {
       arrival_date: dateFormatter(startDate as unknown as Date),
       departure_date: dateFormatter(endDate as unknown as Date),
-      searchQuery: searchQuery
-        ? `${searchQuery} ${request?.to?.country?.label || ''}`
-        : destinationQuery,
+      searchQuery: finalSearchQuery,
       page: page || 1,
     };
 
