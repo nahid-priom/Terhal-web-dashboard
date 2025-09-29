@@ -663,14 +663,20 @@ export default function EditResponseForm({
 
     setIsHotelSearchLoading(true);
 
-    // Get the country label from the offer data
-    const countryLabel = offer?.to?.country?.label || '';
+    // Get city and country information from offer data
     const cityName = offer?.to?.label || '';
+    const countryName = offer?.to?.country?.label || '';
 
-    // Combine city name, country label and search query if provided
-    const finalSearchQuery = searchQuery
-      ? `${cityName} ${countryLabel} ${searchQuery}`
-      : `${cityName} ${countryLabel}`;
+    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
+    }
 
     const payload = {
       arrival_date: dateFormatter(offer.startDate as unknown as Date),
