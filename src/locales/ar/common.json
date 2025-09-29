@@ -782,7 +782,8 @@
       "expirationTimeIsRequired": "وقت الانتهاء مطلوب",
       "expirationTimeMustBeAtLeast10Minutes": "يجب أن يكون وقت الانتهاء على الأقل 10 دقيقة",
       "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)",
-      "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين"
+      "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
+      "quantityIsRequired": "الكمية مطلوبة"
     },
     "landing": {
       "titleLine1": "سافر بثقة وراحة بال مع ",

@@ -309,12 +309,21 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-    // Default to city label if no search query provided
+    // Get city and country information
     const cityLabel = toCityLabel || toCity;
 
-    // Use the search query as provided - the format is already handled in HotelDrawer
-    // Format expected: "City label + search term" or just the city name
-    const finalSearchQuery = searchQuery || cityLabel;
+    // Find the selected city from cities data to get country information
+    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
+      cities?.from?.find(city => city.id === toCity);
+
+    const cityName = selectedCity?.label || cityLabel;
+    const countryName = selectedCity?.country?.label || '';
+
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
+    let finalSearchQuery = `${cityName} - ${countryName}`;
+    if (searchQuery) {
+      finalSearchQuery += ` - ${searchQuery}`;
+    }
 
     const payload = {
       searchQuery: finalSearchQuery,
@@ -353,7 +362,7 @@ export default function CreateOfferForm(props: any) {
       }
       return null;
     }
-  }, [form, searchHotels, toast, t, toCityLabel]);
+  }, [form, searchHotels, toast, t, toCityLabel, cities]);
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;

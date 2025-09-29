@@ -786,7 +786,8 @@
       "genderIsRequired": "Gender is required",
       "expirationTimeIsRequired": "Expiration time is required",
       "expirationTimeMustBeAtLeast10Minutes": "Expiration time must be at least 10 minutes",
-      "expirationTimeMustBeAtMost1440Minutes": "Expiration time must be at most 1440 minutes (24 hours)"
+      "expirationTimeMustBeAtMost1440Minutes": "Expiration time must be at most 1440 minutes (24 hours)",
+      "quantityIsRequired": "Quantity is required"
     },
     "landing": {
       "titleLine1": "Travel Your Way — Packages or Custom Offers, All in One App",
