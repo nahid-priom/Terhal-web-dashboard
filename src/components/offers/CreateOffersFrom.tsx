@@ -91,7 +91,7 @@ export default function CreateOfferForm(props: any) {
       nameAr: '',
       returnHour: '0',
       hour: '0',
-      roundTrip: true,
+      roundTrip: false,
       startDate: new Date(),
       endDate: new Date(),
       quantity: undefined,
@@ -316,13 +316,34 @@ export default function CreateOfferForm(props: any) {
     const selectedCity = cities?.to?.find(city => city.id === toCity) ||
       cities?.from?.find(city => city.id === toCity);
 
-    const cityName = selectedCity?.label || cityLabel;
-    const countryName = selectedCity?.country?.label || '';
+    // Extract city name and country name separately
+    let cityName = '';
+    let countryName = '';
+
+    if (selectedCity) {
+      cityName = selectedCity.label || '';
+      countryName = selectedCity.country?.label || '';
+    } else {
+      // Fallback: try to extract from cityLabel if it contains both city and country
+      const parts = cityLabel.split(' ');
+      if (parts.length > 1) {
+        // Assume last part is country, rest is city
+        countryName = parts[parts.length - 1];
+        cityName = parts.slice(0, -1).join(' ');
+      } else {
+        cityName = cityLabel;
+      }
+    }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery) {
-      finalSearchQuery += ` - ${searchQuery}`;
+    if (searchQuery && searchQuery.trim()) {
+      // Check if searchQuery already contains city and country format
+      const hasDashFormat = searchQuery.includes(' - ');
+      if (hasDashFormat) {
+        // If it already has the format, use it as is
+        finalSearchQuery = searchQuery.trim();
+      }
     }
 
     const payload = {
@@ -677,6 +698,11 @@ export default function CreateOfferForm(props: any) {
       }
       else {
         form.clearErrors('toCode');
+      }
+
+      // Set roundTrip to false when offer type is hotelOnly
+      if (values.offerType === 'hotelOnly' && values.roundTrip !== false) {
+        form.setValue('roundTrip', false);
       }
     });
 
