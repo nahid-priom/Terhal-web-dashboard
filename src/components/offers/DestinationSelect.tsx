@@ -175,7 +175,7 @@ export default function DestinationSelect({
                 >
                   <SelectValue placeholder={tCommon('common.buttons.search')} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-80 overflow-y-auto">
                   <div className="p-2">
                     <input
                       ref={searchInputRef}
