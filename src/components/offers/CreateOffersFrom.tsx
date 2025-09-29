@@ -508,8 +508,8 @@ export default function CreateOfferForm(props: any) {
     if (data.offerType === 'flightOnly') {
       delete data.servicesIncluded.hotel;
       const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
+      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
       console.log('hasDepartureFlight', hasDepartureFlight);
-
 
       if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
         toast({
@@ -518,6 +518,16 @@ export default function CreateOfferForm(props: any) {
         });
         return;
       }
+
+      // Check if round trip is required but return flight is missing
+      if (data.roundTrip && !hasReturnFlight) {
+        toast({
+          variant: 'error',
+          description: 'Return flight is required for round trip offers.',
+        });
+        return;
+      }
+
       if (data.servicesIncluded?.hotel?.data) {
         toast({
           variant: 'error',
@@ -530,6 +540,7 @@ export default function CreateOfferForm(props: any) {
     if (data.offerType === 'fullPackage') {
       const hotelData = data.servicesIncluded?.hotel?.data;
       const flightsData = data.servicesIncluded?.flights && data.servicesIncluded.flights.length > 0;
+      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
 
       if (!hotelData) {
         toast({
@@ -542,6 +553,15 @@ export default function CreateOfferForm(props: any) {
         toast({
           variant: 'error',
           description: 'At least one flight is required for full-package offers.'
+        });
+        return;
+      }
+
+      // Check if round trip is required but return flight is missing
+      if (data.roundTrip && !hasReturnFlight) {
+        toast({
+          variant: 'error',
+          description: 'Return flight is required for round trip offers.',
         });
         return;
       }
@@ -888,8 +908,8 @@ export default function CreateOfferForm(props: any) {
 
               {form.watch('offerType') && (
                 <>
-                  {form.watch('offerType') === 'flightOnly' && (
-                    <div className="my-4 border-b border-t border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                  {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
+                    <div className="my-4 border-b border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
                       <div className="my-2 flex items-center gap-3">
                         <FormField
                           control={form.control}
@@ -1060,18 +1080,20 @@ export default function CreateOfferForm(props: any) {
 
                     <div className="my-3 h-px w-full bg-[#497D83]"></div>
 
-                    <FlightSection
-                      title={t('components.table.fields.return')}
-                      isOpen={isReturnModalOpen}
-                      setIsOpen={setIsReturnModalOpen}
-                      selectedFlight={selectedReturnFlight}
-                      onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
-                      flights={amadeusReturnFlights}
-                      flightLoading={returnFlightLoading}
-                      handleSearch={returnAmadeusSearch}
-                      type="return"
-                      locale={locale}
-                    />
+                    {form.watch('roundTrip') !== false && (
+                      <FlightSection
+                        title={t('components.table.fields.return')}
+                        isOpen={isReturnModalOpen}
+                        setIsOpen={setIsReturnModalOpen}
+                        selectedFlight={selectedReturnFlight}
+                        onFlightSelect={(flight: any) => handleFlightSelection(flight, 'inbound')}
+                        flights={amadeusReturnFlights}
+                        flightLoading={returnFlightLoading}
+                        handleSearch={returnAmadeusSearch}
+                        type="return"
+                        locale={locale}
+                      />
+                    )}
                   </div>
                 </div>
               )}

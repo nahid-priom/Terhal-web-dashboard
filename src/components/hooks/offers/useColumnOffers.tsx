@@ -14,7 +14,7 @@ import {
 } from "@radix-ui/react-dropdown-menu";
 import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
 import { useUpdateOfferFlag } from "@/components/hooks/offers/useUpdateOfferFlag";
-import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { dateFormatterLocale } from "@/utils/locale-date";
 import { MoreVertical } from "lucide-react";
 
 import { useOffers } from "./useOffers";
@@ -74,12 +74,12 @@ export default function useOfferColumns(locale: string) {
           header: t("components.table.fields.date"),
           cell: ({ row }) => (
             <div>
-              {dateWithMonthFormatterLocale(
+              {dateFormatterLocale(
                 row.original.startDate as unknown as Date,
                 locale
               )}{" "}
-              -
-              {dateWithMonthFormatterLocale(
+              | {" "}
+              {dateFormatterLocale(
                 row.original.endDate as unknown as Date,
                 locale
               )}
@@ -92,7 +92,7 @@ export default function useOfferColumns(locale: string) {
           header: t("components.table.fields.created_at"),
           cell: ({ row }) => (
             <div>
-              {dateWithMonthFormatterLocale(
+              {dateFormatterLocale(
                 (row.original.createdAt ?? new Date()) as unknown as Date,
                 locale
               )}
@@ -126,6 +126,14 @@ export default function useOfferColumns(locale: string) {
               {row.original.price.adult}
               {t("common.buttons.kd")}
             </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "roundTrip",
+          header: t("components.table.fields.round_trip"),
+          cell: ({ row }) => (
+            <div>{row.original.roundTrip ? t("components.table.fields.yes") : t("components.table.fields.no")}</div>
           ),
           enableSorting: false,
         },
