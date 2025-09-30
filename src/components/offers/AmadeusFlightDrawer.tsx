@@ -39,7 +39,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
-  const [pieces, setPieces] = useState<number | null>(1);
+  const [pieces, setPieces] = useState<number | null>(0);
   const t = useTranslations('translations');
 
   // Update state when initial values change
@@ -56,7 +56,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (!isOpen) {
       setSelectedFlight(null);
       setLuggageCount(null);
-      setPieces(1);
+      setPieces(0);
     }
   }, [isOpen]);
 
@@ -69,7 +69,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       setPieces(
         typeof selectedFlight.pieces === 'number'
           ? selectedFlight.pieces
-          : (typeof segmentPieces === 'number' ? segmentPieces : 1)
+          : (typeof segmentPieces === 'number' ? segmentPieces : 0)
       );
     }
   }, [selectedFlight]);
@@ -85,11 +85,11 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         luggage: finalLuggageCount,
         pieces: typeof pieces === 'number' && pieces > 0
           ? pieces
-          : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 1)
+          : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
       };
       onFlightSelect(flightWithDetails, classess, finalLuggageCount);
       setLuggageCount(null); // Reset luggage count to null after saving
-      setPieces(1); // Reset pieces to default value of 1 after saving
+      setPieces(0); // Reset pieces to default value of 1 after saving
       onClose(false); // Close the drawer
     }
   };
@@ -257,11 +257,11 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   </label>
                   <Input
                     type="number"
-                    min={1}
+                    min={0}
                     value={pieces?.toString() ?? ''}
                     onChange={(e) => {
                       const value = parseInt(e.target.value);
-                      setPieces(value > 0 ? value : null);
+                      setPieces(value >= 0 ? value : 0);
                     }}
                     className="h-14 rtl:font-['GOTHAM']"
                   />
