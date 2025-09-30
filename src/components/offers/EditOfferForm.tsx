@@ -21,7 +21,7 @@ import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import FlightSection from '@/components/offers/FlightSection';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import { dateFormatter } from '@/utils/date';
+import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
@@ -940,6 +940,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       ...data,
       servicesIncluded: updatedServicesIncluded,
     };
+
+    // Convert dates to UTC format without timezone issues
+    if (rest.startDate) {
+      rest.startDate = dateFormatterUTC(new Date(rest.startDate));
+    }
+    if (rest.endDate) {
+      rest.endDate = dateFormatterUTC(new Date(rest.endDate));
+    }
 
     // Normalize categories to array of string IDs (guard against any objects)
     if (Array.isArray(rest.categories)) {

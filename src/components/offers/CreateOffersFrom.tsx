@@ -21,7 +21,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
-import { dateFormatter } from '@/utils/date';
+import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 
@@ -658,6 +658,14 @@ export default function CreateOfferForm(props: any) {
       data.toLabel = toLabel;
       data.fromCityCode = fromCityCode; // Keep code for flights
       data.toCityCode = toCityCode;   // Keep code for flights
+
+      // Convert dates to UTC format without timezone issues
+      if (data.startDate) {
+        data.startDate = dateFormatterUTC(new Date(data.startDate));
+      }
+      if (data.endDate) {
+        data.endDate = dateFormatterUTC(new Date(data.endDate));
+      }
 
       // Remove the original code properties as they're replaced with the ones above
       delete data.fromCode;
