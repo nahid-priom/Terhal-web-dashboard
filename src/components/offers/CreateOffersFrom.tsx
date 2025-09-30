@@ -21,8 +21,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
-import { formatDateToLocalISOString } from '@/utils/dateUtils';
-import { dateFormatterUTC } from '@/utils/date';
+import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 
@@ -378,8 +377,8 @@ export default function CreateOfferForm(props: any) {
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      arrival_date: dateFormatterUTC(new Date(startDate)),
+      departure_date: dateFormatterUTC(new Date(endDate)),
       page
     };
 
@@ -453,7 +452,7 @@ export default function CreateOfferForm(props: any) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(new Date(startDate)),
+      departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -490,7 +489,7 @@ export default function CreateOfferForm(props: any) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(new Date(startDate)),
+      departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -659,14 +658,6 @@ export default function CreateOfferForm(props: any) {
       data.toLabel = toLabel;
       data.fromCityCode = fromCityCode; // Keep code for flights
       data.toCityCode = toCityCode;   // Keep code for flights
-
-      // Convert dates to UTC format without timezone issues
-      if (data.startDate) {
-        data.startDate = dateFormatterUTC(new Date(data.startDate));
-      }
-      if (data.endDate) {
-        data.endDate = dateFormatterUTC(new Date(data.endDate));
-      }
 
       // Remove the original code properties as they're replaced with the ones above
       delete data.fromCode;

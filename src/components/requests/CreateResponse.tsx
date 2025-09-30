@@ -322,7 +322,7 @@ export default function CreateResponse({
         luggageKG: selectedFlight.luggage || 0,
         pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
           ? selectedFlight.pieces
-          : (segment?.pieces || 1),
+          : (segment?.pieces || 0),
         from: {
           airport: segment?.from?.airport?.id || null,
           city: segment?.from?.city?.id || "",
@@ -348,7 +348,7 @@ export default function CreateResponse({
         segments: mapSegments(selectedFlight?.segments || []),
         class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
         luggage: selectedFlight?.luggage || 0,
-        pieces: selectedFlight?.pieces || 1,
+        pieces: selectedFlight?.pieces || 0,
       }
     );
     if (flightType === "departure") {
@@ -395,11 +395,14 @@ export default function CreateResponse({
 
     try {
       await getFlights(new URLSearchParams(params).toString());
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching flights:", error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: "error",
-        description: "error fetching data",
+        description: errorMessage,
       });
     }
   };
@@ -432,11 +435,14 @@ export default function CreateResponse({
 
     try {
       await getReturnFlights(new URLSearchParams(params).toString());
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching flights:", error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: "error",
-        description: "error fetching data",
+        description: errorMessage,
       });
     }
   };
@@ -510,7 +516,7 @@ export default function CreateResponse({
     const cityName = request?.to?.label || '';
     const countryName = request?.to?.country?.label || '';
 
-    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
     if (searchQuery && searchQuery.trim()) {
       // Check if searchQuery already contains city and country format
@@ -518,6 +524,39 @@ export default function CreateResponse({
       if (hasDashFormat) {
         // If it already has the format, use it as is
         finalSearchQuery = searchQuery.trim();
+      } else {
+        // Check if searchQuery contains city or country names to avoid duplication
+        const searchQueryLower = searchQuery.toLowerCase().trim();
+        const cityNameLower = cityName.toLowerCase();
+        const countryNameLower = countryName.toLowerCase();
+
+        // If searchQuery contains city or country names, format it properly
+        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
+          // If it contains city/country but doesn't have proper dashes, format it
+          if (!searchQuery.includes(' - ')) {
+            // Extract hotel name by removing city and country
+            let hotelName = searchQuery.trim();
+            if (searchQueryLower.includes(cityNameLower)) {
+              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
+            }
+            if (searchQueryLower.includes(countryNameLower)) {
+              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
+            }
+            // Clean up extra spaces
+            hotelName = hotelName.replace(/\s+/g, ' ').trim();
+
+            if (hotelName) {
+              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
+            } else {
+              finalSearchQuery = `${cityName} - ${countryName}`;
+            }
+          } else {
+            finalSearchQuery = searchQuery.trim();
+          }
+        } else {
+          // If it's just a hotel name, append it to the city-country format
+          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
+        }
       }
     }
 

@@ -11,7 +11,6 @@ import { StatusFilter } from "../common/statusFilter";
 interface AgenciesTableProps {
   locale: string;
 }
-
 export default function AgenciesTable({ locale }: AgenciesTableProps) {
   const t = useTranslations("translations");
   const [pagination, setPagination] = useState({ page: 1, take: 10 });

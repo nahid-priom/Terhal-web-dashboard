@@ -14,12 +14,13 @@ export function useFlights() {
   const getFlights = async (params: string) => {
     setLoading(true);
     try {
-      const response = await flight.getFlightsList(params);
+      // Set timeout to 4 minutes (240000ms) for flight search
+      const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
       setFlights(extractedFlights);
     }
     catch (error) {
-      console.error(`Failed to fetch airports for :`, error);
+      console.error(`Failed to fetch flights:`, error);
       setFlights([]);
     }
     finally {
@@ -61,12 +62,13 @@ export function useFlights() {
   const getReturnFlights = async (params: string) => {
     setLoading(true);
     try {
-      const response = await flight.getFlightsList(params);
+
+      const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
       setReturnFlights(extractedFlights);
     }
     catch (error) {
-      console.error(`Failed to fetch airports for :`, error);
+      console.error(`Failed to fetch return flights:`, error);
     }
     finally {
       setLoading(false);

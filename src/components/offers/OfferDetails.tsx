@@ -580,7 +580,7 @@ export default function OfferDetails({
                                   {t("components.table.fields.pieces")}
                                 </div>
                                 <div className="text-sm font-medium text-[#353535]">
-                                  {flight?.segments[0]?.pieces || 1}
+                                  {flight?.segments[0]?.pieces || 0}
                                 </div>
                               </div>
                             </div>

@@ -21,7 +21,6 @@ import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import FlightSection from '@/components/offers/FlightSection';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import { dateFormatterUTC } from '@/utils/date';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
@@ -33,6 +32,7 @@ import { Departure, Edit, Return } from '../icons';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
 import HotelSection from '@/components/offers/HotelSection';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
+import { dateFormatter } from '@/utils/date';
 
 interface EditOfferFormProps {
   offerId: string;
@@ -173,13 +173,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           luggage: flight?.segments?.[0]?.luggageKG || 0,
           pieces: (typeof (flight as any)?.pieces === 'number' && (flight as any)?.pieces > 0)
             ? (flight as any)?.pieces
-            : (flight?.segments?.[0] as any)?.pieces || 1,
+            : (flight?.segments?.[0] as any)?.pieces || 0,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -264,13 +264,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
-              pieces: (flight as any)?.pieces || 1,
+              pieces: (flight as any)?.pieces || 0,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -399,7 +399,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     let params: any = {
       originLocationCode: from || '',
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(startDate as Date),
+      departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -407,13 +407,24 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
-        departureDate: formatDateToLocalISOString(endDate as Date),
+        departureDate: formatDateToLocalISOString(endDate instanceof Date ? endDate : new Date(endDate || '')),
         adults: adults.toString(),
       };
     }
 
     console.log('Calling Amadeus API with params:', params);
-    await getFlights(new URLSearchParams(params).toString());
+    try {
+      await getFlights(new URLSearchParams(params).toString());
+    } catch (error: any) {
+      console.error('Error fetching flights:', error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'Error fetching flights';
+      toast({
+        variant: 'error',
+        description: errorMessage,
+      });
+    }
   };
 
   const handleFlightSave = async (updatedFlight: any) => {
@@ -457,7 +468,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         flightNumber: segment.flightNumber || '',
         airline: airlineId,
         luggageKG: luggageKG, // Ensure luggageKG is set
-        pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 1),
+        pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 0),
         from: {
           airport: segment?.from?.airport?.id || null,
           city: fromCityId,
@@ -485,7 +496,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return {
         ...segment,
         luggageKG: luggageCount,
-        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 1,
+        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 0,
         airline: {
           id: segment.airline?.id || segment.airline || '',
           ...segment.airline
@@ -512,18 +523,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       segments: mapSegments(processedSegments),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
-      pieces: (selectedFlight as any)?.pieces || 1,
+      pieces: (selectedFlight as any)?.pieces || 0,
     };
     const flighToShow = {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: (selectedFlight?.segments || []).map((segment: any) => ({
         ...segment,
-        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 1,
+        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 0,
       })),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
-      pieces: (selectedFlight as any)?.pieces || 1,
+      pieces: (selectedFlight as any)?.pieces || 0,
     }
 
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
@@ -596,7 +607,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const params = {
       originLocationCode: from || '',
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(new Date(startDate)),
+      departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -633,7 +644,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(new Date(startDate)),
+      departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -760,13 +771,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (hasDashFormat) {
         // If it already has the format, use it as is
         finalSearchQuery = searchQuery.trim();
+      } else {
+        // Check if searchQuery contains city or country names to avoid duplication
+        const searchQueryLower = searchQuery.toLowerCase().trim();
+        const cityNameLower = cityName.toLowerCase();
+        const countryNameLower = countryName.toLowerCase();
+
+        // If searchQuery contains city or country names, format it properly
+        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
+          // If it contains city/country but doesn't have proper dashes, format it
+          if (!searchQuery.includes(' - ')) {
+            // Extract hotel name by removing city and country
+            let hotelName = searchQuery.trim();
+            if (searchQueryLower.includes(cityNameLower)) {
+              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
+            }
+            if (searchQueryLower.includes(countryNameLower)) {
+              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
+            }
+            // Clean up extra spaces
+            hotelName = hotelName.replace(/\s+/g, ' ').trim();
+
+            if (hotelName) {
+              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
+            } else {
+              finalSearchQuery = `${cityName} - ${countryName}`;
+            }
+          } else {
+            finalSearchQuery = searchQuery.trim();
+          }
+        } else {
+          // If it's just a hotel name, append it to the city-country format
+          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
+        }
       }
     }
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
+      departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
       page
     };
 
@@ -942,14 +986,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       servicesIncluded: updatedServicesIncluded,
     };
 
-    // Convert dates to UTC format without timezone issues
-    if (rest.startDate) {
-      rest.startDate = dateFormatterUTC(new Date(rest.startDate));
-    }
-    if (rest.endDate) {
-      rest.endDate = dateFormatterUTC(new Date(rest.endDate));
-    }
-
     // Normalize categories to array of string IDs (guard against any objects)
     if (Array.isArray(rest.categories)) {
       rest.categories = rest.categories
@@ -957,6 +993,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         .filter((c: string) => c);
     } else {
       rest.categories = [];
+    }
+
+    // Format dates to YYYY-MM-DD format
+    if (rest.startDate) {
+      rest.startDate = dateFormatter(rest.startDate instanceof Date ? rest.startDate : new Date(rest.startDate));
+    }
+    if (rest.endDate) {
+      rest.endDate = dateFormatter(rest.endDate instanceof Date ? rest.endDate : new Date(rest.endDate));
     }
 
     const payload = {

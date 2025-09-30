@@ -98,13 +98,13 @@ export default function EditResponseForm({
           nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
-          pieces: (flight as any)?.pieces || 1,
+          pieces: (flight as any)?.pieces || 0,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -190,13 +190,13 @@ export default function EditResponseForm({
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
-              pieces: (flight as any)?.pieces || 1,
+              pieces: (flight as any)?.pieces || 0,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -267,11 +267,14 @@ export default function EditResponseForm({
 
     try {
       await getFlights(params.toString());
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching flights:", error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: "error",
-        description: "error fetching data",
+        description: errorMessage,
       });
     }
   };
@@ -302,12 +305,12 @@ export default function EditResponseForm({
               ...s,
               pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
                 ? selectedFlight.pieces
-                : (s?.pieces || 1),
+                : (s?.pieces || 0),
             }))
           ),
           class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
-          pieces: (selectedFlight as any)?.pieces || 1,
+          pieces: (selectedFlight as any)?.pieces || 0,
         }
         : flight,
     );
@@ -322,12 +325,12 @@ export default function EditResponseForm({
             ...s,
             pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
               ? selectedFlight.pieces
-              : (s?.pieces || 1),
+              : (s?.pieces || 0),
           }))
         ),
         class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
-        pieces: selectedFlight?.pieces || 1,
+        pieces: selectedFlight?.pieces || 0,
       });
     }
 
@@ -348,7 +351,7 @@ export default function EditResponseForm({
       flightNumber: segment.flightNumber || '',
       airline: segment?.airline?.id || '',
       luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-      pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 1),
+      pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 0),
       from: {
         airport: segment?.from?.airport?.id || null,
         city: segment?.from?.city?.id || '',
@@ -422,7 +425,7 @@ export default function EditResponseForm({
                 ? updatedFlight.pieces
                 : (typeof segment?.pieces === 'number')
                   ? segment.pieces
-                  : (parseInt((segment as any)?.pieces) || 1),
+                  : (parseInt((segment as any)?.pieces) || 0),
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -448,7 +451,7 @@ export default function EditResponseForm({
           luggage: updatedFlight?.luggage || 0,
           pieces: typeof updatedFlight?.pieces === 'number'
             ? updatedFlight.pieces
-            : (updatedFlight?.segments?.[0]?.pieces || 1),
+            : (updatedFlight?.segments?.[0]?.pieces || 0),
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
@@ -667,7 +670,7 @@ export default function EditResponseForm({
     const cityName = offer?.to?.label || '';
     const countryName = offer?.to?.country?.label || '';
 
-    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
     if (searchQuery && searchQuery.trim()) {
       // Check if searchQuery already contains city and country format
@@ -675,6 +678,39 @@ export default function EditResponseForm({
       if (hasDashFormat) {
         // If it already has the format, use it as is
         finalSearchQuery = searchQuery.trim();
+      } else {
+        // Check if searchQuery contains city or country names to avoid duplication
+        const searchQueryLower = searchQuery.toLowerCase().trim();
+        const cityNameLower = cityName.toLowerCase();
+        const countryNameLower = countryName.toLowerCase();
+
+        // If searchQuery contains city or country names, format it properly
+        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
+          // If it contains city/country but doesn't have proper dashes, format it
+          if (!searchQuery.includes(' - ')) {
+            // Extract hotel name by removing city and country
+            let hotelName = searchQuery.trim();
+            if (searchQueryLower.includes(cityNameLower)) {
+              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
+            }
+            if (searchQueryLower.includes(countryNameLower)) {
+              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
+            }
+            // Clean up extra spaces
+            hotelName = hotelName.replace(/\s+/g, ' ').trim();
+
+            if (hotelName) {
+              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
+            } else {
+              finalSearchQuery = `${cityName} - ${countryName}`;
+            }
+          } else {
+            finalSearchQuery = searchQuery.trim();
+          }
+        } else {
+          // If it's just a hotel name, append it to the city-country format
+          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
+        }
       }
     }
 
