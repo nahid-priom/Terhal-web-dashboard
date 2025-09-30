@@ -870,7 +870,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const start = form.watch('startDate');
       const end = form.watch('endDate');
       if (!start || !end) return;
-      const searchId = `${toCityLabel}_${formatDateToLocalISOString(start)}_${formatDateToLocalISOString(end)}`;
+      const searchId = `${toCityLabel}_${formatDateToLocalISOString(start instanceof Date ? start : new Date(start))}_${formatDateToLocalISOString(end instanceof Date ? end : new Date(end))}`;
 
       if (searchIdRef.current !== searchId) {
         searchIdRef.current = searchId;
