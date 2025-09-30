@@ -232,11 +232,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         form.reset({
           ...currentValues,
           name: currentValues.name || offer?.name || "",
+          nameAr: currentValues.nameAr || offer?.nameAr || "",
           price: {
             adult: currentValues.price?.adult || offer?.price?.adult,
             children: currentValues.price?.children || offer?.price?.children,
             infant: currentValues.price?.infant || offer?.price?.infant,
           },
+          quantity: (currentValues as any).quantity ?? offer?.quantity,
           status: currentValues.status || offer?.status,
           from: currentValues.from || offer?.from?.id,
           to: currentValues.to || offer?.to?.id,
@@ -244,7 +246,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           toCode: currentValues.toCode || offer?.to?.code,
           startDate: currentValues.startDate || offer?.startDate,
           endDate: currentValues.endDate || offer?.endDate,
-          roundTrip: currentValues.roundTrip !== undefined ? currentValues.roundTrip : (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'hotelOnly' ? false : hasReturnFlight)),
+          roundTrip: (offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'hotelOnly' ? false : hasReturnFlight)),
           agency: currentValues.agency || offer?.agency.id,
           categories: (currentValues.categories && currentValues.categories.length)
             ? currentValues.categories
