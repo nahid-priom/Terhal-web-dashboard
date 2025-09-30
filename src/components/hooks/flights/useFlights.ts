@@ -14,12 +14,24 @@ export function useFlights() {
   const getFlights = async (params: string) => {
     setLoading(true);
     try {
-      const response = await flight.getFlightsList(params);
+      // Create a timeout promise that rejects after 5 minutes (300000ms)
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Flight search timeout - please try again'));
+        }, 300000); // 5 minutes timeout
+      });
+
+      // Race between the API call and timeout
+      const response = await Promise.race([
+        flight.getFlightsList(params),
+        timeoutPromise
+      ]) as any;
+      
       const extractedFlights = extractData<IFlight[]>(response);
       setFlights(extractedFlights);
     }
     catch (error) {
-      console.error(`Failed to fetch airports for :`, error);
+      console.error(`Failed to fetch flights:`, error);
       setFlights([]);
     }
     finally {
@@ -61,12 +73,24 @@ export function useFlights() {
   const getReturnFlights = async (params: string) => {
     setLoading(true);
     try {
-      const response = await flight.getFlightsList(params);
+      // Create a timeout promise that rejects after 5 minutes (300000ms)
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error('Flight search timeout - please try again'));
+        }, 300000); // 5 minutes timeout
+      });
+
+      // Race between the API call and timeout
+      const response = await Promise.race([
+        flight.getFlightsList(params),
+        timeoutPromise
+      ]) as any;
+      
       const extractedFlights = extractData<IFlight[]>(response);
       setReturnFlights(extractedFlights);
     }
     catch (error) {
-      console.error(`Failed to fetch airports for :`, error);
+      console.error(`Failed to fetch return flights:`, error);
     }
     finally {
       setLoading(false);

@@ -496,11 +496,14 @@ export default function CreateOfferForm(props: any) {
         description: 'flight fetched successfully',
       });
     }
-    catch (error) {
+    catch (error: any) {
       console.error('Error fetching flights:', error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: 'error',
-        description: 'error fetching data',
+        description: errorMessage,
       });
     }
   }, [form, getFlights, toast, t]);
@@ -529,11 +532,14 @@ export default function CreateOfferForm(props: any) {
     try {
       await getReturnFlights(new URLSearchParams(params).toString());
     }
-    catch (error) {
+    catch (error: any) {
       console.error('Error fetching flights:', error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: 'error',
-        description: 'error fetching data',
+        description: errorMessage,
       });
     }
   }, [form, getReturnFlights, toast, t]);

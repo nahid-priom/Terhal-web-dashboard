@@ -412,7 +412,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
 
     console.log('Calling Amadeus API with params:', params);
-    await getFlights(new URLSearchParams(params).toString());
+    try {
+      await getFlights(new URLSearchParams(params).toString());
+    } catch (error: any) {
+      console.error('Error fetching flights:', error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'Error fetching flights';
+      toast({
+        variant: 'error',
+        description: errorMessage,
+      });
+    }
   };
 
   const handleFlightSave = async (updatedFlight: any) => {
