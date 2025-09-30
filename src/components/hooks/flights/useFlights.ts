@@ -62,7 +62,7 @@ export function useFlights() {
   const getReturnFlights = async (params: string) => {
     setLoading(true);
     try {
-      // Set timeout to 4 minutes (240000ms) for return flight search
+
       const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
       setReturnFlights(extractedFlights);

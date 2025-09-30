@@ -502,6 +502,7 @@ export default function CreateOfferForm(props: any) {
     catch (error: any) {
       console.error('Error fetching flights:', error);
 
+
       // Check if it's a timeout error
       if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
         toast({
@@ -514,6 +515,7 @@ export default function CreateOfferForm(props: any) {
           description: 'Error fetching flight data. Please try again.',
         });
       }
+
     }
   }, [form, getFlights, toast, t]);
 
@@ -539,10 +541,12 @@ export default function CreateOfferForm(props: any) {
     };
 
     try {
-      // Show loading message for long return flight search
+
+     
       toast({
         variant: 'default',
         description: 'Searching for return flights... This may take up to 4 minutes.',
+
       });
 
       await getReturnFlights(new URLSearchParams(params).toString());

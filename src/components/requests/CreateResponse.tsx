@@ -395,11 +395,14 @@ export default function CreateResponse({
 
     try {
       await getFlights(new URLSearchParams(params).toString());
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching flights:", error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: "error",
-        description: "error fetching data",
+        description: errorMessage,
       });
     }
   };
@@ -432,11 +435,14 @@ export default function CreateResponse({
 
     try {
       await getReturnFlights(new URLSearchParams(params).toString());
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching flights:", error);
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: "error",
-        description: "error fetching data",
+        description: errorMessage,
       });
     }
   };
