@@ -461,7 +461,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return {
         ...segment,
         luggageKG: luggageCount,
-        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 0,
+        pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : (segment?.pieces !== undefined ? segment?.pieces : 0),
         airline: {
           id: segment.airline?.id || segment.airline || '',
           ...segment.airline
@@ -488,18 +488,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       segments: mapSegments(processedSegments),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
-      pieces: (selectedFlight as any)?.pieces || 0,
+      pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : 0,
     };
     const flighToShow = {
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: (selectedFlight?.segments || []).map((segment: any) => ({
         ...segment,
-        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 0,
+        pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : (segment?.pieces !== undefined ? segment?.pieces : 0),
       })),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
-      pieces: (selectedFlight as any)?.pieces || 0,
+      pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : 0,
     }
 
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
