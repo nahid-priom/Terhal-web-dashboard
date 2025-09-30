@@ -39,7 +39,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
-  const [pieces, setPieces] = useState<number | null>(1);
+  const [pieces, setPieces] = useState<number | null>(0);
   const t = useTranslations('translations');
 
   // Update state when initial values change
