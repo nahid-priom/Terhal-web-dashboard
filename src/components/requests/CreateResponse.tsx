@@ -389,7 +389,7 @@ export default function CreateResponse({
     const params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(startDate as unknown as Date),
+      departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
     };
 
@@ -429,7 +429,7 @@ export default function CreateResponse({
     const params: any = {
       originLocationCode: to,
       destinationLocationCode: from,
-      departureDate: formatDateToLocalISOString(startDate as unknown as Date),
+      departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
     };
 
@@ -561,8 +561,8 @@ export default function CreateResponse({
     }
 
     const payload = {
-      arrival_date: formatDateToLocalISOString(startDate as unknown as Date),
-      departure_date: formatDateToLocalISOString(endDate as unknown as Date),
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
       searchQuery: finalSearchQuery,
       page: page || 1,
     };

@@ -726,8 +726,8 @@ export default function EditResponseForm({
     }
 
     const payload = {
-      arrival_date: formatDateToLocalISOString(offer.startDate as unknown as Date),
-      departure_date: formatDateToLocalISOString(offer.endDate as unknown as Date),
+      arrival_date: formatDateToLocalISOString(new Date(offer.startDate)),
+      departure_date: formatDateToLocalISOString(new Date(offer.endDate)),
       searchQuery: finalSearchQuery,
       page: page || 1,
     };
