@@ -596,7 +596,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const params = {
       originLocationCode: from || '',
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(new Date(startDate)),
+      departureDate: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -633,7 +633,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(new Date(startDate)),
+      departureDate: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -798,8 +798,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
+      departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
       page
     };
 
@@ -986,10 +986,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     // Format dates to YYYY-MM-DD format
     if (rest.startDate) {
-      rest.startDate = dateFormatter(new Date(rest.startDate));
+      rest.startDate = dateFormatter(rest.startDate instanceof Date ? rest.startDate : new Date(rest.startDate));
     }
     if (rest.endDate) {
-      rest.endDate = dateFormatter(new Date(rest.endDate));
+      rest.endDate = dateFormatter(rest.endDate instanceof Date ? rest.endDate : new Date(rest.endDate));
     }
 
     const payload = {
