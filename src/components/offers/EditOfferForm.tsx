@@ -178,7 +178,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
+            pieces: (typeof (flight as any)?.pieces === 'number')
+              ? (flight as any)?.pieces
+              : (typeof (segment as any)?.pieces === 'number' ? (segment as any)?.pieces : 0),
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -271,7 +273,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
+                pieces: (typeof (flight as any)?.pieces === 'number'
+                  ? (flight as any)?.pieces
+                  : (typeof (segment as any)?.pieces === 'number' ? (segment as any)?.pieces : 0)),
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -486,7 +490,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return {
         ...segment,
         luggageKG: luggageCount,
-        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 0,
+        pieces: (typeof (selectedFlight as any)?.pieces === 'number')
+          ? (selectedFlight as any)?.pieces
+          : (typeof segment?.pieces === 'number' ? segment?.pieces : 0),
         airline: {
           id: segment.airline?.id || segment.airline || '',
           ...segment.airline
@@ -520,7 +526,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       flightNumber: selectedFlight?.flightNumber || '',
       segments: (selectedFlight?.segments || []).map((segment: any) => ({
         ...segment,
-        pieces: (selectedFlight as any)?.pieces || segment?.pieces || 0,
+        pieces: (typeof (selectedFlight as any)?.pieces === 'number')
+          ? (selectedFlight as any)?.pieces
+          : (typeof segment?.pieces === 'number' ? segment?.pieces : 0),
       })),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
