@@ -16,7 +16,7 @@ import { useRequest } from "@/components/hooks/requests";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
 import RequestCard from "@/components/requests/RequestCard";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
-import { dateFormatter } from "@/utils/date";
+import { dateFormatter, toUTCDate } from "@/utils/date";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import HotelSection from "@/components/offers/HotelSection";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
@@ -491,8 +491,8 @@ export default function CreateResponse({
         initialStartDate.getDate() + request.durationInDays - 1
       );
 
-      form.setValue("startDate", initialStartDate);
-      form.setValue("endDate", initialEndDate);
+      form.setValue("startDate", toUTCDate(initialStartDate));
+      form.setValue("endDate", toUTCDate(initialEndDate));
     }
   }, [isReady, request, form]);
 
