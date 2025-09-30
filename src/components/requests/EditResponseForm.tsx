@@ -667,7 +667,7 @@ export default function EditResponseForm({
     const cityName = offer?.to?.label || '';
     const countryName = offer?.to?.country?.label || '';
 
-    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
     if (searchQuery && searchQuery.trim()) {
       // Check if searchQuery already contains city and country format

@@ -510,7 +510,7 @@ export default function CreateResponse({
     const cityName = request?.to?.label || '';
     const countryName = request?.to?.country?.label || '';
 
-    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
     if (searchQuery && searchQuery.trim()) {
       // Check if searchQuery already contains city and country format
