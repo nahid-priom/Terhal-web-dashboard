@@ -490,18 +490,29 @@ export default function CreateOfferForm(props: any) {
     };
 
     try {
+      // Show loading message for long flight search
+      toast({
+        variant: 'default',
+        description: 'Searching for flights... This may take up to 4 minutes.',
+      });
+
       await getFlights(new URLSearchParams(params).toString());
-      toast({
-        variant: 'success',
-        description: 'flight fetched successfully',
-      });
     }
-    catch (error) {
+    catch (error: any) {
       console.error('Error fetching flights:', error);
-      toast({
-        variant: 'error',
-        description: 'error fetching data',
-      });
+
+      // Check if it's a timeout error
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        toast({
+          variant: 'error',
+          description: 'Flight search timed out. Please try again.',
+        });
+      } else {
+        toast({
+          variant: 'error',
+          description: 'Error fetching flight data. Please try again.',
+        });
+      }
     }
   }, [form, getFlights, toast, t]);
 
@@ -527,14 +538,29 @@ export default function CreateOfferForm(props: any) {
     };
 
     try {
+      // Show loading message for long return flight search
+      toast({
+        variant: 'default',
+        description: 'Searching for return flights... This may take up to 4 minutes.',
+      });
+
       await getReturnFlights(new URLSearchParams(params).toString());
     }
-    catch (error) {
-      console.error('Error fetching flights:', error);
-      toast({
-        variant: 'error',
-        description: 'error fetching data',
-      });
+    catch (error: any) {
+      console.error('Error fetching return flights:', error);
+
+      // Check if it's a timeout error
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        toast({
+          variant: 'error',
+          description: 'Return flight search timed out. Please try again.',
+        });
+      } else {
+        toast({
+          variant: 'error',
+          description: 'Error fetching return flight data. Please try again.',
+        });
+      }
     }
   }, [form, getReturnFlights, toast, t]);
 

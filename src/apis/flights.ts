@@ -17,8 +17,9 @@ export default class Flights {
     this.axiosInstance = axiosInstance;
   }
 
-  async getFlightsList(params?: any) {
-    return this.axiosInstance.get<IFlight[]>(`/flights?${params}`);
+  async getFlightsList(params?: any, options?: { timeout?: number }) {
+    const config = options?.timeout ? { timeout: options.timeout } : {};
+    return this.axiosInstance.get<IFlight[]>(`/flights?${params}`, config);
   }
 
   async updateFlight(id: string, payload: Partial<any>) {
