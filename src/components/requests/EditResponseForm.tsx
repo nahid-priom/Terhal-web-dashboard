@@ -675,6 +675,39 @@ export default function EditResponseForm({
       if (hasDashFormat) {
         // If it already has the format, use it as is
         finalSearchQuery = searchQuery.trim();
+      } else {
+        // Check if searchQuery contains city or country names to avoid duplication
+        const searchQueryLower = searchQuery.toLowerCase().trim();
+        const cityNameLower = cityName.toLowerCase();
+        const countryNameLower = countryName.toLowerCase();
+
+        // If searchQuery contains city or country names, format it properly
+        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
+          // If it contains city/country but doesn't have proper dashes, format it
+          if (!searchQuery.includes(' - ')) {
+            // Extract hotel name by removing city and country
+            let hotelName = searchQuery.trim();
+            if (searchQueryLower.includes(cityNameLower)) {
+              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
+            }
+            if (searchQueryLower.includes(countryNameLower)) {
+              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
+            }
+            // Clean up extra spaces
+            hotelName = hotelName.replace(/\s+/g, ' ').trim();
+
+            if (hotelName) {
+              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
+            } else {
+              finalSearchQuery = `${cityName} - ${countryName}`;
+            }
+          } else {
+            finalSearchQuery = searchQuery.trim();
+          }
+        } else {
+          // If it's just a hotel name, append it to the city-country format
+          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
+        }
       }
     }
 
