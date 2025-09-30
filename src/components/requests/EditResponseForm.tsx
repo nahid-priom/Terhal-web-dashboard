@@ -228,6 +228,7 @@ export default function EditResponseForm({
     const from = offer?.from.code;
     const to = offer?.to.code;
     const startDate = offer?.startDate;
+    const endDate = offer?.endDate;
 
     // Calculate total passengers by summing adults, children, and infants
     const adultCount = request?.travelers?.adult ?? 0;
@@ -254,7 +255,7 @@ export default function EditResponseForm({
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
-        departureDate: dateFormatter(startDate as unknown as Date),
+        departureDate: dateFormatter(endDate as unknown as Date),
         adults: totalPassengers.toString(),
       };
     }
