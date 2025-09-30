@@ -8,9 +8,10 @@ import { useToast } from '@/components/hooks/common/use-toast';
 const hotelService = new Hotels(axiosInstance);
 
 export interface HotelSearchBookingParams {
-  // Add appropriate type parameters here based on your requirements
-  // This is a placeholder, replace with actual fields needed
-  [key: string]: any;
+  searchQuery: string;
+  arrival_date: string;
+  departure_date: string;
+  page?: number;
 }
 
 export function useHotelSearchBooking() {

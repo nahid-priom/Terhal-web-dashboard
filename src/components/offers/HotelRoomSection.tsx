@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
-import { dateFormatter } from '@/utils/date';
+import { formatDateToLocalISOString } from '@/utils/dateUtils';
 
 interface HotelRoomSectionProps {
     hotelId: string;
@@ -28,8 +28,8 @@ export default function HotelRoomSection({
     const t = useTranslations('translations');
 
     // Format dates for API
-    const checkInDate = startDate ? dateFormatter(new Date(startDate)) : '';
-    const checkOutDate = endDate ? dateFormatter(new Date(endDate)) : '';
+    const checkInDate = startDate ? formatDateToLocalISOString(new Date(startDate)) : '';
+    const checkOutDate = endDate ? formatDateToLocalISOString(new Date(endDate)) : '';
 
     // Fetch rooms for the selected hotel
     const { data: roomsData, isLoading, error } = useHotelRooms(hotelId, checkInDate, checkOutDate);

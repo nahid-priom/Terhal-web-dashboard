@@ -21,6 +21,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
+import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
@@ -410,8 +411,8 @@ export default function CreateOfferForm(props: any) {
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: dateFormatter(new Date(startDate)),
-      departure_date: dateFormatter(new Date(endDate)),
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
       page
     };
 
@@ -485,26 +486,36 @@ export default function CreateOfferForm(props: any) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(new Date(startDate)),
+      departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: adults.toString(),
     };
 
     try {
-      await getFlights(new URLSearchParams(params).toString());
+      // Show loading message for long flight search
       toast({
-        variant: 'success',
-        description: 'flight fetched successfully',
+        variant: 'default',
+        description: 'Searching for flights... This may take up to 4 minutes.',
       });
+
+      await getFlights(new URLSearchParams(params).toString());
     }
     catch (error: any) {
       console.error('Error fetching flights:', error);
-      const errorMessage = error?.message?.includes('timeout')
-        ? 'Flight search is taking longer than expected. Please try again.'
-        : 'error fetching data';
-      toast({
-        variant: 'error',
-        description: errorMessage,
-      });
+
+
+      // Check if it's a timeout error
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        toast({
+          variant: 'error',
+          description: 'Flight search timed out. Please try again.',
+        });
+      } else {
+        toast({
+          variant: 'error',
+          description: 'Error fetching flight data. Please try again.',
+        });
+      }
+
     }
   }, [form, getFlights, toast, t]);
 
@@ -525,22 +536,36 @@ export default function CreateOfferForm(props: any) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(new Date(startDate)),
+      departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: adults.toString(),
     };
 
     try {
+
+     
+      toast({
+        variant: 'default',
+        description: 'Searching for return flights... This may take up to 4 minutes.',
+
+      });
+
       await getReturnFlights(new URLSearchParams(params).toString());
     }
     catch (error: any) {
-      console.error('Error fetching flights:', error);
-      const errorMessage = error?.message?.includes('timeout')
-        ? 'Flight search is taking longer than expected. Please try again.'
-        : 'error fetching data';
-      toast({
-        variant: 'error',
-        description: errorMessage,
-      });
+      console.error('Error fetching return flights:', error);
+
+      // Check if it's a timeout error
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        toast({
+          variant: 'error',
+          description: 'Return flight search timed out. Please try again.',
+        });
+      } else {
+        toast({
+          variant: 'error',
+          description: 'Error fetching return flight data. Please try again.',
+        });
+      }
     }
   }, [form, getReturnFlights, toast, t]);
 
@@ -684,6 +709,14 @@ export default function CreateOfferForm(props: any) {
     console.log('data', data);
 
     try {
+      // Format dates to YYYY-MM-DD format
+      if (data.startDate) {
+        data.startDate = dateFormatter(new Date(data.startDate));
+      }
+      if (data.endDate) {
+        data.endDate = dateFormatter(new Date(data.endDate));
+      }
+
       // Store city labels
       const fromLabel = fromCityLabel || data.fromCode;
       const toLabel = toCityLabel || data.toCode;

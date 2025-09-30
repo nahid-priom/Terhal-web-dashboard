@@ -325,7 +325,7 @@ export default function EditResponseForm({
             ...s,
             pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
               ? selectedFlight.pieces
-              : (s?.pieces || 1),
+              : (s?.pieces || 0),
           }))
         ),
         class: selectedFlight?.class || 'economy',

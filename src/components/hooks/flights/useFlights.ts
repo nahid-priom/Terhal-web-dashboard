@@ -14,19 +14,8 @@ export function useFlights() {
   const getFlights = async (params: string) => {
     setLoading(true);
     try {
-      // Create a timeout promise that rejects after 5 minutes (300000ms)
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => {
-          reject(new Error('Flight search timeout - please try again'));
-        }, 300000); // 5 minutes timeout
-      });
-
-      // Race between the API call and timeout
-      const response = await Promise.race([
-        flight.getFlightsList(params),
-        timeoutPromise
-      ]) as any;
-      
+      // Set timeout to 4 minutes (240000ms) for flight search
+      const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
       setFlights(extractedFlights);
     }
@@ -73,19 +62,8 @@ export function useFlights() {
   const getReturnFlights = async (params: string) => {
     setLoading(true);
     try {
-      // Create a timeout promise that rejects after 5 minutes (300000ms)
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => {
-          reject(new Error('Flight search timeout - please try again'));
-        }, 300000); // 5 minutes timeout
-      });
 
-      // Race between the API call and timeout
-      const response = await Promise.race([
-        flight.getFlightsList(params),
-        timeoutPromise
-      ]) as any;
-      
+      const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
       setReturnFlights(extractedFlights);
     }

@@ -21,7 +21,7 @@ import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import FlightSection from '@/components/offers/FlightSection';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import { dateFormatter } from '@/utils/date';
+import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
@@ -32,6 +32,7 @@ import { Departure, Edit, Return } from '../icons';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
 import HotelSection from '@/components/offers/HotelSection';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
+import { dateFormatter } from '@/utils/date';
 
 interface EditOfferFormProps {
   offerId: string;
@@ -398,7 +399,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     let params: any = {
       originLocationCode: from || '',
       destinationLocationCode: to,
-      departureDate: dateFormatter(startDate as Date),
+      departureDate: formatDateToLocalISOString(startDate as Date),
       adults: adults.toString(),
     };
 
@@ -406,7 +407,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
-        departureDate: dateFormatter(endDate as Date),
+        departureDate: formatDateToLocalISOString(endDate as Date),
         adults: adults.toString(),
       };
     }
@@ -606,7 +607,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const params = {
       originLocationCode: from || '',
       destinationLocationCode: to,
-      departureDate: dateFormatter(new Date(startDate)),
+      departureDate: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -643,7 +644,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(new Date(startDate)),
+      departureDate: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -808,8 +809,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: dateFormatter(new Date(startDate)),
-      departure_date: dateFormatter(new Date(endDate)),
+      arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
+      departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
       page
     };
 
@@ -869,7 +870,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const start = form.watch('startDate');
       const end = form.watch('endDate');
       if (!start || !end) return;
-      const searchId = `${toCityLabel}_${dateFormatter(start)}_${dateFormatter(end)}`;
+      const searchId = `${toCityLabel}_${formatDateToLocalISOString(start)}_${formatDateToLocalISOString(end)}`;
 
       if (searchIdRef.current !== searchId) {
         searchIdRef.current = searchId;
@@ -992,6 +993,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         .filter((c: string) => c);
     } else {
       rest.categories = [];
+    }
+
+    // Format dates to YYYY-MM-DD format
+    if (rest.startDate) {
+      rest.startDate = dateFormatter(rest.startDate instanceof Date ? rest.startDate : new Date(rest.startDate));
+    }
+    if (rest.endDate) {
+      rest.endDate = dateFormatter(rest.endDate instanceof Date ? rest.endDate : new Date(rest.endDate));
     }
 
     const payload = {
