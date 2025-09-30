@@ -22,6 +22,7 @@ import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
+import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 

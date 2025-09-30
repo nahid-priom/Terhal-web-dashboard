@@ -32,6 +32,7 @@ import { Departure, Edit, Return } from '../icons';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
 import HotelSection from '@/components/offers/HotelSection';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
+import { dateFormatter } from '@/utils/date';
 
 interface EditOfferFormProps {
   offerId: string;
