@@ -243,10 +243,21 @@ export default function EditResponseForm({
       });
       return;
     }
+
+    // Ensure startDate is a valid Date object
+    const startDateObj = new Date(startDate);
+    if (isNaN(startDateObj.getTime())) {
+      toast({
+        variant: "error",
+        description: "Invalid start date",
+      });
+      return;
+    }
+
     let params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(startDate as unknown as Date),
+      departureDate: formatDateToLocalISOString(startDateObj),
       adults: totalPassengers.toString(),
     };
 
@@ -254,7 +265,7 @@ export default function EditResponseForm({
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
-        departureDate: formatDateToLocalISOString(startDate as unknown as Date),
+        departureDate: formatDateToLocalISOString(startDateObj),
         adults: totalPassengers.toString(),
       };
     }
