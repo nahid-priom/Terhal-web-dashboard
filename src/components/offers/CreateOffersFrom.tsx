@@ -261,7 +261,7 @@ export default function CreateOfferForm(props: any) {
       segments: mapSegments(processedSegments),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
-      pieces: selectedFlight?.pieces || 1,
+      pieces: selectedFlight?.pieces || 0,
     };
 
     // Update flights array
@@ -733,7 +733,7 @@ export default function CreateOfferForm(props: any) {
       if (Array.isArray(data?.servicesIncluded?.flights)) {
         data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
           ...flight,
-          pieces: typeof flight?.pieces === 'number' ? flight.pieces : (parseInt(flight?.pieces) || 1),
+          pieces: typeof flight?.pieces === 'number' ? flight.pieces : (parseInt(flight?.pieces) || 0),
           luggage: typeof flight?.luggage === 'number' ? flight.luggage : (parseInt(flight?.luggage) || 0),
         }));
       }

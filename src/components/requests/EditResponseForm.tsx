@@ -98,13 +98,13 @@ export default function EditResponseForm({
           nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
-          pieces: (flight as any)?.pieces || 1,
+          pieces: (flight as any)?.pieces || 0,
           segments: flight.segments?.map((segment) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -190,13 +190,13 @@ export default function EditResponseForm({
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
-              pieces: (flight as any)?.pieces || 1,
+              pieces: (flight as any)?.pieces || 0,
               segments: flight.segments?.map((segment) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 1,
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -309,12 +309,12 @@ export default function EditResponseForm({
               ...s,
               pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
                 ? selectedFlight.pieces
-                : (s?.pieces || 1),
+                : (s?.pieces || 0),
             }))
           ),
           class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
-          pieces: (selectedFlight as any)?.pieces || 1,
+          pieces: (selectedFlight as any)?.pieces || 0,
         }
         : flight,
     );
@@ -329,12 +329,12 @@ export default function EditResponseForm({
             ...s,
             pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
               ? selectedFlight.pieces
-              : (s?.pieces || 1),
+              : (s?.pieces || 0),
           }))
         ),
         class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
-        pieces: selectedFlight?.pieces || 1,
+        pieces: selectedFlight?.pieces || 0,
       });
     }
 
@@ -355,7 +355,7 @@ export default function EditResponseForm({
       flightNumber: segment.flightNumber || '',
       airline: segment?.airline?.id || '',
       luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-      pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 1),
+      pieces: (typeof segment?.pieces === 'number') ? segment.pieces : (parseInt(segment?.pieces) || 0),
       from: {
         airport: segment?.from?.airport?.id || null,
         city: segment?.from?.city?.id || '',
@@ -429,7 +429,7 @@ export default function EditResponseForm({
                 ? updatedFlight.pieces
                 : (typeof segment?.pieces === 'number')
                   ? segment.pieces
-                  : (parseInt((segment as any)?.pieces) || 1),
+                  : (parseInt((segment as any)?.pieces) || 0),
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -455,7 +455,7 @@ export default function EditResponseForm({
           luggage: updatedFlight?.luggage || 0,
           pieces: typeof updatedFlight?.pieces === 'number'
             ? updatedFlight.pieces
-            : (updatedFlight?.segments?.[0]?.pieces || 1),
+            : (updatedFlight?.segments?.[0]?.pieces || 0),
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 

@@ -78,10 +78,10 @@ export default function AmadeusAirlineCard({
   };
 
   // Get luggage information
-  const luggage = data?.luggage || data?.baggage || '';
+  const luggage = data?.luggage ?? data?.baggage ?? '';
 
-  // Get pieces information
-  const pieces = data?.pieces || data?.segments?.[0]?.pieces || 1;
+  // Get pieces information (allow 0)
+  const pieces = data?.pieces ?? data?.segments?.[0]?.pieces ?? 0;
 
   return (
     <div
@@ -138,16 +138,15 @@ export default function AmadeusAirlineCard({
         <div className="flex items-center gap-1">
           <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.luggage_count')} (kg): </span>
           <span className="text-xs text-[#5D5D5D]">
-            {luggage ? (typeof luggage === 'number' ? `${luggage}` : luggage)
-              : data?.segments?.[0]?.luggageKG ? `${data.segments[0].luggageKG} ` : '0'}
+            {luggage !== undefined && luggage !== null
+              ? (typeof luggage === 'number' ? `${luggage}` : luggage)
+              : (data?.segments?.[0]?.luggageKG ?? '0')}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
           <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.pieces')}: </span>
-          <span className="text-xs text-[#5D5D5D]">
-            {pieces ? pieces : data?.segments?.[0]?.pieces || 1}
-          </span>
+          <span className="text-xs text-[#5D5D5D]">{pieces}</span>
         </div>
 
       </div>
