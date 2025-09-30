@@ -245,9 +245,9 @@ export default function HotelSearchSection({
             }
 
             const payload = {
-                cityName: toCity,
-                arrival_date: dateFormatter(new Date(startDate)),
-                departure_date: dateFormatter(new Date(endDate)),
+                searchQuery: toCity,
+                arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
+                departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
                 page: nextPage
             };
 

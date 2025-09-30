@@ -253,7 +253,7 @@ export default function HotelSection({
                     fromCity={fromCity}
                     toCity={toCity}
                     initialShowHotelsMode={true}
-                    dontAutoSearch={true}
+                    dontAutoSearch={false}
                 />
             )}
 
