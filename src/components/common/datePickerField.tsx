@@ -3,6 +3,7 @@ import type { UseFormReturn } from "react-hook-form";
 
 import FloatingDatePicker from "@/components/common/floatingDatePicker";
 import getNestedError from "@/utils/getNestedError";
+import { toUTCDate } from "@/utils/date";
 
 interface DatePickerFieldProps {
   label: string;
@@ -37,7 +38,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
         name={name}
         error={error}
         setValue={(fieldName: string, date?: Date) => {
-          form.setValue(fieldName, date);
+          form.setValue(fieldName, date ? toUTCDate(date) : undefined);
 
           form.trigger(fieldName).then(() => {
             if (fieldName === "startDate" && form.getValues("endDate")) {
@@ -49,8 +50,8 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
             onChange();
           }
         }}
-        minDate={minDate}
-        maxDate={maxDate}
+        minDate={minDate ? toUTCDate(minDate) : undefined}
+        maxDate={maxDate ? toUTCDate(maxDate) : undefined}
       />
       {/* {error && <span className="text-sm text-red-500">{error.message}</span>} */}
     </div>

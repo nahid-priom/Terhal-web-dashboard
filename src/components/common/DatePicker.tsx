@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { Calendar } from 'react-date-range';
 
 import { cn } from '@/libs/utils';
+import { toUTCDate } from '@/utils/date';
 
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
@@ -29,9 +30,10 @@ export default function DatePicker({
   const [displayDate, setDisplayDate] = useState<Date>(date);
 
   function onChange(selectedDate: Date) {
-    setValue(name, selectedDate);
+    const utc = toUTCDate(selectedDate);
+    setValue(name, utc);
     setOpen(false);
-    setDisplayDate(selectedDate);
+    setDisplayDate(utc);
   }
 
   return (
