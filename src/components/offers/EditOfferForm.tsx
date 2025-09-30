@@ -599,8 +599,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       adults: adults.toString(),
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
       toast({
         variant: 'success',
         description: 'flight fetched successfully',
@@ -608,6 +613,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
     catch (error) {
       console.error('Error fetching flights:', error);
+      waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
@@ -636,11 +642,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       adults: adults.toString(),
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getReturnFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
     }
     catch (error) {
       console.error('Error fetching flights:', error);
+      waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',

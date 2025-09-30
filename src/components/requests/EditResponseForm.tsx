@@ -265,10 +265,16 @@ export default function EditResponseForm({
     // Construct API query params
     params = new URLSearchParams(params);
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getFlights(params.toString());
+      waitingToast?.dismiss();
     } catch (error) {
       console.error("Error fetching flights:", error);
+      waitingToast?.dismiss();
       toast({
         variant: "error",
         description: "error fetching data",

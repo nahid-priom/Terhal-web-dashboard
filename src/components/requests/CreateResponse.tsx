@@ -393,10 +393,16 @@ export default function CreateResponse({
       adults: totalPassengers, // Use the total passengers count
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
     } catch (error) {
       console.error("Error fetching flights:", error);
+      waitingToast?.dismiss();
       toast({
         variant: "error",
         description: "error fetching data",
@@ -430,10 +436,16 @@ export default function CreateResponse({
       adults: totalPassengers, // Use the total passengers count
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getReturnFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
     } catch (error) {
       console.error("Error fetching flights:", error);
+      waitingToast?.dismiss();
       toast({
         variant: "error",
         description: "error fetching data",
