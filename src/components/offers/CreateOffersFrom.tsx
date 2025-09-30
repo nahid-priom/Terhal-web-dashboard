@@ -385,7 +385,6 @@ export default function CreateOfferForm(props: any) {
     try {
       const response = await searchHotels(payload);
       console.log('Search hotels response:', response);
-
       // Process and store the response
       let hotelsData = [];
       if (response && typeof response === 'object') {
@@ -646,6 +645,14 @@ export default function CreateOfferForm(props: any) {
     console.log('data', data);
 
     try {
+      // Format dates to YYYY-MM-DD format
+      if (data.startDate) {
+        data.startDate = dateFormatter(new Date(data.startDate));
+      }
+      if (data.endDate) {
+        data.endDate = dateFormatter(new Date(data.endDate));
+      }
+
       // Store city labels
       const fromLabel = fromCityLabel || data.fromCode;
       const toLabel = toCityLabel || data.toCode;

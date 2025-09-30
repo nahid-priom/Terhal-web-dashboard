@@ -950,6 +950,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       rest.categories = [];
     }
 
+    // Format dates to YYYY-MM-DD format
+    if (rest.startDate) {
+      rest.startDate = dateFormatter(new Date(rest.startDate));
+    }
+    if (rest.endDate) {
+      rest.endDate = dateFormatter(new Date(rest.endDate));
+    }
+
     const payload = {
       ...rest,
       imagesId: imagesId,
