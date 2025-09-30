@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import type { RangeKeyDict } from 'react-date-range';
 import { DateRange } from 'react-date-range';
+import { toUTCDate } from '@/utils/date';
 
 interface RangeDatePickerProps {
   locale: string;
@@ -31,8 +32,8 @@ export default function RangeDatePicker({
       const { startDate, endDate } = selection;
 
       setValue(name, {
-        startDate: startDate ?? undefined,
-        endDate: endDate ?? undefined,
+        startDate: startDate ? toUTCDate(startDate) : undefined,
+        endDate: endDate ? toUTCDate(endDate) : undefined,
       });
     }
   }
