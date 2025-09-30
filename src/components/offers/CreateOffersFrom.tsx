@@ -21,6 +21,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
+import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import { dateFormatter } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
@@ -410,8 +411,8 @@ export default function CreateOfferForm(props: any) {
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: dateFormatter(new Date(startDate)),
-      departure_date: dateFormatter(new Date(endDate)),
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
       page
     };
 
@@ -485,7 +486,7 @@ export default function CreateOfferForm(props: any) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(new Date(startDate)),
+      departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: adults.toString(),
     };
 
@@ -533,7 +534,7 @@ export default function CreateOfferForm(props: any) {
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(new Date(startDate)),
+      departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: adults.toString(),
     };
 

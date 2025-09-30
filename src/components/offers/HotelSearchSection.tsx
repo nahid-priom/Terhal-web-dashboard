@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { Spinner } from '@/components/common/loading';
 import { Button } from '@/components/common/button';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
-import { dateFormatter } from '@/utils/date';
+import { formatDateToLocalISOString } from '@/utils/dateUtils';
 
 interface Hotel {
     id: string;
@@ -245,6 +245,7 @@ export default function HotelSearchSection({
             }
 
             const payload = {
+
                 searchQuery: toCity,
                 arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
                 departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
