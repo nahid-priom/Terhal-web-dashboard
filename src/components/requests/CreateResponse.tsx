@@ -16,7 +16,7 @@ import { useRequest } from "@/components/hooks/requests";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
 import RequestCard from "@/components/requests/RequestCard";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
-import { dateFormatter } from "@/utils/date";
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import HotelSection from "@/components/offers/HotelSection";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
@@ -389,7 +389,7 @@ export default function CreateResponse({
     const params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(startDate as unknown as Date),
+      departureDate: formatDateToLocalISOString(startDate as unknown as Date),
       adults: totalPassengers, // Use the total passengers count
     };
 
@@ -426,7 +426,7 @@ export default function CreateResponse({
     const params: any = {
       originLocationCode: to,
       destinationLocationCode: from,
-      departureDate: dateFormatter(startDate as unknown as Date),
+      departureDate: formatDateToLocalISOString(startDate as unknown as Date),
       adults: totalPassengers, // Use the total passengers count
     };
 
@@ -522,8 +522,8 @@ export default function CreateResponse({
     }
 
     const payload = {
-      arrival_date: dateFormatter(startDate as unknown as Date),
-      departure_date: dateFormatter(endDate as unknown as Date),
+      arrival_date: formatDateToLocalISOString(startDate as unknown as Date),
+      departure_date: formatDateToLocalISOString(endDate as unknown as Date),
       searchQuery: finalSearchQuery,
       page: page || 1,
     };
