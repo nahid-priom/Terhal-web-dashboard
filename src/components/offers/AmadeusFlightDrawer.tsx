@@ -83,9 +83,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         ...selectedFlight,
         class: classess,
         luggage: finalLuggageCount,
-        pieces: typeof pieces === 'number' && pieces > 0
-          ? pieces
-          : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
+        pieces: typeof pieces === 'number' ? pieces : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
       };
       onFlightSelect(flightWithDetails, classess, finalLuggageCount);
       setLuggageCount(null); // Reset luggage count to null after saving
