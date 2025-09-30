@@ -385,7 +385,6 @@ export default function CreateOfferForm(props: any) {
     try {
       const response = await searchHotels(payload);
       console.log('Search hotels response:', response);
-
       // Process and store the response
       let hotelsData = [];
       if (response && typeof response === 'object') {
