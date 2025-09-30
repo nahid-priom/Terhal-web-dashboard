@@ -322,7 +322,7 @@ export default function CreateResponse({
         luggageKG: selectedFlight.luggage || 0,
         pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
           ? selectedFlight.pieces
-          : (segment?.pieces || 1),
+          : (segment?.pieces || 0),
         from: {
           airport: segment?.from?.airport?.id || null,
           city: segment?.from?.city?.id || "",
@@ -348,7 +348,7 @@ export default function CreateResponse({
         segments: mapSegments(selectedFlight?.segments || []),
         class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
         luggage: selectedFlight?.luggage || 0,
-        pieces: selectedFlight?.pieces || 1,
+        pieces: selectedFlight?.pieces || 0,
       }
     );
     if (flightType === "departure") {
