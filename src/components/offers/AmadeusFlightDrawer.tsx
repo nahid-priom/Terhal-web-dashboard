@@ -261,7 +261,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     value={pieces?.toString() ?? ''}
                     onChange={(e) => {
                       const value = parseInt(e.target.value);
-                      setPieces(value >= 0 ? value : 0);
+                      setPieces(isNaN(value) ? null : value);
                     }}
                     className="h-14 rtl:font-['GOTHAM']"
                   />
