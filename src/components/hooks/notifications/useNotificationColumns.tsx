@@ -33,7 +33,7 @@ export default function useNotificationColumns({ locale }: UseNotificationColumn
         enableSorting: false,
         cell: ({ row }) => {
           const type = row.original.type;
-          return t("components.table.types." + type.toLowerCase() as "components.table.types.new_invoice" | "components.table.types.new_request");
+          return t("components.table.types." + type.toLowerCase() as "components.table.types.new_invoice" | "components.table.types.new_request" | "components.table.types.new_message");
         },
       },
       {

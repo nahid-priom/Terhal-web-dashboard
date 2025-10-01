@@ -666,7 +666,8 @@
         },
         "types": {
           "new_invoice": "فاتورة جديدة",
-          "new_request": "طلب جديد"
+          "new_request": "طلب جديد",
+          "new_message": "رسالة جديدة"
         }
       },
       "form": {
