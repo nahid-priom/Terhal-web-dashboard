@@ -669,7 +669,8 @@
         },
         "types": {
           "new_invoice": "New Invoice",
-          "new_request": "New Request"
+          "new_request": "New Request",
+          "new_message": "New Message"
         }
       },
       "form": {
