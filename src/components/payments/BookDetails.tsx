@@ -49,7 +49,7 @@ export default function BookDetails({
   const [editingFile, setEditingFile] = useState<File | null>(null);
   const [editingSubmitting, setEditingSubmitting] = useState(false);
   const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
-  const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+  const [viewer, setViewer] = useState<{ src: string; mime?: string } | null>(null);
 
   const getErrorNodes = useCallback((error: any): React.ReactNode => {
     const data = error?.response?.data;
@@ -386,7 +386,7 @@ export default function BookDetails({
                             src={tkt.file?.filePath || ""}
                             alt={tkt.file?.originalName || "ticket"}
                             className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                            onClick={() => setViewerSrc(tkt.file?.filePath || "")}
+                            onClick={() => setViewer({ src: tkt.file?.filePath || "", mime: tkt.file?.mimeType })}
                           />
                         ) : (
                           <Picture className="h-8 w-8 text-gray-400" />
@@ -413,7 +413,7 @@ export default function BookDetails({
                                   src={editingPreviewUrl}
                                   alt="preview"
                                   className="h-10 w-10 cursor-zoom-in rounded object-cover"
-                                  onClick={() => setViewerSrc(editingPreviewUrl)}
+                                  onClick={() => setViewer({ src: editingPreviewUrl })}
                                 />
                               ) : null}
                             </div>
@@ -440,6 +440,16 @@ export default function BookDetails({
                           </>
                         ) : (
                           <>
+                            {((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
+                              <Button
+                                variant="outline"
+                                onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
+                                aria-label="Preview"
+                                title={t("common.buttons.preview_pdf")}
+                              >
+                                {t("common.buttons.preview_pdf")}
+                              </Button>
+                            ) : null}
                             <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
                               <Edit />
                             </Button>
@@ -475,13 +485,17 @@ export default function BookDetails({
 
       </div>
       {/* Lightbox Viewer */}
-      <Dialog open={!!viewerSrc} onOpenChange={(open) => !open && setViewerSrc(null)}>
+      <Dialog open={!!viewer} onOpenChange={(open) => !open && setViewer(null)}>
         <DialogPortal>
           <DialogContent className="max-w-full bg-white">
-            {viewerSrc && (
+            {viewer && (
               <div className="flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={viewerSrc} alt="ticket" className="max-h-[80vh] w-auto" />
+                {viewer.mime?.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/i.test(viewer.src) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={viewer.src} alt="ticket" className="max-h-[80vh] w-auto" />
+                ) : (viewer.mime?.includes('pdf') || /\.pdf$/i.test(viewer.src)) ? (
+                  <iframe src={viewer.src} className="h-[80vh] w-[90vw]" />
+                ) : null}
               </div>
             )}
           </DialogContent>

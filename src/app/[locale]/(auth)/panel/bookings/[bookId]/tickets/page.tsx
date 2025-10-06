@@ -350,14 +350,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                         onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
                                                     />)
                                                 ) : ((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
-                                                    <button
-                                                        type="button"
-                                                        className="flex h-12 w-12 items-center justify-center rounded border border-gray-300 bg-gray-50 text-xs font-semibold text-red-600"
-                                                        onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                                        title={tkt.file?.originalName || 'PDF'}
-                                                    >
-                                                        PDF
-                                                    </button>
+                                                    <Picture className="h-8 w-8 text-gray-400" />
                                                 ) : (
                                                     <Picture className="h-8 w-8 text-gray-400" />
                                                 )}
@@ -387,14 +380,16 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                                         onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
                                                                     />
                                                                 ) : editingFile?.type?.includes("pdf") ? (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="flex h-10 w-10 items-center justify-center rounded border border-gray-300 bg-gray-50 text-[10px] font-semibold text-red-600"
-                                                                        onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
-                                                                        title="PDF"
-                                                                    >
-                                                                        PDF
-                                                                    </button>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <button
+                                                                            type="button"
+                                                                            className="flex h-8 items-center justify-center rounded border border-gray-300 bg-gray-50 px-2 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                                                                            onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
+                                                                            title="Preview PDF"
+                                                                        >
+                                                                            Preview
+                                                                        </button>
+                                                                    </div>
                                                                 ) : null
                                                             ) : null}
                                                         </div>
@@ -430,6 +425,17 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                 </>
                                             ) : (
                                                 <>
+                                                    {((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
+                                                        <Button
+                                                            variant="outline"
+                                                            onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
+                                                            aria-label="Preview"
+                                                            title="Preview"
+                                                        >
+
+                                                            {t("common.buttons.preview_pdf")}
+                                                        </Button>
+                                                    ) : null}
                                                     <Button
                                                         variant="outline"
                                                         onClick={() => beginEdit(tkt.fileId, tkt.description)}

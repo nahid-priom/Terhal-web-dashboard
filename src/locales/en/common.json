@@ -66,7 +66,8 @@
         "export_to_excel": "Export to Excel",
         "change_password": "Change Password",
         "exporting": "Exporting...",
-        "export_pdf": "Export PDF"
+        "export_pdf": "Export PDF",
+        "preview_pdf": "Preview PDF"
       },
       "statuses": {
         "success": "Success",
