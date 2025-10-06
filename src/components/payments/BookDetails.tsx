@@ -440,14 +440,14 @@ export default function BookDetails({
                           </>
                         ) : (
                           <>
-                            {((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
+                            {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
                               <Button
                                 variant="outline"
                                 onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
                                 aria-label="Preview"
-                                title={t("common.buttons.preview_pdf")}
+                                title={t("common.buttons.preview")}
                               >
-                                {t("common.buttons.preview_pdf")}
+                                {t("common.buttons.preview")}
                               </Button>
                             ) : null}
                             <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
