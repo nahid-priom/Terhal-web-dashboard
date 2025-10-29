@@ -131,9 +131,10 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
         {!initialLoading &&
           offers
             .filter(itm => {
-              if (!itm.endDate) return true;
+              console.log({ itm })
+              if (!itm.endDate || itm.endDate == null) return;
               //display the available offers only
-              return new Date(itm.endDate) >= new Date();
+              return new Date(itm.endDate).getTime() >= new Date().getTime();
             })
             .map(itm => (
               <OfferCard key={itm.id} offer={itm} locale={locale} />
