@@ -11,7 +11,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { WhatsappShareButton } from 'react-share';
 
 import {
@@ -28,6 +28,11 @@ import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
+
+  useEffect(() => {
+    console.log({ offer })
+  }, [])
+
 
   function ImagesGrid(props: any) {
     const length = props?.data.length;
@@ -460,9 +465,132 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </div>
 
               <div>
-                {offer?.servicesIncluded?.flights?.map((flight: any) => (
-                  <AirlineCard key={flight.id} data={flight} locale={locale} />
+                {offer?.servicesIncluded?.flights?.map((flight: any, index: number) => (
+                  <div
+                    key={index}
+                    className="rounded-2xl border border-[#E7E7E7] bg-[#FAFAFA] p-4 my-3"
+                  >
+                    {/* 🏷 Airline Card */}
+                    <AirlineCard data={flight} locale={locale} />
+
+                    {/* ✈️ Flight Information */}
+                    <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-3">
+                      <h5 className="text-lg font-semibold text-[#3D3D3D]">
+                        {t('components.table.fields.flight_information')}
+                      </h5>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
+                        <p>
+                          <strong>{t('components.table.fields.flight_number')}:</strong>{' '}
+                          {flight.flightNumber ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.class')}:</strong>{' '}
+                          {flight.class ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.departure_airport')}:</strong>{' '}
+                          {flight.segments?.[0]?.from?.airport?.name ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.arrival_airport')}:</strong>{' '}
+                          {flight.segments?.[flight.segments.length - 1]?.to?.airport?.name ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.departure_date')}:</strong>{' '}
+                          {flight.segments?.[0]?.date
+                            ? new Date(flight.segments[0].date).toLocaleString(locale)
+                            : '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.arrival_date')}:</strong>{' '}
+                          {flight.segments?.[flight.segments.length - 1]?.date
+                            ? new Date(
+                              flight.segments[flight.segments.length - 1].date
+                            ).toLocaleString(locale)
+                            : '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.duration')}:</strong>{' '}
+                          {flight.segments?.reduce(
+                            (acc: number, seg: any) => acc + (seg.durationMinutes || 0),
+                            0
+                          )}{' '}
+                          min
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.airline')}:</strong>{' '}
+                          {flight.segments?.[0]?.airline?.name ?? '-'}
+                        </p>
+                      </div>
+
+                      {/* 🕒 Layovers / Transit Flights */}
+                      {flight.segments && flight.segments.length > 1 && (
+                        <div className="mt-3 col-span-2">
+                          <strong>{t('components.table.fields.transit_flights')}:</strong>
+                          <ul className="list-disc pl-6 mt-1 text-sm text-[#555]">
+                            {flight.segments.slice(0, -1).map((seg: any, i: number) => (
+                              <li key={i}>
+                                {seg.to?.airport?.name ?? '-'} —{' '}
+                                {t('components.table.fields.waiting_duration')}:{' '}
+                                {seg.durationMinutes
+                                  ? `${seg.durationMinutes} min`
+                                  : t('components.table.fields.not_available')}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 💼 Baggage Information */}
+                    {(flight.baggageIncluded || flight.carryOnIncluded) && (
+                      <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
+                        <h5 className="text-lg font-semibold text-[#3D3D3D]">
+                          {t('components.table.fields.baggage_information')}
+                        </h5>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
+                          <p>
+                            <strong>{t('components.table.fields.total_baggage_weight')}:</strong>{' '}
+                            {flight.segments?.[0]?.luggageKG
+                              ? `${flight.segments[0].luggageKG} kg`
+                              : '-'}
+                          </p>
+                          <p>
+                            <strong>{t('components.table.fields.baggage_pieces')}:</strong>{' '}
+                            {flight.segments?.[0]?.pieces ?? '-'}
+                          </p>
+                          <p>
+                            <strong>{t('components.table.fields.carry_on_included')}:</strong>{' '}
+                            {flight.carryOnIncluded ? t('components.table.fields.yes') : t('components.table.fields.no')}
+                          </p>
+                          <p>
+                            <strong>{t('components.table.fields.checked_bag_included')}:</strong>{' '}
+                            {flight.baggageIncluded ? t('components.table.fields.yes') : t('components.table.fields.no')}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ⚠️ Restrictions */}
+                    <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
+                      <h5 className="text-lg font-semibold text-[#3D3D3D]">
+                        {t('components.table.fields.flight_policies')}
+                      </h5>
+                      <ul className="list-disc pl-6 text-[14px] text-[#555]">
+                        <li>
+                          {t('components.table.fields.non_refundable')}:{' '}
+                          {flight.nonRefundable ? t('components.table.fields.yes') : t('components.table.fields.no')}
+                        </li>
+                        <li>
+                          {t('components.table.fields.non_exchangeable')}:{' '}
+                          {flight.nonExchangeable ? t('components.table.fields.yes') : t('components.table.fields.no')}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 ))}
+
               </div>
             </div>
           )}
