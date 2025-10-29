@@ -66,6 +66,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
       await getOffers({ page: 1, take: meta.take, infinite: false, country: selectedCountry?.id ?? "", agency, status: 'active' });
       setInitialLoading(false);
     };
+    setCategory('')
     fetchCountryData();
   }, [selectedCountry]);
 
@@ -120,11 +121,14 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
               image=""
               link=""
               name={t('components.table.fields.all')}
-              active={category === ''}
+              active={category === '' && selectedCountry == null}
             />
           </div>
           {categories?.map(cat => (
-            <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
+            <div key={cat.nameEn} onClick={() => {
+              setSelectedCountry(null)
+              setCategory(cat.id)
+            }}>
               <CategoryCard
                 image={cat.icon}
                 link={locale === 'ar' ? cat.nameAr : cat.nameEn}
