@@ -128,15 +128,23 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
 
       {/* Offers List */}
       <div className="mt-3 flex flex-wrap items-start justify-start ">
-        {!initialLoading
-        && offers.map(itm => (
-          <OfferCard key={itm.id} offer={itm} locale={locale} />
-        ))}
-        {!initialLoading && offers.length === 0 && (
-          <div className="flex h-10 w-full items-center justify-center">
-            <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
-          </div>
-        )}
+        {!initialLoading &&
+          offers
+            .filter(itm => {
+              if (!itm.endDate) return true;
+              //display the available offers only
+              return new Date(itm.endDate) >= new Date();
+            })
+            .map(itm => (
+              <OfferCard key={itm.id} offer={itm} locale={locale} />
+            ))}
+
+        {!initialLoading &&
+          offers.filter(itm => !itm.endDate || new Date(itm.endDate) >= new Date()).length === 0 && (
+            <div className="flex h-10 w-full items-center justify-center">
+              <p className="text-gray-500">{t('components.table.emptyMessage')}</p>
+            </div>
+          )}
       </div>
 
       {/* Load More Observer */}
