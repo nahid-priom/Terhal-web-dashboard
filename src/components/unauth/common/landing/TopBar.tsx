@@ -51,7 +51,7 @@ export default function TopBar() {
     };
     return (
         <header className="w-full ">
-            <div ref={sectionRef} className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div ref={sectionRef} className="w-full xl:w-[90%] mx-auto px-4 sm:px-8">
                 <motion.div
                     initial="hidden"
                     animate={isInView ? "visible" : "hidden"}
@@ -74,11 +74,11 @@ export default function TopBar() {
                             />
                         </Link>
                     </motion.div>
-                    <nav className="hidden md:flex items-center gap-7">
+                    <nav className="hidden md:flex items-center gap-5">
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#how`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.howItWorks')}</motion.a>
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#why`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</motion.a>
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#faq`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</motion.a>
-                        <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}>
+                        <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="w-fit">
                             <Link href={`/${locale}${isLoggedIn ? '/panel/offers' : '/sign-in'}`} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
                                 {isLoggedIn ? t('rootLayout.panel_link') : t('landing.signIn')}
@@ -87,7 +87,7 @@ export default function TopBar() {
                             <Link
                                 href={`/${locale}/agency-sign-in`}
                                 onClick={() => setIsSheetOpen(false)}
-                                className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all ml-2">
+                                className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all sm:my-2 xl:my-0 xl:ml-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
                                 {t('landing.agencySignIn')}
                             </Link>

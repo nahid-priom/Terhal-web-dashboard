@@ -47,6 +47,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
       }),
     // accept either legacy single category or new categories array
     category: Yup.string().optional(),
+    isRefundable: Yup.boolean().default(false).optional(),
     categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).required(v('validationMessages.categoryIsRequired')),
     from: Yup.string().optional(),
     fromCode: Yup.string()

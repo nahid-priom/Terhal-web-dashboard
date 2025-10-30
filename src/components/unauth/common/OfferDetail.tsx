@@ -379,10 +379,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 >
                   <MapPin className="h-6" />
                   <p className="mt-4 text-[14px] font-normal text-[#3D3D3D]">
-                    {locale === 'ar' ? offer.from.labelAr : offer.from.label}
+                    {locale === 'ar' ? offer?.from?.labelAr : offer?.from?.label}
                     {' '}
                     -
-                    {locale === 'ar' ? offer.to.labelAr : offer.to.label}
+                    {locale === 'ar' ? offer.to?.labelAr : offer.to?.label}
                   </p>
                 </div>
               </div>

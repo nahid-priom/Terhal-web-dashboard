@@ -318,6 +318,7 @@
       },
       "table": {
         "fields": {
+          "is_refundable": "Refundable",
           "all": "All",
           "offer_name": "Offer Name",
           "offer_name_ar": "Offer Name (Arabic)",
@@ -786,7 +787,6 @@
       "offerTypeIsRequired": "Offer Type is Required",
       "typeOfPackageIsRequired": "Type of Package is Required",
       "please_fill_all_fields": "Please fill fields (From, To, Start Date)",
-      "invalidPhoneNumber": "The phone number is invalid.",
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",
       "otpIsRequired": "The OTP is required.",

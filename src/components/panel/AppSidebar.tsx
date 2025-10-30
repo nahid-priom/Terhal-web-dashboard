@@ -1,10 +1,10 @@
 "use client";
 import { Avatar, AvatarImage } from "@radix-ui/react-avatar";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import {
@@ -16,14 +16,13 @@ import {
   City,
   Discount,
   Dollar,
-  ESIM,
   Home,
   Logout,
   Money,
   Offer,
   Request,
   Settings,
-  User,
+  User
 } from "@/components/icons";
 import useAuthStore from "@/store/authStore";
 
@@ -105,12 +104,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,
     },
-    {
-      access: ["admin"],
-      title: t("common.sidebar.eSIM_label"),
-      url: `/${props.params.locale}/panel/eSIM`,
-      icon: ESIM,
-    },
+    // {
+    //   access: ["admin"],
+    //   title: t("common.sidebar.eSIM_label"),
+    //   url: `/${props.params.locale}/panel/eSIM`,
+    //   icon: ESIM,
+    // },
     {
       access: ["admin"],
       title: t("common.sidebar.discounts_label"),
@@ -158,13 +157,15 @@ export function AppSidebar(props: { params: { locale: string } }) {
   return (
     <Sidebar params={props.params}>
       <SidebarHeader>
-        <Image
-          src="/images/logo.svg"
-          alt="terhal-logo"
-          width={100}
-          height={100}
-          className="border-b-solid h-[74px] w-full border-b border-b-[#E4E7EC] object-contain"
-        />
+        <Link href={`/`}>
+          <Image
+            src="/images/logo.svg"
+            alt="terhal-logo"
+            width={100}
+            height={100}
+            className="border-b-solid h-[74px] w-full border-b border-b-[#E4E7EC] object-contain"
+          />
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
