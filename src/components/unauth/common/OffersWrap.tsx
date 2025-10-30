@@ -1,12 +1,18 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Skeleton } from '@/components/common/skeleton';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { usePublicOffers } from '@/components/hooks/offers/usePublicOffer';
 
+import { ICountry } from '@/apis/countries';
+import { useCountriesList } from '@/components/hooks/countries/useCountries';
+import { cn } from '@/libs/utils';
+import { DropdownMenu, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
+import { EarthIcon } from 'lucide-react';
 import CategoryCard from './CategoryCard';
+import { CountriesDropdownList } from './CountriesDropDownMenu';
 import OfferCard from './OfferCard';
 
 interface OffersWrapProps {
@@ -16,13 +22,21 @@ interface OffersWrapProps {
 
 export default function OffersWrap({ agency, locale }: OffersWrapProps) {
   const { offers, getOffers, meta, loading: globalLoading } = usePublicOffers();
+
+
   const { getCategories, categories, loading: categoryLoading } = useCategories();
+
+  const { data: countries } = useCountriesList();
+  const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
 
   const observerRef = useRef<HTMLDivElement | null>(null);
   const [category, setCategory] = useState('');
   const [initialLoading, setInitialLoading] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
+
   const t = useTranslations('translations');
+
+
 
   // Fetch initial data (categories and first page of offers)
   useEffect(() => {
@@ -44,6 +58,17 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
     };
     fetchCategoryData();
   }, [category]);
+
+  // Fetch offers when the country changes
+  useEffect(() => {
+    const fetchCountryData = async () => {
+      setInitialLoading(true);
+      await getOffers({ page: 1, take: meta.take, infinite: false, country: selectedCountry?.id ?? "", agency, status: 'active' });
+      setInitialLoading(false);
+    };
+    setCategory('')
+    fetchCountryData();
+  }, [selectedCountry]);
 
   // Implement "Load More" with IntersectionObserver
   useEffect(() => {
@@ -96,11 +121,14 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
               image=""
               link=""
               name={t('components.table.fields.all')}
-              active={category === ''}
+              active={category === '' && selectedCountry == null}
             />
           </div>
           {categories?.map(cat => (
-            <div key={cat.nameEn} onClick={() => setCategory(cat.id)}>
+            <div key={cat.nameEn} onClick={() => {
+              setSelectedCountry(null)
+              setCategory(cat.id)
+            }}>
               <CategoryCard
                 image={cat.icon}
                 link={locale === 'ar' ? cat.nameAr : cat.nameEn}
@@ -109,6 +137,35 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
               />
             </div>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div
+                className={cn(
+                  `rounded-full w-max border border-[#FFFFFF] min-w-16 md:max-w-full justify-center px-1.5 py-1 h-11 flex items-center gap-2 cursor-pointer transition-colors duration-150`,
+                  selectedCountry
+                    ? "bg-[#5F9AA5] text-white"
+                    : "bg-[#F6F6F6] text-[#5D5D5D]"
+                )}
+              >
+                <EarthIcon />
+                <div className="text-[16px] font-normal">
+                  {selectedCountry
+                    ? locale === "en"
+                      ? selectedCountry.label
+                      : selectedCountry.labelAr
+                    : t("common.buttons.select_country")}
+                </div>
+              </div>
+            </DropdownMenuTrigger>
+
+            <CountriesDropdownList
+              locale={locale ?? 'en'}
+              t={t}
+              countries={countries || []}
+              selectedCountry={selectedCountry}
+              onSelectCountry={setSelectedCountry}
+            />
+          </DropdownMenu>
         </div>
       )}
 
@@ -131,7 +188,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
         {!initialLoading &&
           offers
             .filter(itm => {
-              console.log({ itm })
+
               if (!itm.endDate || itm.endDate == null) return;
               //display the available offers only
               return new Date(itm.endDate).getTime() >= new Date().getTime();
