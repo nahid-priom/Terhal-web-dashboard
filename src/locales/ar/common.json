@@ -690,7 +690,10 @@
           "not_available":"غير متاح",
           "departure_date": "تاريخ المغادرة",
           "arrival_date": "تاريخ الوصول",
-          "duration": "المدة"
+          "duration": "المدة",
+          "flight_segments": "مقاطع الرحلة",
+          "segment": "الجزء",
+          "luggage_weight": "وزن الأمتعة"
         },
         "emptyMessage": "لا توجد بيانات متاحة",
         "status": {
@@ -735,7 +738,8 @@
         "welcome": "مرحبًا",
         "lets_go": "لنبدأ",
         "loading": "جارٍ التحميل",
-        "dashboardLogin": "تسجيل الدخول إلى لوحة التحكم"
+        "dashboardLogin": "تسجيل الدخول إلى لوحة التحكم",
+        "agency_code_label":"رمز الوكالة"
       }
     },
     "validationMessages": {

@@ -693,7 +693,12 @@
           "not_available":"Not Available",
           "departure_date": "Departure Date",
           "arrival_date": "Arrival Date",
-          "duration": "Duration"
+          "duration": "Duration",
+          "flight_segments": "Flight Segments",
+          "segment": "Segment",
+          "luggage_weight": "Luggage Weight"
+
+
           
         },
         "emptyMessage": "No data available",
@@ -739,7 +744,8 @@
         "welcome": "Welcome",
         "lets_go": "Let's go",
         "loading": "loading",
-        "dashboardLogin": "Login to Dashboard"
+        "dashboardLogin": "Login to Dashboard",
+        "agency_code_label":"Agency Code"
       }
     },
     "validationMessages": {
