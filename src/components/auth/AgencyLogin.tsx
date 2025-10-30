@@ -15,7 +15,7 @@ import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
 
 export default function AgencyLoginForm({ params }: { params: { locale: string } }) {
-    const { loading, loginSubmit } = useAuth();
+    const { loading, agencyLoginSubmit } = useAuth();
     const t = useTranslations("translations");
 
     const {
@@ -31,7 +31,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
 
     // Handle form submission
     const onSubmit = async (data: any) => {
-        await loginSubmit(data, params.locale);
+        await agencyLoginSubmit(data, params.locale);
     };
 
     return (
