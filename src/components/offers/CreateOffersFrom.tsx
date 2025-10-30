@@ -109,6 +109,7 @@ export default function CreateOfferForm(props: any) {
       },
       // initialize multi-select categories as empty array
       categories: [],
+      isRefundable: false
     },
   });
 
@@ -998,7 +999,23 @@ export default function CreateOfferForm(props: any) {
                   )}
                 </>
               )}
-
+              {/* status of the offer refundable or non-refundable */}
+              <div className="flex items-center gap-2 my-3">
+                <div>
+                  <Checkbox
+                    id='isRefund'
+                    checked={!!Boolean(form.watch('isRefundable'))}
+                    onCheckedChange={(checked) => {
+                      form.setValue('isRefundable', checked, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                        shouldTouch: true,
+                      })
+                    }}
+                  />
+                </div>
+                <label htmlFor='isRefund' className="!m-0">{t('components.table.fields.is_refundable')}</label>
+              </div>
               {form.watch('offerType') && (
                 <div className="">
                   <div

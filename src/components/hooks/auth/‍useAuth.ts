@@ -74,13 +74,50 @@ export const useAuth = () => {
       }
     },
   });
-
+ const agencyLoginMutation = useMutation({
+    mutationFn: async ({ data, locale }: { data: any; locale: string }) => {
+      const response = await axiosInstance.post("/auth/agency/login", data);
+      return { response, locale };
+    },
+    onSuccess: ({ response, locale }) => {
+      const userData = extractData(response);
+      saveUserSession(userData);
+      handleSuccess(locale);
+    },
+    onError: (error: any) => {
+      console.error(error);
+      const errors = error.response?.data?.errors;
+      if (Array.isArray(errors)) {
+        errors.forEach((err) => {
+          toast({
+            variant: "error",
+            type: "foreground",
+            description: err,
+          });
+        });
+      } else {
+        toast({
+          variant: "error",
+          type: "foreground",
+          description:
+            error.response?.data?.message ||
+            error.message ||
+            "An error occurred",
+        });
+      }
+    },
+  });
   const loginSubmit = (data: Readonly<ILogin>, locale: string = 'en') => {
     mutation.mutate({ data, locale });
+  };
+ 
+  const agencyLoginSubmit = (data: any, locale: string = "en") => {
+    agencyLoginMutation.mutate({ data, locale });
   };
 
   return {
     loginSubmit,
+    agencyLoginSubmit,
     loading: mutation.status === 'pending', // Use "pending" instead of "loading"
   };
 };

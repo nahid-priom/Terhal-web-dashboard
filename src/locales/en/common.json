@@ -318,6 +318,7 @@
       },
       "table": {
         "fields": {
+          "is_refundable": "Refundable",
           "all": "All",
           "offer_name": "Offer Name",
           "offer_name_ar": "Offer Name (Arabic)",
@@ -693,7 +694,12 @@
           "not_available":"Not Available",
           "departure_date": "Departure Date",
           "arrival_date": "Arrival Date",
-          "duration": "Duration"
+          "duration": "Duration",
+          "flight_segments": "Flight Segments",
+          "segment": "Segment",
+          "luggage_weight": "Luggage Weight"
+
+
           
         },
         "emptyMessage": "No data available",
@@ -739,7 +745,8 @@
         "welcome": "Welcome",
         "lets_go": "Let's go",
         "loading": "loading",
-        "dashboardLogin": "Login to Dashboard"
+        "dashboardLogin": "Login to Dashboard",
+        "agency_code_label":"Agency Code"
       }
     },
     "validationMessages": {
@@ -780,7 +787,6 @@
       "offerTypeIsRequired": "Offer Type is Required",
       "typeOfPackageIsRequired": "Type of Package is Required",
       "please_fill_all_fields": "Please fill fields (From, To, Start Date)",
-      "invalidPhoneNumber": "The phone number is invalid.",
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",
       "otpIsRequired": "The OTP is required.",
@@ -923,7 +929,8 @@
         "feature4": "Secure Transactions: Enjoy a safe and reliable process from start to finish.\n",
         "feature5": "Real-Time Updates: Stay informed with instant notifications about your requests.\n",
         "feature6": "User Reviews: Read feedback from other users to make informed decisions.\n"
-      }
+      },
+        "agencySignIn": "Agency Sign In"
     }
   }
 }

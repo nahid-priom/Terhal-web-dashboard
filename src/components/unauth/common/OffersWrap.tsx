@@ -49,26 +49,16 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
     fetchInitialData();
   }, []);
 
-  // Fetch offers when the category changes
+  // Fetch offers when the category or country changes
   useEffect(() => {
     const fetchCategoryData = async () => {
       setInitialLoading(true);
-      await getOffers({ page: 1, take: meta.take, infinite: false, category, agency, status: 'active' });
+      await getOffers({ page: 1, take: meta.take, infinite: false, country: selectedCountry?.id ?? "", category, agency, status: 'active' });
       setInitialLoading(false);
     };
     fetchCategoryData();
-  }, [category]);
+  }, [selectedCountry, category]);
 
-  // Fetch offers when the country changes
-  useEffect(() => {
-    const fetchCountryData = async () => {
-      setInitialLoading(true);
-      await getOffers({ page: 1, take: meta.take, infinite: false, country: selectedCountry?.id ?? "", agency, status: 'active' });
-      setInitialLoading(false);
-    };
-    setCategory('')
-    fetchCountryData();
-  }, [selectedCountry]);
 
   // Implement "Load More" with IntersectionObserver
   useEffect(() => {
@@ -121,7 +111,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
               image=""
               link=""
               name={t('components.table.fields.all')}
-              active={category === '' && selectedCountry == null}
+              active={category === ''}
             />
           </div>
           {categories?.map(cat => (
