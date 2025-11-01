@@ -1,3 +1,4 @@
+import useAuthStore from '@/store/authStore';
 import { AppConfig } from './AppConfig';
 
 export const getBaseUrl = () => {
@@ -26,3 +27,13 @@ export const getI18nPath = (url: string, locale: string) => {
 
   return `/${locale}${url}`;
 };
+
+
+export const logOut = (router:any,locale:string,queryClient:any) => {
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  useAuthStore.getState().setUserId(null);
+  useAuthStore.getState().setPhoneNumber("");
+  router.push(`/${locale}/sign-in`);
+  queryClient.clear();
+}

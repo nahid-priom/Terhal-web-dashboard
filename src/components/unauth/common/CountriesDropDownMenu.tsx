@@ -27,7 +27,7 @@ export function CountriesDropdownList({
     onSelectCountry,
 }: Props) {
     return (
-        <DropdownMenuContent className="w-64 max-h-80 overflow-y-auto rounded-xl border bg-white shadow-md">
+        <DropdownMenuContent className="w-64 max-h-80 overflow-y-auto rounded-xl border bg-white shadow-md z-[100]">
             <DropdownMenuLabel
                 className="font-semibold text-[#5D5D5D] text-lg my-2"
                 dir={locale === "en" ? "ltr" : "rtl"}

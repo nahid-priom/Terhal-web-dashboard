@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Eye, EyeOff } from "@/components/icons";
@@ -31,6 +31,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
 
   const [showPassword, setShowPassword] = useState(false);
   const DEFAULT_IMAGE = "/images/logo.svg";
+
 
   return (
     <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px]">

@@ -8,6 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/common/sheet";
 import { isAuthenticated as checkIsAuthenticated } from "@/utils/authUtils";
+import { LogOut } from "lucide-react";
+import useAuthStore from "@/store/authStore";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function TopBar() {
     const locale = useLocale();
@@ -18,16 +21,37 @@ export default function TopBar() {
     const isInView = useInView(sectionRef, { once: true, margin: '0px' });
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    const queryClient = useQueryClient();
+
     const getLocaleHref = (targetLocale: string) => {
         // Fallback to base locale route if pathname is not available
         if (!pathname) return `/${targetLocale}`;
         // Replace the leading locale segment with the target locale
         return pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${targetLocale}`);
     };
+    const [userRole, setUserRole] = useState('')
+    const getUserRedirectPath = (isLoggedIn: boolean, userRole?: string) => {
+        if (!isLoggedIn) return '/sign-in';
+        if (userRole === 'admin' || userRole === 'agency') return '/panel/offers';
+        return '/offers';
+    };
 
     useEffect(() => {
+
         try {
+            const isAdmin = typeof window !== 'undefined' && localStorage.getItem('role') === 'admin';
+            const isAgency = typeof window !== 'undefined' && localStorage.getItem('role') === 'agency';
             setIsLoggedIn(checkIsAuthenticated());
+            if (isAdmin) {
+                setUserRole('admin')
+            }
+            if (isAgency) {
+                setUserRole('agency')
+            }
+            if (!isAdmin && !isAgency) {
+                setUserRole('user')
+            }
         } catch (e) {
             setIsLoggedIn(false);
         }
@@ -79,18 +103,31 @@ export default function TopBar() {
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#why`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</motion.a>
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#faq`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</motion.a>
                         <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="w-fit">
-                            <Link href={`/${locale}${isLoggedIn ? '/panel/offers' : '/sign-in'}`} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all">
+                            {(!isLoggedIn || (isLoggedIn && userRole == 'admin')) && <Link href={`/${locale}${getUserRedirectPath(isLoggedIn, userRole)}`} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
                                 {isLoggedIn ? t('rootLayout.panel_link') : t('landing.signIn')}
-                            </Link>
+                            </Link>}
                             {/* agency login button */}
-                            <Link
-                                href={`/${locale}/agency-sign-in`}
+                            {(!isLoggedIn || (isLoggedIn && userRole == 'agency')) && <Link
+                                href={`/${locale}${isLoggedIn ? '/panel/offers' : '/agency-sign-in'}`}
                                 onClick={() => setIsSheetOpen(false)}
                                 className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all sm:my-2 xl:my-0 xl:ml-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
                                 {t('landing.agencySignIn')}
-                            </Link>
+                            </Link>}
+                            {isLoggedIn && <button
+                                onClick={() => {
+                                    localStorage.removeItem("accessToken");
+                                    localStorage.removeItem("refreshToken");
+                                    useAuthStore.getState().setUserId(null);
+                                    useAuthStore.getState().setPhoneNumber("");
+                                    router.push(`/${locale}/sign-in`);
+                                    queryClient.clear();
+                                }}
+                                className="mt-2 rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
+                            >
+                                <LogOut />
+                            </button>}
                         </motion.div>
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#download`} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white shadow-sm ring-1 ring-slate-900/10 hover:brightness-110 transition-colors" style={{ backgroundColor: '#5E9EA6' }}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
@@ -149,17 +186,40 @@ export default function TopBar() {
                                     </a>
                                     <div className="h-px my-2 bg-slate-200" />
                                     {/* login button */}
-                                    <Link href={`/${locale}${isLoggedIn ? '/panel/offers' : '/sign-in'}`} onClick={() => setIsSheetOpen(false)} className="rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50">
-                                        {isLoggedIn ? t('rootLayout.panel_link') : t('landing.signIn')}
-                                    </Link>
-                                    {/* agency login button */}
-                                    <Link
-                                        href={`/${locale}/agency-sign-in`}
+                                    {/* login button */}
+                                    {(!isLoggedIn || (isLoggedIn && userRole == 'admin')) && <Link
+                                        href={`/${locale}${getUserRedirectPath(isLoggedIn, userRole)}`}
                                         onClick={() => setIsSheetOpen(false)}
+                                        className="rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
+                                    >
+                                        {isLoggedIn ? t('rootLayout.panel_link') : t('landing.signIn')}
+                                    </Link>}
+
+                                    {/* agency login button */}
+                                    {(!isLoggedIn || (isLoggedIn && userRole == 'agency')) &&
+                                        <Link
+                                            href={`/${locale}/agency-sign-in`}
+                                            onClick={() => setIsSheetOpen(false)}
+                                            className="mt-2 rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
+                                        >
+                                            {isLoggedIn ? t('rootLayout.panel_link') : t('landing.agencySignIn')}
+                                        </Link>}
+
+                                    {isLoggedIn && <button
+                                        onClick={() => {
+                                            setIsSheetOpen(false)
+                                            localStorage.removeItem("accessToken");
+                                            localStorage.removeItem("refreshToken");
+                                            useAuthStore.getState().setUserId(null);
+                                            useAuthStore.getState().setPhoneNumber("");
+                                            router.push(`/${locale}/sign-in`);
+                                            queryClient.clear();
+                                        }}
                                         className="mt-2 rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
                                     >
-                                        {t('landing.agencySignIn')}
-                                    </Link>
+                                        <LogOut />
+                                    </button>}
+
                                     <a
                                         href={`/${locale}#download`}
                                         onClick={(e) => { e.preventDefault(); navigateToSection('download'); }}

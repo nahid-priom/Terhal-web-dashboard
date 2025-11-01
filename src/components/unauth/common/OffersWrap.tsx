@@ -131,7 +131,7 @@ export default function OffersWrap({ agency, locale }: OffersWrapProps) {
             <DropdownMenuTrigger asChild>
               <div
                 className={cn(
-                  `rounded-full w-max border border-[#FFFFFF] min-w-16 md:max-w-full justify-center px-1.5 py-1 h-11 flex items-center gap-2 cursor-pointer transition-colors duration-150`,
+                  `rounded-full w-max border border-[#FFFFFF] min-w-16 md:max-w-full justify-center px-1.5 py-1 h-11 flex items-center gap-2 cursor-pointer transition-colors duration-150 z-[100]`,
                   selectedCountry
                     ? "bg-[#5F9AA5] text-white"
                     : "bg-[#F6F6F6] text-[#5D5D5D]"
