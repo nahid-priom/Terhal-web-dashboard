@@ -42,7 +42,23 @@ export default function CreateOfferForm(props: any) {
 
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
-
+  const roomTypes = [{
+    id: '1',
+    en: 'single',
+    ar: 'فردية'
+  }, {
+    id: '2',
+    en: "double",
+    ar: 'زوجية'
+  }, {
+    id: '3',
+    en: "triple",
+    ar: "ثلاثية"
+  }, {
+    id: '4',
+    en: 'quad',
+    ar: "رباعية"
+  }]
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
@@ -946,6 +962,27 @@ export default function CreateOfferForm(props: any) {
                         options={categories || []}
                         displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
                         valueKey="id"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div
+                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.room_types')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/2">
+                      <MultiCheckboxGroup
+                        form={form}
+                        name="room_types"
+                        label={t('components.table.fields.room_types')}
+                        options={roomTypes || []}
+                        displayValue={(roomType: any) => (locale === 'ar' ? roomType.ar : roomType.en)}
+                        valueKey='en'
                       />
                     </div>
                   </div>

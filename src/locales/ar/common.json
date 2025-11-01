@@ -315,6 +315,7 @@
       },
       "table": {
         "fields": {
+          "room_types": "أنواع الغرف",
           "is_refundable": "قابل للاسترجاع",
           "all": "الكل",
           "offer_name": "اسم العرض",

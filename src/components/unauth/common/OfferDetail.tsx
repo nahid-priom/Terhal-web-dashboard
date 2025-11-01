@@ -625,6 +625,27 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </div>
 
               <HotelCard data={offer?.servicesIncluded?.hotel} />
+              {offer?.servicesIncluded?.hotel?.availableRoomTypes?.length > 0 && (
+                <div className="mt-6 rounded-2xl border border-[#E7E7E7] bg-[#FAFAFA] p-4">
+                  <h5 className="text-lg font-semibold text-[#3D3D3D] mb-3">
+                    {t('components.table.fields.room_types')}
+                  </h5>
+
+                  <div className="flex flex-wrap gap-2">
+                    {offer.servicesIncluded.hotel.availableRoomTypes.map(
+                      (room: string, index: number) => (
+                        <span
+                          key={index}
+                          className="rounded-full border border-[#BFDDE2] bg-[#F2F9F9] px-4 py-1 text-sm font-medium text-[#3D3D3D]"
+                        >
+                          {room}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+
             </div>
           )}
         </div>

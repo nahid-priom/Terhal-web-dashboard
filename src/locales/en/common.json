@@ -318,6 +318,7 @@
       },
       "table": {
         "fields": {
+          "room_types": "Room Types",
           "is_refundable": "Refundable",
           "all": "All",
           "offer_name": "Offer Name",
