@@ -9,9 +9,9 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { WhatsappShareButton } from 'react-share';
 
 import {
@@ -29,9 +29,16 @@ import OfferRefundBadge from './OfferRefundBadge';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
-
+  const router = useRouter();
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
   useEffect(() => {
     console.log({ offer })
+    //add offer prices to sessionstorage
+    sessionStorage.setItem('adultPrice', offer.price.adult)
+    sessionStorage.setItem('childrenPrice', offer.price.children)
+    sessionStorage.setItem('enfantPrice', offer.price.enfant)
   }, [])
 
 
@@ -659,17 +666,63 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>
-        <Link href={`https://wa.me/${offer.agency.whatsappPhone}`} className="w-full">
-          <div
-            className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]"
-          >
-            {t('common.buttons.book_now')}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-white"
+            >
+              {t('common.buttons.book_now')}
+              <div className="rtl:rotate-180">
+                <ArrowRight />
+              </div>
+            </Button>
+          </DialogTrigger>
 
-            <div className="rtl:rotate-180">
-              <ArrowRight />
+          <DialogContent className="max-w-md bg-white rounded-2xl p-6 space-y-6">
+            <h3 className="text-2xl font-semibold text-[#333] text-center mb-4">
+              {t('common.buttons.book_now')}
+            </h3>
+
+            {/* Counters */}
+            <div className="space-y-4">
+              {[
+                { label: "Adults", value: adults, setValue: setAdults },
+                { label: "Children", value: children, setValue: setChildren },
+                { label: "Infants", value: infants, setValue: setInfants },
+              ].map((item, index) => (
+                <div key={index} className="flex items-center justify-between border border-[#E7E7E7] rounded-lg px-4 py-3">
+                  <span className="text-[16px] font-medium text-[#3D3D3D]">{item.label}</span>
+                  <div className="flex items-center gap-3">
+                    <Button
+                      onClick={() => item.setValue(Math.max(0, item.value - 1))}
+                      className="w-8 h-8 rounded-full border border-[#BFDDE2] text-[#5F9AA5] bg-[#F2F9F9]"
+                      variant="outline"
+                    >
+                      -
+                    </Button>
+                    <span className="w-6 text-center text-[16px] font-semibold text-[#333]">{item.value}</span>
+                    <Button
+                      onClick={() => item.setValue(item.value + 1)}
+                      className="w-8 h-8 rounded-full border border-[#BFDDE2] text-[#5F9AA5] bg-[#F2F9F9]"
+                      variant="outline"
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-        </Link>
+
+            {/* Confirm button */}
+            <Button
+              onClick={() => router.push(`/payment?adults=${adults}&children=${children}&infants=${infants}`)}
+              className="w-full rounded-xl bg-[#5F9AA5] py-3 text-lg font-medium text-white mt-4"
+            >
+              {t('common.buttons.book_now')}
+            </Button>
+          </DialogContent>
+        </Dialog>
+
       </div>
     </div>
   );
