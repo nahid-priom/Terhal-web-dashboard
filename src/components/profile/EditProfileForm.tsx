@@ -39,7 +39,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const [showPasswordFields, setShowPasswordFields] = useState(false);
     const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
     const initialLoadRef = useRef(false);
-    const [agencyStatus, setAgencyStatus] = useState(false)
     const t = useTranslations('translations');
 
     const uploadFile = async (
