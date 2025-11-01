@@ -491,6 +491,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                           {flight.flightNumber ?? '-'}
                         </p>
                         <p>
+                          <strong>{t('components.table.fields.gate_number')}:</strong>{' '}
+                          {flight.gateNumber ?? '-'}
+                        </p>
+                        <p>
                           <strong>{t('components.table.fields.flight_type')}:</strong>{' '}
                           {flight.flightType ?? '-'}
                         </p>
