@@ -32,6 +32,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const [showPassword, setShowPassword] = useState(false);
   const DEFAULT_IMAGE = "/images/logo.svg";
 
+
   return (
     <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px]">
       <div className="mb-20 flex items-center justify-center">

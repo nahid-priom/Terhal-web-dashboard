@@ -25,6 +25,7 @@ import { MessageText, Share } from '@/components/icons';
 import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
+import OfferRefundBadge from './OfferRefundBadge';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
@@ -318,6 +319,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             <h4 className="text-xl font-medium text-[#3D3D3D] md:text-[36px] ">
               {locale === 'ar' ? (offer.nameAr || offer.name) : offer.name}
             </h4>
+            <OfferRefundBadge refundable={offer?.isRefundable} />
             <div
               className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]"
             >
@@ -628,7 +630,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         </div>
       </div>
 
-      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] hidden inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
+      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>

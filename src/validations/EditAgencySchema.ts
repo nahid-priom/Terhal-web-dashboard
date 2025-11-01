@@ -30,6 +30,7 @@ const EditAgencySchema = (v: (key: any) => any) =>
     confirmPassword: Yup.string()
       .optional()
       .oneOf([Yup.ref('password')], v('validationMessages.passwordsDoNotMatch')),
+    isOnline:Yup.boolean().default(false),
   });
 
 export default EditAgencySchema;

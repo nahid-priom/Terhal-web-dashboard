@@ -17,6 +17,7 @@ import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import { Spinner } from '../common/loading';
+import AgencyStatus from '../unauth/common/AgencyStatus';
 
 interface EditProfileFormProps {
     locale: string;
@@ -107,6 +108,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             phone: '',
             password: '',
             confirmPassword: '',
+            isOnline: false,
         },
     });
 
@@ -115,7 +117,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             console.log('Initializing form with user data:', {
                 phone: userData.phone,
                 agencyName: userData.agencyName,
-                email: userData.email
+                email: userData.email,
+                isOnline: userData.isOnline
             });
 
             initialLoadRef.current = true;
@@ -129,6 +132,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 phone: userData?.phone || '',
                 password: '',
                 confirmPassword: '',
+                isOnline: userData.isOnline || false
             };
 
             // Clear any existing errors before reset
@@ -283,6 +287,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
                 onSubmit={handleSubmit(onSubmit)}
             >
+
                 <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
                     <div className="text-lg font-semibold">{t('pages.agency.agency_profile')}</div>
 
@@ -410,7 +415,15 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             className="rtl:font-['GOTHAM']"
                         />
                     </div>
+                    {/* Online/Offline switch */}
+                    <AgencyStatus
+                        defaultOnline={userData?.isOnline}
+                        onChange={(val) => {
+                            // update local state or trigger mutation
+                            setValue('isOnline', val ?? false)
 
+                        }}
+                    />
                     <div className="mb-4">
                         <Label className="ml-0 text-sm font-medium text-[#344054]">
                             {t("components.table.fields.phoneNumber")}

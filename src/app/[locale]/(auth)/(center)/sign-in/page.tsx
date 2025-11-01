@@ -12,11 +12,25 @@ const SignInPage = (props: { params: Promise<{ locale: string }> }) => {
   const params = use(props.params);
   const router = useRouter();
 
+
+  const getUserRedirectPath = (userRole?: string) => {
+    if (userRole === 'admin' || userRole === 'agency') return '/panel/offers';
+    return '/offers';
+  };
+
   useEffect(() => {
-    if (checkIsAuthenticated()) {
-      router.replace(`/${params.locale}/panel/offers`);
+
+    try {
+      const isAdmin = typeof window !== 'undefined' && localStorage.getItem('role') === 'admin';
+      const isAgency = typeof window !== 'undefined' && localStorage.getItem('role') === 'agency';
+      if (checkIsAuthenticated()) {
+        router.replace(`/${params.locale}${getUserRedirectPath(isAdmin ? 'admin' : isAgency ? 'agency' : 'user')}`);
+      }
+    } catch (e) {
+      console.log({ error: e })
     }
   }, [router, params.locale]);
+
 
   return (
     <div className="flex h-screen w-full flex-col items-start bg-[#deebed] md:flex-row md:bg-white">
