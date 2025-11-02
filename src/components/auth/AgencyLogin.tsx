@@ -49,7 +49,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
             </div>
 
             {/* Form (Scrollable) */}
-            <div className="mt-[15px] max-h-[70vh] overflow-y-auto custom-scrollbar pr-2 shadow-md rounded-md p-3">
+            <div className="mt-[15px] max-h-[70vh] overflow-y-auto custom-scrollbar pr-2 p-3">
                 <form
                     onSubmit={handleSubmit(onSubmit)}
                     className="flex flex-col items-start justify-center gap-[20px]"
@@ -94,102 +94,6 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         </span>
                     </div>
 
-                    {/* Online Status */}
-                    <div className="flex w-full items-center justify-between mt-2">
-                        <Label className="text-[14px] font-[500] text-[#344054]">Online Status</Label>
-                        <div
-                            className="relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full bg-gray-300"
-                            onClick={() => setIsOnline(!isOnline)}
-                        >
-                            <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${isOnline ? "translate-x-6 bg-green-500" : "translate-x-1"
-                                    }`}
-                            />
-                        </div>
-                        <input type="hidden" {...register("isOnline")} value={isOnline ? "true" : "false"} />
-                    </div>
-
-                    {/* Verification Status */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">Verification Status</Label>
-                        <select
-                            {...register("verificationStatus")}
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#7CB500]"
-                        >
-                            <option value="pending">Pending</option>
-                            <option value="verified">Verified</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                    </div>
-
-                    {/* License Number */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">License Number</Label>
-                        <Input
-                            {...register("licenseNumber")}
-                            error={errors.licenseNumber}
-                            className="w-full rtl:font-['GOTHAM']"
-                            placeholder="Enter business license number"
-                        />
-                    </div>
-
-                    {/* Company Address */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">Company Address</Label>
-                        <Input
-                            {...register("companyAddress")}
-                            error={errors.companyAddress}
-                            className="w-full rtl:font-['GOTHAM']"
-                            placeholder="Full company address"
-                        />
-                    </div>
-
-                    {/* Company City */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">Company City</Label>
-                        <Input
-                            {...register("companyCity")}
-                            error={errors.companyCity}
-                            className="w-full rtl:font-['GOTHAM']"
-                            placeholder="City"
-                        />
-                    </div>
-
-                    {/* Company Street */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">Company Street</Label>
-                        <Input
-                            {...register("companyStreet")}
-                            error={errors.companyStreet}
-                            className="w-full rtl:font-['GOTHAM']"
-                            placeholder="Street name"
-                        />
-                    </div>
-
-                    {/* Company ZIP */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">Company ZIP</Label>
-                        <Input
-                            {...register("companyZIP")}
-                            error={errors.companyZIP}
-                            className="w-full rtl:font-['GOTHAM']"
-                            placeholder="ZIP code"
-                        />
-                    </div>
-
-                    {/* Terms and Conditions */}
-                    <div className="flex items-center mt-4">
-                        <Checkbox {...register("termsAndConditions")} />
-                        <Label
-                            className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${params.locale === "en" ? "ml-2" : "mr-2"
-                                }`}
-                        >
-                            I agree to the{" "}
-                            <Link href="/terms-conditions" className="text-[#7CB500] underline">
-                                Terms and Conditions
-                            </Link>
-                        </Label>
-                    </div>
 
                     {/* Remember Me */}
                     <div className="mt-[16px] flex w-full items-center justify-between">
