@@ -917,7 +917,29 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-
+              {/* type of package */}
+              <div>
+                <div
+                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.package_type')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/4">
+                      <SelectOption
+                        form={form}
+                        name="offerType"
+                        label={t('components.table.fields.type_of_package')}
+                        options={packageOptions}
+                        displayValue={option => option.label}
+                        valueKey="value"
+                        placeholder=" "
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
               {role === 'admin' && (
                 <div>
                   <div
@@ -976,75 +998,58 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.room_types')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/2">
-                      <div className="flex flex-col gap-4">
-                        {roomTypes.map(rt => {
-                          const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
-                          return (
-                            <div
-                              key={rt.id}
-                              className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
-                            >
-                              <span className="font-medium">
-                                {locale === 'ar' ? rt.ar : rt.en}
-                              </span>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
-                                  className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                                >
-                                  −
-                                </button>
-                                <span className="w-6 text-center">{current}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
-                                  className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                                >
-                                  +
-                                </button>
+
+
+              {/* room types in case of offer includes hotel package */}
+              {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
+
+                <div>
+                  <div
+                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('components.table.fields.room_types')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      <div className="w-full lg:w-1/2">
+                        <div className="flex flex-col gap-4">
+                          {roomTypes.map(rt => {
+                            const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
+                            return (
+                              <div
+                                key={rt.id}
+                                className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
+                              >
+                                <span className="font-medium">
+                                  {locale === 'ar' ? rt.ar : rt.en}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
+                                    className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+                                  >
+                                    −
+                                  </button>
+                                  <span className="w-6 text-center">{current}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
+                                    className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+                                  >
+                                    +
+                                  </button>
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
+
                       </div>
-
                     </div>
                   </div>
                 </div>
-              </div>
-              <div>
-                <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.package_type')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <SelectOption
-                        form={form}
-                        name="offerType"
-                        label={t('components.table.fields.type_of_package')}
-                        options={packageOptions}
-                        displayValue={option => option.label}
-                        valueKey="value"
-                        placeholder=" "
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+              </>)}
               {form.watch('offerType') && (
                 <>
                   {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
