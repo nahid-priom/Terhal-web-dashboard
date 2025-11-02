@@ -18,6 +18,9 @@ import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import { Spinner } from '../common/loading';
 import AgencyStatus from '../unauth/common/AgencyStatus';
+import { Checkbox } from '../common/checkbox';
+import Link from 'next/link';
+import { Input } from '../common/input';
 
 interface EditProfileFormProps {
     locale: string;
@@ -502,6 +505,90 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         )}
                     </div>
                 </div>
+
+
+                {/* Verification Status */}
+                {/* <div className="flex w-full flex-col items-start gap-[4px]">
+                    <Label className="mb-2">Verification Status</Label>
+                    <select
+                        {...register("verificationStatus")}
+                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#7CB500]"
+                    >
+                        <option value="pending">Pending</option>
+                        <option value="verified">Verified</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div> */}
+
+                {/* Liancense Number */}
+                <div className="flex w-full flex-col items-start gap-[4px]">
+                    <Label className="mb-2">License Number</Label>
+                    <Input
+                        {...register("licenseNumber")}
+                        error={errors.licenseNumber}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder="Enter business license number"
+                    />
+                </div>
+
+                {/* Compy Address */}
+                <div className="flex w-full flex-col items-start gap-[4px]">
+                    <Label className="mb-2">Company Address</Label>
+                    <Input
+                        {...register("companyAddress")}
+                        error={errors.companyAddress}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder="Full company address"
+                    />
+                </div>
+
+                {/* Company City */}
+                <div className="flex w-full flex-col items-start gap-[4px]">
+                    <Label className="mb-2">Company City</Label>
+                    <Input
+                        {...register("companyCity")}
+                        error={errors.companyCity}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder="City"
+                    />
+                </div>
+
+                {/* Company Street */}
+                <div className="flex w-full flex-col items-start gap-[4px]">
+                    <Label className="mb-2">Company Street</Label>
+                    <Input
+                        {...register("companyStreet")}
+                        error={errors.companyStreet}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder="Street name"
+                    />
+                </div>
+
+                {/* Company ZIP */}
+                <div className="flex w-full flex-col items-start gap-[4px]">
+                    <Label className="mb-2">Company ZIP</Label>
+                    <Input
+                        {...register("companyZIP")}
+                        error={errors.companyZIP}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder="ZIP code"
+                    />
+                </div>
+
+                {/* Terms and Conditions */}
+                {/* <div className="flex items-center mt-4">
+                    <Checkbox {...register("termsAndConditions")} />
+                    <Label
+                        className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
+                            }`}
+                    >
+                        I agree to the{" "}
+                        <Link href="/terms-conditions" className="text-[#7CB500] underline">
+                            Terms and Conditions
+                        </Link>
+                    </Label>
+                </div> */}
+
             </form>
         </div>
     );
