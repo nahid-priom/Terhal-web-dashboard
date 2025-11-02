@@ -31,6 +31,7 @@ export default function CreateAgenciesSubscriptionForm({
   const t = useTranslations("translations");
 
   const onSubmit = async (formValues: any) => {
+    console.log({ formValues })
     if (isSubmitting || createSubscription.isPending) {
       return; // Prevent multiple submissions
     }

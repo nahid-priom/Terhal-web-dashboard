@@ -82,6 +82,7 @@ export default function CreateOfferForm(props: any) {
   const t = useTranslations('translations');
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
+  const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_FILE_SIZE_MB = 2;
@@ -176,6 +177,20 @@ export default function CreateOfferForm(props: any) {
     },
     [toast, uploadSingle],
   );
+  const handleRoomTypeCountChange = (type: string, count: number) => {
+    setSelectedRoomTypes(prev => {
+      const existing = prev.find(r => r.type === type);
+      if (count === 0) {
+        // remove the room type if count = 0
+        return prev.filter(r => r.type !== type);
+      }
+      if (existing) {
+        return prev.map(r => r.type === type ? { ...r, count } : r);
+      }
+      return [...prev, { type, count }];
+    });
+  };
+
 
   const handleContainerClick = useCallback(() => {
     if (fileInputRef.current) {
@@ -659,6 +674,9 @@ export default function CreateOfferForm(props: any) {
       return;
     }
 
+    //submit the room types and count available in the offer
+    data.roomTypes = selectedRoomTypes;
+
     console.log('data', data);
 
     try {
@@ -813,16 +831,7 @@ export default function CreateOfferForm(props: any) {
             }
           })}
           >
-            <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
-              <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
-              <Button
-                type="submit"
-                variant="default"
-                size="default"
-              >
-                {t('common.buttons.create')}
-              </Button>
-            </div>
+
 
             <div className="px-6">
               <div>
@@ -976,14 +985,39 @@ export default function CreateOfferForm(props: any) {
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/2">
-                      <MultiCheckboxGroup
-                        form={form}
-                        name="room_types"
-                        label={t('components.table.fields.room_types')}
-                        options={roomTypes || []}
-                        displayValue={(roomType: any) => (locale === 'ar' ? roomType.ar : roomType.en)}
-                        valueKey='en'
-                      />
+                      <div className="flex flex-col gap-4">
+                        {roomTypes.map(rt => {
+                          const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
+                          return (
+                            <div
+                              key={rt.id}
+                              className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
+                            >
+                              <span className="font-medium">
+                                {locale === 'ar' ? rt.ar : rt.en}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
+                                  className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+                                >
+                                  −
+                                </button>
+                                <span className="w-6 text-center">{current}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
+                                  className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
                     </div>
                   </div>
                 </div>
@@ -1218,6 +1252,17 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
+            </div>
+            <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
+              <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
+              <Button
+                type="submit"
+                variant="default"
+                size="default"
+                className='cursor-pointer!'
+              >
+                {t('common.buttons.create')}
+              </Button>
             </div>
           </form>
         </Form>
