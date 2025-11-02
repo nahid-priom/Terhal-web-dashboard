@@ -39,6 +39,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "./Sidebar";
+import { Bell } from "lucide-react";
 
 export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
@@ -79,6 +80,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       title: t("common.sidebar.request_label"),
       url: `/${props.params.locale}/panel/requests`,
       icon: Request,
+    },
+    {
+      access: ["agency", "admin", "employee"],
+      title: t("common.sidebar.notifications_label"),
+      url: `/${props.params.locale}/panel/notifications`,
+      icon: Bell,
     },
     {
       access: ["admin", "agency"],
