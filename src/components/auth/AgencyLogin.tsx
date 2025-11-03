@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-
 import { Eye, EyeOff } from "@/components/icons";
 import { AgencyLoginSchema } from "@/validations/loginSchema";
-
 import { Button } from "../common/button";
 import { Checkbox } from "../common/checkbox";
 import { Input } from "../common/input";
@@ -27,17 +25,18 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     });
 
     const [showPassword, setShowPassword] = useState(false);
+    const [isOnline, setIsOnline] = useState(true);
     const DEFAULT_IMAGE = "/images/logo.svg";
 
-    // Handle form submission
     const onSubmit = async (data: any) => {
+        const agencyCode = `AGN-${data.agencyCode}`;
         await agencyLoginSubmit(data, params.locale);
     };
 
     return (
-        <div className="mx-7 flex w-full flex-col justify-center md:mx-[56px]">
+        <div className="mx-5 flex w-full flex-col justify-center md:mx-[56px]">
             {/* Logo */}
-            <div className="mb-20 flex items-center justify-center">
+            <div className="mb-2 flex items-center justify-center">
                 <Link href={`/${params.locale}`}>
                     <img src={DEFAULT_IMAGE} alt="logo" />
                 </Link>
@@ -45,19 +44,17 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
 
             {/* Header */}
             <div className="text-center">
-                <h1 className="text-xl font-[600] lg:text-[30px]">
-                    {t("auth.signIn.title")}
-                </h1>
+                <h1 className="text-xl font-[600] lg:text-[30px]">{t("auth.signIn.title")}</h1>
                 <p className="text-[16px] font-[400]">{t("auth.signIn.description")}</p>
             </div>
 
-            {/* Form */}
-            <div className="mt-[24px]">
+            {/* Form (Scrollable) */}
+            <div className="mt-[15px] max-h-[70vh] overflow-y-auto custom-scrollbar pr-2 p-3">
                 <form
                     onSubmit={handleSubmit(onSubmit)}
                     className="flex flex-col items-start justify-center gap-[20px]"
                 >
-                    {/* New Agency Code Field */}
+                    {/* Agency Code */}
                     <div className="flex w-full flex-col items-start gap-[4px]">
                         <Label className="mb-2">{t("auth.signIn.agency_code_label")}</Label>
                         <Input
@@ -68,17 +65,18 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         />
                     </div>
 
-                    {/* Username / Identifier Field */}
+                    {/* Username */}
                     <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">{t("auth.signIn.email_label")}</Label>
+                        <Label className="mb-2">Username</Label>
                         <Input
-                            {...register("identifier")}
-                            error={errors.identifier}
+                            {...register("username")}
+                            error={errors.username}
                             className="w-full rtl:font-['GOTHAM']"
+                            placeholder="Enter your username"
                         />
                     </div>
 
-                    {/* Password Field */}
+                    {/* Password */}
                     <div className="relative flex w-full flex-col items-start gap-[4px]">
                         <Label className="mb-2">{t("auth.signIn.password_label")}</Label>
                         <Input
@@ -86,6 +84,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             type={showPassword ? "text" : "password"}
                             error={errors.password}
                             className="w-full rtl:font-['GOTHAM']"
+                            placeholder="••••••••"
                         />
                         <span
                             onClick={() => setShowPassword(!showPassword)}
@@ -95,15 +94,14 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         </span>
                     </div>
 
+
                     {/* Remember Me */}
-                    <div className="mt-[32px] flex w-full items-center justify-between">
+                    <div className="mt-[16px] flex w-full items-center justify-between">
                         <div className="flex items-center">
                             <Checkbox name="rememberMe" />
                             <Label
-                                className={
-                                    "mt-[3px] text-[14px] font-[500] text-[#344054] " +
-                                    `${params.locale === "en" ? "ml-2" : "mr-2"}`
-                                }
+                                className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${params.locale === "en" ? "ml-2" : "mr-2"
+                                    }`}
                             >
                                 {t("auth.signIn.remember_me_label")}
                             </Label>

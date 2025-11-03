@@ -26,7 +26,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   });
   // Handle form submission
   const onSubmit = async (data: any) => {
-    await loginSubmit(data, params.locale);
+    loginSubmit(data, params.locale);
   };
 
   const [showPassword, setShowPassword] = useState(false);

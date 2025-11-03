@@ -19,7 +19,7 @@ const AgencySignInPage = (props: { params: Promise<{ locale: string }> }) => {
     }, [router, params.locale]);
 
     return (
-        <div className="flex h-screen w-full flex-col items-start bg-[#deebed] md:flex-row md:bg-white">
+        <div className="flex h-[705px] w-full flex-col items-start bg-[#deebed] md:flex-row md:bg-white ">
             <div className="w-full md:flex-[.66]">
                 <Image
                     src="/images/login-screen.svg"

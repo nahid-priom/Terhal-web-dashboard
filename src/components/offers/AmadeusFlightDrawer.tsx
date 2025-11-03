@@ -154,56 +154,6 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
       >
         <div className="flex flex-col justify-between p-6">
-          <div>
-            {title && <div className="mb-4 text-lg font-medium">{title}</div>}
-            {!flightLoading && (
-              <div>
-                <div className="my-4 flex w-full gap-3">
-                  <div className="w-1/2 lg:w-4/5">
-                    <AirlineSelect
-                      airlines={uniqueAirlines}
-                      locale={locale}
-                      value={airlineCode}
-                      onChange={setAirlineCode}
-                    />
-                  </div>
-                  <div className="w-1/2 lg:w-1/5">
-                    <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
-                  </div>
-                </div>
-              </div>
-            )}
-            <div className="my-3">
-              {flightLoading
-                ? (
-                  <div className="relative">
-                    <Spinner />
-                  </div>
-                )
-                : (
-                  <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
-                    {filteredFlights.length > 0 ? (
-                      filteredFlights.map((flight: any) => (
-                        <AmadeusAirlineCard
-                          key={flight?.id}
-                          data={flight}
-                          locale={locale}
-                          isSelected={selectedFlight?.id === flight.id}
-                          onClick={() => setSelectedFlight(flight)}
-                        />
-                      ))
-                    ) : (
-                      <div className="flex h-[72vh] items-center justify-center text-center">
-                        <div className="text-lg font-medium text-gray-600">
-                          {t('components.table.fields.no_flight_found')}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-            </div>
-          </div>
-
           {selectedFlight && (
             <div className="mt-4 border-t pt-4">
               <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div>
@@ -276,6 +226,57 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
               </Button>
             </div>
           )}
+          <div>
+            {title && <div className="mb-4 text-lg font-medium">{title}</div>}
+            {!flightLoading && (
+              <div>
+                <div className="my-4 flex w-full gap-3">
+                  <div className="w-1/2 lg:w-4/5">
+                    <AirlineSelect
+                      airlines={uniqueAirlines}
+                      locale={locale}
+                      value={airlineCode}
+                      onChange={setAirlineCode}
+                    />
+                  </div>
+                  <div className="w-1/2 lg:w-1/5">
+                    <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="my-3">
+              {flightLoading
+                ? (
+                  <div className="relative">
+                    <Spinner />
+                  </div>
+                )
+                : (
+                  <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
+                    {filteredFlights.length > 0 ? (
+                      filteredFlights.map((flight: any) => (
+                        <AmadeusAirlineCard
+                          key={flight?.id}
+                          data={flight}
+                          locale={locale}
+                          isSelected={selectedFlight?.id === flight.id}
+                          onClick={() => setSelectedFlight(flight)}
+                        />
+                      ))
+                    ) : (
+                      <div className="flex h-[72vh] items-center justify-center text-center">
+                        <div className="text-lg font-medium text-gray-600">
+                          {t('components.table.fields.no_flight_found')}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+            </div>
+          </div>
+
+
         </div>
       </div>
     </div>

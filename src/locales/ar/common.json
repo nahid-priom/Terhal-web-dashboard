@@ -315,6 +315,7 @@
       },
       "table": {
         "fields": {
+          "room_types": "أنواع الغرف",
           "is_refundable": "قابل للاسترجاع",
           "all": "الكل",
           "offer_name": "اسم العرض",
@@ -559,6 +560,7 @@
           "show_more": "عرض أكثر",
           "show_all": "عرض جميع",
           "try_again": "حاول مرة أخرى",
+          "loading": "جارٍ التحميل",
           "error_loading_rooms": "خطأ في تحميل الغرف",
           "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",
           "try_selecting_different_hotel_or_changing_dates": "حاول اختيار فندق مختلف أو تغيير التاريخ",
@@ -587,9 +589,12 @@
           "name_ar": "الاسم باللغة العربية",
           "name_en": "الاسم باللغة الانجليزية",
           "banners": "البانرات",
+          "no_content": "لا يوجد محتوي",
           "url": "الرابط",
           "image": "الصورة",
           "notifications": "الإشعارات",
+          "no_notifications": "لا يوجد اشعارات" ,
+          "untitled": "لا يوجد عنوان",
           "title": "العنوان",
           "mark_as_seen": "تم الرد",
           "mark_all_as_seen": "تم الرد على الكل",

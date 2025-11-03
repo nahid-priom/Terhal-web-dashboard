@@ -1,85 +1,237 @@
 'use client';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@radix-ui/react-dropdown-menu';
+import * as Dialog from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
 
 import { useToast } from '@/components/hooks/common/use-toast';
 import { Bell } from '@/components/icons';
 import useSocketStore from '@/store/useSocketStore';
-
 import { useNotificationsCount } from '../hooks/notifications/useNotificationsCount';
+import { useNotifications, useNotificationsDropDown } from '../hooks/notifications/useNotifications';
+import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
+import { Button } from '../common/button';
+import { Spinner } from './loading';
+import { useNotificationMarkAsSeen } from '../hooks/notifications/useNotificationMarkAsSeen';
+import { cn } from '@/libs/utils';
 
 export default function NotificationLink({ locale }: { locale: string }) {
   const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
   const { notificationsCount, getNotificationsCount } = useNotificationsCount();
   const { toast } = useToast();
   const t = useTranslations('translations');
-
   const { setNewRequestHandler, setNewInvoiceHandler } = useSocketStore();
 
-  // State to hold unread messages count
   const [totalUnSeen, setTotalUnSeen] = useState(0);
 
-  // Handle new request notification
+  // useInfiniteQuery version of notifications hook
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+  } = useNotificationsDropDown(10);
+
+  const { markAllAsSeen } = useNotificationAllAsSeen();
+  const { markAsSeen } = useNotificationMarkAsSeen();
+
+  // local dialog state
+  const [selectedNotif, setSelectedNotif] = useState<any>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
-    toast({
-      variant: 'success',
-      title: t('common.message.newRequest'),
-      // description: t('common.message.messageSent'),
-    });
+    toast({ variant: 'success', title: t('common.message.newRequest') });
   }, [getNotificationsCount, toast, t]);
 
-  // Handle new invoice notification
   const handleNewInvoice = useCallback(() => {
     getNotificationsCount();
-    toast({
-      variant: 'success',
-      title: t('common.message.newInvoice'),
-      // description: t('common.message.message_send'),
-    });
+    toast({ variant: 'success', title: t('common.message.newInvoice') });
   }, [getNotificationsCount, toast, t]);
 
-  // Fetch initial unread messages count only for agency role
   useEffect(() => {
-    if (role === 'agency') {
-      getNotificationsCount();
-    }
+    if (role === 'agency' || role === 'admin') getNotificationsCount();
   }, [getNotificationsCount, role]);
 
-  // Update state when messageStats changes
   useEffect(() => {
-    if (role === 'agency' && notificationsCount?.data?.count !== undefined) {
+    if ((role === 'agency' || role === 'admin') && notificationsCount?.data?.count !== undefined) {
       setTotalUnSeen(notificationsCount.data.count);
     }
   }, [notificationsCount, role]);
 
-  // Listen for real-time updates via WebSocket only for agencies
   useEffect(() => {
-    if (role === 'agency') {
+    if ((role === 'agency' || role === 'admin')) {
       setNewRequestHandler(handleNewRequest);
       setNewInvoiceHandler(handleNewInvoice);
     }
   }, [setNewRequestHandler, setNewInvoiceHandler, handleNewRequest, handleNewInvoice, role]);
 
-  if (role !== 'agency') {
-    return null;
-  }
+  // --- CLICK HANDLERS ---
+  const handleNotificationClick = async (notif: any) => {
+    setSelectedNotif(notif);
+    setIsDialogOpen(true);
+
+    if (!notif.isSeen) {
+      await markAsSeen.mutateAsync(notif.id);
+    }
+  };
+
+  const handleMarkAllAsSeen = () => {
+    markAllAsSeen.mutate();
+  };
+
+  if ((role !== 'agency' && role !== 'admin')) return null;
+
+  // flatten all pages into one array
+  const notifications = data?.pages.flatMap((page) => page.data) || [];
+
+  // --- SCROLL HANDLER (infinite scroll) ---
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const handleScroll = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container || !hasNextPage || isFetchingNextPage) return;
+
+    const nearBottom =
+      container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
+    if (nearBottom) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    container.addEventListener('scroll', handleScroll);
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
 
   return (
     <>
-      {role === 'agency' && (
-        <Link href={`/${locale}/panel/notifications`}>
-          <div className="relative flex size-10 min-w-10 max-w-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
+      {/* Dropdown Menu */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="relative flex size-10 min-w-10 max-w-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC] hover:bg-gray-50 transition">
             {totalUnSeen > 0 && (
               <div className="absolute right-[-3px] top-[-9px] flex size-6 items-center justify-center rounded-full border border-[#F9FAFB] bg-[#B3261E] px-2 py-1 text-xxs text-white">
                 {totalUnSeen}
               </div>
             )}
             <Bell />
-          </div>
-        </Link>
-      )}
+          </button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent
+          align="end"
+          className="w-80 rounded-xl shadow-md border border-gray-200 bg-white p-3 h-80 overflow-y-auto"
+        >
+          <DropdownMenuLabel className="flex justify-between items-center">
+            <span className="font-semibold text-gray-800">
+              {t('components.table.fields.title')}
+            </span>
+            {notifications.length > 0 && (
+              <Button
+                onClick={handleMarkAllAsSeen}
+                disabled={markAllAsSeen.isPending}
+                variant="outline"
+                className="h-6 px-2 text-xs"
+              >
+                {t('components.table.fields.mark_all_as_seen')}
+              </Button>
+            )}
+          </DropdownMenuLabel>
+
+          <DropdownMenuSeparator />
+
+          {isLoading ? (
+            <p className="p-3 text-sm text-gray-500 text-center">
+              <Spinner />
+            </p>
+          ) : notifications.length === 0 ? (
+            <p className="p-3 text-sm text-gray-500 text-center">
+              {t('components.table.fields.no_notifications')}
+            </p>
+          ) : (
+            <>
+              {notifications.map((notif) => (
+                <div
+                  key={notif.id}
+                  onClick={() => handleNotificationClick(notif)}
+                  className={cn(
+                    'cursor-pointer p-4 rounded-lg mb-2 transition-colors',
+                    notif.status === 'SEEN'
+                      ? "" // transparent bg for seen
+                      : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
+                  )}
+                >
+                  <p className="font-medium text-gray-900">{notif.title}</p>
+                  <p className="text-sm text-gray-600">{notif.message}</p>
+                  <p className="text-xs text-gray-400">
+                    {new Date(notif.createdAt).toLocaleString()}
+                  </p>
+                </div>
+              ))}
+
+              {hasNextPage && (
+                <div className="flex justify-center mt-2">
+                  <Button
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    variant="outline"
+                    className="text-sm"
+                  >
+                    {isFetchingNextPage
+                      ? t('components.table.fields.loading')
+                      : t('components.table.fields.load_more')}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </DropdownMenuContent>
+
+      </DropdownMenu>
+
+      {/* Notification Details Dialog */}
+      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed z-[60] inset-0 bg-black/30 backdrop-blur-sm" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70]">
+            <div className="flex justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setIsDialogOpen(false)}
+                className="text-sm"
+              >
+                <X />
+              </Button>
+            </div>
+            <Dialog.Title className="text-lg font-semibold text-gray-900 mb-2">
+              {selectedNotif?.title || t('components.table.fields.untitled')}
+            </Dialog.Title>
+            <Dialog.Description className="text-sm text-gray-600 mb-4">
+              {selectedNotif?.message || t('components.table.fields.no_content')}
+            </Dialog.Description>
+
+            {selectedNotif?.createdAt && (
+              <p className="text-xs text-gray-400 mb-4">
+                {t('components.table.fields.date')}:{' '}
+                {new Date(selectedNotif.createdAt).toLocaleString()}
+              </p>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }
