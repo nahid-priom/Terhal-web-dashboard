@@ -154,7 +154,7 @@ export interface IOfferDetail {
 
   availableRoomTypes?: string[];
   roomAvailability?: Record<string, number>;
-  categories: Array<{
+  category: Array<{
     id: string;
     nameAr: string;
     nameEn: string;

@@ -255,9 +255,9 @@ export default function OfferDetails({
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/2">
-              {Array.isArray(offer?.categories) && offer?.categories?.length ? (
+              {Array.isArray(offer?.category) && offer?.category?.length ? (
                 <div className="flex flex-wrap gap-2">
-                  {offer.categories.map((cat: any) => (
+                  {offer.category.map((cat: any) => (
                     <OfferInfoCard
                       key={cat.id}
                       title={t("components.table.fields.category")}
@@ -271,8 +271,8 @@ export default function OfferDetails({
                     title={t("components.table.fields.category")}
                     message={
                       locale === "ar"
-                        ? offer?.categories?.[0]?.nameAr
-                        : (offer?.categories?.[0]?.nameEn ?? "")
+                        ? offer?.category?.[0]?.nameAr
+                        : (offer?.category?.[0]?.nameEn ?? "")
                     }
                   />
                 </div>
