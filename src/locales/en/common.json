@@ -26,6 +26,7 @@
         "apply": "Apply",
         "select_date": "Select Date",
         "search": "Search",
+         "search_with_name_id": "Search with ID or name",
         "kd": "KD",
         "active": "Active",
         "deactive": "Deactivate",

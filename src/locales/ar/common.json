@@ -26,6 +26,8 @@
         "apply": "تطبيق",
         "select_date": "اختر التاريخ",
         "search": "بحث",
+        "search_with_name_id": "ابحث بالمعرّف أو بالاسم",
+       
         "kd": "دينار كويتي",
         "active": "نشط",
         "deactive": "غير نشط",
