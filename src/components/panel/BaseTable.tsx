@@ -207,7 +207,7 @@ export default function BaseTable<TData, TValue>({
             <form action="" className="w-full min-w-[200px] lg:w-1/3">
               <Input
                 name="search"
-                placeholder={t("common.buttons.search")}
+                placeholder={t("common.buttons.search_with_name_id")}
                 Icon={Search}
                 IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
                 className="ltr:pl-10 rtl:pr-10"
