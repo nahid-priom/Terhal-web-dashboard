@@ -685,9 +685,9 @@ export default function CreateOfferForm(props: any) {
     }, {});
 
     // Assign both values safely
-    data.availableRoomTypes = availableRoomTypes;
-    data.roomAvailability = roomAvailability;
-    // form.setValue('availableRoomTypes', availableRoomTypes);
+    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
+    // form.setValue('data?.servicesIncluded?.hotel?.availableRoomTypes', availableRoomTypes);
     // form.setValue('roomAvailability', roomAvailability);
     console.log('data', data);
 

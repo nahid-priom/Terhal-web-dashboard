@@ -152,8 +152,6 @@ export interface IOfferDetail {
     createdAt: string;
   };
 
-  availableRoomTypes?: string[];
-  roomAvailability?: Record<string, number>;
   category: Array<{
     id: string;
     nameAr: string;
@@ -169,6 +167,8 @@ export interface IOfferDetail {
     hotel: {
       data: any;
       room: any;
+    availableRoomTypes?: string[];
+    roomAvailability?: Record<string, number>;
     };
   };
 }

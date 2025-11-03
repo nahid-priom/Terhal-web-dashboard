@@ -232,11 +232,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
 
       //  Extract availableRoomTypes + roomAvailability
-      const availableRoomTypes = Array.isArray(offer.availableRoomTypes)
-        ? offer.availableRoomTypes
-        : Object.keys(offer.roomAvailability || {});
+      const availableRoomTypes = Array.isArray(offer?.servicesIncluded.hotel.availableRoomTypes)
+        ? offer?.servicesIncluded.hotel.availableRoomTypes
+        : Object.keys(offer?.servicesIncluded.hotel.roomAvailability || {});
 
-      const roomAvailability = offer.roomAvailability || {};
+      const roomAvailability = offer?.servicesIncluded.hotel.roomAvailability || {};
 
       // Store them in local state
       setSelectedRoomTypes(
@@ -330,6 +330,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 ? offer.servicesIncluded.hotel.data
                 : undefined),
             room: offer?.servicesIncluded?.hotel?.room,
+            availableRoomTypes: offer?.servicesIncluded.hotel.availableRoomTypes,
+            roomAvailability: offer?.servicesIncluded.hotel.roomAvailability
           },
         },
       });
@@ -1038,10 +1040,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }, {});
 
     // Assign both values safely
-    data.availableRoomTypes = availableRoomTypes;
-    data.roomAvailability = roomAvailability;
-    // form.setValue('availableRoomTypes', availableRoomTypes);
-    // form.setValue('roomAvailability', roomAvailability);
+    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     console.log('data', data);
     const { ...rest } = {
       ...data,
