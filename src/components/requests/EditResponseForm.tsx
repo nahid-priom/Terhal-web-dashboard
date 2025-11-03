@@ -99,7 +99,7 @@ export default function EditResponseForm({
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
           pieces: (flight as any)?.pieces || 0,
-          segments: flight.segments?.map((segment) => ({
+          segments: flight.segments?.map((segment: any) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
@@ -191,7 +191,7 @@ export default function EditResponseForm({
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
               pieces: (flight as any)?.pieces || 0,
-              segments: flight.segments?.map((segment) => ({
+              segments: flight.segments?.map((segment: any) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",

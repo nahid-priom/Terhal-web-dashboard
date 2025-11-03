@@ -124,8 +124,8 @@ export default function CreateOfferForm(props: any) {
           data: '',
         },
       },
-      // initialize multi-select categories as empty array
-      categories: [],
+      // initialize multi-select category as empty array
+      category: [],
       isRefundable: false
     },
   });
@@ -549,7 +549,6 @@ export default function CreateOfferForm(props: any) {
       setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
     }
   }, []);
-
   const onSubmit = useCallback(async (data: any) => {
     // Only check if fromCode equals toCode for non-hotel-only offers
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
@@ -559,6 +558,7 @@ export default function CreateOfferForm(props: any) {
       });
       return;
     }
+
 
     // Check if hotel is selected but no room is selected
     if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
@@ -570,7 +570,8 @@ export default function CreateOfferForm(props: any) {
       });
       // Clear the selected hotel
       setSelectedHotel(null);
-      form.setValue('servicesIncluded.hotel.data', '');
+
+
       return;
     }
 
@@ -674,9 +675,20 @@ export default function CreateOfferForm(props: any) {
       return;
     }
 
+    form.setValue('servicesIncluded.hotel.data', '');
     //submit the room types and count available in the offer
-    data.roomTypes = selectedRoomTypes;
+    // Build availableRoomTypes (array of strings) and roomAvailability (object)
+    const availableRoomTypes = selectedRoomTypes.map(room => room.type);
+    const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
+      acc[room.type] = room.count;
+      return acc;
+    }, {});
 
+    // Assign both values safely
+    data.availableRoomTypes = availableRoomTypes;
+    data.roomAvailability = roomAvailability;
+    // form.setValue('availableRoomTypes', availableRoomTypes);
+    // form.setValue('roomAvailability', roomAvailability);
     console.log('data', data);
 
     try {
@@ -728,8 +740,8 @@ export default function CreateOfferForm(props: any) {
       }
 
       // Normalize categories to array of string IDs (guard against any objects)
-      if (Array.isArray(data.categories)) {
-        data.categories = data.categories
+      if (Array.isArray(data.category)) {
+        data.category = data.category
           .map((c: any) => (typeof c === 'object' && c !== null) ? String(c.id ?? '') : String(c))
           .filter((c: string) => c);
       }
@@ -917,6 +929,37 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
+              {/* Note field */}
+              <div>
+                <div
+                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.note')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/2">
+                      <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700 mb-1">
+                          {t('components.table.fields.note')}
+                        </label>
+                        <textarea
+                          {...form.register('note')}
+                          placeholder={t('components.table.fields.note_placeholder')}
+                          rows={4}
+                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        {form.formState.errors.note && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {form.formState.errors.note.message?.toString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* type of package */}
               <div>
                 <div
@@ -988,7 +1031,7 @@ export default function CreateOfferForm(props: any) {
                     <div className="w-full lg:w-1/2">
                       <MultiCheckboxGroup
                         form={form}
-                        name="categories"
+                        name="category"
                         label={t('components.table.fields.category')}
                         options={categories || []}
                         displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}

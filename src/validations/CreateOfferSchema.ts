@@ -15,6 +15,9 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
+    note: Yup.string().optional(),
+  // .required(v('validationMessages.noteIsRequired'))
+  // .max(500, v('validationMessages.noteMaxLength')),
     quantity: Yup.number()
       .transform(value => (Number.isNaN(value) ? undefined : value))
       .integer()
@@ -26,36 +29,42 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     endDate: Yup.date()
       .nullable()
       .when(['offerType', 'roundTrip'], {
-        is: (offerType: string, roundTrip: boolean) => {
-          return offerType === 'flightOnly' && roundTrip === false;
-        },
-        then: (schema) => schema.optional(),
-        otherwise: (schema) => schema.required(v('validationMessages.endDateIsRequired')),
+        is: (offerType: string, roundTrip: boolean) =>
+          offerType === 'flightOnly' && roundTrip === false,
+        then: schema => schema.optional(),
+        otherwise: schema =>
+          schema.required(v('validationMessages.endDateIsRequired')),
       })
       .when(['offerType', 'roundTrip'], {
-        is: (offerType: string, roundTrip: boolean) => {
-          return offerType === 'flightOnly' && roundTrip === false;
-        },
-        then: (schema) => schema.optional(),
-        otherwise: (schema) => schema.min(Yup.ref('startDate'), v('validationMessages.endDateMustBeAfterStartDate')),
+        is: (offerType: string, roundTrip: boolean) =>
+          offerType === 'flightOnly' && roundTrip === false,
+        then: schema => schema.optional(),
+        otherwise: schema =>
+          schema.min(
+            Yup.ref('startDate'),
+            v('validationMessages.endDateMustBeAfterStartDate'),
+          ),
       }),
-    agency: Yup.string()
-      .when([], {
-        is: () => role === 'admin', // Only required if role is "admin"
-        then: schema => schema.required(v('validationMessages.agencyIsRequired')),
-        otherwise: schema => schema.optional(),
-      }),
-    // accept either legacy single category or new categories array
-    category: Yup.string().optional(),
+    agency: Yup.string().when([], {
+      is: () => role === 'admin',
+      then: schema => schema.required(v('validationMessages.agencyIsRequired')),
+      otherwise: schema => schema.optional(),
+    }),
+    category: Yup.array()
+      .of(Yup.string())
+      .min(1, v('validationMessages.categoryIsRequired'))
+      .required(v('validationMessages.categoryIsRequired')),
     isRefundable: Yup.boolean().default(false).optional(),
-    categories: Yup.array().of(Yup.string()).min(1, v('validationMessages.categoryIsRequired')).required(v('validationMessages.categoryIsRequired')),
+    // categories: Yup.array()
+    //   .of(Yup.string())
+    //   .min(1, v('validationMessages.categoryIsRequired'))
+    //   .required(v('validationMessages.categoryIsRequired')),
     from: Yup.string().optional(),
-    fromCode: Yup.string()
-      .when('offerType', {
-        is: (offerType: string) => offerType === 'hotelOnly',
-        then: (schema) => schema.optional(),
-        otherwise: (schema) => schema.required(v('validationMessages.fromWhereIsRequired')),
-      }),
+    fromCode: Yup.string().when('offerType', {
+      is: (offerType: string) => offerType === 'hotelOnly',
+      then: schema => schema.optional(),
+      otherwise: schema => schema.required(v('validationMessages.fromWhereIsRequired')),
+    }),
     hour: Yup.string().optional(),
     returnHour: Yup.string().optional(),
     toCode: Yup.string().required(v('validationMessages.toWhereIsRequired')),
@@ -63,6 +72,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     offerType: Yup.string().required(v('validationMessages.typeOfPackageIsRequired')),
     airlineCode: Yup.string().optional(),
     returnAirlineCode: Yup.string().optional(),
+
     servicesIncluded: Yup.object().optional().shape({
       flights: Yup.array()
         .of(
@@ -71,9 +81,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
             flightId: Yup.string().optional(),
             flightNumber: Yup.string().optional(),
             class: Yup.string().optional(),
-            // Preserve luggage (kg) aggregated at flight level
             luggage: Yup.number().optional(),
-            // Preserve number of pieces aggregated at flight level
             pieces: Yup.number().optional(),
             carryOnIncluded: Yup.boolean().optional(),
             baggageIncluded: Yup.boolean().optional(),
@@ -103,41 +111,75 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
           }),
         )
         .when('offerType', {
-          is: (offerType: string) => offerType === 'fullPackage' || offerType === 'flightOnly',
-          then: (schema) => schema
-            .min(1, v('validationMessages.atLeastOneFlightRequired'))
-            .test('departure-flight-required', v('validationMessages.departureFlightRequired'), function(flights) {
-              if (!flights || flights.length === 0) {
-                return this.createError({
-                  message: v('validationMessages.departureFlightRequired'),
-                });
-              }
-              
-              // Check if there's at least one departure flight
-              const hasDepartureFlight = flights.some((flight: any) => 
-                flight && (flight.flightType === 'departure' || !flight.flightType)
-              );
-              
-              if (!hasDepartureFlight) {
-                return this.createError({
-                  message: v('validationMessages.departureFlightRequired'),
-                });
-              }
-              
-              return true;
-            }),
-          otherwise: (schema) => schema.optional(),
+          is: (offerType: string) =>
+            offerType === 'fullPackage' || offerType === 'flightOnly',
+          then: schema =>
+            schema
+              .min(1, v('validationMessages.atLeastOneFlightRequired'))
+              .test(
+                'departure-flight-required',
+                v('validationMessages.departureFlightRequired'),
+                function (flights) {
+                  if (!flights || flights.length === 0) return false;
+                  return flights.some(
+                    (flight: any) =>
+                      flight && (flight.flightType === 'departure' || !flight.flightType),
+                  );
+                },
+              ),
+          otherwise: schema => schema.optional(),
         }),
-      hotel: Yup.object().shape({
-        data: Yup.string()
-          .when('offerType', {
-            is: (offerType: string) => offerType === 'fullPackage' || offerType === 'hotelOnly',
-            then: (schema) => schema.required(v('validationMessages.hotelRequired')),
-            otherwise: (schema) => schema.optional(),
-          }),
+
+     hotel: Yup.object().shape({
+        data: Yup.string().when('offerType', {
+          is: (offerType: string) =>
+            offerType === 'fullPackage' || offerType === 'hotelOnly',
+          then: schema => schema.required(v('validationMessages.hotelRequired')),
+          otherwise: schema => schema.optional(),
+        }),
+
+        //  Room (moved here inside hotel)
         room: Yup.object().optional(),
+
+        //  Rooms available in the offer
+        availableRoomTypes: Yup.array()
+          .of(Yup.string())
+          .when('offerType', {
+            is: (offerType: string) =>
+              offerType === 'fullPackage' || offerType === 'hotelOnly',
+            then: schema =>
+              schema
+                .min(1, v('validationMessages.atLeastOneRoomTypeRequired'))
+                .required(v('validationMessages.atLeastOneRoomTypeRequired')),
+            otherwise: schema => schema.optional(),
+          }),
+
+        roomAvailability: Yup.object()
+          .when('availableRoomTypes', {
+            is: (types: string[]) => Array.isArray(types) && types.length > 0,
+            then: schema =>
+              schema
+                .test(
+                  'valid-room-counts',
+                  v('validationMessages.invalidRoomAvailability'),
+                  function (roomAvailability: Record<string, number>) {
+                    const { availableRoomTypes } = this.parent;
+                    if (!roomAvailability) return false;
+                    return availableRoomTypes.every(
+                      (roomType: string) =>
+                        roomAvailability[roomType] !== undefined &&
+                        typeof roomAvailability[roomType] === 'number' &&
+                        roomAvailability[roomType] >= 0,
+                    );
+                  },
+                )
+                .required(v('validationMessages.roomAvailabilityRequired')),
+            otherwise: schema => schema.optional(),
+          }),
       }),
+
     }),
   });
+
 
 export default CreateOfferSchema;
