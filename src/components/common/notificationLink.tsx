@@ -141,6 +141,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             </span>
             {notifications.length > 0 && (
               <Button
+
                 onClick={handleMarkAllAsSeen}
                 disabled={markAllAsSeen.isPending}
                 variant="outline"
@@ -185,6 +186,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
               {hasNextPage && (
                 <div className="flex justify-center mt-2">
                   <Button
+                    asChild
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
                     variant="outline"
@@ -209,6 +211,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
           <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70]">
             <div className="flex justify-end">
               <Button
+
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
                 className="text-sm"

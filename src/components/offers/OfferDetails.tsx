@@ -175,33 +175,39 @@ export default function OfferDetails({
             )}
 
             <DialogTrigger>
-              <Button variant="dangerOutline" disabled={offerLoading || isDeleting}>
-                <TrashIcon borderColor="#F04438" />
-                {t("common.buttons.delete")}
+              <Button asChild variant="dangerOutline" disabled={offerLoading || isDeleting}>
+                <span>
+                  <TrashIcon borderColor="#F04438" />
+                  {t("common.buttons.delete")}
+                </span>
               </Button>
             </DialogTrigger>
 
 
             {(role === "admin" || permissions?.canEditOffers) ? (
-              <Button variant="outline">
-                {offer?.status === "active"
-                  ? t("common.buttons.active")
-                  : t("common.buttons.deactive")}
-                <Switch
-                  checked={offer?.status === "active"}
-                  onCheckedChange={handleStatusToggle}
-                  disabled={isUpdatingStatus}
-                />
+              <Button asChild variant="outline">
+                <div className="flex justify-start items-center gap-2">
+                  {offer?.status === "active"
+                    ? t("common.buttons.active")
+                    : t("common.buttons.deactive")}
+                  <Switch
+                    checked={offer?.status === "active"}
+                    onCheckedChange={handleStatusToggle}
+                    disabled={isUpdatingStatus}
+                  />
+                </div>
               </Button>
             ) : (
-              <Button variant="outline" onClick={handleNoPermissionAction}>
-                {offer?.status === "active"
-                  ? t("common.buttons.active")
-                  : t("common.buttons.deactive")}
-                <Switch
-                  checked={offer?.status === "active"}
-                  disabled={isUpdatingStatus}
-                />
+              <Button asChild variant="outline" onClick={handleNoPermissionAction}>
+                <div className="flex justify-start items-center gap-2">
+                  {offer?.status === "active"
+                    ? t("common.buttons.active")
+                    : t("common.buttons.deactive")}
+                  <Switch
+                    checked={offer?.status === "active"}
+                    disabled={isUpdatingStatus}
+                  />
+                </div>
               </Button>
             )}
           </div>
@@ -265,8 +271,8 @@ export default function OfferDetails({
                     title={t("components.table.fields.category")}
                     message={
                       locale === "ar"
-                        ? offer?.categories[0]?.nameAr
-                        : (offer?.categories[0]?.nameEn ?? "")
+                        ? offer?.categories?.[0]?.nameAr
+                        : (offer?.categories?.[0]?.nameEn ?? "")
                     }
                   />
                 </div>

@@ -74,7 +74,25 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
+  const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
 
+  const roomTypes = [{
+    id: '1',
+    en: 'single',
+    ar: 'فردية'
+  }, {
+    id: '2',
+    en: "double",
+    ar: 'زوجية'
+  }, {
+    id: '3',
+    en: "triple",
+    ar: "ثلاثية"
+  }, {
+    id: '4',
+    en: 'quad',
+    ar: "رباعية"
+  }]
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   // Comprehensive loading state for submit button
@@ -152,49 +170,86 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       roundTrip: false,
       startDate: undefined,
       endDate: undefined,
+      note: "",
       agency: undefined,
-      categories: [],
+      category: [],
       offerType: undefined,
       servicesIncluded: {
         flights: [],
         hotel: {
           data: undefined,
+          room: undefined
         },
       },
     },
   });
-
+  const handleRoomTypeCountChange = (type: string, count: number) => {
+    setSelectedRoomTypes(prev => {
+      const existing = prev.find(r => r.type === type);
+      if (count === 0) {
+        // remove the room type if count = 0
+        return prev.filter(r => r.type !== type);
+      }
+      if (existing) {
+        return prev.map(r => r.type === type ? { ...r, count } : r);
+      }
+      return [...prev, { type, count }];
+    });
+  };
   useEffect(() => {
     if (offer) {
       const currentFlights = offer?.servicesIncluded?.flights || [];
-      const hasReturnFlight = Array.isArray(currentFlights) && currentFlights.some((f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return'));
+      const hasReturnFlight =
+        Array.isArray(currentFlights) &&
+        currentFlights.some(
+          (f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return'),
+        );
 
-      // Set hotel data
+      //  Set selected hotel (if exists)
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded.hotel.room
+          room: offer.servicesIncluded.hotel.room,
         });
       }
 
-      // Set flight data
+      //  Set selected flights (departure & return)
       if (offer?.servicesIncluded?.flights && !selectedDepartureFlight) {
-        const departureFlightIndex = currentFlights.findIndex((flight: any) => flight.flightType === 'departure');
-        if (departureFlightIndex !== -1) {
-          setSelectedDepartureFlight(offer.servicesIncluded.flights[departureFlightIndex]);
-        }
-      }
-      if (offer?.servicesIncluded?.flights && !selectedReturnFlight) {
-        const returnFlightIndex = currentFlights.findIndex((flight: any) => flight.flightType === 'return' || flight.flightType === 'inbound');
-        if (returnFlightIndex !== -1) {
-          setSelectedReturnFlight(offer.servicesIncluded.flights[returnFlightIndex]);
-        }
+        const depIdx = currentFlights.findIndex(
+          (flight: any) => flight.flightType === 'departure',
+        );
+        if (depIdx !== -1)
+          setSelectedDepartureFlight(offer.servicesIncluded.flights[depIdx]);
       }
 
-      // Reset form with offer data
+      if (offer?.servicesIncluded?.flights && !selectedReturnFlight) {
+        const retIdx = currentFlights.findIndex(
+          (flight: any) =>
+            flight.flightType === 'return' || flight.flightType === 'inbound',
+        );
+        if (retIdx !== -1)
+          setSelectedReturnFlight(offer.servicesIncluded.flights[retIdx]);
+      }
+
+      //  Extract availableRoomTypes + roomAvailability
+      const availableRoomTypes = Array.isArray(offer.availableRoomTypes)
+        ? offer.availableRoomTypes
+        : Object.keys(offer.roomAvailability || {});
+
+      const roomAvailability = offer.roomAvailability || {};
+
+      // Store them in local state
+      setSelectedRoomTypes(
+        availableRoomTypes.map((type: string) => ({
+          type,
+          count: roomAvailability[type] ?? 0,
+        })),
+      );
+
+      //  Reset form with updated offer data
       form.reset({
-        name: offer?.name || "",
-        nameAr: offer?.nameAr || "",
+        name: offer?.name || '',
+        nameAr: offer?.nameAr || '',
         price: {
           adult: offer?.price?.adult,
           children: offer?.price?.children,
@@ -206,65 +261,84 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         to: offer?.to?.id,
         fromCode: offer?.from?.code,
         toCode: offer?.to?.code,
-        roundTrip: offer?.roundTrip !== undefined ? offer.roundTrip : (offer?.offerType === 'hotelOnly' ? false : hasReturnFlight),
+        roundTrip:
+          offer?.roundTrip !== undefined
+            ? offer.roundTrip
+            : offer?.offerType === 'hotelOnly'
+              ? false
+              : hasReturnFlight,
         startDate: offer?.startDate,
         endDate: offer?.endDate,
         agency: offer?.agency?.id,
-        categories: Array.isArray(offer?.categories)
-          ? offer?.categories?.map((c: any) => c.id)
-          : ((offer as any)?.category?.id ? [(offer as any)?.category?.id] : []),
+        category: Array.isArray(offer?.categories)
+          ? offer.categories.map((c: any) => c.id)
+          : (offer as any)?.category?.id
+            ? [(offer as any).category.id]
+            : [],
         offerType: offer?.offerType,
+        note: offer?.note || '', // include note if exists
         servicesIncluded: {
-          flights: offer?.servicesIncluded?.flights?.map((flight) => ({
-            id: flight?.id || undefined,
-            flightId: flight?.id || undefined,
-            class: flight?.class || undefined,
-            carryOnIncluded: flight?.carryOnIncluded,
-            baggageIncluded: flight?.baggageIncluded,
-            nonExchangeable: flight?.nonExchangeable,
-            nonRefundable: flight?.nonRefundable,
-            flightType: flight.flightType || "",
-            luggage: flight?.segments?.[0]?.luggageKG || 0,
-            pieces: (typeof (flight as any)?.pieces === 'number' && (flight as any)?.pieces > 0)
-              ? (flight as any)?.pieces
-              : (flight?.segments?.[0] as any)?.pieces || 0,
-            segments: flight.segments?.map((segment) => ({
-              segmentNumber: segment.segmentNumber || undefined,
-              flightNumber: segment.flightNumber || undefined,
-              airline: segment.airline?.id || "",
-              luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-              pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
-              from: {
-                date: segment.from?.date || "",
-                hour: segment.from?.hour || "",
-                city: segment.from?.city?.id || "",
-              },
-              to: {
-                date: segment.to?.date || "",
-                hour: segment.to?.hour || "",
-                city: segment.to?.city?.id || "",
-              },
-              departureTime: undefined,
-              arrivalTime: undefined,
-              durationMinutes: segment.durationMinutes || undefined,
-              class: segment.class || "",
-            })),
-          })) || [],
+          flights:
+            offer?.servicesIncluded?.flights?.map((flight: any) => ({
+              id: flight?.id,
+              flightId: flight?.id,
+              class: flight?.class || undefined,
+              carryOnIncluded: flight?.carryOnIncluded,
+              baggageIncluded: flight?.baggageIncluded,
+              nonExchangeable: flight?.nonExchangeable,
+              nonRefundable: flight?.nonRefundable,
+              flightType: flight.flightType || '',
+              luggage: flight?.segments?.[0]?.luggageKG || 0,
+              pieces:
+                typeof flight?.pieces === 'number' && flight.pieces > 0
+                  ? flight.pieces
+                  : flight?.segments?.[0]?.pieces || 0,
+              segments: flight.segments?.map((segment: {
+                segmentNumber: number;
+                flightNumber: string;
+                airline: { id: string };
+                luggageKG: number;
+                pieces: number;
+                from: any;
+                to: any;
+                durationMinutes: number;
+                class: string;
+              }) => ({
+                segmentNumber: segment.segmentNumber,
+                flightNumber: segment.flightNumber,
+                airline: segment.airline?.id || '',
+                luggageKG: Number(segment.luggageKG) || 0,
+                pieces: segment.pieces || 0,
+                from: {
+                  date: segment.from?.date || '',
+                  hour: segment.from?.hour || '',
+                  city: segment.from?.city?.id || '',
+                },
+                to: {
+                  date: segment.to?.date || '',
+                  hour: segment.to?.hour || '',
+                  city: segment.to?.city?.id || '',
+                },
+                durationMinutes: segment.durationMinutes || undefined,
+                class: segment.class || '',
+              })),
+            })) || [],
           hotel: {
-            data: offer?.servicesIncluded?.hotel?.data?.id ||
+            data:
+              offer?.servicesIncluded?.hotel?.data?.id ||
               (typeof offer?.servicesIncluded?.hotel?.data === 'string'
-                ? offer?.servicesIncluded?.hotel?.data
+                ? offer.servicesIncluded.hotel.data
                 : undefined),
             room: offer?.servicesIncluded?.hotel?.room,
           },
         },
       });
 
-      // Set previous values for tracking
+      //  Keep previous values for change tracking
       previousHotelValuesRef.current = {
         toCode: offer?.to?.code || '',
         startDate: offer?.startDate || null,
-        endDate: offer?.endDate || null
+        endDate: offer?.endDate || null,
       };
 
       previousValuesRef.current = {
@@ -273,29 +347,39 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         offerType: offer?.offerType,
       };
 
-      // Set city labels
+      //  Update city labels
       if (offer.from) {
         didSearchRef.current.from = true;
-        getCities('from', '', { ...offer.from, labelFr: offer.from.label, isActive: offer.from?.isActive ?? true });
-        const fromCityLabel = locale === 'ar' ? offer.from.labelAr : offer.from.label;
-        const fromCountryLabel = locale === 'ar' ? offer.from.country?.labelAr : offer.from.country?.label;
+        getCities('from', '', {
+          ...offer.from,
+          labelFr: offer.from.label,
+          isActive: offer.from?.isActive ?? true,
+        });
+        const fromCityLabel =
+          locale === 'ar' ? offer.from.labelAr : offer.from.label;
+        const fromCountryLabel =
+          locale === 'ar'
+            ? offer.from.country?.labelAr
+            : offer.from.country?.label;
         setFromCityLabel(`${fromCityLabel} ${fromCountryLabel}`);
       }
+
       if (offer.to) {
         didSearchRef.current.to = true;
-        getCities('to', '', { ...offer.to, labelFr: offer.to.label, isActive: offer.to?.isActive ?? true });
+        getCities('to', '', {
+          ...offer.to,
+          labelFr: offer.to.label,
+          isActive: offer.to?.isActive ?? true,
+        });
         const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
-        const toCountryLabel = locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
+        const toCountryLabel =
+          locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
         setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
       }
 
-      // Set images
-      if (offer?.images) {
-        setImages(offer.images);
-      }
-      if (offer?.imagesId) {
-        setImagesId(offer.imagesId);
-      }
+      //  Load images
+      if (offer?.images) setImages(offer.images);
+      if (offer?.imagesId) setImagesId(offer.imagesId);
     }
   }, [offer, form, locale, getCities]);
 
@@ -1164,7 +1248,36 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
 
           </div>
-
+          {/* Note field */}
+          <div>
+            <div
+              className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+            >
+              {t('components.table.fields.note')}
+            </div>
+            <div className="w-full">
+              <div className="flex flex-wrap gap-4">
+                <div className="w-full lg:w-1/2">
+                  <div className="flex flex-col">
+                    <label className="text-sm font-medium text-gray-700 mb-1">
+                      {t('components.table.fields.note')}
+                    </label>
+                    <textarea
+                      {...form.register('note')}
+                      placeholder={t('components.table.fields.note_placeholder')}
+                      rows={4}
+                      className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    {/* {form.formState.errors.note && (
+                      <p className="text-red-500 text-xs mt-1">
+                        {form.formState.errors.note.message?.toString()}
+                      </p>
+                    )} */}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           {role === 'admin' && (
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
@@ -1234,7 +1347,56 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           </div>
+          {/* room types in case of offer includes hotel package */}
+          {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
 
+            <div>
+              <div
+                className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+              >
+                {t('components.table.fields.room_types')}
+              </div>
+              <div className="w-full">
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-full lg:w-1/2">
+                    <div className="flex flex-col gap-4">
+                      {roomTypes.map(rt => {
+                        const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
+                        return (
+                          <div
+                            key={rt.id}
+                            className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
+                          >
+                            <span className="font-medium">
+                              {locale === 'ar' ? rt.ar : rt.en}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
+                                className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+                              >
+                                −
+                              </button>
+                              <span className="w-6 text-center">{current}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
+                                className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>)}
           {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
             <div className="my-4 border-b  border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
               <div className="my-2 flex items-center gap-3">
