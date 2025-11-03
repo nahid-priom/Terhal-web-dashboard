@@ -14,7 +14,7 @@ interface OfferCardLandingProps {
 }
 
 function getBadgeMeta(offer: IOfferDetail, locale: string) {
-    const primaryCategory = offer?.categories?.[0];
+    const primaryCategory = offer?.category?.[0];
     const label = primaryCategory
         ? locale === 'ar'
             ? primaryCategory.nameAr
@@ -44,16 +44,16 @@ export default function OfferCardLanding({ offer, locale, href, style }: OfferCa
     const priceText = `${offer?.price?.adult ?? ''} KD`;
     const title = offer?.name || '';
     const subtitle = getInclusions(offer);
-    const categories = Array.isArray(offer?.categories) ? offer.categories : [];
+    const categories = Array.isArray(offer?.category) ? offer.category : [];
     const localizedCategories = categories.map((category) => ({
         id: category.id,
         name: locale === 'ar' ? category.nameAr : category.nameEn,
         icon: category.icon,
     }));
-    const fallbackLabel = offer?.categories?.[0]
+    const fallbackLabel = offer?.category?.[0]
         ? locale === 'ar'
-            ? offer.categories[0].nameAr
-            : offer.categories[0].nameEn
+            ? offer.category[0].nameAr
+            : offer.category[0].nameEn
         : 'Offer';
     const { Icon } = getBadgeMeta(offer, locale);
     const DEFAULT_IMAGE = '/images/no-image-placeholder.jpg';

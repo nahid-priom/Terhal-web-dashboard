@@ -53,6 +53,8 @@ export default function ChatPage(props: ChatPageProps) {
   const currentUserId = me?.id;
 
   const [members, setMembers] = useState<any[]>([]);
+  const [nameFilter, setNameFilter] = useState("");
+
   const {
     setMessageHandler,
     setGroupHandler,
@@ -236,13 +238,38 @@ export default function ChatPage(props: ChatPageProps) {
 
   // Filter the left conversations by status
   const filteredGroups = leftConversations.filter((message: any) => {
-    if (status === "unseen") {
-      return message.unreadMessageCount > 0;
-    }
-    if (status === "seen") {
-      return message.unreadMessageCount === 0;
-    }
-    return true;
+    const normalizeText = (text: string) => {
+      return text
+        .toLowerCase()
+        .normalize("NFKD") // توحيد شكل الحروف
+        .replace(/[\u064B-\u0652]/g, "") // إزالة التشكيل
+        .replace(/[أإآ]/g, "ا") // توحيد الألف
+        .replace(/ى/g, "ي") // توحيد الألف المقصورة
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .trim();
+    };
+
+    const getName = (m: any) => {
+      const userMember =
+        m?.members?.find((mem: any) => mem.role === "user") || m?.members?.[0];
+      return normalizeText(
+        `${userMember?.firstName || ""} ${userMember?.lastName || ""}`
+      );
+    };
+
+    const normalizedFilter = normalizeText(nameFilter);
+
+    const matchesStatus =
+      status === "unseen"
+        ? message.unreadMessageCount > 0
+        : status === "seen"
+          ? message.unreadMessageCount === 0
+          : true;
+
+    const matchesName = getName(message).includes(normalizedFilter);
+
+    return matchesStatus && matchesName;
   });
 
   // ---------------------- Left Column: Intersection Observer Setup ----------------------
@@ -540,13 +567,24 @@ export default function ChatPage(props: ChatPageProps) {
           />
         )}
 
-        <div className="my-4 flex items-center  px-6">
+        <div className="my-4 flex flex-col justify-start items-start gap-2 px-6">
           <StatusFilter
             title={t("components.table.fields.filter_by_status")}
             status={status}
             setStatus={setStatus}
             options={statusOptions}
           />
+          {/* Name Filter */}
+          <div className="w-full">
+            <input
+              type="text"
+              placeholder={t("pages.chat.search_by_name") || "Search by name..."}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#5E9EA6] focus:outline-none"
+              value={nameFilter}
+              onChange={(e) => setNameFilter(e.target.value)}
+            />
+          </div>
+
         </div>
 
         {/* The conversation list container uses its own ref and observer */}

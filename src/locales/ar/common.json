@@ -206,6 +206,7 @@
       },
       "chat": {
         "no_conversation": "لم يتم تحديد محادثة",
+        "search_by_name":"ابحث بالاسم",
         "loading_messages": "جارٍ تحميل المزيد من الرسائل...",
         "no_messages": "لا توجد رسائل",
         "all": "الكل",

@@ -232,11 +232,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
 
       //  Extract availableRoomTypes + roomAvailability
-      const availableRoomTypes = Array.isArray(offer.availableRoomTypes)
-        ? offer.availableRoomTypes
-        : Object.keys(offer.roomAvailability || {});
+      const availableRoomTypes = Array.isArray(offer?.servicesIncluded.hotel.availableRoomTypes)
+        ? offer?.servicesIncluded.hotel.availableRoomTypes
+        : Object.keys(offer?.servicesIncluded.hotel.roomAvailability || {});
 
-      const roomAvailability = offer.roomAvailability || {};
+      const roomAvailability = offer?.servicesIncluded.hotel.roomAvailability || {};
 
       // Store them in local state
       setSelectedRoomTypes(
@@ -270,8 +270,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         startDate: offer?.startDate,
         endDate: offer?.endDate,
         agency: offer?.agency?.id,
-        category: Array.isArray(offer?.categories)
-          ? offer.categories.map((c: any) => c.id)
+        category: Array.isArray(offer?.category)
+          ? offer.category.map((c: any) => c.id)
           : (offer as any)?.category?.id
             ? [(offer as any).category.id]
             : [],
@@ -330,6 +330,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 ? offer.servicesIncluded.hotel.data
                 : undefined),
             room: offer?.servicesIncluded?.hotel?.room,
+            availableRoomTypes: offer?.servicesIncluded.hotel.availableRoomTypes,
+            roomAvailability: offer?.servicesIncluded.hotel.roomAvailability
           },
         },
       });
@@ -1029,7 +1031,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       ...servicesIncluded,
       flights: flightIds,
     };
+    //submit the room types and count available in the offer
+    // Build availableRoomTypes (array of strings) and roomAvailability (object)
+    const availableRoomTypes = selectedRoomTypes.map(room => room.type);
+    const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
+      acc[room.type] = room.count;
+      return acc;
+    }, {});
 
+    // Assign both values safely
+    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
+    console.log('data', data);
     const { ...rest } = {
       ...data,
       servicesIncluded: updatedServicesIncluded,
@@ -1150,28 +1163,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t('pages.offer.edit_offer')}</div>
-            <div className="flex gap-3">
-              <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/offers/${offer.id}`)}>
-                {t('common.buttons.cancel')}
-              </Button>
-              <Button type="submit" disabled={isFormSubmitting} onClick={() => {
-                if (Object.keys(form.formState.errors).length > 0) {
-                  console.log('Form has validation errors!', form);
-                  const errorMessages = Object.entries(form.formState.errors)
-                    .map(([key, value]) => {
-                      const errorObj = value as { message?: string };
-                      return `${key}: ${errorObj?.message || 'Unknown error'}`;
-                    })
-                    .join(', ');
-                  toast({
-                    variant: 'error',
-                    description: `Form has errors: ${errorMessages}`
-                  });
-                }
-              }}>
-                {isFormSubmitting ? (uploadLoading ? t('common.buttons.uploading') : t('common.buttons.saving')) : t('common.buttons.save')}
-              </Button>
-            </div>
+
           </div>
 
           <div>
@@ -1320,7 +1312,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               <div className="w-full lg:w-1/2">
                 <MultiCheckboxGroup
                   form={form}
-                  name="categories"
+                  name="category"
                   label="Category"
                   options={categories || []}
                   displayValue={(cat: any) => (locale === 'ar' ? cat.nameAr : cat.nameEn)}
@@ -1638,6 +1630,28 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               )}
             </div>
           )}
+          <div className="flex gap-3 justify-end my-3">
+            <Button variant="outline" type="button" onClick={() => router.push(`/${locale}/panel/offers/${offer.id}`)}>
+              {t('common.buttons.cancel')}
+            </Button>
+            <Button type="submit" disabled={isFormSubmitting} onClick={() => {
+              if (Object.keys(form.formState.errors).length > 0) {
+                console.log('Form has validation errors!', form);
+                const errorMessages = Object.entries(form.formState.errors)
+                  .map(([key, value]) => {
+                    const errorObj = value as { message?: string };
+                    return `${key}: ${errorObj?.message || 'Unknown error'}`;
+                  })
+                  .join(', ');
+                toast({
+                  variant: 'error',
+                  description: `Form has errors: ${errorMessages}`
+                });
+              }
+            }}>
+              {isFormSubmitting ? (uploadLoading ? t('common.buttons.uploading') : t('common.buttons.saving')) : t('common.buttons.save')}
+            </Button>
+          </div>
         </form>
       </Form>
     </div>

@@ -49,16 +49,17 @@ export function useNotifications({
 
 
 export function useNotificationsDropDown(take: number = 10) {
-
   return useInfiniteQuery({
     queryKey: ['notifications'],
     queryFn: ({ pageParam = 1 }) =>
-      notificationsApi.getNotificationsList({
-        pagination: { page: pageParam, take },
-      }).then((res) => res.data),
+      notificationsApi
+        .getNotificationsList({
+          pagination: { page: pageParam, take },
+        })
+        .then((res) => res.data), 
 
     getNextPageParam: (lastPage) => {
-      const { page, pageCount, hasNextPage } = lastPage.meta;
+      const { page, hasNextPage } = lastPage.meta;
       return hasNextPage ? page + 1 : undefined;
     },
 
