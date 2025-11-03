@@ -4,33 +4,18 @@ on:
   push:
     branches: [main] # Run on push to the main branch
   schedule:
-    - cron: "0 5 * * *" # Run every day at 5am
-  workflow_dispatch: # Allow manual trigger
+    - cron: '0 5 * * *' # Run every day at 5am
+  workflow_dispatch: # Run manually
 
 jobs:
   synchronize-with-crowdin:
     name: Synchronize with Crowdin
     runs-on: ubuntu-latest
-    continue-on-error: true
 
     steps:
       - uses: actions/checkout@v4
 
-      # ✅ Check if secrets are defined before running Crowdin
-      - name: Check Crowdin secrets
-        id: check-secrets
-        run: |
-          if [ -z "${{ secrets.CROWDIN_PROJECT_ID }}" ] || [ -z "${{ secrets.CROWDIN_PERSONAL_TOKEN }}" ]; then
-            echo "Crowdin secrets not set. Skipping Crowdin sync."
-            echo "run_crowdin=false" >> $GITHUB_ENV
-          else
-            echo "Crowdin secrets found. Running Crowdin sync."
-            echo "run_crowdin=true" >> $GITHUB_ENV
-          fi
-
-      # 🧩 Crowdin Action (only runs when secrets exist)
-      - name: Crowdin Action
-        if: env.run_crowdin == 'true'
+      - name: crowdin action
         uses: crowdin/github-action@v2
         with:
           upload_sources: true
@@ -38,16 +23,11 @@ jobs:
           download_translations: true
           localization_branch_name: l10n_crowdin_translations
           create_pull_request: true
-          pull_request_title: "New Crowdin Translations"
-          pull_request_body: "New Crowdin translations by [Crowdin GH Action](https://github.com/crowdin/github-action)"
+          pull_request_title: New Crowdin Translations
+          pull_request_body: 'New Crowdin translations by [Crowdin GH Action](https://github.com/crowdin/github-action)'
           pull_request_base_branch_name: main
-          commit_message: "chore: new Crowdin translations by GitHub Action"
+          commit_message: 'chore: new Crowdin translations by GitHub Action'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
-
-      # ✅ Inform when skipped
-      - name: Crowdin skipped notice
-        if: env.run_crowdin == 'false'
-        run: echo "Crowdin sync skipped — missing CROWDIN_PROJECT_ID or CROWDIN_PERSONAL_TOKEN secrets. Deployment will continue normally."
