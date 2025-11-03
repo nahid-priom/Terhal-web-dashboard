@@ -186,7 +186,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
               {hasNextPage && (
                 <div className="flex justify-center mt-2">
                   <Button
-                    asChild
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
                     variant="outline"

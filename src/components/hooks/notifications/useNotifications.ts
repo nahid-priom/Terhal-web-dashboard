@@ -47,6 +47,7 @@ export function useNotifications({
   });
 }
 
+
 export function useNotificationsDropDown(take: number = 10) {
   return useInfiniteQuery({
     queryKey: ['notifications'],
@@ -55,14 +56,11 @@ export function useNotificationsDropDown(take: number = 10) {
         .getNotificationsList({
           pagination: { page: pageParam, take },
         })
-        .then((res) => res.data),
+        .then((res) => res.data), 
 
     getNextPageParam: (lastPage) => {
-      const { page, pageCount } = lastPage.meta;
-
-      // Stop fetching when we reach the last page
-      if (page >= pageCount) return undefined;
-      return page + 1;
+      const { page, hasNextPage } = lastPage.meta;
+      return hasNextPage ? page + 1 : undefined;
     },
 
     initialPageParam: 1,
