@@ -207,6 +207,7 @@
       },
       "chat": {
         "no_conversation": "No conversation selected",
+        "search_by_name":"Search by Name",
         "loading_messages": "Loading more messages...",
         "no_messages": "No messages",
         "all": "All",
