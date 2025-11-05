@@ -138,7 +138,7 @@ function RequestCard({
           {/* Left Section - Request Info */}
           <div className="flex items-center gap-3 flex-1">
             <div className="w-[120px]">
-              <h3 className="text-sm font-semibold text-[#344054] en-medium">
+              <h3 className="text-sm font-semibold text-[#344054] en-medium  break-words">
                 {request.requestId || request.id}
               </h3>
               <p className="text-xs text-[#667085]">
