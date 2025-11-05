@@ -6,6 +6,7 @@ import { Spinner } from '@/components/common/loading';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { Input } from '@/components/common/input';
+import { X } from 'lucide-react';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -155,9 +156,18 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       >
         <div className="flex flex-col justify-between p-6">
           {selectedFlight && (
-            <div className="mt-4 border-t pt-4">
-              <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div>
+            <div className="border-t p-3 shadow-md bg-122-50 rounded-md mb-2 w-full">
+              <div className='w-full flex justify-between items-center p-2'>
+                <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div>
+                <button
+                  onClick={() => {
+                    setSelectedFlight(null)
+                  }}
+                >
+                  <X />
 
+                </button>
+              </div>
               <div className="mb-4 bg-gray-50 p-4 rounded-lg">
                 <AmadeusAirlineCard
                   data={selectedFlight}
