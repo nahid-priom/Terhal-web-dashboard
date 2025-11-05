@@ -42,6 +42,25 @@ export default function useNotificationColumns({ locale }: UseNotificationColumn
         enableSorting: false,
       },
       {
+        accessorKey: "createdAt",
+        header: t("components.table.fields.created_at"),
+        enableSorting: false,
+        cell: ({ row }) => {
+          const createdAt = row.original.createdAt;
+          if (!createdAt) return "-";
+
+          const date = new Date(createdAt);
+          return date.toLocaleString(locale, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+        },
+      },
+      {
         accessorKey: "status",
         header: t("components.table.fields.status"),
         enableSorting: false,

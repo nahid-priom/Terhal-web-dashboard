@@ -164,8 +164,22 @@ export default function NotificationLink({ locale }: { locale: string }) {
             </p>
           ) : (
             <>
-              {notifications.map((notif) => (
-                <div
+              {notifications.map((notif) => {
+
+
+
+
+                const date = new Date(notif.createdAt);
+                const formattedDate = date.toLocaleString(locale, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                });
+
+                return <div
                   key={notif.id}
                   onClick={() => handleNotificationClick(notif)}
                   className={cn(
@@ -178,10 +192,12 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   <p className="font-medium text-gray-900">{notif.title}</p>
                   <p className="text-sm text-gray-600">{notif.message}</p>
                   <p className="text-xs text-gray-400">
-                    {new Date(notif.createdAt).toLocaleString()}
+                    {formattedDate}
                   </p>
                 </div>
-              ))}
+
+              })}
+
 
               {hasNextPage && (
                 <div className="flex justify-center mt-2">
