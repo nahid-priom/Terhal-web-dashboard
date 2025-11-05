@@ -448,24 +448,22 @@ export default function CreateOfferForm(props: any) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
-    // Clear previous hotel and room data
     form.setValue('servicesIncluded.hotel', {
       data: undefined,
-      room: undefined,
+      rooms: [],
     });
 
-    // Store the hotel in component state
     setSelectedHotel(hotel);
 
-    // Store the hotel ID in the form
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    // Store complete room details if available
-    if (hotel.room) {
-      // Save the room details to use in API submission
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+      form.setValue('servicesIncluded.hotel.rooms', hotel.rooms);
+
+
     }
   }, [form]);
+
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
@@ -550,215 +548,115 @@ export default function CreateOfferForm(props: any) {
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {
-    // Only check if fromCode equals toCode for non-hotel-only offers
+    console.log({ data })
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
-      toast({
-        variant: 'error',
-        description: 'Destination cannot be same as origin',
-      });
+      toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
     }
 
 
-    // Check if hotel is selected but no room is selected
-    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
-      data.servicesIncluded?.hotel?.data &&
-      !data.servicesIncluded?.hotel?.room) {
+    const hasHotel = data.servicesIncluded?.hotel?.data;
+    const selectedRooms = data.servicesIncluded?.hotel?.rooms || [];
+
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
       toast({
         variant: 'error',
-        description: 'Please select a hotel room before proceeding.',
+        description: 'Please select at least one hotel room before proceeding.',
       });
-      // Clear the selected hotel
       setSelectedHotel(null);
-
-
       return;
     }
 
-    // Log flight data to help with debugging
-    console.log('Flight data before submission:', data.servicesIncluded?.flights);
 
     if (data.offerType === 'hotelOnly') {
       delete data.servicesIncluded.flights;
-      if (!data.servicesIncluded?.hotel?.data) {
-        toast({
-          variant: 'error',
-          description: 'Hotel data is required for hotel-only offers.',
-        });
-        return;
-      }
-      if (data.servicesIncluded?.flights?.length > 0) {
-        toast({
-          variant: 'error',
-          description: 'Hotel-only offers should not include flights.',
-        });
+      if (!hasHotel) {
+        toast({ variant: 'error', description: 'Hotel data is required for hotel-only offers.' });
         return;
       }
     }
 
     if (data.offerType === 'flightOnly') {
       delete data.servicesIncluded.hotel;
-      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
-      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
-      console.log('hasDepartureFlight', hasDepartureFlight);
-
-      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
-        toast({
-          variant: 'error',
-          description: 'At least one flight is required for flight-only offers.',
-        });
+      const flights = data.servicesIncluded.flights || [];
+      if (flights.length === 0) {
+        toast({ variant: 'error', description: 'At least one flight is required for flight-only offers.' });
         return;
       }
-
-      // Check if round trip is required but return flight is missing
-      if (data.roundTrip && !hasReturnFlight) {
-        toast({
-          variant: 'error',
-          description: 'Return flight is required for round trip offers.',
-        });
-        return;
-      }
-
-      if (data.servicesIncluded?.hotel?.data) {
-        toast({
-          variant: 'error',
-          description: 'Flight-only offers should not include a hotel.',
-        });
+      if (data.roundTrip && !flights.some((f: any) => f.flightType === 'return' || f.flightType === 'inbound')) {
+        toast({ variant: 'error', description: 'Return flight is required for round trip offers.' });
         return;
       }
     }
 
     if (data.offerType === 'fullPackage') {
-      const hotelData = data.servicesIncluded?.hotel?.data;
-      const flightsData = data.servicesIncluded?.flights && data.servicesIncluded.flights.length > 0;
-      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
-
-      if (!hotelData) {
-        toast({
-          variant: 'error',
-          description: 'Hotel data is required for full-package offers.'
-        });
+      const flights = data.servicesIncluded?.flights || [];
+      if (!hasHotel) {
+        toast({ variant: 'error', description: 'Hotel data is required for full-package offers.' });
         return;
       }
-      if (!flightsData) {
-        toast({
-          variant: 'error',
-          description: 'At least one flight is required for full-package offers.'
-        });
-        return;
-      }
-
-      // Check if round trip is required but return flight is missing
-      if (data.roundTrip && !hasReturnFlight) {
-        toast({
-          variant: 'error',
-          description: 'Return flight is required for round trip offers.',
-        });
+      if (flights.length === 0) {
+        toast({ variant: 'error', description: 'At least one flight is required for full-package offers.' });
         return;
       }
     }
 
-    let hasError = false;
-    if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
-      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
-      console.log('hasDepartureFlight', hasDepartureFlight);
-      if (!hasDepartureFlight) {
-        toast({
-          variant: 'error',
-          description: 'At least one departure flight is required for flight-only offers.',
-        });
-        hasError = true;
-      }
+    //  تجهيز بيانات الغرف المتعددة
+    if (selectedRooms.length > 0) {
+      // availableRoomTypes: أسماء الغرف
+      const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
+
+      // roomAvailability: عدد الغرف المتاحة من كل نوع
+      const roomAvailability = selectedRooms.reduce((acc: Record<string, number>, room: any) => {
+        acc[room.type || room.roomName] = room.count || 1;
+        return acc;
+      }, {});
+
+      data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+      data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
 
-    if (hasError) {
-      return;
+    //  تجهيز بيانات المدن و flight data كما في الكود الأصلي
+    const fromLabel = fromCityLabel || data.fromCode;
+    const toLabel = toCityLabel || data.toCode;
+
+    data.fromLabel = fromLabel;
+    data.toLabel = toLabel;
+    data.fromCityCode = data.fromCode;
+    data.toCityCode = data.toCode;
+
+    delete data.fromCode;
+    delete data.toCode;
+
+    if (!data?.servicesIncluded?.hotel?.data) {
+      delete data?.servicesIncluded.hotel;
     }
 
-    form.setValue('servicesIncluded.hotel.data', '');
-    //submit the room types and count available in the offer
-    // Build availableRoomTypes (array of strings) and roomAvailability (object)
-    const availableRoomTypes = selectedRoomTypes.map(room => room.type);
-    const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
-      acc[room.type] = room.count;
-      return acc;
-    }, {});
+    // تصحيح بيانات الطيران
+    if (Array.isArray(data?.servicesIncluded?.flights)) {
+      data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
+        ...flight,
+        pieces: Number(flight.pieces) || 1,
+        luggage: Number(flight.luggage) || 0,
+      }));
+    }
 
-    // Assign both values safely
-    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
-    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
-    // form.setValue('data?.servicesIncluded?.hotel?.availableRoomTypes', availableRoomTypes);
-    // form.setValue('roomAvailability', roomAvailability);
-    console.log('data', data);
+    //  تجهيز الفئات والصور
+    if (Array.isArray(data.category)) {
+      data.category = data.category
+        .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
+        .filter(Boolean);
+    }
+
+    const payload = { ...data, images: avatars };
+    console.log(' Final payload being sent:', payload);
 
     try {
-      // Store city labels
-      const fromLabel = fromCityLabel || data.fromCode;
-      const toLabel = toCityLabel || data.toCode;
-
-      // Keep the codes for flights but use different property names
-      const fromCityCode = data.fromCode;
-      const toCityCode = data.toCode;
-
-      // Add both labels and codes to the payload
-      data.fromLabel = fromLabel;
-      data.toLabel = toLabel;
-      data.fromCityCode = fromCityCode; // Keep code for flights
-      data.toCityCode = toCityCode;   // Keep code for flights
-
-      // Remove the original code properties as they're replaced with the ones above
-      delete data.fromCode;
-      delete data.toCode;
-
-      if (!data?.servicesIncluded?.hotel?.data) {
-        delete data?.servicesIncluded.hotel;
-      }
-      // Make sure to keep room if they exist
-      else if (data?.servicesIncluded?.hotel?.room) {
-        // Ensure the room are included in the payload
-        console.log('Room details being sent:', data.servicesIncluded.hotel.room);
-      }
-
-      if (data.offerType === 'hotelOnly') {
-        delete data.servicesIncluded.flights;
-      }
-      else if (data.offerType === 'flightOnly') {
-        delete data.servicesIncluded.hotel;
-        // For one-way flights, set endDate to null
-        if (data.roundTrip === false) {
-          data.endDate = null;
-        }
-      }
-
-      // Ensure flight-level pieces and luggage are present and numeric
-      if (Array.isArray(data?.servicesIncluded?.flights)) {
-        data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
-          ...flight,
-          pieces: typeof flight?.pieces === 'number' ? flight.pieces : (parseInt(flight?.pieces) || 1),
-          luggage: typeof flight?.luggage === 'number' ? flight.luggage : (parseInt(flight?.luggage) || 0),
-        }));
-      }
-
-      // Normalize categories to array of string IDs (guard against any objects)
-      if (Array.isArray(data.category)) {
-        data.category = data.category
-          .map((c: any) => (typeof c === 'object' && c !== null) ? String(c.id ?? '') : String(c))
-          .filter((c: string) => c);
-      }
-
-      const payload = { ...data, images: avatars };
-      console.log('payload', payload);
       await createOffer.mutateAsync(payload);
-
       router.push(`/${locale}/panel/offers`);
-
-      // toast({
-      //   variant: 'success',
-      //   description: 'Offer created successfully!',
-      // });
-    }
-    catch (error: any) {
-      console.error('Error creating offer:', error);
+      toast({ variant: 'success', description: 'Offer created successfully!' });
+    } catch (error: any) {
+      console.error(' Error creating offer:', error);
       toast({
         variant: 'error',
         description: error?.message || 'Something went wrong while creating the offer.',
@@ -1044,7 +942,7 @@ export default function CreateOfferForm(props: any) {
 
 
               {/* room types in case of offer includes hotel package */}
-              {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
+              {/* {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
 
                 <div>
                   <div
@@ -1092,7 +990,7 @@ export default function CreateOfferForm(props: any) {
                     </div>
                   </div>
                 </div>
-              </>)}
+              </>)} */}
               {form.watch('offerType') && (
                 <>
                   {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
