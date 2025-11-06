@@ -506,7 +506,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* Search Input (only shown when showSearchInput is true) */}
                             {showSearchInput && (
-                                <div className="mb-4">
+                                <div className="mb-2">
                                     <div className="relative">
                                         <Input
                                             type="text"
@@ -544,10 +544,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className="h-[50vh] overflow-y-auto">
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] " : "h-[60vh]"} overflow-y-auto`}>
                                     {filteredHotels.length > 0 ? (
                                         <>
-                                            <div className="space-y-4">
+                                            <div className="space-y-1">
                                                 {filteredHotels.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
@@ -662,7 +662,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="py-4 mb-3 h-[10vh] bg-white">
+                        <div className="pb-3 h-[10vh] bg-white">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"

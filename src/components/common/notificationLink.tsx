@@ -137,7 +137,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
         >
           <DropdownMenuLabel className="flex justify-between items-center">
             <span className="font-semibold text-gray-800">
-              {t('components.table.fields.title')}
+              {t('components.table.fields.notifications')}
             </span>
             {notifications.length > 0 && (
               <Button
