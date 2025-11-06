@@ -136,7 +136,7 @@ export default function OfferDetails({
   const handleNoPermissionAction = () => {
     toast({
       variant: "error",
-      description: permissions?.reason,
+      description: permissions?.reason || 'You are not allowed to deactivate this offer',
     });
   };
 
@@ -174,7 +174,7 @@ export default function OfferDetails({
               </Button>
             )}
 
-            <DialogTrigger>
+            {role === 'admin' && <DialogTrigger>
               <Button asChild variant="dangerOutline" disabled={offerLoading || isDeleting}>
                 <span>
                   <TrashIcon borderColor="#F04438" />
@@ -182,9 +182,10 @@ export default function OfferDetails({
                 </span>
               </Button>
             </DialogTrigger>
+            }
 
-
-            {(role === "admin" || permissions?.canEditOffers) ? (
+            {/* {(role === "admin" || permissions?.canEditOffers) ? ( */}
+            {(role === "admin") ? (
               <Button asChild variant="outline">
                 <div className="flex justify-start items-center gap-2">
                   {offer?.status === "active"
@@ -461,7 +462,7 @@ export default function OfferDetails({
                   <HotelCard
                     data={{
                       data: offer?.servicesIncluded?.hotel?.data,
-                      room: offer?.servicesIncluded?.hotel?.room
+                      room: offer?.servicesIncluded?.hotel?.rooms
                     }}
                   />
                 </div>
@@ -660,7 +661,7 @@ export default function OfferDetails({
             )}
         </div>
       </div>
-      <DialogContent className="bg-white">
+      {role === 'admin' && <DialogContent className="bg-white">
         <DialogHeader>
           <DialogTitle className="text-lg font-[600] rtl:text-right">
             {t("common.message.delete_title")}
@@ -688,7 +689,7 @@ export default function OfferDetails({
             </div>
           </DialogDescription>
         </DialogHeader>
-      </DialogContent>
+      </DialogContent>}
     </Dialog>
   );
 }

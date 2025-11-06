@@ -1,4 +1,5 @@
 "use client";
+
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -39,241 +40,268 @@ export default function useOfferColumns(locale: string) {
 
   const columns = useMemo(
     () =>
-      [{
-        accessorKey: "id",
-        header: 'ID',
-        cell: ({ row }) => (
-          <span className="font-normal text-sm text-gray-600">{row.original.id}</span>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "name",
-        header: t("components.table.fields.offer_name"),
-        cell: ({ row }) => (
-          <p>
-            {locale === "ar"
-              ? (row.original.nameAr || row.original.name)
-              : row.original.name}
-          </p>
-        ),
-        enableSorting: false,
-      },
-      ...(role !== "agency" ? [{
-        accessorKey: "agency.agencyName",
-        header: t("components.table.fields.agency_name"),
-        enableSorting: false,
-      }] : []),
-      {
-        accessorKey: "to",
-        header: t("components.table.fields.destination"),
-        cell: ({ row }) => (
-          <p>
-            {locale === "ar"
-              ? row.original.to.labelAr
-              : row.original.to.label}
-          </p>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "startDate",
-        header: t("components.table.fields.date"),
-        cell: ({ row }) => (
-          <div>
-            {dateFormatterLocale(
-              row.original.startDate as unknown as Date,
-              locale
-            )}
-            {row.original.endDate && (
-              <>
-                {" "}| {" "}
-                {dateFormatterLocale(
-                  row.original.endDate as unknown as Date,
-                  locale
-                )}
-              </>
-            )}
-          </div>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "createdAt",
-        header: t("components.table.fields.created_at"),
-        cell: ({ row }) => (
-          <div>
-            {dateFormatterLocale(
-              (row.original.createdAt ?? new Date()) as unknown as Date,
-              locale
-            )}
-          </div>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "offerType",
-        header: t("components.table.fields.package_type"),
-        cell: ({ row }) => (
-          <div>
-            {row.original.offerType === "hotelOnly" && (
-              <div>{t("components.table.fields.only_hotel")}</div>
-            )}
-            {row.original.offerType === "flightOnly" && (
-              <div>{t("components.table.fields.only_flight")}</div>
-            )}
-            {row.original.offerType === "fullPackage" && (
-              <div>{t("components.table.fields.full_package")}</div>
-            )}
-          </div>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "price",
-        header: t("components.table.fields.price"),
-        cell: ({ row }) => (
-          <div>
-            {row.original.price.adult}
-            {t("common.buttons.kd")}
-          </div>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "roundTrip",
-        header: t("components.table.fields.round_trip"),
-        cell: ({ row }) => (
-          <div>{row.original.roundTrip ? t("components.table.fields.yes") : t("components.table.fields.no")}</div>
-        ),
-        enableSorting: false,
-      },
-      {
-        accessorKey: "flag",
-        header: t("components.table.fields.flags"),
-        cell: ({ row }) => (
-          <div className="capitalize">{row.original.flags?.join(", ")}</div>
-        ),
-      },
-      {
-        accessorKey: "status",
-        header: t("components.table.fields.visibility"),
-        cell: ({ row }) => (
-          row.original.status === "soldOut" ? (
-            <span className="text-sm font-medium text-red-600">{t("components.table.fields.soldOut")}</span>
-          ) : (
-            <Switch
-              checked={row.original.status === "active"}
-              onCheckedChange={async () => {
-                if (row.original.status === "soldOut") {
-                  // Lazy import to avoid top-level import cycles
-                  const { toast } = await import("@/components/hooks/common/use-toast");
-                  toast({ variant: "error", description: "This offer is sold out" });
-                  return;
-                }
-                try {
-                  // Optimistically update the status in the UI
-                  const newStatus =
-                    row.original.status === "active" ? "deactive" : "active";
-
-                  setUpdatingOfferId(row.original.id);
-
-                  await updateOffer.mutateAsync({
-                    id: row.original.id,
-                    data: { status: newStatus },
-                  });
-
-                  offersQuery.refetch();
-                } catch (error: any) {
-                  console.error("Error updating offer status:", error);
-                } finally {
-                  setUpdatingOfferId(null);
-                }
-              }}
-              disabled={updatingOfferId === row.original.id}
-            />
-          )
-        ),
-        enableSorting: false,
-      },
-      {
-        id: "actions",
-        header: () => <div className="text-left"></div>,
-        cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="h-5 w-5 cursor-pointer">
-                <MoreVertical />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
-              {role === "admin" && (
+      [
+        {
+          accessorKey: "id",
+          header: "ID",
+          cell: ({ row }) => (
+            <span className="font-normal text-sm text-gray-600">
+              {row.original.id}
+            </span>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "name",
+          header: t("components.table.fields.offer_name"),
+          cell: ({ row }) => (
+            <p>
+              {locale === "ar"
+                ? row.original.nameAr || row.original.name
+                : row.original.name}
+            </p>
+          ),
+          enableSorting: false,
+        },
+        ...(role !== "agency"
+          ? [
+            {
+              accessorKey: "agency.agencyName",
+              header: t("components.table.fields.agency_name"),
+              enableSorting: false,
+            },
+          ]
+          : []),
+        {
+          accessorKey: "to",
+          header: t("components.table.fields.destination"),
+          cell: ({ row }) => (
+            <p>
+              {locale === "ar"
+                ? row.original.to.labelAr
+                : row.original.to.label}
+            </p>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "startDate",
+          header: t("components.table.fields.date"),
+          cell: ({ row }) => (
+            <div>
+              {dateFormatterLocale(
+                row.original.startDate as unknown as Date,
+                locale
+              )}
+              {row.original.endDate && (
                 <>
-                  {row.original.flags?.includes("trend") ? (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={async () => {
-                          await removeTrend(row.original.id);
-                          offersQuery.refetch();
-                        }}
-                      >
-                        {t("common.buttons.remove_trend")}
-                      </button>
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={async () => {
-                          await setTrend(row.original.id);
-                          offersQuery.refetch();
-                        }}
-                      >
-                        {t("common.buttons.make_trend")}
-                      </button>
-                    </DropdownMenuItem>
-                  )}
-                  {row.original.flags?.includes("newly") ? (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={async () => {
-                          await removeNewly(row.original.id);
-                          offersQuery.refetch();
-                        }}
-                      >
-                        {t("common.buttons.remove_newly")}
-                      </button>
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={async () => {
-                          await setNewly(row.original.id);
-                          offersQuery.refetch();
-                        }}
-                      >
-                        {t("common.buttons.make_newly")}
-                      </button>
-                    </DropdownMenuItem>
+                  {" "}
+                  |{" "}
+                  {dateFormatterLocale(
+                    row.original.endDate as unknown as Date,
+                    locale
                   )}
                 </>
               )}
-              <DropdownMenuItem asChild>
-                <Link
-                  href={`/${locale}/panel/offers/${row.original.id}`}
-                  className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                >
-                  {t("common.buttons.details")}
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
-        enableSorting: false,
-      },
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "createdAt",
+          header: t("components.table.fields.created_at"),
+          cell: ({ row }) => (
+            <div>
+              {dateFormatterLocale(
+                (row.original.createdAt ?? new Date()) as unknown as Date,
+                locale
+              )}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "offerType",
+          header: t("components.table.fields.package_type"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.offerType === "hotelOnly" && (
+                <div>{t("components.table.fields.only_hotel")}</div>
+              )}
+              {row.original.offerType === "flightOnly" && (
+                <div>{t("components.table.fields.only_flight")}</div>
+              )}
+              {row.original.offerType === "fullPackage" && (
+                <div>{t("components.table.fields.full_package")}</div>
+              )}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "price",
+          header: t("components.table.fields.price"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.price.adult}
+              {t("common.buttons.kd")}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        {
+          accessorKey: "roundTrip",
+          header: t("components.table.fields.round_trip"),
+          cell: ({ row }) => (
+            <div>
+              {row.original.roundTrip
+                ? t("components.table.fields.yes")
+                : t("components.table.fields.no")}
+            </div>
+          ),
+          enableSorting: false,
+        },
+        ...(role !== "agency"
+          ? [
+            {
+              accessorKey: "flag",
+              header: t("components.table.fields.flags"),
+              cell: ({ row }: { row: any }) => (
+                <div className="capitalize">
+                  {row.original.flags?.join(", ")}
+                </div>
+              ),
+            },
+            {
+              accessorKey: "status",
+              header: t("components.table.fields.visibility"),
+              cell: ({ row }: { row: any }) =>
+                row.original.status === "soldOut" ? (
+                  <span className="text-sm font-medium text-red-600">
+                    {t("components.table.fields.soldOut")}
+                  </span>
+                ) : (
+                  <Switch
+                    checked={row.original.status === "active"}
+                    onCheckedChange={async () => {
+                      if (row.original.status === "soldOut") {
+                        const { toast } = await import(
+                          "@/components/hooks/common/use-toast"
+                        );
+                        toast({
+                          variant: "error",
+                          description: "This offer is sold out",
+                        });
+                        return;
+                      }
+                      try {
+                        const newStatus =
+                          row.original.status === "active"
+                            ? "deactive"
+                            : "active";
+
+                        setUpdatingOfferId(row.original.id);
+
+                        await updateOffer.mutateAsync({
+                          id: row.original.id,
+                          data: { status: newStatus },
+                        });
+
+                        offersQuery.refetch();
+                      } catch (error: any) {
+                        console.error(
+                          "Error updating offer status:",
+                          error
+                        );
+                      } finally {
+                        setUpdatingOfferId(null);
+                      }
+                    }}
+                    disabled={updatingOfferId === row.original.id}
+                  />
+                ),
+              enableSorting: false,
+            },
+          ]
+          : []),
+        {
+          id: "actions",
+          header: () => <div className="text-left"></div>,
+          cell: ({ row }) => (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="h-5 w-5 cursor-pointer">
+                  <MoreVertical />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
+                {role === "admin" && (
+                  <>
+                    {row.original.flags?.includes("trend") ? (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await removeTrend(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.remove_trend")}
+                        </button>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await setTrend(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.make_trend")}
+                        </button>
+                      </DropdownMenuItem>
+                    )}
+                    {row.original.flags?.includes("newly") ? (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await removeNewly(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.remove_newly")}
+                        </button>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            await setNewly(row.original.id);
+                            offersQuery.refetch();
+                          }}
+                        >
+                          {t("common.buttons.make_newly")}
+                        </button>
+                      </DropdownMenuItem>
+                    )}
+                  </>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link
+                    href={`/${locale}/panel/offers/${row.original.id}`}
+                    className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                  >
+                    {t("common.buttons.details")}
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ),
+          enableSorting: false,
+        },
       ] as ColumnDef<IOfferDetail>[],
     [
       locale,
