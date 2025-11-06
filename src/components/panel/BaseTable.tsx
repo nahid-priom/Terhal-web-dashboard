@@ -44,6 +44,7 @@ interface Meta {
 }
 
 interface DataTableProps<TData, TValue> {
+  pageName?: string,
   SearchAction?: ({
     search,
     fromDate,
@@ -79,7 +80,7 @@ export default function BaseTable<TData, TValue>({
   onSortingChange,
   SearchAction,
   fetching,
-  loading,
+  loading, pageName = "",
   meta = {
     page: 1,
     pageCount: 1,
@@ -207,7 +208,7 @@ export default function BaseTable<TData, TValue>({
             <form action="" className="w-full min-w-[200px] lg:w-1/3">
               <Input
                 name="search"
-                placeholder={t("common.buttons.search_with_name_id")}
+                placeholder={pageName == 'invoice' ? t("common.buttons.search_with_name_id") : t("common.buttons.search")}
                 Icon={Search}
                 IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
                 className="ltr:pl-10 rtl:pr-10"
