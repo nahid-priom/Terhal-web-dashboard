@@ -417,7 +417,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             <div
                 className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-between p-6">
+                <div className="flex h-full flex-col justify-start gap-3 p-6">
                     <div className="h-[90vh]">
                         <div className="mb-4 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
@@ -544,7 +544,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className="h-[50vh] overflow-y-auto pb-[50px]">
+                                <div ref={scrollContainerRef} className="h-[50vh] overflow-y-auto">
                                     {filteredHotels.length > 0 ? (
                                         <>
                                             <div className="space-y-4">
@@ -662,7 +662,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="py-4 mb-2 h-[10vh]">
+                        <div className="py-4 mb-3 h-[10vh] bg-white">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"

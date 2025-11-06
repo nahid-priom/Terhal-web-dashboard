@@ -166,7 +166,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                     </button>
                                 </div>
                             ) : (
-                                <div className="h-[60vh] overflow-auto space-y-4">
+                                <div className="h-[50vh] overflow-auto space-y-4">
                                     {roomsData.rooms.map((room, index) => {
                                         const isSelected = selectedRooms.some(
                                             (r) => getRoomKey(r) === getRoomKey(room)
