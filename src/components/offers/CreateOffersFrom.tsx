@@ -903,19 +903,19 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
 
-              <div>
+              <div className='my-4  pb-4 '>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.category')}
                 </div>
-                <div className="w-full">
+                <div className="w-full border-b border-[#E4E7EC]">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/2">
                       <MultiCheckboxGroup
                         form={form}
                         name="category"
-                        label={t('components.table.fields.category')}
+                        // label={t('components.table.fields.category')}
                         options={categories || []}
                         displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
                         valueKey="id"
@@ -926,56 +926,7 @@ export default function CreateOfferForm(props: any) {
               </div>
 
 
-              {/* room types in case of offer includes hotel package */}
-              {/* {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
 
-                <div>
-                  <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                  >
-                    {t('components.table.fields.room_types')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/2">
-                        <div className="flex flex-col gap-4">
-                          {roomTypes.map(rt => {
-                            const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
-                            return (
-                              <div
-                                key={rt.id}
-                                className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
-                              >
-                                <span className="font-medium">
-                                  {locale === 'ar' ? rt.ar : rt.en}
-                                </span>
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
-                                    className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                                  >
-                                    −
-                                  </button>
-                                  <span className="w-6 text-center">{current}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
-                                    className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>)} */}
               {form.watch('offerType') && (
                 <>
                   {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
@@ -1002,7 +953,7 @@ export default function CreateOfferForm(props: any) {
                 </>
               )}
               {/* status of the offer refundable or non-refundable */}
-              <div className="flex items-center gap-2 my-3">
+              <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
                 <div>
                   <Checkbox
                     id='isRefund'

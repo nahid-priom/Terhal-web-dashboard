@@ -242,14 +242,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     };
 
     // This function is ONLY called when the search button is clicked
+    // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = () => {
         if (handleSearch) {
-            console.log({ searchQuery })
-            // Use format "City label + Country label + search query" when search query is provided
-            // If no search query is entered, just use the city and country names
-            const finalSearchQuery = searchQuery
-                ? `${toCity} ${searchQuery}`
-                : toCity || '';
+            console.log({ searchQuery });
+
+            // Use ONLY the search query (ignore city name completely)
+            const finalSearchQuery = searchQuery?.trim() || '';
 
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
@@ -264,6 +263,29 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             handleSearch(finalSearchQuery, 1);
         }
     };
+
+    // const handleSearchSubmit = () => {
+    //     if (handleSearch) {
+    //         console.log({ searchQuery })
+    //         // Use format "City label + Country label + search query" when search query is provided
+    //         // If no search query is entered, just use the city and country names
+    //         const finalSearchQuery = searchQuery
+    //             ? `${searchQuery}`
+    //             : toCity || '';
+
+    //         // Only reset pagination if the search query has changed
+    //         if (finalSearchQuery !== currentSearchQueryRef.current) {
+    //             setPage(1);
+    //             setHighestLoadedPage(1);
+    //             currentSearchQueryRef.current = finalSearchQuery;
+    //             isBackNavigationRef.current = false; // This is a new search, not back navigation
+    //         }
+
+    //         // Explicitly set hasSearched when user clicks Search
+    //         setHasSearched(true);
+    //         handleSearch(finalSearchQuery, 1);
+    //     }
+    // };
 
     // Function to show hotels without dates
     const handleShowHotels = () => {
