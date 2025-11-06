@@ -4,7 +4,7 @@ import ImageUploadSection from '@/components/common/imageUploadSection';
 interface ImagesSectionProps {
     images: string[];
     loading: boolean;
-    onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    onUpload: (files: FileList | null) => void;
     onContainerClick: () => void;
     fileInputRef: React.RefObject<HTMLInputElement | null>;
     onDelete: (image: string) => void;

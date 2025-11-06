@@ -57,7 +57,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
 
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<(string | { filePath: string; id?: string })[]>([]);
   const [imagesId, setImagesId] = useState<string[]>([]);
   const [fromCityLabel, setFromCityLabel] = useState<string>('');
   const [toCityLabel, setToCityLabel] = useState<string>('');
@@ -76,7 +76,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
 
-
+  const [avatars, setAvatars] = useState<string[]>([]);
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   // Comprehensive loading state for submit button
@@ -103,27 +103,133 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
   }, []);
+  const uploadFile = useCallback(
+    async (files: FileList | null) => {
+      if (!files?.length) return;
 
-  const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      const file = e.target.files[0];
-      const fileSizeMB = file.size / (1024 * 1024);
-      if (fileSizeMB > MAX_FILE_SIZE_MB) {
-        toast({
-          variant: 'error',
-          description: 'File size exceeds 2MB. Please upload a smaller file.'
-        });
-        return;
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/webm',
+        'video/ogg',
+      ];
+
+      const uploadedFiles: {
+        filePath: string;
+        id?: string;
+        type: 'image' | 'video';
+        uploading?: boolean;
+        error?: boolean;
+      }[] = [];
+
+      for (const file of Array.from(files)) {
+        const fileSizeMB = file.size / (1024 * 1024);
+
+        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+          toast({
+            variant: 'error',
+            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
+          });
+          continue;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+          toast({
+            variant: 'error',
+            description: `File "${file.name}" has unsupported type.`,
+          });
+          continue;
+        }
+
+        const localUrl = URL.createObjectURL(file);
+        const fileType: 'image' | 'video' = file.type.startsWith('video')
+          ? 'video'
+          : 'image';
+
+        // 👀 Show preview immediately
+        const tempFile = {
+          filePath: localUrl,
+          type: fileType,
+          uploading: true,
+        };
+        setImages((prev) => [...prev, tempFile]);
+
+        // Then upload in background
+        try {
+          const formData = new FormData();
+          formData.append('file', file);
+
+          const uploadResp = await uploadSingle(formData);
+
+          if (uploadResp?.id) {
+            uploadedFiles.push({
+              filePath: localUrl,
+              id: uploadResp.id,
+              type: fileType,
+              uploading: false,
+            });
+            setAvatars((prev) => [...prev, uploadResp.id]);
+          }
+        } catch (err) {
+          console.error('Upload failed:', err);
+          toast({
+            variant: 'error',
+            description: `Failed to upload "${file.name}". Please try again.`,
+          });
+
+          // Mark the temporary file as failed
+          setImages((prev) =>
+            prev.map((img) =>
+              // Guard against string entries in the images array before accessing filePath
+              (typeof img === 'object' && img !== null && 'filePath' in img && img.filePath === localUrl)
+                ? { ...img, error: true, uploading: false }
+                : img
+            )
+          );
+        }
       }
 
-      const formData = new FormData();
-      formData.append('file', file);
+      // Replace temporary uploading items with their uploaded versions
+      if (uploadedFiles.length > 0) {
+        setImages((prev) =>
+          prev.map((img) => {
+            const imgPath =
+              typeof img === 'string'
+                ? img
+                : (img && typeof img === 'object' && 'filePath' in img)
+                  ? img.filePath
+                  : undefined;
+            const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
+            return uploaded ? uploaded : img;
+          })
+        );
+      }
+    },
+    [toast, uploadSingle],
+  );
 
-      const uploadResp = await uploadSingle(formData);
-      setImages(prev => [...prev, URL.createObjectURL(file)]);
-      setImagesId(prev => [...prev, uploadResp!.id]);
-    }
-  };
+  // const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   if (e.target.files?.[0]) {
+  //     const file = e.target.files[0];
+  //     const fileSizeMB = file.size / (1024 * 1024);
+  //     if (fileSizeMB > MAX_FILE_SIZE_MB) {
+  //       toast({
+  //         variant: 'error',
+  //         description: 'File size exceeds 2MB. Please upload a smaller file.'
+  //       });
+  //       return;
+  //     }
+
+  //     const formData = new FormData();
+  //     formData.append('file', file);
+
+  //     const uploadResp = await uploadSingle(formData);
+  //     setImages(prev => [...prev, URL.createObjectURL(file)]);
+  //     setImagesId(prev => [...prev, uploadResp!.id]);
+  //   }
+  // };
 
   const handleContainerClick = () => {
     fileInputRef.current?.click();

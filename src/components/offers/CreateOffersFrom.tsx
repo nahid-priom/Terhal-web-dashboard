@@ -125,18 +125,37 @@ export default function CreateOfferForm(props: any) {
     setSelectedReturnFlight,
     setSearchedHotels
   });
-
   const uploadFile = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files && e.target.files[0]) {
-        const file = e.target.files[0];
+    async (files: FileList) => {
+      if (!files || files.length === 0) return;
+
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/webm',
+        'video/ogg',
+      ];
+
+      const newFiles: any[] = [];
+
+      for (const file of Array.from(files)) {
         const fileSizeMB = file.size / (1024 * 1024);
         if (fileSizeMB > MAX_FILE_SIZE_MB) {
           toast({
-            variant: "error",
-            description: "File size exceeds 2MB. Please upload a smaller file."
+            variant: 'error',
+            description: 'File size exceeds 2MB. Please upload a smaller file.',
           });
-          return;
+          continue;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+          toast({
+            variant: 'error',
+            description: 'Only image and video files are allowed.',
+          });
+          continue;
         }
 
         const formData = new FormData();
@@ -146,21 +165,61 @@ export default function CreateOfferForm(props: any) {
           const uploadResp = await uploadSingle(formData);
           if (uploadResp) {
             const localUrl = URL.createObjectURL(file);
-            // Add image as an object with filePath and id properties
-            setImages(prev => [...prev, { filePath: localUrl, id: uploadResp.id }]);
+            const fileType = file.type.startsWith('video') ? 'video' : 'image';
+            newFiles.push({ filePath: localUrl, id: uploadResp.id, type: fileType });
             setAvatars(prev => [...prev, uploadResp.id]);
           }
         } catch (error) {
           console.error('Error uploading file:', error);
           toast({
-            variant: "error",
-            description: "Failed to upload image."
+            variant: 'error',
+            description: 'Failed to upload file.',
           });
         }
+      }
+
+      if (newFiles.length > 0) {
+        setImages(prev => [...prev, ...newFiles]);
       }
     },
     [toast, uploadSingle],
   );
+
+  // const uploadFile = useCallback(
+  //   async (e: React.ChangeEvent<HTMLInputElement>) => {
+  //     if (e.target.files && e.target.files[0]) {
+  //       const file = e.target.files[0];
+  //       const fileSizeMB = file.size / (1024 * 1024);
+  //       if (fileSizeMB > MAX_FILE_SIZE_MB) {
+  //         toast({
+  //           variant: "error",
+  //           description: "File size exceeds 2MB. Please upload a smaller file."
+  //         });
+  //         return;
+  //       }
+
+  //       const formData = new FormData();
+  //       formData.append('file', file);
+
+  //       try {
+  //         const uploadResp = await uploadSingle(formData);
+  //         if (uploadResp) {
+  //           const localUrl = URL.createObjectURL(file);
+  //           // Add image as an object with filePath and id properties
+  //           setImages(prev => [...prev, { filePath: localUrl, id: uploadResp.id }]);
+  //           setAvatars(prev => [...prev, uploadResp.id]);
+  //         }
+  //       } catch (error) {
+  //         console.error('Error uploading file:', error);
+  //         toast({
+  //           variant: "error",
+  //           description: "Failed to upload image."
+  //         });
+  //       }
+  //     }
+  //   },
+  //   [toast, uploadSingle],
+  // );
   const handleRoomTypeCountChange = (type: string, count: number) => {
     setSelectedRoomTypes(prev => {
       const existing = prev.find(r => r.type === type);

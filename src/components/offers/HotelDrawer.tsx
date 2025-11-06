@@ -418,7 +418,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
             >
                 <div className="flex h-full flex-col justify-start gap-3 p-6">
-                    <div className="h-[90vh]">
+                    <div className="h-[86vh] pb-4">
                         <div className="mb-4 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
@@ -662,7 +662,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="pb-3 h-[10vh] bg-white">
+                        <div className="py-3 h-[10vh] bg-white">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"
