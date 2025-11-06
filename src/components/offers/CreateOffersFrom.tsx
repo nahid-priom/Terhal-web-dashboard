@@ -42,23 +42,7 @@ export default function CreateOfferForm(props: any) {
 
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
-  const roomTypes = [{
-    id: '1',
-    en: 'single',
-    ar: 'فردية'
-  }, {
-    id: '2',
-    en: "double",
-    ar: 'زوجية'
-  }, {
-    id: '3',
-    en: "triple",
-    ar: "ثلاثية"
-  }, {
-    id: '4',
-    en: 'quad',
-    ar: "رباعية"
-  }]
+
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
@@ -397,15 +381,16 @@ export default function CreateOfferForm(props: any) {
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery && searchQuery.trim()) {
-      // Check if searchQuery already contains city and country format
-      const hasDashFormat = searchQuery.includes(' - ');
-      if (hasDashFormat) {
-        // If it already has the format, use it as is
-        finalSearchQuery = searchQuery.trim();
-      }
-    }
+    let finalSearchQuery = searchQuery || `${cityName} - ${countryName}`;
+    // if (searchQuery && searchQuery.trim()) {
+    //   // Check if searchQuery already contains city and country format
+    //   const hasDashFormat = searchQuery.includes(' - ');
+    //   if (hasDashFormat) {
+    //     // If it already has the format, use it as is
+    //     finalSearchQuery = searchQuery.trim();
+    //   }
+    // }
+    console.log({ finalSearchQuery })
 
     const payload = {
       searchQuery: finalSearchQuery,

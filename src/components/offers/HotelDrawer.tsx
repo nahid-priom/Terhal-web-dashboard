@@ -244,6 +244,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = () => {
         if (handleSearch) {
+            console.log({ searchQuery })
             // Use format "City label + Country label + search query" when search query is provided
             // If no search query is entered, just use the city and country names
             const finalSearchQuery = searchQuery
