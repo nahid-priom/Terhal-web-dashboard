@@ -76,23 +76,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
 
-  const roomTypes = [{
-    id: '1',
-    en: 'single',
-    ar: 'فردية'
-  }, {
-    id: '2',
-    en: "double",
-    ar: 'زوجية'
-  }, {
-    id: '3',
-    en: "triple",
-    ar: "ثلاثية"
-  }, {
-    id: '4',
-    en: 'quad',
-    ar: "رباعية"
-  }]
+
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   // Comprehensive loading state for submit button
@@ -209,7 +193,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded.hotel.room,
+          rooms: offer.servicesIncluded.hotel.rooms,
         });
       }
 
@@ -329,7 +313,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               (typeof offer?.servicesIncluded?.hotel?.data === 'string'
                 ? offer.servicesIncluded.hotel.data
                 : undefined),
-            room: offer?.servicesIncluded?.hotel?.room,
+            room: offer?.servicesIncluded?.hotel?.rooms,
             availableRoomTypes: offer?.servicesIncluded.hotel.availableRoomTypes,
             roomAvailability: offer?.servicesIncluded.hotel.roomAvailability
           },
@@ -1033,15 +1017,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
     //submit the room types and count available in the offer
     // Build availableRoomTypes (array of strings) and roomAvailability (object)
-    const availableRoomTypes = selectedRoomTypes.map(room => room.type);
-    const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
-      acc[room.type] = room.count;
-      return acc;
-    }, {});
+    // const availableRoomTypes = selectedRoomTypes.map(room => room.type);
+    // const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
+    //   acc[room.type] = room.count;
+    //   return acc;
+    // }, {});
 
     // Assign both values safely
-    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
-    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
+    // data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+    // data.servicesIncluded.hotel.roomAvailability = roomAvailability;
+    data.servicesIncluded.hotel.room = selectedHotel?.rooms
     console.log('data', data);
     const { ...rest } = {
       ...data,
@@ -1339,56 +1324,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           </div>
-          {/* room types in case of offer includes hotel package */}
-          {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
 
-            <div>
-              <div
-                className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-              >
-                {t('components.table.fields.room_types')}
-              </div>
-              <div className="w-full">
-                <div className="flex flex-wrap gap-4">
-                  <div className="w-full lg:w-1/2">
-                    <div className="flex flex-col gap-4">
-                      {roomTypes.map(rt => {
-                        const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
-                        return (
-                          <div
-                            key={rt.id}
-                            className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
-                          >
-                            <span className="font-medium">
-                              {locale === 'ar' ? rt.ar : rt.en}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
-                                className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                              >
-                                −
-                              </button>
-                              <span className="w-6 text-center">{current}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
-                                className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-            </div>
-          </>)}
           {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
             <div className="my-4 border-b  border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
               <div className="my-2 flex items-center gap-3">

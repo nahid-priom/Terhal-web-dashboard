@@ -17,15 +17,13 @@ export interface ICreateOffer {
   description: any;
   offerType: any;
   agency?: string;
-  categories?: string[];
+  isRefundable?: boolean;
+  category?: string[];
   images: string[];
   status: 'active' | 'deactive' | 'soldOut';
   servicesIncluded: any;
   request: any;
 
-  /**  New optional keys */
-  availableRoomTypes?: string[];
-  roomAvailability?: Record<string, number>;
 }
 
 export interface ICreateOfferResp {
@@ -166,7 +164,7 @@ export interface IOfferDetail {
     activities: Array<string>;
     hotel: {
       data: any;
-      room: any;
+      rooms: any[];
     availableRoomTypes?: string[];
     roomAvailability?: Record<string, number>;
     };

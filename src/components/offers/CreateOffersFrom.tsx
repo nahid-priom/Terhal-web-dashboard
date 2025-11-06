@@ -586,12 +586,9 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
-    //  تجهيز بيانات الغرف المتعددة
     if (selectedRooms.length > 0) {
-      // availableRoomTypes: أسماء الغرف
       const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
 
-      // roomAvailability: عدد الغرف المتاحة من كل نوع
       const roomAvailability = selectedRooms.reduce((acc: Record<string, number>, room: any) => {
         acc[room.type || room.roomName] = room.count || 1;
         return acc;

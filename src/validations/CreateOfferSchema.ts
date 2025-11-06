@@ -139,7 +139,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         }),
 
         //  Room (moved here inside hotel)
-        room: Yup.object().optional(),
+        room: Yup.array().of(Yup.object()).optional(),
 
         //  Rooms available in the offer
         availableRoomTypes: Yup.array()
