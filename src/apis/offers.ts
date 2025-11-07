@@ -164,7 +164,8 @@ export interface IOfferDetail {
     activities: Array<string>;
     hotel: {
       data: any;
-      rooms: any[];
+      rooms?: any[];
+      room?: any[];
     availableRoomTypes?: string[];
     roomAvailability?: Record<string, number>;
     };

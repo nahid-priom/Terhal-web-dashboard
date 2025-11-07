@@ -113,7 +113,7 @@ export default function TopBar() {
                                 onClick={() => setIsSheetOpen(false)}
                                 className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all sm:my-2 xl:my-0 xl:ml-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
-                                {t('landing.agencySignIn')}
+                                {isLoggedIn ? t('rootLayout.panel_link') : t('landing.agencySignIn')}
                             </Link>}
                             {isLoggedIn && <button
                                 onClick={() => {
@@ -124,7 +124,7 @@ export default function TopBar() {
                                     router.push(`/${locale}/sign-in`);
                                     queryClient.clear();
                                 }}
-                                className="mt-2 rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
+                                className="px-3 py-2 mx-2 rounded-md  text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
                             >
                                 <LogOut />
                             </button>}

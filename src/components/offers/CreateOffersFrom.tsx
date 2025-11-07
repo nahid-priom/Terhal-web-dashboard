@@ -78,7 +78,13 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
-
+  const [uploadedMedia, setUploadedMedia] = useState<{
+    filePath: string;
+    id?: string;
+    type: 'image' | 'video';
+    uploading?: boolean;
+    error?: boolean;
+  }[]>([])
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
@@ -167,6 +173,7 @@ export default function CreateOfferForm(props: any) {
             const localUrl = URL.createObjectURL(file);
             const fileType = file.type.startsWith('video') ? 'video' : 'image';
             newFiles.push({ filePath: localUrl, id: uploadResp.id, type: fileType });
+            setUploadedMedia(newFiles)
             setAvatars(prev => [...prev, uploadResp.id]);
           }
         } catch (error) {
@@ -688,6 +695,8 @@ export default function CreateOfferForm(props: any) {
         .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
         .filter(Boolean);
     }
+    data.images = uploadedMedia.filter(Item => Item.type == 'image')
+    data.videos = uploadedMedia.filter(Item => Item.type == 'video')
 
     const payload = { ...data, images: avatars };
     console.log(' Final payload being sent:', payload);

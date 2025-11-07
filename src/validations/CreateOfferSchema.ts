@@ -16,6 +16,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
     note: Yup.string().optional(),
+    images: Yup.array().of(Yup.object()).optional(),
   // .required(v('validationMessages.noteIsRequired'))
   // .max(500, v('validationMessages.noteMaxLength')),
     quantity: Yup.number()

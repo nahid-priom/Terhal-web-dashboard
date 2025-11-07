@@ -75,7 +75,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
-
+  const [uploadedMedia, setUploadedMedia] = useState<{
+    filePath: string;
+    id?: string;
+    type: 'image' | 'video';
+    uploading?: boolean;
+    error?: boolean;
+  }[]>([])
   const [avatars, setAvatars] = useState<string[]>([]);
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
@@ -148,7 +154,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           ? 'video'
           : 'image';
 
-        // 👀 Show preview immediately
+        //  Show preview immediately
         const tempFile = {
           filePath: localUrl,
           type: fileType,
@@ -162,7 +168,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           formData.append('file', file);
 
           const uploadResp = await uploadSingle(formData);
-
+          console.log({ uploadResp })
           if (uploadResp?.id) {
             uploadedFiles.push({
               filePath: localUrl,
@@ -170,6 +176,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               type: fileType,
               uploading: false,
             });
+            setUploadedMedia(uploadedFiles)
             setAvatars((prev) => [...prev, uploadResp.id]);
           }
         } catch (err) {
@@ -263,6 +270,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       note: "",
       agency: undefined,
       category: [],
+      images: [],
       offerType: undefined,
       servicesIncluded: {
         flights: [],
@@ -351,6 +359,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         to: offer?.to?.id,
         fromCode: offer?.from?.code,
         toCode: offer?.to?.code,
+        images: offer?.images || [],
         roundTrip:
           offer?.roundTrip !== undefined
             ? offer.roundTrip
@@ -425,7 +434,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           },
         },
       });
-
+      setImages(offer?.images || [])
       //  Keep previous values for change tracking
       previousHotelValuesRef.current = {
         toCode: offer?.to?.code || '',
@@ -1057,7 +1066,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     // For hotel-only offers, we're more lenient as the room might be handled differently
     if (offerType === "fullPackage" &&
       servicesIncluded.hotel?.data &&
-      !servicesIncluded.hotel?.room) {
+      (!servicesIncluded.hotel?.room && !servicesIncluded.hotel?.rooms)) {
       toast({
         variant: "error",
         description: 'Please select a hotel room before proceeding.',
@@ -1132,7 +1141,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     // Assign both values safely
     // data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
     // data.servicesIncluded.hotel.roomAvailability = roomAvailability;
-    data.servicesIncluded.hotel.room = selectedHotel?.rooms
+    data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room
+    data.images = uploadedMedia.filter(Item => Item.type == 'image')
+    data.videos = uploadedMedia.filter(Item => Item.type == 'video')
     console.log('data', data);
     const { ...rest } = {
       ...data,
@@ -1394,7 +1405,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           )}
-
+          {/* category */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.category')}
@@ -1412,7 +1423,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           </div>
-
+          {/* package type */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.package_type')}

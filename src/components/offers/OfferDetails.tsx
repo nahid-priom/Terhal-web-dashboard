@@ -462,7 +462,7 @@ export default function OfferDetails({
                   <HotelCard
                     data={{
                       data: offer?.servicesIncluded?.hotel?.data,
-                      room: offer?.servicesIncluded?.hotel?.rooms
+                      rooms: offer?.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.room
                     }}
                   />
                 </div>
