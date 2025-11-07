@@ -45,7 +45,7 @@ export default function OfferDetails({
   const { mutate: removeOffer, isPending: isDeleting } = useRemoveOffer();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedImage, setSelectedImage] = useState<any>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const t = useTranslations("translations");
   const { data: permissions } = useCurrentUserAgencyPermissions({
@@ -321,7 +321,7 @@ export default function OfferDetails({
           </div>
 
 
-
+          {/* images */}
           <div className="mb-4 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.images")}
@@ -365,7 +365,55 @@ export default function OfferDetails({
               </Dialog>
             </div>
           </div>
+          {/* videos */}
+          <div className="flex w-full flex-row flex-wrap items-center justify-start gap-4">
+            {offer?.videos?.map((video: any, i: number) => (
+              <div
+                key={i}
+                onClick={() => handleCardClick(video)}
+                className="relative flex size-[120px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB] overflow-hidden"
+              >
+                <video
+                  src={video?.filePath || ""}
+                  className="size-full object-cover rounded-[10px]"
+                  muted
+                  playsInline
+                />
+                {/* <div className="absolute inset-0 flex items-center justify-center bg-black/30 text-white text-xs font-medium opacity-0 hover:opacity-100 transition">
+                  {t("common.buttons.preview")}
+                </div> */}
+              </div>
+            ))}
 
+            {/* Video Modal Preview */}
+            <Dialog open={!!selectedImage} onOpenChange={closeModal}>
+              <DialogPortal>
+                <DialogContent className="bg-white">
+                  {selectedImage && selectedImage?.filePath?.match(/\.(mp4|webm|ogg)$/i) ? (
+                    <div className="flex items-center justify-center">
+                      <video
+                        src={selectedImage.filePath}
+                        controls
+                        autoPlay
+                        className="max-h-[80vh] w-auto rounded-lg"
+                      />
+                    </div>
+                  ) : selectedImage ? (
+                    <div className="flex items-center justify-center">
+                      <Image
+                        src={selectedImage.filePath || ""}
+                        alt="Selected Media"
+                        width={700}
+                        height={700}
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : null}
+                </DialogContent>
+              </DialogPortal>
+            </Dialog>
+          </div>
           <div className="mb-4 w-full space-y-4">
             <p className="text-base font-medium text-[#1A1A1E]">
               {t("components.table.fields.package_type")}
@@ -462,7 +510,7 @@ export default function OfferDetails({
                   <HotelCard
                     data={{
                       data: offer?.servicesIncluded?.hotel?.data,
-                      rooms: offer?.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.room
+                      rooms: offer?.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.rooms
                     }}
                   />
                 </div>

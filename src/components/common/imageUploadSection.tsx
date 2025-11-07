@@ -61,15 +61,15 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
               onClick={() => handleCardClick(file)}
             >
               {type === 'video' ? (
-                <video src={fileSrc} className="size-full rounded-[10px] object-cover" />
+                <video src={fileSrc} className="size-2/3 rounded-[10px] object-cover" />
               ) : (
                 <Image
                   src={fileSrc}
                   alt={`File ${i + 1}`}
-                  width={100}
-                  height={100}
+                  width={80}
+                  height={80}
                   unoptimized
-                  className="size-full rounded-[10px] object-cover"
+                  className="size-2/3 rounded-[10px] object-cover"
                 />
               )}
               <div className="absolute right-1 top-1">
@@ -125,8 +125,8 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                     <Image
                       src={selectedMedia}
                       alt="Selected Media"
-                      width={1500}
-                      height={1500}
+                      width={500}
+                      height={500}
                       unoptimized
                       className="object-cover"
                     />

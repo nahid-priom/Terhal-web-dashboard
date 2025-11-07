@@ -134,6 +134,7 @@ export interface IOfferDetail {
   startDate: Date;
   endDate: Date;
   images: string[];
+  videos: string[];
   imagesId: string[];
   status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;

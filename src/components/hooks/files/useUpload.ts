@@ -26,11 +26,11 @@ export const useFileUpload = () => {
   const file = new File(axiosInstance);
   const [loading, setLoading] = useState(false);
 
-  const uploadSingle = async (formData: FormData): Promise<IUploadResp | null> => {
+  const uploadSingle = async (formData: FormData): Promise<any | null> => {
     try {
       setLoading(true);
       const resp = await file.upload(formData);
-      const uploadedFile = extractData<IUploadResp>(resp);
+      const uploadedFile = extractData<any>(resp);
       toast({ variant: 'success', description: a('common.message.file_uploaded') });
       return uploadedFile;
     } catch (error: any) {

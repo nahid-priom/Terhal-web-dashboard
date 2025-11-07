@@ -58,6 +58,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const t = useTranslations('translations');
 
   const [images, setImages] = useState<(string | { filePath: string; id?: string })[]>([]);
+  const [videos, setVideos] = useState<(string | { filePath: string; id?: string })[]>([]);
   const [imagesId, setImagesId] = useState<string[]>([]);
   const [fromCityLabel, setFromCityLabel] = useState<string>('');
   const [toCityLabel, setToCityLabel] = useState<string>('');
@@ -167,8 +168,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           const formData = new FormData();
           formData.append('file', file);
 
-          const uploadResp = await uploadSingle(formData);
-          console.log({ uploadResp })
+          const respFiles = await uploadSingle(formData);
+
+          const uploadResp = respFiles?.files?.[0]
           if (uploadResp?.id) {
             uploadedFiles.push({
               filePath: localUrl,
@@ -176,7 +178,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               type: fileType,
               uploading: false,
             });
-            setUploadedMedia(uploadedFiles)
+            setUploadedMedia(prev => ([...prev, ...uploadedFiles]))
             setAvatars((prev) => [...prev, uploadResp.id]);
           }
         } catch (err) {
@@ -307,7 +309,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          rooms: offer.servicesIncluded.hotel.rooms,
+          rooms: offer.servicesIncluded.hotel.room?.length ? offer.servicesIncluded.hotel.room : offer.servicesIncluded.hotel.rooms,
         });
       }
 
@@ -428,7 +430,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               (typeof offer?.servicesIncluded?.hotel?.data === 'string'
                 ? offer.servicesIncluded.hotel.data
                 : undefined),
-            room: offer?.servicesIncluded?.hotel?.rooms,
+            room: (offer?.servicesIncluded?.hotel?.room?.length || 0) > 0 ? offer?.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
             availableRoomTypes: offer?.servicesIncluded.hotel.availableRoomTypes,
             roomAvailability: offer?.servicesIncluded.hotel.roomAvailability
           },
@@ -480,6 +482,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       //  Load images
       if (offer?.images) setImages(offer.images);
+      if (offer?.videos) setVideos(offer.videos);
       if (offer?.imagesId) setImagesId(offer.imagesId);
     }
   }, [offer, form, locale, getCities]);
@@ -993,25 +996,24 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [form, searchHotels, toast, t, toCityLabel, cities]);
 
+
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
-    // Clear previous hotel room selection when selecting a new hotel
-    form.setValue('servicesIncluded.hotel.room', undefined);
+    form.setValue('servicesIncluded.hotel', {
+      data: undefined,
+      room: [],
+      roomAvailability: {}
+    });
 
-    // Set the new hotel data
     setSelectedHotel(hotel);
+
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    // Only set room if it exists in the selected hotel
-    if (hotel.room) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
-    } else {
-      // If no room is selected, show a warning toast
-      // toast({
-      //   variant: "warning",
-      //   description: "Please select a room for this hotel before proceeding.",
-      // });
+    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+      form.setValue('servicesIncluded.hotel.room', hotel.rooms);
+
+
     }
   }, [form]);
 
@@ -1142,9 +1144,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     // data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
     // data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room
-    data.images = uploadedMedia.filter(Item => Item.type == 'image')
-    data.videos = uploadedMedia.filter(Item => Item.type == 'video')
-    console.log('data', data);
+    if (uploadedMedia?.filter(Item => Item.type == 'image').length > 0) {
+
+      data.images = [...(data?.images.map((item: any) => item.id) || []), ...uploadedMedia.filter(Item => Item.type == 'image').map(item => item.id)]
+    } else {
+      data.images = offer?.images.map((item: any) => item.id) ?? []
+    }
+    if (uploadedMedia?.filter(Item => Item.type == 'video').length > 0) {
+
+      data.videos = [...(data?.videos?.map((item: any) => item.id) || []), ...uploadedMedia.filter(Item => Item.type == 'video').map(item => item.id)]
+    } else {
+      data.videos = offer?.videos.map((item: any) => item.id) ?? []
+    }
+
+    console.log({ uploadedMedia })
+    console.log('data===>', data);
     const { ...rest } = {
       ...data,
       servicesIncluded: updatedServicesIncluded,
@@ -1169,8 +1183,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const payload = {
       ...rest,
-      imagesId: imagesId,
-      images: imagesId,
     };
     await updateOffer({ id: offer?.id, data: payload });
 
@@ -1541,7 +1553,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               Formats: PNG, JPG, JPEG • Max size: 2MB
             </div>
             <ImageUploadSection
-              images={images}
+              images={[...images, ...videos]}
               loading={uploadLoading}
               onUpload={uploadFile}
               onContainerClick={handleContainerClick}

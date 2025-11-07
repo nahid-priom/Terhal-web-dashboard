@@ -52,7 +52,7 @@ export default function CreateOfferForm(props: any) {
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const [selectedFlight, setSelectedFlight] = useState<any>(null);
-  console.log('selectedFlight', selectedFlight);
+
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<Array<string | { filePath: string; id?: string }>>([]);
   const [role, setRole] = useState<string | null>(null);
@@ -132,8 +132,8 @@ export default function CreateOfferForm(props: any) {
     setSearchedHotels
   });
   const uploadFile = useCallback(
-    async (files: FileList) => {
-      if (!files || files.length === 0) return;
+    async (files: FileList | null) => {
+      if (!files?.length) return;
 
       const allowedTypes = [
         'image/jpeg',
@@ -144,14 +144,21 @@ export default function CreateOfferForm(props: any) {
         'video/ogg',
       ];
 
-      const newFiles: any[] = [];
+      const uploadedFiles: {
+        filePath: string;
+        id?: string;
+        type: 'image' | 'video';
+        uploading?: boolean;
+        error?: boolean;
+      }[] = [];
 
       for (const file of Array.from(files)) {
         const fileSizeMB = file.size / (1024 * 1024);
+
         if (fileSizeMB > MAX_FILE_SIZE_MB) {
           toast({
             variant: 'error',
-            description: 'File size exceeds 2MB. Please upload a smaller file.',
+            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
           });
           continue;
         }
@@ -159,38 +166,80 @@ export default function CreateOfferForm(props: any) {
         if (!allowedTypes.includes(file.type)) {
           toast({
             variant: 'error',
-            description: 'Only image and video files are allowed.',
+            description: `File "${file.name}" has unsupported type.`,
           });
           continue;
         }
 
-        const formData = new FormData();
-        formData.append('file', file);
+        const localUrl = URL.createObjectURL(file);
+        const fileType: 'image' | 'video' = file.type.startsWith('video')
+          ? 'video'
+          : 'image';
 
+        //  Show preview immediately
+        const tempFile = {
+          filePath: localUrl,
+          type: fileType,
+          uploading: true,
+        };
+        setImages((prev) => [...prev, tempFile]);
+
+        // Then upload in background
         try {
-          const uploadResp = await uploadSingle(formData);
-          if (uploadResp) {
-            const localUrl = URL.createObjectURL(file);
-            const fileType = file.type.startsWith('video') ? 'video' : 'image';
-            newFiles.push({ filePath: localUrl, id: uploadResp.id, type: fileType });
-            setUploadedMedia(newFiles)
-            setAvatars(prev => [...prev, uploadResp.id]);
+          const formData = new FormData();
+          formData.append('file', file);
+
+          const respFiles = await uploadSingle(formData);
+
+          const uploadResp = respFiles?.files?.[0]
+          if (uploadResp?.id) {
+            uploadedFiles.push({
+              filePath: localUrl,
+              id: uploadResp.id,
+              type: fileType,
+              uploading: false,
+            });
+            setUploadedMedia(prev => ([...prev, ...uploadedFiles]))
+            setAvatars((prev) => [...prev, uploadResp.id]);
           }
-        } catch (error) {
-          console.error('Error uploading file:', error);
+        } catch (err) {
+          console.error('Upload failed:', err);
           toast({
             variant: 'error',
-            description: 'Failed to upload file.',
+            description: `Failed to upload "${file.name}". Please try again.`,
           });
+
+          // Mark the temporary file as failed
+          setImages((prev) =>
+            prev.map((img) =>
+              // Guard against string entries in the images array before accessing filePath
+              (typeof img === 'object' && img !== null && 'filePath' in img && img.filePath === localUrl)
+                ? { ...img, error: true, uploading: false }
+                : img
+            )
+          );
         }
       }
 
-      if (newFiles.length > 0) {
-        setImages(prev => [...prev, ...newFiles]);
+      // Replace temporary uploading items with their uploaded versions
+      if (uploadedFiles.length > 0) {
+        setImages((prev) =>
+          prev.map((img) => {
+            const imgPath =
+              typeof img === 'string'
+                ? img
+                : (img && typeof img === 'object' && 'filePath' in img)
+                  ? img.filePath
+                  : undefined;
+            const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
+            return uploaded ? uploaded : img;
+          })
+        );
       }
     },
     [toast, uploadSingle],
   );
+
 
   // const uploadFile = useCallback(
   //   async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -599,7 +648,7 @@ export default function CreateOfferForm(props: any) {
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {
-    console.log({ data })
+
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
       toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
@@ -695,10 +744,12 @@ export default function CreateOfferForm(props: any) {
         .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
         .filter(Boolean);
     }
-    data.images = uploadedMedia.filter(Item => Item.type == 'image')
-    data.videos = uploadedMedia.filter(Item => Item.type == 'video')
 
-    const payload = { ...data, images: avatars };
+
+    const payload = {
+      ...data, images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
+      videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
+    };
     console.log(' Final payload being sent:', payload);
 
     try {
@@ -712,7 +763,7 @@ export default function CreateOfferForm(props: any) {
         description: error?.message || 'Something went wrong while creating the offer.',
       });
     }
-  }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel]);
+  }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel, uploadedMedia]);
 
   useEffect(() => {
     const subscription = form.watch((values) => {
