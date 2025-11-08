@@ -69,7 +69,7 @@ export default function FlightSection({
             ...flight,
             class: flight.class || classess,
             luggage: luggageCount, // Always use the luggage count from the selector
-            pieces: (typeof flight.pieces === 'number') ? flight.pieces : 0 // allow 0
+            pieces: flight.pieces || 0 // Default pieces value is 1
           };
           // Log the updated flight to help with debugging
           console.log('FlightSection updated flight:', updatedFlight);

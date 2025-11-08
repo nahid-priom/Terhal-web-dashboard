@@ -11,10 +11,12 @@ export default function OffersTable({ locale }: { locale: string }) {
     searchTerm: string;
     fromDate: Date | null;
     toDate: Date | null;
+    id: string;
   }>({
     searchTerm: '',
     fromDate: null,
     toDate: null,
+    id: '',
   });
 
   const { data: offersData, isLoading } = useOffers({
@@ -23,6 +25,7 @@ export default function OffersTable({ locale }: { locale: string }) {
     searchTerm: searchParams.searchTerm,
     fromDate: searchParams.fromDate,
     toDate: searchParams.toDate,
+    id: searchParams.id,
   });
 
   const columns = useOfferColumns(locale);
@@ -43,12 +46,14 @@ export default function OffersTable({ locale }: { locale: string }) {
     search,
     fromDate,
     toDate,
+    id,
   }: {
     search: string;
+    id: string;
     fromDate: Date | null;
     toDate: Date | null;
   }) => {
-    setSearchParams({ searchTerm: search, fromDate, toDate });
+    setSearchParams({ searchTerm: search, fromDate, toDate, id });
     setPagination(prev => ({ ...prev, page: 1 })); // Reset to the first page
   };
 
@@ -56,19 +61,28 @@ export default function OffersTable({ locale }: { locale: string }) {
     <div className="px-6 py-9">
       <BaseTable
         columns={columns}
-        dateFilter={true}
+        dateFilter
         data={offersData?.data || []}
-        meta={offersData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
+        meta={
+          offersData?.meta || {
+            page: 1,
+            take: 10,
+            itemCount: 0,
+            pageCount: 0,
+          }
+        }
         locale={locale}
         loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search, fromDate, toDate }) =>
+        SearchAction={({ search, fromDate, toDate, id }) =>
           handleSearch({
             search,
             fromDate: fromDate || null,
             toDate: toDate || null,
-          })}
+            id: id || '',
+          })
+        }
       />
     </div>
   );

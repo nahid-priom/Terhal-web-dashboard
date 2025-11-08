@@ -1,0 +1,45 @@
+import React, { useState } from "react";
+
+interface AgencyStatusProps {
+    defaultOnline?: boolean;
+    onChange?: (isOnline: boolean) => void;
+    className?: string;
+}
+
+export default function AgencyStatus({
+    defaultOnline = true,
+    onChange,
+    className = "",
+}: AgencyStatusProps) {
+    const [isOnline, setIsOnline] = useState(defaultOnline);
+
+    const toggleStatus = () => {
+        const newStatus = !isOnline;
+        setIsOnline(newStatus);
+        onChange?.(newStatus);
+    };
+
+    return (
+        <div className={`my-2 flex items-center justify-between w-full max-w-[150px] ${className}`}>
+            <span
+                className={`text-sm font-medium ${isOnline ? "text-green-700" : "text-red-700"
+                    }`}
+            >
+                {isOnline ? "Online" : "Offline"}
+            </span>
+
+            {/* Switch */}
+            <button
+                onClick={toggleStatus}
+                type="button"
+                className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${isOnline ? "bg-green-500" : "bg-gray-300"
+                    }`}
+            >
+                <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isOnline ? "translate-x-5" : "translate-x-1"
+                        }`}
+                />
+            </button>
+        </div>
+    );
+}

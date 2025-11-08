@@ -16,7 +16,7 @@ import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
 import FlightSection from "@/components/offers/FlightSection";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
-import { dateFormatter } from "@/utils/date";
+import { formatDateToLocalISOString } from "@/utils/dateUtils";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
 import HotelSection from "@/components/offers/HotelSection";
@@ -98,15 +98,13 @@ export default function EditResponseForm({
           nonRefundable: flight?.nonRefundable,
           flightType: flight.flightType || "",
           luggage: flight?.segments?.[0]?.luggageKG || 0,
-          pieces: (typeof (flight as any)?.pieces === 'number') ? (flight as any)?.pieces : 0,
-          segments: flight.segments?.map((segment) => ({
+          pieces: (flight as any)?.pieces || 0,
+          segments: flight.segments?.map((segment: any) => ({
             segmentNumber: segment.segmentNumber || undefined,
             flightNumber: segment.flightNumber || undefined,
             airline: segment.airline?.id || "",
             luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-            pieces: (typeof (flight as any)?.pieces === 'number'
-              ? (flight as any)?.pieces
-              : (typeof (segment as any)?.pieces === 'number' ? (segment as any)?.pieces : 0)),
+            pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
             from: {
               date: segment.from?.date || "",
               hour: segment.from?.hour || "",
@@ -125,7 +123,7 @@ export default function EditResponseForm({
         })),
         hotel: {
           data: offer?.servicesIncluded?.hotel?.data?.id,
-          room: offer?.servicesIncluded?.hotel?.room,
+          rooms: offer?.servicesIncluded?.hotel?.rooms,
         },
       },
     },
@@ -150,7 +148,7 @@ export default function EditResponseForm({
         // For initial render, set selectedHotel directly from offer data
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded.hotel.room
+          room: offer.servicesIncluded.hotel.rooms
         });
       }
 
@@ -192,15 +190,13 @@ export default function EditResponseForm({
               nonRefundable: flight?.nonRefundable,
               flightType: flight.flightType || "",
               luggage: flight?.segments?.[0]?.luggageKG || 0,
-              pieces: (typeof (flight as any)?.pieces === 'number') ? (flight as any)?.pieces : 0,
-              segments: flight.segments?.map((segment) => ({
+              pieces: (flight as any)?.pieces || 0,
+              segments: flight.segments?.map((segment: any) => ({
                 segmentNumber: segment.segmentNumber || undefined,
                 flightNumber: segment.flightNumber || undefined,
                 airline: segment.airline?.id || "",
                 luggageKG: segment.luggageKG ? Number(segment.luggageKG) : 0,
-                pieces: (typeof (flight as any)?.pieces === 'number'
-                  ? (flight as any)?.pieces
-                  : (typeof (segment as any)?.pieces === 'number' ? (segment as any)?.pieces : 0)),
+                pieces: (flight as any)?.pieces || (segment as any)?.pieces || 0,
                 from: {
                   date: segment.from?.date || "",
                   hour: segment.from?.hour || "",
@@ -219,7 +215,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.room,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.rooms,
             },
           },
         });
@@ -248,10 +244,21 @@ export default function EditResponseForm({
       });
       return;
     }
+
+    // Ensure startDate is a valid Date object
+    const startDateObj = new Date(startDate);
+    if (isNaN(startDateObj.getTime())) {
+      toast({
+        variant: "error",
+        description: "Invalid start date",
+      });
+      return;
+    }
+
     let params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
-      departureDate: dateFormatter(startDate as unknown as Date),
+      departureDate: formatDateToLocalISOString(startDateObj),
       adults: totalPassengers.toString(),
     };
 
@@ -259,7 +266,7 @@ export default function EditResponseForm({
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
-        departureDate: dateFormatter(endDate as unknown as Date),
+        departureDate: formatDateToLocalISOString(startDateObj),
         adults: totalPassengers.toString(),
       };
     }
@@ -276,13 +283,14 @@ export default function EditResponseForm({
         description: 'Searching flights... This may take up to 5 minutes.',
       });
       await getFlights(params.toString());
-      waitingToast?.dismiss();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching flights:", error);
-      waitingToast?.dismiss();
+      const errorMessage = error?.message?.includes('timeout')
+        ? 'Flight search is taking longer than expected. Please try again.'
+        : 'error fetching data';
       toast({
         variant: "error",
-        description: "error fetching data",
+        description: errorMessage,
       });
     }
   };
@@ -313,12 +321,12 @@ export default function EditResponseForm({
               ...s,
               pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
                 ? selectedFlight.pieces
-                : (typeof s?.pieces === 'number' ? s.pieces : (parseInt((s as any)?.pieces) || 0)),
+                : (s?.pieces || 0),
             }))
           ),
           class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
-          pieces: (typeof (selectedFlight as any)?.pieces === 'number') ? (selectedFlight as any)?.pieces : 0,
+          pieces: (selectedFlight as any)?.pieces || 0,
         }
         : flight,
     );
@@ -333,12 +341,12 @@ export default function EditResponseForm({
             ...s,
             pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
               ? selectedFlight.pieces
-              : (typeof s?.pieces === 'number' ? s.pieces : (parseInt((s as any)?.pieces) || 0)),
+              : (s?.pieces || 0),
           }))
         ),
         class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
-        pieces: (typeof selectedFlight?.pieces === 'number') ? selectedFlight.pieces : 0,
+        pieces: selectedFlight?.pieces || 0,
       });
     }
 
@@ -431,9 +439,9 @@ export default function EditResponseForm({
             pieces:
               (typeof updatedFlight?.pieces === 'number')
                 ? updatedFlight.pieces
-                : ((typeof segment?.pieces === 'number')
+                : (typeof segment?.pieces === 'number')
                   ? segment.pieces
-                  : (parseInt((segment as any)?.pieces) || 0)),
+                  : (parseInt((segment as any)?.pieces) || 0),
             from: {
               airport: segment?.from?.airport?.id || null,
               city: segment?.from?.city?.id || "",
@@ -459,9 +467,7 @@ export default function EditResponseForm({
           luggage: updatedFlight?.luggage || 0,
           pieces: (typeof updatedFlight?.pieces === 'number')
             ? updatedFlight.pieces
-            : (typeof updatedFlight?.segments?.[0]?.pieces === 'number'
-              ? updatedFlight.segments[0].pieces
-              : (parseInt(((updatedFlight as any)?.segments?.[0]?.pieces)) || 0)),
+            : (updatedFlight?.segments?.[0]?.pieces || 0),
         };
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
@@ -498,15 +504,15 @@ export default function EditResponseForm({
     // Clear previous hotel data
     setSelectedHotel(null);
     form.setValue('servicesIncluded.hotel.data', undefined);
-    form.setValue('servicesIncluded.hotel.room', undefined);
+    form.setValue('servicesIncluded.hotel.rooms', undefined);
 
     // Set new hotel data
     setSelectedHotel(hotel);
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
     // Set room data if it exists
-    if (hotel.room) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    if (hotel.rooms) {
+      form.setValue('servicesIncluded.hotel.rooms', hotel.room);
     }
   };
 
@@ -515,7 +521,7 @@ export default function EditResponseForm({
     const offerType = form.getValues('offerType');
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRoom = servicesIncluded.hotel?.room;
+    const hotelRooms = servicesIncluded.hotel?.rooms;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
     const expireDuration = form.getValues('expireDuration');
@@ -539,13 +545,15 @@ export default function EditResponseForm({
         return false;
       }
 
-      if (!hotelRoom) {
+      if (!hotelRooms?.length) {
         toast({
           variant: "error",
-          description: "Please select a room for the hotel",
+          description: "Please select at least one room for the hotel",
         });
+
         return false;
       }
+
     }
 
     // Flight validation for flight-only
@@ -627,6 +635,10 @@ export default function EditResponseForm({
       const updatedServicesIncluded = {
         ...servicesIncluded,
         flights: servicesIncluded?.flights?.map((f: any) => f.id),
+        hotel: {
+          ...servicesIncluded.hotel,
+          room: data?.servicesIncluded?.hotel?.rooms
+        }
       };
 
       const { ...rest } = {
@@ -680,7 +692,7 @@ export default function EditResponseForm({
     const cityName = offer?.to?.label || '';
     const countryName = offer?.to?.country?.label || '';
 
-    // Format searchQuery as: ${city} - ${country} - ${searchQuery}(optional)
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
     let finalSearchQuery = `${cityName} - ${countryName}`;
     if (searchQuery && searchQuery.trim()) {
       // Check if searchQuery already contains city and country format
@@ -725,8 +737,8 @@ export default function EditResponseForm({
     }
 
     const payload = {
-      arrival_date: dateFormatter(offer.startDate as unknown as Date),
-      departure_date: dateFormatter(offer.endDate as unknown as Date),
+      arrival_date: formatDateToLocalISOString(new Date(offer.startDate)),
+      departure_date: formatDateToLocalISOString(new Date(offer.endDate)),
       searchQuery: finalSearchQuery,
       page: page || 1,
     };

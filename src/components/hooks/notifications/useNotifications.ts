@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/libs/axiosInstance';
 import Notifications, { IGetNotificationListResp } from '@/apis/notifications';
 
@@ -44,5 +44,25 @@ export function useNotifications({
     },
     staleTime: 0,
     retry: 3,
+  });
+}
+
+
+export function useNotificationsDropDown(take: number = 10) {
+  return useInfiniteQuery({
+    queryKey: ['notifications'],
+    queryFn: ({ pageParam = 1 }) =>
+      notificationsApi
+        .getNotificationsList({
+          pagination: { page: pageParam, take },
+        })
+        .then((res) => res.data), 
+
+    getNextPageParam: (lastPage) => {
+      const { page, hasNextPage } = lastPage.meta;
+      return hasNextPage ? page + 1 : undefined;
+    },
+
+    initialPageParam: 1,
   });
 }

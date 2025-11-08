@@ -7,20 +7,14 @@ import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { useTranslations } from 'next-intl';
 
-const HotelDrawer = dynamic(
-    () => import('@/components/offers/HotelDrawer'),
-    {
-        ssr: false,
-        loading: () => <div>Loading...</div>,
-    },
-);
+const HotelDrawer = dynamic(() => import('@/components/offers/HotelDrawer'), {
+    ssr: false,
+    loading: () => <div>Loading...</div>,
+});
 
-const HotelRoomDrawer = dynamic(
-    () => import('@/components/offers/HotelRoomDrawer'),
-    {
-        ssr: false,
-    },
-);
+const HotelRoomDrawer = dynamic(() => import('@/components/offers/HotelRoomDrawer'), {
+    ssr: false,
+});
 
 interface HotelSectionProps {
     title: string;
@@ -54,56 +48,53 @@ export default function HotelSection({
     toCity,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
-    const [selectedRoom, setSelectedRoom] = useState<IHotelRoom | null>(null);
+    const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
     const [localHotels, setLocalHotels] = useState<any[]>(hotels || []);
-    const isNavigatingFromRooms = useRef<boolean>(false);
+
     const accumulatedHotels = useRef<any[]>([]);
     const currentPage = useRef<number>(1);
     const lastSearchParamsRef = useRef<{ query?: string; page?: number } | null>(null);
     const isEditModeRef = useRef<boolean>(false);
 
-    // Custom handleSearch that accumulates hotel data across pages
-    const handleSearchWithAccumulation = async (query?: string, page: number = 1, skipStateUpdate: boolean = false) => {
-        // Skip if this is an exact duplicate of the last search
+    const t = useTranslations('translations');
+
+    /** Custom handleSearch that accumulates results */
+    const handleSearchWithAccumulation = async (
+        query?: string,
+        page: number = 1,
+        skipStateUpdate: boolean = false
+    ) => {
         const searchParams = { query, page };
         const lastParams = lastSearchParamsRef.current;
 
-        if (lastParams &&
+        if (
+            lastParams &&
             lastParams.query === query &&
             lastParams.page === page &&
-            accumulatedHotels.current.length > 0) {
+            accumulatedHotels.current.length > 0
+        ) {
             console.log('Skipping duplicate search:', { query, page });
             return accumulatedHotels.current;
         }
 
-        // Update last search params
         lastSearchParamsRef.current = searchParams;
 
-        // If this is a new search (page 1), reset accumulated hotels
         if (page === 1) {
             accumulatedHotels.current = [];
         }
 
         currentPage.current = page;
-
-        // Call the original handleSearch
         const result = await handleSearch(query, page);
 
-        // If we have hotels and this isn't during modal close cleanup
         if (result && Array.isArray(result) && result.length > 0) {
-            // Add new hotels to our accumulated list, avoiding duplicates
             const existingIds = new Set(accumulatedHotels.current.map(h => h.id));
             const newHotels = result.filter(h => !existingIds.has(h.id));
 
-            if (page === 1) {
-                // For first page, replace all hotels
-                accumulatedHotels.current = [...result];
-            } else {
-                // For pagination, append new hotels
-                accumulatedHotels.current = [...accumulatedHotels.current, ...newHotels];
-            }
+            accumulatedHotels.current =
+                page === 1
+                    ? [...result]
+                    : [...accumulatedHotels.current, ...newHotels];
 
-            // Update localHotels with the complete accumulated list, but only if not skipping state updates
             if (!skipStateUpdate) {
                 setLocalHotels(accumulatedHotels.current);
             }
@@ -112,7 +103,7 @@ export default function HotelSection({
         return result;
     };
 
-    // Update localHotels when prop changes, only on initialization
+    /** Initialize hotels when prop changes */
     useEffect(() => {
         if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
             accumulatedHotels.current = hotels;
@@ -120,94 +111,60 @@ export default function HotelSection({
         }
     }, [hotels]);
 
-    // Reset hotel state when search parameters change
+    /** Reset when city/date changes */
     useEffect(() => {
-        // Reset accumulated hotels and search state
         accumulatedHotels.current = [];
         setLocalHotels([]);
         currentPage.current = 1;
         lastSearchParamsRef.current = null;
 
-        // Clear selected hotel if it exists
-        if (selectedHotel) {
-            onHotelSelect(null);
-        }
-
-        // Close the modal if it's open
-        if (isOpen) {
-            // setIsOpen(false);
-        }
+        if (selectedHotel) onHotelSelect(null);
     }, [fromCity, toCity, startDate, endDate]);
 
-    // Add debugging console log
+    /** Track edit mode */
     useEffect(() => {
         if (isOpen) {
             isEditModeRef.current = !!selectedHotel;
         }
-    }, [isOpen, fromCity, toCity, startDate, endDate, selectedHotel]);
+    }, [isOpen, selectedHotel]);
 
-    useEffect(() => {
-        if (selectedHotel) {
-            setSelectedRoom(null);
-            setIsRoomModalOpen(false);
-        }
-    }, [fromCity, toCity, startDate, endDate]);
-
-    useEffect(() => {
-        if (isOpen) {
-            setLocalHotels([]);
-            accumulatedHotels.current = [];
-            currentPage.current = 1;
-        }
-    }, [isOpen]);
-
+    /** Handle hotel selection */
     const handleHotelSelection = (hotel: any) => {
-        setSelectedRoom(null);
+        setSelectedRooms([]);
         onHotelSelect(hotel);
         if (hotel && hotel.id) {
-            isNavigatingFromRooms.current = true;
             setIsRoomModalOpen(true);
         }
     };
 
-    const handleRoomSelect = (room: IHotelRoom) => {
-        setSelectedRoom(room);
+    /** Handle saving selected rooms */
+    const handleRoomSelect = (rooms: IHotelRoom[]) => {
+        setSelectedRooms(rooms);
 
-        if (selectedHotel && room) {
+        if (selectedHotel && rooms.length > 0) {
             const updatedHotel = {
                 ...selectedHotel,
-                room: room
+                rooms,
             };
 
             onHotelSelect(updatedHotel);
-
-            setIsRoomModalOpen(false);
-            setIsOpen(false);
+            setIsOpen(false)
         }
+
     };
 
+    /** Handle main drawer close/reset */
     const handleModalClose = (open: boolean) => {
         setIsOpen(open);
 
-        // When the modal is closed completely, clear all hotel history and reset to initial state
         if (!open) {
-            // Clear the accumulated hotels
             accumulatedHotels.current = [];
             setLocalHotels([]);
             currentPage.current = 1;
-
-            // Reset the last search params tracking
             lastSearchParamsRef.current = null;
-
-            // Reset the navigation flag when the modal is closed completely
-            isNavigatingFromRooms.current = false;
-
-            // Reset edit mode flag
             isEditModeRef.current = false;
         }
     };
-
-    const t = useTranslations('translations');
 
     return (
         <div>
@@ -218,10 +175,7 @@ export default function HotelSection({
                 </div>
 
                 {!selectedHotel || !selectedHotel.room ? (
-                    <Button
-                        type="button"
-                        onClick={() => setIsOpen(true)}
-                    >
+                    <Button type="button" onClick={() => setIsOpen(true)}>
                         <Plus />
                         {t('common.buttons.addHotel')}
                     </Button>
@@ -230,15 +184,15 @@ export default function HotelSection({
                         <Edit />
                     </div>
                 )}
-
             </div>
 
-            {selectedHotel && selectedHotel.room && (
+            {selectedHotel && (selectedHotel.rooms || selectedHotel.room) && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, room: selectedHotel.room }} />
+                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.rooms || selectedHotel.room }} />
                 </div>
             )}
 
+            {/* Hotel drawer */}
             {isOpen && (
                 <HotelDrawer
                     isOpen={isOpen}
@@ -248,26 +202,32 @@ export default function HotelSection({
                     handleSearch={handleSearchWithAccumulation}
                     onHotelSelect={handleHotelSelection}
                     locale={locale}
-                    startDate={startDate instanceof Date ? startDate : startDate ? new Date(startDate) : undefined}
-                    endDate={endDate instanceof Date ? endDate : endDate ? new Date(endDate) : undefined}
+                    startDate={
+                        startDate instanceof Date
+                            ? startDate
+                            : startDate
+                                ? new Date(startDate)
+                                : undefined
+                    }
+                    endDate={
+                        endDate instanceof Date
+                            ? endDate
+                            : endDate
+                                ? new Date(endDate)
+                                : undefined
+                    }
                     fromCity={fromCity}
                     toCity={toCity}
                     initialShowHotelsMode={true}
-                    dontAutoSearch={true}
+                    dontAutoSearch={false}
                 />
             )}
 
-            {/* Room selection drawer - shown after hotel is selected */}
+            {/* Room drawer */}
             {selectedHotel && (
                 <HotelRoomDrawer
                     isOpen={isRoomModalOpen}
-                    onClose={(open) => {
-                        // When room drawer closes, ensure we know we're navigating back from rooms
-                        if (!open) {
-                            isNavigatingFromRooms.current = true;
-                        }
-                        setIsRoomModalOpen(open);
-                    }}
+                    onClose={setIsRoomModalOpen}
                     title={`${t('components.table.fields.selectRoom')}`}
                     hotelId={selectedHotel.id}
                     hotelName={selectedHotel.name}
@@ -275,10 +235,7 @@ export default function HotelSection({
                     endDate={endDate}
                     onRoomSelect={handleRoomSelect}
                     locale={locale}
-                    selectedRoom={selectedRoom}
-                    hotels={localHotels}
-                    isHotelsLoading={isLoading}
-                    handleHotelSearch={handleSearchWithAccumulation}
+                    selectedRooms={selectedRooms}
                     onHotelSelect={handleHotelSelection}
                     fromCity={fromCity}
                     toCity={toCity}
@@ -286,4 +243,4 @@ export default function HotelSection({
             )}
         </div>
     );
-} 
+}

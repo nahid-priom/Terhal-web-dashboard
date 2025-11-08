@@ -9,9 +9,9 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { WhatsappShareButton } from 'react-share';
 
 import {
@@ -25,9 +25,22 @@ import { MessageText, Share } from '@/components/icons';
 import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
+import OfferRefundBadge from './OfferRefundBadge';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
+  const router = useRouter();
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
+  useEffect(() => {
+    console.log({ offer })
+    //add offer prices to sessionstorage
+    sessionStorage.setItem('adultPrice', offer.price.adult)
+    sessionStorage.setItem('childrenPrice', offer.price.children)
+    sessionStorage.setItem('enfantPrice', offer.price.enfant)
+  }, [])
+
 
   function ImagesGrid(props: any) {
     const length = props?.data.length;
@@ -313,6 +326,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             <h4 className="text-xl font-medium text-[#3D3D3D] md:text-[36px] ">
               {locale === 'ar' ? (offer.nameAr || offer.name) : offer.name}
             </h4>
+            <OfferRefundBadge refundable={offer?.isRefundable} />
             <div
               className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]"
             >
@@ -374,10 +388,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 >
                   <MapPin className="h-6" />
                   <p className="mt-4 text-[14px] font-normal text-[#3D3D3D]">
-                    {locale === 'ar' ? offer.from.labelAr : offer.from.label}
+                    {locale === 'ar' ? offer?.from?.labelAr : offer?.from?.label}
                     {' '}
                     -
-                    {locale === 'ar' ? offer.to.labelAr : offer.to.label}
+                    {locale === 'ar' ? offer.to?.labelAr : offer.to?.label}
                   </p>
                 </div>
               </div>
@@ -460,9 +474,149 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </div>
 
               <div>
-                {offer?.servicesIncluded?.flights?.map((flight: any) => (
-                  <AirlineCard key={flight.id} data={flight} locale={locale} />
+                {offer?.servicesIncluded?.flights?.map((flight: any, index: number) => (
+                  <div
+                    key={index}
+                    className="rounded-2xl border border-[#E7E7E7] bg-[#FAFAFA] p-4 my-3"
+                  >
+                    {/* ✈️ AirlineCard (main info) */}
+                    <AirlineCard data={flight} locale={locale} />
+
+                    {/* ✈️ Flight General Info */}
+                    <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
+                      <h5 className="text-lg font-semibold text-[#3D3D3D]">
+                        {t('components.table.fields.flight_information')}
+                      </h5>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
+                        <p>
+                          <strong>{t('components.table.fields.flight_class')}:</strong>{' '}
+                          {flight.class ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.flight_number')}:</strong>{' '}
+                          {flight.flightNumber ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.gate_number')}:</strong>{' '}
+                          {flight.gateNumber ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.flight_type')}:</strong>{' '}
+                          {flight.flightType ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.duration')}:</strong>{' '}
+                          {flight.durationMinutes
+                            ? `${flight.durationMinutes} min`
+                            : '-'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 🔁 Segments Info */}
+                    {flight.segments?.length > 0 && (
+                      <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
+                        <h5 className="text-lg font-semibold text-[#3D3D3D]">
+                          {t('components.table.fields.flight_segments')}
+                        </h5>
+
+                        {flight.segments.map((segment: any, i: number) => (
+                          <div
+                            key={i}
+                            className="rounded-xl bg-white border border-[#E7E7E7] p-3 mb-3"
+                          >
+                            <h6 className="font-semibold text-[#3D3D3D] mb-2">
+                              {t('components.table.fields.segment')} {i + 1}
+                            </h6>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
+                              <p>
+                                <strong>{t('components.table.fields.airline')}:</strong>{' '}
+                                {segment.airline?.name ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.flight_number')}:</strong>{' '}
+                                {segment.flightNumber ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.class')}:</strong>{' '}
+                                {segment.class ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.duration')}:</strong>{' '}
+                                {segment.durationMinutes
+                                  ? `${segment.durationMinutes} min`
+                                  : '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.departure_city')}:</strong>{' '}
+                                {segment.from?.city?.label ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.arrival_city')}:</strong>{' '}
+                                {segment.to?.city?.label ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.departure_airport')}:</strong>{' '}
+                                {segment.from?.airport?.name ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.arrival_airport')}:</strong>{' '}
+                                {segment.to?.airport?.name ?? '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.departure_date')}:</strong>{' '}
+                                {segment.from?.date
+                                  ? new Date(segment.from.date).toLocaleString(locale)
+                                  : '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.arrival_date')}:</strong>{' '}
+                                {segment.to?.date
+                                  ? new Date(segment.to.date).toLocaleString(locale)
+                                  : '-'}
+                              </p>
+
+                              <p>
+                                <strong>{t('components.table.fields.luggage_weight')}:</strong>{' '}
+                                {segment.luggageKG
+                                  ? `${segment.luggageKG} kg`
+                                  : '-'}
+                              </p>
+                              <p>
+                                <strong>{t('components.table.fields.baggage_pieces')}:</strong>{' '}
+                                {segment.pieces ?? '-'}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* 🎒 Baggage Info */}
+                    <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
+                      <h5 className="text-lg font-semibold text-[#3D3D3D]">
+                        {t('components.table.fields.baggage_information')}
+                      </h5>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
+                        <p>
+                          <strong>{t('components.table.fields.baggage_pieces')}:</strong>{' '}
+                          {flight.segments?.[0]?.pieces ?? '-'}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.carry_on_included')}:</strong>{' '}
+                          {flight.carryOnIncluded ? t('components.table.fields.yes') : t('components.table.fields.no')}
+                        </p>
+                        <p>
+                          <strong>{t('components.table.fields.checked_bag_included')}:</strong>{' '}
+                          {flight.baggageIncluded ? t('components.table.fields.yes') : t('components.table.fields.no')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 ))}
+
+
               </div>
             </div>
           )}
@@ -482,26 +636,93 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </div>
 
               <HotelCard data={offer?.servicesIncluded?.hotel} />
+              {offer?.servicesIncluded?.hotel?.availableRoomTypes?.length > 0 && (
+                <div className="mt-6 rounded-2xl border border-[#E7E7E7] bg-[#FAFAFA] p-4">
+                  <h5 className="text-lg font-semibold text-[#3D3D3D] mb-3">
+                    {t('components.table.fields.room_types')}
+                  </h5>
+
+                  <div className="flex flex-wrap gap-2">
+                    {offer.servicesIncluded.hotel.availableRoomTypes.map(
+                      (room: string, index: number) => (
+                        <span
+                          key={index}
+                          className="rounded-full border border-[#BFDDE2] bg-[#F2F9F9] px-4 py-1 text-sm font-medium text-[#3D3D3D]"
+                        >
+                          {room}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+
             </div>
           )}
         </div>
       </div>
 
-      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] hidden inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
+      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
         <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
           <MessageText />
         </div>
-        <Link href={`https://wa.me/${offer.agency.whatsappPhone}`} className="w-full">
-          <div
-            className="flex w-full items-center justify-center gap-2 rounded-xl border-[#BFDDE2] bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-[#FFFFFF]"
-          >
-            {t('common.buttons.book_now')}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-white"
+            >
+              {t('common.buttons.book_now')}
+              <div className="rtl:rotate-180">
+                <ArrowRight />
+              </div>
+            </Button>
+          </DialogTrigger>
 
-            <div className="rtl:rotate-180">
-              <ArrowRight />
+          <DialogContent className="max-w-md bg-white rounded-2xl p-6 space-y-6">
+            <h3 className="text-2xl font-semibold text-[#333] text-center mb-4">
+              {t('common.buttons.book_now')}
+            </h3>
+
+            {/* Counters */}
+            <div className="space-y-4">
+              {[
+                { label: "Adults", value: adults, setValue: setAdults },
+                { label: "Children", value: children, setValue: setChildren },
+                { label: "Infants", value: infants, setValue: setInfants },
+              ].map((item, index) => (
+                <div key={index} className="flex items-center justify-between border border-[#E7E7E7] rounded-lg px-4 py-3">
+                  <span className="text-[16px] font-medium text-[#3D3D3D]">{item.label}</span>
+                  <div className="flex items-center gap-3">
+                    <Button
+                      onClick={() => item.setValue(Math.max(0, item.value - 1))}
+                      className="w-8 h-8 rounded-full border border-[#BFDDE2] text-[#5F9AA5] bg-[#F2F9F9]"
+                      variant="outline"
+                    >
+                      -
+                    </Button>
+                    <span className="w-6 text-center text-[16px] font-semibold text-[#333]">{item.value}</span>
+                    <Button
+                      onClick={() => item.setValue(item.value + 1)}
+                      className="w-8 h-8 rounded-full border border-[#BFDDE2] text-[#5F9AA5] bg-[#F2F9F9]"
+                      variant="outline"
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-        </Link>
+
+            {/* Confirm button */}
+            <Button
+              onClick={() => router.push(`/payment?adults=${adults}&children=${children}&infants=${infants}`)}
+              className="w-full rounded-xl bg-[#5F9AA5] py-3 text-lg font-medium text-white mt-4"
+            >
+              {t('common.buttons.book_now')}
+            </Button>
+          </DialogContent>
+        </Dialog>
+
       </div>
     </div>
   );

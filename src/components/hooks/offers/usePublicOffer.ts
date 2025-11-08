@@ -121,6 +121,7 @@ export const usePublicOffers = () => {
     status = '',
     fromDate = null, // Single date for filtering
     toDate = null, // Single date for filtering
+    country=''
   }: {
     page?: number;
     take?: number;
@@ -132,6 +133,7 @@ export const usePublicOffers = () => {
     infinite?: boolean;
     fromDate?: Date | null;
     toDate?: Date | null;
+    country?: string;
   }) => {
     try {
       setLoading(true);
@@ -149,6 +151,9 @@ export const usePublicOffers = () => {
       }
       if (agency) {
         body.filters.push({ field: 'agency', operation: 'equal', value: agency });
+      }
+      if (country) {
+        body.filters.push({ field: "destinationCountry", operation: "equal",  value:country })
       }
       if (status) {
         body.filters.push({ field: 'status', operation: 'equal', value: status });

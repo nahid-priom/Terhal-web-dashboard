@@ -1,4 +1,5 @@
 "use client";
+
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -18,12 +19,14 @@ import { dateFormatterLocale } from "@/utils/locale-date";
 import { MoreVertical } from "lucide-react";
 
 import { useOffers } from "./useOffers";
+import { useConfirmOffer } from "./useConfirmOffer";
 
 export default function useOfferColumns(locale: string) {
   const updateOffer = useUpdateOffer();
   const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
   const [role, setRole] = useState<string>("agency");
   const [updatingOfferId, setUpdatingOfferId] = useState<string | null>(null);
+  const confirmOffer = useConfirmOffer();
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role") || "agency";
@@ -41,22 +44,36 @@ export default function useOfferColumns(locale: string) {
     () =>
       [
         {
+          accessorKey: "id",
+          header: "ID",
+          cell: ({ row }) => (
+            <span className="font-normal text-sm text-gray-600">
+              {row.original.id}
+            </span>
+          ),
+          enableSorting: false,
+        },
+        {
           accessorKey: "name",
           header: t("components.table.fields.offer_name"),
           cell: ({ row }) => (
             <p>
               {locale === "ar"
-                ? (row.original.nameAr || row.original.name)
+                ? row.original.nameAr || row.original.name
                 : row.original.name}
             </p>
           ),
           enableSorting: false,
         },
-        ...(role !== "agency" ? [{
-          accessorKey: "agency.agencyName",
-          header: t("components.table.fields.agency_name"),
-          enableSorting: false,
-        }] : []),
+        ...(role !== "agency"
+          ? [
+            {
+              accessorKey: "agency.agencyName",
+              header: t("components.table.fields.agency_name"),
+              enableSorting: false,
+            },
+          ]
+          : []),
         {
           accessorKey: "to",
           header: t("components.table.fields.destination"),
@@ -80,7 +97,8 @@ export default function useOfferColumns(locale: string) {
               )}
               {row.original.endDate && (
                 <>
-                  {" "}| {" "}
+                  {" "}
+                  |{" "}
                   {dateFormatterLocale(
                     row.original.endDate as unknown as Date,
                     locale
@@ -137,58 +155,77 @@ export default function useOfferColumns(locale: string) {
           accessorKey: "roundTrip",
           header: t("components.table.fields.round_trip"),
           cell: ({ row }) => (
-            <div>{row.original.roundTrip ? t("components.table.fields.yes") : t("components.table.fields.no")}</div>
+            <div>
+              {row.original.roundTrip
+                ? t("components.table.fields.yes")
+                : t("components.table.fields.no")}
+            </div>
           ),
           enableSorting: false,
         },
-        {
-          accessorKey: "flag",
-          header: t("components.table.fields.flags"),
-          cell: ({ row }) => (
-            <div className="capitalize">{row.original.flags?.join(", ")}</div>
-          ),
-        },
-        {
-          accessorKey: "status",
-          header: t("components.table.fields.visibility"),
-          cell: ({ row }) => (
-            row.original.status === "soldOut" ? (
-              <span className="text-sm font-medium text-red-600">{t("components.table.fields.soldOut")}</span>
-            ) : (
-              <Switch
-                checked={row.original.status === "active"}
-                onCheckedChange={async () => {
-                  if (row.original.status === "soldOut") {
-                    // Lazy import to avoid top-level import cycles
-                    const { toast } = await import("@/components/hooks/common/use-toast");
-                    toast({ variant: "error", description: "This offer is sold out" });
-                    return;
-                  }
-                  try {
-                    // Optimistically update the status in the UI
-                    const newStatus =
-                      row.original.status === "active" ? "deactive" : "active";
+        ...(role !== "agency"
+          ? [
+            {
+              accessorKey: "flag",
+              header: t("components.table.fields.flags"),
+              cell: ({ row }: { row: any }) => (
+                <div className="capitalize">
+                  {row.original.flags?.join(", ")}
+                </div>
+              ),
+            },
+            {
+              accessorKey: "status",
+              header: t("components.table.fields.visibility"),
+              cell: ({ row }: { row: any }) =>
+                row.original.status === "soldOut" ? (
+                  <span className="text-sm font-medium text-red-600">
+                    {t("components.table.fields.soldOut")}
+                  </span>
+                ) : (
+                  <Switch
+                    checked={row.original.status === "active"}
+                    onCheckedChange={async () => {
+                      if (row.original.status === "soldOut") {
+                        const { toast } = await import(
+                          "@/components/hooks/common/use-toast"
+                        );
+                        toast({
+                          variant: "error",
+                          description: "This offer is sold out",
+                        });
+                        return;
+                      }
+                      try {
+                        const newStatus =
+                          row.original.status === "active"
+                            ? "deactive"
+                            : "active";
 
-                    setUpdatingOfferId(row.original.id);
+                        setUpdatingOfferId(row.original.id);
 
-                    await updateOffer.mutateAsync({
-                      id: row.original.id,
-                      data: { status: newStatus },
-                    });
+                        await updateOffer.mutateAsync({
+                          id: row.original.id,
+                          data: { status: newStatus },
+                        });
 
-                    offersQuery.refetch();
-                  } catch (error: any) {
-                    console.error("Error updating offer status:", error);
-                  } finally {
-                    setUpdatingOfferId(null);
-                  }
-                }}
-                disabled={updatingOfferId === row.original.id}
-              />
-            )
-          ),
-          enableSorting: false,
-        },
+                        offersQuery.refetch();
+                      } catch (error: any) {
+                        console.error(
+                          "Error updating offer status:",
+                          error
+                        );
+                      } finally {
+                        setUpdatingOfferId(null);
+                      }
+                    }}
+                    disabled={updatingOfferId === row.original.id}
+                  />
+                ),
+              enableSorting: false,
+            },
+          ]
+          : []),
         {
           id: "actions",
           header: () => <div className="text-left"></div>,
@@ -202,6 +239,7 @@ export default function useOfferColumns(locale: string) {
               <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
                 {role === "admin" && (
                   <>
+                    {/* Trend/Newly flags */}
                     {row.original.flags?.includes("trend") ? (
                       <DropdownMenuItem asChild>
                         <button
@@ -249,6 +287,44 @@ export default function useOfferColumns(locale: string) {
                           }}
                         >
                           {t("common.buttons.make_newly")}
+                        </button>
+                      </DropdownMenuItem>
+                    )}
+
+                    {/*  Show Activate Offer only if NOT active */}
+                    {row.original.status !== "active" && (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            try {
+                              await confirmOffer.mutateAsync(
+                                row.original.id
+                              );
+                              offersQuery.refetch();
+                              const { toast } = await import(
+                                "@/components/hooks/common/use-toast"
+                              );
+                              toast({
+                                variant: "success",
+                                description: "Offer activated successfully",
+                              });
+                            } catch (err) {
+                              console.error(
+                                "Error activating offer:",
+                                err
+                              );
+                              const { toast } = await import(
+                                "@/components/hooks/common/use-toast"
+                              );
+                              toast({
+                                variant: "error",
+                                description: "Failed to activate offer",
+                              });
+                            }
+                          }}
+                        >
+                          {t("common.buttons.confirm_offer")}
                         </button>
                       </DropdownMenuItem>
                     )}

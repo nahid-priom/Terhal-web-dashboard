@@ -12,6 +12,7 @@ export function useInvoices(params: {
   status?: string;
   esimStatus?: string;
   agencyId?: string;
+  invoiceId?: string;
   sortBy?: string;
   order?: 'ASC' | 'DESC';
   needsESim?: boolean;

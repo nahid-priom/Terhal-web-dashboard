@@ -10,6 +10,7 @@ interface ExportInvoicesParams {
   searchTerm?: string;
   status?: string;
   agencyId?: string;
+  invoiceId?: string;
   sortBy?: string;
   order?: 'ASC' | 'DESC';
 }
@@ -33,6 +34,9 @@ export function useExportInvoices() {
 
       if (params.agencyId) {
         body.filters.push({ field: 'agency', operation: 'equal', value: params.agencyId });
+      }
+      if (params.invoiceId) {
+        body.filters.push({ field: 'agency', operation: 'equal', value: params.invoiceId });
       }
 
       const response = await invoicesService.exportExcel(body);

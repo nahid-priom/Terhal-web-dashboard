@@ -54,6 +54,7 @@ export interface INotificationSchema {
   userId: string;
   type: string;
   title: string;
+  createdAt?:string;
   message: string;
   data: any;
   status: string;

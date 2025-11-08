@@ -76,7 +76,7 @@ export default function RangeDatePicker({
             onChange={handleChange}
             moveRangeOnFirstSelection={false}
             rangeColors={['#4F46E5']}
-            months={2}
+            months={1}
             direction="horizontal"
             preventSnapRefocus={true}
           />

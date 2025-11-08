@@ -80,8 +80,8 @@ export default function AmadeusAirlineCard({
   // Get luggage information
   const luggage = data?.luggage ?? data?.baggage ?? '';
 
-  // Get pieces information (allow 0)
-  const pieces = data?.pieces ?? data?.segments?.[0]?.pieces ?? 0;
+  // Get pieces information
+  const pieces = data?.pieces || data?.segments?.[0]?.pieces || 0;
 
   return (
     <div
@@ -146,47 +146,51 @@ export default function AmadeusAirlineCard({
 
         <div className="flex items-center gap-1">
           <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.pieces')}: </span>
-          <span className="text-xs text-[#5D5D5D]">{pieces}</span>
-        </div>
+          <span className="text-xs text-[#5D5D5D]">
+            {pieces ? pieces : data?.segments?.[0]?.pieces || 0}
+          </span>
+        </div >
 
-      </div>
+      </div >
 
-      {Array.isArray(data?.segments) && data.segments.map((segment: any, index: number) => {
-        // Get from and to cities using the helper function
-        const fromCity = getCityName(segment?.from?.city);
-        const toCity = getCityName(segment?.to?.city);
+      {
+        Array.isArray(data?.segments) && data.segments.map((segment: any, index: number) => {
+          // Get from and to cities using the helper function
+          const fromCity = getCityName(segment?.from?.city);
+          const toCity = getCityName(segment?.to?.city);
 
-        return (
-          <div className="flex w-full items-center" key={index}>
-            <div className="w-1/3">
-              <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
-              <div className="text-sm font-medium text-[#353535] lg:text-base">
-                {fromCity}
+          return (
+            <div className="flex w-full items-center" key={index}>
+              <div className="w-1/3">
+                <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.from')}</div>
+                <div className="text-sm font-medium text-[#353535] lg:text-base">
+                  {fromCity}
+                </div>
               </div>
-            </div>
 
-            <div className="relative w-2/3">
-              <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
+              <div className="relative w-2/3">
+                <div className="pseudo-lines relative mx-auto my-2 block w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute
                           after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]"
-              >
-                {locale === 'ar' ? <div className="rtl:rotate-180">
-                  <Airplane />
-                </div> : <Airplane />}
+                >
+                  {locale === 'ar' ? <div className="rtl:rotate-180">
+                    <Airplane />
+                  </div> : <Airplane />}
+                </div>
+                <div className="text-center text-sm font-normal text-[#888888]">
+                  {segment?.from?.hour || ""}
+                </div>
               </div>
-              <div className="text-center text-sm font-normal text-[#888888]">
-                {segment?.from?.hour || ""}
-              </div>
-            </div>
 
-            <div className="w-1/3">
-              <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
-              <div className="text-sm font-medium text-[#353535] lg:text-base">
-                {toCity}
+              <div className="w-1/3">
+                <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.to')}</div>
+                <div className="text-sm font-medium text-[#353535] lg:text-base">
+                  {toCity}
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })
+      }
+    </div >
   );
 }

@@ -35,3 +35,34 @@ export function useNotificationAllAsSeen() {
 
   return { markAllAsSeen };
 }
+
+export function useNotificationMarkAsSeen() {
+  const queryClient = useQueryClient();
+  const t = useTranslations('translations');
+
+  const markAsSeen = useMutation({
+    mutationFn: (id: string) => notificationsApi.markNotificationAsSeen(id),
+    onSuccess: () => {
+      toast({
+        variant: 'success',
+        description: t('common.message.item_updated'),
+      });
+
+      // Invalidate notifications-related queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['unseenNotificationsCount'] });
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error?.response?.data?.errors?.[0] ||
+        error?.response?.data?.message ||
+        error.message;
+      toast({
+        variant: 'error',
+        description: errorMessage,
+      });
+    },
+  });
+
+  return { markAsSeen };
+}

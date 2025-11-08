@@ -17,12 +17,13 @@ export interface ICreateOffer {
   description: any;
   offerType: any;
   agency?: string;
-  // categories is an array of category IDs
-  categories?: string[];
+  isRefundable?: boolean;
+  category?: string[];
   images: string[];
   status: 'active' | 'deactive' | 'soldOut';
   servicesIncluded: any;
   request: any;
+
 }
 
 export interface ICreateOfferResp {
@@ -48,6 +49,10 @@ export interface ICreateOfferResp {
     status: 'active' | 'deactive' | 'soldOut';
     servicesIncluded: any;
     request: any;
+
+    /**  New optional keys */
+    availableRoomTypes?: string[];
+    roomAvailability?: Record<string, number>;
   };
   message: string;
 }
@@ -63,7 +68,6 @@ export interface IOfferSchema {
   };
   from: string;
   to: string;
-  // Array of category IDs
   categories: string[];
   agency: string;
   startDate: string;
@@ -72,10 +76,18 @@ export interface IOfferSchema {
   imagesId: string[];
   status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
+
+  /**  New optional keys */
+  availableRoomTypes?: string[];
+  roomAvailability?: Record<string, number>;
 }
 
 export interface ICreateOfferResp extends IOfferSchema {
   agency: string;
+
+  /**  New optional keys */
+  availableRoomTypes?: string[];
+  roomAvailability?: Record<string, number>;
 }
 
 export interface IOfferDetail {
@@ -94,6 +106,7 @@ export interface IOfferDetail {
     children: number;
     infant: number;
   };
+  note:string,
   from: {
     id: string;
     label: string;
@@ -121,11 +134,11 @@ export interface IOfferDetail {
   startDate: Date;
   endDate: Date;
   images: string[];
+  videos: string[];
   imagesId: string[];
   status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
   offerType: string;
-  // agency and categories can either be objects with detailed information or just strings (IDs)
   agency: {
     id: string;
     username: string;
@@ -138,7 +151,7 @@ export interface IOfferDetail {
     createdAt: string;
   };
 
-  categories: Array<{
+  category: Array<{
     id: string;
     nameAr: string;
     nameEn: string;
@@ -148,131 +161,14 @@ export interface IOfferDetail {
   }>;
 
   servicesIncluded: {
-    flights: Array<{
-      id: string;
-      flightId: string;
-      flightType: string;
-      segments: Array<{
-        segmentNumber: number;
-        flightNumber: string;
-        airline: {
-          id: string;
-          name: string;
-          nameAr: string;
-          iataCode: string;
-          icaoCode: string;
-          avatar: string;
-          contactInfo: {
-            phone: string;
-            email: string;
-            address: string;
-          };
-          createdAt: string;
-        };
-        luggageKG: number;
-        from: {
-          airport: {
-            id: string;
-            name: string;
-            nameAr: string;
-            city: string;
-            country: string;
-            iataCode: string;
-            icaoCode: string;
-            timeZone: string;
-            coordinates: {
-              latitude: number;
-              longitude: number;
-            };
-            createdAt: string;
-          };
-          destination: string;
-          date: string;
-          hour: string;
-          city: any;
-        };
-        to: {
-          airport: {
-            id: string;
-            name: string;
-            nameAr: string;
-            city: string;
-            country: string;
-            iataCode: string;
-            icaoCode: string;
-            timeZone: string;
-            coordinates: {
-              latitude: number;
-              longitude: number;
-            };
-            createdAt: string;
-          };
-          destination: string;
-          date: string;
-          hour: string;
-          city: {
-            id: string;
-            label: string;
-            code: string;
-            labelAr: string;
-            country: {
-              id: string;
-              label: string;
-              labelAr: string;
-            };
-          };
-        };
-        durationMinutes: number;
-        class: string;
-        fareDetails: {
-          price: number;
-          currency: string;
-          fareRules: string;
-        };
-      }>;
-      carryOnIncluded: boolean;
-      baggageIncluded: boolean;
-      nonExchangeable: boolean;
-      nonRefundable: boolean;
-      class: string;
-      fareDetails: {
-        price: number;
-        currency: string;
-        fareRules: string;
-      };
-      isDeleted: boolean;
-    }>;
+    flights: Array<any>;
     activities: Array<string>;
     hotel: {
-      data: {
-        id: string;
-        name: string;
-        address: {
-          id: string;
-          street: string;
-          city: string;
-          country: string;
-          postalCode: string;
-        };
-        amenities: [
-          {
-            id: string;
-            title: string;
-            icon: string;
-          },
-        ];
-        contactInfo: {
-          id: string;
-          phone: string;
-          email: string;
-        };
-        createdAt: string;
-        description: string;
-        images: [string];
-        starRating: number;
-        roomType: string;
-      };
-      room: any;
+      data: any;
+      rooms?: any[];
+      room?: any[];
+    availableRoomTypes?: string[];
+    roomAvailability?: Record<string, number>;
     };
   };
 }
@@ -280,6 +176,10 @@ export interface IOfferDetail {
 export interface IGetOfferById {
   data: IOfferDetail;
   message: string;
+
+  /**  New optional keys */
+  availableRoomTypes?: string[];
+  roomAvailability?: Record<string, number>;
 }
 
 interface IOfferListPayload {
@@ -294,6 +194,10 @@ interface IOfferListPayload {
       value: string;
     },
   ];
+
+  /**  New optional keys */
+  availableRoomTypes?: string[];
+  roomAvailability?: Record<string, number>;
 }
 
 export default class Offers {
@@ -315,20 +219,16 @@ export default class Offers {
     return this.axiosInstance.put<ICreateOfferResp>(`/offers/${id}`, payload);
   }
 
-   async updateFlag(id: string, payload: any) {
+  async updateFlag(id: string, payload: any) {
     return this.axiosInstance.patch<any>(`/offers/${id}/flag`, payload);
   }
-
 
   async getList(payload: IOfferListPayload) {
     return this.axiosInstance.post<{
       length: number;
       data: IOfferDetail[];
       meta: any;
-    }>(
-      '/offers/list',
-      payload,
-    );
+    }>('/offers/list', payload);
   }
 
   async remove(id: string) {

@@ -12,7 +12,7 @@ export function useCountriesList() {
       const body = resp.data as any;
       if (Array.isArray(body)) return body as ICountry[];
       if (Array.isArray(body?.data)) return body.data as ICountry[];
-      return [] as ICountry[];
+      return body as ICountry[];
     },
     staleTime: 1000 * 60 * 30,
     retry: 3,

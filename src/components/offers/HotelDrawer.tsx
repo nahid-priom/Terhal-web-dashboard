@@ -242,13 +242,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     };
 
     // This function is ONLY called when the search button is clicked
+    // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = () => {
         if (handleSearch) {
-            // Use format "City label + Country label + search query" when search query is provided
-            // If no search query is entered, just use the city and country names
-            const finalSearchQuery = searchQuery
-                ? `${toCity} ${searchQuery}`
-                : toCity || '';
+            console.log({ searchQuery });
+
+            // Use ONLY the search query (ignore city name completely)
+            const finalSearchQuery = searchQuery?.trim() || '';
 
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
@@ -263,6 +263,29 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             handleSearch(finalSearchQuery, 1);
         }
     };
+
+    // const handleSearchSubmit = () => {
+    //     if (handleSearch) {
+    //         console.log({ searchQuery })
+    //         // Use format "City label + Country label + search query" when search query is provided
+    //         // If no search query is entered, just use the city and country names
+    //         const finalSearchQuery = searchQuery
+    //             ? `${searchQuery}`
+    //             : toCity || '';
+
+    //         // Only reset pagination if the search query has changed
+    //         if (finalSearchQuery !== currentSearchQueryRef.current) {
+    //             setPage(1);
+    //             setHighestLoadedPage(1);
+    //             currentSearchQueryRef.current = finalSearchQuery;
+    //             isBackNavigationRef.current = false; // This is a new search, not back navigation
+    //         }
+
+    //         // Explicitly set hasSearched when user clicks Search
+    //         setHasSearched(true);
+    //         handleSearch(finalSearchQuery, 1);
+    //     }
+    // };
 
     // Function to show hotels without dates
     const handleShowHotels = () => {
@@ -394,8 +417,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             <div
                 className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-between p-6">
-                    <div className="h-[90vh]">
+                <div className="flex h-full flex-col justify-start gap-3 p-6">
+                    <div className="h-[86vh] pb-4">
                         <div className="mb-4 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
@@ -483,7 +506,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* Search Input (only shown when showSearchInput is true) */}
                             {showSearchInput && (
-                                <div className="mb-4">
+                                <div className="mb-2">
                                     <div className="relative">
                                         <Input
                                             type="text"
@@ -521,10 +544,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className="h-[60vh] overflow-y-auto pb-[50px]">
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] " : "h-[60vh]"} overflow-y-auto`}>
                                     {filteredHotels.length > 0 ? (
                                         <>
-                                            <div className="space-y-4">
+                                            <div className="space-y-1">
                                                 {filteredHotels.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
@@ -639,7 +662,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="py-4  h-[10vh]">
+                        <div className="py-3 h-[10vh] bg-white">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"

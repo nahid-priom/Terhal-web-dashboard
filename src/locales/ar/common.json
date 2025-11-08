@@ -15,6 +15,7 @@
     "common": {
       "buttons": {
         "save": "حفظ",
+        "confirm_offer":"تأكيد العرض",
         "cancel": "إلغاء",
         "delete": "حذف",
         "create": "إنشاء",
@@ -26,6 +27,8 @@
         "apply": "تطبيق",
         "select_date": "اختر التاريخ",
         "search": "بحث",
+        "search_with_name_id": "ابحث بالمعرّف أو بالاسم",
+       
         "kd": "دينار كويتي",
         "active": "نشط",
         "deactive": "غير نشط",
@@ -67,7 +70,9 @@
         "change_password": "تغيير كلمة المرور",
         "exporting": "يتم التصدير...",
         "export_pdf": "تصدير إلى PDF",
-        "preview": "معاينة"
+        "preview": "معاينة",
+        "countries":"الدول",
+        "select_country":"اختر دولة"
       },
       "statuses": {
         "success": "ناجح",
@@ -205,6 +210,7 @@
       },
       "chat": {
         "no_conversation": "لم يتم تحديد محادثة",
+        "search_by_name":"ابحث بالاسم",
         "loading_messages": "جارٍ تحميل المزيد من الرسائل...",
         "no_messages": "لا توجد رسائل",
         "all": "الكل",
@@ -305,6 +311,7 @@
         "name": "الاسم"
       }
     },
+ 
     "components": {
       "modal": {
         "title": "هل أنت متأكد؟",
@@ -314,6 +321,8 @@
       },
       "table": {
         "fields": {
+          "room_types": "أنواع الغرف",
+          "is_refundable": "قابل للاسترجاع",
           "all": "الكل",
           "offer_name": "اسم العرض",
           "offer_name_ar": "اسم العرض (عربي)",
@@ -557,6 +566,8 @@
           "show_more": "عرض أكثر",
           "show_all": "عرض جميع",
           "try_again": "حاول مرة أخرى",
+          "note_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض",
+          "loading": "جارٍ التحميل",
           "error_loading_rooms": "خطأ في تحميل الغرف",
           "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",
           "try_selecting_different_hotel_or_changing_dates": "حاول اختيار فندق مختلف أو تغيير التاريخ",
@@ -585,9 +596,12 @@
           "name_ar": "الاسم باللغة العربية",
           "name_en": "الاسم باللغة الانجليزية",
           "banners": "البانرات",
+          "no_content": "لا يوجد محتوي",
           "url": "الرابط",
           "image": "الصورة",
           "notifications": "الإشعارات",
+          "no_notifications": "لا يوجد اشعارات" ,
+          "untitled": "لا يوجد عنوان",
           "title": "العنوان",
           "mark_as_seen": "تم الرد",
           "mark_all_as_seen": "تم الرد على الكل",
@@ -658,7 +672,41 @@
           "select_gender": "اختر الجنس",
           "select_nationality": "اختر الجنسية",
           "select_role": "اختر الدور",
-          "birthdate": "الميلاد"
+          "birthdate": "الميلاد",
+            "flight_information": "معلومات الرحلة",
+          "departure_airport": "مطار المغادرة",
+          "arrival_airport": "مطار الوصول",
+          "gate_number": "رقم البوابة",
+          "transit_flights": "رحلات الترانزيت",
+          "waiting_duration": "مدة الانتظار",
+          "baggage_information": "معلومات الأمتعة",
+          "total_baggage_weight": "إجمالي وزن الأمتعة",
+          "cabin_bag_weight": "وزن حقيبة اليد",
+          "airline_name": "اسم شركة الطيران",
+          "flight_number": "رقم الرحلة",
+          "flight_class": "درجة الرحلة",
+          "flight_duration": "مدة الرحلة",
+          "departure_city": "مدينة المغادرة",
+          "arrival_city": "مدينة الوصول",
+          "departure_time": "وقت المغادرة",
+          "arrival_time": "وقت الوصول",
+          "layover_city": "مدينة التوقف",
+          "layover_duration": "مدة التوقف",
+          "aircraft_type": "نوع الطائرة",
+          "terminal": "الصالة",
+          "seat_info": "معلومات المقعد",
+          "carry_on_included": "تشمل حقيبة يد",
+          "checked_baggage_included": "تشمل حقيبة شحن",
+          "baggage_pieces": "عدد حقائب الأمتعة",
+          "checked_bag_included": "تشمل حقيبة شحن",
+          "flight_policies": "سياسات الرحلة",
+          "not_available":"غير متاح",
+          "departure_date": "تاريخ المغادرة",
+          "arrival_date": "تاريخ الوصول",
+          "duration": "المدة",
+          "flight_segments": "مقاطع الرحلة",
+          "segment": "الجزء",
+          "luggage_weight": "وزن الأمتعة"
         },
         "emptyMessage": "لا توجد بيانات متاحة",
         "status": {
@@ -704,14 +752,16 @@
         "welcome": "مرحبًا",
         "lets_go": "لنبدأ",
         "loading": "جارٍ التحميل",
-        "dashboardLogin": "تسجيل الدخول إلى لوحة التحكم"
+        "dashboardLogin": "تسجيل الدخول إلى لوحة التحكم",
+        "agency_code_label":"رمز الوكالة"
       }
     },
     "validationMessages": {
+        "noteIsRequired": "الملاحظات مطلوبة",
+  "noteMaxLength": "يجب ألا تتجاوز الملاحظات 500 حرف",
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
-      "nameArIsRequired": "الاسم العربي مطلوب",
       "emailIsRequired": "البريد الإلكتروني مطلوب",
       "messageIsRequired": "الرسالة مطلوبة",
       "priceForAdultIsRequired": "سعر البالغ مطلوب",
@@ -885,7 +935,8 @@
         "feature4": "معاملات آمنة: استمتع بعملية آمنة وموثوقة من البداية إلى النهاية.\n",
         "feature5": "تحديثات فورية: ابقَ على اطلاع مع إشعارات فورية حول طلباتك.\nn",
         "feature6": "تقييمات المستخدمين: اقرأ تعليقات المستخدمين الآخرين لاتخاذ قرارات مدروسة.\n"
-      }
+      },
+         "agencySignIn": "تسجيل دخول الوكالة"
     }
   }
 }
