@@ -16,6 +16,7 @@
       "buttons": {
         "save": "Save",
         "cancel": "Cancel",
+        "confirm_offer":"Confirm Offer",
         "delete": "Delete",
         "create": "Create",
         "update": "Update",

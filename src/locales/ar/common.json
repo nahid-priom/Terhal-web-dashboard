@@ -15,6 +15,7 @@
     "common": {
       "buttons": {
         "save": "حفظ",
+        "confirm_offer":"تأكيد العرض",
         "cancel": "إلغاء",
         "delete": "حذف",
         "create": "إنشاء",

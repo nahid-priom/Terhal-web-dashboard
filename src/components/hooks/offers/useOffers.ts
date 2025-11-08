@@ -6,6 +6,7 @@ const offersService = new Offers(axiosInstance);
 
 export function useOffers(params: {
   page?: number;
+  id?: string;
   take?: number;
   searchTerm?: string;
   category?: string;
@@ -23,7 +24,9 @@ export function useOffers(params: {
   if (params.searchTerm) {
     body.searchTerm = params.searchTerm;
   }
-
+ if (params.id ) {
+    body.filters.push({ field: 'to', operation: 'equal', value: params.id });
+  }
   if (params.categories && params.categories.length > 0) {
     body.filters.push({ field: 'categories', operation: 'equal', value: params.categories });
   } else if (params.category) {
@@ -71,33 +74,32 @@ export function useOffers(params: {
         const res = await offersService.getList(body);
         const data = res.data;
 
-        //  لو مفيش نتائج وجملة البحث شكلها ID (UUID غالبًا)
-       if (
-        Array.isArray(data?.data) &&
-        data.data.length === 0 &&
-        params.searchTerm &&
-        /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(params.searchTerm)
-      ) {
-          try {
-            const singleOffer = await axiosInstance.get(
-              `https://develop-api.terhal.app/offers/${params.searchTerm}`
-            );
-            if (singleOffer?.data) {
-             return {
-            data: [singleOffer.data],
-            meta: {
-              page: 1,
-              pageCount: 1,
-              hasNextPage: false,
-              hasPreviousPage: false,
-            },
-          };
+      //  if (
+      //   Array.isArray(data?.data) &&
+      //   data.data.length === 0 &&
+      //   params.searchTerm &&
+      //   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(params.searchTerm)
+      // ) {
+      //     try {
+      //       const singleOffer = await axiosInstance.get(
+      //         `https://develop-api.terhal.app/offers/${params.searchTerm}`
+      //       );
+      //       if (singleOffer?.data) {
+      //        return {
+      //       data: [singleOffer.data],
+      //       meta: {
+      //         page: 1,
+      //         pageCount: 1,
+      //         hasNextPage: false,
+      //         hasPreviousPage: false,
+      //       },
+      //     };
 
-            }
-          } catch (err) {
-            console.warn('Offer not found by ID:', err);
-          }
-        }
+      //       }
+      //     } catch (err) {
+      //       console.warn('Offer not found by ID:', err);
+      //     }
+      //   }
 
         return data;
       } catch (err) {

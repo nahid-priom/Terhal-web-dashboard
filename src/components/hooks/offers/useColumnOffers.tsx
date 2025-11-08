@@ -19,12 +19,14 @@ import { dateFormatterLocale } from "@/utils/locale-date";
 import { MoreVertical } from "lucide-react";
 
 import { useOffers } from "./useOffers";
+import { useConfirmOffer } from "./useConfirmOffer";
 
 export default function useOfferColumns(locale: string) {
   const updateOffer = useUpdateOffer();
   const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
   const [role, setRole] = useState<string>("agency");
   const [updatingOfferId, setUpdatingOfferId] = useState<string | null>(null);
+  const confirmOffer = useConfirmOffer();
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role") || "agency";
@@ -237,6 +239,7 @@ export default function useOfferColumns(locale: string) {
               <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
                 {role === "admin" && (
                   <>
+                    {/* Trend/Newly flags */}
                     {row.original.flags?.includes("trend") ? (
                       <DropdownMenuItem asChild>
                         <button
@@ -284,6 +287,44 @@ export default function useOfferColumns(locale: string) {
                           }}
                         >
                           {t("common.buttons.make_newly")}
+                        </button>
+                      </DropdownMenuItem>
+                    )}
+
+                    {/*  Show Activate Offer only if NOT active */}
+                    {row.original.status !== "active" && (
+                      <DropdownMenuItem asChild>
+                        <button
+                          className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                          onClick={async () => {
+                            try {
+                              await confirmOffer.mutateAsync(
+                                row.original.id
+                              );
+                              offersQuery.refetch();
+                              const { toast } = await import(
+                                "@/components/hooks/common/use-toast"
+                              );
+                              toast({
+                                variant: "success",
+                                description: "Offer activated successfully",
+                              });
+                            } catch (err) {
+                              console.error(
+                                "Error activating offer:",
+                                err
+                              );
+                              const { toast } = await import(
+                                "@/components/hooks/common/use-toast"
+                              );
+                              toast({
+                                variant: "error",
+                                description: "Failed to activate offer",
+                              });
+                            }
+                          }}
+                        >
+                          {t("common.buttons.confirm_offer")}
                         </button>
                       </DropdownMenuItem>
                     )}
