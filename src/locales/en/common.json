@@ -764,6 +764,7 @@
        "noteIsRequired": "Note is required",
   "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",
+      "agencyCodeIsRequired":"Agency code is required",
       "start_date_must_be_before_end_date": "Start date must be before end date",
       "nameIsRequired": "Name is required",
       "emailIsRequired": "Email is required",

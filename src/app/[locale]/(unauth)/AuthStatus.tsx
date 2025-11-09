@@ -15,19 +15,19 @@ export default function AuthStatus({ locale, title }: { locale: string; title: s
     <>
       {userId === null
         ? (
-            <Link href={`/${locale}/sign-in`}>
-              <Button>
-                {title}
-              </Button>
-            </Link>
-          )
+          <Link href={`/${locale}/agency-sign-in`}>
+            <Button>
+              {title}
+            </Button>
+          </Link>
+        )
         : (
-            <Link href={`/${locale}/panel/offers`}>
-              <Button>
-                {t('rootLayout.panel_link')}
-              </Button>
-            </Link>
-          )}
+          <Link href={`/${locale}/panel/offers`}>
+            <Button>
+              {t('rootLayout.panel_link')}
+            </Button>
+          </Link>
+        )}
     </>
   );
 }
