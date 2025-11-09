@@ -2,8 +2,8 @@
 import axios from 'axios';
 
 import { AppConfig } from '@/utils/AppConfig';
-import { isTokenExpired } from '@/utils/jwtUtils';
 import { handleExpiredToken } from '@/utils/authUtils';
+import { isTokenExpired } from '@/utils/jwtUtils';
 
 const axiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
@@ -24,14 +24,14 @@ axiosInstance.interceptors.request.use(
         const isLoginRequest = config.url?.includes('/auth/login');
         
         if (isLoginRequest) {
-          console.warn('Access token has expired during login attempt. Clearing auth data.');
+          // console.warn('Access token has expired during login attempt. Clearing auth data.');
           // Clear auth data but don't redirect
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
           localStorage.removeItem('role');
         } else {
-          console.warn('Access token has expired. Redirecting to login...');
-          handleExpiredToken();
+          // console.warn('Access token has expired. Redirecting to login...');
+          // handleExpiredToken();
           
           // Return a rejected promise to prevent the request from being sent
           return Promise.reject(new Error('Token expired'));
@@ -62,7 +62,7 @@ axiosInstance.interceptors.response.use(
         // Don't redirect on login errors, just let the error bubble up
       } else {
         console.warn('Received 401 response. Token may be expired or invalid.');
-        handleExpiredToken();
+        // handleExpiredToken();
       }
     }
     return Promise.reject(error);
