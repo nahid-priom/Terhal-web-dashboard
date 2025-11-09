@@ -45,15 +45,10 @@ interface Meta {
 
 interface DataTableProps<TData, TValue> {
   pageName?: string;
-  SearchAction?: ({
-    search,
-    fromDate,
-    toDate,
-    id,
-  }: {
+  SearchAction?: (params: {
     search: string;
-    fromDate: Date | undefined;
-    toDate: Date | undefined;
+    fromDate: Date | null;
+    toDate: Date | null;
     id: string;
   }) => void;
   columns: ColumnDef<TData, TValue>[];
@@ -96,7 +91,7 @@ export default function BaseTable<TData, TValue>({
   hideSearch = false,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [id, setId] = useState(""); // ✅ Added controlled ID field (for Offer ID or other filters)
+  const [id, setId] = useState("");
   const [hasInitialData, setHasInitialData] = useState(false);
   const pathname = usePathname();
 
@@ -169,20 +164,18 @@ export default function BaseTable<TData, TValue>({
       (lastSearchParams.current.toDate?.getTime() || null);
     const hasIdChanged = id !== lastSearchParams.current.id;
 
-
-
     if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged || hasIdChanged)) {
       SearchAction({
-        search: id ? "" : debouncedSearchTerm, //  ensure searchTerm is empty if ID is used
-        fromDate: dateRange.startDate,
-        toDate: dateRange.endDate,
+        search: id ? "" : debouncedSearchTerm,
+        fromDate: dateRange.startDate ?? null,
+        toDate: dateRange.endDate ?? null,
         id,
       });
 
       lastSearchParams.current = {
         search: id ? "" : debouncedSearchTerm,
-        fromDate: dateRange.startDate,
-        toDate: dateRange.endDate,
+        fromDate: dateRange.startDate ?? null,
+        toDate: dateRange.endDate ?? null,
         id,
       };
     }
@@ -202,12 +195,15 @@ export default function BaseTable<TData, TValue>({
     if (SearchAction) {
       SearchAction({
         search: debouncedSearchTerm,
-        fromDate: undefined,
-        toDate: undefined,
+        fromDate: null,
+        toDate: null,
         id,
       });
     }
   };
+
+
+
 
   return (
     <div>

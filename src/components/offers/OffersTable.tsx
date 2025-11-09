@@ -1,5 +1,6 @@
 'use client';
-import React, { useState } from 'react';
+
+import React, { useState, useCallback } from 'react';
 
 import useOfferColumns from '../hooks/offers/useColumnOffers';
 import { useOffers } from '../hooks/offers/useOffers';
@@ -30,33 +31,50 @@ export default function OffersTable({ locale }: { locale: string }) {
 
   const columns = useOfferColumns(locale);
 
-  const handleNextPage = () => {
+  // =====================================
+  // Pagination handlers (memoized)
+  // =====================================
+  const handleNextPage = useCallback(() => {
     if (offersData?.meta?.hasNextPage) {
       setPagination(prev => ({ ...prev, page: prev.page + 1 }));
     }
-  };
+  }, [offersData?.meta?.hasNextPage]);
 
-  const handlePreviousPage = () => {
+  const handlePreviousPage = useCallback(() => {
     if (offersData?.meta?.hasPreviousPage) {
       setPagination(prev => ({ ...prev, page: prev.page - 1 }));
     }
-  };
+  }, [offersData?.meta?.hasPreviousPage]);
 
-  const handleSearch = ({
-    search,
-    fromDate,
-    toDate,
-    id,
-  }: {
-    search: string;
-    id: string;
-    fromDate: Date | null;
-    toDate: Date | null;
-  }) => {
-    setSearchParams({ searchTerm: search, fromDate, toDate, id });
-    setPagination(prev => ({ ...prev, page: 1 })); // Reset to the first page
-  };
+  // =====================================
+  // Search handler (memoized)
+  // =====================================
+  const handleSearch = useCallback(
+    ({
+      search,
+      fromDate,
+      toDate,
+      id,
+    }: {
+      search: string;
+      id: string;
+      fromDate: Date | null;
+      toDate: Date | null;
+    }) => {
+      setSearchParams({
+        searchTerm: search,
+        fromDate: fromDate || null,
+        toDate: toDate || null,
+        id: id || '',
+      });
+      setPagination(prev => ({ ...prev, page: 1 })); // reset page
+    },
+    []
+  );
 
+  // =====================================
+  // Render
+  // =====================================
   return (
     <div className="px-6 py-9">
       <BaseTable
@@ -75,14 +93,7 @@ export default function OffersTable({ locale }: { locale: string }) {
         loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search, fromDate, toDate, id }) =>
-          handleSearch({
-            search,
-            fromDate: fromDate || null,
-            toDate: toDate || null,
-            id: id || '',
-          })
-        }
+        SearchAction={handleSearch}
       />
     </div>
   );

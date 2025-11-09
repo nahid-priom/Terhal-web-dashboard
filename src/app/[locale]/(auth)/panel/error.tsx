@@ -13,9 +13,7 @@ export default function PanelError({
 }) {
     const locale = useLocale();
 
-    useEffect(() => {
-        console.error("Panel error caught:", error);
-    }, [error]);
+
 
     const isArabic = locale === "ar";
 
