@@ -25,7 +25,7 @@ export function useOffers(params: {
     body.searchTerm = params.searchTerm;
   }
  if (params.id ) {
-    body.filters.push({ field: 'to', operation: 'equal', value: params.id });
+    body.filters.push({ field: 'id', operation: 'equal', value: params.id });
   }
   if (params.categories && params.categories.length > 0) {
     body.filters.push({ field: 'categories', operation: 'equal', value: params.categories });
