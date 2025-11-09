@@ -760,6 +760,7 @@
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
+      "agencyCodeIsRequired":"رمز الوكالة مطلوب.",
       "nameArIsRequired": "الاسم العربي مطلوب",
       "emailIsRequired": "البريد الإلكتروني مطلوب",
       "messageIsRequired": "الرسالة مطلوبة",
