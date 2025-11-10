@@ -59,7 +59,7 @@ export default function FloatingDatePicker({
           variant="outline"
           size="xl"
           className={cn(
-            "w-full justify-start text-left font-normal",
+            "w-full justify-start text-left font-normal!",
             !displayDate && "text-muted-foreground"
           )}
           aria-label="Open date picker"

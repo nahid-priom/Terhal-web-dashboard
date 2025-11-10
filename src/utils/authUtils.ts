@@ -35,7 +35,7 @@ export const clearAuthData = (): void => {
 /**
  * Redirect to login page with current locale
  */
-export const redirectToLogin = (): void => {
+export function redirectToLogin(): void {
   if (typeof window === 'undefined') return;
   
   // Get current locale from URL or default to 'en'
@@ -46,7 +46,7 @@ export const redirectToLogin = (): void => {
   // Use window.location.replace to avoid adding to browser history
   // This prevents back button issues and is more appropriate for auth redirects
   window.location.replace(`/${locale}/agency-sign-in`);
-};
+}
 
 /**
  * Handle expired token by clearing auth data and redirecting
