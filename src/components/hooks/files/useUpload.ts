@@ -30,9 +30,8 @@ export const useFileUpload = () => {
     try {
       setLoading(true);
       const resp = await file.upload(formData);
-      const uploadedFile = extractData<any>(resp);
       toast({ variant: 'success', description: a('common.message.file_uploaded') });
-      return uploadedFile;
+      return resp;
     } catch (error: any) {
       console.error(error);
       toast({ variant: 'error', type: 'foreground', description: error.message });

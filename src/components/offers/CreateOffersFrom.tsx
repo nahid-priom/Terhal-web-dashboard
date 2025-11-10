@@ -189,13 +189,7 @@ export default function CreateOfferForm(props: any) {
 
           // Upload via hook
           const resp = await uploadSingle(formData);
-
-          //  Correctly extract file data based on your backend structure
-          const uploadResp =
-            resp?.data?.files?.[0] ||
-            resp?.data?.data?.files?.[0] ||
-            resp?.files?.[0] ||
-            null;
+          const uploadResp = resp
 
           if (uploadResp?.id) {
             const newFile = {
@@ -217,7 +211,7 @@ export default function CreateOfferForm(props: any) {
 
           toast({
             variant: 'error',
-            description: `Failed to upload "${file.name}". ${err?.message || 'Please try again.'}`,
+            description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
           });
 
           //  Remove failed upload from UI
