@@ -1,9 +1,0 @@
-[build]
-  command = "npm run build && next export"
-  publish = "out"
-
-[build.environment]
-  NETLIFY_USE_BLOBS = "false"
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
