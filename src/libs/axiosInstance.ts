@@ -1,11 +1,47 @@
-// lib/axiosInstance.js
-import axios from 'axios';
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from 'axios';
 
 import { AppConfig } from '@/utils/AppConfig';
 import { handleExpiredToken } from '@/utils/authUtils';
 import { isTokenExpired } from '@/utils/jwtUtils';
 
-const axiosInstance = axios.create({
+// ============================================================================
+// TYPES
+// ============================================================================
+type RefreshSubscriber = (token: string) => void;
+
+interface RetryAxiosRequestConfig extends AxiosRequestConfig {
+  _retry?: boolean;
+}
+
+interface RefreshResponse {
+  accessToken: string;
+  refreshToken?: string;
+}
+
+// ============================================================================
+// GLOBAL STATE
+// ============================================================================
+let isRefreshing = false;
+let refreshSubscribers: RefreshSubscriber[] = [];
+
+const subscribeTokenRefresh = (callback: RefreshSubscriber) => {
+  refreshSubscribers.push(callback);
+};
+
+const onRefreshed = (newAccessToken: string) => {
+  refreshSubscribers.forEach((callback) => callback(newAccessToken));
+  refreshSubscribers = [];
+};
+
+// ============================================================================
+// AXIOS INSTANCE
+// ============================================================================
+const axiosInstance: AxiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
   timeout: AppConfig.requestTimeOut,
   headers: {
@@ -13,63 +49,142 @@ const axiosInstance = axios.create({
   },
 });
 
+// ============================================================================
+// REQUEST INTERCEPTOR
+// ============================================================================
+import type { AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
+
 axiosInstance.interceptors.request.use(
-  (config: any) => {
+  async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
     const accessToken = localStorage.getItem('accessToken');
-    
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    // Ensure headers is always defined
+    if (!config.headers) {
+      config.headers = {} as AxiosRequestHeaders;
+    }
+
     if (accessToken) {
-      // Check if token is expired before sending request
       if (isTokenExpired(accessToken)) {
-        // Check if this is a login request - don't redirect on login attempts
-        const isLoginRequest = config.url?.includes('/auth/login');
-        
-        if (isLoginRequest) {
-          // console.warn('Access token has expired during login attempt. Clearing auth data.');
-          // Clear auth data but don't redirect
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          localStorage.removeItem('role');
-        } else {
-          // console.warn('Access token has expired. Redirecting to login...');
-          // handleExpiredToken();
-          
-          // Return a rejected promise to prevent the request from being sent
-          return Promise.reject(new Error('Token expired'));
+        if (!refreshToken) {
+          handleExpiredToken();
+          return Promise.reject(new Error('No refresh token available'));
         }
+
+        if (!isRefreshing) {
+          isRefreshing = true;
+          try {
+            const response = await axios.post<RefreshResponse>(
+              `${AppConfig.baseURL}/auth/refresh`,
+              { refreshToken }
+            );
+
+            const newAccessToken = response.data?.accessToken;
+            const newRefreshToken =
+              response.data?.refreshToken || refreshToken;
+
+            if (newAccessToken) {
+              localStorage.setItem('accessToken', newAccessToken);
+              localStorage.setItem('refreshToken', newRefreshToken);
+              onRefreshed(newAccessToken);
+            } else {
+              handleExpiredToken();
+              return Promise.reject(new Error('Invalid refresh response'));
+            }
+          } catch (error) {
+            handleExpiredToken();
+            return Promise.reject(error);
+          } finally {
+            isRefreshing = false;
+          }
+        }
+
+        // Wait for token to be refreshed
+        return new Promise((resolve) => {
+          subscribeTokenRefresh((newToken) => {
+            config.headers!.Authorization = `Bearer ${newToken}`;
+            resolve(config);
+          });
+        });
       }
-      
-      // Token is valid, add to headers
+
+      // Token is valid → attach to headers
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
-    
+
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error: AxiosError) => Promise.reject(error)
 );
 
-// Optional: Add response interceptor to handle 401 responses as backup
+// ============================================================================
+// RESPONSE INTERCEPTOR (401 fallback)
+// ============================================================================
 axiosInstance.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      // Check if this is a login request - don't redirect on login errors
-      const isLoginRequest = error.config?.url?.includes('/auth/login');
-      
-      if (isLoginRequest) {
-        console.warn('Login failed with 401. Not redirecting.');
-        // Don't redirect on login errors, just let the error bubble up
-      } else {
-        console.warn('Received 401 response. Token may be expired or invalid.');
-        // handleExpiredToken();
+  (response: AxiosResponse) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RetryAxiosRequestConfig;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      const refreshToken = localStorage.getItem('refreshToken');
+
+      if (!refreshToken) {
+        handleExpiredToken();
+        return Promise.reject(error);
+      }
+
+      if (isRefreshing) {
+        return new Promise((resolve) => {
+          subscribeTokenRefresh((newToken) => {
+            if (originalRequest.headers) {
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            }
+            resolve(axiosInstance(originalRequest));
+          });
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const response = await axios.post<RefreshResponse>(
+          `${AppConfig.baseURL}/auth/refresh`,
+          { refreshToken }
+        );
+
+        const newAccessToken = response.data?.accessToken;
+        const newRefreshToken = response.data?.refreshToken || refreshToken;
+
+        if (newAccessToken) {
+          localStorage.setItem('accessToken', newAccessToken);
+          localStorage.setItem('refreshToken', newRefreshToken);
+          onRefreshed(newAccessToken);
+
+          if (originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          }
+
+          return axiosInstance(originalRequest);
+        } else {
+          handleExpiredToken();
+        }
+      } catch (refreshError) {
+        handleExpiredToken();
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
       }
     }
+
     return Promise.reject(error);
   }
 );
 
-export const publicAxiosInstance = axios.create({
+// ============================================================================
+// PUBLIC INSTANCE (NO AUTH)
+// ============================================================================
+export const publicAxiosInstance: AxiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
   timeout: AppConfig.requestTimeOut,
   headers: {

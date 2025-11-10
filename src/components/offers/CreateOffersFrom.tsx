@@ -29,6 +29,7 @@ import { Button } from '../common/button';
 import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
 import { Checkbox } from '../common/checkbox';
 import { useFileUpload } from '../hooks/files/useUpload';
+import { TriangleAlert } from 'lucide-react';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -155,6 +156,7 @@ export default function CreateOfferForm(props: any) {
       for (const file of Array.from(files)) {
         const fileSizeMB = file.size / (1024 * 1024);
 
+        // Validate file size
         if (fileSizeMB > MAX_FILE_SIZE_MB) {
           toast({
             variant: 'error',
@@ -163,6 +165,7 @@ export default function CreateOfferForm(props: any) {
           continue;
         }
 
+        // Validate file type
         if (!allowedTypes.includes(file.type)) {
           toast({
             variant: 'error',
@@ -176,52 +179,66 @@ export default function CreateOfferForm(props: any) {
           ? 'video'
           : 'image';
 
-        //  Show preview immediately
-        const tempFile = {
-          filePath: localUrl,
-          type: fileType,
-          uploading: true,
-        };
+        // Show temporary preview
+        const tempFile = { filePath: localUrl, type: fileType, uploading: true };
         setImages((prev) => [...prev, tempFile]);
 
-        // Then upload in background
         try {
           const formData = new FormData();
           formData.append('file', file);
 
-          const respFiles = await uploadSingle(formData);
+          // Upload via hook
+          const resp = await uploadSingle(formData);
 
-          const uploadResp = respFiles?.files?.[0]
+          //  Correctly extract file data based on your backend structure
+          const uploadResp =
+            resp?.data?.files?.[0] ||
+            resp?.data?.data?.files?.[0] ||
+            resp?.files?.[0] ||
+            null;
+
           if (uploadResp?.id) {
-            uploadedFiles.push({
+            const newFile = {
               filePath: localUrl,
               id: uploadResp.id,
               type: fileType,
               uploading: false,
-            });
-            setUploadedMedia(prev => ([...prev, ...uploadedFiles]))
+            };
+
+            uploadedFiles.push(newFile);
+            setUploadedMedia((prev) => [...prev, newFile]);
             setAvatars((prev) => [...prev, uploadResp.id]);
+          } else {
+            console.error('Unexpected upload response:', resp);
+            throw new Error('Invalid upload response structure');
           }
-        } catch (err) {
+        } catch (err: any) {
           console.error('Upload failed:', err);
+
           toast({
             variant: 'error',
-            description: `Failed to upload "${file.name}". Please try again.`,
+            description: `Failed to upload "${file.name}". ${err?.message || 'Please try again.'}`,
           });
 
-          // Mark the temporary file as failed
+          //  Remove failed upload from UI
           setImages((prev) =>
-            prev.map((img) =>
-              // Guard against string entries in the images array before accessing filePath
-              (typeof img === 'object' && img !== null && 'filePath' in img && img.filePath === localUrl)
-                ? { ...img, error: true, uploading: false }
-                : img
+            prev.filter(
+              (img) =>
+                !(
+                  typeof img === 'object' &&
+                  img !== null &&
+                  'filePath' in img &&
+                  img.filePath === localUrl
+                )
             )
           );
+
+          // Free up memory for failed blob URLs
+          URL.revokeObjectURL(localUrl);
         }
       }
 
-      // Replace temporary uploading items with their uploaded versions
+      //  Replace temporary uploading items with their uploaded versions
       if (uploadedFiles.length > 0) {
         setImages((prev) =>
           prev.map((img) => {
@@ -232,50 +249,16 @@ export default function CreateOfferForm(props: any) {
                   ? img.filePath
                   : undefined;
             const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
-            return uploaded ? uploaded : img;
+            return uploaded ?? img;
           })
         );
       }
     },
-    [toast, uploadSingle],
+    [toast, uploadSingle, setImages, setUploadedMedia, setAvatars]
   );
 
 
-  // const uploadFile = useCallback(
-  //   async (e: React.ChangeEvent<HTMLInputElement>) => {
-  //     if (e.target.files && e.target.files[0]) {
-  //       const file = e.target.files[0];
-  //       const fileSizeMB = file.size / (1024 * 1024);
-  //       if (fileSizeMB > MAX_FILE_SIZE_MB) {
-  //         toast({
-  //           variant: "error",
-  //           description: "File size exceeds 2MB. Please upload a smaller file."
-  //         });
-  //         return;
-  //       }
 
-  //       const formData = new FormData();
-  //       formData.append('file', file);
-
-  //       try {
-  //         const uploadResp = await uploadSingle(formData);
-  //         if (uploadResp) {
-  //           const localUrl = URL.createObjectURL(file);
-  //           // Add image as an object with filePath and id properties
-  //           setImages(prev => [...prev, { filePath: localUrl, id: uploadResp.id }]);
-  //           setAvatars(prev => [...prev, uploadResp.id]);
-  //         }
-  //       } catch (error) {
-  //         console.error('Error uploading file:', error);
-  //         toast({
-  //           variant: "error",
-  //           description: "Failed to upload image."
-  //         });
-  //       }
-  //     }
-  //   },
-  //   [toast, uploadSingle],
-  // );
   const handleRoomTypeCountChange = (type: string, count: number) => {
     setSelectedRoomTypes(prev => {
       const existing = prev.find(r => r.type === type);
@@ -858,13 +841,14 @@ export default function CreateOfferForm(props: any) {
 
 
             <div className="px-6">
+              {/* offer name */}
               <div>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.offer_name')}
                 </div>
-                <div className="w-full">
+                <div className="w-full border-b border-[#E4E7EC] pb-4">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
                       <FloatingInputField
@@ -887,10 +871,10 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-
-              <div>
+              {/* offer price */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.offer_price')}
                 </div>
@@ -942,9 +926,9 @@ export default function CreateOfferForm(props: any) {
                 </div>
               </div>
               {/* Note field */}
-              <div>
+              <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.note')}
                 </div>
@@ -952,9 +936,6 @@ export default function CreateOfferForm(props: any) {
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/2">
                       <div className="flex flex-col">
-                        <label className="text-sm font-medium text-gray-700 mb-1">
-                          {t('components.table.fields.note')}
-                        </label>
                         <textarea
                           {...form.register('note')}
                           placeholder={t('components.table.fields.note_placeholder')}
@@ -973,9 +954,9 @@ export default function CreateOfferForm(props: any) {
               </div>
 
               {/* type of package */}
-              <div>
+              <div className=' border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.package_type')}
                 </div>
@@ -985,7 +966,7 @@ export default function CreateOfferForm(props: any) {
                       <SelectOption
                         form={form}
                         name="offerType"
-                        label={t('components.table.fields.type_of_package')}
+                        label={''}
                         options={packageOptions}
                         displayValue={option => option.label}
                         valueKey="value"
@@ -1032,24 +1013,22 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
 
-              <div className='my-4  pb-4 '>
+              <div className='border-b border-[#E4E7EC] pb-4 w-full'>
                 <div
-                  className="text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="text-base my-4 font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.category')}
                 </div>
-                <div className="w-full border-b border-[#E4E7EC]">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/2">
-                      <MultiCheckboxGroup
-                        form={form}
-                        name="category"
-                        // label={t('components.table.fields.category')}
-                        options={categories || []}
-                        displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
-                        valueKey="id"
-                      />
-                    </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4 w-full">
+                    <MultiCheckboxGroup
+                      form={form}
+                      name="category"
+                      // label={t('components.table.fields.category')}
+                      options={categories || []}
+                      displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
+                      valueKey="id"
+                    />
                   </div>
                 </div>
               </div>
@@ -1072,7 +1051,7 @@ export default function CreateOfferForm(props: any) {
                                   onCheckedChange={(checked) => field.onChange(checked === true)}
                                 />
                               </FormControl>
-                              <FormLabel className="!m-0">{t('components.table.fields.round_trip')}</FormLabel>
+                              <FormLabel className="!m-0 text-md">{t('components.table.fields.round_trip')}</FormLabel>
                             </FormItem>
                           )}
                         />
@@ -1082,7 +1061,7 @@ export default function CreateOfferForm(props: any) {
                 </>
               )}
               {/* status of the offer refundable or non-refundable */}
-              <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
+              <div className="flex items-center gap-2 my-4 border-b border-[#E4E7EC] py-4">
                 <div>
                   <Checkbox
                     id='isRefund'
@@ -1098,10 +1077,11 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <label htmlFor='isRefund' className="!m-0">{t('components.table.fields.is_refundable')}</label>
               </div>
+              {/* destination */}
               {form.watch('offerType') && (
-                <div className="">
+                <div className="border-b border-[#E4E7EC] pb-4">
                   <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                    className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.travel_destination')}
                   </div>
@@ -1135,10 +1115,11 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
+              {/* travel date */}
               {form.watch('offerType') && (
-                <div>
+                <div className=' border-b border-[#E4E7EC] pb-4'>
                   <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                    className="my-4 text-base font-bold leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.travel_date')}
                   </div>
@@ -1169,19 +1150,15 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
 
-              <div>
+              <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.images')}
                 </div>
-                <div className="mb-4 flex w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                  </svg>
-                  Formats: PNG, JPG, JPEG • Max size: 2MB
+                <div className="mb-4 flex gap-2 w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                  <TriangleAlert size={16} />
+                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 2MB
                 </div>
                 <ImageUploadSection
                   images={images}
@@ -1264,8 +1241,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
-              <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
+            <div className="flex items-center justify-end border-b border-[#F2F4F7] px-6  py-3">
               <Button
                 type="submit"
                 variant="default"
