@@ -44,14 +44,12 @@ interface Meta {
 }
 
 interface DataTableProps<TData, TValue> {
-  SearchAction?: ({
-    search,
-    fromDate,
-    toDate,
-  }: {
+  pageName?: string;
+  SearchAction?: (params: {
     search: string;
-    fromDate: Date | undefined;
-    toDate: Date | undefined;
+    fromDate: Date | null;
+    toDate: Date | null;
+    id: string;
   }) => void;
   columns: ColumnDef<TData, TValue>[];
   dateFilter: boolean;
@@ -66,8 +64,8 @@ interface DataTableProps<TData, TValue> {
   meta?: Meta;
   onNextPage: () => void;
   onPreviousPage: () => void;
-  FiltersComponent?: React.ReactNode; // New prop for custom filters
-  hideSearch?: boolean; // New prop to hide search input for PDF export
+  FiltersComponent?: React.ReactNode;
+  hideSearch?: boolean;
 }
 
 export default function BaseTable<TData, TValue>({
@@ -80,6 +78,7 @@ export default function BaseTable<TData, TValue>({
   SearchAction,
   fetching,
   loading,
+  pageName = "",
   meta = {
     page: 1,
     pageCount: 1,
@@ -92,11 +91,11 @@ export default function BaseTable<TData, TValue>({
   hideSearch = false,
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [id, setId] = useState("");
   const [hasInitialData, setHasInitialData] = useState(false);
   const pathname = usePathname();
 
-  // Check if current route is dashboard
-  const isDashboardRoute = pathname.includes('/dashboard');
+  const isDashboardRoute = pathname.includes("/dashboard");
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -112,7 +111,6 @@ export default function BaseTable<TData, TValue>({
     name: any,
     range: { startDate: Date | undefined; endDate: Date | undefined }
   ) => {
-    console.log(name);
     setDateRange(range);
     setIsDateRangeSet(true);
   };
@@ -123,10 +121,12 @@ export default function BaseTable<TData, TValue>({
     search: string;
     fromDate: Date | any;
     toDate: Date | any;
+    id: string;
   }>({
     search: "",
     fromDate: null,
     toDate: null,
+    id: "",
   });
 
   const handleSortingChange = (
@@ -134,7 +134,6 @@ export default function BaseTable<TData, TValue>({
   ) => {
     if (onSortingChange) {
       const safeSorting = sorting ?? [];
-
       onSortingChange(
         typeof updaterOrValue === "function"
           ? updaterOrValue(safeSorting)
@@ -163,20 +162,24 @@ export default function BaseTable<TData, TValue>({
       (lastSearchParams.current.fromDate?.getTime() || null) ||
       (dateRange.endDate?.getTime() || null) !==
       (lastSearchParams.current.toDate?.getTime() || null);
+    const hasIdChanged = id !== lastSearchParams.current.id;
 
-    if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged)) {
+    if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged || hasIdChanged)) {
       SearchAction({
-        search: debouncedSearchTerm,
-        fromDate: dateRange.startDate,
-        toDate: dateRange.endDate,
+        search: id ? "" : debouncedSearchTerm,
+        fromDate: dateRange.startDate ?? null,
+        toDate: dateRange.endDate ?? null,
+        id,
       });
+
       lastSearchParams.current = {
-        search: debouncedSearchTerm,
-        fromDate: dateRange.startDate,
-        toDate: dateRange.endDate,
+        search: id ? "" : debouncedSearchTerm,
+        fromDate: dateRange.startDate ?? null,
+        toDate: dateRange.endDate ?? null,
+        id,
       };
     }
-  }, [debouncedSearchTerm, dateRange, SearchAction]);
+  }, [debouncedSearchTerm, dateRange, id, SearchAction]);
 
   useEffect(() => {
     if (data.length > 0 && !hasInitialData) {
@@ -189,41 +192,62 @@ export default function BaseTable<TData, TValue>({
   const clearDateFilter = () => {
     setDateRange({ startDate: undefined, endDate: undefined });
     setIsDateRangeSet(false);
-
     if (SearchAction) {
       SearchAction({
         search: debouncedSearchTerm,
-        fromDate: undefined,
-        toDate: undefined,
+        fromDate: null,
+        toDate: null,
+        id,
       });
     }
   };
+
+
+
 
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
         <div className="flex w-full items-center justify-between">
           {SearchAction && hasInitialData && !hideSearch && (
-            <form action="" className="w-full min-w-[200px] lg:w-1/3">
+            <div className="flex w-full gap-2 lg:w-1/3">
               <Input
                 name="search"
                 placeholder={t("common.buttons.search_with_name_id")}
                 Icon={Search}
-                IconClassName="ltr:left-4 rtl:right-4   flex items-center justify-center h-full top-0 bottom-0"
+                IconClassName="ltr:left-4 rtl:right-4 flex items-center justify-center h-full top-0 bottom-0"
                 className="ltr:pl-10 rtl:pr-10"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={searchTerm ?? id}
+                onChange={(e) => {
+                  const value = e.target.value.trim();
+                  const mongoIdRegex = /^[0-9a-fA-F]{24}$/;
+
+                  // Always update visible text
+                  setSearchTerm(value);
+
+                  if (mongoIdRegex.test(value)) {
+                    // Automatically detect and set as ID
+                    setId(value);
+                  } else {
+                    setId(""); // clear ID if it’s not a MongoID
+                  }
+                }}
+
               />
-            </form>
+
+            </div>
           )}
 
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
           {dateFilter && hasInitialData && (
-            <div className={isDashboardRoute
-              ? "flex w-full justify-end gap-3 lg:w-2/3"
-              : "flex w-full justify-end gap-3 lg:w-1/3"
-            }>
+            <div
+              className={
+                isDashboardRoute
+                  ? "flex w-full justify-end gap-3 lg:w-2/3"
+                  : "flex w-full justify-end gap-3 lg:w-1/3"
+              }
+            >
               {isDateRangeSet && (
                 <Button
                   variant="outline"
@@ -246,17 +270,22 @@ export default function BaseTable<TData, TValue>({
       </div>
 
       {loading && <Spinner />}
+
+      {!loading && data.length === 0 && (
+        <div className="flex h-10 w-full items-center justify-center">
+          <p className="text-gray-500">{t("components.table.emptyMessage")}</p>
+        </div>
+      )}
       {!loading && data.length > 0 && (
         <div className="w-full overflow-x-auto rounded-2xl border border-[#E4E7EC]">
           <Table className="w-full">
-            {/* Table Header */}
             <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="cursor-pointer select-none px-2 xl:px-4 py-1 pxl:y-3 text-left text-xs xl:text-sm font-medium text-gray-700 rtl:text-right"
+                      className="cursor-pointer select-none px-2 xl:px-4 py-1 text-left text-xs xl:text-sm font-medium text-gray-700 rtl:text-right"
                       onClick={() =>
                         header.column.toggleSorting(
                           header.column.getIsSorted() === "asc"
@@ -284,22 +313,12 @@ export default function BaseTable<TData, TValue>({
               ))}
             </TableHeader>
 
-            {/* Table Body */}
             <TableBody>
               {fetching && (
-                <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90"></div>
+                <div className="pointer-events-none absolute inset-0 z-40 flex animate-pulse items-center justify-center bg-white/90" />
               )}
 
-              {loading ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="xl:py-4 py-2 text-center text-gray-500"
-                  >
-                    Loading...
-                  </TableCell>
-                </TableRow>
-              ) : table.getRowModel().rows?.length ? (
+              {table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row, rowIndex) => (
                   <TableRow
                     key={row.id}
@@ -331,12 +350,6 @@ export default function BaseTable<TData, TValue>({
               )}
             </TableBody>
           </Table>
-        </div>
-      )}
-
-      {!loading && data.length === 0 && (
-        <div className="flex h-10 w-full items-center justify-center">
-          <p className="text-gray-500">{t("components.table.emptyMessage")}</p>
         </div>
       )}
 

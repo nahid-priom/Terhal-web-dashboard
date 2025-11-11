@@ -1,4 +1,4 @@
-import type { LocalePrefix } from 'node_modules/next-intl/dist/types/src/routing/types';
+import type { LocalePrefix } from 'next-intl/routing';
 
 // ============================================================================
 // TYPES
@@ -25,10 +25,12 @@ interface AppConfigType {
  */
 const validateEnvironment = (): void => {
   const requiredEnvVars = ['NEXT_PUBLIC_API_URL'] as const;
-  
+
   for (const envVar of requiredEnvVars) {
     if (!process.env[envVar]) {
-      throw new Error(`Missing required environment variable: ${envVar}`);
+      console.warn(
+        `Warning: Missing required environment variable: ${envVar}. Using fallback value instead.`
+      );
     }
   }
 };
@@ -39,16 +41,19 @@ const validateEnvironment = (): void => {
 
 const localePrefix: LocalePrefix = 'always';
 
+// ✅ Fallback base URL if not defined in environment
+const fallbackBaseURL = 'https://develop-api.terhal.app';
+
 /**
  * Application configuration object
  * Contains all app-wide settings and constants
  */
 export const AppConfig: AppConfigType = {
   name: 'Nextjs Starter',
-  locales: ['en', 'ar'] as const,
+  locales: ['en', 'ar'],
   defaultLocale: 'en',
   localePrefix,
-  baseURL: process.env.NEXT_PUBLIC_API_URL!,
+  baseURL: process.env.NEXT_PUBLIC_API_URL || fallbackBaseURL,
   requestTimeOut: 30000, // 30 seconds
 };
 
@@ -61,9 +66,12 @@ if (process.env.NODE_ENV === 'development') {
   try {
     validateEnvironment();
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
     console.warn('Environment validation failed:', errorMessage);
-    console.warn('Please set up your .env.local file with required environment variables');
+    console.warn(
+      'Please set up your .env.local file with required environment variables'
+    );
   }
 }
 

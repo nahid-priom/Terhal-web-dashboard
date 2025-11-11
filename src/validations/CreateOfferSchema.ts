@@ -16,6 +16,8 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
     note: Yup.string().optional(),
+    images: Yup.array().of(Yup.object()).optional(),
+    videos: Yup.array().of(Yup.object()).optional(),
   // .required(v('validationMessages.noteIsRequired'))
   // .max(500, v('validationMessages.noteMaxLength')),
     quantity: Yup.number()
@@ -139,7 +141,8 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         }),
 
         //  Room (moved here inside hotel)
-        room: Yup.object().optional(),
+        room: Yup.array().of(Yup.object()).optional(),
+        // rooms: Yup.array().of(Yup.object()).optional(),
 
         //  Rooms available in the offer
         availableRoomTypes: Yup.array()

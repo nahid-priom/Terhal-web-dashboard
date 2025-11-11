@@ -26,6 +26,9 @@ import { Form } from "../common/form";
 import { Label } from "../common/label";
 import { Departure, Plus, Return } from "../icons";
 import CustomDatePicker from "@/components/common/dateRangePicker";
+import MultiCheckboxGroup from "../common/MultiCheckboxGroup";
+import { useCategories } from "../hooks/categories/useCategories";
+import { toUTCDate } from "@/utils/date";
 
 export default function CreateResponse({
   requestId,
@@ -52,7 +55,8 @@ export default function CreateResponse({
   const router = useRouter();
   const { toast } = useToast();
   const t = useTranslations("translations");
-
+  const [selectedRooms, setSelectedRooms] = useState<any[]>([]);
+  const { getCategories, categories } = useCategories();
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
@@ -101,7 +105,7 @@ export default function CreateResponse({
     const { offerType, roundTrip } = request || {};
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRoom = servicesIncluded.hotel?.room;
+    const hotelRooms = servicesIncluded.hotel?.rooms || [];
     const flights = servicesIncluded.flights || [];
     const expireDuration = form.getValues('expireDuration');
 
@@ -124,17 +128,7 @@ export default function CreateResponse({
         return false;
       }
 
-      if (!hotelRoom) {
-        toast({
-          variant: "error",
-          description: "Please select a room for the hotel",
-        });
-        // Clear hotel selection
-        form.setValue('servicesIncluded.hotel.data', undefined);
-        form.setValue('servicesIncluded.hotel.room', undefined);
-        setSelectedHotel(null);
-        return false;
-      }
+
 
       // Hotel-only offers should not have flight data
       if (flights && flights.length > 0) {
@@ -199,17 +193,18 @@ export default function CreateResponse({
       }
 
       // Validate hotel room exists
-      if (!hotelRoom) {
+      if (!hotelRooms.length) {
         toast({
           variant: "error",
-          description: "Please select a room for the hotel",
+          description: "Please select at least one room for the hotel",
         });
-        // Clear hotel selection
-        form.setValue('servicesIncluded.hotel.data', undefined);
-        form.setValue('servicesIncluded.hotel.room', undefined);
+        form.setValue("servicesIncluded.hotel.data", undefined);
+        form.setValue("servicesIncluded.hotel.rooms", []);
         setSelectedHotel(null);
         return false;
       }
+
+
 
       // Validate return flight for round trips in full packages only
       if (roundTrip && !flights[1]) {
@@ -224,14 +219,119 @@ export default function CreateResponse({
     return true;
   };
 
+  // const onSubmit = async (data: any) => {
+  //   // Run additional validations
+  //   if (!validateBeforeSubmit()) {
+  //     return;
+  //   }
+
+  //   const { from, to, startDate, endDate, offerType } = request || {};
+  //   const { description, expireDuration, totalPrice, servicesIncluded } = data;
+
+  //   const payload: ICreateOffer = {
+  //     name: "offer",
+  //     from: from?.id ?? "",
+  //     to: to?.id ?? "",
+  //     startDate:
+  //       request?.dateOption === "MONTH_DURATION"
+  //         ? form.getValues("startDate")
+  //         : startDate,
+  //     endDate:
+  //       request?.dateOption === "MONTH_DURATION"
+  //         ? form.getValues("endDate")
+  //         : endDate,
+  //     expireDuration: Number(expireDuration) ?? {},
+  //     totalPrice: Number(totalPrice) ?? {},
+  //     description: description ?? "",
+  //     price: {
+  //       adult: Number(totalPrice) ?? {},
+  //       children: Number(totalPrice) ?? {},
+  //       infant: Number(totalPrice) ?? {},
+  //     },
+  //     quantity:
+  //       (request?.travelers?.adult || 0) +
+  //       (request?.travelers?.children || 0) +
+  //       (request?.travelers?.infant || 0),
+  //     offerType,
+  //     servicesIncluded: {
+  //       ...servicesIncluded,
+  //       hotel: servicesIncluded.hotel ? {
+  //         data: servicesIncluded.hotel?.data,
+  //         rooms: servicesIncluded.hotel?.rooms
+  //       } : undefined,
+  //       flights: servicesIncluded.flights || [],
+  //     },
+  //     images: [],
+  //     status: "active",
+  //     request: requestId,
+  //   };
+
+  //   // Clean up services included based on offerType
+  //   if (offerType === "flightOnly") {
+  //     delete payload.servicesIncluded.hotel;
+  //   } else if (offerType === "hotelOnly") {
+  //     delete payload.servicesIncluded.flights;
+  //     delete payload.from;
+  //   }
+
+  //   if (payload.price) {
+  //     delete (payload.price as Partial<typeof payload.price>).adult;
+  //     delete (payload.price as Partial<typeof payload.price>).children;
+  //     delete (payload.price as Partial<typeof payload.price>).infant;
+
+  //     // Check if price object is now empty
+  //     if (Object.keys(payload.price).length === 0) {
+  //       (payload as Partial<typeof payload>).price = undefined;
+  //     }
+  //   }
+
+  //   try {
+  //     await createOffer.mutateAsync(payload);
+  //     router.push(`/${locale}/panel/requests/${requestId}`);
+  //     // toast({
+  //     //   variant: "success",
+  //     //   description: "Response created successfully!",
+  //     // });
+  //   } catch (error: any) {
+  //     console.error("Error creating Response:", error);
+  //     toast({
+  //       variant: "error",
+  //       description:
+  //         error?.response?.data?.errors?.[0] ||
+  //         error?.message ||
+  //         "Something went wrong while creating the Response.",
+  //     });
+  //   }
+  // };
   const onSubmit = async (data: any) => {
-    // Run additional validations
-    if (!validateBeforeSubmit()) {
-      return;
-    }
+    if (!validateBeforeSubmit()) return;
 
     const { from, to, startDate, endDate, offerType } = request || {};
     const { description, expireDuration, totalPrice, servicesIncluded } = data;
+
+    const hasHotel = servicesIncluded?.hotel?.data;
+    const selectedRooms = servicesIncluded?.hotel?.rooms || [];
+
+    if ((offerType === 'hotelOnly' || offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
+      toast({
+        variant: 'error',
+        description: 'Please select at least one hotel room before proceeding.',
+      });
+      setSelectedHotel(null);
+      return;
+    }
+
+    // Handle available room types and counts
+    if (selectedRooms.length > 0) {
+      const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
+      const roomAvailability = selectedRooms.reduce((acc: Record<string, number>, room: any) => {
+        acc[room.type || room.roomName] = room.count || 1;
+        return acc;
+      }, {});
+
+      servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+      servicesIncluded.hotel.roomAvailability = roomAvailability;
+    }
 
     const payload: ICreateOffer = {
       name: "offer",
@@ -261,17 +361,26 @@ export default function CreateResponse({
       servicesIncluded: {
         ...servicesIncluded,
         hotel: servicesIncluded.hotel ? {
-          data: servicesIncluded.hotel?.data,
-          room: servicesIncluded.hotel?.room
+          data: servicesIncluded.hotel.data,
+          room: selectedRooms,
+          availableRoomTypes: servicesIncluded.hotel.availableRoomTypes,
+          roomAvailability: servicesIncluded.hotel.roomAvailability
         } : undefined,
         flights: servicesIncluded.flights || [],
       },
       images: [],
       status: "active",
       request: requestId,
+      isRefundable: data.isRefundable || false
     };
+    //  تجهيز الفئات والصور
+    if (Array.isArray(data.category)) {
+      payload.category = data.category
+        .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
+        .filter(Boolean);
+    }
 
-    // Clean up services included based on offerType
+    // Remove unnecessary data
     if (offerType === "flightOnly") {
       delete payload.servicesIncluded.hotel;
     } else if (offerType === "hotelOnly") {
@@ -279,24 +388,13 @@ export default function CreateResponse({
       delete payload.from;
     }
 
-    if (payload.price) {
-      delete (payload.price as Partial<typeof payload.price>).adult;
-      delete (payload.price as Partial<typeof payload.price>).children;
-      delete (payload.price as Partial<typeof payload.price>).infant;
-
-      // Check if price object is now empty
-      if (Object.keys(payload.price).length === 0) {
-        (payload as Partial<typeof payload>).price = undefined;
-      }
-    }
-
     try {
       await createOffer.mutateAsync(payload);
       router.push(`/${locale}/panel/requests/${requestId}`);
-      // toast({
-      //   variant: "success",
-      //   description: "Response created successfully!",
-      // });
+      toast({
+        variant: "success",
+        description: "Response created successfully!",
+      });
     } catch (error: any) {
       console.error("Error creating Response:", error);
       toast({
@@ -393,7 +491,11 @@ export default function CreateResponse({
       adults: totalPassengers, // Use the total passengers count
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
       console.error("Error fetching flights:", error);
@@ -433,7 +535,11 @@ export default function CreateResponse({
       adults: totalPassengers, // Use the total passengers count
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getReturnFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
       console.error("Error fetching flights:", error);
@@ -485,8 +591,8 @@ export default function CreateResponse({
         initialStartDate.getDate() + request.durationInDays - 1
       );
 
-      form.setValue("startDate", initialStartDate);
-      form.setValue("endDate", initialEndDate);
+      form.setValue("startDate", toUTCDate(initialStartDate));
+      form.setValue("endDate", toUTCDate(initialEndDate));
     }
   }, [isReady, request, form]);
 
@@ -600,22 +706,39 @@ export default function CreateResponse({
       return [];
     }
   };
-
   const handleHotelSelection = (hotel: any) => {
     if (!hotel) return;
 
-    // Store the hotel in component state
     setSelectedHotel(hotel);
+    form.setValue("servicesIncluded.hotel.data", hotel.id);
 
-    // Store the hotel ID in the form
-    form.setValue('servicesIncluded.hotel.data', hotel.id);
+    // Handle multi-room selection
+    const rooms = hotel.rooms || hotel.room || [];
 
-    // Store complete room details if available
-    if (hotel.room) {
-      // Use type assertion to bypass TypeScript errors
-      (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
+    if (Array.isArray(rooms)) {
+      setSelectedRooms(rooms);
+      form.setValue("servicesIncluded.hotel.rooms", rooms);
+    } else if (rooms && typeof rooms === "object") {
+      setSelectedRooms([rooms]);
+      form.setValue("servicesIncluded.hotel.rooms", [rooms]);
     }
   };
+
+  // const handleHotelSelection = (hotel: any) => {
+  //   if (!hotel) return;
+
+  //   // Store the hotel in component state
+  //   setSelectedHotel(hotel);
+
+  //   // Store the hotel ID in the form
+  //   form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+  //   // Store complete room details if available
+  //   if (hotel.room) {
+  //     // Use type assertion to bypass TypeScript errors
+  //     (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
+  //   }
+  // };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -677,7 +800,44 @@ export default function CreateResponse({
                   </>
                 )}
               </div>
-
+              <div className='my-4  pb-4 '>
+                <div
+                  className="text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.category')}
+                </div>
+                <div className="w-full border-b border-[#E4E7EC]">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/2">
+                      <MultiCheckboxGroup
+                        form={form}
+                        name="category"
+                        // label={t('components.table.fields.category')}
+                        options={categories || []}
+                        displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
+                        valueKey="id"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* status of the offer refundable or non-refundable */}
+              <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
+                <div>
+                  <Checkbox
+                    id='isRefund'
+                    checked={!!Boolean(form.watch('isRefundable'))}
+                    onCheckedChange={(checked) => {
+                      form.setValue('isRefundable', Boolean(checked), {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                        shouldTouch: true,
+                      })
+                    }}
+                  />
+                </div>
+                <label htmlFor='isRefund' className="!m-0">{t('components.table.fields.is_refundable')}</label>
+              </div>
               {(request?.offerType === "fullPackage" ||
                 request?.offerType === "hotelOnly") && (
                   <div>

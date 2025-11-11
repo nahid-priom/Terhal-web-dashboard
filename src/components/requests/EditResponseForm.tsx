@@ -123,7 +123,7 @@ export default function EditResponseForm({
         })),
         hotel: {
           data: offer?.servicesIncluded?.hotel?.data?.id,
-          room: offer?.servicesIncluded?.hotel?.room,
+          rooms: offer?.servicesIncluded?.hotel?.rooms,
         },
       },
     },
@@ -148,7 +148,7 @@ export default function EditResponseForm({
         // For initial render, set selectedHotel directly from offer data
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded.hotel.room
+          room: offer.servicesIncluded.hotel.rooms
         });
       }
 
@@ -215,7 +215,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.room,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.rooms,
             },
           },
         });
@@ -228,6 +228,7 @@ export default function EditResponseForm({
     const from = offer?.from.code;
     const to = offer?.to.code;
     const startDate = offer?.startDate;
+    const endDate = offer?.endDate;
 
     // Calculate total passengers by summing adults, children, and infants
     const adultCount = request?.travelers?.adult ?? 0;
@@ -276,7 +277,11 @@ export default function EditResponseForm({
     // Construct API query params
     params = new URLSearchParams(params);
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getFlights(params.toString());
     } catch (error: any) {
       console.error("Error fetching flights:", error);
@@ -432,7 +437,7 @@ export default function EditResponseForm({
             airline: segment?.airline?.id || "",
             luggageKG: updatedFlight?.luggage || 0,
             pieces:
-              typeof updatedFlight?.pieces === 'number' && updatedFlight.pieces > 0
+              (typeof updatedFlight?.pieces === 'number')
                 ? updatedFlight.pieces
                 : (typeof segment?.pieces === 'number')
                   ? segment.pieces
@@ -460,7 +465,7 @@ export default function EditResponseForm({
           segments: mapSegments(updatedFlight?.segments || []),
           class: updatedFlight?.class || 'economy',
           luggage: updatedFlight?.luggage || 0,
-          pieces: typeof updatedFlight?.pieces === 'number'
+          pieces: (typeof updatedFlight?.pieces === 'number')
             ? updatedFlight.pieces
             : (updatedFlight?.segments?.[0]?.pieces || 0),
         };
@@ -499,15 +504,15 @@ export default function EditResponseForm({
     // Clear previous hotel data
     setSelectedHotel(null);
     form.setValue('servicesIncluded.hotel.data', undefined);
-    form.setValue('servicesIncluded.hotel.room', undefined);
+    form.setValue('servicesIncluded.hotel.rooms', undefined);
 
     // Set new hotel data
     setSelectedHotel(hotel);
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
     // Set room data if it exists
-    if (hotel.room) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    if (hotel.rooms) {
+      form.setValue('servicesIncluded.hotel.rooms', hotel.room);
     }
   };
 
@@ -516,7 +521,7 @@ export default function EditResponseForm({
     const offerType = form.getValues('offerType');
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRoom = servicesIncluded.hotel?.room;
+    const hotelRooms = servicesIncluded.hotel?.rooms;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
     const expireDuration = form.getValues('expireDuration');
@@ -540,13 +545,15 @@ export default function EditResponseForm({
         return false;
       }
 
-      if (!hotelRoom) {
+      if (!hotelRooms?.length) {
         toast({
           variant: "error",
-          description: "Please select a room for the hotel",
+          description: "Please select at least one room for the hotel",
         });
+
         return false;
       }
+
     }
 
     // Flight validation for flight-only
@@ -628,6 +635,10 @@ export default function EditResponseForm({
       const updatedServicesIncluded = {
         ...servicesIncluded,
         flights: servicesIncluded?.flights?.map((f: any) => f.id),
+        hotel: {
+          ...servicesIncluded.hotel,
+          room: data?.servicesIncluded?.hotel?.rooms
+        }
       };
 
       const { ...rest } = {

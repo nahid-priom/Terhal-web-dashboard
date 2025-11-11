@@ -33,13 +33,32 @@ export default function useNotificationColumns({ locale }: UseNotificationColumn
         enableSorting: false,
         cell: ({ row }) => {
           const type = row.original.type;
-          return t("components.table.types." + type.toLowerCase() as "components.table.types.new_invoice" | "components.table.types.new_request");
+          return t("components.table.types." + type.toLowerCase() as "components.table.types.new_invoice" | "components.table.types.new_request" | "components.table.types.new_message");
         },
       },
       {
         accessorKey: "message",
         header: t("components.table.fields.message"),
         enableSorting: false,
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("components.table.fields.created_at"),
+        enableSorting: false,
+        cell: ({ row }) => {
+          const createdAt = row.original.createdAt;
+          if (!createdAt) return "-";
+
+          const date = new Date(createdAt);
+          return date.toLocaleString(locale, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+        },
       },
       {
         accessorKey: "status",

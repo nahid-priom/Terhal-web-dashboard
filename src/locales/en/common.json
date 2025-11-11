@@ -16,6 +16,7 @@
       "buttons": {
         "save": "Save",
         "cancel": "Cancel",
+        "confirm_offer":"Confirm Offer",
         "delete": "Delete",
         "create": "Create",
         "update": "Update",
@@ -68,6 +69,7 @@
         "change_password": "Change Password",
         "exporting": "Exporting...",
         "export_pdf": "Export PDF",
+        "preview": "Preview",
         "countries":"Countries",
         "select_country":"Select Country"
       },
@@ -717,7 +719,8 @@
         },
         "types": {
           "new_invoice": "New Invoice",
-          "new_request": "New Request"
+          "new_request": "New Request",
+          "new_message": "New Message"
         }
       },
       "form": {
@@ -761,9 +764,9 @@
        "noteIsRequired": "Note is required",
   "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",
+      "agencyCodeIsRequired":"Agency code is required",
       "start_date_must_be_before_end_date": "Start date must be before end date",
       "nameIsRequired": "Name is required",
-      "nameArIsRequired": "Arabic name is required",
       "emailIsRequired": "Email is required",
       "messageIsRequired": "Message is required",
       "priceForAdultIsRequired": "Price for adult is required",

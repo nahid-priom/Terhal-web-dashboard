@@ -6,6 +6,7 @@ import { Spinner } from '@/components/common/loading';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { Input } from '@/components/common/input';
+import { X } from 'lucide-react';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -40,6 +41,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
   const [pieces, setPieces] = useState<number | null>(0);
+  const [refresh, setRefresh] = useState(false);
+
   const t = useTranslations('translations');
 
   // Update state when initial values change
@@ -50,6 +53,11 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     }
     setClassess(initialClass);
   }, [initialSelectedFlight, initialClass]);
+
+
+  useEffect(() => {
+    console.log({ selectedFlight })
+  }, [refresh])
 
   // Clear selected flight when drawer is closed
   useEffect(() => {
@@ -106,10 +114,10 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       }),
     );
 
-    // If there's a selected flight, ensure it's not duplicated in the list
-    if (selectedFlight) {
-      filtered = filtered.filter(flight => flight.id !== selectedFlight.id);
-    }
+    // // If there's a selected flight, ensure it's not duplicated in the list
+    // if (selectedFlight) {
+    //   filtered = filtered.filter(flight => flight?.id !== selectedFlight?.id);
+    // }
 
     return filtered;
   }, [flights, airlineCode, hour, selectedFlight]);
@@ -154,18 +162,84 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
       >
         <div className="flex flex-col justify-between p-6">
-          {selectedFlight && (
-            <div className="mt-4 border-t pt-4">
-              <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div>
 
-              <div className="mb-4 bg-gray-50 p-4 rounded-lg">
+          <div>
+            {title && <div className="mb-4 text-lg font-medium">{title}</div>}
+            {!flightLoading && (
+              <div>
+                <div className="my-4 flex w-full gap-3">
+                  <div className="w-1/2 lg:w-4/5">
+                    <AirlineSelect
+                      airlines={uniqueAirlines}
+                      locale={locale}
+                      value={airlineCode}
+                      onChange={setAirlineCode}
+                    />
+                  </div>
+                  <div className="w-1/2 lg:w-1/5">
+                    <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="my-3">
+              {flightLoading
+                ? (
+                  <div className="relative">
+                    <Spinner />
+                  </div>
+                )
+                : (
+                  // <div className={filteredFlights.length > 0 ? 'h-[52vh] overflow-auto' : ''}>
+                  <div className={filteredFlights.length > 0 && selectedFlight ? 'h-[41vh] overflow-auto' : filteredFlights.length > 0 && !selectedFlight ? "h-[67vh] overflow-auto" : ''}>
+                    {filteredFlights.length > 0 ? (
+                      filteredFlights.map((flight: any) => {
+
+                        return (
+                          <AmadeusAirlineCard
+                            key={flight?.id}
+                            data={flight}
+                            locale={locale}
+                            isSelected={selectedFlight?.id === flight.id}
+                            onClick={() => {
+                              setSelectedFlight((prev: any) => prev?.id === flight.id ? null : flight);
+                            }}
+
+                          />
+                        )
+                      })
+                    ) : (
+                      <div className="flex h-[72vh] items-center justify-center text-center">
+                        <div className="text-lg font-medium text-gray-600">
+                          {t('components.table.fields.no_flight_found')}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+            </div>
+          </div>
+          {selectedFlight && (
+            <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
+              <div className='w-full flex justify-between items-center p-2'>
+                {/* <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div> */}
+                {/* <button
+                  onClick={() => {
+                    setSelectedFlight(null)
+                  }}
+                >
+                  <X />
+
+                </button> */}
+              </div>
+              {/* <div className="mb-4 bg-gray-50 p-4 rounded-lg">
                 <AmadeusAirlineCard
                   data={selectedFlight}
                   locale={locale}
                   isSelected={true}
                   onClick={() => { }}
                 />
-              </div>
+              </div> */}
 
               <div className="grid grid-cols-3 gap-4 mb-4">
                 <div>
@@ -226,56 +300,6 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
               </Button>
             </div>
           )}
-          <div>
-            {title && <div className="mb-4 text-lg font-medium">{title}</div>}
-            {!flightLoading && (
-              <div>
-                <div className="my-4 flex w-full gap-3">
-                  <div className="w-1/2 lg:w-4/5">
-                    <AirlineSelect
-                      airlines={uniqueAirlines}
-                      locale={locale}
-                      value={airlineCode}
-                      onChange={setAirlineCode}
-                    />
-                  </div>
-                  <div className="w-1/2 lg:w-1/5">
-                    <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
-                  </div>
-                </div>
-              </div>
-            )}
-            <div className="my-3">
-              {flightLoading
-                ? (
-                  <div className="relative">
-                    <Spinner />
-                  </div>
-                )
-                : (
-                  <div className={filteredFlights.length > 0 ? 'h-[72vh] overflow-auto' : ''}>
-                    {filteredFlights.length > 0 ? (
-                      filteredFlights.map((flight: any) => (
-                        <AmadeusAirlineCard
-                          key={flight?.id}
-                          data={flight}
-                          locale={locale}
-                          isSelected={selectedFlight?.id === flight.id}
-                          onClick={() => setSelectedFlight(flight)}
-                        />
-                      ))
-                    ) : (
-                      <div className="flex h-[72vh] items-center justify-center text-center">
-                        <div className="text-lg font-medium text-gray-600">
-                          {t('components.table.fields.no_flight_found')}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-            </div>
-          </div>
-
 
         </div>
       </div>
