@@ -2,10 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
-import { Buliding, Plus, Edit } from '@/components/icons';
+import { Buliding, Plus } from '@/components/icons';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { useTranslations } from 'next-intl';
+import { Edit } from 'lucide-react';
 
 const HotelDrawer = dynamic(() => import('@/components/offers/HotelDrawer'), {
     ssr: false,
@@ -180,7 +181,7 @@ export default function HotelSection({
                         {t('common.buttons.addHotel')}
                     </Button>
                 ) : (
-                    <Button type='button' onClick={() => setIsOpen(true)} className='bg-white hover:bg-[#5b8185] border hover:text-white'>
+                    <Button type='button' onClick={() => setIsOpen(true)} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
                         <Edit />
                     </Button>
                 )}
