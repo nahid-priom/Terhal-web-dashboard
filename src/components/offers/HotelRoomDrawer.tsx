@@ -111,38 +111,38 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
             {/* Drawer */}
             <div
-                className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+                className={`fixed top-3 rounded-lg py-4 ${position === 'left' ? 'left-2' : 'right-2'} w-[96%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-between p-6">
+                <div className="flex h-full flex-col justify-between p-4">
                     <div>
                         {title && <div className="mb-4 text-lg font-medium">{title}</div>}
 
                         {/* Hotel info */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             <div className="mb-2">
-                                <div className="text-sm text-gray-500">{t('components.table.fields.hotel')}</div>
-                                <div className="font-medium">{hotelName}</div>
+                                <div className="text-base font-medium">{t('components.table.fields.hotel')}</div>
+                                <div className="font-medium text-sm text-gray-400">{hotelName}</div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">{checkInDate}</div>
+                                    <div className="text-base font-medium">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkInDate}</div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">{checkOutDate}</div>
+                                    <div className="text-base font-medium">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkOutDate}</div>
                                 </div>
                             </div>
                         </div>
 
                         {/* Rooms list */}
-                        <div className="mb-6">
+                        <div className="mb-3">
                             <h3 className="mb-3 text-base font-medium">
                                 {t('components.table.fields.available_rooms')}
                             </h3>
 
                             {isLoading ? (
-                                <div className="flex h-32 items-center justify-center">
+                                <div className="flex h-[70vh]  items-center justify-center">
                                     <Spinner />
                                 </div>
                             ) : error ? (
@@ -166,7 +166,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                     </button>
                                 </div>
                             ) : (
-                                <div className="h-[50vh] overflow-auto space-y-4">
+                                <div className="h-[70vh] overflow-auto space-y-4 p-3 rounded-lg shadow-md border">
                                     {roomsData.rooms.map((room, index) => {
                                         const isSelected = selectedRooms.some(
                                             (r) => getRoomKey(r) === getRoomKey(room)
@@ -176,18 +176,18 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                             <div
                                                 key={room.roomName}
                                                 className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${isSelected
-                                                    ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
+                                                    ? 'border-[#5E9EA6] bg-[#ebf9fa] shadow-lg'
                                                     : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                     }`}
                                                 onClick={() => handleRoomClick(room)}
                                             >
                                                 <div className="flex flex-col gap-3 sm:flex-row">
-                                                    <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3">
+                                                    <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-start items-end gap-2 p-3">
                                                         {room.photos?.length > 0 ? (
                                                             <img
                                                                 src={room.photos[0]?.url || ''}
                                                                 alt={room.roomName}
-                                                                className="h-full w-full object-cover"
+                                                                className="h-full w-full object-cover rounded-lg"
                                                             />
                                                         ) : (
                                                             <div className="flex h-full w-full items-center justify-center bg-gray-100">
@@ -272,7 +272,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                         </div>
 
                         {/* Buttons */}
-                        <div className="mt-4 flex gap-4">
+                        <div className="my-2 flex gap-4 h-[10vh]">
                             <Button
                                 type="button"
                                 className="w-1/2"
