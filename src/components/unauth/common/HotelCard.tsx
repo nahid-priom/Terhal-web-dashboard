@@ -231,7 +231,7 @@ export default function HotelCard({
                       <Button
                         onClick={() => setShowFacilities(!showFacilities)}
                         type="button"
-                        className="mt-2 text-sm font-medium hover:underline"
+                        className="mt-2 text-sm font-medium bg-[#96d9e1] hover:underline hover:bg-[#a0dce4]/70"
                       >
                         {showFacilities
                           ? t('components.table.fields.show_less')
@@ -262,7 +262,7 @@ export default function HotelCard({
                       <Button
                         onClick={() => setShowRoomPhotos(!showRoomPhotos)}
                         type="button"
-                        className="mt-2 text-sm font-medium hover:underline"
+                        className="mt-2 text-sm font-medium hover:underline bg-[#96d9e1] hover:bg-[#a0dce4]/70"
                       >
                         {showRoomPhotos
                           ? t('components.table.fields.show_less')

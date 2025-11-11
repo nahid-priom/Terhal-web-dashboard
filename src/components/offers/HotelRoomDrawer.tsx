@@ -181,8 +181,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     }`}
                                                 onClick={() => handleRoomClick(room)}
                                             >
-                                                <div className="flex flex-col gap-3 sm:flex-row">
-                                                    <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-start items-end gap-2 p-3">
+                                                <div className="flex flex-col sm:flex-row justify-center items-start gap-2 p-3">
+                                                    <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-center">
                                                         {room.photos?.length > 0 ? (
                                                             <img
                                                                 src={room.photos[0]?.url || ''}
@@ -199,7 +199,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     </div>
 
                                                     <div className="flex-1 p-3 sm:p-0">
-                                                        <h4 className="mb-2 text-base font-medium text-[#1A1A1E]">
+                                                        <h4 className="text-base font-medium text-[#1A1A1E]">
                                                             {room.roomName}
                                                         </h4>
 

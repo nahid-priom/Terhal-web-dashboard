@@ -174,15 +174,15 @@ export default function HotelSection({
                     <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
                 </div>
 
-                {!selectedHotel || !selectedHotel.room ? (
+                {!selectedHotel || !selectedHotel.rooms?.length ? (
                     <Button type="button" onClick={() => setIsOpen(true)}>
                         <Plus />
                         {t('common.buttons.addHotel')}
                     </Button>
                 ) : (
-                    <div onClick={() => setIsOpen(true)}>
+                    <Button type='button' onClick={() => setIsOpen(true)} className='bg-white hover:bg-[#5b8185] border hover:text-white'>
                         <Edit />
-                    </div>
+                    </Button>
                 )}
             </div>
 

@@ -894,6 +894,7 @@ export default function CreateOfferForm(props: any) {
                         placeholder=" "
                         form={form}
                         name="price.adult"
+                        type='number'
                         locale={locale}
                         className='rtl:font-["GOTHAM"]'
                       />
@@ -903,6 +904,7 @@ export default function CreateOfferForm(props: any) {
                         label={t('components.table.fields.children_price')}
                         placeholder=" "
                         form={form}
+                        type='number'
                         name="price.children"
                         locale={locale}
                         className='rtl:font-["GOTHAM"]'
@@ -913,6 +915,7 @@ export default function CreateOfferForm(props: any) {
                         label={t('components.table.fields.infant_price')}
                         placeholder=" "
                         form={form}
+                        type='number'
                         name="price.infant"
                         locale={locale}
                         className='rtl:font-["GOTHAM"]'
