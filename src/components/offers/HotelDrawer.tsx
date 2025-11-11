@@ -436,21 +436,21 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             <div className="mb-2 flex justify-between">
                                 {fromCity && (
                                     <div>
-                                        <div className="text-sm text-gray-500">{t('components.table.fields.from')}</div>
-                                        <div className="font-medium">{fromCity}</div>
+                                        <div className="text-base font-medium">{t('components.table.fields.from')}</div>
+                                        <div className="font-medium text-sm text-gray-400">{fromCity}</div>
                                     </div>
                                 )}
                                 {toCity && (
                                     <div>
-                                        <div className="text-sm text-gray-500">{t('components.table.fields.to')}</div>
-                                        <div className="font-medium">{toCity}</div>
+                                        <div className="text-base font-medium">{t('components.table.fields.to')}</div>
+                                        <div className="font-medium text-sm text-gray-400">{toCity}</div>
                                     </div>
                                 )}
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">
+                                    <div className="text-base font-medium">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">
                                         {startDate ? (
                                             startDate instanceof Date && !isNaN(startDate.getTime())
                                                 ? startDate.toLocaleDateString()
@@ -461,8 +461,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">
+                                    <div className="text-base font-medium">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
                                                 ? endDate.toLocaleDateString()
@@ -544,10 +544,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[43vh] " : "h-[60vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""} p-3  rounded-lg`}>
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[43vh] " : "h-[60vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""} rounded-lg  shadow-md border p-3`}>
                                     {filteredHotels.length > 0 ? (
                                         <>
-                                            <div className="space-y-1 shadow-md border p-3">
+                                            <div className="space-y-1">
                                                 {filteredHotels.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}

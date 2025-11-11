@@ -120,17 +120,17 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                         {/* Hotel info */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             <div className="mb-2">
-                                <div className="text-sm text-gray-500">{t('components.table.fields.hotel')}</div>
-                                <div className="font-medium">{hotelName}</div>
+                                <div className="text-base font-medium">{t('components.table.fields.hotel')}</div>
+                                <div className="font-medium text-sm text-gray-400">{hotelName}</div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">{checkInDate}</div>
+                                    <div className="text-base font-medium">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkInDate}</div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">{checkOutDate}</div>
+                                    <div className="text-base font-medium">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkOutDate}</div>
                                 </div>
                             </div>
                         </div>

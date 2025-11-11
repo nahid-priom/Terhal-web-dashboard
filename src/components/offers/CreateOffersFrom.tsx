@@ -788,9 +788,22 @@ export default function CreateOfferForm(props: any) {
       returnAmadeusSearch();
     }
   }, [isReturnModalOpen]);
+  useEffect(() => {
+    if (isHotelModalOpen) {
+      // Disable body scroll
+      document.body.style.overflow = "hidden";
+    } else {
+      // Re-enable body scroll
+      document.body.style.overflow = "";
+    }
 
+    // Cleanup to avoid issues if the component unmounts
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isHotelModalOpen]);
   return (
-    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
+    <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
