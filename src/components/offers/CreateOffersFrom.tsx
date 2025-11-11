@@ -319,7 +319,7 @@ export default function CreateOfferForm(props: any) {
 
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
     if (!selectedFlight) { return; }
-
+    console.log({ selectedFlight })
     // Log flight data to inspect the structure
     console.log('Selected flight data:', selectedFlight);
 
@@ -565,11 +565,11 @@ export default function CreateOfferForm(props: any) {
 
     let waitingToast: { dismiss: () => void } | null = null;
     try {
-      // waitingToast = toast({
-      //   description: 'Searching flights... This may take up to 5 minutes.',
-      // });
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to few seconds',
+      });
       await getFlights(new URLSearchParams(params).toString());
-      // waitingToast?.dismiss();
+      waitingToast?.dismiss();
       toast({
         variant: 'success',
         description: 'flight fetched successfully',
@@ -577,7 +577,7 @@ export default function CreateOfferForm(props: any) {
     }
     catch (error) {
       console.error('Error fetching flights:', error);
-      // waitingToast?.dismiss();
+      waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
