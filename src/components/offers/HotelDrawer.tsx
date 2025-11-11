@@ -415,11 +415,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             />
             {/* Drawer Content */}
             <div
-                className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+                className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-start gap-3 p-6">
-                    <div className="h-[86vh] pb-4">
-                        <div className="mb-4 flex items-center justify-between">
+                <div className="flex h-full flex-col justify-start gap-4 p-5 overflow-scroll">
+                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[85vh]"}`}>
+                        <div className="mb-2 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
                                 onClick={() => onClose(false)}
@@ -476,8 +476,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         </div>
 
                         {/* Search and Hotel List Section */}
-                        <div className="mb-6">
-                            <div className="mb-4 flex items-center justify-between">
+                        <div className="mb-3">
+                            <div className="mb-3 flex items-center justify-between">
                                 <h3 className="text-base font-medium">{t("components.table.fields.hotels")}</h3>
                                 <button
                                     type="button"
@@ -544,15 +544,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] " : "h-[60vh]"} overflow-y-auto`}>
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[43vh] " : "h-[60vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""} p-3  rounded-lg`}>
                                     {filteredHotels.length > 0 ? (
                                         <>
-                                            <div className="space-y-1">
+                                            <div className="space-y-1 shadow-md border p-3">
                                                 {filteredHotels.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
                                                         className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
-                                                            ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
+                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8] shadow-lg'
                                                             : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                             }`}
                                                         onClick={() => {
@@ -560,11 +560,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                         }}
                                                     >
                                                         <div className="flex flex-col gap-3 sm:flex-row">
-                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative">
+                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
                                                                 <img
                                                                     src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
                                                                     alt={hotel.name}
-                                                                    className="h-full w-full object-cover"
+                                                                    className="h-full w-full object-cover rounded-lg"
                                                                 />
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">
@@ -636,7 +636,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                                             {/* Load More Button */}
                                             {handleSearch && filteredHotels.length >= 20 && (
-                                                <div className="mt-4 flex justify-center">
+                                                <div className="my-3 flex justify-center">
                                                     <Button
                                                         type="button"
                                                         variant="outline"
@@ -662,7 +662,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="py-3 h-[10vh] bg-white">
+                        <div className="h-fit bg-white">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"

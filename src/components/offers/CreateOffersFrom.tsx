@@ -1113,7 +1113,7 @@ export default function CreateOfferForm(props: any) {
               {form.watch('offerType') && (
                 <div className=' border-b border-[#E4E7EC] pb-4'>
                   <div
-                    className="my-4 text-base font-bold leading-6 text-[#1A1A1E]"
+                    className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.travel_date')}
                   </div>
