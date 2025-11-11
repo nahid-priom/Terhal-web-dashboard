@@ -565,11 +565,11 @@ export default function CreateOfferForm(props: any) {
 
     let waitingToast: { dismiss: () => void } | null = null;
     try {
-      waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
-      });
+      // waitingToast = toast({
+      //   description: 'Searching flights... This may take up to 5 minutes.',
+      // });
       await getFlights(new URLSearchParams(params).toString());
-      waitingToast?.dismiss();
+      // waitingToast?.dismiss();
       toast({
         variant: 'success',
         description: 'flight fetched successfully',
@@ -577,7 +577,7 @@ export default function CreateOfferForm(props: any) {
     }
     catch (error) {
       console.error('Error fetching flights:', error);
-      waitingToast?.dismiss();
+      // waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
@@ -789,7 +789,7 @@ export default function CreateOfferForm(props: any) {
     }
   }, [isReturnModalOpen]);
   useEffect(() => {
-    if (isHotelModalOpen) {
+    if (isHotelModalOpen || isDepartureModalOpen || isReturnModalOpen) {
       // Disable body scroll
       document.body.style.overflow = "hidden";
     } else {
@@ -801,7 +801,7 @@ export default function CreateOfferForm(props: any) {
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isHotelModalOpen]);
+  }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   return (
     <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6">

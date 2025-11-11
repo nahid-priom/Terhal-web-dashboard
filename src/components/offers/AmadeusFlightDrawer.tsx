@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { Input } from '@/components/common/input';
 import { X } from 'lucide-react';
+import HotelCardSkeleton from './HotelCardSkeleton';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -159,7 +160,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       />
       {/* Drawer Content */}
       <div
-        className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+        className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
       >
         <div className="flex flex-col justify-between p-6">
 
@@ -185,8 +186,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
             <div className="my-3">
               {flightLoading
                 ? (
-                  <div className="relative">
-                    <Spinner />
+                  <div className="relative flex h-full items-center justify-center">
+                    <div className="rounded-lg border p-3 space-y-3 h-[85vh] overflow-scroll w-full">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <HotelCardSkeleton key={i} />
+                      ))}
+                    </div>
                   </div>
                 )
                 : (
