@@ -29,6 +29,7 @@ import { Button } from '../common/button';
 import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
 import { Checkbox } from '../common/checkbox';
 import { useFileUpload } from '../hooks/files/useUpload';
+import { TriangleAlert } from 'lucide-react';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -42,23 +43,7 @@ export default function CreateOfferForm(props: any) {
 
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
-  const roomTypes = [{
-    id: '1',
-    en: 'single',
-    ar: 'فردية'
-  }, {
-    id: '2',
-    en: "double",
-    ar: 'زوجية'
-  }, {
-    id: '3',
-    en: "triple",
-    ar: "ثلاثية"
-  }, {
-    id: '4',
-    en: 'quad',
-    ar: "رباعية"
-  }]
+
   const { loading: uploadLoading, uploadSingle } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
@@ -68,7 +53,7 @@ export default function CreateOfferForm(props: any) {
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const [selectedFlight, setSelectedFlight] = useState<any>(null);
-  console.log('selectedFlight', selectedFlight);
+
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<Array<string | { filePath: string; id?: string }>>([]);
   const [role, setRole] = useState<string | null>(null);
@@ -94,7 +79,13 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
-
+  const [uploadedMedia, setUploadedMedia] = useState<{
+    filePath: string;
+    id?: string;
+    type: 'image' | 'video';
+    uploading?: boolean;
+    error?: boolean;
+  }[]>([])
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
@@ -141,42 +132,127 @@ export default function CreateOfferForm(props: any) {
     setSelectedReturnFlight,
     setSearchedHotels
   });
-
   const uploadFile = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files && e.target.files[0]) {
-        const file = e.target.files[0];
+    async (files: FileList | null) => {
+      if (!files?.length) return;
+
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/webm',
+        'video/ogg',
+      ];
+
+      const uploadedFiles: {
+        filePath: string;
+        id?: string;
+        type: 'image' | 'video';
+        uploading?: boolean;
+        error?: boolean;
+      }[] = [];
+
+      for (const file of Array.from(files)) {
         const fileSizeMB = file.size / (1024 * 1024);
+
+        // Validate file size
         if (fileSizeMB > MAX_FILE_SIZE_MB) {
           toast({
-            variant: "error",
-            description: "File size exceeds 2MB. Please upload a smaller file."
+            variant: 'error',
+            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
           });
-          return;
+          continue;
         }
 
-        const formData = new FormData();
-        formData.append('file', file);
+        // Validate file type
+        if (!allowedTypes.includes(file.type)) {
+          toast({
+            variant: 'error',
+            description: `File "${file.name}" has unsupported type.`,
+          });
+          continue;
+        }
+
+        const localUrl = URL.createObjectURL(file);
+        const fileType: 'image' | 'video' = file.type.startsWith('video')
+          ? 'video'
+          : 'image';
+
+        // Show temporary preview
+        const tempFile = { filePath: localUrl, type: fileType, uploading: true };
+        setImages((prev) => [...prev, tempFile]);
 
         try {
-          const uploadResp = await uploadSingle(formData);
-          if (uploadResp) {
-            const localUrl = URL.createObjectURL(file);
-            // Add image as an object with filePath and id properties
-            setImages(prev => [...prev, { filePath: localUrl, id: uploadResp.id }]);
-            setAvatars(prev => [...prev, uploadResp.id]);
+          const formData = new FormData();
+          formData.append('file', file);
+
+          // Upload via hook
+          const resp = await uploadSingle(formData);
+          const uploadResp = resp
+
+          if (uploadResp?.id) {
+            const newFile = {
+              filePath: localUrl,
+              id: uploadResp.id,
+              type: fileType,
+              uploading: false,
+            };
+
+            uploadedFiles.push(newFile);
+            setUploadedMedia((prev) => [...prev, newFile]);
+            setAvatars((prev) => [...prev, uploadResp.id]);
+          } else {
+            console.error('Unexpected upload response:', resp);
+            throw new Error('Invalid upload response structure');
           }
-        } catch (error) {
-          console.error('Error uploading file:', error);
+        } catch (err: any) {
+          console.error('Upload failed:', err);
+
           toast({
-            variant: "error",
-            description: "Failed to upload image."
+            variant: 'error',
+            description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
           });
+
+          //  Remove failed upload from UI
+          setImages((prev) =>
+            prev.filter(
+              (img) =>
+                !(
+                  typeof img === 'object' &&
+                  img !== null &&
+                  'filePath' in img &&
+                  img.filePath === localUrl
+                )
+            )
+          );
+
+          // Free up memory for failed blob URLs
+          URL.revokeObjectURL(localUrl);
         }
       }
+
+      //  Replace temporary uploading items with their uploaded versions
+      if (uploadedFiles.length > 0) {
+        setImages((prev) =>
+          prev.map((img) => {
+            const imgPath =
+              typeof img === 'string'
+                ? img
+                : (img && typeof img === 'object' && 'filePath' in img)
+                  ? img.filePath
+                  : undefined;
+            const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
+            return uploaded ?? img;
+          })
+        );
+      }
     },
-    [toast, uploadSingle],
+    [toast, uploadSingle, setImages, setUploadedMedia, setAvatars]
   );
+
+
+
   const handleRoomTypeCountChange = (type: string, count: number) => {
     setSelectedRoomTypes(prev => {
       const existing = prev.find(r => r.type === type);
@@ -293,7 +369,7 @@ export default function CreateOfferForm(props: any) {
       segments: mapSegments(processedSegments),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
-      pieces: selectedFlight?.pieces || 1,
+      pieces: selectedFlight?.pieces || 0,
     };
 
     // Update flights array
@@ -397,15 +473,16 @@ export default function CreateOfferForm(props: any) {
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery && searchQuery.trim()) {
-      // Check if searchQuery already contains city and country format
-      const hasDashFormat = searchQuery.includes(' - ');
-      if (hasDashFormat) {
-        // If it already has the format, use it as is
-        finalSearchQuery = searchQuery.trim();
-      }
-    }
+    let finalSearchQuery = searchQuery || `${cityName} - ${countryName}`;
+    // if (searchQuery && searchQuery.trim()) {
+    //   // Check if searchQuery already contains city and country format
+    //   const hasDashFormat = searchQuery.includes(' - ');
+    //   if (hasDashFormat) {
+    //     // If it already has the format, use it as is
+    //     finalSearchQuery = searchQuery.trim();
+    //   }
+    // }
+    console.log({ finalSearchQuery })
 
     const payload = {
       searchQuery: finalSearchQuery,
@@ -448,24 +525,22 @@ export default function CreateOfferForm(props: any) {
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
-    // Clear previous hotel and room data
     form.setValue('servicesIncluded.hotel', {
       data: undefined,
-      room: undefined,
+      rooms: [],
     });
 
-    // Store the hotel in component state
     setSelectedHotel(hotel);
 
-    // Store the hotel ID in the form
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    // Store complete room details if available
-    if (hotel.room) {
-      // Save the room details to use in API submission
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+      form.setValue('servicesIncluded.hotel.rooms', hotel.rooms);
+
+
     }
   }, [form]);
+
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
@@ -488,8 +563,13 @@ export default function CreateOfferForm(props: any) {
       adults: adults.toString(),
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      // waitingToast = toast({
+      //   description: 'Searching flights... This may take up to 5 minutes.',
+      // });
       await getFlights(new URLSearchParams(params).toString());
+      // waitingToast?.dismiss();
       toast({
         variant: 'success',
         description: 'flight fetched successfully',
@@ -497,6 +577,7 @@ export default function CreateOfferForm(props: any) {
     }
     catch (error) {
       console.error('Error fetching flights:', error);
+      // waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
@@ -525,11 +606,18 @@ export default function CreateOfferForm(props: any) {
       adults: adults.toString(),
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getReturnFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
     }
     catch (error) {
       console.error('Error fetching flights:', error);
+      // Ensure the waiting toast is dismissed on error
+      waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
@@ -550,221 +638,122 @@ export default function CreateOfferForm(props: any) {
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {
-    // Only check if fromCode equals toCode for non-hotel-only offers
+
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
-      toast({
-        variant: 'error',
-        description: 'Destination cannot be same as origin',
-      });
+      toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
     }
 
 
-    // Check if hotel is selected but no room is selected
-    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') &&
-      data.servicesIncluded?.hotel?.data &&
-      !data.servicesIncluded?.hotel?.room) {
+    const hasHotel = data.servicesIncluded?.hotel?.data;
+    const selectedRooms = data.servicesIncluded?.hotel?.rooms || [];
+
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
       toast({
         variant: 'error',
-        description: 'Please select a hotel room before proceeding.',
+        description: 'Please select at least one hotel room before proceeding.',
       });
-      // Clear the selected hotel
       setSelectedHotel(null);
-
-
       return;
     }
 
-    // Log flight data to help with debugging
-    console.log('Flight data before submission:', data.servicesIncluded?.flights);
 
     if (data.offerType === 'hotelOnly') {
       delete data.servicesIncluded.flights;
-      if (!data.servicesIncluded?.hotel?.data) {
-        toast({
-          variant: 'error',
-          description: 'Hotel data is required for hotel-only offers.',
-        });
-        return;
-      }
-      if (data.servicesIncluded?.flights?.length > 0) {
-        toast({
-          variant: 'error',
-          description: 'Hotel-only offers should not include flights.',
-        });
+      if (!hasHotel) {
+        toast({ variant: 'error', description: 'Hotel data is required for hotel-only offers.' });
         return;
       }
     }
 
     if (data.offerType === 'flightOnly') {
       delete data.servicesIncluded.hotel;
-      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
-      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
-      console.log('hasDepartureFlight', hasDepartureFlight);
-
-      if (!data.servicesIncluded?.flights || data.servicesIncluded.flights.length === 0) {
-        toast({
-          variant: 'error',
-          description: 'At least one flight is required for flight-only offers.',
-        });
+      const flights = data.servicesIncluded.flights || [];
+      if (flights.length === 0) {
+        toast({ variant: 'error', description: 'At least one flight is required for flight-only offers.' });
         return;
       }
-
-      // Check if round trip is required but return flight is missing
-      if (data.roundTrip && !hasReturnFlight) {
-        toast({
-          variant: 'error',
-          description: 'Return flight is required for round trip offers.',
-        });
-        return;
-      }
-
-      if (data.servicesIncluded?.hotel?.data) {
-        toast({
-          variant: 'error',
-          description: 'Flight-only offers should not include a hotel.',
-        });
+      if (data.roundTrip && !flights.some((f: any) => f.flightType === 'return' || f.flightType === 'inbound')) {
+        toast({ variant: 'error', description: 'Return flight is required for round trip offers.' });
         return;
       }
     }
 
     if (data.offerType === 'fullPackage') {
-      const hotelData = data.servicesIncluded?.hotel?.data;
-      const flightsData = data.servicesIncluded?.flights && data.servicesIncluded.flights.length > 0;
-      const hasReturnFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'inbound' || flight.flightType === 'return');
-
-      if (!hotelData) {
-        toast({
-          variant: 'error',
-          description: 'Hotel data is required for full-package offers.'
-        });
+      const flights = data.servicesIncluded?.flights || [];
+      if (!hasHotel) {
+        toast({ variant: 'error', description: 'Hotel data is required for full-package offers.' });
         return;
       }
-      if (!flightsData) {
-        toast({
-          variant: 'error',
-          description: 'At least one flight is required for full-package offers.'
-        });
-        return;
-      }
-
-      // Check if round trip is required but return flight is missing
-      if (data.roundTrip && !hasReturnFlight) {
-        toast({
-          variant: 'error',
-          description: 'Return flight is required for round trip offers.',
-        });
+      if (flights.length === 0) {
+        toast({ variant: 'error', description: 'At least one flight is required for full-package offers.' });
         return;
       }
     }
 
-    let hasError = false;
-    if (data.offerType === 'flightOnly' || data.offerType === 'fullPackage') {
-      const hasDepartureFlight = data.servicesIncluded.flights.some((flight: any) => flight.flightType === 'departure');
-      console.log('hasDepartureFlight', hasDepartureFlight);
-      if (!hasDepartureFlight) {
-        toast({
-          variant: 'error',
-          description: 'At least one departure flight is required for flight-only offers.',
-        });
-        hasError = true;
-      }
+    if (selectedRooms.length > 0) {
+      const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
+
+      const roomAvailability = selectedRooms.reduce((acc: Record<string, number>, room: any) => {
+        acc[room.type || room.roomName] = room.count || 1;
+        return acc;
+      }, {});
+
+      data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+      data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
 
-    if (hasError) {
-      return;
+    //  تجهيز بيانات المدن و flight data كما في الكود الأصلي
+    const fromLabel = fromCityLabel || data.fromCode;
+    const toLabel = toCityLabel || data.toCode;
+
+    data.fromLabel = fromLabel;
+    data.toLabel = toLabel;
+    data.fromCityCode = data.fromCode;
+    data.toCityCode = data.toCode;
+
+    delete data.fromCode;
+    delete data.toCode;
+
+    if (!data?.servicesIncluded?.hotel?.data) {
+      delete data?.servicesIncluded.hotel;
     }
 
-    form.setValue('servicesIncluded.hotel.data', '');
-    //submit the room types and count available in the offer
-    // Build availableRoomTypes (array of strings) and roomAvailability (object)
-    const availableRoomTypes = selectedRoomTypes.map(room => room.type);
-    const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
-      acc[room.type] = room.count;
-      return acc;
-    }, {});
+    // تصحيح بيانات الطيران
+    if (Array.isArray(data?.servicesIncluded?.flights)) {
+      data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
+        ...flight,
+        pieces: Number(flight.pieces) || 1,
+        luggage: Number(flight.luggage) || 0,
+      }));
+    }
 
-    // Assign both values safely
-    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
-    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
-    // form.setValue('data?.servicesIncluded?.hotel?.availableRoomTypes', availableRoomTypes);
-    // form.setValue('roomAvailability', roomAvailability);
-    console.log('data', data);
+    //  تجهيز الفئات والصور
+    if (Array.isArray(data.category)) {
+      data.category = data.category
+        .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
+        .filter(Boolean);
+    }
+
+
+    const payload = {
+      ...data, images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
+      videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
+    };
+    console.log(' Final payload being sent:', payload);
 
     try {
-      // Store city labels
-      const fromLabel = fromCityLabel || data.fromCode;
-      const toLabel = toCityLabel || data.toCode;
-
-      // Keep the codes for flights but use different property names
-      const fromCityCode = data.fromCode;
-      const toCityCode = data.toCode;
-
-      // Add both labels and codes to the payload
-      data.fromLabel = fromLabel;
-      data.toLabel = toLabel;
-      data.fromCityCode = fromCityCode; // Keep code for flights
-      data.toCityCode = toCityCode;   // Keep code for flights
-
-      // Remove the original code properties as they're replaced with the ones above
-      delete data.fromCode;
-      delete data.toCode;
-
-      if (!data?.servicesIncluded?.hotel?.data) {
-        delete data?.servicesIncluded.hotel;
-      }
-      // Make sure to keep room if they exist
-      else if (data?.servicesIncluded?.hotel?.room) {
-        // Ensure the room are included in the payload
-        console.log('Room details being sent:', data.servicesIncluded.hotel.room);
-      }
-
-      if (data.offerType === 'hotelOnly') {
-        delete data.servicesIncluded.flights;
-      }
-      else if (data.offerType === 'flightOnly') {
-        delete data.servicesIncluded.hotel;
-        // For one-way flights, set endDate to null
-        if (data.roundTrip === false) {
-          data.endDate = null;
-        }
-      }
-
-      // Ensure flight-level pieces and luggage are present and numeric
-      if (Array.isArray(data?.servicesIncluded?.flights)) {
-        data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
-          ...flight,
-          pieces: typeof flight?.pieces === 'number' ? flight.pieces : (parseInt(flight?.pieces) || 1),
-          luggage: typeof flight?.luggage === 'number' ? flight.luggage : (parseInt(flight?.luggage) || 0),
-        }));
-      }
-
-      // Normalize categories to array of string IDs (guard against any objects)
-      if (Array.isArray(data.category)) {
-        data.category = data.category
-          .map((c: any) => (typeof c === 'object' && c !== null) ? String(c.id ?? '') : String(c))
-          .filter((c: string) => c);
-      }
-
-      const payload = { ...data, images: avatars };
-      console.log('payload', payload);
       await createOffer.mutateAsync(payload);
-
       router.push(`/${locale}/panel/offers`);
-
-      // toast({
-      //   variant: 'success',
-      //   description: 'Offer created successfully!',
-      // });
-    }
-    catch (error: any) {
-      console.error('Error creating offer:', error);
+      toast({ variant: 'success', description: 'Offer created successfully!' });
+    } catch (error: any) {
+      console.error(' Error creating offer:', error);
       toast({
         variant: 'error',
         description: error?.message || 'Something went wrong while creating the offer.',
       });
     }
-  }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel]);
+  }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel, uploadedMedia]);
 
   useEffect(() => {
     const subscription = form.watch((values) => {
@@ -799,9 +788,22 @@ export default function CreateOfferForm(props: any) {
       returnAmadeusSearch();
     }
   }, [isReturnModalOpen]);
+  useEffect(() => {
+    if (isHotelModalOpen || isDepartureModalOpen || isReturnModalOpen) {
+      // Disable body scroll
+      document.body.style.overflow = "hidden";
+    } else {
+      // Re-enable body scroll
+      document.body.style.overflow = "";
+    }
 
+    // Cleanup to avoid issues if the component unmounts
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   return (
-    <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
+    <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
@@ -846,13 +848,14 @@ export default function CreateOfferForm(props: any) {
 
 
             <div className="px-6">
+              {/* offer name */}
               <div>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.offer_name')}
                 </div>
-                <div className="w-full">
+                <div className="w-full border-b border-[#E4E7EC] pb-4">
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/4">
                       <FloatingInputField
@@ -875,10 +878,10 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-
-              <div>
+              {/* offer price */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.offer_price')}
                 </div>
@@ -891,6 +894,7 @@ export default function CreateOfferForm(props: any) {
                         placeholder=" "
                         form={form}
                         name="price.adult"
+                        type='number'
                         locale={locale}
                         className='rtl:font-["GOTHAM"]'
                       />
@@ -900,6 +904,7 @@ export default function CreateOfferForm(props: any) {
                         label={t('components.table.fields.children_price')}
                         placeholder=" "
                         form={form}
+                        type='number'
                         name="price.children"
                         locale={locale}
                         className='rtl:font-["GOTHAM"]'
@@ -910,6 +915,7 @@ export default function CreateOfferForm(props: any) {
                         label={t('components.table.fields.infant_price')}
                         placeholder=" "
                         form={form}
+                        type='number'
                         name="price.infant"
                         locale={locale}
                         className='rtl:font-["GOTHAM"]'
@@ -930,9 +936,9 @@ export default function CreateOfferForm(props: any) {
                 </div>
               </div>
               {/* Note field */}
-              <div>
+              <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.note')}
                 </div>
@@ -940,9 +946,6 @@ export default function CreateOfferForm(props: any) {
                   <div className="flex flex-wrap gap-4">
                     <div className="w-full lg:w-1/2">
                       <div className="flex flex-col">
-                        <label className="text-sm font-medium text-gray-700 mb-1">
-                          {t('components.table.fields.note')}
-                        </label>
                         <textarea
                           {...form.register('note')}
                           placeholder={t('components.table.fields.note_placeholder')}
@@ -961,9 +964,9 @@ export default function CreateOfferForm(props: any) {
               </div>
 
               {/* type of package */}
-              <div>
+              <div className=' border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.package_type')}
                 </div>
@@ -973,7 +976,7 @@ export default function CreateOfferForm(props: any) {
                       <SelectOption
                         form={form}
                         name="offerType"
-                        label={t('components.table.fields.type_of_package')}
+                        label={''}
                         options={packageOptions}
                         displayValue={option => option.label}
                         valueKey="value"
@@ -1020,79 +1023,28 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
 
-              <div>
+              <div className='border-b border-[#E4E7EC] pb-4 w-full'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="text-base my-4 font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.category')}
                 </div>
                 <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/2">
-                      <MultiCheckboxGroup
-                        form={form}
-                        name="category"
-                        label={t('components.table.fields.category')}
-                        options={categories || []}
-                        displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
-                        valueKey="id"
-                      />
-                    </div>
+                  <div className="flex flex-wrap gap-4 w-full">
+                    <MultiCheckboxGroup
+                      form={form}
+                      name="category"
+                      // label={t('components.table.fields.category')}
+                      options={categories || []}
+                      displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
+                      valueKey="id"
+                    />
                   </div>
                 </div>
               </div>
 
 
-              {/* room types in case of offer includes hotel package */}
-              {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
 
-                <div>
-                  <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                  >
-                    {t('components.table.fields.room_types')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      <div className="w-full lg:w-1/2">
-                        <div className="flex flex-col gap-4">
-                          {roomTypes.map(rt => {
-                            const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
-                            return (
-                              <div
-                                key={rt.id}
-                                className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
-                              >
-                                <span className="font-medium">
-                                  {locale === 'ar' ? rt.ar : rt.en}
-                                </span>
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
-                                    className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                                  >
-                                    −
-                                  </button>
-                                  <span className="w-6 text-center">{current}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
-                                    className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>)}
               {form.watch('offerType') && (
                 <>
                   {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
@@ -1109,7 +1061,7 @@ export default function CreateOfferForm(props: any) {
                                   onCheckedChange={(checked) => field.onChange(checked === true)}
                                 />
                               </FormControl>
-                              <FormLabel className="!m-0">{t('components.table.fields.round_trip')}</FormLabel>
+                              <FormLabel className="!m-0 text-md">{t('components.table.fields.round_trip')}</FormLabel>
                             </FormItem>
                           )}
                         />
@@ -1119,7 +1071,7 @@ export default function CreateOfferForm(props: any) {
                 </>
               )}
               {/* status of the offer refundable or non-refundable */}
-              <div className="flex items-center gap-2 my-3">
+              <div className="flex items-center gap-2 my-4 border-b border-[#E4E7EC] py-4">
                 <div>
                   <Checkbox
                     id='isRefund'
@@ -1135,10 +1087,11 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <label htmlFor='isRefund' className="!m-0">{t('components.table.fields.is_refundable')}</label>
               </div>
+              {/* destination */}
               {form.watch('offerType') && (
-                <div className="">
+                <div className="border-b border-[#E4E7EC] pb-4">
                   <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                    className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.travel_destination')}
                   </div>
@@ -1172,10 +1125,11 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
+              {/* travel date */}
               {form.watch('offerType') && (
-                <div>
+                <div className=' border-b border-[#E4E7EC] pb-4'>
                   <div
-                    className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                    className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                   >
                     {t('components.table.fields.travel_date')}
                   </div>
@@ -1206,19 +1160,15 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
 
-              <div>
+              <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
-                  className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
                 >
                   {t('components.table.fields.images')}
                 </div>
-                <div className="mb-4 flex w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                  </svg>
-                  Formats: PNG, JPG, JPEG • Max size: 2MB
+                <div className="mb-4 flex gap-2 w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                  <TriangleAlert size={16} />
+                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 2MB
                 </div>
                 <ImageUploadSection
                   images={images}
@@ -1301,8 +1251,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
-              <div className="text-lg font-semibold text-secondary-500">{t('pages.offer.title')}</div>
+            <div className="flex items-center justify-end border-b border-[#F2F4F7] px-6  py-3">
               <Button
                 type="submit"
                 variant="default"

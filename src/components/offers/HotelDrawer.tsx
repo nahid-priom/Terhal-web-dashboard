@@ -1,11 +1,12 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import ReactStars from 'react-stars';
-import { Search, X } from 'lucide-react';
+import { Hotel, Search, X } from 'lucide-react';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { Input } from '@/components/common/input';
+import HotelCardSkeleton from './HotelCardSkeleton';
 
 /**
  * HotelDrawer Component
@@ -242,13 +243,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     };
 
     // This function is ONLY called when the search button is clicked
+    // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = () => {
         if (handleSearch) {
-            // Use format "City label + Country label + search query" when search query is provided
-            // If no search query is entered, just use the city and country names
-            const finalSearchQuery = searchQuery
-                ? `${toCity} ${searchQuery}`
-                : toCity || '';
+            console.log({ searchQuery });
+
+            // Use ONLY the search query (ignore city name completely)
+            const finalSearchQuery = searchQuery?.trim() || '';
 
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
@@ -263,6 +264,29 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             handleSearch(finalSearchQuery, 1);
         }
     };
+
+    // const handleSearchSubmit = () => {
+    //     if (handleSearch) {
+    //         console.log({ searchQuery })
+    //         // Use format "City label + Country label + search query" when search query is provided
+    //         // If no search query is entered, just use the city and country names
+    //         const finalSearchQuery = searchQuery
+    //             ? `${searchQuery}`
+    //             : toCity || '';
+
+    //         // Only reset pagination if the search query has changed
+    //         if (finalSearchQuery !== currentSearchQueryRef.current) {
+    //             setPage(1);
+    //             setHighestLoadedPage(1);
+    //             currentSearchQueryRef.current = finalSearchQuery;
+    //             isBackNavigationRef.current = false; // This is a new search, not back navigation
+    //         }
+
+    //         // Explicitly set hasSearched when user clicks Search
+    //         setHasSearched(true);
+    //         handleSearch(finalSearchQuery, 1);
+    //     }
+    // };
 
     // Function to show hotels without dates
     const handleShowHotels = () => {
@@ -392,11 +416,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             />
             {/* Drawer Content */}
             <div
-                className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+                className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-between p-6">
-                    <div className="h-[90vh]">
-                        <div className="mb-4 flex items-center justify-between">
+                <div className="flex h-full flex-col justify-start gap-4 p-5 overflow-scroll">
+                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[85vh] 2xl:h-[95vh]"}`}>
+                        <div className="mb-2 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
                                 onClick={() => onClose(false)}
@@ -413,21 +437,21 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             <div className="mb-2 flex justify-between">
                                 {fromCity && (
                                     <div>
-                                        <div className="text-sm text-gray-500">{t('components.table.fields.from')}</div>
-                                        <div className="font-medium">{fromCity}</div>
+                                        <div className="text-base">{t('components.table.fields.from')}</div>
+                                        <div className="font-bold capitalize text-sm text-gray-400">{fromCity}</div>
                                     </div>
                                 )}
                                 {toCity && (
                                     <div>
-                                        <div className="text-sm text-gray-500">{t('components.table.fields.to')}</div>
-                                        <div className="font-medium">{toCity}</div>
+                                        <div className="text-base">{t('components.table.fields.to')}</div>
+                                        <div className="font-bold capitalize text-sm text-gray-400">{toCity}</div>
                                     </div>
                                 )}
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">
+                                    <div className="text-base">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-bold text-sm text-gray-400">
                                         {startDate ? (
                                             startDate instanceof Date && !isNaN(startDate.getTime())
                                                 ? startDate.toLocaleDateString()
@@ -438,8 +462,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">
+                                    <div className="text-base">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-bold text-sm text-gray-400">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
                                                 ? endDate.toLocaleDateString()
@@ -453,14 +477,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         </div>
 
                         {/* Search and Hotel List Section */}
-                        <div className="mb-6">
-                            <div className="mb-4 flex items-center justify-between">
+                        <div className="mb-3">
+                            <div className="mb-3 flex items-center justify-between">
                                 <h3 className="text-base font-medium">{t("components.table.fields.hotels")}</h3>
                                 <button
                                     type="button"
-                                    className="text-sm font-medium text-[#5E9EA6]"
+                                    className="text-sm font-medium text-[#5E9EA6] flex justify-start items-center gap-1"
                                     onClick={() => setShowSearchInput(!showSearchInput)}
                                 >
+                                    <Search />
                                     {showSearchInput ? t("components.table.fields.hide_search") : t("components.table.fields.search_by_name")}
                                 </button>
                             </div>
@@ -474,7 +499,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         size="sm"
                                         onClick={handleShowHotels}
                                         disabled={isLoading}
-                                        className="w-full"
+                                        className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
                                     >
                                         {t("components.table.fields.show_hotels")}
                                     </Button>
@@ -483,7 +508,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* Search Input (only shown when showSearchInput is true) */}
                             {showSearchInput && (
-                                <div className="mb-4">
+                                <div className="mb-2">
                                     <div className="relative">
                                         <Input
                                             type="text"
@@ -507,7 +532,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             size="sm"
                                             onClick={handleSearchSubmit}
                                             disabled={isLoading}
-                                            className="w-full"
+                                            className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
                                         >
                                             {t("common.buttons.search")}
                                         </Button>
@@ -517,19 +542,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* Hotels List */}
                             {isLoading ? (
-                                <div className="flex h-32 items-center justify-center">
-                                    <Spinner />
+                                <div className="flex h-[60vh] 2xl:h-[75vh] items-center justify-center">
+                                    <div className="rounded-lg border p-3 space-y-3 h-[60vh] overflow-scroll w-full">
+                                        {Array.from({ length: 3 }).map((_, i) => (
+                                            <HotelCardSkeleton key={i} />
+                                        ))}
+                                    </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className="h-[60vh] overflow-y-auto pb-[50px]">
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[50vh] 2xl:h-[65vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""} rounded-lg  shadow-md border p-3`}>
                                     {filteredHotels.length > 0 ? (
                                         <>
-                                            <div className="space-y-4">
+                                            <div className="space-y-1">
                                                 {filteredHotels.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
                                                         className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
-                                                            ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
+                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8] shadow-lg'
                                                             : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                             }`}
                                                         onClick={() => {
@@ -537,11 +566,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                         }}
                                                     >
                                                         <div className="flex flex-col gap-3 sm:flex-row">
-                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative">
+                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
                                                                 <img
                                                                     src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
                                                                     alt={hotel.name}
-                                                                    className="h-full w-full object-cover"
+                                                                    className="h-full w-full object-cover rounded-lg"
                                                                 />
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">
@@ -613,7 +642,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                                             {/* Load More Button */}
                                             {handleSearch && filteredHotels.length >= 20 && (
-                                                <div className="mt-4 flex justify-center">
+                                                <div className="my-3 flex justify-center">
                                                     <Button
                                                         type="button"
                                                         variant="outline"
@@ -628,7 +657,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         </>
                                     ) : (
                                         <div className="flex h-[60vh] items-center justify-center text-center">
-                                            <div className="text-lg font-medium text-gray-600">
+                                            <div className="text-lg font-medium text-gray-600 flex flex-col justify-center items-center gap-3">
+                                                <Hotel size={50} />
                                                 {hasSearched ? t("components.table.fields.no_hotels_found") : t("components.table.fields.search_or_click_show_hotels")}
                                             </div>
                                         </div>
@@ -639,7 +669,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="py-4  h-[10vh]">
+                        <div className="h-fit bg-white">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"

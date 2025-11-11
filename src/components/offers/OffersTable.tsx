@@ -1,5 +1,6 @@
 'use client';
-import React, { useState } from 'react';
+
+import React, { useState, useCallback } from 'react';
 
 import useOfferColumns from '../hooks/offers/useColumnOffers';
 import { useOffers } from '../hooks/offers/useOffers';
@@ -11,10 +12,12 @@ export default function OffersTable({ locale }: { locale: string }) {
     searchTerm: string;
     fromDate: Date | null;
     toDate: Date | null;
+    id: string;
   }>({
     searchTerm: '',
     fromDate: null,
     toDate: null,
+    id: '',
   });
 
   const { data: offersData, isLoading } = useOffers({
@@ -23,52 +26,74 @@ export default function OffersTable({ locale }: { locale: string }) {
     searchTerm: searchParams.searchTerm,
     fromDate: searchParams.fromDate,
     toDate: searchParams.toDate,
+    id: searchParams.id,
   });
 
   const columns = useOfferColumns(locale);
 
-  const handleNextPage = () => {
+  // =====================================
+  // Pagination handlers (memoized)
+  // =====================================
+  const handleNextPage = useCallback(() => {
     if (offersData?.meta?.hasNextPage) {
       setPagination(prev => ({ ...prev, page: prev.page + 1 }));
     }
-  };
+  }, [offersData?.meta?.hasNextPage]);
 
-  const handlePreviousPage = () => {
+  const handlePreviousPage = useCallback(() => {
     if (offersData?.meta?.hasPreviousPage) {
       setPagination(prev => ({ ...prev, page: prev.page - 1 }));
     }
-  };
+  }, [offersData?.meta?.hasPreviousPage]);
 
-  const handleSearch = ({
-    search,
-    fromDate,
-    toDate,
-  }: {
-    search: string;
-    fromDate: Date | null;
-    toDate: Date | null;
-  }) => {
-    setSearchParams({ searchTerm: search, fromDate, toDate });
-    setPagination(prev => ({ ...prev, page: 1 })); // Reset to the first page
-  };
+  // =====================================
+  // Search handler (memoized)
+  // =====================================
+  const handleSearch = useCallback(
+    ({
+      search,
+      fromDate,
+      toDate,
+      id,
+    }: {
+      search: string;
+      id: string;
+      fromDate: Date | null;
+      toDate: Date | null;
+    }) => {
+      setSearchParams({
+        searchTerm: search,
+        fromDate: fromDate || null,
+        toDate: toDate || null,
+        id: id || '',
+      });
+      setPagination(prev => ({ ...prev, page: 1 })); // reset page
+    },
+    []
+  );
 
+  // =====================================
+  // Render
+  // =====================================
   return (
     <div className="px-6 py-9">
       <BaseTable
         columns={columns}
-        dateFilter={true}
+        dateFilter
         data={offersData?.data || []}
-        meta={offersData?.meta || { page: 1, take: 10, itemCount: 0, pageCount: 0 }}
+        meta={
+          offersData?.meta || {
+            page: 1,
+            take: 10,
+            itemCount: 0,
+            pageCount: 0,
+          }
+        }
         locale={locale}
         loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search, fromDate, toDate }) =>
-          handleSearch({
-            search,
-            fromDate: fromDate || null,
-            toDate: toDate || null,
-          })}
+        SearchAction={handleSearch}
       />
     </div>
   );

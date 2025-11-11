@@ -13,6 +13,7 @@ import {
 } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
+import { toUTCDate } from "@/utils/date";
 
 interface CustomDatePickerProps {
   selectedMonth: number; // 1-12 (January-December)
@@ -66,7 +67,7 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         { startDate: newStartDate, endDate: newEndDate, key: "selection" },
       ]);
       setKey((prevKey) => prevKey + 1); // Force re-render
-      onChange({ startDate: newStartDate, endDate: newEndDate });
+      onChange({ startDate: toUTCDate(newStartDate), endDate: toUTCDate(newEndDate) });
     }
   }, [selectedMonth, duration]);
 
@@ -97,7 +98,7 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         { startDate: selectedDate, endDate: endDate, key: "selection" },
       ]);
       setKey((prevKey) => prevKey + 1); // Force re-render
-      onChange({ startDate: selectedDate, endDate: endDate });
+      onChange({ startDate: toUTCDate(selectedDate), endDate: toUTCDate(endDate) });
     },
     [duration, onChange, minDate]
   );

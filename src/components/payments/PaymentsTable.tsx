@@ -97,6 +97,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
     <div className="px-6 py-9">
 
       <BaseTable
+        pageName='invoice'
         columns={columns}
         dateFilter={false}
         data={invoicesData?.data || []}

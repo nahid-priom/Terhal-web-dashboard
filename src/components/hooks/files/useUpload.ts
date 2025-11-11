@@ -1,10 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-
 import File from '@/apis/file';
 import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
-
 import { useToast } from '../common/use-toast';
 
 interface IUploadResp {
@@ -25,39 +23,20 @@ interface IGetFileResp {
 export const useFileUpload = () => {
   const { toast } = useToast();
   const a = useTranslations('translations');
-
   const file = new File(axiosInstance);
   const [loading, setLoading] = useState(false);
 
-  const uploadSingle = async (
-    formData: FormData,
-  ): Promise<IUploadResp | null> => {
+  const uploadSingle = async (formData: FormData): Promise<any | null> => {
     try {
       setLoading(true);
       const resp = await file.upload(formData);
-
-      // Extract the data
-      const uploadedFile = extractData<IUploadResp>(resp);
-
-      toast({
-        variant: 'success',
-        description: a('common.message.file_uploaded'),
-      });
-
-      return uploadedFile;
-    }
-    catch (error: any) {
+      toast({ variant: 'success', description: a('common.message.file_uploaded') });
+      return resp;
+    } catch (error: any) {
       console.error(error);
-
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
-
+      toast({ variant: 'error', type: 'foreground', description: error.message });
       return null;
-    }
-    finally {
+    } finally {
       setLoading(false);
     }
   };
@@ -66,24 +45,13 @@ export const useFileUpload = () => {
     try {
       setLoading(true);
       const resp = await file.get(id);
-
-      // Extract the data
       const fileData = extractData<IGetFileResp>(resp);
-
       return fileData;
-    }
-    catch (error: any) {
+    } catch (error: any) {
       console.error(error);
-
-      toast({
-        variant: 'error',
-        type: 'foreground',
-        description: error.message,
-      });
-
+      toast({ variant: 'error', type: 'foreground', description: error.message });
       return null;
-    }
-    finally {
+    } finally {
       setLoading(false);
     }
   };

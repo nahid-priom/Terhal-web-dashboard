@@ -170,7 +170,7 @@ export default function DestinationSelect({
                 }}
               >
                 <SelectTrigger
-                  className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
+                  className={`h-14 capitalize ${error ? 'border-red-500 focus:ring-red-500' : ''
                     }`}
                 >
                   <SelectValue placeholder={tCommon('common.buttons.search')} />
@@ -192,7 +192,7 @@ export default function DestinationSelect({
                     />
                   </div>
                   {displayCities.map(city => (
-                    <SelectItem key={city.id} value={makeValue(city)}>
+                    <SelectItem key={city.id} value={makeValue(city)} className='capitalize'>
                       {locale === 'ar' ? city.labelAr : city.label}
                       {' – '}
                       {locale === 'ar'

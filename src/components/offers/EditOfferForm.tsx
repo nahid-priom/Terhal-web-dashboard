@@ -57,7 +57,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
 
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<(string | { filePath: string; id?: string })[]>([]);
+  const [videos, setVideos] = useState<(string | { filePath: string; id?: string })[]>([]);
   const [imagesId, setImagesId] = useState<string[]>([]);
   const [fromCityLabel, setFromCityLabel] = useState<string>('');
   const [toCityLabel, setToCityLabel] = useState<string>('');
@@ -75,24 +76,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
-
-  const roomTypes = [{
-    id: '1',
-    en: 'single',
-    ar: 'فردية'
-  }, {
-    id: '2',
-    en: "double",
-    ar: 'زوجية'
-  }, {
-    id: '3',
-    en: "triple",
-    ar: "ثلاثية"
-  }, {
-    id: '4',
-    en: 'quad',
-    ar: "رباعية"
-  }]
+  const [uploadedMedia, setUploadedMedia] = useState<{
+    filePath: string;
+    id?: string;
+    type: 'image' | 'video';
+    uploading?: boolean;
+    error?: boolean;
+  }[]>([])
+  const [avatars, setAvatars] = useState<string[]>([]);
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   // Comprehensive loading state for submit button
@@ -119,27 +110,135 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
   }, []);
+  const uploadFile = useCallback(
+    async (files: FileList | null) => {
+      if (!files?.length) return;
 
-  const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      const file = e.target.files[0];
-      const fileSizeMB = file.size / (1024 * 1024);
-      if (fileSizeMB > MAX_FILE_SIZE_MB) {
-        toast({
-          variant: 'error',
-          description: 'File size exceeds 2MB. Please upload a smaller file.'
-        });
-        return;
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/webm',
+        'video/ogg',
+      ];
+
+      const uploadedFiles: {
+        filePath: string;
+        id?: string;
+        type: 'image' | 'video';
+        uploading?: boolean;
+        error?: boolean;
+      }[] = [];
+
+      for (const file of Array.from(files)) {
+        const fileSizeMB = file.size / (1024 * 1024);
+
+        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+          toast({
+            variant: 'error',
+            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
+          });
+          continue;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+          toast({
+            variant: 'error',
+            description: `File "${file.name}" has unsupported type.`,
+          });
+          continue;
+        }
+
+        const localUrl = URL.createObjectURL(file);
+        const fileType: 'image' | 'video' = file.type.startsWith('video')
+          ? 'video'
+          : 'image';
+
+        //  Show preview immediately
+        const tempFile = {
+          filePath: localUrl,
+          type: fileType,
+          uploading: true,
+        };
+        setImages((prev) => [...prev, tempFile]);
+
+        // Then upload in background
+        try {
+          const formData = new FormData();
+          formData.append('file', file);
+
+          const respFiles = await uploadSingle(formData);
+
+          const uploadResp = respFiles?.files?.[0]
+          if (uploadResp?.id) {
+            uploadedFiles.push({
+              filePath: localUrl,
+              id: uploadResp.id,
+              type: fileType,
+              uploading: false,
+            });
+            setUploadedMedia(prev => ([...prev, ...uploadedFiles]))
+            setAvatars((prev) => [...prev, uploadResp.id]);
+          }
+        } catch (err) {
+          console.error('Upload failed:', err);
+          toast({
+            variant: 'error',
+            description: `Failed to upload "${file.name}". Please try again.`,
+          });
+
+          // Mark the temporary file as failed
+          setImages((prev) =>
+            prev.map((img) =>
+              // Guard against string entries in the images array before accessing filePath
+              (typeof img === 'object' && img !== null && 'filePath' in img && img.filePath === localUrl)
+                ? { ...img, error: true, uploading: false }
+                : img
+            )
+          );
+        }
       }
 
-      const formData = new FormData();
-      formData.append('file', file);
+      // Replace temporary uploading items with their uploaded versions
+      if (uploadedFiles.length > 0) {
+        setImages((prev) =>
+          prev.map((img) => {
+            const imgPath =
+              typeof img === 'string'
+                ? img
+                : (img && typeof img === 'object' && 'filePath' in img)
+                  ? img.filePath
+                  : undefined;
+            const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
+            return uploaded ? uploaded : img;
+          })
+        );
+      }
+    },
+    [toast, uploadSingle],
+  );
 
-      const uploadResp = await uploadSingle(formData);
-      setImages(prev => [...prev, URL.createObjectURL(file)]);
-      setImagesId(prev => [...prev, uploadResp!.id]);
-    }
-  };
+  // const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   if (e.target.files?.[0]) {
+  //     const file = e.target.files[0];
+  //     const fileSizeMB = file.size / (1024 * 1024);
+  //     if (fileSizeMB > MAX_FILE_SIZE_MB) {
+  //       toast({
+  //         variant: 'error',
+  //         description: 'File size exceeds 2MB. Please upload a smaller file.'
+  //       });
+  //       return;
+  //     }
+
+  //     const formData = new FormData();
+  //     formData.append('file', file);
+
+  //     const uploadResp = await uploadSingle(formData);
+  //     setImages(prev => [...prev, URL.createObjectURL(file)]);
+  //     setImagesId(prev => [...prev, uploadResp!.id]);
+  //   }
+  // };
 
   const handleContainerClick = () => {
     fileInputRef.current?.click();
@@ -173,6 +272,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       note: "",
       agency: undefined,
       category: [],
+      images: [],
       offerType: undefined,
       servicesIncluded: {
         flights: [],
@@ -209,7 +309,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded.hotel.room,
+          rooms: offer.servicesIncluded.hotel.room?.length ? offer.servicesIncluded.hotel.room : offer.servicesIncluded.hotel.rooms,
         });
       }
 
@@ -261,6 +361,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         to: offer?.to?.id,
         fromCode: offer?.from?.code,
         toCode: offer?.to?.code,
+        images: offer?.images || [],
         roundTrip:
           offer?.roundTrip !== undefined
             ? offer.roundTrip
@@ -329,13 +430,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               (typeof offer?.servicesIncluded?.hotel?.data === 'string'
                 ? offer.servicesIncluded.hotel.data
                 : undefined),
-            room: offer?.servicesIncluded?.hotel?.room,
+            room: (offer?.servicesIncluded?.hotel?.room?.length || 0) > 0 ? offer?.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
             availableRoomTypes: offer?.servicesIncluded.hotel.availableRoomTypes,
             roomAvailability: offer?.servicesIncluded.hotel.roomAvailability
           },
         },
       });
-
+      setImages(offer?.images || [])
       //  Keep previous values for change tracking
       previousHotelValuesRef.current = {
         toCode: offer?.to?.code || '',
@@ -381,6 +482,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       //  Load images
       if (offer?.images) setImages(offer.images);
+      if (offer?.videos) setVideos(offer.videos);
       if (offer?.imagesId) setImagesId(offer.imagesId);
     }
   }, [offer, form, locale, getCities]);
@@ -662,8 +764,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       adults: adults.toString(),
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
       toast({
         variant: 'success',
         description: 'flight fetched successfully',
@@ -671,6 +778,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
     catch (error) {
       console.error('Error fetching flights:', error);
+      waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
@@ -699,11 +807,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       adults: adults.toString(),
     };
 
+    let waitingToast: { dismiss: () => void } | null = null;
     try {
+      waitingToast = toast({
+        description: 'Searching flights... This may take up to 5 minutes.',
+      });
       await getReturnFlights(new URLSearchParams(params).toString());
+      waitingToast?.dismiss();
     }
     catch (error) {
       console.error('Error fetching flights:', error);
+      waitingToast?.dismiss();
       toast({
         variant: 'error',
         description: 'error fetching data',
@@ -894,25 +1008,24 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [form, searchHotels, toast, t, toCityLabel, cities]);
 
+
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
-    // Clear previous hotel room selection when selecting a new hotel
-    form.setValue('servicesIncluded.hotel.room', undefined);
+    form.setValue('servicesIncluded.hotel', {
+      data: undefined,
+      room: [],
+      roomAvailability: {}
+    });
 
-    // Set the new hotel data
     setSelectedHotel(hotel);
+
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    // Only set room if it exists in the selected hotel
-    if (hotel.room) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
-    } else {
-      // If no room is selected, show a warning toast
-      // toast({
-      //   variant: "warning",
-      //   description: "Please select a room for this hotel before proceeding.",
-      // });
+    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+      form.setValue('servicesIncluded.hotel.room', hotel.rooms);
+
+
     }
   }, [form]);
 
@@ -967,7 +1080,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     // For hotel-only offers, we're more lenient as the room might be handled differently
     if (offerType === "fullPackage" &&
       servicesIncluded.hotel?.data &&
-      !servicesIncluded.hotel?.room) {
+      (!servicesIncluded.hotel?.room && !servicesIncluded.hotel?.rooms)) {
       toast({
         variant: "error",
         description: 'Please select a hotel room before proceeding.',
@@ -1033,16 +1146,31 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
     //submit the room types and count available in the offer
     // Build availableRoomTypes (array of strings) and roomAvailability (object)
-    const availableRoomTypes = selectedRoomTypes.map(room => room.type);
-    const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
-      acc[room.type] = room.count;
-      return acc;
-    }, {});
+    // const availableRoomTypes = selectedRoomTypes.map(room => room.type);
+    // const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
+    //   acc[room.type] = room.count;
+    //   return acc;
+    // }, {});
 
     // Assign both values safely
-    data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
-    data.servicesIncluded.hotel.roomAvailability = roomAvailability;
-    console.log('data', data);
+    // data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
+    // data.servicesIncluded.hotel.roomAvailability = roomAvailability;
+    data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room
+    if (uploadedMedia?.filter(Item => Item.type == 'image').length > 0) {
+
+      data.images = [...(data?.images.map((item: any) => item.id) || []), ...uploadedMedia.filter(Item => Item.type == 'image').map(item => item.id)]
+    } else {
+      data.images = offer?.images.map((item: any) => item.id) ?? []
+    }
+    if (uploadedMedia?.filter(Item => Item.type == 'video').length > 0) {
+
+      data.videos = [...(data?.videos?.map((item: any) => item.id) || []), ...uploadedMedia.filter(Item => Item.type == 'video').map(item => item.id)]
+    } else {
+      data.videos = offer?.videos.map((item: any) => item.id) ?? []
+    }
+
+    console.log({ uploadedMedia })
+    console.log('data===>', data);
     const { ...rest } = {
       ...data,
       servicesIncluded: updatedServicesIncluded,
@@ -1067,8 +1195,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const payload = {
       ...rest,
-      imagesId: imagesId,
-      images: imagesId,
     };
     await updateOffer({ id: offer?.id, data: payload });
 
@@ -1303,7 +1429,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           )}
-
+          {/* category */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.category')}
@@ -1321,7 +1447,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           </div>
-
+          {/* package type */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.package_type')}
@@ -1339,56 +1465,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           </div>
-          {/* room types in case of offer includes hotel package */}
-          {form.watch('offerType') && (form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (<>
 
-            <div>
-              <div
-                className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]"
-              >
-                {t('components.table.fields.room_types')}
-              </div>
-              <div className="w-full">
-                <div className="flex flex-wrap gap-4">
-                  <div className="w-full lg:w-1/2">
-                    <div className="flex flex-col gap-4">
-                      {roomTypes.map(rt => {
-                        const current = selectedRoomTypes.find(r => r.type === rt.en)?.count || 0;
-                        return (
-                          <div
-                            key={rt.id}
-                            className="flex items-center justify-between border border-gray-200 rounded-xl p-3"
-                          >
-                            <span className="font-medium">
-                              {locale === 'ar' ? rt.ar : rt.en}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleRoomTypeCountChange(rt.en, Math.max(current - 1, 0))}
-                                className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                              >
-                                −
-                              </button>
-                              <span className="w-6 text-center">{current}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleRoomTypeCountChange(rt.en, current + 1)}
-                                className="px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-            </div>
-          </>)}
           {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
             <div className="my-4 border-b  border-[#E4E7EC] py-4 text-base font-medium leading-6 text-[#1A1A1E]">
               <div className="my-2 flex items-center gap-3">
@@ -1488,7 +1565,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               Formats: PNG, JPG, JPEG • Max size: 2MB
             </div>
             <ImageUploadSection
-              images={images}
+              images={[...images, ...videos]}
               loading={uploadLoading}
               onUpload={uploadFile}
               onContainerClick={handleContainerClick}

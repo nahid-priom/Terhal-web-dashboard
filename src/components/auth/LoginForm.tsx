@@ -88,13 +88,20 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
             </div>
 
           </div>
-          <Button
-            disabled={loading}
-            type="submit"
-            className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
-          >
-            {t("auth.signIn.sign_in_button_text")}
-          </Button>
+          <div className="flex flex-col justify-start items-center gap-2 w-full">
+            <Button
+              disabled={loading}
+              type="submit"
+              className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+            >
+              {t("auth.signIn.sign_in_button_text")}
+            </Button>
+            <Link
+              href={'/agency-sign-in'}
+              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all sm:my-2 xl:my-0 xl:ml-2">
+              {t('landing.agencySignIn')}
+            </Link>
+          </div>
         </form>
       </div>
     </div>

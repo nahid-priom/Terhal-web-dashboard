@@ -51,7 +51,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const [editingFile, setEditingFile] = useState<File | null>(null);
     const [editingSubmitting, setEditingSubmitting] = useState(false);
     const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
-    const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+    const [viewer, setViewer] = useState<{ src: string; mime?: string } | null>(null);
 
     const { toast } = useToast();
     const { uploadSingle } = useFileUpload();
@@ -95,7 +95,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         const newItems: LocalTicket[] = allowedFiles.map((file) => ({
             id: `${file.name}-${file.size}-${file.lastModified}-${crypto.randomUUID()}`,
             file,
-            previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+            previewUrl: (file.type?.startsWith("image/") || file.type?.includes("pdf")) ? URL.createObjectURL(file) : undefined,
             description: "",
         }));
         setTickets((prev) => [...prev, ...newItems]);
@@ -187,7 +187,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         try {
             if (editingPreviewUrl) URL.revokeObjectURL(editingPreviewUrl);
         } catch { }
-        if (file && file.type?.startsWith("image/")) {
+        if (file && (file.type?.startsWith("image/") || file.type?.includes("pdf"))) {
             const url = URL.createObjectURL(file);
             setEditingPreviewUrl(url);
         } else {
@@ -264,14 +264,23 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                 <div key={item.id} className="rounded-lg border border-gray-200 p-4">
                                     <div className="mb-3 flex items-center justify-between">
                                         <div className="flex items-center gap-3">
-                                            {item.previewUrl ? (
+                                            {item.file?.type?.startsWith("image/") && item.previewUrl ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
                                                 (<img
                                                     src={item.previewUrl}
                                                     alt={item.file?.name || "ticket"}
                                                     className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                                                    onClick={() => setViewerSrc(item.previewUrl!)}
+                                                    onClick={() => setViewer({ src: item.previewUrl!, mime: item.file?.type })}
                                                 />)
+                                            ) : item.file?.type?.includes("pdf") && item.previewUrl ? (
+                                                <button
+                                                    type="button"
+                                                    className="flex h-12 w-12 items-center justify-center rounded border border-gray-300 bg-gray-50 text-xs font-semibold text-red-600"
+                                                    onClick={() => setViewer({ src: item.previewUrl!, mime: item.file?.type })}
+                                                    title={item.file?.name || "PDF"}
+                                                >
+                                                    PDF
+                                                </button>
                                             ) : (
                                                 <Picture className="h-8 w-8 text-gray-400" />
                                             )}
@@ -338,8 +347,10 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                         src={tkt.file?.filePath || ''}
                                                         alt={tkt.file?.originalName || 'ticket'}
                                                         className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                                                        onClick={() => setViewerSrc(tkt.file?.filePath || '')}
+                                                        onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
                                                     />)
+                                                ) : ((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
+                                                    <Picture className="h-8 w-8 text-gray-400" />
                                                 ) : (
                                                     <Picture className="h-8 w-8 text-gray-400" />
                                                 )}
@@ -360,13 +371,26 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                                 <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
                                                             </label>
                                                             {editingPreviewUrl ? (
-                                                                // eslint-disable-next-line @next/next/no-img-element
-                                                                (<img
-                                                                    src={editingPreviewUrl}
-                                                                    alt="preview"
-                                                                    className="h-10 w-10 cursor-zoom-in rounded object-cover"
-                                                                    onClick={() => setViewerSrc(editingPreviewUrl)}
-                                                                />)
+                                                                editingFile?.type?.startsWith("image/") ? (
+                                                                    // eslint-disable-next-line @next/next/no-img-element
+                                                                    <img
+                                                                        src={editingPreviewUrl}
+                                                                        alt="preview"
+                                                                        className="h-10 w-10 cursor-zoom-in rounded object-cover"
+                                                                        onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
+                                                                    />
+                                                                ) : editingFile?.type?.includes("pdf") ? (
+                                                                    <div className="flex items-center gap-2">
+                                                                        <button
+                                                                            type="button"
+                                                                            className="flex h-8 items-center justify-center rounded border border-gray-300 bg-gray-50 px-2 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                                                                            onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
+                                                                            title="Preview PDF"
+                                                                        >
+                                                                            Preview
+                                                                        </button>
+                                                                    </div>
+                                                                ) : null
                                                             ) : null}
                                                         </div>
                                                     </div>
@@ -401,6 +425,17 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                 </>
                                             ) : (
                                                 <>
+                                                    {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
+                                                        <Button
+                                                            variant="outline"
+                                                            onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
+                                                            aria-label="Preview"
+                                                            title={t("common.buttons.preview")}
+                                                        >
+
+                                                            {t("common.buttons.preview")}
+                                                        </Button>
+                                                    ) : null}
                                                     <Button
                                                         variant="outline"
                                                         onClick={() => beginEdit(tkt.fileId, tkt.description)}
@@ -432,13 +467,17 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                 </div>
             </div>
             {/* Lightbox Viewer */}
-            <Dialog open={!!viewerSrc} onOpenChange={(open) => !open && setViewerSrc(null)}>
+            <Dialog open={!!viewer} onOpenChange={(open) => !open && setViewer(null)}>
                 <DialogPortal>
                     <DialogContent className="max-w-full bg-white">
-                        {viewerSrc && (
+                        {viewer && (
                             <div className="flex items-center justify-center">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={viewerSrc} alt="ticket" className="max-h-[80vh] w-auto" />
+                                {viewer.mime?.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/i.test(viewer.src) ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={viewer.src} alt="ticket" className="max-h-[80vh] w-auto" />
+                                ) : (viewer.mime?.includes('pdf') || /\.pdf$/i.test(viewer.src)) ? (
+                                    <iframe src={viewer.src} className="h-[80vh] w-[90vw]" />
+                                ) : null}
                             </div>
                         )}
                     </DialogContent>

@@ -1,18 +1,17 @@
 import Image from 'next/image';
 import React, { useState } from 'react';
-
 import { Dialog, DialogContent, DialogPortal } from '@/components/common/dialog';
 import { Spinner } from '@/components/common/loading';
 import { PlusOutline } from '@/components/icons';
 import { TrashIcon } from '@/components/icons/Icons';
 
 interface ImageUploadSectionProps {
-  images: string[] | any[];
-  onUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  images: any[];
+  onUpload: (files: FileList) => void;
   onContainerClick: () => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   loading: boolean;
-  onDelete: (image: string | any) => void;
+  onDelete: (image: any) => void;
 }
 
 const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
@@ -23,44 +22,61 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   loading,
   onDelete,
 }) => {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
+  const [selectedType, setSelectedType] = useState<'image' | 'video' | null>(null);
 
-  const handleCardClick = (image: string | any) => {
-    // Handle both string images and image objects with filePath
-    const imageSrc = typeof image === 'string' ? image : image?.filePath;
-    setSelectedImage(imageSrc);
+  const handleCardClick = (file: any) => {
+    const fileSrc = typeof file === 'string' ? file : file?.filePath;
+    const type = file?.type || (fileSrc?.match(/\.(mp4|webm|ogg)$/) ? 'video' : 'image');
+    setSelectedMedia(fileSrc);
+    setSelectedType(type);
   };
 
   const closeModal = () => {
-    setSelectedImage(null);
+    setSelectedMedia(null);
+    setSelectedType(null);
+  };
+
+  // ✅ Handle multi-upload once user finishes selecting files
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files && files.length > 0) {
+      onUpload(files);
+      // Reset input value so same files can be re-uploaded later if needed
+      event.target.value = '';
+    }
   };
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-        {images.map((image: any, i) => {
-          // Handle both string images and image objects with filePath
-          const imageSrc = typeof image === 'string' ? image : image?.filePath;
+        {images.map((file: any, i) => {
+          const fileSrc = typeof file === 'string' ? file : file?.filePath;
+          const type = file?.type || (fileSrc?.match(/\.(mp4|webm|ogg)$/) ? 'video' : 'image');
 
           return (
             <div
               key={i}
               className="text-dark relative flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
+              onClick={() => handleCardClick(file)}
             >
-              <Image
-                src={imageSrc}
-                alt={`Image ${i + 1}`}
-                width={100}
-                height={100}
-                unoptimized
-                className="size-full rounded-[10px] object-cover"
-                onClick={() => handleCardClick(image)}
-              />
+              {type === 'video' ? (
+                <video src={fileSrc} className="size-2/3 rounded-[10px] object-cover" />
+              ) : (
+                <Image
+                  src={fileSrc}
+                  alt={`File ${i + 1}`}
+                  width={80}
+                  height={80}
+                  unoptimized
+                  className="size-2/3 rounded-[10px] object-cover"
+                />
+              )}
               <div className="absolute right-1 top-1">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    onDelete(image);
+                    onDelete(file);
                   }}
                   className="flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 text-white hover:cursor-pointer"
                 >
@@ -68,37 +84,53 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 </button>
               </div>
             </div>
-          )
+          );
         })}
-        <div
-          className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] hover:cursor-pointer"
-          onClick={onContainerClick}
-        >
-          <input
-            ref={fileInputRef}
-            onChange={onUpload}
-            type="file"
-            hidden
-            accept="image/png, image/jpeg"
-          />
-          {!loading && <PlusOutline />}
-          {loading && <Spinner />}
+
+        {/* Upload Box */}
+        <div className="flex flex-col items-center justify-center">
+          <div
+            className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] hover:cursor-pointer"
+            onClick={onContainerClick}
+          >
+            <input
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              type="file"
+              hidden
+              multiple
+              accept="image/png, image/jpeg, image/webp, video/mp4, video/webm, video/ogg"
+            />
+            {!loading && <PlusOutline />}
+            {loading && <Spinner />}
+          </div>
+          <p className="mt-2 text-center text-xs text-gray-500">
+            Upload images or videos (multiple files allowed)
+          </p>
         </div>
 
-        {/* Modal for Selected Image */}
-        <Dialog open={!!selectedImage} onOpenChange={closeModal}>
+        {/* Preview Dialog */}
+        <Dialog open={!!selectedMedia} onOpenChange={closeModal}>
           <DialogPortal>
             <DialogContent className="max-w-full bg-white">
-              {selectedImage && (
+              {selectedMedia && (
                 <div className="flex items-center justify-center">
-                  <Image
-                    src={selectedImage}
-                    alt="Selected Image"
-                    width={1500}
-                    height={1500}
-                    unoptimized
-                    className="object-cover"
-                  />
+                  {selectedType === 'video' ? (
+                    <video
+                      src={selectedMedia}
+                      controls
+                      className="max-h-[90vh] rounded-lg"
+                    />
+                  ) : (
+                    <Image
+                      src={selectedMedia}
+                      alt="Selected Media"
+                      width={500}
+                      height={500}
+                      unoptimized
+                      className="object-cover"
+                    />
+                  )}
                 </div>
               )}
             </DialogContent>

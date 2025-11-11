@@ -8,6 +8,7 @@ import { Calendar } from "react-date-range";
 
 import { cn } from "@/libs/utils";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { toUTCDate } from "@/utils/date";
 
 import { Button } from "./button";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
@@ -42,9 +43,10 @@ export default function FloatingDatePicker({
   }, [date]);
 
   function onChange(selectedDate?: Date) {
-    setValue(name, selectedDate);
+    const utc = selectedDate ? toUTCDate(selectedDate) : undefined;
+    setValue(name, utc);
     setOpen(false);
-    setDisplayDate(selectedDate);
+    setDisplayDate(utc);
   }
 
   return (
@@ -57,7 +59,7 @@ export default function FloatingDatePicker({
           variant="outline"
           size="xl"
           className={cn(
-            "w-full justify-start text-left font-normal",
+            "w-full justify-start text-left font-normal! text-md!",
             !displayDate && "text-muted-foreground"
           )}
           aria-label="Open date picker"

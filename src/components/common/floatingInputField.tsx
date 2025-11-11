@@ -32,6 +32,7 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
     <div className="w-full">
       <FloatingInput
         type={type}
+        min={0}
         label={label}
         placeholder={placeholder}
         error={error?.message}
