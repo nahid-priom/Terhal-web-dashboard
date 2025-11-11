@@ -40,9 +40,40 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           placeholder={placeholder}
           ref={ref}
+          step={type == 'number' ? "any" : ""}
           disabled={disabled}
+          onKeyDown={(e) => {
+            if (type === 'number') {
+              // Allow control keys, numbers, navigation, and editing
+              if (
+                ![
+                  'Backspace',
+                  'Delete',
+                  'ArrowLeft',
+                  'ArrowRight',
+                  'Tab',
+                  'Home',
+                  'End',
+                ].includes(e.key) &&
+                // Allow numbers and one decimal point if needed
+                !/^[0-9.]$/.test(e.key)
+              ) {
+                e.preventDefault();
+              }
+            }
+
+            // Optional: if you don’t want decimal points for integers
+            // if (type === 'number' && e.key === '.') e.preventDefault();
+          }}
+          onPaste={(e) => {
+            if (type === 'number') {
+              const paste = e.clipboardData.getData('text');
+              if (!/^\d*\.?\d*$/.test(paste)) e.preventDefault();
+            }
+          }}
           {...props}
         />
+
         <label
           className={cn(
             ' font-normal rtl:right-3 ltr:left-4 absolute text-xs top-3  text-muted-foreground transition-all duration-200 ease-in-out text-[#51525C]',
