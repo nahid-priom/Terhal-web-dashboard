@@ -44,7 +44,7 @@ export default function CreateOfferForm(props: any) {
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
-  const { loading: uploadLoading, uploadSingle, deleteFile, cancelUpload } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
@@ -94,6 +94,7 @@ export default function CreateOfferForm(props: any) {
     setRole(storedRole || 'agency');
     getCategories();
   }, []);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const form = useForm<any>({
     resolver: yupResolver(CreateOfferSchema(t, role)),
@@ -191,7 +192,9 @@ export default function CreateOfferForm(props: any) {
           formData.append('file', file);
 
           // Upload via hook
-          const resp = await uploadSingle(formData);
+          abortControllerRef.current = new AbortController();
+          const resp = await uploadSingle(formData, { signal: abortControllerRef.current.signal });
+
           const uploadResp = resp
 
           if (uploadResp?.id) {
@@ -210,15 +213,26 @@ export default function CreateOfferForm(props: any) {
             throw new Error('Invalid upload response structure');
           }
         } catch (err: any) {
-          console.error('Upload failed:', err);
+          // console.error('Upload failed:', err);
 
-          toast({
-            variant: 'error',
-            description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
-          });
+          // toast({
+          //   variant: 'error',
+          //   description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
+          // });
 
           //  Remove failed upload from UI
           setImages((prev) =>
+            prev.filter(
+              (img) =>
+                !(
+                  typeof img === 'object' &&
+                  img !== null &&
+                  'filePath' in img &&
+                  img.filePath === localUrl
+                )
+            )
+          );
+          setUploadedMedia((prev) =>
             prev.filter(
               (img) =>
                 !(
@@ -642,15 +656,16 @@ export default function CreateOfferForm(props: any) {
       setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
     }
 
-    if (uploadLoading) {
-      cancelUpload()
-    } else {
-      if (image.id) {
-        deleteFile(image?.id || '').then(res => {
-          console.log({ res })
-        })
 
-      }
+    if (image.id) {
+      deleteFile(image?.id || '').then(res => {
+        console.log({ res })
+      })
+      toast({ variant: 'success', description: "File deleted successfully" })
+    } else {
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {
@@ -759,7 +774,6 @@ export default function CreateOfferForm(props: any) {
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
       router.push(`/${locale}/panel/offers`);
-      toast({ variant: 'success', description: 'Offer created successfully!' });
     } catch (error: any) {
       console.error(' Error creating offer:', error);
       setDisableCreateBtn(false)
