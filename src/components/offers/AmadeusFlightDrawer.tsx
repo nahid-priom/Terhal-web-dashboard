@@ -226,25 +226,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
           </div>
           {selectedFlight && (
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
-              <div className='w-full flex justify-between items-center p-2'>
-                {/* <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div> */}
-                {/* <button
-                  onClick={() => {
-                    setSelectedFlight(null)
-                  }}
-                >
-                  <X />
 
-                </button> */}
-              </div>
-              {/* <div className="mb-4 bg-gray-50 p-4 rounded-lg">
-                <AmadeusAirlineCard
-                  data={selectedFlight}
-                  locale={locale}
-                  isSelected={true}
-                  onClick={() => { }}
-                />
-              </div> */}
 
               <div className="grid grid-cols-3 gap-4 mb-4">
                 <div>

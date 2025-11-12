@@ -78,7 +78,7 @@ export default function AmadeusAirlineCard({
   };
 
   // Get luggage information
-  const luggage = data?.luggage ?? data?.baggage ?? '';
+  const luggage = data?.luggage ?? data?.baggage ?? data?.segments?.[0]?.luggageKG ?? '';
 
   // Get pieces information
   const pieces = data?.pieces || data?.segments?.[0]?.pieces || 0;
