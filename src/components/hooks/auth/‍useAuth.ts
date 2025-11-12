@@ -66,7 +66,7 @@ export const useAuth = () => {
         toast({
           variant: 'error',
           type: 'foreground',
-          description:
+          description: t('rootLayout.invalid_creds')||
             error.response?.data?.message ||
             error.message ||
             'An error occurred',
@@ -99,7 +99,7 @@ export const useAuth = () => {
         toast({
           variant: "error",
           type: "foreground",
-          description:
+          description:t('rootLayout.invalid_creds')||
             error.response?.data?.message ||
             error.message ||
             "An error occurred",

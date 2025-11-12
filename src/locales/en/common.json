@@ -10,7 +10,8 @@
       "sign_up_link": "Sign up",
       "welcome_message": "Welcome!",
       "happy_message": "Happy to see you!",
-      "welcome_to_panel": "Welcome to panel"
+      "welcome_to_panel": "Welcome to panel",
+      "invalid_creds":"Invalid Credentials"
     },
     "common": {
       "buttons": {
@@ -943,7 +944,8 @@
         "feature5": "Real-Time Updates: Stay informed with instant notifications about your requests.\n",
         "feature6": "User Reviews: Read feedback from other users to make informed decisions.\n"
       },
-        "agencySignIn": "Agency Sign In"
+        "agencySignIn": "Agency Sign In",
+        "adminSignIn": "Admin Sign In"
     }
   }
 }

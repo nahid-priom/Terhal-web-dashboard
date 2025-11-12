@@ -4,6 +4,7 @@ import { Button } from '@/components/common/button';
 import { Departure, Plus, Return } from '@/components/icons';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { useTranslations } from 'next-intl';
+import { Edit } from 'lucide-react';
 
 const AmadeusFlightDrawer = dynamic(
   () => import('@/components/offers/AmadeusFlightDrawer'),
@@ -47,13 +48,17 @@ export default function FlightSection({
           {type === 'departure' ? <Departure /> : <Return />}
           <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
         </div>
-        <Button
+        {!selectedFlight ? <Button
           type="button"
           onClick={() => setIsOpen(true)}
         >
           <Plus />
           {t("common.buttons.addFlight")}
         </Button>
+          :
+          <Button type="button" className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
+            <Edit />
+          </Button>}
       </div>
       {selectedFlight && <AmadeusAirlineCard locale={locale} key={selectedFlight.id} data={selectedFlight} />}
       <AmadeusFlightDrawer

@@ -78,7 +78,7 @@ export default function AmadeusAirlineCard({
   };
 
   // Get luggage information
-  const luggage = data?.luggage ?? data?.baggage ?? '';
+  const luggage = data?.luggage ?? data?.baggage ?? data?.segments?.[0]?.luggageKG ?? '';
 
   // Get pieces information
   const pieces = data?.pieces || data?.segments?.[0]?.pieces || 0;
@@ -158,6 +158,9 @@ export default function AmadeusAirlineCard({
           // Get from and to cities using the helper function
           const fromCity = getCityName(segment?.from?.city);
           const toCity = getCityName(segment?.to?.city);
+          const time = segment?.from?.hour;
+          const formattedTime = time.replace(/:\d{2}(\s|$)/, '$1');
+
 
           return (
             <div className="flex w-full items-center" key={index}>
@@ -177,7 +180,7 @@ export default function AmadeusAirlineCard({
                   </div> : <Airplane />}
                 </div>
                 <div className="text-center text-sm font-normal text-[#888888]">
-                  {segment?.from?.hour || ""}
+                  {formattedTime || ""}
                 </div>
               </div>
 

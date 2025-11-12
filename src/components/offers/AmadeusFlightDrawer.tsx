@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { Input } from '@/components/common/input';
 import { X } from 'lucide-react';
+import HotelCardSkeleton from './HotelCardSkeleton';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -159,7 +160,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       />
       {/* Drawer Content */}
       <div
-        className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+        className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
       >
         <div className="flex flex-col justify-between p-6">
 
@@ -185,13 +186,17 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
             <div className="my-3">
               {flightLoading
                 ? (
-                  <div className="relative">
-                    <Spinner />
+                  <div className="relative flex h-full items-center justify-center">
+                    <div className="rounded-lg border p-3 space-y-3 h-[85vh] overflow-scroll w-full">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <HotelCardSkeleton key={i} />
+                      ))}
+                    </div>
                   </div>
                 )
                 : (
                   // <div className={filteredFlights.length > 0 ? 'h-[52vh] overflow-auto' : ''}>
-                  <div className={filteredFlights.length > 0 && selectedFlight ? 'h-[41vh] overflow-auto' : filteredFlights.length > 0 && !selectedFlight ? "h-[67vh] overflow-auto" : ''}>
+                  <div className={filteredFlights.length > 0 && selectedFlight ? "h-[39vh] lg:h-[44vh] 2xl:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[55vh] lg:h-[70vh] 2xl:h-[80vh] overflow-scroll" : ''}>
                     {filteredFlights.length > 0 ? (
                       filteredFlights.map((flight: any) => {
 
@@ -221,25 +226,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
           </div>
           {selectedFlight && (
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
-              <div className='w-full flex justify-between items-center p-2'>
-                {/* <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div> */}
-                {/* <button
-                  onClick={() => {
-                    setSelectedFlight(null)
-                  }}
-                >
-                  <X />
 
-                </button> */}
-              </div>
-              {/* <div className="mb-4 bg-gray-50 p-4 rounded-lg">
-                <AmadeusAirlineCard
-                  data={selectedFlight}
-                  locale={locale}
-                  isSelected={true}
-                  onClick={() => { }}
-                />
-              </div> */}
 
               <div className="grid grid-cols-3 gap-4 mb-4">
                 <div>

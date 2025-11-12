@@ -55,8 +55,8 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                     className="flex flex-col items-start justify-center gap-[20px]"
                 >
                     {/* Agency Code */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">{t("auth.signIn.agency_code_label")}</Label>
+                    <div className="flex w-full flex-col items-start gap-2">
+                        <Label className="">{t("auth.signIn.agency_code_label")}</Label>
                         <Input
                             {...register("agencyCode")}
                             error={errors.agencyCode}
@@ -66,8 +66,8 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                     </div>
 
                     {/* Username */}
-                    <div className="flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">Username</Label>
+                    <div className="flex w-full flex-col items-start gap-2">
+                        <Label className="">Username</Label>
                         <Input
                             {...register("username")}
                             error={errors.username}
@@ -77,8 +77,8 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                     </div>
 
                     {/* Password */}
-                    <div className="relative flex w-full flex-col items-start gap-[4px]">
-                        <Label className="mb-2">{t("auth.signIn.password_label")}</Label>
+                    <div className="relative flex w-full flex-col items-start gap-2">
+                        <Label className="">{t("auth.signIn.password_label")}</Label>
                         <Input
                             {...register("password")}
                             type={showPassword ? "text" : "password"}
@@ -109,13 +109,20 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                     </div>
 
                     {/* Submit */}
-                    <Button
-                        disabled={loading}
-                        type="submit"
-                        className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
-                    >
-                        {t("auth.signIn.sign_in_button_text")}
-                    </Button>
+                    <div className="flex flex-col justify-start items-center gap-2 w-full">
+                        <Button
+                            disabled={loading}
+                            type="submit"
+                            className="mt-[16px] w-full rounded-[12px] bg-7cb-500 text-[16px] font-[600] text-white"
+                        >
+                            {t("auth.signIn.sign_in_button_text")}
+                        </Button>
+                        <Link
+                            href={'/sign-in'}
+                            className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all sm:my-2 xl:my-0 xl:ml-2">
+                            {t("landing.adminSignIn")}
+                        </Link>
+                    </div>
                 </form>
             </div>
         </div>

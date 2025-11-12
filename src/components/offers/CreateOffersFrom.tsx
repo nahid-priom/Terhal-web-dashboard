@@ -44,7 +44,7 @@ export default function CreateOfferForm(props: any) {
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
-  const { loading: uploadLoading, uploadSingle } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile, cancelUpload } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
@@ -53,6 +53,9 @@ export default function CreateOfferForm(props: any) {
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const [selectedFlight, setSelectedFlight] = useState<any>(null);
+
+  // disable create offer button (submit btn) after success response, to avoid creating many identical offers
+  const [disableCreateBtn, setDisableCreateBtn] = useState(false);
 
   const [avatars, setAvatars] = useState<string[]>([]);
   const [images, setImages] = useState<Array<string | { filePath: string; id?: string }>>([]);
@@ -319,7 +322,7 @@ export default function CreateOfferForm(props: any) {
 
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
     if (!selectedFlight) { return; }
-
+    console.log({ selectedFlight })
     // Log flight data to inspect the structure
     console.log('Selected flight data:', selectedFlight);
 
@@ -566,7 +569,7 @@ export default function CreateOfferForm(props: any) {
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to few seconds',
       });
       await getFlights(new URLSearchParams(params).toString());
       waitingToast?.dismiss();
@@ -609,7 +612,7 @@ export default function CreateOfferForm(props: any) {
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to few seconds',
       });
       await getReturnFlights(new URLSearchParams(params).toString());
       waitingToast?.dismiss();
@@ -632,9 +635,22 @@ export default function CreateOfferForm(props: any) {
       const imgSrc = typeof img === 'string' ? img : img?.filePath;
       return imgSrc !== imageToRemove;
     }));
+
     // Also remove from avatars if needed
     if (typeof image !== 'string' && image?.id) {
       setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
+      setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
+    }
+
+    if (uploadLoading) {
+      cancelUpload()
+    } else {
+      if (image.id) {
+        deleteFile(image?.id || '').then(res => {
+          console.log({ res })
+        })
+
+      }
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {
@@ -703,7 +719,6 @@ export default function CreateOfferForm(props: any) {
       data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
 
-    //  تجهيز بيانات المدن و flight data كما في الكود الأصلي
     const fromLabel = fromCityLabel || data.fromCode;
     const toLabel = toCityLabel || data.toCode;
 
@@ -719,7 +734,6 @@ export default function CreateOfferForm(props: any) {
       delete data?.servicesIncluded.hotel;
     }
 
-    // تصحيح بيانات الطيران
     if (Array.isArray(data?.servicesIncluded?.flights)) {
       data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
         ...flight,
@@ -728,7 +742,6 @@ export default function CreateOfferForm(props: any) {
       }));
     }
 
-    //  تجهيز الفئات والصور
     if (Array.isArray(data.category)) {
       data.category = data.category
         .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
@@ -743,11 +756,13 @@ export default function CreateOfferForm(props: any) {
     console.log(' Final payload being sent:', payload);
 
     try {
+      setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
       router.push(`/${locale}/panel/offers`);
       toast({ variant: 'success', description: 'Offer created successfully!' });
     } catch (error: any) {
       console.error(' Error creating offer:', error);
+      setDisableCreateBtn(false)
       toast({
         variant: 'error',
         description: error?.message || 'Something went wrong while creating the offer.',
@@ -789,7 +804,7 @@ export default function CreateOfferForm(props: any) {
     }
   }, [isReturnModalOpen]);
   useEffect(() => {
-    if (isHotelModalOpen) {
+    if (isHotelModalOpen || isDepartureModalOpen || isReturnModalOpen) {
       // Disable body scroll
       document.body.style.overflow = "hidden";
     } else {
@@ -801,7 +816,7 @@ export default function CreateOfferForm(props: any) {
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isHotelModalOpen]);
+  }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   return (
     <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6">
@@ -1072,7 +1087,7 @@ export default function CreateOfferForm(props: any) {
               )}
               {/* status of the offer refundable or non-refundable */}
               <div className="flex items-center gap-2 my-4 border-b border-[#E4E7EC] py-4">
-                <div>
+                <div className='flex justify-start items-center gap-2'>
                   <Checkbox
                     id='isRefund'
                     checked={!!Boolean(form.watch('isRefundable'))}
@@ -1254,6 +1269,7 @@ export default function CreateOfferForm(props: any) {
             <div className="flex items-center justify-end border-b border-[#F2F4F7] px-6  py-3">
               <Button
                 type="submit"
+                disabled={disableCreateBtn}
                 variant="default"
                 size="default"
                 className='cursor-pointer!'
