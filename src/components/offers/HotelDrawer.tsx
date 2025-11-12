@@ -419,7 +419,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
                 <div className="flex h-full flex-col justify-start gap-4 p-5 overflow-scroll">
-                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[85vh] 2xl:h-[95vh]"}`}>
+                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[85vh] 2xl:h-[95vh]"} overflow-scroll`}>
                         <div className="mb-2 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
@@ -566,7 +566,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                         }}
                                                     >
                                                         <div className="flex flex-col gap-3 sm:flex-row">
-                                                            <div className="mb-3 h-33 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
+                                                            <div className="mb-3 h-[200px] w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
                                                                 <img
                                                                     src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
                                                                     alt={hotel.name}
@@ -574,7 +574,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                 />
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">
-                                                                <div className="flex flex-col gap-2 py-2">
+                                                                <div className="flex flex-col justify-start items-start gap-2 p-3">
                                                                     <h4 className="mb-1 text-lg font-medium text-[#1A1A1E]">
                                                                         {hotel.name}
                                                                     </h4>

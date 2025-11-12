@@ -89,7 +89,7 @@
         "delete_des": "If you delete this item, you will not be able to get it back",
         "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
         "messageSent": "Message sent. You can edit or delete your response until the customer views it.",
-        "item_created": "Item is created.",
+        "item_created": "Offer created successfully!",
         "item_updated": "Item updated.",
         "item_removed": "Item removed.",
         "file_uploaded": "File has been uploaded",
