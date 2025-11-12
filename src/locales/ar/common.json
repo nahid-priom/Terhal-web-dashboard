@@ -10,7 +10,8 @@
       "sign_up_link": "إنشاء حساب",
       "welcome_message": "مرحبًا!",
       "happy_message": "سعداء برؤيتك!",
-      "welcome_to_panel": "مرحبًا بك في اللوحة"
+      "welcome_to_panel": "مرحبًا بك في اللوحة",
+      "invalid_creds":"بيانات غير صالحة"
     },
     "common": {
       "buttons": {

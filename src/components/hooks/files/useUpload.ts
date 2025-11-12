@@ -40,6 +40,9 @@ export const useFileUpload = () => {
       setLoading(false);
     }
   };
+const cancelUpload = () => {
+  file.cancelUpload(); 
+};
 
   const getFile = async (id: string): Promise<IGetFileResp | null> => {
     try {
@@ -56,5 +59,20 @@ export const useFileUpload = () => {
     }
   };
 
-  return { loading, uploadSingle, getFile };
+  const deleteFile = async (id: string): Promise<IGetFileResp | null> => {
+    try {
+      setLoading(true);
+      const resp = await file.remove(id);
+      const fileData = extractData<IGetFileResp>(resp);
+      return fileData;
+    } catch (error: any) {
+      console.error(error);
+      toast({ variant: 'error', type: 'foreground', description: error.message });
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { loading, uploadSingle, getFile ,cancelUpload,deleteFile};
 };
