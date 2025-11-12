@@ -66,12 +66,16 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 <Image
                   src={fileSrc}
                   alt={`File ${i + 1}`}
-                  width={80}
-                  height={80}
+                  width={100}
+                  height={100}
                   unoptimized
-                  className="size-2/3 rounded-[10px] object-cover"
+                  className="size-full rounded-lg object-cover"
                 />
               )}
+              {i == images.length - 1 && loading && <div className='bg-gray-300/60 w-full h-full absolute top-0 left-0 rounded-lg'></div>}
+              {i == images.length - 1 && loading && <div className="absolute right-auto top-auto ">
+                <Spinner />
+              </div>}
               <div className="absolute right-1 top-1">
                 <button
                   onClick={(e) => {
@@ -101,8 +105,8 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
               multiple
               accept="image/png, image/jpeg, image/webp, video/mp4, video/webm, video/ogg"
             />
-            {!loading && <PlusOutline />}
-            {loading && <Spinner />}
+            <PlusOutline />
+
           </div>
           <p className="mt-2 text-center text-xs text-gray-500">
             Upload images or videos (multiple files allowed)

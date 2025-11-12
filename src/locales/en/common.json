@@ -10,7 +10,8 @@
       "sign_up_link": "Sign up",
       "welcome_message": "Welcome!",
       "happy_message": "Happy to see you!",
-      "welcome_to_panel": "Welcome to panel"
+      "welcome_to_panel": "Welcome to panel",
+      "invalid_creds":"Invalid Credentials"
     },
     "common": {
       "buttons": {

@@ -44,7 +44,7 @@ export default function CreateOfferForm(props: any) {
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
-  const { loading: uploadLoading, uploadSingle } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile, cancelUpload } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
@@ -635,9 +635,22 @@ export default function CreateOfferForm(props: any) {
       const imgSrc = typeof img === 'string' ? img : img?.filePath;
       return imgSrc !== imageToRemove;
     }));
+
     // Also remove from avatars if needed
     if (typeof image !== 'string' && image?.id) {
       setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
+      setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
+    }
+
+    if (uploadLoading) {
+      cancelUpload()
+    } else {
+      if (image.id) {
+        deleteFile(image?.id || '').then(res => {
+          console.log({ res })
+        })
+
+      }
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {

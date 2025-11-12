@@ -38,7 +38,20 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
         error={error?.message}
         locale={locale}
         disabled={disabled}
-        {...form.register(name)}
+        {...form.register(name, {
+          onBlur: (e) => {
+            const value = e.target.value;
+            if (name.toLowerCase().includes('price')) {
+
+              // Only run for numbers without a decimal point
+              if (value && !value.includes('.')) {
+                const newValue = `${value}.000`;
+                form.setValue(name, newValue, { shouldValidate: true });
+              }
+            }
+          }
+        })}
+
         className={className}
       />
     </div>
