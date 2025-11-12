@@ -51,16 +51,16 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col items-start justify-center gap-[20px]"
         >
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("auth.signIn.email_label")}</Label>
+          <div className="flex w-full flex-col items-start gap-2">
+            <Label className="">{t("auth.signIn.email_label")}</Label>
             <Input
               {...register("identifier")}
               error={errors.identifier}
               className="w-full rtl:font-['GOTHAM']"
             />
           </div>
-          <div className="relative flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("auth.signIn.password_label")}</Label>
+          <div className="relative flex w-full flex-col items-start gap-2 ">
+            <Label className="">{t("auth.signIn.password_label")}</Label>
             <Input
               {...register("password")}
               type={showPassword ? "text" : "password"}
