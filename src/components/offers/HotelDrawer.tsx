@@ -477,7 +477,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         </div>
 
                         {/* Search and Hotel List Section */}
-                        <div className="mb-3">
+                        <div className="">
                             <div className="mb-3 flex items-center justify-between">
                                 <h3 className="text-base font-medium">{t("components.table.fields.hotels")}</h3>
                                 <button
@@ -542,15 +542,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* Hotels List */}
                             {isLoading ? (
-                                <div className="flex h-[60vh] 2xl:h-[75vh] items-center justify-center">
-                                    <div className="rounded-lg border p-3 space-y-3 h-[60vh] overflow-scroll w-full">
+                                <div className="flex h-[75vh] 2xl:h-[75vh] items-center justify-center">
+                                    <div className="rounded-lg border p-3 space-y-3 h-[75vh] overflow-scroll w-full">
                                         {Array.from({ length: 3 }).map((_, i) => (
                                             <HotelCardSkeleton key={i} />
                                         ))}
                                     </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[50vh] 2xl:h-[65vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""} rounded-lg  shadow-md border p-3`}>
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[53vh] 2xl:h-[65] [@media(min-width:2000px)]:h-[75vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""}`}>
                                     {filteredHotels.length > 0 ? (
                                         <>
                                             <div className="space-y-1">
@@ -566,7 +566,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                         }}
                                                     >
                                                         <div className="flex flex-col gap-3 sm:flex-row">
-                                                            <div className="mb-3 h-[200px] w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
+                                                            <div className="mb-3 h-[180px] w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
                                                                 <img
                                                                     src={hotel.image || (hotel.images && hotel.images.length > 0 ? hotel.images[0] : '/images/placeholder-hotel.jpg')}
                                                                     alt={hotel.name}
@@ -575,17 +575,17 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">
                                                                 <div className="flex flex-col justify-start items-start gap-2 p-3">
-                                                                    <h4 className="mb-1 text-lg font-medium text-[#1A1A1E]">
+                                                                    <h4 className="text-lg font-medium text-[#1A1A1E]">
                                                                         {hotel.name}
                                                                     </h4>
 
-                                                                    <div className="mb-2 flex items-center gap-2">
-                                                                        <span className="rounded-full bg-[#F0F9FA] px-2 py-1 text-xs text-[#5E9EA6]">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span className="rounded-full bg-[#F0F9FA] px-2 text-xs text-[#5E9EA6]">
                                                                             {getAddressString(hotel)}
                                                                         </span>
                                                                     </div>
 
-                                                                    <div className="mb-2 flex items-center gap-2">
+                                                                    <div className="flex items-center gap-2">
                                                                         <ReactStars
                                                                             count={5}
                                                                             value={getStarRatingNumber(hotel.starRating)}
@@ -602,7 +602,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                     </div>
 
                                                                     {((hotel.facilities && hotel.facilities.length > 0) || (hotel.amenities && hotel.amenities.length > 0)) && (
-                                                                        <div className="mb-2">
+                                                                        <div className="">
                                                                             <div className="flex flex-wrap gap-1">
                                                                                 {(expandedFacilities[index]
                                                                                     ? [...(hotel.amenities || []), ...(hotel.facilities || [])]
