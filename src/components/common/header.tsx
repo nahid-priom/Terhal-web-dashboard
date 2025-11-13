@@ -59,7 +59,12 @@ export const Header: React.FC<HeaderProps> = ({
       {type === 'back' && backLink && (
         <div className="cursor-pointer">
           <Link href={backLink}>
-            <div className={locale === 'ar' ? 'rotate-180' : ''}>
+            <div className={locale === 'ar' ? 'rotate-180' : ''} role='button' onClick={() => {
+              sessionStorage.removeItem('createOfferExtras')
+              sessionStorage.removeItem('createOfferForm')
+              sessionStorage.removeItem('uploadedMedia')
+              sessionStorage.removeItem('cityLabels')
+            }}>
               <Back />
             </div>
           </Link>

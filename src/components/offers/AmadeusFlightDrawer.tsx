@@ -1,12 +1,10 @@
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/common/button';
-import { Spinner } from '@/components/common/loading';
+import { Input } from '@/components/common/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import { Input } from '@/components/common/input';
-import { X } from 'lucide-react';
 import HotelCardSkeleton from './HotelCardSkeleton';
 
 interface DrawerProps {
@@ -32,11 +30,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   locale,
   flights,
   flightLoading,
-  onFlightSelect,
+  onFlightSelect, handleSearch,
   initialClass = 'economy',
   initialSelectedFlight = null,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
+  const [flightTransit, setFlightTransit] = useState<'ALL' | 'direct' | 'transit'>('ALL');
   const [hour, setHour] = useState<string>('ALL');
   const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
@@ -105,7 +104,6 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (!Array.isArray(flights)) {
       return [];
     }
-
     // First filter by airline and hour
     let filtered = flights.filter(flight =>
       flight.segments.some((segment: any) => {
@@ -114,13 +112,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         return matchesAirline && matchesHour;
       }),
     );
-
-    // // If there's a selected flight, ensure it's not duplicated in the list
-    // if (selectedFlight) {
-    //   filtered = filtered.filter(flight => flight?.id !== selectedFlight?.id);
-    // }
-
-    return filtered;
+    return filtered
   }, [flights, airlineCode, hour, selectedFlight]);
 
   const uniqueAirlines = useMemo(() => {
@@ -179,6 +171,13 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   </div>
                   <div className="w-1/2 lg:w-1/5">
                     <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
+                  </div>
+                  <div className="w-full sm:w-1/3">
+                    <TransitSelect value={flightTransit} onChange={(val: any) => {
+                      sessionStorage.setItem('flight_route_type', val)
+                      handleSearch && handleSearch()
+                      setFlightTransit(val)
+                    }} />
                   </div>
                 </div>
               </div>
@@ -293,6 +292,31 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     </div>
   );
 };
+interface TransitSelectProps {
+  value: 'ALL' | 'direct' | 'transit';
+  onChange: (val: 'ALL' | 'direct' | 'transit') => void;
+}
+
+function TransitSelect({ value, onChange }: TransitSelectProps) {
+  const t = useTranslations('translations');
+  return (
+    <div>
+      <label className="ml-0 text-sm font-medium text-[#344054]">
+        {t('components.table.fields.flight_route_type')}
+      </label>
+      <Select onValueChange={onChange} defaultValue={value}>
+        <SelectTrigger className="h-14">
+          <SelectValue placeholder={t('components.table.fields.all')} />
+        </SelectTrigger>
+        <SelectContent className="bg-white">
+          <SelectItem value="ALL">{t('components.table.fields.all')}</SelectItem>
+          <SelectItem value="direct">{t('components.table.fields.direct')}</SelectItem>
+          <SelectItem value="transit" title={t('components.table.fields.transit_description')}>{t('components.table.fields.transit')}</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
 
 // Airline Select Component
 interface AirlineSelectProps {
