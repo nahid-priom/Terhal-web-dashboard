@@ -636,7 +636,7 @@ export default function CreateOfferForm(props: any) {
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
     const adults = 1;
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
@@ -650,6 +650,7 @@ export default function CreateOfferForm(props: any) {
       destinationLocationCode: to,
       departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
@@ -885,6 +886,8 @@ export default function CreateOfferForm(props: any) {
   useEffect(() => {
     if (isDepartureModalOpen) {
       departureAmadeusSearch();
+    } else {
+      sessionStorage.removeItem('flight_route_type')
     }
   }, [isDepartureModalOpen]);
 
