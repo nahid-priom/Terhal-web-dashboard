@@ -244,7 +244,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     // This function is ONLY called when the search button is clicked
     // This function is ONLY called when the search button is clicked
-    const handleSearchSubmit = () => {
+    const handleSearchSubmit = (reset = false) => {
         if (handleSearch) {
             console.log({ searchQuery });
 
@@ -483,7 +483,30 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 <button
                                     type="button"
                                     className="text-sm font-medium text-[#5E9EA6] flex justify-start items-center gap-1"
-                                    onClick={() => setShowSearchInput(!showSearchInput)}
+                                    onClick={() => {
+                                        if (showSearchInput) {
+
+                                            console.log('Destination or dates changed in HotelDrawer, resetting all state');
+                                            setSelectedHotel(null);
+                                            setPage(1);
+                                            setHighestLoadedPage(1);
+                                            setAllHotels([]);
+                                            setHasSearched(false);
+                                            setSearchQuery('');
+                                            setShowSearchInput(false);
+                                            setExpandedFacilities({});
+
+                                            // Reset all refs
+                                            currentSearchQueryRef.current = '';
+                                            isBackNavigationRef.current = false;
+                                            hasInitialDataRef.current = false;
+                                            didInitialRender.current = false;
+                                            lastPageBeforeRoomListRef.current = 1;
+                                            handleSearch && handleSearch()
+                                        }
+
+                                        setShowSearchInput(!showSearchInput)
+                                    }}
                                 >
                                     <Search />
                                     {showSearchInput ? t("components.table.fields.hide_search") : t("components.table.fields.search_by_name")}
@@ -520,7 +543,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         <button
                                             type="button"
                                             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                                            onClick={handleSearchSubmit}
+                                            onClick={() => handleSearchSubmit()}
                                         >
                                             <Search size={18} />
                                         </button>
@@ -530,7 +553,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            onClick={handleSearchSubmit}
+                                            onClick={() => handleSearchSubmit()}
                                             disabled={isLoading}
                                             className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
                                         >
