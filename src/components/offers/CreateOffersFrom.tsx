@@ -161,6 +161,7 @@ export default function CreateOfferForm(props: any) {
         if (savedExtras) {
           const parsed = JSON.parse(savedExtras);
           if (parsed.uploadedMedia) setUploadedMedia(parsed.uploadedMedia);
+          if (parsed.uploadedMedia) setImages(parsed.uploadedMedia);
           if (parsed.selectedHotel) setSelectedHotel(parsed.selectedHotel);
           if (parsed.selectedDepartureFlight) setSelectedDepartureFlight(parsed.selectedDepartureFlight);
           if (parsed.selectedReturnFlight) setSelectedReturnFlight(parsed.selectedReturnFlight);
@@ -260,14 +261,14 @@ export default function CreateOfferForm(props: any) {
 
           if (uploadResp?.id) {
             const newFile = {
-              filePath: uploadResp.filePath || uploadResp.path || localUrl,
+              filePath: localUrl,
               id: uploadResp.id,
               type: fileType,
               uploading: false,
             };
 
-            uploadedFiles.push(newFile);
-            setUploadedMedia((prev) => [...prev, newFile]);
+            uploadedFiles.push({ ...newFile, filePath: uploadResp.filePath || uploadResp.path });
+            setUploadedMedia((prev) => [...prev, { ...newFile, filePath: uploadResp.filePath || uploadResp.path }]);
             setAvatars((prev) => [...prev, uploadResp.id]);
           } else {
             console.error('Unexpected upload response:', resp);
@@ -844,6 +845,9 @@ export default function CreateOfferForm(props: any) {
     try {
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
+      sessionStorage.removeItem('createOfferExtras')
+      sessionStorage.removeItem('createOfferForm')
+      sessionStorage.removeItem('uploadedMedia')
       router.push(`/${locale}/panel/offers`);
     } catch (error: any) {
       console.error(' Error creating offer:', error);
@@ -1271,7 +1275,7 @@ export default function CreateOfferForm(props: any) {
                   Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 2MB
                 </div>
                 <ImageUploadSection
-                  images={uploadedMedia?.length ? uploadedMedia : images}
+                  images={images}
                   onUpload={uploadFile}
                   onContainerClick={handleContainerClick}
                   fileInputRef={fileInputRef}
