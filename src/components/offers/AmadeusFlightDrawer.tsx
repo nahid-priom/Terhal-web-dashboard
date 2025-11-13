@@ -162,7 +162,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       <div
         className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
       >
-        <div className="flex flex-col justify-between p-6">
+        <div className="flex flex-col justify-between p-6 h-full">
 
           <div>
             {title && <div className="mb-4 text-lg font-medium">{title}</div>}
@@ -196,7 +196,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 )
                 : (
                   // <div className={filteredFlights.length > 0 ? 'h-[52vh] overflow-auto' : ''}>
-                  <div className={filteredFlights.length > 0 && selectedFlight ? "h-[39vh] lg:h-[44vh] 2xl:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[55vh] lg:h-[70vh] 2xl:h-[80vh] overflow-scroll" : ''}>
+                  <div className={filteredFlights.length > 0 && selectedFlight ? "h-[44vh] [@media(min-width:2000px)]:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[55vh] lg:h-[70vh] 2xl:h-[80vh] overflow-scroll" : ''}>
                     {filteredFlights.length > 0 ? (
                       filteredFlights.map((flight: any) => {
 
@@ -228,7 +228,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
 
 
-              <div className="grid grid-cols-3 gap-4 mb-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
                     {t('components.table.fields.flight_type')}
