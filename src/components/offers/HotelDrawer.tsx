@@ -71,7 +71,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const lastPageBeforeRoomListRef = useRef<number>(1);
     const t = useTranslations('translations');
-
+    const [showLoadMore, setShowLoadMore] = useState(true)
     // When hotel list is initially shown and we're coming back from room selection,
     // we want to automatically show hotels without making a new API call
     useEffect(() => {
@@ -400,6 +400,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             });
         }
         // If using external search, just return all hotels
+
         return allHotels;
     }, [hotels, allHotels, searchQuery, handleSearch]);
 
@@ -664,7 +665,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             </div>
 
                                             {/* Load More Button */}
-                                            {handleSearch && filteredHotels.length >= 20 && (
+                                            {handleSearch && showLoadMore && filteredHotels.length >= 16 && (
                                                 <div className="my-3 flex justify-center">
                                                     <Button
                                                         type="button"

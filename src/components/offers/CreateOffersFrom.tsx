@@ -498,9 +498,9 @@ export default function CreateOfferForm(props: any) {
       });
       return null;
     }
-
+    const toCityName = sessionStorage.getItem('to_city') || toCityLabel
     // Get city and country information
-    const cityLabel = toCityLabel || toCity;
+    const cityLabel = toCityName || toCity;
 
     // Find the selected city from cities data to get country information
     const selectedCity = cities?.to?.find(city => city.id === toCity) ||
