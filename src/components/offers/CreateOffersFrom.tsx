@@ -72,6 +72,7 @@ export default function CreateOfferForm(props: any) {
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
   const [showLoadMore, setShowLoadMore] = useState(true)
+  const categorySectionRef = useRef<HTMLDivElement>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_FILE_SIZE_MB = 2;
@@ -915,6 +916,14 @@ export default function CreateOfferForm(props: any) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
             if (errors) {
+
+
+              if (errors.category && categorySectionRef.current) {
+                categorySectionRef.current.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center',
+                });
+              }
               console.log('errors', errors);
               // Function to recursively extract error messages from nested objects
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
@@ -1137,7 +1146,7 @@ export default function CreateOfferForm(props: any) {
                   {t('components.table.fields.category')}
                 </div>
                 <div className="w-full">
-                  <div className="flex flex-wrap gap-4 w-full">
+                  <div className="flex flex-wrap gap-4 w-full" ref={categorySectionRef}>
                     <MultiCheckboxGroup
                       form={form}
                       name="category"
