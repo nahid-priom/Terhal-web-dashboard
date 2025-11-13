@@ -71,6 +71,7 @@ export default function CreateOfferForm(props: any) {
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
+  const [showLoadMore, setShowLoadMore] = useState(true)
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_FILE_SIZE_MB = 2;
@@ -94,7 +95,6 @@ export default function CreateOfferForm(props: any) {
       const stored = sessionStorage.getItem(key);
       return stored ? JSON.parse(stored) : defaultValue;
     });
-
     useEffect(() => {
       sessionStorage.setItem(key, JSON.stringify(state));
     }, [key, state]);
@@ -574,8 +574,14 @@ export default function CreateOfferForm(props: any) {
     };
 
     try {
-      const response = await searchHotels(payload);
+      const response = await searchHotels(payload) as any[];
       console.log('Search hotels response:', response);
+      console.log({ hotelsLengtthhhh: response?.length })
+      if (!response?.length) {
+        setShowLoadMore(false)
+      } else {
+        setShowLoadMore(true)
+      }
       // Process and store the response
       let hotelsData = [];
       if (response && typeof response === 'object') {
@@ -1296,6 +1302,7 @@ export default function CreateOfferForm(props: any) {
                       isOpen={isHotelModalOpen}
                       setIsOpen={setIsHotelModalOpen}
                       selectedHotel={selectedHotel}
+                      showLoadMore={showLoadMore}
                       onHotelSelect={handleHotelSelection}
                       hotels={searchedHotels}
                       isLoading={isHotelSearchLoading}

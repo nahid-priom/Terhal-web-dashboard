@@ -29,6 +29,7 @@ interface HotelDrawerProps {
     locale: string;
     hotels: any[];
     isLoading: boolean;
+    showLoadMore?: boolean;
     handleSearch?: (query?: string, page?: number) => void;
     onHotelSelect: (hotel: any) => void;
     startDate?: Date;
@@ -42,7 +43,7 @@ interface HotelDrawerProps {
 
 const HotelDrawer: React.FC<HotelDrawerProps> = ({
     isOpen,
-    onClose,
+    onClose, showLoadMore,
     position = 'right',
     hotels,
     isLoading,
@@ -71,7 +72,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const lastPageBeforeRoomListRef = useRef<number>(1);
     const t = useTranslations('translations');
-    const [showLoadMore, setShowLoadMore] = useState(true)
+
     // When hotel list is initially shown and we're coming back from room selection,
     // we want to automatically show hotels without making a new API call
     useEffect(() => {
