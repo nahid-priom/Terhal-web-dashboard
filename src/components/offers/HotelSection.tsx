@@ -25,6 +25,7 @@ interface HotelSectionProps {
     onHotelSelect: (hotel: any) => void;
     hotels: any[];
     isLoading: boolean;
+    showLoadMore?: boolean;
     handleSearch: (query?: string, page?: number) => Promise<any>;
     locale: string;
     startDate?: any;
@@ -43,7 +44,7 @@ export default function HotelSection({
     isLoading,
     handleSearch,
     locale,
-    startDate,
+    startDate, showLoadMore,
     endDate,
     fromCity,
     toCity,
@@ -203,6 +204,7 @@ export default function HotelSection({
                     handleSearch={handleSearchWithAccumulation}
                     onHotelSelect={handleHotelSelection}
                     locale={locale}
+                    showLoadMore={showLoadMore}
                     startDate={
                         startDate instanceof Date
                             ? startDate

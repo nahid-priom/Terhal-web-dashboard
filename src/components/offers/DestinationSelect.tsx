@@ -85,6 +85,7 @@ export default function DestinationSelect({
         setSelectedCity(found);
         const cityLabel = locale === 'ar' ? found.labelAr : found.label;
         const countryLabel = locale === 'ar' ? found.country.labelAr : found.country.label;
+        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found.label} ${found.country.label}`)
         onCitySelect && onCitySelect(`${cityLabel} ${countryLabel}`)
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && currentCode) {
@@ -140,12 +141,14 @@ export default function DestinationSelect({
                   // Map the packed value back to your city object + form values
                   const [id] = val.split(':');
                   const city = displayCities.find(c => c.id.toString() === id);
+
                   if (city) {
                     setSelectedCity(city);
                     // Call onCitySelect with the city label if the prop exists
                     if (onCitySelect) {
                       const cityLabel = locale === 'ar' ? city.labelAr : city.label;
                       const countryLabel = locale === 'ar' ? city.country.labelAr : city.country.label;
+                      sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${city.label} ${city.country.label}`)
                       onCitySelect(`${cityLabel} ${countryLabel}`);
                     }
                   }

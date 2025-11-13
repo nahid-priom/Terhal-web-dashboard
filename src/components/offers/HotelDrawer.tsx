@@ -29,6 +29,7 @@ interface HotelDrawerProps {
     locale: string;
     hotels: any[];
     isLoading: boolean;
+    showLoadMore?: boolean;
     handleSearch?: (query?: string, page?: number) => void;
     onHotelSelect: (hotel: any) => void;
     startDate?: Date;
@@ -42,7 +43,7 @@ interface HotelDrawerProps {
 
 const HotelDrawer: React.FC<HotelDrawerProps> = ({
     isOpen,
-    onClose,
+    onClose, showLoadMore,
     position = 'right',
     hotels,
     isLoading,
@@ -400,6 +401,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             });
         }
         // If using external search, just return all hotels
+
         return allHotels;
     }, [hotels, allHotels, searchQuery, handleSearch]);
 
@@ -664,7 +666,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             </div>
 
                                             {/* Load More Button */}
-                                            {handleSearch && filteredHotels.length >= 20 && (
+                                            {handleSearch && showLoadMore && filteredHotels.length >= 16 && (
                                                 <div className="my-3 flex justify-center">
                                                     <Button
                                                         type="button"
