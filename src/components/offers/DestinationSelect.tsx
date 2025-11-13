@@ -83,6 +83,9 @@ export default function DestinationSelect({
       const found = cities.find(c => c.code === currentCode);
       if (found) {
         setSelectedCity(found);
+        const cityLabel = locale === 'ar' ? found.labelAr : found.label;
+        const countryLabel = locale === 'ar' ? found.country.labelAr : found.country.label;
+        onCitySelect && onCitySelect(`${cityLabel} ${countryLabel}`)
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && currentCode) {
         // If watching a change and we don't have the city in our list yet - ONLY ONCE

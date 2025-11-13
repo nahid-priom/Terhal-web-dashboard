@@ -127,6 +127,8 @@ export default function CreateOfferForm(props: any) {
       startDate: new Date(),
       endDate: null,
       quantity: undefined,
+      toCode: '',
+      fromCode: '',
       price: {
         adult: undefined,
         children: undefined,
@@ -156,6 +158,7 @@ export default function CreateOfferForm(props: any) {
         if (parsedData.endDate) parsedData.endDate = new Date(parsedData.endDate);
 
         form.reset(parsedData);
+        form.resetField('toCode', parsedData.toCode)
 
         const savedExtras = sessionStorage.getItem('createOfferExtras');
         if (savedExtras) {
@@ -176,8 +179,9 @@ export default function CreateOfferForm(props: any) {
 
   // sav form data on every change
   useEffect(() => {
-    const subscription = form.watch((value) => {
+    const subscription = form.watch((value, { name, type }) => {
       try {
+        // Save only when value changes (any field)
         sessionStorage.setItem('createOfferForm', JSON.stringify(value));
       } catch (err) {
         console.error('Failed to save form data:', err);
@@ -186,6 +190,7 @@ export default function CreateOfferForm(props: any) {
 
     return () => subscription.unsubscribe();
   }, [form]);
+
 
   useEffect(() => {
     getCities('both');
@@ -342,19 +347,7 @@ export default function CreateOfferForm(props: any) {
 
 
 
-  const handleRoomTypeCountChange = (type: string, count: number) => {
-    setSelectedRoomTypes(prev => {
-      const existing = prev.find(r => r.type === type);
-      if (count === 0) {
-        // remove the room type if count = 0
-        return prev.filter(r => r.type !== type);
-      }
-      if (existing) {
-        return prev.map(r => r.type === type ? { ...r, count } : r);
-      }
-      return [...prev, { type, count }];
-    });
-  };
+
 
 
   const handleContainerClick = useCallback(() => {
