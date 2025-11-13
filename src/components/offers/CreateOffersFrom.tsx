@@ -82,13 +82,33 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
-  const [uploadedMedia, setUploadedMedia] = useState<{
+  // const [uploadedMedia, setUploadedMedia] = useState<{
+  //   filePath: string;
+  //   id?: string;
+  //   type: 'image' | 'video';
+  //   uploading?: boolean;
+  //   error?: boolean;
+  // }[]>([])
+  function useSessionState<T>(key: string, defaultValue: T) {
+    const [state, setState] = useState<T>(() => {
+      const stored = sessionStorage.getItem(key);
+      return stored ? JSON.parse(stored) : defaultValue;
+    });
+
+    useEffect(() => {
+      sessionStorage.setItem(key, JSON.stringify(state));
+    }, [key, state]);
+
+    return [state, setState] as const;
+  }
+  const [uploadedMedia, setUploadedMedia] = useSessionState<{
     filePath: string;
     id?: string;
     type: 'image' | 'video';
     uploading?: boolean;
     error?: boolean;
-  }[]>([])
+  }[]>('uploadedMedia', []);
+
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
@@ -124,6 +144,47 @@ export default function CreateOfferForm(props: any) {
       isRefundable: false
     },
   });
+  // get saved data on mount
+  const hasRestoredRef = useRef(false);
+
+  useEffect(() => {
+    const savedFormData = sessionStorage.getItem('createOfferForm');
+    if (savedFormData) {
+      try {
+        const parsedData = JSON.parse(savedFormData);
+        if (parsedData.startDate) parsedData.startDate = new Date(parsedData.startDate);
+        if (parsedData.endDate) parsedData.endDate = new Date(parsedData.endDate);
+
+        form.reset(parsedData);
+
+        const savedExtras = sessionStorage.getItem('createOfferExtras');
+        if (savedExtras) {
+          const parsed = JSON.parse(savedExtras);
+          if (parsed.uploadedMedia) setUploadedMedia(parsed.uploadedMedia);
+          if (parsed.selectedHotel) setSelectedHotel(parsed.selectedHotel);
+          if (parsed.selectedDepartureFlight) setSelectedDepartureFlight(parsed.selectedDepartureFlight);
+          if (parsed.selectedReturnFlight) setSelectedReturnFlight(parsed.selectedReturnFlight);
+        }
+      } catch (err) {
+        console.error('Error parsing saved form data:', err);
+      }
+    }
+
+    hasRestoredRef.current = true;
+  }, [form]);
+
+  // sav form data on every change
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+      try {
+        sessionStorage.setItem('createOfferForm', JSON.stringify(value));
+      } catch (err) {
+        console.error('Failed to save form data:', err);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   useEffect(() => {
     getCities('both');
@@ -199,7 +260,7 @@ export default function CreateOfferForm(props: any) {
 
           if (uploadResp?.id) {
             const newFile = {
-              filePath: localUrl,
+              filePath: uploadResp.filePath || uploadResp.path || localUrl,
               id: uploadResp.id,
               type: fileType,
               uploading: false,
@@ -267,6 +328,16 @@ export default function CreateOfferForm(props: any) {
     },
     [toast, uploadSingle, setImages, setUploadedMedia, setAvatars]
   );
+
+  useEffect(() => {
+    const stateToSave = {
+      uploadedMedia,
+      selectedHotel,
+      selectedDepartureFlight,
+      selectedReturnFlight,
+    };
+    sessionStorage.setItem('createOfferExtras', JSON.stringify(stateToSave));
+  }, [uploadedMedia, selectedHotel, selectedDepartureFlight, selectedReturnFlight]);
 
 
 
@@ -1200,7 +1271,7 @@ export default function CreateOfferForm(props: any) {
                   Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 2MB
                 </div>
                 <ImageUploadSection
-                  images={images}
+                  images={uploadedMedia?.length ? uploadedMedia : images}
                   onUpload={uploadFile}
                   onContainerClick={handleContainerClick}
                   fileInputRef={fileInputRef}

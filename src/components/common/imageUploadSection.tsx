@@ -82,6 +82,7 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                     e.stopPropagation();
                     onDelete(file);
                   }}
+                  type='button'
                   className="flex size-6 items-center justify-center rounded-full bg-gray-300 p-1.5 text-white hover:cursor-pointer"
                 >
                   <TrashIcon borderColor="#000" />
@@ -108,10 +109,8 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
             <PlusOutline />
 
           </div>
-          <p className="mt-2 text-center text-xs text-gray-500">
-            Upload images or videos (multiple files allowed)
-          </p>
         </div>
+
 
         {/* Preview Dialog */}
         <Dialog open={!!selectedMedia} onOpenChange={closeModal}>
@@ -141,6 +140,9 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
           </DialogPortal>
         </Dialog>
       </div>
+      <p className="mt-2 text-left text-xs text-gray-500">
+        Upload images or videos (multiple files allowed)
+      </p>
     </div>
   );
 };
