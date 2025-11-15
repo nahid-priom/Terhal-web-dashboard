@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import ReactStars from 'react-stars';
-import { Hotel, Search, X } from 'lucide-react';
+import { Hotel, Search, Star, X } from 'lucide-react';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
@@ -611,7 +611,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         >
                                             All Ratings
                                         </div>
-
                                         {dropdownOptions.map((num) => (
                                             <div
                                                 key={num}
@@ -621,9 +620,18 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                     setRatingOpen(false);
                                                 }}
                                             >
-                                                <span>{num} Stars</span>
+                                                <span className="flex items-center gap-1">
+                                                    {Array.from({ length: num }).map((_, i) => (
+                                                        <Star key={i} color="#fce917" fill='#fce917' size={16} />
+                                                    ))}
+                                                    {Array.from({ length: 5 - num }).map((_, i) => (
+                                                        <Star key={i} color='#b5b4a8' fill='#b5b4a8' size={16} />
+                                                    ))}
+
+                                                </span>
                                             </div>
                                         ))}
+
                                     </div>
                                 )}
                             </div>}
