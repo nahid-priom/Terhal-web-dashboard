@@ -322,6 +322,11 @@
       },
       "table": {
         "fields": {
+          "search_by_rating":"البحث حسب التصنيف",
+          "flight_route_type":"خط الرحلة",
+          "transit":"ترانزيت",
+          "direct":"مباشرة",
+          "transit_description":"رحلة بها توقف مؤقت في مطار آخر قبل الوصول للوجهة النهائية.",
           "room_types": "أنواع الغرف",
           "is_refundable": "قابل للاسترجاع",
           "all": "الكل",

@@ -1,3 +1,4 @@
+import { toast } from '@/components/hooks/common/use-toast';
 import type { AxiosInstance } from 'axios';
 
 interface IFileUploadResp {
@@ -17,7 +18,6 @@ interface IGetFileResp {
 
 export default class File {
   private axiosInstance: AxiosInstance;
-  private uploadAbortController: AbortController | null = null;
 
   constructor(axiosInstance: AxiosInstance) {
     this.axiosInstance = axiosInstance;
@@ -26,20 +26,19 @@ export default class File {
 
   
   async upload(
-  formData: FormData,
+  formData: FormData,options?:{signal:any}
 ): Promise<IFileUploadResp | null> {
   try {
-        // ✅ Create a new AbortController for each upload
-    this.uploadAbortController = new AbortController();
+
     const resp = await this.axiosInstance.post('/files/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
-      timeout: 7000, // 7 seconds
-      signal: this.uploadAbortController?.signal, // ✅ allow cancellation
+      timeout: 30000, // 30 seconds
+      ...options, // to allow cancellation
     });
 
-    console.log({ resp });
+   
 
-    // ✅ Normalize the response structure — handle both wrapped and direct forms
+    //Normalize the response structure — handle both wrapped and direct forms
     const data =
       resp?.data?.files?.[0] ||
       resp?.data?.data?.files?.[0] ||
@@ -56,26 +55,14 @@ export default class File {
 
     return data as IFileUploadResp;
   } catch (error: any) {
-    // ✅ Gracefully handle cancellation (don’t treat it as an error)
+    //Gracefully handle cancellation (don’t treat it as an error)
     if (error.name === 'AbortError' || error.message === 'canceled') {
       console.log('Upload aborted by user.');
+       toast({ variant: 'success', type: 'foreground', description: 'Upload cancelled' });
+      console.log({error});
       return null;
     }
-
-    // Only log real errors
-    console.error('File.upload() failed:', error?.message || error);
     throw error;
-    }finally{
-          this.uploadAbortController = null;
-    }
-  }
- cancelUpload(): void {
-   this.uploadAbortController?.abort();
-    if (this.uploadAbortController) {
-      console.log('Upload canceled manually.');
-      this.uploadAbortController = null;
-    } else {
-      console.warn('No active upload to cancel.');
     }
   }
 

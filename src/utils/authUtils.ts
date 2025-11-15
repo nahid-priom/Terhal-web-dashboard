@@ -45,7 +45,7 @@ export function redirectToLogin(): void {
   
   // Use window.location.replace to avoid adding to browser history
   // This prevents back button issues and is more appropriate for auth redirects
-  window.location.replace(`/${locale}/agency-sign-in`);
+  // window.location.reload()
 }
 
 /**
@@ -54,7 +54,8 @@ export function redirectToLogin(): void {
 export const handleExpiredToken = (): void => {
   console.warn('Token has expired. Clearing authentication data and redirecting to login.');
   clearAuthData();
-  // redirectToLogin();
+  
+  redirectToLogin();
 };
 
 /**

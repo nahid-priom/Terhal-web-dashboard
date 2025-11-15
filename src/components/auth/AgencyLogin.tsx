@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff } from "@/components/icons";
 import { AgencyLoginSchema } from "@/validations/loginSchema";
@@ -11,6 +11,8 @@ import { Checkbox } from "../common/checkbox";
 import { Input } from "../common/input";
 import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
+import { usePathname } from "next/navigation";
+import useAuthStore from "@/store/authStore";
 
 export default function AgencyLoginForm({ params }: { params: { locale: string } }) {
     const { loading, agencyLoginSubmit } = useAuth();
@@ -27,14 +29,42 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     const [showPassword, setShowPassword] = useState(false);
     const [isOnline, setIsOnline] = useState(true);
     const DEFAULT_IMAGE = "/images/logo.svg";
-
+    useEffect(() => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        useAuthStore.getState().setUserId(null);
+        useAuthStore.getState().setPhoneNumber("");
+    }, [])
     const onSubmit = async (data: any) => {
         const agencyCode = `AGN-${data.agencyCode}`;
         await agencyLoginSubmit(data, params.locale);
     };
-
+    const pathname = usePathname();
+    const getLocaleHref = (targetLocale: string) => {
+        // Fallback to base locale route if pathname is not available
+        if (!pathname) return `/${targetLocale}`;
+        // Replace the leading locale segment with the target locale
+        return pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${targetLocale}`);
+    };
     return (
         <div className="mx-5 flex w-full flex-col justify-center md:mx-[56px]">
+            <div className='w-full flex bg-transparent justify-end items-center p-3 px-6'>
+                {params.locale === "en" ? (
+                    <Link
+                        href={getLocaleHref("ar")}
+                        className="text-lg Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                    >
+                        العربية
+                    </Link>
+                ) : (
+                    <Link
+                        href={getLocaleHref("en")}
+                        className="text-lg Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                    >
+                        English
+                    </Link>
+                )}
+            </div>
             {/* Logo */}
             <div className="mb-2 flex items-center justify-center">
                 <Link href={`/${params.locale}`}>
@@ -51,7 +81,10 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
             {/* Form (Scrollable) */}
             <div className="mt-[15px] max-h-[70vh] overflow-y-auto custom-scrollbar pr-2 p-3">
                 <form
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={(e) => {
+                        e.preventDefault();         //  stop page refresh
+                        handleSubmit(onSubmit)(e);  // run RHF submission properly
+                    }}
                     className="flex flex-col items-start justify-center gap-[20px]"
                 >
                     {/* Agency Code */}
@@ -88,7 +121,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         />
                         <span
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute top-[3.7rem] cursor-pointer text-gray-600 ltr:right-3 rtl:left-3"
+                            className="absolute top-[2.7rem] cursor-pointer text-gray-600 ltr:right-3 rtl:left-3"
                         >
                             {showPassword ? <EyeOff /> : <Eye />}
                         </span>
@@ -118,7 +151,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             {t("auth.signIn.sign_in_button_text")}
                         </Button>
                         <Link
-                            href={'/sign-in'}
+                            href={`/${params.locale}/sign-in`}
                             className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all sm:my-2 xl:my-0 xl:ml-2">
                             {t("landing.adminSignIn")}
                         </Link>

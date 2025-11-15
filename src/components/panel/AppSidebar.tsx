@@ -249,6 +249,10 @@ export function AppSidebar(props: { params: { locale: string } }) {
                 onClick={() => {
                   localStorage.removeItem("accessToken");
                   localStorage.removeItem("refreshToken");
+                  sessionStorage.removeItem('createOfferExtras')
+                  sessionStorage.removeItem('createOfferForm')
+                  sessionStorage.removeItem('uploadedMedia')
+                  sessionStorage.removeItem('cityLabels')
                   useAuthStore.getState().setUserId(null);
                   useAuthStore.getState().setPhoneNumber("");
                   router.push(`/${props.params.locale}/sign-in`);

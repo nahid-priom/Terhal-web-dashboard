@@ -44,7 +44,7 @@ export default function CreateOfferForm(props: any) {
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
-  const { loading: uploadLoading, uploadSingle, deleteFile, cancelUpload } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
@@ -71,6 +71,8 @@ export default function CreateOfferForm(props: any) {
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
+  const [showLoadMore, setShowLoadMore] = useState(true)
+  const categorySectionRef = useRef<HTMLDivElement>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_FILE_SIZE_MB = 2;
@@ -82,18 +84,38 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
-  const [uploadedMedia, setUploadedMedia] = useState<{
+  // const [uploadedMedia, setUploadedMedia] = useState<{
+  //   filePath: string;
+  //   id?: string;
+  //   type: 'image' | 'video';
+  //   uploading?: boolean;
+  //   error?: boolean;
+  // }[]>([])
+  function useSessionState<T>(key: string, defaultValue: T) {
+    const [state, setState] = useState<T>(() => {
+      const stored = sessionStorage.getItem(key);
+      return stored ? JSON.parse(stored) : defaultValue;
+    });
+    useEffect(() => {
+      sessionStorage.setItem(key, JSON.stringify(state));
+    }, [key, state]);
+
+    return [state, setState] as const;
+  }
+  const [uploadedMedia, setUploadedMedia] = useSessionState<{
     filePath: string;
     id?: string;
     type: 'image' | 'video';
     uploading?: boolean;
     error?: boolean;
-  }[]>([])
+  }[]>('uploadedMedia', []);
+
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
     getCategories();
   }, []);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const form = useForm<any>({
     resolver: yupResolver(CreateOfferSchema(t, role)),
@@ -106,6 +128,8 @@ export default function CreateOfferForm(props: any) {
       startDate: new Date(),
       endDate: null,
       quantity: undefined,
+      toCode: '',
+      fromCode: '',
       price: {
         adult: undefined,
         children: undefined,
@@ -123,6 +147,51 @@ export default function CreateOfferForm(props: any) {
       isRefundable: false
     },
   });
+  // get saved data on mount
+  const hasRestoredRef = useRef(false);
+
+  useEffect(() => {
+    const savedFormData = sessionStorage.getItem('createOfferForm');
+    if (savedFormData) {
+      try {
+        const parsedData = JSON.parse(savedFormData);
+        if (parsedData.startDate) parsedData.startDate = new Date(parsedData.startDate);
+        if (parsedData.endDate) parsedData.endDate = new Date(parsedData.endDate);
+
+        form.reset(parsedData);
+        form.resetField('toCode', parsedData.toCode)
+
+        const savedExtras = sessionStorage.getItem('createOfferExtras');
+        if (savedExtras) {
+          const parsed = JSON.parse(savedExtras);
+          if (parsed.uploadedMedia) setUploadedMedia(parsed.uploadedMedia);
+          if (parsed.uploadedMedia) setImages(parsed.uploadedMedia);
+          if (parsed.selectedHotel) setSelectedHotel(parsed.selectedHotel);
+          if (parsed.selectedDepartureFlight) setSelectedDepartureFlight(parsed.selectedDepartureFlight);
+          if (parsed.selectedReturnFlight) setSelectedReturnFlight(parsed.selectedReturnFlight);
+        }
+      } catch (err) {
+        console.error('Error parsing saved form data:', err);
+      }
+    }
+
+    hasRestoredRef.current = true;
+  }, [form]);
+
+  // sav form data on every change
+  useEffect(() => {
+    const subscription = form.watch((value, { name, type }) => {
+      try {
+        // Save only when value changes (any field)
+        sessionStorage.setItem('createOfferForm', JSON.stringify(value));
+      } catch (err) {
+        console.error('Failed to save form data:', err);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
+
 
   useEffect(() => {
     getCities('both');
@@ -191,7 +260,9 @@ export default function CreateOfferForm(props: any) {
           formData.append('file', file);
 
           // Upload via hook
-          const resp = await uploadSingle(formData);
+          abortControllerRef.current = new AbortController();
+          const resp = await uploadSingle(formData, { signal: abortControllerRef.current.signal });
+
           const uploadResp = resp
 
           if (uploadResp?.id) {
@@ -202,23 +273,34 @@ export default function CreateOfferForm(props: any) {
               uploading: false,
             };
 
-            uploadedFiles.push(newFile);
-            setUploadedMedia((prev) => [...prev, newFile]);
+            uploadedFiles.push({ ...newFile, filePath: uploadResp.filePath || uploadResp.path });
+            setUploadedMedia((prev) => [...prev, { ...newFile, filePath: uploadResp.filePath || uploadResp.path }]);
             setAvatars((prev) => [...prev, uploadResp.id]);
           } else {
             console.error('Unexpected upload response:', resp);
             throw new Error('Invalid upload response structure');
           }
         } catch (err: any) {
-          console.error('Upload failed:', err);
+          // console.error('Upload failed:', err);
 
-          toast({
-            variant: 'error',
-            description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
-          });
+          // toast({
+          //   variant: 'error',
+          //   description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
+          // });
 
           //  Remove failed upload from UI
           setImages((prev) =>
+            prev.filter(
+              (img) =>
+                !(
+                  typeof img === 'object' &&
+                  img !== null &&
+                  'filePath' in img &&
+                  img.filePath === localUrl
+                )
+            )
+          );
+          setUploadedMedia((prev) =>
             prev.filter(
               (img) =>
                 !(
@@ -254,21 +336,19 @@ export default function CreateOfferForm(props: any) {
     [toast, uploadSingle, setImages, setUploadedMedia, setAvatars]
   );
 
+  useEffect(() => {
+    const stateToSave = {
+      uploadedMedia,
+      selectedHotel,
+      selectedDepartureFlight,
+      selectedReturnFlight,
+    };
+    sessionStorage.setItem('createOfferExtras', JSON.stringify(stateToSave));
+  }, [uploadedMedia, selectedHotel, selectedDepartureFlight, selectedReturnFlight]);
 
 
-  const handleRoomTypeCountChange = (type: string, count: number) => {
-    setSelectedRoomTypes(prev => {
-      const existing = prev.find(r => r.type === type);
-      if (count === 0) {
-        // remove the room type if count = 0
-        return prev.filter(r => r.type !== type);
-      }
-      if (existing) {
-        return prev.map(r => r.type === type ? { ...r, count } : r);
-      }
-      return [...prev, { type, count }];
-    });
-  };
+
+
 
 
   const handleContainerClick = useCallback(() => {
@@ -399,7 +479,18 @@ export default function CreateOfferForm(props: any) {
     }
   }, [form, mapSegments]);
 
-  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
+  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
+    /**
+     * {
+    "searchQuery": "cairo - egypt",
+    "arrival_date": "2025-11-14",
+    "departure_date": "2025-11-20",
+    "page": 1,
+    "min_star_rating": 4,
+    "star_ratings": ["FOUR", "FIVE"],
+    "min_review_score": 8.5
+}
+     */
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
     const toCity = form.watch('toCode');
@@ -419,9 +510,9 @@ export default function CreateOfferForm(props: any) {
       });
       return null;
     }
-
+    const toCityName = sessionStorage.getItem('to_city') || toCityLabel
     // Get city and country information
-    const cityLabel = toCityLabel || toCity;
+    const cityLabel = toCityName || toCity;
 
     // Find the selected city from cities data to get country information
     const selectedCity = cities?.to?.find(city => city.id === toCity) ||
@@ -485,33 +576,47 @@ export default function CreateOfferForm(props: any) {
     //     finalSearchQuery = searchQuery.trim();
     //   }
     // }
-    console.log({ finalSearchQuery })
-
+    console.log({ rating })
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
+    }
     const payload = {
       searchQuery: finalSearchQuery,
       arrival_date: dateFormatterUTC(new Date(startDate)),
       departure_date: dateFormatterUTC(new Date(endDate)),
-      page
+      page,
+      ...(rating && { star_ratings: [ratings[rating as keyof typeof ratings]] })
     };
 
     try {
-      const response = await searchHotels(payload);
+      const response = await searchHotels(payload) as any[];
       console.log('Search hotels response:', response);
-      // Process and store the response
-      let hotelsData = [];
-      if (response && typeof response === 'object') {
-        if ('data' in response && Array.isArray(response.data)) {
-          hotelsData = response.data;
-        } else if (!Array.isArray(response)) {
-          // Single hotel object case
-          hotelsData = [response];
-        } else {
-          hotelsData = response;
-        }
+      console.log({ hotelsLengtthhhh: response?.length })
+      setSearchedHotels(response);
+      console.log({ response })
+      if (!response?.length) {
+        setShowLoadMore(false)
+      } else {
+        setShowLoadMore(true)
       }
+      // Process and store the response
+      // let hotelsData = [];
+      // if (response && typeof response === 'object') {
+      //   if ('data' in response && Array.isArray(response.data)) {
+      //     hotelsData = response.data;
+      //   } else if (!Array.isArray(response)) {
+      //     // Single hotel object case
+      //     hotelsData = [response];
+      //   } else {
+      //     hotelsData = response;
+      //   }
+      // }
 
-      setSearchedHotels(hotelsData);
-      return hotelsData;
+      return response;
     } catch (error: any) {
       console.error('Error searching hotels:', error);
       // Don't show toast if it's a 404 error
@@ -550,7 +655,7 @@ export default function CreateOfferForm(props: any) {
     const to = form.getValues('toCode');
     const startDate = form.getValues('startDate');
     const adults = 1;
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
@@ -564,6 +669,7 @@ export default function CreateOfferForm(props: any) {
       destinationLocationCode: to,
       departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
@@ -642,15 +748,16 @@ export default function CreateOfferForm(props: any) {
       setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
     }
 
-    if (uploadLoading) {
-      cancelUpload()
-    } else {
-      if (image.id) {
-        deleteFile(image?.id || '').then(res => {
-          console.log({ res })
-        })
 
-      }
+    if (image.id) {
+      deleteFile(image?.id || '').then(res => {
+        console.log({ res })
+      })
+      toast({ variant: 'success', description: "File deleted successfully" })
+    } else {
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+
     }
   }, []);
   const onSubmit = useCallback(async (data: any) => {
@@ -758,8 +865,11 @@ export default function CreateOfferForm(props: any) {
     try {
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
+      sessionStorage.removeItem('createOfferExtras')
+      sessionStorage.removeItem('createOfferForm')
+      sessionStorage.removeItem('uploadedMedia')
+      sessionStorage.removeItem('cityLabels')
       router.push(`/${locale}/panel/offers`);
-      toast({ variant: 'success', description: 'Offer created successfully!' });
     } catch (error: any) {
       console.error(' Error creating offer:', error);
       setDisableCreateBtn(false)
@@ -795,6 +905,8 @@ export default function CreateOfferForm(props: any) {
   useEffect(() => {
     if (isDepartureModalOpen) {
       departureAmadeusSearch();
+    } else {
+      sessionStorage.removeItem('flight_route_type')
     }
   }, [isDepartureModalOpen]);
 
@@ -823,6 +935,14 @@ export default function CreateOfferForm(props: any) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
             if (errors) {
+
+
+              if (errors.category && categorySectionRef.current) {
+                categorySectionRef.current.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center',
+                });
+              }
               console.log('errors', errors);
               // Function to recursively extract error messages from nested objects
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
@@ -1045,7 +1165,7 @@ export default function CreateOfferForm(props: any) {
                   {t('components.table.fields.category')}
                 </div>
                 <div className="w-full">
-                  <div className="flex flex-wrap gap-4 w-full">
+                  <div className="flex flex-wrap gap-4 w-full" ref={categorySectionRef}>
                     <MultiCheckboxGroup
                       form={form}
                       name="category"
@@ -1210,6 +1330,7 @@ export default function CreateOfferForm(props: any) {
                       isOpen={isHotelModalOpen}
                       setIsOpen={setIsHotelModalOpen}
                       selectedHotel={selectedHotel}
+                      showLoadMore={showLoadMore}
                       onHotelSelect={handleHotelSelection}
                       hotels={searchedHotels}
                       isLoading={isHotelSearchLoading}

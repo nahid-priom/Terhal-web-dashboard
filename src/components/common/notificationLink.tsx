@@ -24,13 +24,18 @@ import { useNotificationMarkAsSeen } from '../hooks/notifications/useNotificatio
 import { cn } from '@/libs/utils';
 
 export default function NotificationLink({ locale }: { locale: string }) {
-  const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
+
   const { notificationsCount, getNotificationsCount } = useNotificationsCount();
   const { toast } = useToast();
   const t = useTranslations('translations');
   const { setNewRequestHandler, setNewInvoiceHandler } = useSocketStore();
 
   const [totalUnSeen, setTotalUnSeen] = useState(0);
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRole(localStorage.getItem('role'));
+  }, []);
 
   // useInfiniteQuery version of notifications hook
   const {
@@ -90,11 +95,11 @@ export default function NotificationLink({ locale }: { locale: string }) {
     markAllAsSeen.mutate();
   };
 
-  if ((role !== 'agency' && role !== 'admin')) return null;
+  // if ((role !== 'agency' && role !== 'admin')) return null;
 
   // flatten all pages into one array
-  const notifications = data?.pages.flatMap((page) => page.data) || [];
-
+  const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
+  console.log({ dataNotifs: data })
   // --- SCROLL HANDLER (infinite scroll) ---
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const handleScroll = useCallback(() => {
@@ -139,7 +144,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <span className="font-semibold text-gray-800">
               {t('components.table.fields.notifications')}
             </span>
-            {notifications.length > 0 && (
+            {notifications?.length > 0 && (
               <Button
 
                 onClick={handleMarkAllAsSeen}
@@ -158,18 +163,14 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <p className="p-3 text-sm text-gray-500 text-center">
               <Spinner />
             </p>
-          ) : notifications.length === 0 ? (
-            <p className="p-3 text-sm text-gray-500 text-center">
+          ) : notifications?.length === 0 ? (
+            <p className="p-3 text-sm text-gray-500 text-center h-full w-full flex justify-center items-center">
               {t('components.table.fields.no_notifications')}
             </p>
           ) : (
             <>
-              {notifications.map((notif) => {
-
-
-
-
-                const date = new Date(notif.createdAt);
+              {notifications?.map((notif) => {
+                const date = new Date(notif?.createdAt);
                 const formattedDate = date.toLocaleString(locale, {
                   year: "numeric",
                   month: "short",
@@ -180,17 +181,17 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 });
 
                 return <div
-                  key={notif.id}
+                  key={notif?.id}
                   onClick={() => handleNotificationClick(notif)}
                   className={cn(
                     'cursor-pointer p-4 rounded-lg mb-2 transition-colors',
-                    notif.status === 'SEEN'
+                    notif?.status === 'SEEN'
                       ? "" // transparent bg for seen
                       : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
                   )}
                 >
-                  <p className="font-medium text-gray-900">{notif.title}</p>
-                  <p className="text-sm text-gray-600">{notif.message}</p>
+                  <p className="font-medium text-gray-900">{notif?.title}</p>
+                  <p className="text-sm text-gray-600">{notif?.message}</p>
                   <p className="text-xs text-gray-400">
                     {formattedDate}
                   </p>

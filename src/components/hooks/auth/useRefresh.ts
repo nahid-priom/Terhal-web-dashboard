@@ -57,7 +57,8 @@ export const useRefreshToken = () => {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('role');
-      router.push('/ar/sign-in');
+      // router.push('/en/sign-in');
+      router.refresh()
     }
   };
   useEffect(() => {

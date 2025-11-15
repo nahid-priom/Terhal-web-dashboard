@@ -175,7 +175,7 @@ export const usePublicOffers = () => {
       else {
         setOffers(resp.data.data);
       }
-      setMeta(resp.data.meta);
+      setMeta(resp.data?.meta);
     }
     catch (error: any) {
       console.error(error);
