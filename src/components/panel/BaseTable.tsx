@@ -272,9 +272,9 @@ export default function BaseTable<TData, TValue>({
       {loading && <Spinner />}
 
       {!loading && data.length === 0 && (
-        <div className="flex h-10 w-full flex-col items-center justify-center">
-          <File size={120} />
-          <p className="text-gray-500">{t("components.table.emptyMessage")}</p>
+        <div className="flex  w-full flex-col items-center justify-center">
+          <File size={200} />
+          <p className="text-gray-500 text-2xl">{t("components.table.emptyMessage")}</p>
         </div>
       )}
       {!loading && data.length > 0 && (
