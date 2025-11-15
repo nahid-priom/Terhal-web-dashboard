@@ -103,7 +103,8 @@ export default function HotelSection({
                 setLocalHotels(accumulatedHotels.current);
             }
         }
-
+        console.log({ result })
+        setLocalHotels(result)
         return result;
     };
 

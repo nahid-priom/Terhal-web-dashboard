@@ -159,16 +159,12 @@ export default function NotificationLink({ locale }: { locale: string }) {
               <Spinner />
             </p>
           ) : notifications.length === 0 ? (
-            <p className="p-3 text-sm text-gray-500 text-center">
+            <p className="p-3 text-sm text-gray-500 text-center h-full w-full flex justify-center items-center">
               {t('components.table.fields.no_notifications')}
             </p>
           ) : (
             <>
               {notifications.map((notif) => {
-
-
-
-
                 const date = new Date(notif.createdAt);
                 const formattedDate = date.toLocaleString(locale, {
                   year: "numeric",

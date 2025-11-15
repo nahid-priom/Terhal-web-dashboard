@@ -208,7 +208,29 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         // Update the ref to track drawer state changes
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
+    //when clear search term reset hotels results
+    useEffect(() => {
+        if (!searchQuery) {
 
+            console.log('Destination or dates changed in HotelDrawer, resetting all state');
+            setSelectedHotel(null);
+            setPage(1);
+            setHighestLoadedPage(1);
+            setAllHotels([]);
+            setHasSearched(false);
+            setSearchQuery('');
+            setShowSearchInput(false);
+            setExpandedFacilities({});
+
+            // Reset all refs
+            currentSearchQueryRef.current = '';
+            isBackNavigationRef.current = false;
+            hasInitialDataRef.current = false;
+            didInitialRender.current = false;
+            lastPageBeforeRoomListRef.current = 1;
+            handleSearch && handleSearch("", 1, selectedStarRating)
+        }
+    }, [searchQuery])
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
         // Skip this effect if we don't have new hotels
@@ -412,10 +434,30 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
         return 0;
     };
+    //when clear search term reset hotels results
+    useEffect(() => {
+        if (!searchQuery) {
 
+            console.log('Destination or dates changed in HotelDrawer, resetting all state');
+            setSelectedHotel(null);
+            setPage(1);
+            setHighestLoadedPage(1);
+            setAllHotels([]);
+            setHasSearched(false);
+            setExpandedFacilities({});
+
+            // Reset all refs
+            currentSearchQueryRef.current = '';
+            isBackNavigationRef.current = false;
+            hasInitialDataRef.current = false;
+            didInitialRender.current = false;
+            lastPageBeforeRoomListRef.current = 1;
+            handleSearch && handleSearch("", 1, selectedStarRating)
+        }
+    }, [searchQuery])
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
-
+        console.log({ hotels })
         let list = handleSearch ? allHotels : hotels;
 
         if (!handleSearch) {
@@ -696,7 +738,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             ) : (
                                 <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[53vh] 2xl:h-[65] [@media(min-width:2000px)]:h-[75vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""}`}>
-                                    {filteredHotels.length > 0 ? (
+                                    {(filteredHotels.length > 0) ? (
                                         <>
                                             <div className="space-y-1">
                                                 {filteredHotels.map((hotel: any, index: number) => (

@@ -596,26 +596,27 @@ export default function CreateOfferForm(props: any) {
       const response = await searchHotels(payload) as any[];
       console.log('Search hotels response:', response);
       console.log({ hotelsLengtthhhh: response?.length })
+      setSearchedHotels(response);
+      console.log({ response })
       if (!response?.length) {
         setShowLoadMore(false)
       } else {
         setShowLoadMore(true)
       }
       // Process and store the response
-      let hotelsData = [];
-      if (response && typeof response === 'object') {
-        if ('data' in response && Array.isArray(response.data)) {
-          hotelsData = response.data;
-        } else if (!Array.isArray(response)) {
-          // Single hotel object case
-          hotelsData = [response];
-        } else {
-          hotelsData = response;
-        }
-      }
+      // let hotelsData = [];
+      // if (response && typeof response === 'object') {
+      //   if ('data' in response && Array.isArray(response.data)) {
+      //     hotelsData = response.data;
+      //   } else if (!Array.isArray(response)) {
+      //     // Single hotel object case
+      //     hotelsData = [response];
+      //   } else {
+      //     hotelsData = response;
+      //   }
+      // }
 
-      setSearchedHotels(hotelsData);
-      return hotelsData;
+      return response;
     } catch (error: any) {
       console.error('Error searching hotels:', error);
       // Don't show toast if it's a 404 error
