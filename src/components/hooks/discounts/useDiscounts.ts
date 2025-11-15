@@ -26,6 +26,6 @@ export function useDiscounts(params: {
   }
   return useQuery({
     queryKey: ['discounts', body],
-    queryFn: () => discountsService.getList(body).then(res => res.data),
+    queryFn: () => discountsService.getList(body).then(res => res?.data),
   });
 }

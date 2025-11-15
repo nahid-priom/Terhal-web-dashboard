@@ -143,7 +143,7 @@ export const useEmployee = () => {
       }
       const resp = await employeesApi.getList(body);
       setEmployees(resp.data.data);
-      setMeta(resp.data.meta);
+      setMeta(resp.data?.meta);
     }
     catch (error: any) {
       console.error(error);
