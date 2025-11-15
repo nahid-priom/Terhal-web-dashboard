@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Eye, EyeOff } from "@/components/icons";
@@ -14,6 +14,7 @@ import { Input } from "../common/input";
 import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
 import { usePathname } from "next/navigation";
+import useAuthStore from "@/store/authStore";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();
@@ -38,7 +39,12 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   };
   const [showPassword, setShowPassword] = useState(false);
   const DEFAULT_IMAGE = "/images/logo.svg";
-
+  useEffect(() => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    useAuthStore.getState().setUserId(null);
+    useAuthStore.getState().setPhoneNumber("");
+  }, [])
 
   return (
     <div className="mx-3 flex w-full flex-col justify-start gap-3  md:mx-[56px]">
