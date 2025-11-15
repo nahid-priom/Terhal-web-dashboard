@@ -32,7 +32,7 @@ export default function TopBar() {
     };
     const [userRole, setUserRole] = useState('')
     const getUserRedirectPath = (isLoggedIn: boolean, userRole?: string) => {
-        if (!isLoggedIn) return '/sign-in';
+        if (!isLoggedIn) return '/agency-sign-in';
         if (userRole === 'admin' || userRole === 'agency') return '/panel/offers';
         return '/offers';
     };

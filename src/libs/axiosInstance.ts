@@ -59,16 +59,16 @@ axiosInstance.interceptors.request.use(
     const accessToken = localStorage.getItem('accessToken');
     const refreshToken = localStorage.getItem('refreshToken');
 
-    // Ensure headers is always defined
     if (!config.headers) {
       config.headers = {} as AxiosRequestHeaders;
     }
 
     if (accessToken) {
+      // لو التوكن منتهي
       if (isTokenExpired(accessToken)) {
         if (!refreshToken) {
           handleExpiredToken();
-          return Promise.reject(new Error('No refresh token available'));
+          return config; // لا ترمي Error حتى لا يكسر الواجهة
         }
 
         if (!isRefreshing) {
@@ -80,8 +80,7 @@ axiosInstance.interceptors.request.use(
             );
 
             const newAccessToken = response.data?.accessToken;
-            const newRefreshToken =
-              response.data?.refreshToken || refreshToken;
+            const newRefreshToken = response.data?.refreshToken || refreshToken;
 
             if (newAccessToken) {
               localStorage.setItem('accessToken', newAccessToken);
@@ -89,17 +88,16 @@ axiosInstance.interceptors.request.use(
               onRefreshed(newAccessToken);
             } else {
               handleExpiredToken();
-              return Promise.reject(new Error('Invalid refresh response'));
+              return config; // return safe
             }
           } catch (error) {
             handleExpiredToken();
-            return Promise.reject(error);
+            return config; // منع الكراش
           } finally {
             isRefreshing = false;
           }
         }
 
-        // Wait for token to be refreshed
         return new Promise((resolve) => {
           subscribeTokenRefresh((newToken) => {
             config.headers!.Authorization = `Bearer ${newToken}`;
@@ -108,13 +106,13 @@ axiosInstance.interceptors.request.use(
         });
       }
 
-      // Token is valid → attach to headers
+      // لو التوكن شغال
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
 
     return config;
   },
-  (error: AxiosError) => Promise.reject(error)
+  (error: AxiosError) => Promise.resolve(error) // منع throw
 );
 
 // ============================================================================
@@ -130,7 +128,7 @@ axiosInstance.interceptors.response.use(
 
       if (!refreshToken) {
         handleExpiredToken();
-        return Promise.reject(error);
+        return Promise.resolve({ data: null } as any); // prevent site crash
       }
 
       if (isRefreshing) {
@@ -168,16 +166,17 @@ axiosInstance.interceptors.response.use(
           return axiosInstance(originalRequest);
         } else {
           handleExpiredToken();
+          return Promise.resolve({ data: null } as any);
         }
       } catch (refreshError) {
         handleExpiredToken();
-        return Promise.reject(refreshError);
+        return Promise.resolve({ data: null } as any); // prevent site crash 
       } finally {
         isRefreshing = false;
       }
     }
 
-    return Promise.reject(error);
+    return Promise.resolve({ data: null } as any); // fallback safe response
   }
 );
 
