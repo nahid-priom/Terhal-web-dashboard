@@ -54,7 +54,8 @@ export function redirectToLogin(): void {
 export const handleExpiredToken = (): void => {
   console.warn('Token has expired. Clearing authentication data and redirecting to login.');
   clearAuthData();
-  // redirectToLogin();
+  
+  redirectToLogin();
 };
 
 /**

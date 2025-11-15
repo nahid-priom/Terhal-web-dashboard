@@ -13,6 +13,7 @@ import { Checkbox } from "../common/checkbox";
 import { Input } from "../common/input";
 import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
+import { usePathname } from "next/navigation";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit } = useAuth();
@@ -28,14 +29,37 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const onSubmit = async (data: any) => {
     loginSubmit(data, params.locale);
   };
-
+  const pathname = usePathname();
+  const getLocaleHref = (targetLocale: string) => {
+    // Fallback to base locale route if pathname is not available
+    if (!pathname) return `/${targetLocale}`;
+    // Replace the leading locale segment with the target locale
+    return pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${targetLocale}`);
+  };
   const [showPassword, setShowPassword] = useState(false);
   const DEFAULT_IMAGE = "/images/logo.svg";
 
 
   return (
-    <div className="mx-7 flex w-full flex-col justify-center  md:mx-[56px]">
-      <div className="mb-20 flex items-center justify-center">
+    <div className="mx-3 flex w-full flex-col justify-start gap-3  md:mx-[56px]">
+      <div className='w-full flex bg-transparent justify-end items-center p-2'>
+        {params.locale === "en" ? (
+          <Link
+            href={getLocaleHref("ar")}
+            className="text-lg Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+          >
+            العربية
+          </Link>
+        ) : (
+          <Link
+            href={getLocaleHref("en")}
+            className="text-lg Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+          >
+            English
+          </Link>
+        )}
+      </div>
+      <div className="mb-12 flex items-center justify-center">
         <Link href={`/${params.locale}`}>
           <img src={DEFAULT_IMAGE} alt="logo" />
         </Link>
@@ -69,7 +93,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[3.7rem] cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
+              className="absolute top-[2.7rem] cursor-pointer  text-gray-600 ltr:right-3 rtl:left-3"
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>

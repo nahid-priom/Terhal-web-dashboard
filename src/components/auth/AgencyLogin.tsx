@@ -11,6 +11,7 @@ import { Checkbox } from "../common/checkbox";
 import { Input } from "../common/input";
 import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
+import { usePathname } from "next/navigation";
 
 export default function AgencyLoginForm({ params }: { params: { locale: string } }) {
     const { loading, agencyLoginSubmit } = useAuth();
@@ -32,9 +33,32 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
         const agencyCode = `AGN-${data.agencyCode}`;
         await agencyLoginSubmit(data, params.locale);
     };
-
+    const pathname = usePathname();
+    const getLocaleHref = (targetLocale: string) => {
+        // Fallback to base locale route if pathname is not available
+        if (!pathname) return `/${targetLocale}`;
+        // Replace the leading locale segment with the target locale
+        return pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${targetLocale}`);
+    };
     return (
         <div className="mx-5 flex w-full flex-col justify-center md:mx-[56px]">
+            <div className='w-full flex bg-transparent justify-end items-center p-3 px-6'>
+                {params.locale === "en" ? (
+                    <Link
+                        href={getLocaleHref("ar")}
+                        className="text-lg Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                    >
+                        العربية
+                    </Link>
+                ) : (
+                    <Link
+                        href={getLocaleHref("en")}
+                        className="text-lg Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                    >
+                        English
+                    </Link>
+                )}
+            </div>
             {/* Logo */}
             <div className="mb-2 flex items-center justify-center">
                 <Link href={`/${params.locale}`}>
@@ -88,7 +112,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         />
                         <span
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute top-[3.7rem] cursor-pointer text-gray-600 ltr:right-3 rtl:left-3"
+                            className="absolute top-[2.7rem] cursor-pointer text-gray-600 ltr:right-3 rtl:left-3"
                         >
                             {showPassword ? <EyeOff /> : <Eye />}
                         </span>
