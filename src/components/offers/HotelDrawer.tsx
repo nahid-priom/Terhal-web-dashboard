@@ -233,8 +233,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     }, [searchQuery])
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
-        // Skip this effect if we don't have new hotels
-        if (hotels.length === 0) return;
+        if (hotels.length === 0) {
+            setAllHotels([]);
+            setHighestLoadedPage(1);
+            return;
+        }
 
         // Skip updating hotel list when coming back from room selection
         if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
@@ -434,6 +437,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
         return 0;
     };
+
+
+
     //when clear search term reset hotels results
     useEffect(() => {
         if (!searchQuery) {
