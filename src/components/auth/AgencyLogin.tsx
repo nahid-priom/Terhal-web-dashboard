@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff } from "@/components/icons";
 import { AgencyLoginSchema } from "@/validations/loginSchema";
@@ -12,6 +12,7 @@ import { Input } from "../common/input";
 import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
 import { usePathname } from "next/navigation";
+import useAuthStore from "@/store/authStore";
 
 export default function AgencyLoginForm({ params }: { params: { locale: string } }) {
     const { loading, agencyLoginSubmit } = useAuth();
@@ -28,7 +29,12 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     const [showPassword, setShowPassword] = useState(false);
     const [isOnline, setIsOnline] = useState(true);
     const DEFAULT_IMAGE = "/images/logo.svg";
-
+    useEffect(() => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        useAuthStore.getState().setUserId(null);
+        useAuthStore.getState().setPhoneNumber("");
+    }, [])
     const onSubmit = async (data: any) => {
         const agencyCode = `AGN-${data.agencyCode}`;
         await agencyLoginSubmit(data, params.locale);
@@ -75,7 +81,10 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
             {/* Form (Scrollable) */}
             <div className="mt-[15px] max-h-[70vh] overflow-y-auto custom-scrollbar pr-2 p-3">
                 <form
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={(e) => {
+                        e.preventDefault();         //  stop page refresh
+                        handleSubmit(onSubmit)(e);  // run RHF submission properly
+                    }}
                     className="flex flex-col items-start justify-center gap-[20px]"
                 >
                     {/* Agency Code */}

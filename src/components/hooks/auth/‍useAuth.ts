@@ -48,8 +48,18 @@ export const useAuth = () => {
     },
     onSuccess: ({ response, locale }) => {
       const userData = extractData(response);
-      saveUserSession(userData);
-      handleSuccess(locale);
+      if (!userData) {
+    // Treat it as failed login
+    toast({
+      variant: 'error',
+      type: 'foreground',
+      description: t('rootLayout.invalid_creds'),
+    });
+    return; //  STOP redirect, stop crash, stop reload
+  }
+
+  saveUserSession(userData);
+  handleSuccess(locale);
     },
     onError: (error: any) => {
       console.error(error);
@@ -81,8 +91,18 @@ export const useAuth = () => {
     },
     onSuccess: ({ response, locale }) => {
       const userData = extractData(response);
-      saveUserSession(userData);
-      handleSuccess(locale);
+   if (!userData) {
+    // Treat it as failed login
+    toast({
+      variant: 'error',
+      type: 'foreground',
+      description: t('rootLayout.invalid_creds'),
+    });
+    return; //  STOP redirect, stop crash, stop reload
+  }
+
+  saveUserSession(userData);
+  handleSuccess(locale);
     },
     onError: (error: any) => {
       console.error(error);

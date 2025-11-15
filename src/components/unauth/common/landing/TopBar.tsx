@@ -36,13 +36,19 @@ export default function TopBar() {
         if (userRole === 'admin' || userRole === 'agency') return '/panel/offers';
         return '/offers';
     };
+    //============================================= avoid app crash ===================== 
 
+
+    // Load auth state AFTER hydration
     useEffect(() => {
-
         try {
             const isAdmin = typeof window !== 'undefined' && localStorage.getItem('role') === 'admin';
             const isAgency = typeof window !== 'undefined' && localStorage.getItem('role') === 'agency';
             setIsLoggedIn(checkIsAuthenticated());
+            const logged = checkIsAuthenticated();
+
+
+            setIsLoggedIn(!!logged);
             if (isAdmin) {
                 setUserRole('admin')
             }
@@ -54,8 +60,20 @@ export default function TopBar() {
             }
         } catch (e) {
             setIsLoggedIn(false);
+            setUserRole("user");
         }
     }, []);
+
+    const handleLogout = () => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        useAuthStore.getState().setUserId(null);
+        useAuthStore.getState().setPhoneNumber("");
+        setIsLoggedIn(false);
+        setUserRole("user");
+        router.push("/");
+    };
+    //============================================= avoid app crash ===================== 
 
     const navigateToSection = (sectionId: string) => {
         setIsSheetOpen(false);
@@ -117,11 +135,7 @@ export default function TopBar() {
                             </Link>}
                             {isLoggedIn && <button
                                 onClick={() => {
-                                    localStorage.removeItem("accessToken");
-                                    localStorage.removeItem("refreshToken");
-                                    useAuthStore.getState().setUserId(null);
-                                    useAuthStore.getState().setPhoneNumber("");
-                                    router.push(`/${locale}/sign-in`);
+                                    handleLogout()
                                     queryClient.clear();
                                 }}
                                 className="px-3 py-2 mx-2 rounded-md  text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
