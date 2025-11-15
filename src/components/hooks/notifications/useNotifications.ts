@@ -56,10 +56,10 @@ export function useNotificationsDropDown(take: number = 10) {
         .getNotificationsList({
           pagination: { page: pageParam, take },
         })
-        .then((res) => res.data), 
+        .then((res) => res?.data), 
 
     getNextPageParam: (lastPage) => {
-      const { page, hasNextPage } = lastPage.meta;
+      const { page, hasNextPage } = lastPage?.meta;
       return hasNextPage ? page + 1 : undefined;
     },
 
