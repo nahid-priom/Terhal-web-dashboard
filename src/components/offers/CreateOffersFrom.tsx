@@ -479,7 +479,18 @@ export default function CreateOfferForm(props: any) {
     }
   }, [form, mapSegments]);
 
-  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
+  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
+    /**
+     * {
+    "searchQuery": "cairo - egypt",
+    "arrival_date": "2025-11-14",
+    "departure_date": "2025-11-20",
+    "page": 1,
+    "min_star_rating": 4,
+    "star_ratings": ["FOUR", "FIVE"],
+    "min_review_score": 8.5
+}
+     */
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
     const toCity = form.watch('toCode');
@@ -565,13 +576,20 @@ export default function CreateOfferForm(props: any) {
     //     finalSearchQuery = searchQuery.trim();
     //   }
     // }
-    console.log({ finalSearchQuery })
-
+    console.log({ rating })
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
+    }
     const payload = {
       searchQuery: finalSearchQuery,
       arrival_date: dateFormatterUTC(new Date(startDate)),
       departure_date: dateFormatterUTC(new Date(endDate)),
-      page
+      page,
+      ...(rating && { star_ratings: [ratings[rating as keyof typeof ratings]] })
     };
 
     try {

@@ -322,6 +322,7 @@
       },
       "table": {
         "fields": {
+          "search_by_rating":"البحث حسب التصنيف",
           "flight_route_type":"خط الرحلة",
           "transit":"ترانزيت",
           "direct":"مباشرة",

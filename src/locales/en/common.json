@@ -323,6 +323,7 @@
       },
       "table": {
         "fields": {
+          "search_by_rating":"Search by rating",
           "flight_route_type":"Flight route",
           "transit":"Transit",
           "direct":"Direct",
