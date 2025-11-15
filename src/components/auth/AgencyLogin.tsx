@@ -81,7 +81,10 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
             {/* Form (Scrollable) */}
             <div className="mt-[15px] max-h-[70vh] overflow-y-auto custom-scrollbar pr-2 p-3">
                 <form
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={(e) => {
+                        e.preventDefault();         //  stop page refresh
+                        handleSubmit(onSubmit)(e);  // run RHF submission properly
+                    }}
                     className="flex flex-col items-start justify-center gap-[20px]"
                 >
                     {/* Agency Code */}

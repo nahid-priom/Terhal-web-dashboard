@@ -78,7 +78,10 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
       </div>
       <div className="mt-[24px]">
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={(e) => {
+            e.preventDefault();         //  stop page refresh
+            handleSubmit(onSubmit)(e);  //  run RHF submission properly
+          }}
           className="flex flex-col items-start justify-center gap-[20px]"
         >
           <div className="flex w-full flex-col items-start gap-2">

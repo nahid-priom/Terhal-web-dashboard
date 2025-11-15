@@ -68,7 +68,7 @@ axiosInstance.interceptors.request.use(
       if (isTokenExpired(accessToken)) {
         if (!refreshToken) {
           handleExpiredToken();
-          return config; // لا ترمي Error حتى لا يكسر الواجهة
+          return config; 
         }
 
         if (!isRefreshing) {
@@ -92,7 +92,7 @@ axiosInstance.interceptors.request.use(
             }
           } catch (error) {
             handleExpiredToken();
-            return config; // منع الكراش
+            return config; 
           } finally {
             isRefreshing = false;
           }
