@@ -340,6 +340,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     // Function to show hotels without dates
     const handleShowHotels = () => {
+        setShowRatingInput(false);
+        setShowSearchInput(false)
         // If we already have hotels from a back navigation, just show them
         if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
             setHasSearched(true);
@@ -684,7 +686,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 )}
                             </div>}
                             {/* Initial Show Hotels button */}
-                            {!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length && (
+                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length) || !filteredHotels.length) && (
                                 <div className="mb-4">
                                     <Button
                                         type="button"

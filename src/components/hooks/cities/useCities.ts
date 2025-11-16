@@ -56,7 +56,7 @@ export function useCities() {
   }, []);
 
   return {
-    cities,
+    cities:cities||[],
     loading,
     getCities,
   };

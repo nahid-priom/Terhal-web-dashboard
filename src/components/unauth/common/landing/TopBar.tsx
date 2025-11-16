@@ -120,7 +120,7 @@ export default function TopBar() {
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#how`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.howItWorks')}</motion.a>
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#why`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.whyTerhal')}</motion.a>
                         <motion.a variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} href={`/${locale}#faq`} className="text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{t('landing.faq')}</motion.a>
-                        <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="w-fit">
+                        <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="w-fit flex justify-start items-center gap-3">
                             {(!isLoggedIn || (isLoggedIn && userRole == 'admin')) && <Link href={`/${locale}/sign-in`} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50 hover:ring-slate-300 transition-all">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
                                 {isLoggedIn ? t('rootLayout.panel_link') : t('landing.signIn')}
@@ -152,14 +152,14 @@ export default function TopBar() {
                         {locale === "en" ? (
                             <Link
                                 href={getLocaleHref("ar")}
-                                className="text-sm Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                                className="text-lg Arabic-Medium  transition-colors hidden sm:inline bg-primary-400 hover:bg-slate-300 font-bold text-white px-3 py-1 rounded-md"
                             >
                                 العربية
                             </Link>
                         ) : (
                             <Link
                                 href={getLocaleHref("en")}
-                                className="text-sm Arabic-Medium font-normal transition-colors hidden sm:inline text-slate-600 hover:text-slate-900"
+                                className="text-lg Arabic-Medium  transition-colors hidden sm:inline bg-primary-400 hover:bg-slate-300 font-bold text-white px-3 py-1 rounded-md"
                             >
                                 English
                             </Link>
