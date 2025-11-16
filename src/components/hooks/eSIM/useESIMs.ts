@@ -26,6 +26,6 @@ export function useESIMs(params: {
 
   return useQuery({
     queryKey: ['eSIMs', body],
-    queryFn: () => requestsService.getESimList(body).then(res => res.data),
+    queryFn: () => requestsService.getESimList(body).then(res => res?.data),
   });
 }

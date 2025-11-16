@@ -24,6 +24,6 @@ export function useMessages(params: {
 
   return useQuery({
     queryKey: ['Messages', body, params.status, params.userId],
-    queryFn: () => messagesService.getMessageList(body, params.status, params.userId).then(res => res.data),
+    queryFn: () => messagesService.getMessageList(body, params.status, params.userId).then(res => res?.data),
   });
 }

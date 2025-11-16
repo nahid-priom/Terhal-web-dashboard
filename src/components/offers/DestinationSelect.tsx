@@ -79,8 +79,9 @@ export default function DestinationSelect({
   const formValues = form.watch();
   useEffect(() => {
     const currentCode = formValues[name];
-    if (currentCode && (!selectedCity || selectedCity.code !== currentCode)) {
+    if (currentCode) {
       const found = cities.find(c => c.code === currentCode);
+      console.log({ found })
       if (found) {
         setSelectedCity(found);
         const cityLabel = locale === 'ar' ? found.labelAr : found.label;
@@ -171,6 +172,7 @@ export default function DestinationSelect({
                       searchInputRef.current?.focus();
                     }, 0);
                   } else if (!open && searchInputRef.current) {
+                    setSearchTerm('');
                     searchInputRef.current.blur();
                   }
                 }}
