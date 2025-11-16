@@ -30,6 +30,8 @@ import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/for
 import { Checkbox } from '../common/checkbox';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { TriangleAlert } from 'lucide-react';
+import { useConfirmLeavePage } from '@/hooks/common/useConfirmNavigation';
+import { useWarnUnsavedChanges } from '@/hooks/common/useWarnOnNavigate';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -84,13 +86,7 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
-  // const [uploadedMedia, setUploadedMedia] = useState<{
-  //   filePath: string;
-  //   id?: string;
-  //   type: 'image' | 'video';
-  //   uploading?: boolean;
-  //   error?: boolean;
-  // }[]>([])
+
   function useSessionState<T>(key: string, defaultValue: T) {
     const [state, setState] = useState<T>(() => {
       const stored = sessionStorage.getItem(key);
@@ -109,14 +105,26 @@ export default function CreateOfferForm(props: any) {
     uploading?: boolean;
     error?: boolean;
   }[]>('uploadedMedia', []);
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = ""; // Required for Chrome
+    };
 
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
     getCategories();
   }, []);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const [formIsDirty, setFormIsDirty] = useState(false);
+  // show warning for the user if he tried to move from create offer from without completing data to warn him that all th entered data would be deleted
 
+  useWarnUnsavedChanges(formIsDirty)
+  console.log({ formIsDirty })
   const form = useForm<any>({
     resolver: yupResolver(CreateOfferSchema(t, role)),
     defaultValues: {
@@ -184,6 +192,7 @@ export default function CreateOfferForm(props: any) {
       try {
         // Save only when value changes (any field)
         sessionStorage.setItem('createOfferForm', JSON.stringify(value));
+        setFormIsDirty(true)
       } catch (err) {
         console.error('Failed to save form data:', err);
       }
@@ -864,6 +873,7 @@ export default function CreateOfferForm(props: any) {
 
     try {
       setDisableCreateBtn(true)
+      setFormIsDirty(false)
       await createOffer.mutateAsync(payload);
       sessionStorage.removeItem('createOfferExtras')
       sessionStorage.removeItem('createOfferForm')
