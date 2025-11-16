@@ -209,6 +209,8 @@ export function AppSidebar(props: { params: { locale: string } }) {
                                   router.push(item.url)
                                 }
                               });
+                            } else {
+                              router.push(item.url)
                             }
 
                           }}
