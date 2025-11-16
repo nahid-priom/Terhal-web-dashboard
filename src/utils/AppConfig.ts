@@ -54,7 +54,7 @@ export const AppConfig: AppConfigType = {
   defaultLocale: 'en',
   localePrefix,
   baseURL: process.env.NEXT_PUBLIC_API_URL || fallbackBaseURL,
-  requestTimeOut: 30000, // 30 seconds
+  requestTimeOut: 40000, // 40 seconds
 };
 
 // ============================================================================

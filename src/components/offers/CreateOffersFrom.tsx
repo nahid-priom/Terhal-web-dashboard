@@ -576,7 +576,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = searchQuery || `${cityName} - ${countryName}`;
+    let finalSearchQuery = searchQuery ? `${searchQuery}` : `${cityName} - ${countryName}`;
     // if (searchQuery && searchQuery.trim()) {
     //   // Check if searchQuery already contains city and country format
     //   const hasDashFormat = searchQuery.includes(' - ');
