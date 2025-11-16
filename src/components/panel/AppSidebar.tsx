@@ -40,6 +40,7 @@ import {
   SidebarMenuItem,
 } from "./Sidebar";
 import { Bell } from "lucide-react";
+import Swal from 'sweetalert2';
 
 export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
@@ -187,15 +188,40 @@ export function AppSidebar(props: { params: { locale: string } }) {
                         asChild
                         className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
-                        <Link
-                          href={item.url}
+                        <button
+                          onClick={() => {
+                            if (pathname.includes('/offers/new')) {
+                              Swal.fire({
+                                title: "Your changes may not be saved?",
+                                showCancelButton: true,
+                                confirmButtonText: "Continue",
+                                denyButtonText: `Cancel`
+                              }).then((result) => {
+                                /* Read more about isConfirmed, isDenied below */
+                                if (result.isConfirmed) {
+                                  sessionStorage.removeItem('uploadedMedia')
+                                  sessionStorage.removeItem('createOfferForm')
+                                  sessionStorage.removeItem('createOfferExtras')
+                                  sessionStorage.removeItem('from_city')
+                                  sessionStorage.removeItem('to_city')
+                                  sessionStorage.removeItem('from_code')
+                                  sessionStorage.removeItem('to_code')
+                                  router.push(item.url)
+                                }
+                              });
+                            } else {
+                              router.push(item.url)
+                            }
+
+                          }}
+
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
                           <div>
                             <item.icon />
                           </div>
                           <p>{item.title}</p>
-                        </Link>
+                        </button>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
@@ -247,12 +273,8 @@ export function AppSidebar(props: { params: { locale: string } }) {
               <div
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
-                  localStorage.removeItem("accessToken");
-                  localStorage.removeItem("refreshToken");
-                  sessionStorage.removeItem('createOfferExtras')
-                  sessionStorage.removeItem('createOfferForm')
-                  sessionStorage.removeItem('uploadedMedia')
-                  sessionStorage.removeItem('cityLabels')
+                  sessionStorage.clear()
+                  localStorage.clear()
                   useAuthStore.getState().setUserId(null);
                   useAuthStore.getState().setPhoneNumber("");
                   router.push(`/${props.params.locale}/sign-in`);
