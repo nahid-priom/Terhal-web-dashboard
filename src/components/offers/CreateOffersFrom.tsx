@@ -162,10 +162,12 @@ export default function CreateOfferForm(props: any) {
         if (parsedData.startDate) parsedData.startDate = new Date(parsedData.startDate);
         if (parsedData.endDate) parsedData.endDate = new Date(parsedData.endDate);
 
-        form.reset(parsedData);
-        form.resetField('toCode', parsedData.toCode)
-        form.resetField('from', parsedData.from)
-        form.resetField('to', parsedData.to)
+        form.reset({
+          ...parsedData,
+          toCode: parsedData.toCode,
+          from: parsedData.from,
+          to: parsedData.to
+        });
 
         const savedExtras = sessionStorage.getItem('createOfferExtras');
         if (savedExtras) {
@@ -182,7 +184,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     hasRestoredRef.current = true;
-  }, [form]);
+  }, []);
 
   // sav form data on every change
   useEffect(() => {
