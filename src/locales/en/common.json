@@ -767,8 +767,9 @@
       }
     },
     "validationMessages": {
-       "noteIsRequired": "Note is required",
-  "noteMaxLength": "Note must be less than 500 characters",
+      "noteIsRequired": "Note is required",
+      "changes_not_saved":"You have unsaved changes. Are you sure you want to leave this page?",
+      "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",
       "agencyCodeIsRequired":"Agency code is required",
       "start_date_must_be_before_end_date": "Start date must be before end date",
