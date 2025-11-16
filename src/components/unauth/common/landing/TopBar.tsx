@@ -222,12 +222,12 @@ export default function TopBar() {
                                     {isLoggedIn && <button
                                         onClick={() => {
                                             setIsSheetOpen(false)
-                                            localStorage.removeItem("accessToken");
-                                            localStorage.removeItem("refreshToken");
+                                            sessionStorage.clear()
+                                            localStorage.clear()
                                             useAuthStore.getState().setUserId(null);
                                             useAuthStore.getState().setPhoneNumber("");
-                                            router.push(`/${locale}/sign-in`);
                                             queryClient.clear();
+                                            router.push(`/${locale}/sign-in`);
                                         }}
                                         className="mt-2 rounded-md px-3 py-2 text-base inline-flex items-center justify-center font-medium text-slate-900 bg-white ring-1 ring-slate-900/10 hover:bg-slate-50"
                                     >

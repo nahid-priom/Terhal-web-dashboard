@@ -59,6 +59,16 @@ export default function DestinationSelect({
 
     if (code) {
       const found = cities.find(c => c.code === code);
+      if (name.split('Code')[0] == 'from') {
+
+        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found?.label} ${found?.country.label}`)
+        sessionStorage.setItem(`${name.split('Code')[0]}_code`, `${found?.code}`)
+      }
+      if (name.split('Code')[0] == 'to') {
+
+        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found?.label} ${found?.country.label}`)
+        sessionStorage.setItem(`${name.split('Code')[0]}_code`, `${found?.code}`)
+      }
       if (found) {
         setSelectedCity(found);
         initialLoadDone.current = true;
@@ -78,7 +88,9 @@ export default function DestinationSelect({
   // Add an effect to initialize on field value change - with a separate useEffect for watching
   const formValues = form.watch();
   useEffect(() => {
-    const currentCode = formValues[name];
+    const savedCode = sessionStorage.getItem(`${name.split('Code')[0]}_code`)
+    const currentCode = savedCode ?? formValues[name];
+    console.log({ currentCode })
     if (currentCode) {
       const found = cities.find(c => c.code === currentCode);
       console.log({ found })
@@ -86,7 +98,16 @@ export default function DestinationSelect({
         setSelectedCity(found);
         const cityLabel = locale === 'ar' ? found.labelAr : found.label;
         const countryLabel = locale === 'ar' ? found.country.labelAr : found.country.label;
-        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found.label} ${found.country.label}`)
+        if (name.split('Code')[0] == 'from') {
+
+          sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found?.label} ${found?.country.label}`)
+          sessionStorage.setItem(`${name.split('Code')[0]}_code`, `${found?.code}`)
+        }
+        if (name.split('Code')[0] == 'to') {
+
+          sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found?.label} ${found?.country.label}`)
+          sessionStorage.setItem(`${name.split('Code')[0]}_code`, `${found?.code}`)
+        }
         onCitySelect && onCitySelect(`${cityLabel} ${countryLabel}`)
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && currentCode) {
