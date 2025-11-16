@@ -399,7 +399,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             };
 
             // Call handleSearch and restore scroll position after new hotels are loaded
-            handleSearch(finalSearchQuery, nextPage);
+            handleSearch(finalSearchQuery, nextPage, selectedStarRating);
 
             // Since handleSearch is void, we'll use a small delay to ensure DOM has updated
             setTimeout(restoreScroll, 100);
