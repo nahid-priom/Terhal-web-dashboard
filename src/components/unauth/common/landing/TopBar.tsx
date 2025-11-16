@@ -65,8 +65,8 @@ export default function TopBar() {
     }, []);
 
     const handleLogout = () => {
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
+        localStorage.clear()
+        sessionStorage.clear()
         useAuthStore.getState().setUserId(null);
         useAuthStore.getState().setPhoneNumber("");
         setIsLoggedIn(false);

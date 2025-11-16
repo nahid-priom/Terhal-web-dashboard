@@ -53,24 +53,21 @@ export default function DestinationSelect({
 
   // Focus input when select opens
   useEffect(() => {
+    getCities && getCities(name.split('Code')[0] || "")
     if (searchInputRef.current) searchInputRef.current.focus();
   }, []);
 
   // Restore city from form/sessionStorage & reset on empty
   const formValues = form.watch();
   useEffect(() => {
+
+
     const savedCode = sessionStorage.getItem(getCodeKey(name));
+    console.log({ savedCode })
     const currentCode = savedCode ?? formValues[name];
 
-    if (!currentCode) {
-      // Reset field if empty
-      setSelectedCity(null);
-      sessionStorage.removeItem(getCityKey(name));
-      sessionStorage.removeItem(getCodeKey(name));
-      return;
-    }
-
     const found = cities.find(c => c.code === currentCode);
+    console.log({ found })
     if (found) {
       setSelectedCity(found);
       const cityLabel = locale === 'ar' ? found.labelAr : found.label;
@@ -85,7 +82,7 @@ export default function DestinationSelect({
       initialLoadDone.current = true;
       getCities(currentCode);
     }
-  }, [formValues[name], name, cities, getCities, locale, onCitySelect]);
+  }, [formValues[name], name, locale, onCitySelect, label]);
 
   // API search on user typing
   useEffect(() => {
