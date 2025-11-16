@@ -161,33 +161,35 @@ export function AppSidebar(props: { params: { locale: string } }) {
       icon: Airlines,
     },
   ];
-
+  const checkDataRemoval = (target: string) => {
+    if (pathname.includes('/offers/new')) {
+      Swal.fire({
+        text: t("validationMessages.changes_not_saved"),
+        showCancelButton: true,
+        confirmButtonText: t("auth.signIn.continue"),
+        cancelButtonText: t("common.buttons.cancel"),
+      }).then((result) => {
+        /* Read more about isConfirmed, isDenied below */
+        if (result.isConfirmed) {
+          sessionStorage.removeItem('uploadedMedia')
+          sessionStorage.removeItem('createOfferForm')
+          sessionStorage.removeItem('createOfferExtras')
+          sessionStorage.removeItem('from_city')
+          sessionStorage.removeItem('to_city')
+          sessionStorage.removeItem('from_code')
+          sessionStorage.removeItem('to_code')
+          router.push(target)
+        }
+      });
+    } else {
+      router.push(target)
+    }
+  }
   return (
     <Sidebar params={props.params}>
       <SidebarHeader>
         <button onClick={() => {
-          if (pathname.includes('/offers/new')) {
-            Swal.fire({
-              text: t("validationMessages.changes_not_saved"),
-              showCancelButton: true,
-              confirmButtonText: t("auth.signIn.continue"),
-              cancelButtonText: t("common.buttons.cancel"),
-            }).then((result) => {
-              /* Read more about isConfirmed, isDenied below */
-              if (result.isConfirmed) {
-                sessionStorage.removeItem('uploadedMedia')
-                sessionStorage.removeItem('createOfferForm')
-                sessionStorage.removeItem('createOfferExtras')
-                sessionStorage.removeItem('from_city')
-                sessionStorage.removeItem('to_city')
-                sessionStorage.removeItem('from_code')
-                sessionStorage.removeItem('to_code')
-                router.push('/')
-              }
-            });
-          } else {
-            router.push('/')
-          }
+          checkDataRemoval('/')
         }}
         >
           <Image
@@ -214,29 +216,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
                       >
                         <button
                           onClick={() => {
-                            if (pathname.includes('/offers/new')) {
-                              Swal.fire({
-                                text: t("validationMessages.changes_not_saved"),
-                                showCancelButton: true,
-                                confirmButtonText: t("auth.signIn.continue"),
-                                cancelButtonText: t("common.buttons.cancel"),
-                              }).then((result) => {
-                                /* Read more about isConfirmed, isDenied below */
-                                if (result.isConfirmed) {
-                                  sessionStorage.removeItem('uploadedMedia')
-                                  sessionStorage.removeItem('createOfferForm')
-                                  sessionStorage.removeItem('createOfferExtras')
-                                  sessionStorage.removeItem('from_city')
-                                  sessionStorage.removeItem('to_city')
-                                  sessionStorage.removeItem('from_code')
-                                  sessionStorage.removeItem('to_code')
-                                  router.push(item.url)
-                                }
-                              });
-                            } else {
-                              router.push(item.url)
-                            }
-
+                            checkDataRemoval(item.url)
                           }}
 
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
@@ -259,13 +239,13 @@ export function AppSidebar(props: { params: { locale: string } }) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               {role === "agency" && (
-                <Link
-                  href={`/${props.params.locale}/panel/profile`}
+                <button
+                  onClick={() => { checkDataRemoval(`/${props.params.locale}/panel/profile`) }}
                   className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
                 >
                   <Settings />
                   <div className="">{t("common.sidebar.settings_label")}</div>
-                </Link>
+                </button>
               )}
             </SidebarMenuButton>
 
