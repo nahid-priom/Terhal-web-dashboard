@@ -342,6 +342,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleShowHotels = () => {
         setShowRatingInput(false);
         setShowSearchInput(false)
+        setSelectedStarRating(undefined)
         // If we already have hotels from a back navigation, just show them
         if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
             setHasSearched(true);
@@ -685,21 +686,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 )}
                             </div>}
-                            {/* Initial Show Hotels button */}
-                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length) || !filteredHotels.length) && (
-                                <div className="mb-4">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={handleShowHotels}
-                                        disabled={isLoading}
-                                        className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
-                                    >
-                                        {t("components.table.fields.show_hotels")}
-                                    </Button>
-                                </div>
-                            )}
+
 
                             {/* Search Input (only shown when showSearchInput is true) */}
                             {showSearchInput && (
@@ -734,7 +721,21 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                             )}
-
+                            {/* Initial Show Hotels button */}
+                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length) || !filteredHotels.length) && (
+                                <div className="mb-4">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={handleShowHotels}
+                                        disabled={isLoading}
+                                        className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
+                                    >
+                                        {t("components.table.fields.show_hotels")}
+                                    </Button>
+                                </div>
+                            )}
                             {/* Hotels List */}
                             {isLoading ? (
                                 <div className="flex h-[75vh] 2xl:h-[75vh] items-center justify-center">
