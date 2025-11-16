@@ -172,6 +172,7 @@ export default function DestinationSelect({
                     }, 0);
                   } else if (!open && searchInputRef.current) {
                     searchInputRef.current.blur();
+                    setSearchTerm('')
                   }
                 }}
               >
