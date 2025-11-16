@@ -164,6 +164,8 @@ export default function CreateOfferForm(props: any) {
 
         form.reset(parsedData);
         form.resetField('toCode', parsedData.toCode)
+        form.resetField('from', parsedData.from)
+        form.resetField('to', parsedData.to)
 
         const savedExtras = sessionStorage.getItem('createOfferExtras');
         if (savedExtras) {
