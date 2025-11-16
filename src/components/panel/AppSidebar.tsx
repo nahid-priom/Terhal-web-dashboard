@@ -191,7 +191,6 @@ export function AppSidebar(props: { params: { locale: string } }) {
                         <button
                           onClick={() => {
                             if (pathname.includes('/offers/new')) {
-
                               Swal.fire({
                                 title: "Your changes may not be saved?",
                                 showCancelButton: true,
@@ -200,6 +199,13 @@ export function AppSidebar(props: { params: { locale: string } }) {
                               }).then((result) => {
                                 /* Read more about isConfirmed, isDenied below */
                                 if (result.isConfirmed) {
+                                  sessionStorage.removeItem('uploadedMedia')
+                                  sessionStorage.removeItem('createOfferForm')
+                                  sessionStorage.removeItem('createOfferExtras')
+                                  sessionStorage.removeItem('from_city')
+                                  sessionStorage.removeItem('to_city')
+                                  sessionStorage.removeItem('from_code')
+                                  sessionStorage.removeItem('to_code')
                                   router.push(item.url)
                                 }
                               });
