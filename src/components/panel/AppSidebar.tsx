@@ -171,13 +171,11 @@ export function AppSidebar(props: { params: { locale: string } }) {
       }).then((result) => {
         /* Read more about isConfirmed, isDenied below */
         if (result.isConfirmed) {
-          sessionStorage.removeItem('uploadedMedia')
-          sessionStorage.removeItem('createOfferForm')
-          sessionStorage.removeItem('createOfferExtras')
-          sessionStorage.removeItem('from_city')
-          sessionStorage.removeItem('to_city')
-          sessionStorage.removeItem('from_code')
-          sessionStorage.removeItem('to_code')
+          sessionStorage.clear()
+          localStorage.clear()
+          useAuthStore.getState().setUserId(null);
+          useAuthStore.getState().setPhoneNumber("");
+          queryClient.clear();
           router.push(target)
         }
       });
@@ -277,12 +275,8 @@ export function AppSidebar(props: { params: { locale: string } }) {
               <div
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
-                  sessionStorage.clear()
-                  localStorage.clear()
-                  useAuthStore.getState().setUserId(null);
-                  useAuthStore.getState().setPhoneNumber("");
-                  router.push(`/${props.params.locale}/sign-in`);
-                  queryClient.clear();
+
+                  checkDataRemoval(`/${props.params.locale}/sign-in`)
                 }}
               >
                 <Logout />
