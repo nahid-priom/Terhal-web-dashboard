@@ -56,9 +56,12 @@ export default function DestinationSelect({
   // 2) If form resets/initializes, try to find & restore that object
   useEffect(() => {
     const code = form.getValues()[name];
-
+    if (getCities) {
+      getCities(code);
+    }
     if (code) {
       const found = cities.find(c => c.code === code);
+      console.log({ found })
       if (found) {
         setSelectedCity(found);
         initialLoadDone.current = true;
@@ -73,7 +76,7 @@ export default function DestinationSelect({
       // Clear selection if form value is empty
       setSelectedCity(null);
     }
-  }, [form, name, cities]); // Remove getCities from dependencies to prevent loops
+  }, [form, name]); // Remove getCities from dependencies to prevent loops
 
   // Add an effect to initialize on field value change - with a separate useEffect for watching
   const formValues = form.watch();
