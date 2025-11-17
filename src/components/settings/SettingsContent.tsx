@@ -6,10 +6,11 @@ import type { FlightProvider, HotelProvider } from '@/apis/settings';
 import { Button } from '@/components/common/button';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import { useSettings, useUpdateSettings } from '@/components/hooks/settings/useSettings';
+import ToggleCitiesVisibility from './ToggleCitiesVisiblity';
 
 interface SettingsContentProps { locale: string }
 
-export default function SettingsContent(_: SettingsContentProps) {
+export default function SettingsContent(props: SettingsContentProps) {
     const t = useTranslations('translations');
 
     const { data: allSettings } = useSettings();
@@ -58,7 +59,7 @@ export default function SettingsContent(_: SettingsContentProps) {
                     </Button>
                 </div>
             </div>
-
+            <ToggleCitiesVisibility locale={props.locale} />
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="space-y-3">
                     <SimpleSelectOption

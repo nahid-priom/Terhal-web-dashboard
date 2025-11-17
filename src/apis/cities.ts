@@ -12,6 +12,7 @@ export interface ICity {
     label: string;
     labelAr: string;
   };
+  isVisible?:boolean
 }
 
 export interface ICreateCityPayload {
