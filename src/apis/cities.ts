@@ -65,7 +65,8 @@ export default class Cities {
   }
 
   async getCityList(search?: string) {
-    const url = search ? `/location/cities?search=${encodeURIComponent(search)}` : '/location/cities';
+    const oldUrl = search ? `/location/cities?search=${encodeURIComponent(search)}` : '/location/cities';
+    const url = search ? `/location/public/cities?search=${encodeURIComponent(search)}` : '/location/public/cities';
     return this.axiosInstance.get<ICity[]>(url);
   }
 
