@@ -50,19 +50,19 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
         const cacheKey = `citiesCache_${locale}`;
 
         // Check in-memory first
-        if (!searchTerm && cities.length > 0) {
-            return; // Already cached in state
-        }
+        // if (!searchTerm && cities.length > 0) {
+        //     return; // Already cached in state
+        // }
 
         // Check sessionStorage
-        if (!searchTerm) {
-            const cached = sessionStorage.getItem(cacheKey);
-            if (cached) {
-                setCities(JSON.parse(cached));
-                setLoading(false);
-                return;
-            }
-        }
+        // // if (!searchTerm) {
+        // const cached = sessionStorage.getItem(cacheKey);
+        // if (cached && JSON.parse(cached) !== "undefined") {
+        //     setCities(JSON.parse(cached));
+        //     setLoading(false);
+        //     return;
+        // }
+        // // }
 
         try {
             setLoading(true);
