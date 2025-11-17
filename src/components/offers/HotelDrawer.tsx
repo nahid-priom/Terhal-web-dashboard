@@ -86,7 +86,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
         console.log({ rating })
-
+        setHasSearched(true)
         setPage(1);
         if (handleSearch) {
 
@@ -581,7 +581,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 setPage(1);
                                                 setHighestLoadedPage(1);
                                                 setAllHotels([]);
-                                                setHasSearched(false);
+                                                setHasSearched(true);
                                                 setSearchQuery('');
                                                 setShowSearchInput(false);
                                                 setExpandedFacilities({});
@@ -612,7 +612,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 setPage(1);
                                                 setHighestLoadedPage(1);
                                                 setAllHotels([]);
-                                                setHasSearched(false);
+                                                setHasSearched(true);
                                                 setSearchQuery('');
                                                 setShowRatingInput(false);
                                                 setExpandedFacilities({});
@@ -737,7 +737,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
                             {/* Hotels List */}
-                            {isLoading && !filteredHotels.length ? (
+                            {isLoading && (!filteredHotels.length || hasSearched) ? (
                                 <div className="flex h-[75vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-[75vh] overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
