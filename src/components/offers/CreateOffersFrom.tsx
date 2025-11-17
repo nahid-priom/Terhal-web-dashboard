@@ -1094,7 +1094,7 @@ export default function CreateOfferForm(props: any) {
                           {...form.register('note')}
                           placeholder={t('components.table.fields.note_placeholder')}
                           rows={4}
-                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"
                         />
                         {form.formState.errors.note && (
                           <p className="text-red-500 text-xs mt-1">

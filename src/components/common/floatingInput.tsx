@@ -34,7 +34,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           type={type}
           className={cn(
-            'peer font-medium h-16 w-full text-[#667085] rounded-[10px] border border-input border-[#D0D5DD] bg-transparent px-3 pt-6 pb-1 text-sm placeholder-transparent focus:outline-none focus:border-ring focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+            'peer font-medium h-16 w-full text-[#667085] rounded-[10px] border border-input border-[#D0D5DD] bg-transparent px-3 pt-6 pb-1 text-sm placeholder-transparent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
             className,
             error && 'border-red-500 focus:ring-red-500',
           )}
