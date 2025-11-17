@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '@/libs/axiosInstance';
-import { ICity } from '@/apis/cities';
 import { useTranslations } from 'next-intl';
 import { Spinner } from '../common/loading';
 import { useDebounce } from '../hooks/common/use-debounce';
@@ -14,9 +13,24 @@ import {
     CommandList,
     CommandEmpty,
 } from "@/components/ui/command";
-
 import { Popover, PopoverContent, PopoverTrigger } from '../common/popover';
 
+interface ICountry {
+    id: string;
+    label: string;
+    labelAr: string;
+    code: string;
+    isVisible: boolean;
+}
+
+interface ICity {
+    id: string;
+    label: string;
+    labelAr: string;
+    code: string;
+    isVisible: boolean;
+    country: ICountry;
+}
 
 function ToggleCitiesVisibility({ locale }: { locale: string }) {
     const [cities, setCities] = useState<ICity[]>([]);
@@ -30,13 +44,51 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     const t = useTranslations('translations');
 
     /** =======================
-     * Fetch Cities
+     * Fetch Cities with Cache
      ======================= */
     const fetchCities = async (searchTerm?: string) => {
+        const cacheKey = `citiesCache_${locale}`;
+
+        // Check in-memory first
+        // if (!searchTerm && cities.length > 0) {
+        //     return; // Already cached in state
+        // }
+
+        // Check sessionStorage
+        // // if (!searchTerm) {
+        // const cached = sessionStorage.getItem(cacheKey);
+        // if (cached && JSON.parse(cached) !== "undefined") {
+        //     setCities(JSON.parse(cached));
+        //     setLoading(false);
+        //     return;
+        // }
+        // // }
+
         try {
             setLoading(true);
-            const res = await axiosInstance.get(`/admin/location/visibility${searchTerm ? '?search=' + searchTerm : ""}`);
-            setCities(res.data);
+            const res = await axiosInstance.get(
+                `/admin/location/visibility${searchTerm ? '?search=' + searchTerm : ''}`,
+                { timeout: 40000 }
+            );
+
+            const allCities: ICity[] = res.data?.data?.countries.flatMap((country: any) =>
+                (country.cities || []).map((city: any) => ({
+                    ...city,
+                    country: {
+                        id: country.id,
+                        label: country.label,
+                        labelAr: country.labelAr,
+                        code: country.code,
+                        isVisible: country.isVisible,
+                    }
+                }))
+            );
+
+            setCities(allCities);
+
+            // Save to sessionStorage (only if it's full fetch, not search)
+            if (!searchTerm) sessionStorage.setItem(cacheKey, JSON.stringify(allCities));
+
         } catch (e) {
             console.error('Failed to fetch cities:', e);
         } finally {
@@ -44,9 +96,6 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
         }
     };
 
-    useEffect(() => {
-        fetchCities(search);
-    }, [search]);
 
     /** =======================
      * Toggle Visibility
@@ -55,11 +104,11 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
         try {
             setUpdatingId(city.id);
 
-            await axiosInstance.patch(
+            const res = await axiosInstance.put(
                 `/admin/location/cities/${city.id}/visibility`,
                 { isVisible: !city.isVisible }
             );
-
+            console.log({ res })
             setCities(prev =>
                 prev.map(c =>
                     c.id === city.id ? { ...c, isVisible: !c.isVisible } : c
@@ -74,36 +123,28 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     };
 
     return (
-        <div className="w-full px-7 space-y-5 my-5">
+        <div className="w-full space-y-5 my-5">
+            <h2 className="text-xl font-semibold">Toggle Cities Visibility</h2>
 
-            <h2 className="text-xl font-semibold">
-                Toggle Cities Visibility
-            </h2>
-
-            {/* ================= POPUP DROPDOWN ================= */}
             <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger className="w-full border rounded-md h-14 px-4 flex items-center justify-between"
+                <PopoverTrigger
+                    className="w-full border rounded-md h-14 px-3 flex items-center justify-between"
                     onClick={() => {
-                        if (!open) {
-                            fetchCities()
-                        }
+                        if (!open) fetchCities();
                     }}
-
-
+                    onBlur={(e) => e.stopPropagation()}
                 >
-                    <span className="text-gray-500">
-                        {t('common.buttons.search')}
-                    </span>
+                    <span className="text-gray-500">{t('common.buttons.search')}</span>
                 </PopoverTrigger>
 
                 <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 max-h-96">
-                    <Command className='w-full'>
-                        <CommandInput
+                    <Command className="w-full">
+                        {/* <CommandInput
                             placeholder="Search city..."
                             value={search}
-                            className='w-full'
+                            className="w-full"
                             onValueChange={setSearch}
-                        />
+                        /> */}
 
                         <CommandList>
                             {loading && (
@@ -119,10 +160,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                     <CommandGroup>
                                         {(cities || [])
                                             .filter(city =>
-                                                (locale === "ar"
-                                                    ? city.labelAr
-                                                    : city.label
-                                                )
+                                                (locale === "ar" ? city.labelAr : city.label)
                                                     .toLowerCase()
                                                     .includes(debouncedSearch.toLowerCase())
                                             )
@@ -131,16 +169,10 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                                     key={city.id}
                                                     className="flex justify-between items-center py-2 cursor-default"
                                                 >
-                                                    {/* City label */}
                                                     <div className="capitalize text-sm">
-                                                        {locale === 'ar' ? city.labelAr : city.label}
-                                                        {' — '}
-                                                        {locale === 'ar'
-                                                            ? city.country.labelAr
-                                                            : city.country.label}
+                                                        {locale === 'ar' ? city.labelAr : city.label} — {locale === 'ar' ? city.country.labelAr : city.country.label}
                                                     </div>
 
-                                                    {/* Toggle button */}
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
@@ -148,30 +180,28 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                                         }}
                                                         disabled={updatingId === city.id}
                                                         className={`
-                              w-11 h-6 flex items-center rounded-full p-1 transition
-                              ${city.isVisible ? 'bg-green-500' : 'bg-gray-400'}
-                              ${updatingId === city.id ? 'opacity-50 cursor-not-allowed' : ''}
-                            `}
+                                                            w-11 h-6 flex items-center rounded-full p-1 transition
+                                                            ${city.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
+                                                            ${updatingId === city.id ? 'opacity-50 cursor-not-allowed' : ''}
+                                                        `}
                                                     >
                                                         <div
                                                             className={`
-                                bg-white w-5 h-5 rounded-full shadow-md transform transition
-                                ${city.isVisible ? 'translate-x-5' : 'translate-x-0'}
-                              `}
+                                                                bg-white w-5 h-5 rounded-full shadow-md transform transition
+                                                                ${city.isVisible ? 'translate-x-4' : 'translate-x-0'}
+                                                            `}
                                                         ></div>
                                                     </button>
-
                                                 </CommandItem>
                                             ))}
                                     </CommandGroup>
                                 </>
                             )}
-
                         </CommandList>
                     </Command>
                 </PopoverContent>
             </Popover>
-        </div >
+        </div>
     );
 }
 

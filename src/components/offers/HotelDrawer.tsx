@@ -101,7 +101,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // we want to automatically show hotels without making a new API call
     useEffect(() => {
         // Only auto-show hotels if not prevented by dontAutoSearch
-        if (isOpen && isBackNavigationRef.current && hasInitialDataRef.current && !dontAutoSearch) {
+        if (isOpen && isBackNavigationRef?.current && hasInitialDataRef?.current && !dontAutoSearch) {
             setHasSearched(true); // Mark as searched without making API call
         } else if (isOpen && dontAutoSearch) {
             // Force hasSearched to false when dontAutoSearch is true
@@ -233,7 +233,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     }, [searchQuery])
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
-        if (hotels.length === 0) {
+        if (hotels?.length === 0) {
             setAllHotels([]);
             setHighestLoadedPage(1);
             return;
@@ -262,7 +262,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 return [...prevHotels, ...newHotels];
             });
         }
-    }, [hotels, page, highestLoadedPage, allHotels.length]);
+    }, [hotels, page, highestLoadedPage, allHotels?.length]);
 
     const toggleFacilities = (index: number, event: React.MouseEvent) => {
         event.stopPropagation();
@@ -447,7 +447,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     useEffect(() => {
         if (!searchQuery) {
 
-            console.log('Destination or dates changed in HotelDrawer, resetting all state');
+            // console.log('Destination or dates changed in HotelDrawer, resetting all state');
             setSelectedHotel(null);
             setPage(1);
             setHighestLoadedPage(1);
@@ -466,7 +466,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     }, [searchQuery])
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
-        console.log({ hotels })
+        // console.log({ hotels })
         let list = handleSearch ? allHotels : hotels;
 
         if (!handleSearch) {
@@ -722,7 +722,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
                             {/* Initial Show Hotels button */}
-                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length) || !filteredHotels.length) && (
+                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels?.length) || !filteredHotels?.length) && (
                                 <div className="mb-4">
                                     <Button
                                         type="button"
@@ -737,7 +737,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
                             {/* Hotels List */}
-                            {isLoading && (!filteredHotels.length || hasSearched) ? (
+                            {isLoading && (!filteredHotels?.length || hasSearched) ? (
                                 <div className="flex h-[75vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-[75vh] overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
@@ -746,11 +746,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[53vh] 2xl:h-[65] [@media(min-width:2000px)]:h-[75vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels.length > 0 ? "overflow-y-scroll" : ""}`}>
-                                    {(filteredHotels.length > 0) ? (
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[53vh] 2xl:h-[65] [@media(min-width:2000px)]:h-[75vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels?.length > 0 ? "overflow-y-scroll" : ""}`}>
+                                    {(filteredHotels?.length > 0) ? (
                                         <>
                                             <div className="space-y-1">
-                                                {filteredHotels.map((hotel: any, index: number) => (
+                                                {(filteredHotels || [])?.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
                                                         className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
@@ -837,7 +837,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             </div>
 
                                             {/* Load More Button */}
-                                            {handleSearch && showLoadMore && filteredHotels.length >= 16 && (
+                                            {handleSearch && showLoadMore && filteredHotels?.length >= 16 && (
                                                 <div className="my-3 flex justify-center">
                                                     <Button
                                                         type="button"
