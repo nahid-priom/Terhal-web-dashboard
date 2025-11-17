@@ -576,7 +576,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = searchQuery ? `${searchQuery}` : `${cityName} - ${countryName}`;
+    let finalSearchQuery = searchQuery ? searchQuery.trim() : `${cityName} - ${countryName}`;
     // if (searchQuery && searchQuery.trim()) {
     //   // Check if searchQuery already contains city and country format
     //   const hasDashFormat = searchQuery.includes(' - ');
@@ -607,7 +607,7 @@ export default function CreateOfferForm(props: any) {
       console.log({ hotelsLengtthhhh: response?.length })
       setSearchedHotels(response);
       console.log({ response })
-      if (!response?.length) {
+      if (!response?.length || response.length <= 10) {
         setShowLoadMore(false)
       } else {
         setShowLoadMore(true)
