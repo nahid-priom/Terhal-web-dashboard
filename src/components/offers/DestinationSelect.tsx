@@ -37,9 +37,9 @@ export default function DestinationSelect({
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const error = getNestedError(form.formState.errors, name);
   const initialLoadDone = useRef(false);
 
