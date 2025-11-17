@@ -56,24 +56,29 @@ export default function DestinationSelect({
   // 2) If form resets/initializes, try to find & restore that object
   useEffect(() => {
     const code = form.getValues()[name];
-
+    const savedCityLabel = (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || "").split(' ')[0];
+    console.log({ savedCityLabel })
+    if (getCities) {
+      getCities(savedCityLabel?.trim() || code || '');
+    }
     if (code) {
       const found = cities.find(c => c.code === code);
+      console.log({ found })
       if (found) {
         setSelectedCity(found);
         initialLoadDone.current = true;
-      } else if (!initialLoadDone.current && getCities && code) {
+      }
+      else if (!initialLoadDone.current && getCities && code) {
         // If we haven't found the city yet and we're on the initial load,
         // try searching for it by code - ONLY ONCE
         initialLoadDone.current = true; // Mark as done before the API call to prevent additional calls
-        getCities(code);
-      } else {
+        getCities(savedCityLabel?.trim() ?? code);
       }
     } else {
       // Clear selection if form value is empty
       setSelectedCity(null);
     }
-  }, [form, name, cities]); // Remove getCities from dependencies to prevent loops
+  }, [form, name]); // Remove getCities from dependencies to prevent loops
 
   // Add an effect to initialize on field value change - with a separate useEffect for watching
   const formValues = form.watch();
@@ -85,8 +90,8 @@ export default function DestinationSelect({
         setSelectedCity(found);
         const cityLabel = locale === 'ar' ? found.labelAr : found.label;
         const countryLabel = locale === 'ar' ? found.country.labelAr : found.country.label;
-        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found.label} ${found.country.label}`)
-        onCitySelect && onCitySelect(`${cityLabel} ${countryLabel}`)
+        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found.label} - ${found.country.label}`)
+        onCitySelect && onCitySelect(`${cityLabel} - ${countryLabel}`)
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && currentCode) {
         // If watching a change and we don't have the city in our list yet - ONLY ONCE
@@ -172,6 +177,7 @@ export default function DestinationSelect({
                     }, 0);
                   } else if (!open && searchInputRef.current) {
                     searchInputRef.current.blur();
+                    setSearchTerm('')
                   }
                 }}
               >

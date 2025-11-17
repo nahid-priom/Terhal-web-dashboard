@@ -763,8 +763,9 @@
       }
     },
     "validationMessages": {
-        "noteIsRequired": "الملاحظات مطلوبة",
-  "noteMaxLength": "يجب ألا تتجاوز الملاحظات 500 حرف",
+      "noteIsRequired": "الملاحظات مطلوبة",
+      "changes_not_saved":"لديك تغييرات غير محفوظة. هل أنت متأكد أنك تريد مغادرة هذه الصفحة؟",
+      "noteMaxLength": "يجب ألا تتجاوز الملاحظات 500 حرف",
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",

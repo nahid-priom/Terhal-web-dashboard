@@ -86,7 +86,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
         console.log({ rating })
-
+        setHasSearched(true)
         setPage(1);
         if (handleSearch) {
 
@@ -340,6 +340,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     // Function to show hotels without dates
     const handleShowHotels = () => {
+        setShowRatingInput(false);
+        setShowSearchInput(false)
+        setSelectedStarRating(undefined)
         // If we already have hotels from a back navigation, just show them
         if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
             setHasSearched(true);
@@ -396,7 +399,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             };
 
             // Call handleSearch and restore scroll position after new hotels are loaded
-            handleSearch(finalSearchQuery, nextPage);
+            handleSearch(finalSearchQuery, nextPage, selectedStarRating);
 
             // Since handleSearch is void, we'll use a small delay to ensure DOM has updated
             setTimeout(restoreScroll, 100);
@@ -578,7 +581,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 setPage(1);
                                                 setHighestLoadedPage(1);
                                                 setAllHotels([]);
-                                                setHasSearched(false);
+                                                setHasSearched(true);
                                                 setSearchQuery('');
                                                 setShowSearchInput(false);
                                                 setExpandedFacilities({});
@@ -609,7 +612,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 setPage(1);
                                                 setHighestLoadedPage(1);
                                                 setAllHotels([]);
-                                                setHasSearched(false);
+                                                setHasSearched(true);
                                                 setSearchQuery('');
                                                 setShowRatingInput(false);
                                                 setExpandedFacilities({});
@@ -683,21 +686,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 )}
                             </div>}
-                            {/* Initial Show Hotels button */}
-                            {!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length && (
-                                <div className="mb-4">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={handleShowHotels}
-                                        disabled={isLoading}
-                                        className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
-                                    >
-                                        {t("components.table.fields.show_hotels")}
-                                    </Button>
-                                </div>
-                            )}
+
 
                             {/* Search Input (only shown when showSearchInput is true) */}
                             {showSearchInput && (
@@ -732,9 +721,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                             )}
-
+                            {/* Initial Show Hotels button */}
+                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels.length) || !filteredHotels.length) && (
+                                <div className="mb-4">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={handleShowHotels}
+                                        disabled={isLoading}
+                                        className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
+                                    >
+                                        {t("components.table.fields.show_hotels")}
+                                    </Button>
+                                </div>
+                            )}
                             {/* Hotels List */}
-                            {isLoading ? (
+                            {isLoading && (!filteredHotels.length || hasSearched) ? (
                                 <div className="flex h-[75vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-[75vh] overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (

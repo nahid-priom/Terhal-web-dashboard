@@ -30,6 +30,8 @@ import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/for
 import { Checkbox } from '../common/checkbox';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { TriangleAlert } from 'lucide-react';
+import { useConfirmLeavePage } from '@/hooks/common/useConfirmNavigation';
+import { useWarnUnsavedChanges } from '@/hooks/common/useWarnOnNavigate';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -84,13 +86,7 @@ export default function CreateOfferForm(props: any) {
     ],
     [],
   );
-  // const [uploadedMedia, setUploadedMedia] = useState<{
-  //   filePath: string;
-  //   id?: string;
-  //   type: 'image' | 'video';
-  //   uploading?: boolean;
-  //   error?: boolean;
-  // }[]>([])
+
   function useSessionState<T>(key: string, defaultValue: T) {
     const [state, setState] = useState<T>(() => {
       const stored = sessionStorage.getItem(key);
@@ -109,7 +105,15 @@ export default function CreateOfferForm(props: any) {
     uploading?: boolean;
     error?: boolean;
   }[]>('uploadedMedia', []);
+  // useEffect(() => {
+  //   const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+  //     e.preventDefault();
+  //     e.returnValue = ""; // Required for Chrome
+  //   };
 
+  //   window.addEventListener("beforeunload", handleBeforeUnload);
+  //   return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  // }, []);
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
@@ -158,8 +162,12 @@ export default function CreateOfferForm(props: any) {
         if (parsedData.startDate) parsedData.startDate = new Date(parsedData.startDate);
         if (parsedData.endDate) parsedData.endDate = new Date(parsedData.endDate);
 
-        form.reset(parsedData);
-        form.resetField('toCode', parsedData.toCode)
+        form.reset({
+          ...parsedData,
+          toCode: parsedData.toCode,
+          from: parsedData.from,
+          to: parsedData.to
+        });
 
         const savedExtras = sessionStorage.getItem('createOfferExtras');
         if (savedExtras) {
@@ -176,7 +184,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     hasRestoredRef.current = true;
-  }, [form]);
+  }, []);
 
   // sav form data on every change
   useEffect(() => {
@@ -184,6 +192,7 @@ export default function CreateOfferForm(props: any) {
       try {
         // Save only when value changes (any field)
         sessionStorage.setItem('createOfferForm', JSON.stringify(value));
+
       } catch (err) {
         console.error('Failed to save form data:', err);
       }
@@ -567,7 +576,7 @@ export default function CreateOfferForm(props: any) {
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = searchQuery || `${cityName} - ${countryName}`;
+    let finalSearchQuery = searchQuery ? searchQuery.trim() : `${cityName} - ${countryName}`;
     // if (searchQuery && searchQuery.trim()) {
     //   // Check if searchQuery already contains city and country format
     //   const hasDashFormat = searchQuery.includes(' - ');
@@ -598,7 +607,7 @@ export default function CreateOfferForm(props: any) {
       console.log({ hotelsLengtthhhh: response?.length })
       setSearchedHotels(response);
       console.log({ response })
-      if (!response?.length) {
+      if (!response?.length || response.length <= 10) {
         setShowLoadMore(false)
       } else {
         setShowLoadMore(true)

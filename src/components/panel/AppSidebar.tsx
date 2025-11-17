@@ -40,6 +40,7 @@ import {
   SidebarMenuItem,
 } from "./Sidebar";
 import { Bell } from "lucide-react";
+import Swal from 'sweetalert2';
 
 export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
@@ -160,11 +161,35 @@ export function AppSidebar(props: { params: { locale: string } }) {
       icon: Airlines,
     },
   ];
-
+  const checkDataRemoval = (target: string) => {
+    if (pathname.includes('/offers/new')) {
+      Swal.fire({
+        text: t("validationMessages.changes_not_saved"),
+        showCancelButton: true,
+        confirmButtonText: t("auth.signIn.continue"),
+        cancelButtonText: t("common.buttons.cancel"),
+      }).then((result) => {
+        /* Read more about isConfirmed, isDenied below */
+        if (result.isConfirmed) {
+          sessionStorage.clear()
+          localStorage.clear()
+          useAuthStore.getState().setUserId(null);
+          useAuthStore.getState().setPhoneNumber("");
+          queryClient.clear();
+          router.push(target)
+        }
+      });
+    } else {
+      router.push(target)
+    }
+  }
   return (
     <Sidebar params={props.params}>
       <SidebarHeader>
-        <Link href={`/`}>
+        <button onClick={() => {
+          checkDataRemoval('/')
+        }}
+        >
           <Image
             src="/images/logo.svg"
             alt="terhal-logo"
@@ -172,7 +197,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
             height={100}
             className="border-b-solid h-[74px] w-full border-b border-b-[#E4E7EC] object-contain"
           />
-        </Link>
+        </button>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -187,15 +212,18 @@ export function AppSidebar(props: { params: { locale: string } }) {
                         asChild
                         className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
-                        <Link
-                          href={item.url}
+                        <button
+                          onClick={() => {
+                            checkDataRemoval(item.url)
+                          }}
+
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
                           <div>
                             <item.icon />
                           </div>
                           <p>{item.title}</p>
-                        </Link>
+                        </button>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
@@ -209,13 +237,13 @@ export function AppSidebar(props: { params: { locale: string } }) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               {role === "agency" && (
-                <Link
-                  href={`/${props.params.locale}/panel/profile`}
+                <button
+                  onClick={() => { checkDataRemoval(`/${props.params.locale}/panel/profile`) }}
                   className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
                 >
                   <Settings />
                   <div className="">{t("common.sidebar.settings_label")}</div>
-                </Link>
+                </button>
               )}
             </SidebarMenuButton>
 
@@ -247,16 +275,8 @@ export function AppSidebar(props: { params: { locale: string } }) {
               <div
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
-                  localStorage.removeItem("accessToken");
-                  localStorage.removeItem("refreshToken");
-                  sessionStorage.removeItem('createOfferExtras')
-                  sessionStorage.removeItem('createOfferForm')
-                  sessionStorage.removeItem('uploadedMedia')
-                  sessionStorage.removeItem('cityLabels')
-                  useAuthStore.getState().setUserId(null);
-                  useAuthStore.getState().setPhoneNumber("");
-                  router.push(`/${props.params.locale}/sign-in`);
-                  queryClient.clear();
+
+                  checkDataRemoval(`/${props.params.locale}/sign-in`)
                 }}
               >
                 <Logout />
@@ -265,6 +285,6 @@ export function AppSidebar(props: { params: { locale: string } }) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-    </Sidebar>
+    </Sidebar >
   );
 }
