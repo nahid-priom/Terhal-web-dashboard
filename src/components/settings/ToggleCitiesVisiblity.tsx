@@ -108,12 +108,12 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                 `/admin/location/countries/${country.id}/visibility`,
                 { isVisible: !country.isVisible }
             );
-
-            setCountries(prev =>
-                prev.map(c =>
-                    c.id === country.id ? { ...c, isVisible: !c.isVisible } : c
-                )
-            );
+            fetchVisibilityData();
+            // setCountries(prev =>
+            //     prev.map(c =>
+            //         c.id === country.id ? { ...c, isVisible: !c.isVisible } : c
+            //     )
+            // );
 
         } catch (err) {
             console.error(err);
@@ -205,7 +205,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                         <CommandGroup
                                             key={country.id}
                                             heading={country.label + "  " + country.labelAr}
-                                            className="px-3 capitalize text-lg"
+                                            className="px-3 capitalize text-lg focus:!outline-none !border-none"
                                         >
                                             {/* Country Switch */}
                                             <div className="flex justify-between items-center py-2 bg-primary-200/50 rounded-md">
