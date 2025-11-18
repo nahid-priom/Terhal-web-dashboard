@@ -95,6 +95,8 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     useEffect(() => {
         fetchVisibilityData();
     }, []); // Run this effect whenever the 'open' state changes
+
+
     /** =======================
      * Toggle Country Visibility
      ======================= */
@@ -154,22 +156,21 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
 
 
     /** Filter countries and cities */
-    const filteredData = useMemo(() => {
-        return (countries || [])
-            .map(country => ({
-                ...country,
-                cities: country.cities.filter(city =>
-                    (locale === "ar" ? city.labelAr : city.label)
-                        .toLowerCase()
-                        .includes(debouncedSearch.toLowerCase())
-                )
-            }))
-            .filter(
-                country =>
-                    country.cities.length > 0 ||
-                    country.label?.toLowerCase().includes(debouncedSearch.toLowerCase())
-            );
-    }, [countries])
+    const filteredData = (countries || [])
+        .map(country => ({
+            ...country,
+            cities: country.cities.filter(city =>
+                (locale === "ar" ? city.labelAr : city.label)
+                    .toLowerCase()
+                    .includes(debouncedSearch.toLowerCase())
+            )
+        }))
+        .filter(
+            country =>
+                country.cities.length > 0 ||
+                country.label?.toLowerCase().includes(debouncedSearch.toLowerCase())
+        )
+
     console.log({ filteredData })
 
     return (
@@ -203,19 +204,19 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                     {filteredData.map(country => (
                                         <CommandGroup
                                             key={country.id}
-                                            heading={locale === 'ar' ? country.labelAr : country.label}
-                                            className="px-3"
+                                            heading={country.label + "  " + country.labelAr}
+                                            className="px-3 capitalize text-lg"
                                         >
                                             {/* Country Switch */}
                                             <div className="flex justify-between items-center py-2 bg-primary-200/50 rounded-md">
                                                 <div className="font-semibold w-full text-sm flex justify-between items-center px-3 py-2">
-                                                    <span>{country.labelAr}</span>
                                                     <span>{country.label}</span>
+                                                    <span>{country.labelAr}</span>
                                                 </div>
 
                                                 <button
                                                     className={`
-                                                        w-11 h-6 flex items-center rounded-full p-1 transition
+                                                        w-10 h-5 flex items-center rounded-full p-1 transition
                                                         ${country.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
                                                     `}
                                                     onClick={() => toggleCountry(country)}
@@ -223,7 +224,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                                 >
                                                     <div
                                                         className={`
-                                                            bg-white w-5 h-5 rounded-full shadow-md transform transition
+                                                            bg-white  w-4 h-4  rounded-full shadow-md transform transition
                                                             ${country.isVisible ? 'translate-x-4' : 'translate-x-0'}
                                                         `}
                                                     ></div>
