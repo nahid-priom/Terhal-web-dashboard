@@ -519,6 +519,7 @@ export default function CreateOfferForm(props: any) {
       countryName = selectedCity.country?.label || "";
     } else {
       const parts = cityLabel.split(" ");
+      console.log({ parts })
       if (parts.length > 1) {
         const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
         const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
@@ -562,12 +563,12 @@ export default function CreateOfferForm(props: any) {
       if (trimmed.includes(" - ")) {
         finalSearchQuery = trimmed; // already formatted
       } else {
-        finalSearchQuery = `${trimmed} - ${cityName} - ${countryName}`;
+        finalSearchQuery = `${trimmed} - ${cityName}`;
       }
 
     } else {
       // No searchQuery → default format
-      finalSearchQuery = `${cityName} - ${countryName}`;
+      finalSearchQuery = `${cityName} ${countryName}`;
     }
 
     console.log({ cityName, countryName, finalSearchQuery });
@@ -585,7 +586,8 @@ export default function CreateOfferForm(props: any) {
       arrival_date: dateFormatterUTC(new Date(startDate)),
       departure_date: dateFormatterUTC(new Date(endDate)),
       page,
-      ...(rating && { star_ratings: [ratings[rating]] })
+      ...(rating && { star_ratings: [ratings[rating]] }),
+      ...(selectedCity && { dest_id: selectedCity?.id })
     };
 
     try {
