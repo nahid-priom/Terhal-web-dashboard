@@ -13,6 +13,7 @@ import {
     CommandEmpty,
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from '../common/popover';
+import { CornerDownRight } from 'lucide-react';
 
 interface ICountry {
     id: string;
@@ -34,6 +35,7 @@ interface ICity {
 function ToggleCitiesVisibility({ locale }: { locale: string }) {
     const [countries, setCountries] = useState<ICountry[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadingUpdateVisible, setLoadingUpdateVisible] = useState(false);
     const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [open, setOpen] = useState(false);
 
@@ -90,11 +92,10 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
             setLoading(false);
         }
     };
-    // Remove the onClick handler from PopoverTrigger completely.
 
     useEffect(() => {
         fetchVisibilityData();
-    }, []); // Run this effect whenever the 'open' state changes
+    }, []);
 
 
     /** =======================
@@ -103,7 +104,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     const toggleCountry = async (country: ICountry) => {
         try {
             setUpdatingId(country.id);
-
+            setLoadingUpdateVisible(true)
             await axiosInstance.put(
                 `/admin/location/countries/${country.id}/visibility`,
                 { isVisible: !country.isVisible }
@@ -117,6 +118,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
         } catch (err) {
             console.error(err);
         } finally {
+            setLoadingUpdateVisible(false)
             setUpdatingId(null);
         }
     };
@@ -127,7 +129,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     const toggleCity = async (countryId: string, city: ICity) => {
         try {
             setUpdatingId(city.id);
-
+            setLoadingUpdateVisible(true)
             await axiosInstance.put(
                 `/admin/location/cities/${city.id}/visibility`,
                 { isVisible: !city.isVisible }
@@ -149,6 +151,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
         } catch (err) {
             console.error(err);
         } finally {
+            setLoadingUpdateVisible(false)
             setUpdatingId(null);
         }
     };
@@ -177,11 +180,12 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
             <h2 className="text-xl font-semibold">Toggle Countries & Cities Visibility</h2>
 
             <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger
-                    className="w-full border rounded-md h-14 px-3 flex items-center justify-between"
-
-                >
-                    <span className="text-gray-500">{t('common.buttons.select_country')}</span>
+                <PopoverTrigger asChild>
+                    <div
+                        className="w-full border rounded-md h-14 px-3 flex items-center justify-between cursor-pointer"
+                    >
+                        <span className="text-gray-500">{t('common.buttons.select_country')}</span>
+                    </div>
                 </PopoverTrigger>
 
                 <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 max-h-96 overflow-y-auto">
@@ -203,11 +207,11 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                     {filteredData.map(country => (
                                         <CommandGroup
                                             key={country.id}
-                                            heading={country.label + "  " + country.labelAr}
+
                                             className="px-3 capitalize text-lg focus:!outline-none !border-none"
                                         >
                                             {/* Country Switch */}
-                                            <div className="flex justify-between items-center py-2 bg-primary-200/50 rounded-md">
+                                            <div className="flex justify-between items-center p-2 bg-primary-200/50 rounded-md">
                                                 <div className="font-semibold w-full text-sm flex justify-between items-center px-3 py-2">
                                                     <span>{country.label}</span>
                                                     <span>{country.labelAr}</span>
@@ -215,7 +219,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
 
                                                 <button
                                                     className={`
-                                                        w-10 h-5 flex items-center rounded-full p-1 transition
+                                                        w-10 h-5 flex items-center rounded-full p-1 disabled:cursor-wait disabled:opacity-50 transition
                                                         ${country.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
                                                     `}
                                                     onClick={() => toggleCountry(country)}
@@ -237,12 +241,15 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                                     className="flex justify-between px-3 py-1"
                                                 >
                                                     <div className="font-semibold w-full text-sm flex justify-between items-center px-3 py-2">
-                                                        <span>{city.label}</span>
+                                                        <div className='flex justify-start items-center gap-1'>
+                                                            <CornerDownRight />
+                                                            <span>{city.label}</span>
+                                                        </div>
                                                         <span>{city.labelAr}</span>
                                                     </div>
                                                     <button
                                                         className={`
-                                                            w-10 h-5 flex items-center rounded-full p-1 transition
+                                                            w-10 h-5 flex items-center rounded-full  disabled:cursor-wait disabled:opacity-50 p-1 transition
                                                             ${city.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
                                                         `}
                                                         onClick={(e) => {
