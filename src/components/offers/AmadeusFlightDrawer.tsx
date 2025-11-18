@@ -195,7 +195,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 )
                 : (
                   // <div className={filteredFlights.length > 0 ? 'h-[52vh] overflow-auto' : ''}>
-                  <div className={filteredFlights.length > 0 && selectedFlight ? "h-[44vh] [@media(min-width:2000px)]:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[55vh] lg:h-[70vh] 2xl:h-[80vh] overflow-scroll" : ''}>
+                  <div className={filteredFlights.length > 0 && selectedFlight ? "h-[44vh] [@media(min-width:2000px)]:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[70vh] [@media(min-width:2000px)]:h-[75vh] overflow-scroll" : ''}>
                     {filteredFlights.length > 0 ? (
                       filteredFlights.map((flight: any) => {
 

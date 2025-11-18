@@ -275,8 +275,14 @@ export function AppSidebar(props: { params: { locale: string } }) {
               <div
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
-
-                  checkDataRemoval(`/${props.params.locale}/sign-in`)
+                  Swal.fire({
+                    text: "Are you sure you want to logout?",
+                    showCancelButton: true,
+                    confirmButtonText: t("auth.signIn.continue"),
+                    cancelButtonText: t("common.buttons.cancel"),
+                  }).then(res => {
+                    checkDataRemoval(`/${props.params.locale}/sign-in`)
+                  })
                 }}
               >
                 <Logout />
