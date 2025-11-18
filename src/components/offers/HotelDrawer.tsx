@@ -85,6 +85,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
+        setSelectedHotel(null);
         console.log({ rating })
         setHasSearched(true)
         setPage(1);
@@ -295,6 +296,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // This function is ONLY called when the search button is clicked
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = (reset = false) => {
+        setSelectedHotel(null);
         if (handleSearch) {
             console.log({ searchQuery });
 
