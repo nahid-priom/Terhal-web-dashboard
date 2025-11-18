@@ -488,12 +488,22 @@ export default function CreateOfferForm(props: any) {
     }
   }, [form, mapSegments]);
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
-
+    /**
+     * {
+    "searchQuery": "cairo - egypt",
+    "arrival_date": "2025-11-14",
+    "departure_date": "2025-11-20",
+    "page": 1,
+    "min_star_rating": 4,
+    "star_ratings": ["FOUR", "FIVE"],
+    "min_review_score": 8.5
+}
+     */
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
-    const toCity = form.watch('to');
+    const toCity = form.watch('toCode');
 
-    if (!startDate || !endDate || !toCity) {
+    if (!startDate || !endDate) {
       toast({
         variant: 'error',
         description: t('validationMessages.please_fill_all_fields'),
@@ -501,123 +511,132 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-    const toCityName = sessionStorage.getItem('to_city') || toCityLabel;
+    if (!toCity) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+    const toCityName = sessionStorage.getItem('to_city') || toCityLabel
+    // Get city and country information
+    const cityLabel = toCityName || toCity;
 
-    // Extract city label (first word fallback)
-    const cityLabel = toCityName.split(" ")[0] || toCity;
+    // Find the selected city from cities data to get country information
+    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
+      cities?.from?.find(city => city.id === toCity);
 
-    // Find selected city to extract country
-    const selectedCity =
-      cities?.to?.find(c => c.id === toCity) ||
-      cities?.from?.find(c => c.id === toCity);
-
-    let cityName = "";
-    let countryName = "";
+    // Extract city name and country name separately
+    let cityName = '';
+    let countryName = '';
 
     if (selectedCity) {
-      cityName = selectedCity.label || "";
-      countryName = selectedCity.country?.label || "";
+      cityName = selectedCity.label || '';
+      countryName = selectedCity.country?.label || '';
     } else {
-      const parts = cityLabel.split(" ");
-      console.log({ parts })
+      // Fallback: try to extract from cityLabel if it contains both city and country
+      const parts = cityLabel.split(' ');
       if (parts.length > 1) {
-        const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
-        const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
+        // For multi-word countries like "united arab emirates", "united states", etc.
+        // Check if the last 2-3 words form a common country pattern
+        const lastTwoWords = parts.slice(-2).join(' ').toLowerCase();
+        const lastThreeWords = parts.slice(-3).join(' ').toLowerCase();
 
+        // Common multi-word country patterns
         const multiWordCountries = [
-          "united arab emirates",
-          "united states",
-          "united kingdom",
-          "south africa",
-          "new zealand",
-          "sri lanka",
-          "costa rica",
-          "dominican republic",
-          "puerto rico",
-          "el salvador",
-          "saudi arabia",
-          "united states of america"
+          'united arab emirates',
+          'united states',
+          'united kingdom',
+          'south africa',
+          'new zealand',
+          'sri lanka',
+          'costa rica',
+          'dominican republic',
+          'puerto rico',
+          'el salvador',
+          'saudi arabia',
+          'united states of america'
         ];
 
         if (multiWordCountries.includes(lastThreeWords)) {
-          countryName = parts.slice(-3).join(" ");
-          cityName = parts.slice(0, -3).join(" ");
+          countryName = parts.slice(-3).join(' ');
+          cityName = parts.slice(0, -3).join(' ');
         } else if (multiWordCountries.includes(lastTwoWords)) {
-          countryName = parts.slice(-2).join(" ");
-          cityName = parts.slice(0, -2).join(" ");
+          countryName = parts.slice(-2).join(' ');
+          cityName = parts.slice(0, -2).join(' ');
         } else {
+          // Default: assume last part is country, rest is city
           countryName = parts[parts.length - 1];
-          cityName = parts.slice(0, -1).join(" ");
+          cityName = parts.slice(0, -1).join(' ');
         }
       } else {
         cityName = cityLabel;
       }
     }
 
-    // ---- FIXED FINAL SEARCH QUERY ----
-    let finalSearchQuery = "";
-
-    if (searchQuery && searchQuery.trim().length > 0) {
-      const trimmed = searchQuery.trim();
-
-      if (trimmed.includes(" - ")) {
-        finalSearchQuery = trimmed; // already formatted
-      } else {
-        finalSearchQuery = `${trimmed} - ${cityName}`;
-      }
-
-    } else {
-      // No searchQuery → default format
-      finalSearchQuery = `${cityName} ${countryName}`;
-    }
-
-    console.log({ cityName, countryName, finalSearchQuery });
-
+    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
+    let finalSearchQuery = searchQuery ? searchQuery.trim() : `${cityName} - ${countryName}`;
+    // if (searchQuery && searchQuery.trim()) {
+    //   // Check if searchQuery already contains city and country format
+    //   const hasDashFormat = searchQuery.includes(' - ');
+    //   if (hasDashFormat) {
+    //     // If it already has the format, use it as is
+    //     finalSearchQuery = searchQuery.trim();
+    //   }
+    // }
+    console.log({ rating })
     const ratings: Record<number, string> = {
       1: 'ONE',
       2: "TWO",
       3: "THREE",
       4: "FOUR",
       5: "FIVE"
-    };
-
+    }
     const payload = {
       searchQuery: finalSearchQuery,
       arrival_date: dateFormatterUTC(new Date(startDate)),
       departure_date: dateFormatterUTC(new Date(endDate)),
       page,
-      ...(rating && { star_ratings: [ratings[rating]] }),
-      ...(selectedCity && { dest_id: selectedCity?.id })
+      ...(rating && { star_ratings: [ratings[rating as keyof typeof ratings]] })
     };
 
     try {
       const response = await searchHotels(payload) as any[];
-
+      console.log('Search hotels response:', response);
+      console.log({ hotelsLengtthhhh: response?.length })
       setSearchedHotels(response);
-
+      console.log({ response })
       if (!response?.length || response.length <= 10) {
-        setShowLoadMore(false);
+        setShowLoadMore(false)
       } else {
-        setShowLoadMore(true);
+        setShowLoadMore(true)
       }
+      // Process and store the response
+      // let hotelsData = [];
+      // if (response && typeof response === 'object') {
+      //   if ('data' in response && Array.isArray(response.data)) {
+      //     hotelsData = response.data;
+      //   } else if (!Array.isArray(response)) {
+      //     // Single hotel object case
+      //     hotelsData = [response];
+      //   } else {
+      //     hotelsData = response;
+      //   }
+      // }
 
       return response;
-
     } catch (error: any) {
       console.error('Error searching hotels:', error);
-
+      // Don't show toast if it's a 404 error
       if (error?.response?.status !== 404) {
         toast({
           variant: 'error',
           description: 'Error searching hotels',
         });
       }
-
       return null;
     }
-
   }, [form, searchHotels, toast, t, toCityLabel, cities]);
-
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
