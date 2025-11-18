@@ -85,6 +85,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
+        setSelectedHotel(null);
         console.log({ rating })
         setHasSearched(true)
         setPage(1);
@@ -295,6 +296,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // This function is ONLY called when the search button is clicked
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = (reset = false) => {
+        setSelectedHotel(null);
         if (handleSearch) {
             console.log({ searchQuery });
 
@@ -385,9 +387,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
             // Use format "City label + search query" when search query is provided
             // If no search query is entered, just use the city name
-            const finalSearchQuery = searchQuery
-                ? `${toCity} ${searchQuery}`
-                : toCity || '';
+            const finalSearchQuery = searchQuery || "";
+
 
             // After new hotels are loaded, restore scroll position
             const restoreScroll = () => {
@@ -506,8 +507,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             <div
                 className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-start gap-4 overflow-scroll">
-                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[85vh] 2xl:h-[95vh]"} overflow-scroll p-4`}>
+                <div className="flex h-full flex-col justify-start gap-2 overflow-auto pl-5">
+                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[100vh] 2xl:h-[95vh]"} overflow-scroll p-4`}>
                         <div className="mb-2 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button
@@ -738,15 +739,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             )}
                             {/* Hotels List */}
                             {isLoading && (!filteredHotels?.length || hasSearched) ? (
-                                <div className="flex h-[75vh] 2xl:h-[75vh] items-center justify-center">
-                                    <div className="rounded-lg border p-3 space-y-3 h-[75vh] overflow-scroll w-full">
+                                <div className="flex h-[55vh] 2xl:h-[75vh] items-center justify-center">
+                                    <div className="rounded-lg border p-3 space-y-3 h-full overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
                                             <HotelCardSkeleton key={i} />
                                         ))}
                                     </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[41vh] lg:h-[53vh] 2xl:h-[65] [@media(min-width:2000px)]:h-[75vh]" : "h-[60vh] 2xl:h-[75vh]"} ${filteredHotels?.length > 0 ? "overflow-y-scroll" : ""}`}>
+                                <div ref={scrollContainerRef} className={`${selectedHotel ? "h-[40vh] 2xl:h-[65] [@media(min-width:2000px)]:h-[75vh]" : "h-[50vh] 2xl:h-[75vh]"} ${filteredHotels?.length > 0 ? "overflow-y-scroll" : ""}`}>
                                     {(filteredHotels?.length > 0) ? (
                                         <>
                                             <div className="space-y-1">
@@ -865,7 +866,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && (
-                        <div className="h-fit bg-white">
+                        <div className="h-fit bg-white p-3">
                             <Button
                                 type="button"
                                 className="w-full relative z-50"

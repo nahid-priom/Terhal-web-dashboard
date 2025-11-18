@@ -487,7 +487,6 @@ export default function CreateOfferForm(props: any) {
       setSelectedFlight(selectedFlight);
     }
   }, [form, mapSegments]);
-
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
     /**
      * {
@@ -521,11 +520,11 @@ export default function CreateOfferForm(props: any) {
     }
     const toCityName = sessionStorage.getItem('to_city') || toCityLabel
     // Get city and country information
-    const cityLabel = toCityName.split(" ")[0] || toCity;
+    const cityLabel = toCityName || toCity;
 
     // Find the selected city from cities data to get country information
-    const selectedCity = cities?.to?.find(city => city.code === toCity) ||
-      cities?.from?.find(city => city.code === toCity);
+    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
+      cities?.from?.find(city => city.id === toCity);
 
     // Extract city name and country name separately
     let cityName = '';
@@ -571,14 +570,12 @@ export default function CreateOfferForm(props: any) {
           cityName = parts.slice(0, -1).join(' ');
         }
       } else {
+        cityName = cityLabel;
       }
-      cityName = cityLabel;
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = searchQuery && searchQuery?.trim().length > 0 ? `${searchQuery.trim()} - ${cityName}` : `${cityName}`;
-    console.log({ cityName })
-    console.log({ countryName })
+    let finalSearchQuery = searchQuery ? searchQuery.trim() : `${cityName} - ${countryName}`;
     // if (searchQuery && searchQuery.trim()) {
     //   // Check if searchQuery already contains city and country format
     //   const hasDashFormat = searchQuery.includes(' - ');
@@ -587,7 +584,7 @@ export default function CreateOfferForm(props: any) {
     //     finalSearchQuery = searchQuery.trim();
     //   }
     // }
-    console.log({ finalSearchQuery })
+    console.log({ rating })
     const ratings: Record<number, string> = {
       1: 'ONE',
       2: "TWO",
