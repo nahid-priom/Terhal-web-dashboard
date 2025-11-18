@@ -506,8 +506,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             <div
                 className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-start gap-4 p-5 overflow-scroll">
-                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[85vh] 2xl:h-[95vh]"} overflow-scroll`}>
+                <div className="flex h-full flex-col justify-start gap-4 overflow-scroll">
+                    <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[85vh] 2xl:h-[95vh]"} overflow-scroll p-4`}>
                         <div className="mb-2 flex items-center justify-between">
                             <div className="text-lg font-medium">{t("components.table.fields.search_hotels_button")}</div>
                             <button

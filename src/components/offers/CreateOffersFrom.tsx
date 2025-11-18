@@ -521,11 +521,11 @@ export default function CreateOfferForm(props: any) {
     }
     const toCityName = sessionStorage.getItem('to_city') || toCityLabel
     // Get city and country information
-    const cityLabel = toCityName || toCity;
+    const cityLabel = toCityName.split(" ")[0] || toCity;
 
     // Find the selected city from cities data to get country information
-    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
-      cities?.from?.find(city => city.id === toCity);
+    const selectedCity = cities?.to?.find(city => city.code === toCity) ||
+      cities?.from?.find(city => city.code === toCity);
 
     // Extract city name and country name separately
     let cityName = '';
@@ -571,12 +571,14 @@ export default function CreateOfferForm(props: any) {
           cityName = parts.slice(0, -1).join(' ');
         }
       } else {
-        cityName = cityLabel;
       }
+      cityName = cityLabel;
     }
 
     // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = searchQuery ? `${searchQuery.trim()} - ${cityName}` : `${cityName} - ${countryName}`;
+    let finalSearchQuery = searchQuery && searchQuery?.trim().length > 0 ? `${searchQuery.trim()} - ${cityName}` : `${cityName}`;
+    console.log({ cityName })
+    console.log({ countryName })
     // if (searchQuery && searchQuery.trim()) {
     //   // Check if searchQuery already contains city and country format
     //   const hasDashFormat = searchQuery.includes(' - ');
@@ -585,7 +587,7 @@ export default function CreateOfferForm(props: any) {
     //     finalSearchQuery = searchQuery.trim();
     //   }
     // }
-    console.log({ rating })
+    console.log({ finalSearchQuery })
     const ratings: Record<number, string> = {
       1: 'ONE',
       2: "TWO",
@@ -775,8 +777,12 @@ export default function CreateOfferForm(props: any) {
       toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
     }
-
-
+    const start_date = new Date(data.startDate).getTime()
+    const end_date = new Date(data.endDate).getTime()
+    if (end_date < start_date) {
+      toast({ variant: 'error', description: "Start date must be before end date" });
+      return;
+    }
     const hasHotel = data.servicesIncluded?.hotel?.data;
     const selectedRooms = data.servicesIncluded?.hotel?.rooms || [];
 
