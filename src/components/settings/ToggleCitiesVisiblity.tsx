@@ -108,12 +108,11 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                 `/admin/location/countries/${country.id}/visibility`,
                 { isVisible: !country.isVisible }
             );
-            fetchVisibilityData();
-            // setCountries(prev =>
-            //     prev.map(c =>
-            //         c.id === country.id ? { ...c, isVisible: !c.isVisible } : c
-            //     )
-            // );
+            setCountries(prev =>
+                prev.map(c =>
+                    c.id === country.id ? { ...c, isVisible: !c.isVisible } : c
+                )
+            );
 
         } catch (err) {
             console.error(err);
