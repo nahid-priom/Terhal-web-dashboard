@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axiosInstance from '@/libs/axiosInstance';
 import { useTranslations } from 'next-intl';
 import { Spinner } from '../common/loading';
@@ -52,21 +52,35 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
             const res = await axiosInstance.get(`/admin/location/visibility`);
             console.log({ res })
             setLoading(false);
-            const formatted: ICountry[] = res.data?.data?.countries.map((country: any) => ({
-                id: country.id,
-                label: country.label,
-                labelAr: country.labelAr,
-                code: country.code,
-                isVisible: country.isVisible,
-                ...country.cities[0].country,
-                cities: (country.cities || []).map((city: any) => ({
-                    id: city.id,
-                    label: city.label,
-                    labelAr: city.labelAr,
-                    code: city.code,
-                    isVisible: city.isVisible,
-                }))
-            }));
+            const formatted: ICountry[] = res.data?.data?.countries.map((country: any) => {
+                // 1. Define the source of the correct country metadata.
+                // Use the nested country object if the cities array has items.
+                // Use the main country object as a fallback if cities is empty.
+                const countryData = country.cities && country.cities.length > 0
+                    ? country.cities[0].country // Use the nested data
+                    : country; // Fallback to the main object
+
+                // 2. Build the final ICountry object.
+                return {
+                    // Spread the correct country metadata first
+                    ...countryData,
+                    // Explicitly set/override the primary properties (if needed)
+                    id: countryData.id,
+                    label: countryData.label,
+                    labelAr: countryData.labelAr,
+                    code: countryData.code,
+                    isVisible: countryData.isVisible,
+
+                    // Then, set the cities array from the original object
+                    cities: (country.cities || []).map((city: any) => ({
+                        id: city.id,
+                        label: city.label,
+                        labelAr: city.labelAr,
+                        code: city.code,
+                        isVisible: city.isVisible,
+                    }))
+                };
+            });
             console.log({ formatted })
             setCountries(formatted);
 
@@ -144,21 +158,23 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
 
 
     /** Filter countries and cities */
-    const filteredData = countries
-        .map(country => ({
-            ...country,
-            cities: country.cities.filter(city =>
-                (locale === "ar" ? city.labelAr : city.label)
-                    .toLowerCase()
-                    .includes(debouncedSearch.toLowerCase())
-            )
-        }))
-        .filter(
-            country =>
-                country.cities.length > 0 ||
-                country.label?.toLowerCase().includes(debouncedSearch.toLowerCase())
-        );
-
+    const filteredData = useMemo(() => {
+        return countries
+            .map(country => ({
+                ...country,
+                cities: country.cities.filter(city =>
+                    (locale === "ar" ? city.labelAr : city.label)
+                        .toLowerCase()
+                        .includes(debouncedSearch.toLowerCase())
+                )
+            }))
+            .filter(
+                country =>
+                    country.cities.length > 0 ||
+                    country.label?.toLowerCase().includes(debouncedSearch.toLowerCase())
+            );
+    }, [countries])
+    console.log({ filteredData })
 
     return (
         <div className="w-full space-y-5 my-5">
