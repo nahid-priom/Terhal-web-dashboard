@@ -212,7 +212,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
 
                                     {/* ===== Country Row ===== */}
                                     <div className="flex justify-between items-center p-3 bg-primary-100 rounded-md">
-                                        <div className="font-semibold w-full text-sm flex justify-between items-center px-2">
+                                        <div className="font-semibold w-full text-sm flex justify-between items-center px-2 capitalize">
                                             <span>{country.label}</span>
                                             <span>{country.labelAr}</span>
                                         </div>
@@ -240,7 +240,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                         {country.cities.map(city => (
                                             <div
                                                 key={city.id}
-                                                className="flex justify-between items-center px-2 py-1"
+                                                className="flex justify-between items-center px-2 py-1 capitalize"
                                             >
                                                 <div className="flex items-center gap-1 text-sm font-medium">
                                                     <CornerDownRight size={16} />
