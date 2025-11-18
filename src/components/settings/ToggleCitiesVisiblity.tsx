@@ -1,16 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axiosInstance from '@/libs/axiosInstance';
 import { useTranslations } from 'next-intl';
 import { Spinner } from '../common/loading';
 import { useDebounce } from '../hooks/common/use-debounce';
 import {
     Command,
-    CommandInput,
+    CommandList,
     CommandGroup,
     CommandItem,
-    CommandList,
     CommandEmpty,
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from '../common/popover';
@@ -21,6 +20,7 @@ interface ICountry {
     labelAr: string;
     code: string;
     isVisible: boolean;
+    cities: ICity[];
 }
 
 interface ICity {
@@ -29,11 +29,10 @@ interface ICity {
     labelAr: string;
     code: string;
     isVisible: boolean;
-    country: ICountry;
 }
 
 function ToggleCitiesVisibility({ locale }: { locale: string }) {
-    const [cities, setCities] = useState<ICity[]>([]);
+    const [countries, setCountries] = useState<ICountry[]>([]);
     const [loading, setLoading] = useState(true);
     const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [open, setOpen] = useState(false);
@@ -44,108 +43,137 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     const t = useTranslations('translations');
 
     /** =======================
-     * Fetch Cities with Cache
+     * Fetch Countries + Cities
      ======================= */
-    const fetchCities = async (searchTerm?: string) => {
-        const cacheKey = `citiesCache_${locale}`;
-
-        // Check in-memory first
-        // if (!searchTerm && cities.length > 0) {
-        //     return; // Already cached in state
-        // }
-
-        // Check sessionStorage
-        // // if (!searchTerm) {
-        // const cached = sessionStorage.getItem(cacheKey);
-        // if (cached && JSON.parse(cached) !== "undefined") {
-        //     setCities(JSON.parse(cached));
-        //     setLoading(false);
-        //     return;
-        // }
-        // // }
-
+    const fetchVisibilityData = async () => {
         try {
             setLoading(true);
-            const res = await axiosInstance.get(
-                `/admin/location/visibility${searchTerm ? '?search=' + searchTerm : ''}`,
-                { timeout: 40000 }
-            );
 
-            const allCities: ICity[] = res.data?.data?.countries.flatMap((country: any) =>
-                (country.cities || []).map((city: any) => ({
-                    ...city,
-                    country: {
-                        id: country.id,
-                        label: country.label,
-                        labelAr: country.labelAr,
-                        code: country.code,
-                        isVisible: country.isVisible,
-                    }
+            const res = await axiosInstance.get(`/admin/location/visibility`);
+            console.log({ res })
+            setLoading(false);
+            const formatted: ICountry[] = res.data?.data?.countries.map((country: any) => ({
+                id: country.id,
+                label: country.label,
+                labelAr: country.labelAr,
+                code: country.code,
+                isVisible: country.isVisible,
+                cities: (country.cities || []).map((city: any) => ({
+                    id: city.id,
+                    label: city.label,
+                    labelAr: city.labelAr,
+                    code: city.code,
+                    isVisible: city.isVisible,
                 }))
-            );
-
-            setCities(allCities);
-
-            // Save to sessionStorage (only if it's full fetch, not search)
-            if (!searchTerm) sessionStorage.setItem(cacheKey, JSON.stringify(allCities));
+            }));
+            console.log({ formatted })
+            setCountries(formatted);
 
         } catch (e) {
-            console.error('Failed to fetch cities:', e);
+            console.error('Failed to fetch data:', e);
         } finally {
             setLoading(false);
         }
     };
+    // Remove the onClick handler from PopoverTrigger completely.
 
-
+    useEffect(() => {
+        // If the popover is now open AND we haven't fetched data yet (optional check)
+        // Or if you always want to refetch when it opens:
+        if (open) {
+            fetchVisibilityData();
+        }
+    }, [open]); // Run this effect whenever the 'open' state changes
     /** =======================
-     * Toggle Visibility
+     * Toggle Country Visibility
      ======================= */
-    const handleToggle = async (city: ICity) => {
+    const toggleCountry = async (country: ICountry) => {
         try {
-            setUpdatingId(city.id);
+            setUpdatingId(country.id);
 
-            const res = await axiosInstance.put(
-                `/admin/location/cities/${city.id}/visibility`,
-                { isVisible: !city.isVisible }
+            await axiosInstance.put(
+                `/admin/location/countries/${country.id}/visibility`,
+                { isVisible: !country.isVisible }
             );
-            console.log({ res })
-            setCities(prev =>
+
+            setCountries(prev =>
                 prev.map(c =>
-                    c.id === city.id ? { ...c, isVisible: !c.isVisible } : c
+                    c.id === country.id ? { ...c, isVisible: !c.isVisible } : c
                 )
             );
 
-        } catch (error) {
-            console.error('Error toggling city:', error);
+        } catch (err) {
+            console.error(err);
         } finally {
             setUpdatingId(null);
         }
     };
 
+    /** =======================
+     * Toggle City Visibility
+     ======================= */
+    const toggleCity = async (countryId: string, city: ICity) => {
+        try {
+            setUpdatingId(city.id);
+
+            await axiosInstance.put(
+                `/admin/location/cities/${city.id}/visibility`,
+                { isVisible: !city.isVisible }
+            );
+
+            setCountries(prev =>
+                prev.map(country =>
+                    country.id === countryId
+                        ? {
+                            ...country,
+                            cities: country.cities.map(c =>
+                                c.id === city.id ? { ...c, isVisible: !c.isVisible } : c
+                            )
+                        }
+                        : country
+                )
+            );
+
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setUpdatingId(null);
+        }
+    };
+
+
+    /** Filter countries and cities */
+    const filteredData = countries
+        .map(country => ({
+            ...country,
+            cities: country.cities.filter(city =>
+                (locale === "ar" ? city.labelAr : city.label)
+                    .toLowerCase()
+                    .includes(debouncedSearch.toLowerCase())
+            )
+        }))
+        .filter(
+            country =>
+                country.cities.length > 0 ||
+                country.label?.toLowerCase().includes(debouncedSearch.toLowerCase())
+        );
+
+
     return (
         <div className="w-full space-y-5 my-5">
-            <h2 className="text-xl font-semibold">Toggle Cities Visibility</h2>
+            <h2 className="text-xl font-semibold">Toggle Countries & Cities Visibility</h2>
 
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger
                     className="w-full border rounded-md h-14 px-3 flex items-center justify-between"
-                    onClick={() => {
-                        if (!open) fetchCities();
-                    }}
-                    onBlur={(e) => e.stopPropagation()}
+                    onClick={() => fetchVisibilityData()}
                 >
-                    <span className="text-gray-500">{t('common.buttons.search')}</span>
+                    <span className="text-gray-500">{t('common.buttons.select_country')}</span>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 max-h-96">
-                    <Command className="w-full">
-                        {/* <CommandInput
-                            placeholder="Search city..."
-                            value={search}
-                            className="w-full"
-                            onValueChange={setSearch}
-                        /> */}
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 max-h-96 overflow-y-auto">
 
+                    <Command>
                         <CommandList>
                             {loading && (
                                 <div className="flex justify-center py-4">
@@ -155,46 +183,72 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
 
                             {!loading && (
                                 <>
-                                    <CommandEmpty>No cities found.</CommandEmpty>
+                                    {filteredData.length === 0 && (
+                                        <CommandEmpty>No data found.</CommandEmpty>
+                                    )}
 
-                                    <CommandGroup>
-                                        {(cities || [])
-                                            .filter(city =>
-                                                (locale === "ar" ? city.labelAr : city.label)
-                                                    .toLowerCase()
-                                                    .includes(debouncedSearch.toLowerCase())
-                                            )
-                                            .map(city => (
+                                    {filteredData.map(country => (
+                                        <CommandGroup
+                                            key={country.id}
+                                            heading={locale === 'ar' ? country.labelAr : country.label}
+                                            className="px-3"
+                                        >
+                                            {/* Country Switch */}
+                                            <div className="flex justify-between items-center py-2 bg-primary-200/50 rounded-md">
+                                                <div className="font-semibold w-full text-sm flex justify-between items-center px-3 py-2">
+                                                    <span>{country.labelAr}</span>
+                                                    <span>{country.label}</span>
+                                                </div>
+
+                                                <button
+                                                    className={`
+                                                        w-11 h-6 flex items-center rounded-full p-1 transition
+                                                        ${country.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
+                                                    `}
+                                                    onClick={() => toggleCountry(country)}
+                                                    disabled={updatingId === country.id}
+                                                >
+                                                    <div
+                                                        className={`
+                                                            bg-white w-5 h-5 rounded-full shadow-md transform transition
+                                                            ${country.isVisible ? 'translate-x-4' : 'translate-x-0'}
+                                                        `}
+                                                    ></div>
+                                                </button>
+                                            </div>
+
+                                            {/* Cities List */}
+                                            {country.cities.map(city => (
                                                 <CommandItem
                                                     key={city.id}
-                                                    className="flex justify-between items-center py-2 cursor-default"
+                                                    className="flex justify-between px-3 py-1"
                                                 >
-                                                    <div className="capitalize text-sm">
-                                                        {locale === 'ar' ? city.labelAr : city.label} — {locale === 'ar' ? city.country.labelAr : city.country.label}
+                                                    <div className="font-semibold w-full text-sm flex justify-between items-center px-3 py-2">
+                                                        <span>{city.label}</span>
+                                                        <span>{city.labelAr}</span>
                                                     </div>
-
                                                     <button
+                                                        className={`
+                                                            w-10 h-5 flex items-center rounded-full p-1 transition
+                                                            ${city.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
+                                                        `}
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            handleToggle(city);
+                                                            toggleCity(country.id, city);
                                                         }}
                                                         disabled={updatingId === city.id}
-                                                        className={`
-                                                            w-11 h-6 flex items-center rounded-full p-1 transition
-                                                            ${city.isVisible ? 'bg-primary-400' : 'bg-gray-400'}
-                                                            ${updatingId === city.id ? 'opacity-50 cursor-not-allowed' : ''}
-                                                        `}
                                                     >
                                                         <div
                                                             className={`
-                                                                bg-white w-5 h-5 rounded-full shadow-md transform transition
+                                                                bg-white w-4 h-4 rounded-full transform transition
                                                                 ${city.isVisible ? 'translate-x-4' : 'translate-x-0'}
                                                             `}
                                                         ></div>
                                                     </button>
                                                 </CommandItem>
                                             ))}
-                                    </CommandGroup>
+                                        </CommandGroup>
+                                    ))}
                                 </>
                             )}
                         </CommandList>
