@@ -183,7 +183,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger
                     className="w-full border rounded-md h-14 px-3 flex items-center justify-between"
-                    onClick={() => fetchVisibilityData()}
+
                 >
                     <span className="text-gray-500">{t('common.buttons.select_country')}</span>
                 </PopoverTrigger>
