@@ -52,7 +52,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
             const res = await axiosInstance.get(`/admin/location/visibility`);
             console.log({ res })
             setLoading(false);
-            const formatted: ICountry[] = res.data?.data?.countries.map((country: any) => {
+            const formatted: ICountry[] = res.data?.data?.countries?.map((country: any) => {
                 // 1. Define the source of the correct country metadata.
                 // Use the nested country object if the cities array has items.
                 // Use the main country object as a fallback if cities is empty.
@@ -155,7 +155,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
 
     /** Filter countries and cities */
     const filteredData = useMemo(() => {
-        return countries
+        return (countries || [])
             .map(country => ({
                 ...country,
                 cities: country.cities.filter(city =>
