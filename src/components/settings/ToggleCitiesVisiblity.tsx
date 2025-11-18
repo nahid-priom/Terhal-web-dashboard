@@ -58,6 +58,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                 labelAr: country.labelAr,
                 code: country.code,
                 isVisible: country.isVisible,
+                ...country.cities[0].country,
                 cities: (country.cities || []).map((city: any) => ({
                     id: city.id,
                     label: city.label,
