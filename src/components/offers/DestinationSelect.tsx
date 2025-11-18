@@ -44,11 +44,11 @@ export default function DestinationSelect({
   const initialLoadDone = useRef(false);
 
   // Add effect to focus search input when select opens
-  useEffect(() => {
-    if (searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (searchInputRef.current) {
+  //     searchInputRef.current.focus();
+  //   }
+  // }, []);
 
   // 1) Keep your selected city object in state
   const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
@@ -173,10 +173,10 @@ export default function DestinationSelect({
                 onOpenChange={(open) => {
                   if (open && searchInputRef.current) {
                     setTimeout(() => {
-                      searchInputRef.current?.focus();
+                      // searchInputRef.current?.focus();
                     }, 0);
                   } else if (!open && searchInputRef.current) {
-                    searchInputRef.current.blur();
+                    // searchInputRef.current.blur();
                     setSearchTerm('')
                   }
                 }}
