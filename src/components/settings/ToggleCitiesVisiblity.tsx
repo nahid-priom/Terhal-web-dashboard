@@ -93,12 +93,8 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     // Remove the onClick handler from PopoverTrigger completely.
 
     useEffect(() => {
-        // If the popover is now open AND we haven't fetched data yet (optional check)
-        // Or if you always want to refetch when it opens:
-        if (open) {
-            fetchVisibilityData();
-        }
-    }, [open]); // Run this effect whenever the 'open' state changes
+        fetchVisibilityData();
+    }, []); // Run this effect whenever the 'open' state changes
     /** =======================
      * Toggle Country Visibility
      ======================= */
