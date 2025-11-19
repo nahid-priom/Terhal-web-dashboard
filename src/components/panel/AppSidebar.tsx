@@ -219,7 +219,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
 
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
-                          <div>
+                          <div className="text-gray-400">
                             <item.icon />
                           </div>
                           <p>{item.title}</p>

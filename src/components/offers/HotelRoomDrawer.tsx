@@ -60,16 +60,16 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
     /**  Toggle selection for a single room */
 
-    function getRoomKey(room: IHotelRoom) {
-        return `${room.roomName}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
+    function getRoomKey(room: IHotelRoom, num: number) {
+        return `${room.roomName}-${num}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
     }
 
-    const handleRoomClick = (clickedRoom: IHotelRoom) => {
-        const key = getRoomKey(clickedRoom);
-        const exists = selectedRooms.some((r) => getRoomKey(r) === key);
-
+    const handleRoomClick = (clickedRoom: IHotelRoom, num: number) => {
+        const key = getRoomKey(clickedRoom, num);
+        const exists = selectedRooms.find((r) => getRoomKey(r, num) === key);
+        console.log({ exists })
         if (exists) {
-            setSelectedRooms(selectedRooms.filter((r) => getRoomKey(r) !== key));
+            setSelectedRooms(selectedRooms.filter((r) => getRoomKey(r, num) !== key));
         } else {
             setSelectedRooms([...selectedRooms, clickedRoom]);
         }
@@ -176,19 +176,23 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                 </div>
                             ) : (
                                 <div className="h-fit space-y-4 p-3 rounded-lg shadow-md border">
-                                    {roomsData.rooms.map((room, index) => {
-                                        const isSelected = selectedRooms.some(
-                                            (r) => getRoomKey(r) === getRoomKey(room)
-                                        );
+                                    {Array.from(
+                                        new Map(
+                                            roomsData.rooms.map(room => [room.roomName, room])
+                                        ).values()
+                                    ).map((room, index) => {
+                                        const isSelected = selectedRooms.find(
+                                            (r) => getRoomKey(r, index) === getRoomKey(room, index)
+                                        ) ? true : false;
 
                                         return (
                                             <div
-                                                key={room.roomName}
+                                                key={getRoomKey(room, index)}
                                                 className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${isSelected
                                                     ? 'border-[#5E9EA6] bg-[#ebf9fa] shadow-lg'
                                                     : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                     }`}
-                                                onClick={() => handleRoomClick(room)}
+                                                onClick={() => handleRoomClick(room, index)}
                                             >
                                                 <div className="flex flex-col sm:flex-row justify-center items-start gap-2 p-3">
                                                     <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-center">
