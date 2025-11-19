@@ -561,11 +561,11 @@ export default function CreateOfferForm(props: any) {
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
 
-      if (trimmed.includes(" - ")) {
-        finalSearchQuery = trimmed; // already formatted
-      } else {
-        finalSearchQuery = `${trimmed} - ${cityName}`;
-      }
+      // if (trimmed.includes(" - ")) {
+      //   finalSearchQuery = trimmed; // already formatted
+      // } else {
+      finalSearchQuery = `${trimmed} - ${cityName}`;
+      // }
 
     } else {
       // No searchQuery → default format
