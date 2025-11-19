@@ -146,15 +146,24 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                     <Spinner />
                                 </div>
                             ) : error ? (
-                                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-                                    <p className="mb-2 font-medium">{t('components.table.fields.error_loading_rooms')}</p>
+                                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
+                                    <p className="mb-2 font-medium">{t('components.table.fields.no_rooms_available')}</p>
                                     <button
-                                        onClick={() => refetchRooms()}
-                                        className="rounded bg-red-100 px-3 py-1 text-sm text-red-700 hover:bg-red-200"
+                                        onClick={handleBack}
+                                        className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-700 hover:bg-amber-200"
                                     >
-                                        {t('components.table.fields.try_again')}
+                                        {t('components.table.fields.change_hotel')}
                                     </button>
                                 </div>
+                                // <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+                                //     <p className="mb-2 font-medium">{t('components.table.fields.error_loading_rooms')}</p>
+                                //     <button
+                                //         onClick={() => refetchRooms()}
+                                //         className="rounded bg-red-100 px-3 py-1 text-sm text-red-700 hover:bg-red-200"
+                                //     >
+                                //         {t('components.table.fields.try_again')}
+                                //     </button>
+                                // </div>
                             ) : !roomsData || roomsData.rooms.length === 0 ? (
                                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
                                     <p className="mb-2 font-medium">{t('components.table.fields.no_rooms_available')}</p>
@@ -166,7 +175,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                     </button>
                                 </div>
                             ) : (
-                                <div className="h-[70vh] overflow-auto space-y-4 p-3 rounded-lg shadow-md border">
+                                <div className="h-fit space-y-4 p-3 rounded-lg shadow-md border">
                                     {roomsData.rooms.map((room, index) => {
                                         const isSelected = selectedRooms.some(
                                             (r) => getRoomKey(r) === getRoomKey(room)
