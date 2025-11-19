@@ -7,6 +7,7 @@ import { Button } from '@/components/common/button';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import { useSettings, useUpdateSettings } from '@/components/hooks/settings/useSettings';
 import ToggleCitiesVisibility from './ToggleCitiesVisiblity';
+import { toast } from '../hooks/common/use-toast';
 
 interface SettingsContentProps { locale: string }
 
@@ -42,6 +43,7 @@ export default function SettingsContent(props: SettingsContentProps) {
     ), []);
 
     const handleSaveAll = async () => {
+        toast({ variant: 'success', description: "Your changes are saved succesfully" })
         if (!hotelProvider && !flightProvider) return;
         await updateSettings.mutateAsync({
             ...(hotelProvider ? { default_hotel_provider: hotelProvider as HotelProvider } : {}),

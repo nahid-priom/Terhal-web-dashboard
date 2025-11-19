@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "../common/table";
 import { Search } from "../icons";
+import Image from "next/image";
 
 interface Meta {
   page: number;
@@ -273,8 +274,8 @@ export default function BaseTable<TData, TValue>({
 
       {!loading && data.length === 0 && (
         <div className="flex  w-full flex-col items-center justify-center">
-          <File size={200} />
           <p className="text-gray-500 text-2xl">{t("components.table.emptyMessage")}</p>
+          <Image src={'/images/no-data.svg'} alt="no-data" className="fill-[#6ad3d4] text-primary-300" width={400} height={400} />
         </div>
       )}
       {!loading && data.length > 0 && (

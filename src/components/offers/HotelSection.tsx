@@ -7,6 +7,7 @@ import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { useTranslations } from 'next-intl';
 import { Edit } from 'lucide-react';
+import { toast } from '../hooks/common/use-toast';
 
 const HotelDrawer = dynamic(() => import('@/components/offers/HotelDrawer'), {
     ssr: false,
@@ -170,7 +171,8 @@ export default function HotelSection({
             isEditModeRef.current = false;
         }
     };
-
+    const start_date = new Date(startDate).getTime()
+    const end_date = new Date(endDate).getTime()
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
@@ -180,12 +182,24 @@ export default function HotelSection({
                 </div>
 
                 {!selectedHotel || !selectedHotel.rooms?.length ? (
-                    <Button type="button" onClick={() => setIsOpen(true)}>
+                    <Button type="button" onClick={() => {
+                        if (end_date < start_date) {
+                            toast({ variant: 'error', description: "Start date must be before end date" });
+                            return;
+                        }
+                        setIsOpen(true)
+                    }}>
                         <Plus />
                         {t('common.buttons.addHotel')}
                     </Button>
                 ) : (
-                    <Button type='button' onClick={() => setIsOpen(true)} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
+                    <Button type='button' onClick={() => {
+                        if (end_date < start_date) {
+                            toast({ variant: 'error', description: "Start date must be before end date" });
+                            return;
+                        }
+                        setIsOpen(true)
+                    }} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
                         <Edit />
                     </Button>
                 )}
