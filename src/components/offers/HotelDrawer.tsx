@@ -221,7 +221,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setAllHotels([]);
             setHasSearched(false);
             setSearchQuery('');
-            setShowSearchInput(false);
             setExpandedFacilities({});
 
             // Reset all refs

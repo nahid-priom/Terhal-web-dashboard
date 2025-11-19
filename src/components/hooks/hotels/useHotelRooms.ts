@@ -48,6 +48,7 @@ export interface IHotelRoom {
   price: IPrice;
   isRefundable: boolean;
   isBestDeal: boolean;
+  uniqueNum?:number
 }
 
 export interface IHotelRoomListResponse {
