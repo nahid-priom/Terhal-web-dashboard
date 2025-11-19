@@ -700,6 +700,12 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             className="pr-10"
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault(); // Prevent modal closing / form submission
+                                                    handleSearchSubmit(); // Optional: trigger search on Enter
+                                                }
+                                            }}
                                         />
                                         <button
                                             type="button"
