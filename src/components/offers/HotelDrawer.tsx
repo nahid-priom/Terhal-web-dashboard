@@ -332,8 +332,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
         // Otherwise make an API call if handleSearch is available
         if (handleSearch) {
-            const finalSearchQuery = toCity || '';
+            let finalSearchQuery = toCity || '';
 
+            console.log({ finalSearchQuery })
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
                 setPage(1);
@@ -506,21 +507,21 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             <div className="mb-2 flex justify-between">
                                 {fromCity && (
                                     <div>
-                                        <div className="text-base">{t('components.table.fields.from')}</div>
-                                        <div className="font-bold capitalize text-sm text-gray-400">{fromCity}</div>
+                                        <div className="text-lg">{t('components.table.fields.from')}</div>
+                                        <div className="font-normal capitalize text-md text-primary-400">{fromCity}</div>
                                     </div>
                                 )}
                                 {toCity && (
                                     <div>
-                                        <div className="text-base">{t('components.table.fields.to')}</div>
-                                        <div className="font-bold capitalize text-sm text-gray-400">{toCity}</div>
+                                        <div className="text-lg">{t('components.table.fields.to')}</div>
+                                        <div className="font-normal capitalize text-md text-primary-400">{toCity}</div>
                                     </div>
                                 )}
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-base">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-bold text-sm text-gray-400">
+                                    <div className="text-lg text-black">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-normal text-md text-gray-700">
                                         {startDate ? (
                                             startDate instanceof Date && !isNaN(startDate.getTime())
                                                 ? startDate.toLocaleDateString()
@@ -531,8 +532,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-base">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-bold text-sm text-gray-400">
+                                    <div className="text-lg text-black">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-normal text-md text-gray-700">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
                                                 ? endDate.toLocaleDateString()

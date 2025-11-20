@@ -768,6 +768,7 @@
     },
     "validationMessages": {
       "noteIsRequired": "Note is required",
+      "logout_msg":"Are you sure you want to logout?",
       "changes_not_saved":"You have unsaved changes. Are you sure you want to leave this page?",
       "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",

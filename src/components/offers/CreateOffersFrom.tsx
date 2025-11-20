@@ -561,17 +561,17 @@ export default function CreateOfferForm(props: any) {
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
 
-      // if (trimmed.includes(" - ")) {
-      //   finalSearchQuery = trimmed; // already formatted
-      // } else {
+
       finalSearchQuery = `${trimmed} - ${cityName}`;
-      // }
+
 
     } else {
       // No searchQuery → default format
       finalSearchQuery = `${cityName} ${countryName}`;
     }
-
+    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+      finalSearchQuery = 'kuwait'
+    }
     console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
