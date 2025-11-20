@@ -323,7 +323,11 @@
       },
       "table": {
         "fields": {
+          "toggle_cities_coutries":"Toggle Countries & Cities Visibility",
           "search_by_rating":"Search by rating",
+          "star_rating":"Star rating",
+          "all_rating":"All Ratings",
+          "stars":"stars",
           "flight_route_type":"Flight route",
           "transit":"Transit",
           "direct":"Direct",
@@ -769,6 +773,8 @@
     "validationMessages": {
       "noteIsRequired": "Note is required",
       "logout_msg":"Are you sure you want to logout?",
+      "un_subscribed_msg":"Unfortunately you are not allowed to create offers, because you don't have subscription",
+      
       "changes_not_saved":"You have unsaved changes. Are you sure you want to leave this page?",
       "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",

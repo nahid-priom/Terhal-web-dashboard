@@ -56,7 +56,7 @@ export default function FlightSection({
           {t("common.buttons.addFlight")}
         </Button>
           :
-          <Button type="button" className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
+          <Button onClick={() => setIsOpen(true)} type="button" className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
             <Edit />
           </Button>}
       </div>

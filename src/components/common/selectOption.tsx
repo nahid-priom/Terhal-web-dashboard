@@ -99,10 +99,13 @@ const SelectOption = <T,>({
                 value={String(field.value || '')}
                 onValueChange={(value) => {
                   if (value) {
+                    // always store the English key (valueKey)
                     field.onChange(value);
+
                     const sel = options.find(
-                      item => String(item[valueKey]) === value
+                      (item) => String(item[valueKey]) === value
                     );
+
                     onSelect?.(value, sel);
                     onFetchAdditionalData?.(value, sel);
                   }
@@ -113,11 +116,17 @@ const SelectOption = <T,>({
                   className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
                     }`}
                 >
-                  <SelectValue placeholder={placeholder || t('common.buttons.select_option')}>
-                    {options.find(item => String(item[valueKey]) === String(field.value))
+                  <SelectValue
+                    placeholder={placeholder || t('common.buttons.select_option')}
+                  >
+                    {options.find(
+                      (item) =>
+                        String(item[valueKey]) === String(field.value)
+                    )
                       ? displayValue(
                         options.find(
-                          item => String(item[valueKey]) === String(field.value)
+                          (item) =>
+                            String(item[valueKey]) === String(field.value)
                         )!
                       )
                       : placeholder || t('common.buttons.select_option')}
@@ -132,16 +141,17 @@ const SelectOption = <T,>({
                         type="text"
                         placeholder={t('common.buttons.search')}
                         value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
                       />
                     </div>
                   )}
 
                   <div className="max-h-60 overflow-y-auto overscroll-contain">
-                    {filteredOptions.map(option => (
+                    {filteredOptions.map((option) => (
                       <SelectItem
                         key={String(option[valueKey])}
+                        // always send the English value key
                         value={String(option[valueKey])}
                       >
                         {displayValue(option)}
@@ -162,6 +172,7 @@ const SelectOption = <T,>({
       />
     </div>
   );
+
 };
 
 export default SelectOption;
