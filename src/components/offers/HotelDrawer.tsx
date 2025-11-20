@@ -48,7 +48,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     hotels,
     isLoading,
     handleSearch,
-    onHotelSelect,
+    onHotelSelect, locale,
     startDate,
     endDate,
     fromCity,
@@ -332,8 +332,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
         // Otherwise make an API call if handleSearch is available
         if (handleSearch) {
-            const finalSearchQuery = toCity || '';
+            let finalSearchQuery = toCity || '';
 
+            console.log({ finalSearchQuery })
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
                 setPage(1);
@@ -506,21 +507,21 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             <div className="mb-2 flex justify-between">
                                 {fromCity && (
                                     <div>
-                                        <div className="text-base">{t('components.table.fields.from')}</div>
-                                        <div className="font-bold capitalize text-sm text-gray-400">{fromCity}</div>
+                                        <div className="text-lg">{t('components.table.fields.from')}</div>
+                                        <div className="font-normal capitalize text-md text-primary-400">{fromCity}</div>
                                     </div>
                                 )}
                                 {toCity && (
                                     <div>
-                                        <div className="text-base">{t('components.table.fields.to')}</div>
-                                        <div className="font-bold capitalize text-sm text-gray-400">{toCity}</div>
+                                        <div className="text-lg">{t('components.table.fields.to')}</div>
+                                        <div className="font-normal capitalize text-md text-primary-400">{toCity}</div>
                                     </div>
                                 )}
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-base">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-bold text-sm text-gray-400">
+                                    <div className="text-lg text-black">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-normal text-md text-gray-700">
                                         {startDate ? (
                                             startDate instanceof Date && !isNaN(startDate.getTime())
                                                 ? startDate.toLocaleDateString()
@@ -531,8 +532,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-base">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-bold text-sm text-gray-400">
+                                    <div className="text-lg text-black">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-normal text-md text-gray-700">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
                                                 ? endDate.toLocaleDateString()
@@ -576,7 +577,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
 
                                     {searchModeOpen && (
-                                        <div className="absolute top-[240px] right-[15px] w-[152px] bg-white shadow rounded-lg border z-20">
+                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-20">
                                             <div
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
@@ -619,13 +620,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setAllHotels([]);
                                             handleSearch && handleSearch("", 1, undefined);
                                         }}
-                                        className="absolute -top-1 right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                                        className="absolute -top-1 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>
 
                                     <label className="text-sm font-medium text-primary-400 mb-1 block">
-                                        Star Rating
+                                        {t("components.table.fields.star_rating")}
                                     </label>
 
                                     <div
@@ -633,7 +634,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         onClick={() => setRatingOpen(prev => !prev)}
                                     >
                                         <span className="text-gray-700 text-sm">
-                                            {selectedStarRating ? `${selectedStarRating} Stars` : "Select Rating"}
+                                            {selectedStarRating ? `${selectedStarRating} ${t("components.table.fields.stars")}` : t("components.table.fields.star_rating")}
                                         </span>
                                         <span className="text-gray-500 text-xs">▼</span>
                                     </div>
@@ -647,7 +648,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                     setRatingOpen(false);
                                                 }}
                                             >
-                                                All Ratings
+                                                {t("components.table.fields.all_rating")}
                                             </div>
 
                                             {dropdownOptions.map((num) => (
@@ -688,7 +689,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setSearchMode(null);
                                             handleSearch && handleSearch("", 1, undefined);
                                         }}
-                                        className="absolute -top-7 -right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                                        className="absolute -top-7 rtl:left-2 ltr:-right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>

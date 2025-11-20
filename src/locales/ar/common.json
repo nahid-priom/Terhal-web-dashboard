@@ -322,8 +322,12 @@
       },
       "table": {
         "fields": {
+          "toggle_cities_coutries":"تبديل عرض البلدان والمدن",
           "search_by_rating":"البحث حسب التصنيف",
+          "all_rating":"جميع التقييمات",
           "flight_route_type":"خط الرحلة",
+          "star_rating":"تصنيف النجوم",
+          "stars":"نجوم",
           "transit":"ترانزيت",
           "direct":"مباشرة",
           "transit_description":"رحلة بها توقف مؤقت في مطار آخر قبل الوصول للوجهة النهائية.",
@@ -764,7 +768,9 @@
     },
     "validationMessages": {
       "noteIsRequired": "الملاحظات مطلوبة",
+      "logout_msg":"هل أنت متأكد أنك تريد تسجيل الخروج؟",
       "changes_not_saved":"لديك تغييرات غير محفوظة. هل أنت متأكد أنك تريد مغادرة هذه الصفحة؟",
+      "un_subscribed_msg":"لسوء الحظ، لا يُسمح لك بإنشاء عروض، لأنك لا تملك اشتراكًا",
       "noteMaxLength": "يجب ألا تتجاوز الملاحظات 500 حرف",
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
