@@ -855,7 +855,10 @@ export default function CreateOfferForm(props: any) {
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
     console.log(' Final payload being sent:', payload);
+    if (payload.status) {
 
+      delete payload.status;
+    }
     try {
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);

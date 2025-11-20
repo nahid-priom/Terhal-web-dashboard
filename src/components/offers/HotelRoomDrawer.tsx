@@ -49,6 +49,12 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         checkOutDate,
         isOpen
     );
+    const roomsWithIds = React.useMemo(() => {
+        return roomsData?.rooms.map((r) => ({
+            ...r,
+            roomId: crypto.randomUUID()
+        })) || [];
+    }, [roomsData]);
 
     /** Reset state when drawer opens */
     useEffect(() => {
@@ -60,16 +66,17 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
     /**  Toggle selection for a single room */
 
-    function getRoomKey(room: IHotelRoom, num: number) {
-        return `${room.roomName}-${num}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
+    function getRoomKey(room: IHotelRoom) {
+        return `${room.roomName}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
     }
 
-    const handleRoomClick = (clickedRoom: IHotelRoom, num: number) => {
-        const key = getRoomKey(clickedRoom, num);
-        const exists = selectedRooms.find((r) => getRoomKey(r, num) === key);
+
+    const handleRoomClick = (clickedRoom: IHotelRoom) => {
+        const key = getRoomKey(clickedRoom);
+        const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
         console.log({ exists })
         if (exists) {
-            setSelectedRooms(selectedRooms.filter((r) => getRoomKey(r, num) !== key));
+            setSelectedRooms(selectedRooms.filter((r) => r.roomId !== clickedRoom.roomId));
         } else {
             setSelectedRooms([...selectedRooms, clickedRoom]);
         }
@@ -155,15 +162,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                         {t('components.table.fields.change_hotel')}
                                     </button>
                                 </div>
-                                // <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-                                //     <p className="mb-2 font-medium">{t('components.table.fields.error_loading_rooms')}</p>
-                                //     <button
-                                //         onClick={() => refetchRooms()}
-                                //         className="rounded bg-red-100 px-3 py-1 text-sm text-red-700 hover:bg-red-200"
-                                //     >
-                                //         {t('components.table.fields.try_again')}
-                                //     </button>
-                                // </div>
+
                             ) : !roomsData || roomsData.rooms.length === 0 ? (
                                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
                                     <p className="mb-2 font-medium">{t('components.table.fields.no_rooms_available')}</p>
@@ -176,23 +175,18 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                 </div>
                             ) : (
                                 <div className="h-fit space-y-4 p-3 rounded-lg shadow-md border">
-                                    {Array.from(
-                                        new Map(
-                                            roomsData.rooms.map(room => [room.roomName, room])
-                                        ).values()
-                                    ).map((room, index) => {
-                                        const isSelected = selectedRooms.find(
-                                            (r) => getRoomKey(r, index) === getRoomKey(room, index)
-                                        ) ? true : false;
-
+                                    {roomsWithIds?.map((room: IHotelRoom, index: number) => {
+                                        const isSelected = selectedRooms.some(
+                                            (r) => r.roomId === room.roomId
+                                        );
                                         return (
                                             <div
-                                                key={getRoomKey(room, index)}
+                                                key={room.roomId}
                                                 className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${isSelected
                                                     ? 'border-[#5E9EA6] bg-[#ebf9fa] shadow-lg'
                                                     : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                     }`}
-                                                onClick={() => handleRoomClick(room, index)}
+                                                onClick={() => handleRoomClick(room)}
                                             >
                                                 <div className="flex flex-col sm:flex-row justify-center items-start gap-2 p-3">
                                                     <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-center">
