@@ -44,6 +44,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    refetch,
   } = useNotificationsDropDown(10);
 
   const { markAllAsSeen } = useNotificationAllAsSeen();
@@ -56,8 +57,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
+    refetch();
     toast({ variant: 'success', title: t('common.message.newRequest') });
-  }, [getNotificationsCount, toast, t]);
+  }, [getNotificationsCount, toast, t, refetch]);
 
   const handleNewInvoice = useCallback(() => {
     getNotificationsCount();
