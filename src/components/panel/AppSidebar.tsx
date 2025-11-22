@@ -282,7 +282,14 @@ export function AppSidebar(props: { params: { locale: string } }) {
                     cancelButtonText: t("common.buttons.cancel"),
                   }).then(res => {
                     if (res.isConfirmed) {
-                      checkDataRemoval(`/${props.params.locale}/sign-in`)
+                      sessionStorage.clear()
+                      localStorage.clear()
+                      useAuthStore.getState().setUserId(null);
+                      useAuthStore.getState().setPhoneNumber("");
+                      queryClient.clear();
+                      router.push(`/${props.params.locale}/sign-in`)
+                    } else {
+                      return;
                     }
                   })
                 }}
