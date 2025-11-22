@@ -281,7 +281,9 @@ export function AppSidebar(props: { params: { locale: string } }) {
                     confirmButtonText: t("auth.signIn.continue"),
                     cancelButtonText: t("common.buttons.cancel"),
                   }).then(res => {
-                    checkDataRemoval(`/${props.params.locale}/sign-in`)
+                    if (res.isConfirmed) {
+                      checkDataRemoval(`/${props.params.locale}/sign-in`)
+                    }
                   })
                 }}
               >
