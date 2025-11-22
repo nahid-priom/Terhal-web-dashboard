@@ -171,8 +171,8 @@ export default function HotelSection({
             isEditModeRef.current = false;
         }
     };
-    const start_date = new Date(startDate).getTime()
-    const end_date = new Date(endDate).getTime()
+    const start_date = startDate ? new Date(startDate)?.getTime() : new Date().getTime()
+    const end_date = endDate ? new Date(endDate)?.getTime() : new Date().getTime()
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
