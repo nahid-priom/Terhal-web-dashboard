@@ -276,7 +276,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
                 onClick={() => {
                   Swal.fire({
-                    text: "Are you sure you want to logout?",
+                    text: t("validationMessages.logout_msg"),
                     showCancelButton: true,
                     confirmButtonText: t("auth.signIn.continue"),
                     cancelButtonText: t("common.buttons.cancel"),

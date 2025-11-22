@@ -188,7 +188,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
     return (
         <div className="w-full space-y-6 my-5">
 
-            <h2 className="text-xl font-semibold">Toggle Countries & Cities Visibility</h2>
+            <h2 className="text-xl font-semibold">{t("components.table.fields.toggle_cities_coutries")}</h2>
 
             {/* === Trigger === */}
             <div className="relative">

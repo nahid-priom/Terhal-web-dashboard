@@ -1,37 +1,35 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
-import SelectOption from '@/components/common/selectOption';
 import MultiCheckboxGroup from '@/components/common/MultiCheckboxGroup';
+import SelectOption from '@/components/common/selectOption';
 import { useAgencies } from '@/components/hooks/agencies';
 import { useCategories } from '@/components/hooks/categories/useCategories';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
-import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
+import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
+import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
-import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 
-import { Button } from '../common/button';
-import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
-import { Checkbox } from '../common/checkbox';
-import { useFileUpload } from '../hooks/files/useUpload';
 import { TriangleAlert } from 'lucide-react';
-import { useConfirmLeavePage } from '@/hooks/common/useConfirmNavigation';
-import { useWarnUnsavedChanges } from '@/hooks/common/useWarnOnNavigate';
+import { Button } from '../common/button';
+import { Checkbox } from '../common/checkbox';
+import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
+import { useFileUpload } from '../hooks/files/useUpload';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -84,7 +82,7 @@ export default function CreateOfferForm(props: any) {
       { value: PackageOptions.FLIGHT_ONLY, label: t('components.table.fields.only_flight') },
       { value: PackageOptions.HOTEL_ONLY, label: t('components.table.fields.only_hotel') },
     ],
-    [],
+    [t],
   );
 
   function useSessionState<T>(key: string, defaultValue: T) {
@@ -561,17 +559,17 @@ export default function CreateOfferForm(props: any) {
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
 
-      // if (trimmed.includes(" - ")) {
-      //   finalSearchQuery = trimmed; // already formatted
-      // } else {
+
       finalSearchQuery = `${trimmed} - ${cityName}`;
-      // }
+
 
     } else {
       // No searchQuery → default format
       finalSearchQuery = `${cityName} ${countryName}`;
     }
-
+    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+      finalSearchQuery = 'kuwait'
+    }
     console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
@@ -806,6 +804,10 @@ export default function CreateOfferForm(props: any) {
         toast({ variant: 'error', description: 'At least one flight is required for full-package offers.' });
         return;
       }
+      if (data.roundTrip && !flights.some((f: any) => f.flightType === 'return' || f.flightType === 'inbound')) {
+        toast({ variant: 'error', description: 'Return flight is required for round trip offers.' });
+        return;
+      }
     }
 
     if (selectedRooms.length > 0) {
@@ -855,7 +857,10 @@ export default function CreateOfferForm(props: any) {
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
     console.log(' Final payload being sent:', payload);
+    if (payload.status) {
 
+      delete payload.status;
+    }
     try {
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);

@@ -1,27 +1,27 @@
 'use client';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import * as Dialog from '@radix-ui/react-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
-import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { NotificationListDataSchema } from '@/apis/notifications';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { Bell } from '@/components/icons';
-import useSocketStore from '@/store/useSocketStore';
-import { useNotificationsCount } from '../hooks/notifications/useNotificationsCount';
-import { useNotifications, useNotificationsDropDown } from '../hooks/notifications/useNotifications';
-import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
-import { Button } from '../common/button';
-import { Spinner } from './loading';
-import { useNotificationMarkAsSeen } from '../hooks/notifications/useNotificationMarkAsSeen';
 import { cn } from '@/libs/utils';
+import useSocketStore from '@/store/useSocketStore';
+import { Button } from '../common/button';
+import { useNotificationMarkAsSeen } from '../hooks/notifications/useNotificationMarkAsSeen';
+import { useNotificationsDropDown } from '../hooks/notifications/useNotifications';
+import { useNotificationsCount } from '../hooks/notifications/useNotificationsCount';
+import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
+import { Spinner } from './loading';
 
 export default function NotificationLink({ locale }: { locale: string }) {
 
@@ -119,6 +119,34 @@ export default function NotificationLink({ locale }: { locale: string }) {
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
+  function translateNotification(notif: NotificationListDataSchema, locale: string): { title: string; message: string } {
+    if (!notif) return {
+      title: '',
+      message: ''
+    }
+
+    if (notif?.type === "NEW_REQUEST") {
+      const customerName = notif?.message?.match(/Customer (.+) requested/)?.[1] || "";
+
+      return {
+        title: locale === "en"
+          ? "New Request Received"
+          : "تم استلام طلب جديد",
+
+        message: locale === "en"
+          ? `Customer ${customerName} requested an offer`
+          : `العميل ${customerName} طلب عرضًا`
+      };
+    }
+
+    // default fallback
+    return {
+      title: notif?.title,
+      message: notif?.message
+    };
+
+
+  }
 
   return (
     <>
@@ -178,7 +206,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   minute: "2-digit",
                   hour12: true,
                 });
-
+                const { title, message } = translateNotification(notif, locale);
                 return <div
                   key={notif?.id}
                   onClick={() => handleNotificationClick(notif)}
@@ -189,8 +217,8 @@ export default function NotificationLink({ locale }: { locale: string }) {
                       : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
                   )}
                 >
-                  <p className="font-medium text-gray-900">{notif?.title}</p>
-                  <p className="text-sm text-gray-600">{notif?.message}</p>
+                  <p className="font-medium text-gray-900">{title}</p>
+                  <p className="text-sm text-gray-600">{message}</p>
                   <p className="text-xs text-gray-400">
                     {formattedDate}
                   </p>
@@ -235,10 +263,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
               </Button>
             </div>
             <Dialog.Title className="text-lg font-semibold text-gray-900 mb-2">
-              {selectedNotif?.title || t('components.table.fields.untitled')}
+              {translateNotification(selectedNotif, locale)?.title || t('components.table.fields.untitled')}
             </Dialog.Title>
             <Dialog.Description className="text-sm text-gray-600 mb-4">
-              {selectedNotif?.message || t('components.table.fields.no_content')}
+              {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
 
             {selectedNotif?.createdAt && (
