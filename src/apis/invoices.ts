@@ -416,7 +416,7 @@ export default class Invoices {
   // Append one or more tickets to an invoice
   async appendTickets(invoiceId: string, tickets: IInvoiceTicketInput[]) {
     // Backend expects a raw array payload
-    return this.axiosInstance.post(`/invoices/${invoiceId}/tickets`, tickets);
+    return this.axiosInstance.put(`/invoices/${invoiceId}/tickets`, tickets);
   }
 
   // Replace all tickets for an invoice
