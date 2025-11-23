@@ -8,12 +8,11 @@ import { Calendar } from "react-date-range";
 
 import { cn } from "@/libs/utils";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-import { toUTCDate } from "@/utils/date";
 
 import { Button } from "./button";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
-const DEFAULT_DATE = undefined; // Set default to undefined
+const DEFAULT_DATE = undefined;
 
 interface IDatePicker {
   date?: Date;
@@ -41,13 +40,16 @@ export default function FloatingDatePicker({
   useEffect(() => {
     setDisplayDate(date);
   }, [date]);
+  console.log({ minDate })
 
   function onChange(selectedDate?: Date) {
-    const utc = selectedDate ? toUTCDate(selectedDate) : undefined;
-    setValue(name, utc);
+
+    setValue(name, selectedDate);
     setOpen(false);
-    setDisplayDate(utc);
+    setDisplayDate(selectedDate);
   }
+
+
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -72,19 +74,17 @@ export default function FloatingDatePicker({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        className={cn(
-          "w-fit bg-white border border-gray-300 shadow-lg rounded-md",
-          "z-50 p-2"
-        )}
-      >
+
+      <PopoverContent className="w-fit bg-white border border-gray-300 shadow-lg rounded-md z-50 p-2">
         <Calendar
           date={displayDate}
+          shownDate={minDate}
           onChange={onChange}
           minDate={minDate}
           maxDate={maxDate}
         />
       </PopoverContent>
+
       {error && (
         <p className="mt-1 text-start text-xs text-red-500">{error.message}</p>
       )}
