@@ -81,6 +81,7 @@ export default function FloatingDatePicker({
         <Calendar
           date={displayDate}
           onChange={onChange}
+          shownDate={minDate}
           minDate={minDate}
           maxDate={maxDate}
         />

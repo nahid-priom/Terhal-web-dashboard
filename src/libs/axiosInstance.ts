@@ -2,45 +2,42 @@ import axios, {
   AxiosError,
   AxiosInstance,
   AxiosRequestConfig,
+  AxiosRequestHeaders,
   AxiosResponse,
 } from 'axios';
 
 import { AppConfig } from '@/utils/AppConfig';
-import { handleExpiredToken } from '@/utils/authUtils';
 import { isTokenExpired } from '@/utils/jwtUtils';
 
-// ============================================================================
-// TYPES
-// ============================================================================
-type RefreshSubscriber = (token: string) => void;
-
-interface RetryAxiosRequestConfig extends AxiosRequestConfig {
-  _retry?: boolean;
-}
-
+/**
+ * Shape of refresh API response
+ */
 interface RefreshResponse {
   accessToken: string;
   refreshToken?: string;
 }
 
-// ============================================================================
-// GLOBAL STATE
-// ============================================================================
 let isRefreshing = false;
-let refreshSubscribers: RefreshSubscriber[] = [];
+let refreshQueue: Array<(token: string | null) => void> = [];
 
-const subscribeTokenRefresh = (callback: RefreshSubscriber) => {
-  refreshSubscribers.push(callback);
+/**
+ * Push request to queue during refresh
+ */
+const queueRequest = (callback: (token: string | null) => void) => {
+  refreshQueue.push(callback);
 };
 
-const onRefreshed = (newAccessToken: string) => {
-  refreshSubscribers.forEach((callback) => callback(newAccessToken));
-  refreshSubscribers = [];
+/**
+ * Resolve queued requests after refresh
+ */
+const resolveQueue = (token: string | null) => {
+  refreshQueue.forEach((cb) => cb(token));
+  refreshQueue = [];
 };
 
-// ============================================================================
-// AXIOS INSTANCE
-// ============================================================================
+/**
+ * Create instance
+ */
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
   timeout: AppConfig.requestTimeOut,
@@ -49,92 +46,94 @@ const axiosInstance: AxiosInstance = axios.create({
   },
 });
 
-// ============================================================================
-// REQUEST INTERCEPTOR
-// ============================================================================
-import type { AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
-
+/**
+ * REQUEST INTERCEPTOR
+ */
 axiosInstance.interceptors.request.use(
-  async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
+  async (config) => {
     const accessToken = localStorage.getItem('accessToken');
     const refreshToken = localStorage.getItem('refreshToken');
 
-    if (!config.headers) {
-      config.headers = {} as AxiosRequestHeaders;
-    }
+    if (!config.headers) config.headers = {} as AxiosRequestHeaders;
 
-    if (accessToken) {
-      // لو التوكن منتهي
-      if (isTokenExpired(accessToken)) {
-        if (!refreshToken) {
-          handleExpiredToken();
-          return config; 
-        }
+    // If no access token, continue without adding auth
+    if (!accessToken) return config;
 
-        if (!isRefreshing) {
-          isRefreshing = true;
-          try {
-            const response = await axios.post<RefreshResponse>(
-              `${AppConfig.baseURL}/auth/refresh`,
-              { refreshToken }
-            );
-
-            const newAccessToken = response.data?.accessToken;
-            const newRefreshToken = response.data?.refreshToken || refreshToken;
-
-            if (newAccessToken) {
-              localStorage.setItem('accessToken', newAccessToken);
-              localStorage.setItem('refreshToken', newRefreshToken);
-              onRefreshed(newAccessToken);
-            } else {
-              handleExpiredToken();
-              return config; // return safe
-            }
-          } catch (error) {
-            handleExpiredToken();
-            return config; 
-          } finally {
-            isRefreshing = false;
-          }
-        }
-
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken) => {
-            config.headers!.Authorization = `Bearer ${newToken}`;
-            resolve(config);
-          });
-        });
+    // If access token expired → refresh it (silently)
+    if (isTokenExpired(accessToken)) {
+      if (!refreshToken) {
+        // No refresh token: user must login manually
+        resolveQueue(null);
+        return config;
       }
 
-      // لو التوكن شغال
-      config.headers.Authorization = `Bearer ${accessToken}`;
+      // If no active refresh in progress → start one
+      if (!isRefreshing) {
+        isRefreshing = true;
+
+        try {
+          const response = await axios.post<RefreshResponse>(
+            `${AppConfig.baseURL}/auth/refresh`,
+            { refreshToken }
+          );
+
+          const newAccessToken = response.data.accessToken;
+          const newRefreshToken = response.data.refreshToken || refreshToken;
+
+          localStorage.setItem('accessToken', newAccessToken);
+          localStorage.setItem('refreshToken', newRefreshToken);
+
+          resolveQueue(newAccessToken);
+        } catch (error) {
+          // Refresh token expired → do not logout automatically
+          resolveQueue(null);
+        } finally {
+          isRefreshing = false;
+        }
+      }
+
+      // Queue current request until refresh completes
+      return new Promise((resolve) => {
+        queueRequest((newToken) => {
+          if (newToken && config.headers) {
+            config.headers.Authorization = `Bearer ${newToken}`;
+          }
+          resolve(config);
+        });
+      });
     }
 
+    // Access token valid → attach normally
+    config.headers.Authorization = `Bearer ${accessToken}`;
     return config;
   },
-  (error: AxiosError) => Promise.resolve(error) // منع throw
+  (error) => Promise.reject(error)
 );
 
-// ============================================================================
-// RESPONSE INTERCEPTOR (401 fallback)
-// ============================================================================
+/**
+ * RESPONSE INTERCEPTOR
+ * If backend returns 401 BUT refresh token is valid,
+ * we retry the request automatically.
+ */
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as RetryAxiosRequestConfig;
+    const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
+    const refreshToken = localStorage.getItem('refreshToken');
 
+    // If 401 and request not retried yet
     if (error.response?.status === 401 && !originalRequest._retry) {
-      const refreshToken = localStorage.getItem('refreshToken');
-
       if (!refreshToken) {
-        handleExpiredToken();
-        return Promise.resolve({ data: null } as any); // prevent site crash
+        return Promise.reject(error);
       }
 
+      originalRequest._retry = true;
+
+      // If already refreshing, wait for refresh to complete
       if (isRefreshing) {
         return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken) => {
-            if (originalRequest.headers) {
+          queueRequest((newToken) => {
+            if (newToken && originalRequest.headers) {
               originalRequest.headers.Authorization = `Bearer ${newToken}`;
             }
             resolve(axiosInstance(originalRequest));
@@ -142,7 +141,7 @@ axiosInstance.interceptors.response.use(
         });
       }
 
-      originalRequest._retry = true;
+      // Start refresh
       isRefreshing = true;
 
       try {
@@ -151,38 +150,34 @@ axiosInstance.interceptors.response.use(
           { refreshToken }
         );
 
-        const newAccessToken = response.data?.accessToken;
-        const newRefreshToken = response.data?.refreshToken || refreshToken;
+        const newAccessToken = response.data.accessToken;
+        const newRefreshToken = response.data.refreshToken || refreshToken;
 
-        if (newAccessToken) {
-          localStorage.setItem('accessToken', newAccessToken);
-          localStorage.setItem('refreshToken', newRefreshToken);
-          onRefreshed(newAccessToken);
+        localStorage.setItem('accessToken', newAccessToken);
+        localStorage.setItem('refreshToken', newRefreshToken);
 
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-          }
+        resolveQueue(newAccessToken);
 
-          return axiosInstance(originalRequest);
-        } else {
-          handleExpiredToken();
-          return Promise.resolve({ data: null } as any);
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         }
-      } catch (refreshError) {
-        handleExpiredToken();
-        return Promise.resolve({ data: null } as any); // prevent site crash 
+
+        return axiosInstance(originalRequest);
+      } catch (err) {
+        resolveQueue(null);
+        return Promise.reject(err);
       } finally {
         isRefreshing = false;
       }
     }
 
-    return Promise.resolve({ data: null } as any); // fallback safe response
+    return Promise.reject(error);
   }
 );
 
-// ============================================================================
-// PUBLIC INSTANCE (NO AUTH)
-// ============================================================================
+/**
+ * Public (non-auth) instance
+ */
 export const publicAxiosInstance: AxiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
   timeout: AppConfig.requestTimeOut,
