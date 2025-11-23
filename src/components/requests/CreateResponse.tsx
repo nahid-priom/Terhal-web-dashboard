@@ -476,6 +476,7 @@ export default function CreateResponse({
       });
       return;
     }
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     if (endDate && new Date(startDate) > new Date(endDate)) {
       toast({
         variant: "error",
@@ -489,6 +490,7 @@ export default function CreateResponse({
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
@@ -513,7 +515,7 @@ export default function CreateResponse({
     const from = request?.from.code;
     const to = request?.to.code;
     const startDate = request?.endDate || form.getValues("endDate");
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
     const children = request?.travelers?.children || 0;
@@ -533,6 +535,7 @@ export default function CreateResponse({
       destinationLocationCode: from,
       departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
