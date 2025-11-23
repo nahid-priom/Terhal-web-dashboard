@@ -129,22 +129,40 @@ export default function BaseTable<TData, TValue>({
     toDate: null,
     id: "",
   });
+  const sortedData = React.useMemo(() => {
+    if (!sorting || sorting.length === 0) return data;
+
+    const sort = sorting[0];
+    if (sort?.id !== "createdAt") return data;
+
+    return [...data].sort((a, b) => {
+      const aDate = new Date((a as any).createdAt).getTime();
+      const bDate = new Date((b as any).createdAt).getTime();
+      return sort?.desc ? bDate - aDate : aDate - bDate;
+    });
+  }, [data, sorting]);
+
 
   const handleSortingChange = (
     updaterOrValue: SortingState | ((old: SortingState) => SortingState)
   ) => {
-    if (onSortingChange) {
-      const safeSorting = sorting ?? [];
-      onSortingChange(
-        typeof updaterOrValue === "function"
-          ? updaterOrValue(safeSorting)
-          : updaterOrValue
-      );
-    }
+    if (!onSortingChange) return;
+
+    const safeSorting = sorting ?? [];
+    const newSorting: SortingState =
+      typeof updaterOrValue === "function"
+        ? updaterOrValue(safeSorting)
+        : updaterOrValue;
+
+    // Allow only 'createdAt' column to sort
+    const sortByCreatedAt = newSorting.filter(s => s.id === "createdAt");
+
+    onSortingChange(sortByCreatedAt);
   };
 
+
   const table = useReactTable({
-    data,
+    data: sortedData,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
