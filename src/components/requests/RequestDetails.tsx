@@ -203,7 +203,7 @@ export default function RequestDetails({
             {t("components.table.fields.customerRequest")}
           </div>
 
-          {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
+          {/* {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
             <>
               {role === "agency" && !isPermissionsLoading && (
                 <Link
@@ -216,7 +216,7 @@ export default function RequestDetails({
                 </Link>
               )}
             </>
-          )}
+          )} */}
         </div>
 
         <div>
@@ -225,7 +225,7 @@ export default function RequestDetails({
 
       </div>
 
-      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
+      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && request?.status !== "responded" && (
         <>
 
           {(!responses || responses.length === 0) && role === "agency" && (
@@ -291,6 +291,7 @@ export default function RequestDetails({
                 request?.status !== "expired" &&
                 request?.status !== "closed" &&
                 request?.status !== "paid" && (
+                  request?.status !== "responded" &&
                   <div className="flex flex-row flex-wrap items-center justify-center gap-3">
                     <Link
                       href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
