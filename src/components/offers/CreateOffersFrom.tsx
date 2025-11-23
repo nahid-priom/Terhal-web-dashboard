@@ -70,7 +70,6 @@ export default function CreateOfferForm(props: any) {
   const t = useTranslations('translations');
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
-  const [selectedRoomTypes, setSelectedRoomTypes] = useState<{ type: string; count: number }[]>([]);
   const [showLoadMore, setShowLoadMore] = useState(true)
   const categorySectionRef = useRef<HTMLDivElement>(null);
 
@@ -183,8 +182,7 @@ export default function CreateOfferForm(props: any) {
 
     hasRestoredRef.current = true;
   }, []);
-
-  // sav form data on every change
+  // save form data on every change
   useEffect(() => {
     const subscription = form.watch((value, { name, type }) => {
       try {
@@ -687,7 +685,7 @@ export default function CreateOfferForm(props: any) {
     const to = form.getValues('fromCode');
     const startDate = form.getValues('endDate');
     const adults = 1;
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     if (!from || !to || !startDate) {
       toast({
         variant: 'error',
@@ -701,6 +699,7 @@ export default function CreateOfferForm(props: any) {
       destinationLocationCode: to,
       departureDate: dateFormatter(new Date(startDate)),
       adults: adults.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;

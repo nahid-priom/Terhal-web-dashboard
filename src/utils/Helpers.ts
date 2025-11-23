@@ -39,3 +39,6 @@ export const logOut = (router:any,locale:string,queryClient:any) => {
   queryClient.clear();
   router.push(`/${locale}/sign-in`);
 }
+export const capitalizeWord=(word:string)=>{
+  return word.slice(0,1).toUpperCase() + word.slice(2).toLocaleLowerCase()
+}
