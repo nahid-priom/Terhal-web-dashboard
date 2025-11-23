@@ -323,6 +323,8 @@
       },
       "table": {
         "fields": {
+            "startBudget":"price start range",
+            "endBudget":"price end range",
           "toggle_cities_coutries":"Toggle Countries & Cities Visibility",
           "search_by_rating":"Search by rating",
           "star_rating":"Star rating",

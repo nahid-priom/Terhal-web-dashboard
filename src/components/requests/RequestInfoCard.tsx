@@ -11,7 +11,7 @@ export default function RequestInfoCard({
 }: Readonly<IOfferInfoCardProps>) {
   return (
     <div className="w-full rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-      <p className="mb-2 text-sm font-normal text-[#51525C]">{title}</p>
+      <p className="mb-2 text-sm font-normal text-[#51525C] capitalize">{title}</p>
       <p className="xl:text-base text-sm font-medium capitalize break-words text-[#667085]">{message}</p>
     </div>
   );

@@ -322,6 +322,9 @@
       },
       "table": {
         "fields": {
+        
+          "startBudget":"بدء نطاق السعر",
+          "endBudget":"نهاية نطاق السعر",
           "toggle_cities_coutries":"تبديل عرض البلدان والمدن",
           "search_by_rating":"البحث حسب التصنيف",
           "all_rating":"جميع التقييمات",
