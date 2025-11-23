@@ -120,7 +120,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
           })
         }
         FiltersComponent={
-          <div className="flex gap-3">
+          invoicesData?.data?.length ? <div className="flex gap-3">
             <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
@@ -132,7 +132,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
             >
               {t("common.buttons.export_to_excel")}
             </Button>
-          </div>
+          </div> : ("")
         }
       />
     </div>
