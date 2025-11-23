@@ -596,7 +596,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
       {/* Cards Grid */}
       {!isLoading && (
         <>
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 gap-2 overflow-x-auto xl:w-[1230px]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 gap-2 overflow-x-auto">
             {requestsData?.data?.map((request: IRequestSchema) => (
               <RequestCard
                 key={request.id}
