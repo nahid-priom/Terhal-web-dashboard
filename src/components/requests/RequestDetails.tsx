@@ -222,10 +222,12 @@ export default function RequestDetails({
         <div>
           <RequestProfile requestId={requestId} locale={locale} />
         </div>
+
       </div>
 
       {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
         <>
+
           {(!responses || responses.length === 0) && role === "agency" && (
             <div className="my-3">
               <div className="rounded-xl bg-[#F9FAFB] p-5">
@@ -272,6 +274,7 @@ export default function RequestDetails({
               </div>
             </div>
           )}
+
         </>
       )}
       {responses &&
