@@ -37,7 +37,7 @@ export default function CreateResponse({
   requestId: string;
   locale: string;
 }) {
-  const createOffer = useCreateOffer();
+  const createOffer = useCreateOffer('new response');
   const {
     loading: flightLoading,
     flights: amadeusFlights,
