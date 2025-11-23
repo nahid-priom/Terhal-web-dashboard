@@ -112,9 +112,12 @@ export default function CreateEmployeeForm({ locale }: CreateEmployeeFormProps) 
             }
             const payload: any = { ...form };
             payload.agency = isAgencyRole ? me?.id : selectedAgency.id;
-            await onCreateEmployee(payload);
-            setFieldErrors({});
-            router.push(`/${locale}/panel/employees`);
+            const res = await onCreateEmployee(payload);
+            console.log({ res })
+            if (res) {
+                setFieldErrors({});
+                router.push(`/${locale}/panel/employees`);
+            }
         } catch (error) {
             // Show list of errors from backend without navigating
             const extractMessages = (err: any): string[] => {
