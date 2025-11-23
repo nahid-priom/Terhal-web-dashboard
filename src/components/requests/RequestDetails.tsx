@@ -333,6 +333,7 @@ export default function RequestDetails({
                   </div>
                 </div>
               </div>
+              {/* date range */}
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
                   {t("components.table.fields.travel_date")}
@@ -360,6 +361,44 @@ export default function RequestDetails({
                   </div>
                 </div>
               </div>
+              {/* price range */}
+              <div className="mb-6">
+                <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
+                  {t("components.table.fields.total_price")}
+                </div>
+                <div className="flex gap-3 flex-wrap">
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={t("components.table.fields.price")}
+                      message={response?.totalPrice}
+                    />
+                  </div>
+                  <div className="w-full lg:w-1/4">
+                    <RequestInfoCard
+                      title={t("components.table.fields.latestResponseExpireDuration")}
+                      message={<LiveCountdown response={response} />}
+                    />
+                  </div>
+                  {/* New budget fields */}
+                  {request?.startBudget !== undefined && (
+                    <div className="w-full lg:w-1/4">
+                      <RequestInfoCard
+                        title={t("components.table.fields.startBudget")}
+                        message={request.startBudget}
+                      />
+                    </div>
+                  )}
+                  {request?.endBudget !== undefined && (
+                    <div className="w-full lg:w-1/4">
+                      <RequestInfoCard
+                        title={t("components.table.fields.endBudget")}
+                        message={request.endBudget}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="mb-6">
                 <div className="font-base mb-6 border-b border-[#E4E7EC] py-4 font-medium text-[#1A1A1E]">
                   {t("components.table.fields.numberOfTravelers")}
