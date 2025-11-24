@@ -442,7 +442,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                     >
                                                         <Edit />
                                                     </Button>
-                                                    <Button
+                                                    {/* <Button
                                                         variant="outline"
                                                         type="button"
                                                         onClick={() =>
@@ -455,7 +455,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                         disabled={removeTicketMutation.isPending}
                                                     >
                                                         <Delete />
-                                                    </Button>
+                                                    </Button> */}
                                                 </>
                                             )}
                                         </div>
