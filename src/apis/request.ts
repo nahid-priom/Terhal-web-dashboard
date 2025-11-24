@@ -73,6 +73,8 @@ export interface IRequestSchema {
   durationInDays: any;
   startDate: string;
   endDate: string;
+  endBudget?:number;
+  startBudget?:number;
   travelers: Travelers;
   description: string;
   status: string;
