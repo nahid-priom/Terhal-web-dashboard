@@ -69,10 +69,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     function getRoomKey(room: IHotelRoom) {
         return `${room.roomName}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
     }
-
+    //agency can update rooms names upon selecting them
+    const handleRoomNameChange = (roomId: string, newName: string) => {
+        setSelectedRooms(prev =>
+            prev.map(r => r.roomId === roomId ? { ...r, roomName: newName } : r)
+        );
+    };
 
     const handleRoomClick = (clickedRoom: IHotelRoom) => {
-        const key = getRoomKey(clickedRoom);
         const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
         console.log({ exists })
         if (exists) {
@@ -206,9 +210,51 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     </div>
 
                                                     <div className="flex-1 p-3 sm:p-0">
-                                                        <h4 className="text-base font-medium text-[#1A1A1E]">
-                                                            {room.roomName}
-                                                        </h4>
+                                                        {isSelected ? (
+                                                            <div
+                                                                className="flex items-center gap-2"
+                                                                onClick={(e) => e.stopPropagation()} // prevent toggling selection
+                                                            >
+                                                                <input
+                                                                    value={selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? ""}
+                                                                    onChange={(e) => handleRoomNameChange(room.roomId, e.target.value)}
+                                                                    className="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm  border-none bg-transparent focus:outline-none"
+                                                                    placeholder="Room name"
+                                                                />
+
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        const input = e.currentTarget.previousElementSibling as HTMLInputElement;
+
+                                                                        const currentValue =
+                                                                            selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "";
+                                                                        const originalValue = room.roomName;
+
+                                                                        if (currentValue.trim() === "") {
+                                                                            // Reset name to original
+                                                                            handleRoomNameChange(room.roomId, originalValue);
+                                                                        }
+
+                                                                        // Blur (remove focus outline)
+                                                                        input.blur();
+                                                                    }}
+                                                                    className="text-gray-400 hover:text-gray-600 text-lg"
+                                                                >
+                                                                    {
+                                                                        (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "").trim()
+                                                                            ? "✔"
+                                                                            : "X"
+                                                                    }
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <h4 className="text-base font-medium text-[#1A1A1E]">
+                                                                {room.roomName}
+                                                            </h4>
+                                                        )}
+
 
                                                         <div className="mb-3 flex flex-wrap gap-2">
                                                             {room.isRefundable && (
