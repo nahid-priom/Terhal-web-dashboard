@@ -13,6 +13,7 @@ import {
 } from '@/components/common/select';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
 import getNestedError from '@/utils/getNestedError';
+import { capitalizeWord } from '@/utils/Helpers';
 
 interface DestinationSelectProps {
   form: any;
@@ -195,11 +196,11 @@ export default function DestinationSelect({
                   </div>
                   {displayCities.map(city => (
                     <SelectItem key={city.id} value={makeValue(city)} className='capitalize'>
-                      {locale === 'ar' ? city.labelAr : city.label}
+                      {locale === 'ar' ? city.labelAr : capitalizeWord(city.label)}
                       {' – '}
                       {locale === 'ar'
                         ? city.country.labelAr
-                        : city.country.label}
+                        : capitalizeWord(city.country.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
