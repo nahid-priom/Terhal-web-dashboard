@@ -322,7 +322,7 @@
       },
       "table": {
         "fields": {
-        
+        "view_request":"تفاصيل الطلب",
           "startBudget":"بدء نطاق السعر",
           "endBudget":"نهاية نطاق السعر",
           "toggle_cities_coutries":"تبديل عرض البلدان والمدن",
