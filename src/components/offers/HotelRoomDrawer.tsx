@@ -5,6 +5,8 @@ import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
+import { Check, Edit } from 'lucide-react';
+import { CloseCircle } from '../icons';
 
 interface HotelRoomDrawerProps {
     isOpen: boolean;
@@ -39,6 +41,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
+    const [isEditing, setIsEditing] = useState<any>(null);
 
     const checkInDate = startDate ? formatDateToLocalISOString(new Date(startDate)) : '';
     const checkOutDate = endDate ? formatDateToLocalISOString(new Date(endDate)) : '';
@@ -69,10 +72,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     function getRoomKey(room: IHotelRoom) {
         return `${room.roomName}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
     }
-
+    //agency can update rooms names upon selecting them
+    const handleRoomNameChange = (roomId: string, newName: string) => {
+        setSelectedRooms(prev =>
+            prev.map(r => r.roomId === roomId ? { ...r, roomName: newName } : r)
+        );
+    };
 
     const handleRoomClick = (clickedRoom: IHotelRoom) => {
-        const key = getRoomKey(clickedRoom);
         const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
         console.log({ exists })
         if (exists) {
@@ -206,9 +213,57 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     </div>
 
                                                     <div className="flex-1 p-3 sm:p-0">
-                                                        <h4 className="text-base font-medium text-[#1A1A1E]">
-                                                            {room.roomName}
-                                                        </h4>
+                                                        {isSelected ? (
+                                                            <div
+                                                                className="flex items-center gap-2"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <input
+                                                                    value={selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? ""}
+                                                                    onChange={(e) => handleRoomNameChange(room.roomId, e.target.value)}
+                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent
+                ${isEditing === room.roomId ? "border border-gray-400" : "border border-transparent"}
+                focus:outline-none`}
+                                                                    placeholder="Room name"
+                                                                />
+
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        const currentValue = selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "";
+                                                                        const originalValue = room.roomName;
+
+                                                                        // لو كان في وضع التعديل ودوّس تاني → خروج من التعديل
+                                                                        if (isEditing === room.roomId) {
+                                                                            setIsEditing(null);
+                                                                        } else {
+                                                                            // يدخل في وضع التعديل
+                                                                            setIsEditing(room.roomId);
+                                                                        }
+
+                                                                        // لو الاسم فضي → رجّع القديم
+                                                                        if (currentValue.trim() === "") {
+                                                                            handleRoomNameChange(room.roomId, originalValue);
+                                                                        }
+                                                                    }}
+                                                                    className="text-gray-400 hover:text-gray-600 text-lg"
+                                                                >
+                                                                    {
+
+                                                                        (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "") !== room.roomName
+                                                                            ? <Check />
+                                                                            : <Edit />
+                                                                    }
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <h4 className="text-base font-medium text-[#1A1A1E]">
+                                                                {room.roomName}
+                                                            </h4>
+                                                        )}
+
+
 
                                                         <div className="mb-3 flex flex-wrap gap-2">
                                                             {room.isRefundable && (
