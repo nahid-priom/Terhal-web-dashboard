@@ -323,6 +323,7 @@
       },
       "table": {
         "fields": {
+          "view_request":"Request details",
           "toggle_cities_coutries":"Toggle Countries & Cities Visibility",
           "search_by_rating":"Search by rating",
           "star_rating":"Star rating",

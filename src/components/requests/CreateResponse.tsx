@@ -219,90 +219,7 @@ export default function CreateResponse({
     return true;
   };
 
-  // const onSubmit = async (data: any) => {
-  //   // Run additional validations
-  //   if (!validateBeforeSubmit()) {
-  //     return;
-  //   }
 
-  //   const { from, to, startDate, endDate, offerType } = request || {};
-  //   const { description, expireDuration, totalPrice, servicesIncluded } = data;
-
-  //   const payload: ICreateOffer = {
-  //     name: "offer",
-  //     from: from?.id ?? "",
-  //     to: to?.id ?? "",
-  //     startDate:
-  //       request?.dateOption === "MONTH_DURATION"
-  //         ? form.getValues("startDate")
-  //         : startDate,
-  //     endDate:
-  //       request?.dateOption === "MONTH_DURATION"
-  //         ? form.getValues("endDate")
-  //         : endDate,
-  //     expireDuration: Number(expireDuration) ?? {},
-  //     totalPrice: Number(totalPrice) ?? {},
-  //     description: description ?? "",
-  //     price: {
-  //       adult: Number(totalPrice) ?? {},
-  //       children: Number(totalPrice) ?? {},
-  //       infant: Number(totalPrice) ?? {},
-  //     },
-  //     quantity:
-  //       (request?.travelers?.adult || 0) +
-  //       (request?.travelers?.children || 0) +
-  //       (request?.travelers?.infant || 0),
-  //     offerType,
-  //     servicesIncluded: {
-  //       ...servicesIncluded,
-  //       hotel: servicesIncluded.hotel ? {
-  //         data: servicesIncluded.hotel?.data,
-  //         rooms: servicesIncluded.hotel?.rooms
-  //       } : undefined,
-  //       flights: servicesIncluded.flights || [],
-  //     },
-  //     images: [],
-  //     status: "active",
-  //     request: requestId,
-  //   };
-
-  //   // Clean up services included based on offerType
-  //   if (offerType === "flightOnly") {
-  //     delete payload.servicesIncluded.hotel;
-  //   } else if (offerType === "hotelOnly") {
-  //     delete payload.servicesIncluded.flights;
-  //     delete payload.from;
-  //   }
-
-  //   if (payload.price) {
-  //     delete (payload.price as Partial<typeof payload.price>).adult;
-  //     delete (payload.price as Partial<typeof payload.price>).children;
-  //     delete (payload.price as Partial<typeof payload.price>).infant;
-
-  //     // Check if price object is now empty
-  //     if (Object.keys(payload.price).length === 0) {
-  //       (payload as Partial<typeof payload>).price = undefined;
-  //     }
-  //   }
-
-  //   try {
-  //     await createOffer.mutateAsync(payload);
-  //     router.push(`/${locale}/panel/requests/${requestId}`);
-  //     // toast({
-  //     //   variant: "success",
-  //     //   description: "Response created successfully!",
-  //     // });
-  //   } catch (error: any) {
-  //     console.error("Error creating Response:", error);
-  //     toast({
-  //       variant: "error",
-  //       description:
-  //         error?.response?.data?.errors?.[0] ||
-  //         error?.message ||
-  //         "Something went wrong while creating the Response.",
-  //     });
-  //   }
-  // };
   const onSubmit = async (data: any) => {
     if (!validateBeforeSubmit()) return;
 
@@ -494,7 +411,7 @@ export default function CreateResponse({
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to seconds.',
       });
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
@@ -538,7 +455,7 @@ export default function CreateResponse({
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to few seconds',
       });
       await getReturnFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
