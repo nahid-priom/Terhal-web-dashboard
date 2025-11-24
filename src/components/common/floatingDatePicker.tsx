@@ -80,6 +80,7 @@ export default function FloatingDatePicker({
           date={displayDate}
           shownDate={minDate}
           onChange={onChange}
+          shownDate={minDate}
           minDate={minDate}
           maxDate={maxDate}
         />
