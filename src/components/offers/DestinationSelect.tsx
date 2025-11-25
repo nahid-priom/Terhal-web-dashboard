@@ -195,7 +195,8 @@ export default function DestinationSelect({
                     />
                   </div>
                   {displayCities.map(city => (
-                    <SelectItem key={city.id} value={makeValue(city)} className='!capitalize'>
+                    <SelectItem key={city.id} value={makeValue(city)} className='capitalize'>
+
                       {locale === 'ar' ? city.labelAr : capitalizeWord(city.label)}
                       {' – '}
                       {locale === 'ar'

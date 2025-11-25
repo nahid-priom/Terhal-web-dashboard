@@ -5,6 +5,8 @@ import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
+import { Check, Edit } from 'lucide-react';
+import { CloseCircle } from '../icons';
 
 interface HotelRoomDrawerProps {
     isOpen: boolean;
@@ -39,6 +41,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
+    const [isEditing, setIsEditing] = useState<any>(null);
 
     const checkInDate = startDate ? formatDateToLocalISOString(new Date(startDate)) : '';
     const checkOutDate = endDate ? formatDateToLocalISOString(new Date(endDate)) : '';
@@ -213,12 +216,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                         {isSelected ? (
                                                             <div
                                                                 className="flex items-center gap-2"
-                                                                onClick={(e) => e.stopPropagation()} // prevent toggling selection
+                                                                onClick={(e) => e.stopPropagation()}
                                                             >
                                                                 <input
                                                                     value={selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? ""}
                                                                     onChange={(e) => handleRoomNameChange(room.roomId, e.target.value)}
-                                                                    className="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm  border-none bg-transparent focus:outline-none"
+                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent
+                ${isEditing === room.roomId ? "border border-gray-400" : "border border-transparent"}
+                focus:outline-none`}
                                                                     placeholder="Room name"
                                                                 />
 
@@ -226,26 +231,29 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     type="button"
                                                                     onClick={(e) => {
                                                                         e.stopPropagation();
-                                                                        const input = e.currentTarget.previousElementSibling as HTMLInputElement;
-
-                                                                        const currentValue =
-                                                                            selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "";
+                                                                        const currentValue = selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "";
                                                                         const originalValue = room.roomName;
 
-                                                                        if (currentValue.trim() === "") {
-                                                                            // Reset name to original
-                                                                            handleRoomNameChange(room.roomId, originalValue);
+                                                                        // لو كان في وضع التعديل ودوّس تاني → خروج من التعديل
+                                                                        if (isEditing === room.roomId) {
+                                                                            setIsEditing(null);
+                                                                        } else {
+                                                                            // يدخل في وضع التعديل
+                                                                            setIsEditing(room.roomId);
                                                                         }
 
-                                                                        // Blur (remove focus outline)
-                                                                        input.blur();
+                                                                        // لو الاسم فضي → رجّع القديم
+                                                                        if (currentValue.trim() === "") {
+                                                                            handleRoomNameChange(room.roomId, originalValue);
+                                                                        }
                                                                     }}
                                                                     className="text-gray-400 hover:text-gray-600 text-lg"
                                                                 >
                                                                     {
-                                                                        (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "").trim()
-                                                                            ? "✔"
-                                                                            : "X"
+
+                                                                        (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "") !== room.roomName
+                                                                            ? <Check />
+                                                                            : <Edit />
                                                                     }
                                                                 </button>
                                                             </div>
@@ -254,6 +262,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 {room.roomName}
                                                             </h4>
                                                         )}
+
 
 
                                                         <div className="mb-3 flex flex-wrap gap-2">

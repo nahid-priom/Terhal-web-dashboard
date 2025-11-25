@@ -29,13 +29,6 @@ export default function RequestDetailsPage(props: RequestDetailsPageProps) {
         type="back"
       />
 
-      <div className="flex items-center gap-3 bg-[#FFFAEB] px-6 py-3">
-        <Warning />
-        <div className="text-base font-medium text-[#DC6803]">
-          {t('common.message.messageSent')}
-        </div>
-      </div>
-
       <div className="w-full bg-white px-6">
         <RequestDetails requestId={requestId} locale={locale} />
       </div>
