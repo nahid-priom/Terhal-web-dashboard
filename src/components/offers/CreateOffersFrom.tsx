@@ -755,7 +755,7 @@ export default function CreateOfferForm(props: any) {
     }
     const start_date = new Date(data.startDate).getTime()
     const end_date = new Date(data.endDate).getTime()
-    if (end_date < start_date) {
+    if (end_date < start_date && data.offerType !== 'flightOnly') {
       toast({ variant: 'error', description: "Start date must be before end date" });
       return;
     }

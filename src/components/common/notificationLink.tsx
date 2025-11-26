@@ -22,6 +22,7 @@ import { useNotificationsDropDown } from '../hooks/notifications/useNotification
 import { useNotificationsCount } from '../hooks/notifications/useNotificationsCount';
 import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
 import { Spinner } from './loading';
+import { useRouter } from 'next/navigation';
 
 export default function NotificationLink({ locale }: { locale: string }) {
 
@@ -29,7 +30,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const { toast } = useToast();
   const t = useTranslations('translations');
   const { setNewRequestHandler, setNewInvoiceHandler } = useSocketStore();
-
+  const router = useRouter();
   const [totalUnSeen, setTotalUnSeen] = useState(0);
   const [role, setRole] = useState<string | null>(null);
 
@@ -85,12 +86,22 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // --- CLICK HANDLERS ---
   const handleNotificationClick = async (notif: any) => {
-    setSelectedNotif(notif);
-    setIsDialogOpen(true);
+    if (!notif) return;
 
+    // If unread → mark as seen
     if (!notif.isSeen) {
       await markAsSeen.mutateAsync(notif.id);
     }
+
+    // redirect only if it contains a requestId
+    if (notif.requestId) {
+      router.push(`/${locale}/panel/requests/${notif.requestId}`);
+      return;
+    }
+
+    // fallback → open dialog if no requestId exists
+    setSelectedNotif(notif);
+    setIsDialogOpen(true);
   };
 
   const handleMarkAllAsSeen = () => {
@@ -221,6 +232,12 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 >
                   <p className="font-medium text-gray-900">{title}</p>
                   <p className="text-sm text-gray-600">{message}</p>
+                  {notif?.data?.requestId && (
+                    <p className="text-xs text-blue-600 font-medium mt-1 underline">
+                      Request Details
+                    </p>
+                  )}
+
                   <p className="text-xs text-gray-400">
                     {formattedDate}
                   </p>
@@ -277,6 +294,25 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 {new Date(selectedNotif.createdAt).toLocaleString()}
               </p>
             )}
+            {selectedNotif?.data?.requestId && (
+              <div className="mt-3 flex flex-col gap-2">
+                <p className="text-sm font-medium text-gray-700">
+                  Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
+                </p>
+
+                <Button
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    router.push(`/${locale}/panel/requests/${selectedNotif?.data?.requestId}`);
+                  }}
+                  variant="default"
+                  className="w-full"
+                >
+                  {t('components.table.fields.view_request')}
+                </Button>
+              </div>
+            )}
+
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
