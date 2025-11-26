@@ -225,7 +225,7 @@ export default function RequestDetails({
 
       </div>
 
-      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && request?.status !== "responded" && (
+      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
         <>
 
           {(!responses || responses.length === 0) && role === "agency" && (
@@ -291,7 +291,7 @@ export default function RequestDetails({
                 request?.status !== "expired" &&
                 request?.status !== "closed" &&
                 request?.status !== "paid" && (
-                  request?.status !== "responded" &&
+
                   <div className="flex flex-row flex-wrap items-center justify-center gap-3">
                     <Link
                       href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
