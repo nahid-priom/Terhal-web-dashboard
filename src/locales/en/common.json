@@ -323,7 +323,11 @@
       },
       "table": {
         "fields": {
+
+          "ibanNumber":"IBAN Number",
+
           "view_request":"Request details",
+
             "startBudget":"price start range",
             "endBudget":"price end range",
 

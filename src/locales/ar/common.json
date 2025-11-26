@@ -322,8 +322,12 @@
       },
       "table": {
         "fields": {
+
+        "ibanNumber":"رقم الآيبان",
+
           "view_request":"تفاصيل الطلب",
         "view_request":"تفاصيل الطلب",
+
           "startBudget":"بدء نطاق السعر",
           "endBudget":"نهاية نطاق السعر",
 
