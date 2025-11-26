@@ -322,7 +322,7 @@
       },
       "table": {
         "fields": {
-        
+        "ibanNumber":"رقم الآيبان",
           "startBudget":"بدء نطاق السعر",
           "endBudget":"نهاية نطاق السعر",
           "toggle_cities_coutries":"تبديل عرض البلدان والمدن",
