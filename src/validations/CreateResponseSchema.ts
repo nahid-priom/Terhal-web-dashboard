@@ -48,7 +48,8 @@ const CreateResponseSchema = (v: any) =>
         then: (schema) => schema.required('Hotel is required'),
         otherwise: (schema) => schema.optional(),
       }),
-      rooms: Yup.array()
+      
+      room: Yup.array()
         .of(
           Yup.object()
         )
@@ -57,7 +58,7 @@ const CreateResponseSchema = (v: any) =>
             offerType === 'hotelOnly' || offerType === 'fullPackage',
           then: (schema) => schema.min(1, 'At least one room is required'),
           otherwise: (schema) => schema.optional(),
-        }),
+        }).optional(),
     }),
 
     flights: Yup.array()
