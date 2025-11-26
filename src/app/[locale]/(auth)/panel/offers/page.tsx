@@ -43,7 +43,7 @@ export default function OffersListPage(props: OffersListPageProps) {
     if (!canCreateOffers) {
       toast({
         variant: "error",
-        description: permissions?.reason,
+        description: t("validationMessages.un_subscribed_msg"),
       });
     }
   };

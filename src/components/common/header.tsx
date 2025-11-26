@@ -2,11 +2,15 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import Link from 'next/link';
-import React from 'react';
+import React, { useState } from 'react';
 
 import { Button } from '@/components/common/button';
 import { Back } from '@/components/icons';
 import { cn } from '@/libs/utils';
+import { usePathname, useRouter } from 'next/navigation';
+
+import { useTranslations } from 'next-intl';
+import Swal from 'sweetalert2';
 
 const headerVariants = cva('flex w-full items-center justify-between px-6 py-4', {
   variants: {
@@ -54,15 +58,54 @@ export const Header: React.FC<HeaderProps> = ({
   extraContent, // Accept extra content
   ...props
 }) => {
+
+  const pathname = usePathname();
+  const router = useRouter();
+  const [role, setRole] = useState<string>("agency");
+  const t = useTranslations("translations");
+
+
+
+  const checkDataRemoval = (target: string) => {
+    if (pathname.includes('/offers/new')) {
+      Swal.fire({
+        text: t("validationMessages.changes_not_saved"),
+        showCancelButton: true,
+        confirmButtonText: t("auth.signIn.continue"),
+        cancelButtonText: t("common.buttons.cancel"),
+      }).then((result: any) => {
+        /* Read more about isConfirmed, isDenied below */
+        if (result.isConfirmed) {
+          sessionStorage.removeItem('uploadedMedia')
+          sessionStorage.removeItem('createOfferForm')
+          sessionStorage.removeItem('createOfferExtras')
+          sessionStorage.removeItem('from_city')
+          sessionStorage.removeItem('to_city')
+          sessionStorage.removeItem('from_code')
+          sessionStorage.removeItem('to_code')
+          router.push(target)
+        }
+      });
+    } else {
+      router.push(target)
+    }
+  }
   return (
     <div className={cn(headerVariants({ background, size }), className)} {...props}>
       {type === 'back' && backLink && (
         <div className="cursor-pointer">
-          <Link href={backLink}>
-            <div className={locale === 'ar' ? 'rotate-180' : ''}>
+          <button onClick={() => {
+            checkDataRemoval(backLink)
+          }}>
+            <div className={locale === 'ar' ? 'rotate-180' : ''} role='button' onClick={() => {
+              sessionStorage.removeItem('createOfferExtras')
+              sessionStorage.removeItem('createOfferForm')
+              sessionStorage.removeItem('uploadedMedia')
+              sessionStorage.removeItem('cityLabels')
+            }}>
               <Back />
             </div>
-          </Link>
+          </button>
         </div>
       )}
 

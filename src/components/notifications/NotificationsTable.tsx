@@ -34,7 +34,7 @@ export default function NotificationsTable({ locale }: NotificationsTableProps) 
     markAllAsSeen.mutate();
   };
 
-  const columns = useNotificationColumns({ locale });
+  const { columns } = useNotificationColumns({ locale });
 
   const handleNextPage = () => {
     if (notificationsData?.meta?.hasNextPage) {

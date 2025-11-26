@@ -10,7 +10,8 @@
       "sign_up_link": "Sign up",
       "welcome_message": "Welcome!",
       "happy_message": "Happy to see you!",
-      "welcome_to_panel": "Welcome to panel"
+      "welcome_to_panel": "Welcome to panel",
+      "invalid_creds":"Invalid Credentials"
     },
     "common": {
       "buttons": {
@@ -88,7 +89,7 @@
         "delete_des": "If you delete this item, you will not be able to get it back",
         "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
         "messageSent": "Message sent. You can edit or delete your response until the customer views it.",
-        "item_created": "Item is created.",
+        "item_created": "Offer created successfully, and is waiting for admin to confirm it.",
         "item_updated": "Item updated.",
         "item_removed": "Item removed.",
         "file_uploaded": "File has been uploaded",
@@ -322,6 +323,19 @@
       },
       "table": {
         "fields": {
+          "view_request":"Request details",
+            "startBudget":"price start range",
+            "endBudget":"price end range",
+
+          "toggle_cities_coutries":"Toggle Countries & Cities Visibility",
+          "search_by_rating":"Search by rating",
+          "star_rating":"Star rating",
+          "all_rating":"All Ratings",
+          "stars":"stars",
+          "flight_route_type":"Flight route",
+          "transit":"Transit",
+          "direct":"Direct",
+          "transit_description":"A flight with a temporary stop at another airport before reaching the final destination.",
           "room_types": "Room Types",
           "is_refundable": "Refundable",
           "all": "All",
@@ -598,7 +612,7 @@
           "url": "URL",
           "image": "Image",
           "notifications": "Notifications",
-          "no_notifications": "آo notifications",
+          "no_notifications": "No notifications",
           "untitled": "Untitled",
           "title": "Title",
           "mark_as_seen": "Mark as Seen",
@@ -761,8 +775,12 @@
       }
     },
     "validationMessages": {
-       "noteIsRequired": "Note is required",
-  "noteMaxLength": "Note must be less than 500 characters",
+      "noteIsRequired": "Note is required",
+      "logout_msg":"Are you sure you want to logout?",
+      "un_subscribed_msg":"Unfortunately you are not allowed to create offers, because you don't have subscription",
+      
+      "changes_not_saved":"You have unsaved changes. Are you sure you want to leave this page?",
+      "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",
       "agencyCodeIsRequired":"Agency code is required",
       "start_date_must_be_before_end_date": "Start date must be before end date",
@@ -799,7 +817,7 @@
       "toWhereIsRequired": "To Where is Required",
       "offerTypeIsRequired": "Offer Type is Required",
       "typeOfPackageIsRequired": "Type of Package is Required",
-      "please_fill_all_fields": "Please fill fields (From, To, Start Date)",
+      "please_fill_all_fields": "Please fill fields (From City, ToCity, Start Date)",
       "phoneNumberIsRequired": "The phone number is required.",
       "invalidOtp": "The OTP must be a 6-digit number.",
       "otpIsRequired": "The OTP is required.",
@@ -943,7 +961,8 @@
         "feature5": "Real-Time Updates: Stay informed with instant notifications about your requests.\n",
         "feature6": "User Reviews: Read feedback from other users to make informed decisions.\n"
       },
-        "agencySignIn": "Agency Sign In"
+        "agencySignIn": "Agency Sign In",
+        "adminSignIn": "Admin Sign In"
     }
   }
 }

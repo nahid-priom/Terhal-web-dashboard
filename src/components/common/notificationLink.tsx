@@ -1,36 +1,42 @@
 'use client';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import * as Dialog from '@radix-ui/react-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
-import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { NotificationListDataSchema } from '@/apis/notifications';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { Bell } from '@/components/icons';
-import useSocketStore from '@/store/useSocketStore';
-import { useNotificationsCount } from '../hooks/notifications/useNotificationsCount';
-import { useNotifications, useNotificationsDropDown } from '../hooks/notifications/useNotifications';
-import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
-import { Button } from '../common/button';
-import { Spinner } from './loading';
-import { useNotificationMarkAsSeen } from '../hooks/notifications/useNotificationMarkAsSeen';
 import { cn } from '@/libs/utils';
+import useSocketStore from '@/store/useSocketStore';
+import { Button } from '../common/button';
+import { useNotificationMarkAsSeen } from '../hooks/notifications/useNotificationMarkAsSeen';
+import { useNotificationsDropDown } from '../hooks/notifications/useNotifications';
+import { useNotificationsCount } from '../hooks/notifications/useNotificationsCount';
+import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
+import { Spinner } from './loading';
+import { useRouter } from 'next/navigation';
 
 export default function NotificationLink({ locale }: { locale: string }) {
-  const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
+
   const { notificationsCount, getNotificationsCount } = useNotificationsCount();
   const { toast } = useToast();
   const t = useTranslations('translations');
   const { setNewRequestHandler, setNewInvoiceHandler } = useSocketStore();
-
+  const router = useRouter();
   const [totalUnSeen, setTotalUnSeen] = useState(0);
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRole(localStorage.getItem('role'));
+  }, []);
 
   // useInfiniteQuery version of notifications hook
   const {
@@ -39,6 +45,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    refetch,
   } = useNotificationsDropDown(10);
 
   const { markAllAsSeen } = useNotificationAllAsSeen();
@@ -51,8 +58,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
+    refetch();
     toast({ variant: 'success', title: t('common.message.newRequest') });
-  }, [getNotificationsCount, toast, t]);
+  }, [getNotificationsCount, toast, t, refetch]);
 
   const handleNewInvoice = useCallback(() => {
     getNotificationsCount();
@@ -78,23 +86,32 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // --- CLICK HANDLERS ---
   const handleNotificationClick = async (notif: any) => {
-    setSelectedNotif(notif);
-    setIsDialogOpen(true);
+    if (!notif) return;
 
+    // If unread → mark as seen
     if (!notif.isSeen) {
       await markAsSeen.mutateAsync(notif.id);
     }
+
+    // redirect only if it contains a requestId
+    if (notif.requestId) {
+      router.push(`/${locale}/panel/requests/${notif.requestId}`);
+      return;
+    }
+
+    // fallback → open dialog if no requestId exists
+    setSelectedNotif(notif);
+    setIsDialogOpen(true);
   };
 
   const handleMarkAllAsSeen = () => {
     markAllAsSeen.mutate();
   };
 
-  if ((role !== 'agency' && role !== 'admin')) return null;
+  // if ((role !== 'agency' && role !== 'admin')) return null;
 
   // flatten all pages into one array
-  const notifications = data?.pages.flatMap((page) => page.data) || [];
-
+  const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
   // --- SCROLL HANDLER (infinite scroll) ---
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const handleScroll = useCallback(() => {
@@ -115,6 +132,34 @@ export default function NotificationLink({ locale }: { locale: string }) {
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
+  function translateNotification(notif: NotificationListDataSchema, locale: string): { title: string; message: string } {
+    if (!notif) return {
+      title: '',
+      message: ''
+    }
+
+    if (notif?.type === "NEW_REQUEST") {
+      const customerName = notif?.message?.match(/Customer (.+) requested/)?.[1] || "";
+
+      return {
+        title: locale === "en"
+          ? "New Request Received"
+          : "تم استلام طلب جديد",
+
+        message: locale === "en"
+          ? `Customer ${customerName} requested an offer`
+          : `العميل ${customerName} طلب عرضًا`
+      };
+    }
+
+    // default fallback
+    return {
+      title: notif?.title,
+      message: notif?.message
+    };
+
+
+  }
 
   return (
     <>
@@ -139,7 +184,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <span className="font-semibold text-gray-800">
               {t('components.table.fields.notifications')}
             </span>
-            {notifications.length > 0 && (
+            {notifications?.length > 0 && (
               <Button
 
                 onClick={handleMarkAllAsSeen}
@@ -158,18 +203,14 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <p className="p-3 text-sm text-gray-500 text-center">
               <Spinner />
             </p>
-          ) : notifications.length === 0 ? (
-            <p className="p-3 text-sm text-gray-500 text-center">
+          ) : notifications?.length === 0 ? (
+            <p className="p-3 text-sm text-gray-500 text-center h-full w-full flex justify-center items-center">
               {t('components.table.fields.no_notifications')}
             </p>
           ) : (
             <>
-              {notifications.map((notif) => {
-
-
-
-
-                const date = new Date(notif.createdAt);
+              {notifications?.map((notif) => {
+                const date = new Date(notif?.createdAt);
                 const formattedDate = date.toLocaleString(locale, {
                   year: "numeric",
                   month: "short",
@@ -178,19 +219,25 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   minute: "2-digit",
                   hour12: true,
                 });
-
+                const { title, message } = translateNotification(notif, locale);
                 return <div
-                  key={notif.id}
+                  key={notif?.id}
                   onClick={() => handleNotificationClick(notif)}
                   className={cn(
                     'cursor-pointer p-4 rounded-lg mb-2 transition-colors',
-                    notif.status === 'SEEN'
+                    notif?.status === 'SEEN'
                       ? "" // transparent bg for seen
                       : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
                   )}
                 >
-                  <p className="font-medium text-gray-900">{notif.title}</p>
-                  <p className="text-sm text-gray-600">{notif.message}</p>
+                  <p className="font-medium text-gray-900">{title}</p>
+                  <p className="text-sm text-gray-600">{message}</p>
+                  {notif?.data?.requestId && (
+                    <p className="text-xs text-blue-600 font-medium mt-1 underline">
+                      Request Details
+                    </p>
+                  )}
+
                   <p className="text-xs text-gray-400">
                     {formattedDate}
                   </p>
@@ -235,10 +282,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
               </Button>
             </div>
             <Dialog.Title className="text-lg font-semibold text-gray-900 mb-2">
-              {selectedNotif?.title || t('components.table.fields.untitled')}
+              {translateNotification(selectedNotif, locale)?.title || t('components.table.fields.untitled')}
             </Dialog.Title>
             <Dialog.Description className="text-sm text-gray-600 mb-4">
-              {selectedNotif?.message || t('components.table.fields.no_content')}
+              {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
 
             {selectedNotif?.createdAt && (
@@ -247,6 +294,25 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 {new Date(selectedNotif.createdAt).toLocaleString()}
               </p>
             )}
+            {selectedNotif?.data?.requestId && (
+              <div className="mt-3 flex flex-col gap-2">
+                <p className="text-sm font-medium text-gray-700">
+                  Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
+                </p>
+
+                <Button
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    router.push(`/${locale}/panel/requests/${selectedNotif?.data?.requestId}`);
+                  }}
+                  variant="default"
+                  className="w-full"
+                >
+                  {t('components.table.fields.view_request')}
+                </Button>
+              </div>
+            )}
+
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

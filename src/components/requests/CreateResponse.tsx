@@ -37,7 +37,7 @@ export default function CreateResponse({
   requestId: string;
   locale: string;
 }) {
-  const createOffer = useCreateOffer();
+  const createOffer = useCreateOffer('new response');
   const {
     loading: flightLoading,
     flights: amadeusFlights,
@@ -219,90 +219,7 @@ export default function CreateResponse({
     return true;
   };
 
-  // const onSubmit = async (data: any) => {
-  //   // Run additional validations
-  //   if (!validateBeforeSubmit()) {
-  //     return;
-  //   }
 
-  //   const { from, to, startDate, endDate, offerType } = request || {};
-  //   const { description, expireDuration, totalPrice, servicesIncluded } = data;
-
-  //   const payload: ICreateOffer = {
-  //     name: "offer",
-  //     from: from?.id ?? "",
-  //     to: to?.id ?? "",
-  //     startDate:
-  //       request?.dateOption === "MONTH_DURATION"
-  //         ? form.getValues("startDate")
-  //         : startDate,
-  //     endDate:
-  //       request?.dateOption === "MONTH_DURATION"
-  //         ? form.getValues("endDate")
-  //         : endDate,
-  //     expireDuration: Number(expireDuration) ?? {},
-  //     totalPrice: Number(totalPrice) ?? {},
-  //     description: description ?? "",
-  //     price: {
-  //       adult: Number(totalPrice) ?? {},
-  //       children: Number(totalPrice) ?? {},
-  //       infant: Number(totalPrice) ?? {},
-  //     },
-  //     quantity:
-  //       (request?.travelers?.adult || 0) +
-  //       (request?.travelers?.children || 0) +
-  //       (request?.travelers?.infant || 0),
-  //     offerType,
-  //     servicesIncluded: {
-  //       ...servicesIncluded,
-  //       hotel: servicesIncluded.hotel ? {
-  //         data: servicesIncluded.hotel?.data,
-  //         rooms: servicesIncluded.hotel?.rooms
-  //       } : undefined,
-  //       flights: servicesIncluded.flights || [],
-  //     },
-  //     images: [],
-  //     status: "active",
-  //     request: requestId,
-  //   };
-
-  //   // Clean up services included based on offerType
-  //   if (offerType === "flightOnly") {
-  //     delete payload.servicesIncluded.hotel;
-  //   } else if (offerType === "hotelOnly") {
-  //     delete payload.servicesIncluded.flights;
-  //     delete payload.from;
-  //   }
-
-  //   if (payload.price) {
-  //     delete (payload.price as Partial<typeof payload.price>).adult;
-  //     delete (payload.price as Partial<typeof payload.price>).children;
-  //     delete (payload.price as Partial<typeof payload.price>).infant;
-
-  //     // Check if price object is now empty
-  //     if (Object.keys(payload.price).length === 0) {
-  //       (payload as Partial<typeof payload>).price = undefined;
-  //     }
-  //   }
-
-  //   try {
-  //     await createOffer.mutateAsync(payload);
-  //     router.push(`/${locale}/panel/requests/${requestId}`);
-  //     // toast({
-  //     //   variant: "success",
-  //     //   description: "Response created successfully!",
-  //     // });
-  //   } catch (error: any) {
-  //     console.error("Error creating Response:", error);
-  //     toast({
-  //       variant: "error",
-  //       description:
-  //         error?.response?.data?.errors?.[0] ||
-  //         error?.message ||
-  //         "Something went wrong while creating the Response.",
-  //     });
-  //   }
-  // };
   const onSubmit = async (data: any) => {
     if (!validateBeforeSubmit()) return;
 
@@ -476,6 +393,7 @@ export default function CreateResponse({
       });
       return;
     }
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     if (endDate && new Date(startDate) > new Date(endDate)) {
       toast({
         variant: "error",
@@ -489,12 +407,13 @@ export default function CreateResponse({
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to seconds.',
       });
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
@@ -513,7 +432,7 @@ export default function CreateResponse({
     const from = request?.from.code;
     const to = request?.to.code;
     const startDate = request?.endDate || form.getValues("endDate");
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
     const children = request?.travelers?.children || 0;
@@ -533,12 +452,13 @@ export default function CreateResponse({
       destinationLocationCode: from,
       departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to few seconds',
       });
       await getReturnFlights(new URLSearchParams(params).toString());
     } catch (error: any) {

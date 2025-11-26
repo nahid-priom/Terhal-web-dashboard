@@ -414,6 +414,7 @@ export default function OfferDetails({
               </DialogPortal>
             </Dialog>
           </div>
+          {/* package */}
           <div className="mb-4 w-full space-y-4">
             <p className="text-base font-medium text-[#1A1A1E]">
               {t("components.table.fields.package_type")}
@@ -435,7 +436,7 @@ export default function OfferDetails({
               </div>
             )}
           </div>
-
+          {/* destination */}
           <div className="mb-4 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.travel_destination")}
@@ -466,7 +467,7 @@ export default function OfferDetails({
               </div>
             </div>
           </div>
-
+          {/* travel date */}
           <div className="mb-4 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.travel_date")}
@@ -498,7 +499,7 @@ export default function OfferDetails({
               )}
             </div>
           </div>
-
+          {/* hotel selected */}
           {(offer?.offerType === "hotelOnly" ||
             offer?.offerType === "fullPackage") && (
               <div>
@@ -526,12 +527,6 @@ export default function OfferDetails({
 
                 <div className="w-full lg:w-1/2">
                   {offer?.servicesIncluded?.flights
-                    ?.filter((flight: any) => {
-                      if (flight?.flightType === 'inbound' || flight?.flightType === 'return') {
-                        return isRoundTrip;
-                      }
-                      return true;
-                    })
                     ?.map((flight: any) => (
                       <div className="py-6" key={flight.id}>
                         <div className="mb-3 text-lg font-medium text-[#3D3D3D]">

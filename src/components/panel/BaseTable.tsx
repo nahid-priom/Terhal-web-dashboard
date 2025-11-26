@@ -5,7 +5,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, File } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "../common/table";
 import { Search } from "../icons";
+import Image from "next/image";
 
 interface Meta {
   page: number;
@@ -128,22 +129,40 @@ export default function BaseTable<TData, TValue>({
     toDate: null,
     id: "",
   });
+  const sortedData = React.useMemo(() => {
+    if (!sorting || sorting.length === 0) return data;
+
+    const sort = sorting[0];
+    if (sort?.id !== "createdAt") return data;
+
+    return [...data].sort((a, b) => {
+      const aDate = new Date((a as any).createdAt).getTime();
+      const bDate = new Date((b as any).createdAt).getTime();
+      return sort?.desc ? bDate - aDate : aDate - bDate;
+    });
+  }, [data, sorting]);
+
 
   const handleSortingChange = (
     updaterOrValue: SortingState | ((old: SortingState) => SortingState)
   ) => {
-    if (onSortingChange) {
-      const safeSorting = sorting ?? [];
-      onSortingChange(
-        typeof updaterOrValue === "function"
-          ? updaterOrValue(safeSorting)
-          : updaterOrValue
-      );
-    }
+    if (!onSortingChange) return;
+
+    const safeSorting = sorting ?? [];
+    const newSorting: SortingState =
+      typeof updaterOrValue === "function"
+        ? updaterOrValue(safeSorting)
+        : updaterOrValue;
+
+    // Allow only 'createdAt' column to sort
+    const sortByCreatedAt = newSorting.filter(s => s.id === "createdAt");
+
+    onSortingChange(sortByCreatedAt);
   };
 
+
   const table = useReactTable({
-    data,
+    data: sortedData,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -272,8 +291,9 @@ export default function BaseTable<TData, TValue>({
       {loading && <Spinner />}
 
       {!loading && data.length === 0 && (
-        <div className="flex h-10 w-full items-center justify-center">
-          <p className="text-gray-500">{t("components.table.emptyMessage")}</p>
+        <div className="flex  w-full flex-col items-center justify-center">
+          <p className="text-gray-500 text-2xl">{t("components.table.emptyMessage")}</p>
+          <Image src={'/images/no-data.svg'} alt="no-data" className="fill-[#6ad3d4] text-primary-300" width={400} height={400} />
         </div>
       )}
       {!loading && data.length > 0 && (

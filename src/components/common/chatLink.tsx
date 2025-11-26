@@ -5,12 +5,18 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useMessagesStats } from '@/components/hooks/message/useMessagesStats';
 import { Chat } from '@/components/icons';
 import useSocketStore from '@/store/useSocketStore';
+import Swal from 'sweetalert2';
+import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 export default function ChatLink({ locale }: { locale: string }) {
   const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
   const { getMessageStats, messageStats } = useMessagesStats(role);
   const { setMessageStatsHandler } = useSocketStore();
+  const pathname = usePathname();
 
+  const t = useTranslations("translations");
+  const router = useRouter()
   // State to hold unread messages count
   const [totalUnreadMessages, setTotalUnreadMessages] = useState(0);
 
@@ -20,7 +26,30 @@ export default function ChatLink({ locale }: { locale: string }) {
       setTotalUnreadMessages(newStats.totalUnreadMessage);
     }
   }, []);
-
+  const checkDataRemoval = (target: string) => {
+    if (pathname.includes('/offers/new')) {
+      Swal.fire({
+        text: t("validationMessages.changes_not_saved"),
+        showCancelButton: true,
+        confirmButtonText: t("auth.signIn.continue"),
+        cancelButtonText: t("common.buttons.cancel"),
+      }).then((result) => {
+        /* Read more about isConfirmed, isDenied below */
+        if (result.isConfirmed) {
+          sessionStorage.removeItem('uploadedMedia')
+          sessionStorage.removeItem('createOfferForm')
+          sessionStorage.removeItem('createOfferExtras')
+          sessionStorage.removeItem('from_city')
+          sessionStorage.removeItem('to_city')
+          sessionStorage.removeItem('from_code')
+          sessionStorage.removeItem('to_code')
+          router.push(target)
+        }
+      });
+    } else {
+      router.push(target)
+    }
+  }
   // Fetch initial unread messages count only for agency role
   useEffect(() => {
     if (role === 'agency') {
@@ -49,7 +78,9 @@ export default function ChatLink({ locale }: { locale: string }) {
   return (
     <>
       {role === 'agency' && (
-        <Link href={`/${locale}/panel/chat`}>
+        <button onClick={() => {
+          checkDataRemoval(`/${locale}/panel/chat`)
+        }} >
           <div className="relative flex size-10 min-w-10 max-w-10 items-center justify-center rounded-full border border-solid border-[#E4E7EC]">
             {totalUnreadMessages > 0 && (
               <div className="absolute right-[-3px] top-[-9px] flex size-6 items-center justify-center rounded-full border border-[#F9FAFB] bg-[#B3261E] px-2 py-1 text-xxs text-white">
@@ -58,7 +89,7 @@ export default function ChatLink({ locale }: { locale: string }) {
             )}
             <Chat />
           </div>
-        </Link>
+        </button>
       )}
     </>
   );

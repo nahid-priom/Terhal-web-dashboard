@@ -1,12 +1,13 @@
-import type { Socket } from 'socket.io-client';
-import { io } from 'socket.io-client';
-import { create } from 'zustand';
+import type { Socket } from "socket.io-client";
+import { io } from "socket.io-client";
+import { create } from "zustand";
 
-import { AppConfig } from '@/utils/AppConfig';
+import { AppConfig } from "@/utils/AppConfig";
 
 interface SocketState {
   socket: Socket | null;
   isConnected: boolean;
+
   messageHandler: ((message: any) => void) | null;
   groupHandler: ((group: any) => void) | null;
   messageStatsHandler: ((stats: any) => void) | null;
@@ -18,6 +19,7 @@ interface SocketState {
 
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
+
   setMessageHandler: (handler: (message: any) => void) => void;
   setGroupHandler: (handler: (group: any) => void) => void;
   setMessageStatsHandler: (handler: (stats: any) => void) => void;
@@ -31,117 +33,134 @@ interface SocketState {
 const useSocketStore = create<SocketState>((set, get) => ({
   socket: null,
   isConnected: false,
-  messageHandler: null, // Store the message handler function
-  groupHandler: null, // Store the group handler function
-  messageStatsHandler: null, // Store the messageStats handler function
-  deleteGroupHandler: null, // Store the delete group handler function
-  deleteGroupMessageHandler: null, // Store the delete group message handler function
-  userStatusChangedHandler: null, // Store the user status handler function
-  newRequestHandler: null, // Store the newRequest handler function
-  newInvoiceHandler: null, // Store the newInvoice handler function
+
+  messageHandler: null,
+  groupHandler: null,
+  messageStatsHandler: null,
+  deleteGroupHandler: null,
+  deleteGroupMessageHandler: null,
+  userStatusChangedHandler: null,
+  newRequestHandler: null,
+  newInvoiceHandler: null,
 
   connectSocket: ({ userId }) => {
-    if (get().socket || !userId) {
-      return;
-    }
-    const accessToken = localStorage.getItem('accessToken');
+    // Prevent duplicate connections
+    if (get().socket || !userId) return;
 
-    const newSocket = io(AppConfig.baseURL, {
-      transports: ['websocket'],
-      auth: { token: `Bearer ${accessToken}` },
-    });
+    try {
+      const accessToken =
+        typeof window !== "undefined"
+          ? localStorage.getItem("accessToken")
+          : null;
 
-    newSocket.on('connect', () => {
-      set({ isConnected: true });
-      // console.log('Socket connected:', newSocket.id);
-    });
-
-    newSocket.on('disconnect', () => {
-      set({ isConnected: false });
-      // console.log('Socket disconnected');
-    });
-
-    newSocket.on('newMessage', (message: any) => {
-      const messageHandler = get().messageHandler;
-      if (messageHandler) {
-        messageHandler(message);
+      // No token? Do NOT connect
+      if (!accessToken) {
+        console.warn("Socket skipped: no access token");
+        set({ socket: null, isConnected: false });
+        return;
       }
-    });
-    newSocket.on('myGroups', (group: any) => {
-      const groupHandler = get().groupHandler;
-      if (groupHandler) {
-        groupHandler(group);
-      }
-    });
 
-    newSocket.on('messageStats', (stats: any) => {
-      const messageStatsHandler = get().messageStatsHandler;
-      if (messageStatsHandler) {
-        messageStatsHandler(stats);
-      }
-    });
+      const newSocket = io(AppConfig.baseURL, {
+        transports: ["websocket"],
+        auth: { token: `Bearer ${accessToken}` },
+        autoConnect: true,
+      });
 
-    newSocket.on('groupDeleted', (groupDelete: any) => {
-      const deleteGroupHandler = get().deleteGroupHandler;
-      if (deleteGroupHandler) {
-        deleteGroupHandler(groupDelete);
-      }
-    });
+      newSocket.on("connect", () => {
+        console.info("Socket connected:", newSocket.id);
+        set({ isConnected: true });
+      });
 
-    newSocket.on('messageDeleted', (groupDelete: any) => {
-      const deleteGroupMessageHandler = get().deleteGroupMessageHandler;
-      if (deleteGroupMessageHandler) {
-        deleteGroupMessageHandler(groupDelete);
-      }
-    });
+      newSocket.on("disconnect", (reason) => {
+        console.info("Socket disconnected:", reason);
+        set({ isConnected: false });
+      });
 
-    newSocket.on('userStatusChanged', (status: { user: string; isConnected: boolean }) => {
-      const userStatusChangedHandler = get().userStatusChangedHandler;
-      if (userStatusChangedHandler) {
-        userStatusChangedHandler(status);
-      }
-    });
+      // ——— CRITICAL FOR PREVENTING CRASHES ———
+      newSocket.on("connect_error", (err) => {
+        console.error("Socket connect_error:", err);
+        try {
+          newSocket.disconnect();
+        } catch {}
+        set({ socket: null, isConnected: false });
+      });
 
-    newSocket.on('newRequest', () => {
-      const newRequestHandler = get().newRequestHandler;
-      if (newRequestHandler) {
-        newRequestHandler();
-      }
-    });
+      newSocket.on("error", (err) => {
+        console.error("Socket general error:", err);
+      });
 
-    newSocket.on('newInvoice', () => {
-      const newInvoiceHandler = get().newInvoiceHandler;
-      if (newInvoiceHandler) {
-        newInvoiceHandler();
-      }
-    });
+      // ——— Forwarded Events ———
+      newSocket.on("newMessage", (message) => {
+        const h = get().messageHandler;
+        if (h) h(message);
+      });
 
-    set({ socket: newSocket });
-  },
+      newSocket.on("myGroups", (group) => {
+        const h = get().groupHandler;
+        if (h) h(group);
+      });
 
-  disconnectSocket: () => {
-    const existingSocket = get().socket;
-    if (existingSocket) {
-      existingSocket.disconnect();
+      newSocket.on("messageStats", (stats) => {
+        const h = get().messageStatsHandler;
+        if (h) h(stats);
+      });
+
+      newSocket.on("groupDeleted", (data) => {
+        const h = get().deleteGroupHandler;
+        if (h) h(data);
+      });
+
+      newSocket.on("messageDeleted", (data) => {
+        const h = get().deleteGroupMessageHandler;
+        if (h) h(data);
+      });
+
+      newSocket.on("userStatusChanged", (status) => {
+        const h = get().userStatusChangedHandler;
+        if (h) h(status);
+      });
+
+      newSocket.on("newRequest", () => {
+        const h = get().newRequestHandler;
+        if (h) h();
+      });
+
+      newSocket.on("newInvoice", () => {
+        const h = get().newInvoiceHandler;
+        if (h) h();
+      });
+
+      // Attach socket ONLY after listeners are added
+      set({ socket: newSocket });
+    } catch (err) {
+      console.error("Socket creation failed:", err);
       set({ socket: null, isConnected: false });
     }
   },
 
-  setMessageHandler: handler => set({ messageHandler: handler }), // Set the message handler
+  disconnectSocket: () => {
+    const existing = get().socket;
 
-  setGroupHandler: handler => set({ groupHandler: handler }), // Set the group handler
+    try {
+      if (existing) existing.disconnect();
+    } catch (err) {
+      console.error("Error disconnecting socket:", err);
+    }
 
-  setMessageStatsHandler: handler => set({ messageStatsHandler: handler }), // Set the message stats handler
+    set({ socket: null, isConnected: false });
+  },
 
-  setDeleteGroupHandler: handler => set({ deleteGroupHandler: handler }), // Set the group delete handler
-
-  setDeleteGroupMessageHandler: handler => set({ deleteGroupMessageHandler: handler }), // Set the delete group message handler
-
-  setUserStatusChangedHandler: handler => set({ userStatusChangedHandler: handler }), // Set the user status handler
-
-  setNewRequestHandler: handler => set({ newRequestHandler: handler }), // Set the newRequest handler
-
-  setNewInvoiceHandler: handler => set({ newInvoiceHandler: handler }), // Set the newInvoice handler
+  // ——— Handlers ———
+  setMessageHandler: (handler) => set({ messageHandler: handler }),
+  setGroupHandler: (handler) => set({ groupHandler: handler }),
+  setMessageStatsHandler: (handler) => set({ messageStatsHandler: handler }),
+  setDeleteGroupHandler: (handler) => set({ deleteGroupHandler: handler }),
+  setDeleteGroupMessageHandler: (handler) =>
+    set({ deleteGroupMessageHandler: handler }),
+  setUserStatusChangedHandler: (handler) =>
+    set({ userStatusChangedHandler: handler }),
+  setNewRequestHandler: (handler) => set({ newRequestHandler: handler }),
+  setNewInvoiceHandler: (handler) => set({ newInvoiceHandler: handler }),
 }));
 
 export default useSocketStore;

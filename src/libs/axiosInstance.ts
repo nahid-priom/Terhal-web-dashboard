@@ -1,11 +1,44 @@
-// lib/axiosInstance.js
-import axios from 'axios';
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosRequestHeaders,
+  AxiosResponse,
+} from 'axios';
 
 import { AppConfig } from '@/utils/AppConfig';
-import { handleExpiredToken } from '@/utils/authUtils';
 import { isTokenExpired } from '@/utils/jwtUtils';
 
-const axiosInstance = axios.create({
+/**
+ * Shape of refresh API response
+ */
+interface RefreshResponse {
+  accessToken: string;
+  refreshToken?: string;
+}
+
+let isRefreshing = false;
+let refreshQueue: Array<(token: string | null) => void> = [];
+
+/**
+ * Push request to queue during refresh
+ */
+const queueRequest = (callback: (token: string | null) => void) => {
+  refreshQueue.push(callback);
+};
+
+/**
+ * Resolve queued requests after refresh
+ */
+const resolveQueue = (token: string | null) => {
+  refreshQueue.forEach((cb) => cb(token));
+  refreshQueue = [];
+};
+
+/**
+ * Create instance
+ */
+const axiosInstance: AxiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
   timeout: AppConfig.requestTimeOut,
   headers: {
@@ -13,63 +46,139 @@ const axiosInstance = axios.create({
   },
 });
 
+/**
+ * REQUEST INTERCEPTOR
+ */
 axiosInstance.interceptors.request.use(
-  (config: any) => {
+  async (config) => {
     const accessToken = localStorage.getItem('accessToken');
-    
-    if (accessToken) {
-      // Check if token is expired before sending request
-      if (isTokenExpired(accessToken)) {
-        // Check if this is a login request - don't redirect on login attempts
-        const isLoginRequest = config.url?.includes('/auth/login');
-        
-        if (isLoginRequest) {
-          // console.warn('Access token has expired during login attempt. Clearing auth data.');
-          // Clear auth data but don't redirect
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          localStorage.removeItem('role');
-        } else {
-          // console.warn('Access token has expired. Redirecting to login...');
-          // handleExpiredToken();
-          
-          // Return a rejected promise to prevent the request from being sent
-          return Promise.reject(new Error('Token expired'));
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    if (!config.headers) config.headers = {} as AxiosRequestHeaders;
+
+    // If no access token, continue without adding auth
+    if (!accessToken) return config;
+
+    // If access token expired → refresh it (silently)
+    if (isTokenExpired(accessToken)) {
+      if (!refreshToken) {
+        // No refresh token: user must login manually
+        resolveQueue(null);
+        return config;
+      }
+
+      // If no active refresh in progress → start one
+      if (!isRefreshing) {
+        isRefreshing = true;
+
+        try {
+          const response = await axios.post<RefreshResponse>(
+            `${AppConfig.baseURL}/auth/refresh`,
+            { refreshToken }
+          );
+
+          const newAccessToken = response.data.accessToken;
+          const newRefreshToken = response.data.refreshToken || refreshToken;
+
+          localStorage.setItem('accessToken', newAccessToken);
+          localStorage.setItem('refreshToken', newRefreshToken);
+
+          resolveQueue(newAccessToken);
+        } catch (error) {
+          // Refresh token expired → do not logout automatically
+          resolveQueue(null);
+        } finally {
+          isRefreshing = false;
         }
       }
-      
-      // Token is valid, add to headers
-      config.headers.Authorization = `Bearer ${accessToken}`;
+
+      // Queue current request until refresh completes
+      return new Promise((resolve) => {
+        queueRequest((newToken) => {
+          if (newToken && config.headers) {
+            config.headers.Authorization = `Bearer ${newToken}`;
+          }
+          resolve(config);
+        });
+      });
     }
-    
+
+    // Access token valid → attach normally
+    config.headers.Authorization = `Bearer ${accessToken}`;
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Optional: Add response interceptor to handle 401 responses as backup
+/**
+ * RESPONSE INTERCEPTOR
+ * If backend returns 401 BUT refresh token is valid,
+ * we retry the request automatically.
+ */
 axiosInstance.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      // Check if this is a login request - don't redirect on login errors
-      const isLoginRequest = error.config?.url?.includes('/auth/login');
-      
-      if (isLoginRequest) {
-        console.warn('Login failed with 401. Not redirecting.');
-        // Don't redirect on login errors, just let the error bubble up
-      } else {
-        console.warn('Received 401 response. Token may be expired or invalid.');
-        // handleExpiredToken();
+  (response: AxiosResponse) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
+    const refreshToken = localStorage.getItem('refreshToken');
+
+    // If 401 and request not retried yet
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (!refreshToken) {
+        return Promise.reject(error);
+      }
+
+      originalRequest._retry = true;
+
+      // If already refreshing, wait for refresh to complete
+      if (isRefreshing) {
+        return new Promise((resolve) => {
+          queueRequest((newToken) => {
+            if (newToken && originalRequest.headers) {
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            }
+            resolve(axiosInstance(originalRequest));
+          });
+        });
+      }
+
+      // Start refresh
+      isRefreshing = true;
+
+      try {
+        const response = await axios.post<RefreshResponse>(
+          `${AppConfig.baseURL}/auth/refresh`,
+          { refreshToken }
+        );
+
+        const newAccessToken = response.data.accessToken;
+        const newRefreshToken = response.data.refreshToken || refreshToken;
+
+        localStorage.setItem('accessToken', newAccessToken);
+        localStorage.setItem('refreshToken', newRefreshToken);
+
+        resolveQueue(newAccessToken);
+
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        }
+
+        return axiosInstance(originalRequest);
+      } catch (err) {
+        resolveQueue(null);
+        return Promise.reject(err);
+      } finally {
+        isRefreshing = false;
       }
     }
+
     return Promise.reject(error);
   }
 );
 
-export const publicAxiosInstance = axios.create({
+/**
+ * Public (non-auth) instance
+ */
+export const publicAxiosInstance: AxiosInstance = axios.create({
   baseURL: AppConfig.baseURL,
   timeout: AppConfig.requestTimeOut,
   headers: {

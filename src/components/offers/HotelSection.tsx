@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
-import { Buliding, Plus, Edit } from '@/components/icons';
+import { Buliding, Plus } from '@/components/icons';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { useTranslations } from 'next-intl';
+import { Edit } from 'lucide-react';
+import { toast } from '../hooks/common/use-toast';
 
 const HotelDrawer = dynamic(() => import('@/components/offers/HotelDrawer'), {
     ssr: false,
@@ -24,7 +26,8 @@ interface HotelSectionProps {
     onHotelSelect: (hotel: any) => void;
     hotels: any[];
     isLoading: boolean;
-    handleSearch: (query?: string, page?: number) => Promise<any>;
+    showLoadMore?: boolean;
+    handleSearch: (query?: string, page?: number, rating?: number) => Promise<any>;
     locale: string;
     startDate?: any;
     endDate?: any;
@@ -42,7 +45,7 @@ export default function HotelSection({
     isLoading,
     handleSearch,
     locale,
-    startDate,
+    startDate, showLoadMore,
     endDate,
     fromCity,
     toCity,
@@ -53,7 +56,7 @@ export default function HotelSection({
 
     const accumulatedHotels = useRef<any[]>([]);
     const currentPage = useRef<number>(1);
-    const lastSearchParamsRef = useRef<{ query?: string; page?: number } | null>(null);
+    const lastSearchParamsRef = useRef<{ query?: string; page?: number, rating?: number } | null>(null);
     const isEditModeRef = useRef<boolean>(false);
 
     const t = useTranslations('translations');
@@ -62,15 +65,17 @@ export default function HotelSection({
     const handleSearchWithAccumulation = async (
         query?: string,
         page: number = 1,
+        rating?: number,
         skipStateUpdate: boolean = false
     ) => {
-        const searchParams = { query, page };
+        const searchParams = { query, page, rating };
         const lastParams = lastSearchParamsRef.current;
 
         if (
             lastParams &&
             lastParams.query === query &&
             lastParams.page === page &&
+            lastParams.rating == rating &&
             accumulatedHotels.current.length > 0
         ) {
             console.log('Skipping duplicate search:', { query, page });
@@ -84,7 +89,7 @@ export default function HotelSection({
         }
 
         currentPage.current = page;
-        const result = await handleSearch(query, page);
+        const result = await handleSearch(query, page, rating);
 
         if (result && Array.isArray(result) && result.length > 0) {
             const existingIds = new Set(accumulatedHotels.current.map(h => h.id));
@@ -99,7 +104,8 @@ export default function HotelSection({
                 setLocalHotels(accumulatedHotels.current);
             }
         }
-
+        console.log({ result })
+        setLocalHotels(result)
         return result;
     };
 
@@ -165,7 +171,8 @@ export default function HotelSection({
             isEditModeRef.current = false;
         }
     };
-
+    const start_date = startDate ? new Date(startDate)?.getTime() : new Date().getTime()
+    const end_date = endDate ? new Date(endDate)?.getTime() : new Date().getTime()
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
@@ -174,15 +181,27 @@ export default function HotelSection({
                     <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
                 </div>
 
-                {!selectedHotel || !selectedHotel.room ? (
-                    <Button type="button" onClick={() => setIsOpen(true)}>
+                {!selectedHotel || !selectedHotel.rooms?.length ? (
+                    <Button type="button" onClick={() => {
+                        if (end_date < start_date) {
+                            toast({ variant: 'error', description: "Start date must be before end date" });
+                            return;
+                        }
+                        setIsOpen(true)
+                    }}>
                         <Plus />
                         {t('common.buttons.addHotel')}
                     </Button>
                 ) : (
-                    <div onClick={() => setIsOpen(true)}>
+                    <Button type='button' onClick={() => {
+                        if (end_date < start_date) {
+                            toast({ variant: 'error', description: "Start date must be before end date" });
+                            return;
+                        }
+                        setIsOpen(true)
+                    }} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
                         <Edit />
-                    </div>
+                    </Button>
                 )}
             </div>
 
@@ -202,6 +221,7 @@ export default function HotelSection({
                     handleSearch={handleSearchWithAccumulation}
                     onHotelSelect={handleHotelSelection}
                     locale={locale}
+                    showLoadMore={showLoadMore}
                     startDate={
                         startDate instanceof Date
                             ? startDate

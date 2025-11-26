@@ -5,6 +5,8 @@ import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
+import { Check, Edit } from 'lucide-react';
+import { CloseCircle } from '../icons';
 
 interface HotelRoomDrawerProps {
     isOpen: boolean;
@@ -39,6 +41,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
+    const [isEditing, setIsEditing] = useState<any>(null);
 
     const checkInDate = startDate ? formatDateToLocalISOString(new Date(startDate)) : '';
     const checkOutDate = endDate ? formatDateToLocalISOString(new Date(endDate)) : '';
@@ -49,6 +52,12 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         checkOutDate,
         isOpen
     );
+    const roomsWithIds = React.useMemo(() => {
+        return roomsData?.rooms.map((r) => ({
+            ...r,
+            roomId: crypto.randomUUID()
+        })) || [];
+    }, [roomsData]);
 
     /** Reset state when drawer opens */
     useEffect(() => {
@@ -63,13 +72,18 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     function getRoomKey(room: IHotelRoom) {
         return `${room.roomName}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
     }
+    //agency can update rooms names upon selecting them
+    const handleRoomNameChange = (roomId: string, newName: string) => {
+        setSelectedRooms(prev =>
+            prev.map(r => r.roomId === roomId ? { ...r, roomName: newName } : r)
+        );
+    };
 
     const handleRoomClick = (clickedRoom: IHotelRoom) => {
-        const key = getRoomKey(clickedRoom);
-        const exists = selectedRooms.some((r) => getRoomKey(r) === key);
-
+        const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
+        console.log({ exists })
         if (exists) {
-            setSelectedRooms(selectedRooms.filter((r) => getRoomKey(r) !== key));
+            setSelectedRooms(selectedRooms.filter((r) => r.roomId !== clickedRoom.roomId));
         } else {
             setSelectedRooms([...selectedRooms, clickedRoom]);
         }
@@ -111,50 +125,51 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
             {/* Drawer */}
             <div
-                className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+                className={`fixed top-3 rounded-lg py-4 ${position === 'left' ? 'left-2' : 'right-2'} w-[96%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
             >
-                <div className="flex h-full flex-col justify-between p-6">
+                <div className="flex h-full flex-col justify-between p-4">
                     <div>
                         {title && <div className="mb-4 text-lg font-medium">{title}</div>}
 
                         {/* Hotel info */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             <div className="mb-2">
-                                <div className="text-sm text-gray-500">{t('components.table.fields.hotel')}</div>
-                                <div className="font-medium">{hotelName}</div>
+                                <div className="text-base font-medium">{t('components.table.fields.hotel')}</div>
+                                <div className="font-medium text-sm text-gray-400">{hotelName}</div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium">{checkInDate}</div>
+                                    <div className="text-base font-medium">{t('components.table.fields.start_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkInDate}</div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium">{checkOutDate}</div>
+                                    <div className="text-base font-medium">{t('components.table.fields.end_date')}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkOutDate}</div>
                                 </div>
                             </div>
                         </div>
 
                         {/* Rooms list */}
-                        <div className="mb-6">
+                        <div className="mb-3">
                             <h3 className="mb-3 text-base font-medium">
                                 {t('components.table.fields.available_rooms')}
                             </h3>
 
                             {isLoading ? (
-                                <div className="flex h-32 items-center justify-center">
+                                <div className="flex h-[70vh]  items-center justify-center">
                                     <Spinner />
                                 </div>
                             ) : error ? (
-                                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-                                    <p className="mb-2 font-medium">{t('components.table.fields.error_loading_rooms')}</p>
+                                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
+                                    <p className="mb-2 font-medium">{t('components.table.fields.no_rooms_available')}</p>
                                     <button
-                                        onClick={() => refetchRooms()}
-                                        className="rounded bg-red-100 px-3 py-1 text-sm text-red-700 hover:bg-red-200"
+                                        onClick={handleBack}
+                                        className="rounded bg-amber-100 px-3 py-1 text-sm text-amber-700 hover:bg-amber-200"
                                     >
-                                        {t('components.table.fields.try_again')}
+                                        {t('components.table.fields.change_hotel')}
                                     </button>
                                 </div>
+
                             ) : !roomsData || roomsData.rooms.length === 0 ? (
                                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-700">
                                     <p className="mb-2 font-medium">{t('components.table.fields.no_rooms_available')}</p>
@@ -166,28 +181,27 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                     </button>
                                 </div>
                             ) : (
-                                <div className="h-[50vh] overflow-auto space-y-4">
-                                    {roomsData.rooms.map((room, index) => {
+                                <div className="h-fit space-y-4 p-3 rounded-lg shadow-md border">
+                                    {roomsWithIds?.map((room: IHotelRoom, index: number) => {
                                         const isSelected = selectedRooms.some(
-                                            (r) => getRoomKey(r) === getRoomKey(room)
+                                            (r) => r.roomId === room.roomId
                                         );
-
                                         return (
                                             <div
-                                                key={room.roomName}
+                                                key={room.roomId}
                                                 className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${isSelected
-                                                    ? 'border-[#5E9EA6] bg-[#F0F9FA] shadow-lg'
+                                                    ? 'border-[#5E9EA6] bg-[#ebf9fa] shadow-lg'
                                                     : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                                                     }`}
                                                 onClick={() => handleRoomClick(room)}
                                             >
-                                                <div className="flex flex-col gap-3 sm:flex-row">
-                                                    <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3">
+                                                <div className="flex flex-col sm:flex-row justify-center items-start gap-2 p-3">
+                                                    <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-center">
                                                         {room.photos?.length > 0 ? (
                                                             <img
                                                                 src={room.photos[0]?.url || ''}
                                                                 alt={room.roomName}
-                                                                className="h-full w-full object-cover"
+                                                                className="h-full w-full object-cover rounded-lg"
                                                             />
                                                         ) : (
                                                             <div className="flex h-full w-full items-center justify-center bg-gray-100">
@@ -199,9 +213,57 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     </div>
 
                                                     <div className="flex-1 p-3 sm:p-0">
-                                                        <h4 className="mb-2 text-base font-medium text-[#1A1A1E]">
-                                                            {room.roomName}
-                                                        </h4>
+                                                        {isSelected ? (
+                                                            <div
+                                                                className="flex items-center gap-2"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <input
+                                                                    value={selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? ""}
+                                                                    onChange={(e) => handleRoomNameChange(room.roomId, e.target.value)}
+                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent
+                ${isEditing === room.roomId ? "border border-gray-400" : "border border-transparent"}
+                focus:outline-none`}
+                                                                    placeholder="Room name"
+                                                                />
+
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        const currentValue = selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "";
+                                                                        const originalValue = room.roomName;
+
+                                                                        // لو كان في وضع التعديل ودوّس تاني → خروج من التعديل
+                                                                        if (isEditing === room.roomId) {
+                                                                            setIsEditing(null);
+                                                                        } else {
+                                                                            // يدخل في وضع التعديل
+                                                                            setIsEditing(room.roomId);
+                                                                        }
+
+                                                                        // لو الاسم فضي → رجّع القديم
+                                                                        if (currentValue.trim() === "") {
+                                                                            handleRoomNameChange(room.roomId, originalValue);
+                                                                        }
+                                                                    }}
+                                                                    className="text-gray-400 hover:text-gray-600 text-lg"
+                                                                >
+                                                                    {
+
+                                                                        (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "") !== room.roomName
+                                                                            ? <Check />
+                                                                            : <Edit />
+                                                                    }
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <h4 className="text-base font-medium text-[#1A1A1E]">
+                                                                {room.roomName}
+                                                            </h4>
+                                                        )}
+
+
 
                                                         <div className="mb-3 flex flex-wrap gap-2">
                                                             {room.isRefundable && (
@@ -272,7 +334,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                         </div>
 
                         {/* Buttons */}
-                        <div className="mt-4 flex gap-4">
+                        <div className="my-2 flex gap-4 h-[10vh]">
                             <Button
                                 type="button"
                                 className="w-1/2"

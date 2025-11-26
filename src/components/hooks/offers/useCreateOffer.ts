@@ -8,7 +8,7 @@ import axiosInstance from '@/libs/axiosInstance';
 
 const offersService = new Offers(axiosInstance);
 
-export function useCreateOffer() {
+export function useCreateOffer(page='new offer' ) {
   const { toast } = useToast();
   const t = useTranslations('translations');
   const queryClient = useQueryClient();
@@ -19,10 +19,13 @@ export function useCreateOffer() {
       return response.data;
     },
     onSuccess: () => {
-      toast({
-        variant: 'success',
-        description: t('common.message.item_created'),
-      });
+      if(page =='new offer'){
+        toast({
+          variant: 'success',
+          description: t('common.message.item_created'),
+        });
+      }
+          //  toast({ variant: 'success', description: 'Offer created successfully!' });
       queryClient.invalidateQueries({ queryKey: ['offer'] });
     },
   });

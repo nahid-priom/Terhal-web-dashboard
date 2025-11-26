@@ -63,11 +63,21 @@ export const useEmployee = () => {
   const onCreateEmployee = async (data: ICreateEmployee) => {
     try {
       setLoading(true);
-      await employeesApi.create(data);
+    const res =  await employeesApi.create(data);
+    console.log({res})
+    if(res?.data){
+
       toast({
         variant: 'success',
-        description: a('common.message.item_created'),
+        description: 'Employee is created successfully',
       });
+    }else{
+       toast({
+        variant: 'error',
+        description: 'Employee with this credentials already exists',
+      });
+    }
+      return res?.data?true:false;
     }
     catch (error: any) {
       // Extract and show backend validation errors (prefer detailed arrays)
@@ -143,7 +153,7 @@ export const useEmployee = () => {
       }
       const resp = await employeesApi.getList(body);
       setEmployees(resp.data.data);
-      setMeta(resp.data.meta);
+      setMeta(resp.data?.meta);
     }
     catch (error: any) {
       console.error(error);

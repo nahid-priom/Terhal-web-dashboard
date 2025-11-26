@@ -662,68 +662,6 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
         </div>
       </div>
 
-      <div className="shadow-[0px_-6px_12px_0px_rgba(0, 0, 0.05)] inset-x-0 bottom-0 z-10 flex w-full items-center justify-between gap-2 border border-[#F6F6F6] bg-[#FFFFFF] p-4">
-        <div className="flex size-12 min-w-12 items-center justify-center rounded-full border border-[#BFDDE2] bg-[#F2F9F9]">
-          <MessageText />
-        </div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#5F9AA5] px-6 py-4 text-lg font-medium text-white"
-            >
-              {t('common.buttons.book_now')}
-              <div className="rtl:rotate-180">
-                <ArrowRight />
-              </div>
-            </Button>
-          </DialogTrigger>
-
-          <DialogContent className="max-w-md bg-white rounded-2xl p-6 space-y-6">
-            <h3 className="text-2xl font-semibold text-[#333] text-center mb-4">
-              {t('common.buttons.book_now')}
-            </h3>
-
-            {/* Counters */}
-            <div className="space-y-4">
-              {[
-                { label: "Adults", value: adults, setValue: setAdults },
-                { label: "Children", value: children, setValue: setChildren },
-                { label: "Infants", value: infants, setValue: setInfants },
-              ].map((item, index) => (
-                <div key={index} className="flex items-center justify-between border border-[#E7E7E7] rounded-lg px-4 py-3">
-                  <span className="text-[16px] font-medium text-[#3D3D3D]">{item.label}</span>
-                  <div className="flex items-center gap-3">
-                    <Button
-                      onClick={() => item.setValue(Math.max(0, item.value - 1))}
-                      className="w-8 h-8 rounded-full border border-[#BFDDE2] text-[#5F9AA5] bg-[#F2F9F9]"
-                      variant="outline"
-                    >
-                      -
-                    </Button>
-                    <span className="w-6 text-center text-[16px] font-semibold text-[#333]">{item.value}</span>
-                    <Button
-                      onClick={() => item.setValue(item.value + 1)}
-                      className="w-8 h-8 rounded-full border border-[#BFDDE2] text-[#5F9AA5] bg-[#F2F9F9]"
-                      variant="outline"
-                    >
-                      +
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Confirm button */}
-            <Button
-              onClick={() => router.push(`/payment?adults=${adults}&children=${children}&infants=${infants}`)}
-              className="w-full rounded-xl bg-[#5F9AA5] py-3 text-lg font-medium text-white mt-4"
-            >
-              {t('common.buttons.book_now')}
-            </Button>
-          </DialogContent>
-        </Dialog>
-
-      </div>
     </div>
   );
 }

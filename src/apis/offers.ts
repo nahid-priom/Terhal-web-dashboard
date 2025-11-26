@@ -136,7 +136,7 @@ export interface IOfferDetail {
   images: string[];
   videos: string[];
   imagesId: string[];
-  status: 'active' | 'deactive' | 'soldOut';
+  status: 'active' | 'deactive' | 'soldOut'|'pending'|'expired';
   createdAt: string;
   offerType: string;
   agency: {

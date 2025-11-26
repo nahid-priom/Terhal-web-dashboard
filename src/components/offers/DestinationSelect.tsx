@@ -13,6 +13,7 @@ import {
 } from '@/components/common/select';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
 import getNestedError from '@/utils/getNestedError';
+import { capitalizeWord } from '@/utils/Helpers';
 
 interface DestinationSelectProps {
   form: any;
@@ -37,18 +38,13 @@ export default function DestinationSelect({
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
   const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const lastSearchTerm = useRef<string>('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const error = getNestedError(form.formState.errors, name);
   const initialLoadDone = useRef(false);
 
-  // Add effect to focus search input when select opens
-  useEffect(() => {
-    if (searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
-  }, []);
+
 
   // 1) Keep your selected city object in state
   const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
@@ -56,24 +52,29 @@ export default function DestinationSelect({
   // 2) If form resets/initializes, try to find & restore that object
   useEffect(() => {
     const code = form.getValues()[name];
-
+    const savedCityLabel = (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || "").split(' ')[0];
+    console.log({ savedCityLabel })
+    if (getCities) {
+      getCities(savedCityLabel?.trim() || code || '');
+    }
     if (code) {
       const found = cities.find(c => c.code === code);
+      console.log({ found })
       if (found) {
         setSelectedCity(found);
         initialLoadDone.current = true;
-      } else if (!initialLoadDone.current && getCities && code) {
+      }
+      else if (!initialLoadDone.current && getCities && code) {
         // If we haven't found the city yet and we're on the initial load,
         // try searching for it by code - ONLY ONCE
         initialLoadDone.current = true; // Mark as done before the API call to prevent additional calls
-        getCities(code);
-      } else {
+        getCities(savedCityLabel?.trim() ?? code);
       }
     } else {
       // Clear selection if form value is empty
       setSelectedCity(null);
     }
-  }, [form, name, cities]); // Remove getCities from dependencies to prevent loops
+  }, [form, name]); // Remove getCities from dependencies to prevent loops
 
   // Add an effect to initialize on field value change - with a separate useEffect for watching
   const formValues = form.watch();
@@ -83,6 +84,10 @@ export default function DestinationSelect({
       const found = cities.find(c => c.code === currentCode);
       if (found) {
         setSelectedCity(found);
+        const cityLabel = locale === 'ar' ? found.labelAr : found.label;
+        const countryLabel = locale === 'ar' ? found.country.labelAr : found.country.label;
+        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found.label} - ${found.country.label}`)
+        onCitySelect && onCitySelect(`${cityLabel} - ${countryLabel}`)
         initialLoadDone.current = true;
       } else if (!initialLoadDone.current && getCities && currentCode) {
         // If watching a change and we don't have the city in our list yet - ONLY ONCE
@@ -137,12 +142,14 @@ export default function DestinationSelect({
                   // Map the packed value back to your city object + form values
                   const [id] = val.split(':');
                   const city = displayCities.find(c => c.id.toString() === id);
+
                   if (city) {
                     setSelectedCity(city);
                     // Call onCitySelect with the city label if the prop exists
                     if (onCitySelect) {
                       const cityLabel = locale === 'ar' ? city.labelAr : city.label;
                       const countryLabel = locale === 'ar' ? city.country.labelAr : city.country.label;
+                      sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${city.label} ${city.country.label}`)
                       onCitySelect(`${cityLabel} ${countryLabel}`);
                     }
                   }
@@ -160,17 +167,13 @@ export default function DestinationSelect({
                   );
                 }}
                 onOpenChange={(open) => {
-                  if (open && searchInputRef.current) {
-                    setTimeout(() => {
-                      searchInputRef.current?.focus();
-                    }, 0);
-                  } else if (!open && searchInputRef.current) {
-                    searchInputRef.current.blur();
+                  if (!open && searchInputRef.current) {
+                    setSearchTerm('')
                   }
                 }}
               >
                 <SelectTrigger
-                  className={`h-14 ${error ? 'border-red-500 focus:ring-red-500' : ''
+                  className={`h-14 capitalize ${error ? 'border-red-500 focus:ring-red-500' : ''
                     }`}
                 >
                   <SelectValue placeholder={tCommon('common.buttons.search')} />
@@ -192,12 +195,13 @@ export default function DestinationSelect({
                     />
                   </div>
                   {displayCities.map(city => (
-                    <SelectItem key={city.id} value={makeValue(city)}>
-                      {locale === 'ar' ? city.labelAr : city.label}
+                    <SelectItem key={city.id} value={makeValue(city)} className='capitalize'>
+
+                      {locale === 'ar' ? city.labelAr : capitalizeWord(city.label)}
                       {' – '}
                       {locale === 'ar'
                         ? city.country.labelAr
-                        : city.country.label}
+                        : capitalizeWord(city.country.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>

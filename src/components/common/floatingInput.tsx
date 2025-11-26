@@ -34,15 +34,46 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           type={type}
           className={cn(
-            'peer font-medium h-16 w-full text-[#667085] rounded-[10px] border border-input border-[#D0D5DD] bg-transparent px-3 pt-6 pb-1 text-sm placeholder-transparent focus:outline-none focus:border-ring focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+            'peer font-medium h-16 w-full text-[#667085] rounded-[10px] border border-input border-[#D0D5DD] bg-transparent px-3 pt-6 pb-1 text-sm placeholder-transparent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
             className,
             error && 'border-red-500 focus:ring-red-500',
           )}
           placeholder={placeholder}
           ref={ref}
+          step={type == 'number' ? "any" : ""}
           disabled={disabled}
+          onKeyDown={(e) => {
+            if (type === 'number') {
+              // Allow control keys, numbers, navigation, and editing
+              if (
+                ![
+                  'Backspace',
+                  'Delete',
+                  'ArrowLeft',
+                  'ArrowRight',
+                  'Tab',
+                  'Home',
+                  'End',
+                ].includes(e.key) &&
+                // Allow numbers and one decimal point if needed
+                !/^[0-9.]$/.test(e.key)
+              ) {
+                e.preventDefault();
+              }
+            }
+
+            // Optional: if you don’t want decimal points for integers
+            // if (type === 'number' && e.key === '.') e.preventDefault();
+          }}
+          onPaste={(e) => {
+            if (type === 'number') {
+              const paste = e.clipboardData.getData('text');
+              if (!/^\d*\.?\d*$/.test(paste)) e.preventDefault();
+            }
+          }}
           {...props}
         />
+
         <label
           className={cn(
             ' font-normal rtl:right-3 ltr:left-4 absolute text-xs top-3  text-muted-foreground transition-all duration-200 ease-in-out text-[#51525C]',

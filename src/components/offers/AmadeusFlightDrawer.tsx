@@ -1,12 +1,11 @@
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/common/button';
-import { Spinner } from '@/components/common/loading';
+import { Input } from '@/components/common/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import { Input } from '@/components/common/input';
-import { X } from 'lucide-react';
+import HotelCardSkeleton from './HotelCardSkeleton';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -31,11 +30,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   locale,
   flights,
   flightLoading,
-  onFlightSelect,
+  onFlightSelect, handleSearch,
   initialClass = 'economy',
   initialSelectedFlight = null,
 }) => {
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
+  const [flightTransit, setFlightTransit] = useState<'ALL' | 'direct' | 'transit'>('ALL');
   const [hour, setHour] = useState<string>('ALL');
   const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
@@ -104,7 +104,6 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (!Array.isArray(flights)) {
       return [];
     }
-
     // First filter by airline and hour
     let filtered = flights.filter(flight =>
       flight.segments.some((segment: any) => {
@@ -113,13 +112,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         return matchesAirline && matchesHour;
       }),
     );
-
-    // // If there's a selected flight, ensure it's not duplicated in the list
-    // if (selectedFlight) {
-    //   filtered = filtered.filter(flight => flight?.id !== selectedFlight?.id);
-    // }
-
-    return filtered;
+    return filtered
   }, [flights, airlineCode, hour, selectedFlight]);
 
   const uniqueAirlines = useMemo(() => {
@@ -159,9 +152,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       />
       {/* Drawer Content */}
       <div
-        className={`fixed top-0 ${position === 'left' ? 'left-0' : 'right-0'} w-full overflow-auto bg-white shadow-lg lg:h-full lg:w-[50%] xl:w-2/5`}
+        className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
       >
-        <div className="flex flex-col justify-between p-6">
+        <div className="flex flex-col justify-between p-6 h-full">
 
           <div>
             {title && <div className="mb-4 text-lg font-medium">{title}</div>}
@@ -179,19 +172,30 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   <div className="w-1/2 lg:w-1/5">
                     <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
                   </div>
+                  <div className="w-full sm:w-1/3">
+                    <TransitSelect value={flightTransit} onChange={(val: any) => {
+                      sessionStorage.setItem('flight_route_type', val)
+                      handleSearch && handleSearch()
+                      setFlightTransit(val)
+                    }} />
+                  </div>
                 </div>
               </div>
             )}
             <div className="my-3">
               {flightLoading
                 ? (
-                  <div className="relative">
-                    <Spinner />
+                  <div className="relative flex h-full items-center justify-center">
+                    <div className="rounded-lg border p-3 space-y-3 h-[85vh] overflow-scroll w-full">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <HotelCardSkeleton key={i} />
+                      ))}
+                    </div>
                   </div>
                 )
                 : (
                   // <div className={filteredFlights.length > 0 ? 'h-[52vh] overflow-auto' : ''}>
-                  <div className={filteredFlights.length > 0 && selectedFlight ? 'h-[41vh] overflow-auto' : filteredFlights.length > 0 && !selectedFlight ? "h-[67vh] overflow-auto" : ''}>
+                  <div className={filteredFlights.length > 0 && selectedFlight ? "h-[44vh] [@media(min-width:2000px)]:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[70vh] [@media(min-width:2000px)]:h-[75vh] overflow-scroll" : ''}>
                     {filteredFlights.length > 0 ? (
                       filteredFlights.map((flight: any) => {
 
@@ -221,27 +225,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
           </div>
           {selectedFlight && (
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
-              <div className='w-full flex justify-between items-center p-2'>
-                {/* <div className="text-lg font-medium mb-3">{t('components.table.fields.selected_flight')}</div> */}
-                {/* <button
-                  onClick={() => {
-                    setSelectedFlight(null)
-                  }}
-                >
-                  <X />
 
-                </button> */}
-              </div>
-              {/* <div className="mb-4 bg-gray-50 p-4 rounded-lg">
-                <AmadeusAirlineCard
-                  data={selectedFlight}
-                  locale={locale}
-                  isSelected={true}
-                  onClick={() => { }}
-                />
-              </div> */}
 
-              <div className="grid grid-cols-3 gap-4 mb-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
                     {t('components.table.fields.flight_type')}
@@ -306,6 +292,31 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     </div>
   );
 };
+interface TransitSelectProps {
+  value: 'ALL' | 'direct' | 'transit';
+  onChange: (val: 'ALL' | 'direct' | 'transit') => void;
+}
+
+function TransitSelect({ value, onChange }: TransitSelectProps) {
+  const t = useTranslations('translations');
+  return (
+    <div>
+      <label className="ml-0 text-sm font-medium text-[#344054]">
+        {t('components.table.fields.flight_route_type')}
+      </label>
+      <Select onValueChange={onChange} defaultValue={value}>
+        <SelectTrigger className="h-14">
+          <SelectValue placeholder={t('components.table.fields.all')} />
+        </SelectTrigger>
+        <SelectContent className="bg-white">
+          <SelectItem value="ALL">{t('components.table.fields.all')}</SelectItem>
+          <SelectItem value="direct">{t('components.table.fields.direct')}</SelectItem>
+          <SelectItem value="transit" title={t('components.table.fields.transit_description')}>{t('components.table.fields.transit')}</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
 
 // Airline Select Component
 interface AirlineSelectProps {

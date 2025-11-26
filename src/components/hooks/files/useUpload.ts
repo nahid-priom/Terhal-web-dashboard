@@ -26,13 +26,15 @@ export const useFileUpload = () => {
   const file = new File(axiosInstance);
   const [loading, setLoading] = useState(false);
 
-  const uploadSingle = async (formData: FormData): Promise<any | null> => {
+  const uploadSingle = async (formData: FormData,options?:{signal:any}): Promise<any | null> => {
     try {
       setLoading(true);
-      const resp = await file.upload(formData);
-      const uploadedFile = extractData<any>(resp);
-      toast({ variant: 'success', description: a('common.message.file_uploaded') });
-      return uploadedFile;
+      const resp = await file.upload(formData,options);
+      if(resp?.id){
+
+        toast({ variant: 'success', description: a('common.message.file_uploaded') });
+      }
+      return resp;
     } catch (error: any) {
       console.error(error);
       toast({ variant: 'error', type: 'foreground', description: error.message });
@@ -41,6 +43,7 @@ export const useFileUpload = () => {
       setLoading(false);
     }
   };
+
 
   const getFile = async (id: string): Promise<IGetFileResp | null> => {
     try {
@@ -57,5 +60,19 @@ export const useFileUpload = () => {
     }
   };
 
-  return { loading, uploadSingle, getFile };
+  const deleteFile = async (id: string): Promise<boolean | null> => {
+    try {
+      setLoading(true);
+      const resp = await file.remove(id);
+      return resp;
+    } catch (error: any) {
+      console.error(error);
+      toast({ variant: 'error', type: 'foreground', description: error.message });
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { loading, uploadSingle, getFile ,deleteFile};
 };

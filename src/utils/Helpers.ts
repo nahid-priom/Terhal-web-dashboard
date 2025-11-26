@@ -30,10 +30,19 @@ export const getI18nPath = (url: string, locale: string) => {
 
 
 export const logOut = (router:any,locale:string,queryClient:any) => {
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("refreshToken");
+  sessionStorage.clear()
+  localStorage.clear()
   useAuthStore.getState().setUserId(null);
   useAuthStore.getState().setPhoneNumber("");
-  router.push(`/${locale}/sign-in`);
+  useAuthStore.getState().setUserId(null);
+  useAuthStore.getState().setPhoneNumber("");
   queryClient.clear();
+  router.push(`/${locale}/sign-in`);
+}
+
+export const capitalizeWord=(word:string)=>{
+
+  return word.toLowerCase().slice(0,1).toUpperCase() + word.slice(1).toLowerCase()
+
+
 }

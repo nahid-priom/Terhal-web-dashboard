@@ -596,7 +596,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
       {/* Cards Grid */}
       {!isLoading && (
         <>
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 gap-4 overflow-x-auto ">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 gap-2 overflow-x-auto">
             {requestsData?.data?.map((request: IRequestSchema) => (
               <RequestCard
                 key={request.id}
@@ -614,23 +614,23 @@ export default function RequestsTable({ locale }: { locale: string }) {
           )}
 
           {/* Pagination */}
-          {requestsData?.meta && requestsData.meta.pageCount > 1 && (
+          {requestsData?.meta && requestsData?.meta?.pageCount > 1 && (
             <div className="flex justify-between items-center mt-6">
               <div className="text-sm text-gray-600">
-                Showing {((requestsData.meta.page - 1) * requestsData.meta.take) + 1} - {Math.min(requestsData.meta.page * requestsData.meta.take, requestsData.meta.itemCount)} {t("common.pagination.of")} {requestsData.meta.itemCount} results
+                Showing {((requestsData?.meta?.page - 1) * requestsData.meta?.take) + 1} - {Math.min(requestsData.meta?.page * requestsData.meta?.take, requestsData.meta?.itemCount)} {t("common.pagination.of")} {requestsData.meta?.itemCount} results
               </div>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   onClick={handlePreviousPage}
-                  disabled={!requestsData.meta.hasPreviousPage}
+                  disabled={!requestsData.meta?.hasPreviousPage}
                 >
                   {t("common.pagination.previous")}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={handleNextPage}
-                  disabled={!requestsData.meta.hasNextPage}
+                  disabled={!requestsData.meta?.hasNextPage}
                 >
                   {t("common.pagination.next")}
                 </Button>

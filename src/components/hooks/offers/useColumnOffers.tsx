@@ -152,6 +152,28 @@ export default function useOfferColumns(locale: string) {
           enableSorting: false,
         },
         {
+          accessorKey: "offerStatusBadge",
+          header: t("components.table.fields.status"),
+          cell: ({ row }) => {
+            const isActive = row.original.status === "active";
+            const isPending = row.original.status === "pending";
+            const isAExpired = row.original.status === "expired";
+
+            return (
+              <span
+                className={`px-3 py-1 text-xs font-medium rounded-md ${isActive
+                  ? "bg-green-100 text-green-700"
+                  : isPending ? "bg-blue-100 text-blue-700" : "bg-red-100 text-red-700"
+                  }`}
+              >
+                {isActive ? "Active" : isPending ? "Pending" : "Expired"}
+              </span>
+            );
+          },
+          enableSorting: false,
+        },
+
+        {
           accessorKey: "roundTrip",
           header: t("components.table.fields.round_trip"),
           cell: ({ row }) => (

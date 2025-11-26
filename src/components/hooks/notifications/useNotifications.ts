@@ -50,19 +50,31 @@ export function useNotifications({
 
 export function useNotificationsDropDown(take: number = 10) {
   return useInfiniteQuery({
-    queryKey: ['notifications'],
-    queryFn: ({ pageParam = 1 }) =>
-      notificationsApi
-        .getNotificationsList({
+    queryKey: ['notifications-dropdown', take],
+
+    queryFn: async ({ pageParam = 1 }) => {
+      try {
+        const res = await notificationsApi.getNotificationsList({
           pagination: { page: pageParam, take },
-        })
-        .then((res) => res.data), 
+        });
+        return res?.data;
+      } catch (e) {
+        // Prevent crash when API fails (401, 500, etc.)
+        return {
+          meta: { page: 1, hasNextPage: false },
+          items: [],
+        };
+      }
+    },
 
     getNextPageParam: (lastPage) => {
-      const { page, hasNextPage } = lastPage.meta;
+      if (!lastPage || !lastPage?.meta) return undefined;
+
+      const { page, hasNextPage } = lastPage?.meta;
       return hasNextPage ? page + 1 : undefined;
     },
 
     initialPageParam: 1,
   });
 }
+

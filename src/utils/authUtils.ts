@@ -1,6 +1,9 @@
 // Authentication utility functions
 import useAuthStore from '@/store/authStore';
 import { isTokenExpired, getTokenTimeRemaining, willTokenExpireSoon } from './jwtUtils';
+import axiosInstance from '@/libs/axiosInstance';
+import Auth from '@/apis/auth';
+import { extractData } from './apiUtils';
 
 /**
  * Clear all authentication data from localStorage and auth store
@@ -35,7 +38,7 @@ export const clearAuthData = (): void => {
 /**
  * Redirect to login page with current locale
  */
-export const redirectToLogin = (): void => {
+export function redirectToLogin(): void {
   if (typeof window === 'undefined') return;
   
   // Get current locale from URL or default to 'en'
@@ -45,15 +48,50 @@ export const redirectToLogin = (): void => {
   
   // Use window.location.replace to avoid adding to browser history
   // This prevents back button issues and is more appropriate for auth redirects
-  window.location.replace(`/${locale}/agency-sign-in`);
-};
+  // window.location.reload()
+}
 
 /**
  * Handle expired token by clearing auth data and redirecting
  */
 export const handleExpiredToken = (): void => {
+   try {
+      const refreshToken = localStorage.getItem('refreshToken');
+        const accessToken = localStorage.getItem('accessToken');
+    
+        // Don't refresh if no refresh token or if access token is still valid
+        if (!refreshToken || (accessToken && !shouldRefreshToken(5))) {
+          return;
+        }
+        console.log('Refreshing access token...');
+         const auth = new Auth(axiosInstance);
+        // Call the API to refresh the token
+        auth.revalidateToken(refreshToken).then(response=>{
+
+          // Extract tokens from the response data
+          const { accessToken: newAccessToken, refreshToken: newRefreshToken } = extractData<{
+            accessToken: string;
+            refreshToken: string;
+          }>(response);
+    
+          // Validate and save the new tokens
+          if (newAccessToken && newRefreshToken) {
+            localStorage.setItem('accessToken', newAccessToken);
+            localStorage.setItem('refreshToken', newRefreshToken);
+            console.log('Access token refreshed successfully');
+          } else {
+            throw new Error('Tokens are missing in the response');
+          }
+        })
+  
+      }
+      catch (error: any) {
+        console.error('Refresh token failed:', error.message);
+      }
   console.warn('Token has expired. Clearing authentication data and redirecting to login.');
+  
   clearAuthData();
+  
   redirectToLogin();
 };
 
