@@ -502,73 +502,31 @@ export default function EditResponseForm({
     }
   };
 
-  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
+    const startDate = request?.startDate || form.getValues("startDate");
+    const endDate = request?.endDate || form.getValues("endDate");
 
-    const startDate = form.watch('startDate');
-    const endDate = form.watch('endDate');
-    const toCity = form.watch('to');
-
-    if (!startDate || !endDate || !toCity) {
+    if (!request?.to?.label) {
       toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
+        variant: "error",
+        description: "Destination city is required",
       });
-      return null;
+      return [];
     }
 
-    const toCityName = sessionStorage.getItem('to_city') || toCityLabel;
-
-    // Extract city label (first word fallback)
-    const cityLabel = toCityName.split(" ")[0] || toCity;
-
-    // Find selected city to extract country
-    const selectedCity =
-      cities?.to?.find(c => c.id === toCity) ||
-      cities?.from?.find(c => c.id === toCity);
-
-    let cityName = "";
-    let countryName = "";
-
-    if (selectedCity) {
-      cityName = selectedCity.label || "";
-      countryName = selectedCity.country?.label || "";
-    } else {
-      const parts = cityLabel.split(" ");
-      console.log({ parts })
-      if (parts.length > 1) {
-        const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
-        const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
-
-        const multiWordCountries = [
-          "united arab emirates",
-          "united states",
-          "united kingdom",
-          "south africa",
-          "new zealand",
-          "sri lanka",
-          "costa rica",
-          "dominican republic",
-          "puerto rico",
-          "el salvador",
-          "saudi arabia",
-          "united states of america"
-        ];
-
-        if (multiWordCountries.includes(lastThreeWords)) {
-          countryName = parts.slice(-3).join(" ");
-          cityName = parts.slice(0, -3).join(" ");
-        } else if (multiWordCountries.includes(lastTwoWords)) {
-          countryName = parts.slice(-2).join(" ");
-          cityName = parts.slice(0, -2).join(" ");
-        } else {
-          countryName = parts[parts.length - 1] || "";
-          cityName = parts.slice(0, -1).join(" ");
-        }
-      } else {
-        cityName = cityLabel;
-      }
+    if (!startDate || !endDate) {
+      toast({
+        variant: "error",
+        description: t("validationMessages.please_fill_all_fields"),
+      });
+      return [];
     }
 
+
+
+    // Get city and country information from request data
+    const cityName = request?.to?.label || '';
+    const countryName = request?.to?.country?.label || '';
     // ---- FIXED FINAL SEARCH QUERY ----
     let finalSearchQuery = "";
 
@@ -598,12 +556,13 @@ export default function EditResponseForm({
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: dateFormatterUTC(new Date(startDate)),
-      departure_date: dateFormatterUTC(new Date(endDate)),
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
-      ...(selectedCity && { dest_id: selectedCity?.id })
+
     };
+
 
     try {
       const response = await searchHotels(payload) as any[];
@@ -615,25 +574,35 @@ export default function EditResponseForm({
       } else {
         setShowLoadMore(true);
       }
+      // Process and store the response
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray(response.data)) {
+          hotelsData = response.data;
+        } else if (!Array.isArray(response)) {
+          // Single hotel object case
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
 
-      return response;
+      setSearchedHotels(hotelsData);
 
+      return hotelsData;
     } catch (error: any) {
       console.error('Error searching hotels:', error);
 
+      // Don't show toast if it's a 404 error
       if (error?.response?.status !== 404) {
         toast({
-          variant: 'error',
-          description: 'Error searching hotels',
+          variant: "error",
+          description: "Error searching hotels",
         });
       }
-
-      return null;
+      return [];
     }
-
-  }, [form, searchHotels, toast, t, toCityLabel, cities]);
-
-
+  };
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
