@@ -220,7 +220,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              room: (currentValues.servicesIncluded?.hotel?.room) || offer?.servicesIncluded?.hotel?.rooms,
+              room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.rooms,
             },
           },
         });
