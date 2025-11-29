@@ -348,7 +348,7 @@ export default function RequestDetails({
                       title={t("components.table.fields.start_date")}
                       message={dateWithMonthFormatterLocale(
                         (response?.startDate ??
-                          new Date().toString()) as unknown as Date,
+                          new Date().toString()),
                         locale
                       )}
                     />
@@ -358,7 +358,7 @@ export default function RequestDetails({
                       title={t("components.table.fields.end_date")}
                       message={dateWithMonthFormatterLocale(
                         (response?.endDate ??
-                          new Date().toString()) as unknown as Date,
+                          new Date().toString()),
                         locale
                       )}
                     />
@@ -614,7 +614,7 @@ export default function RequestDetails({
                                   <div className="text-xs font-normal text-[#888888]">
                                     {dateFormatterWithMonthLocale(
                                       (segment?.from?.date ??
-                                        new Date().toString()) as unknown as Date,
+                                        new Date().toString()),
                                       locale
                                     )}
                                   </div>
@@ -632,7 +632,7 @@ export default function RequestDetails({
                                   <div className="text-xs font-normal text-[#888888]">
                                     {dateFormatterWithMonthLocale(
                                       (segment?.to?.date ??
-                                        new Date().toString()) as unknown as Date,
+                                        new Date().toString()),
                                       locale
                                     )}
                                   </div>
