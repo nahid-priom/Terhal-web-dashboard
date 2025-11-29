@@ -17,7 +17,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
-    status: "PAID",
+    status: "",
     agencyId: "",
   });
 
