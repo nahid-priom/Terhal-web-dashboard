@@ -112,11 +112,11 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             password: '',
             confirmPassword: '',
             isOnline: false,
-            licenseNumber: "1234567",
-            companyAddress: "alexandria egypt",
-            companyCity: "alexandria",
-            companyStreet: "alexandria egypt",
-            companyZIP: "12345",
+            licenseNumber: '',
+            companyAddress: '',
+            companyCity: '',
+            companyStreet: '',
+            companyZIP: '',
         },
 
     });
@@ -141,7 +141,14 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 phone: userData?.phone || '',
                 password: '',
                 confirmPassword: '',
-                isOnline: userData.isOnline || false
+                isOnline: userData.isOnline || false,
+
+                // Company / license fields
+                licenseNumber: userData?.licenseNumber || '',
+                companyAddress: userData?.companyAddress || '',
+                companyCity: userData?.companyCity || '',
+                companyStreet: userData?.companyStreet || '',
+                companyZIP: userData?.companyZIP || '',
             };
 
             // Clear any existing errors before reset
@@ -225,7 +232,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             avatar: avatarToSend,
             banner: bannerToSend,
             firstName: data?.agencyName?.split(" ")[0] || "",
-            lastName: data?.agencyName?.split(" ")[0] || '',
+            lastName: data?.agencyName?.split(" ")[1] || '',
         };
 
         // Remove confirmPassword from the data sent to API

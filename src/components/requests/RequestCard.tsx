@@ -17,7 +17,7 @@ export default function RequestCard({
     <div className="flex flex-col items-center rounded-xl bg-[#F9FAFB] px-5 py-3 lg:flex-row">
       <div className=" flex w-full gap-4 lg:w-[30%]">
         <Image
-          src={data?.user?.avatar || "/images/no-image-placeholder.jpg"}
+          src={data?.user?.avatar?.filePath || "/images/no-image-placeholder.jpg"}
           alt="upload"
           height={100}
           width={100}
@@ -30,16 +30,16 @@ export default function RequestCard({
           <div className="flex items-center gap-2">
             {(data?.offerType === "flightOnly" ||
               data?.offerType === "fullPackage") && (
-              <div className="text-base font-medium text-[#667085]">
-                {locale === "ar" ? data?.from?.labelAr : data?.from?.label}
-              </div>
-            )}
+                <div className="text-base font-medium text-[#667085]">
+                  {locale === "ar" ? data?.from?.labelAr : data?.from?.label}
+                </div>
+              )}
             {(data?.offerType === "flightOnly" ||
               data?.offerType === "fullPackage") && (
-              <div className="rtl:rotate-180">
-                <ArrowRight />
-              </div>
-            )}
+                <div className="rtl:rotate-180">
+                  <ArrowRight />
+                </div>
+              )}
             <div className="text-base font-medium text-[#667085]">
               {locale === "ar" ? data?.to?.labelAr : data?.to?.label}
             </div>
@@ -51,21 +51,21 @@ export default function RequestCard({
         <div className="mb-3.5 flex  items-center gap-3">
           {(data?.offerType === "flightOnly" ||
             data?.offerType === "fullPackage") && (
-            <div>
-              <div className="text-base font-medium text-[#1A1A1E]">
-                {data?.from?.code}
+              <div>
+                <div className="text-base font-medium text-[#1A1A1E]">
+                  {data?.from?.code}
+                </div>
+                <div className="text-base font-normal text-[#51525C]">
+                  {locale === "ar" ? data?.from?.labelAr : data?.from?.label}
+                </div>
               </div>
-              <div className="text-base font-normal text-[#51525C]">
-                {locale === "ar" ? data?.from?.labelAr : data?.from?.label}
-              </div>
-            </div>
-          )}
+            )}
           {(data?.offerType === "flightOnly" ||
             data?.offerType === "fullPackage") && (
-            <div className="rtl:rotate-180">
-              <ArrowRight />
-            </div>
-          )}
+              <div className="rtl:rotate-180">
+                <ArrowRight />
+              </div>
+            )}
 
           <div>
             <div className="text-base font-medium text-[#1A1A1E]">
@@ -85,9 +85,9 @@ export default function RequestCard({
               <div className="text-base font-medium text-[#3F3F46]">
                 {data?.startDate
                   ? dateWithMonthFormatterLocale(
-                      new Date(data?.startDate ?? new Date().toString()),
-                      locale
-                    )
+                    new Date(data?.startDate ?? new Date().toString()),
+                    locale
+                  )
                   : "Not Yet"}
               </div>
             </div>
@@ -100,9 +100,9 @@ export default function RequestCard({
               <div className="text-base font-medium text-[#3F3F46]">
                 {data?.endDate
                   ? dateWithMonthFormatterLocale(
-                      new Date(data?.endDate ?? new Date().toString()),
-                      locale
-                    )
+                    new Date(data?.endDate ?? new Date().toString()),
+                    locale
+                  )
                   : "Not Yet"}
               </div>
             </div>
@@ -136,11 +136,11 @@ export default function RequestCard({
             <div className="text-base font-medium text-[#3F3F46]">
               {[
                 data?.travelers?.adult > 0 &&
-                  `${data.travelers.adult} ${t("components.table.fields.adult_type")}`,
+                `${data.travelers.adult} ${t("components.table.fields.adult_type")}`,
                 data?.travelers?.children > 0 &&
-                  `${data.travelers.children} ${t("components.table.fields.children_type")}`,
+                `${data.travelers.children} ${t("components.table.fields.children_type")}`,
                 data?.travelers?.infant > 0 &&
-                  `${data.travelers.infant} ${t("components.table.fields.infant_type")}`,
+                `${data.travelers.infant} ${t("components.table.fields.infant_type")}`,
               ]
                 // Remove any false/undefined entries
                 .filter(Boolean)
