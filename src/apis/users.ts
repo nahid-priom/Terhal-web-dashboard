@@ -99,7 +99,12 @@ export interface IUserSchema {
   nationality?: INationality;
   gender?: string;
   birthdate?: string | null;
-  isOnline?:boolean
+  isOnline?:boolean;
+  licenseNumber:string,
+  companyAddress:string,
+  companyCity:string,
+  companyStreet:string,
+  companyZIP:string,
 }
 
 export interface IAgencySchema extends IUserSchema {
