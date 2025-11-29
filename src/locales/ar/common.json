@@ -322,8 +322,25 @@
       },
       "table": {
         "fields": {
+
+           "companyCityPlaceholder": "المدينة",
+    "companyStreetPlaceholder": "اسم الشارع",
+    "companyZIPPlaceholder": "الرمز البريدي",
+        "companyAddress": "عنوان الشركة",
+    "companyCity": "مدينة الشركة",
+    "companyStreet": "شارع الشركة",
+    "companyZIP": "الرمز البريدي للشركة",
+    "companyAddressPlaceholder": "العنوان الكامل للشركة",
+    "companyCityPlaceholder": "المدينة",
+    "companyStreetPlaceholder": "اسم الشارع",
+    "companyZIPPlaceholder": "الرمز البريدي",
+
+
+        "ibanNumber":"رقم الآيبان",
+
           "view_request":"تفاصيل الطلب",
         "view_request":"تفاصيل الطلب",
+
           "startBudget":"بدء نطاق السعر",
           "endBudget":"نهاية نطاق السعر",
 
@@ -772,6 +789,19 @@
       }
     },
     "validationMessages": {
+      "invalidVerificationStatus": "حالة التحقق غير صالحة",
+    "verificationStatusIsRequired": "حقل حالة التحقق مطلوب",
+    "licenseNumberIsRequired": "رقم الترخيص مطلوب",
+    "invalidLicenseNumber": "رقم الترخيص غير صالح",
+    "companyAddressIsRequired": "عنوان الشركة مطلوب",
+    "companyAddressTooLong": "عنوان الشركة طويل جدًا",
+    "companyCityIsRequired": "مدينة الشركة مطلوبة",
+    "companyCityTooLong": "اسم مدينة الشركة طويل جدًا",
+    "companyStreetIsRequired": "شارع الشركة مطلوب",
+    "companyStreetTooLong": "اسم شارع الشركة طويل جدًا",
+    "companyZIPIsRequired": "الرمز البريدي للشركة مطلوب",
+    "invalidZIPCode": "الرمز البريدي غير صالح",
+    "mustAcceptTerms": "يجب قبول الشروط والأحكام",
       "noteIsRequired": "الملاحظات مطلوبة",
       "logout_msg":"هل أنت متأكد أنك تريد تسجيل الخروج؟",
       "changes_not_saved":"لديك تغييرات غير محفوظة. هل أنت متأكد أنك تريد مغادرة هذه الصفحة؟",

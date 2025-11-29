@@ -231,7 +231,7 @@ export default function CreateResponse({
     const { description, expireDuration, totalPrice, servicesIncluded } = data;
 
     const hasHotel = servicesIncluded?.hotel?.data;
-    const selectedRooms = servicesIncluded?.hotel?.rooms || [];
+    const selectedRooms = servicesIncluded?.hotel?.room || [];
 
     if ((offerType === 'hotelOnly' || offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
       toast({

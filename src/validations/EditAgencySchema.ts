@@ -42,10 +42,11 @@ const EditAgencySchema = (v: (key: any) => any) =>
 
     isOnline: Yup.boolean().default(false),
 
-    // 🟢 Newly added fields
-    verificationStatus: Yup.string()
-      .oneOf(['pending', 'verified', 'rejected'], v('validationMessages.invalidVerificationStatus'))
-      .required(v('validationMessages.verificationStatusIsRequired')),
+    // Newly added fields
+    // verificationStatus: Yup.string()
+    // .default("verified")
+    //   .oneOf(['pending', 'verified', 'rejected'], v('validationMessages.invalidVerificationStatus')),
+    //   // .required(v('validationMessages.verificationStatusIsRequired')),
 
     licenseNumber: Yup.string()
       .required(v('validationMessages.licenseNumberIsRequired'))
@@ -67,9 +68,9 @@ const EditAgencySchema = (v: (key: any) => any) =>
       .required(v('validationMessages.companyZIPIsRequired'))
       .matches(/^\d{4,10}$/, v('validationMessages.invalidZIPCode')),
 
-    termsAndConditions: Yup.boolean()
-      .oneOf([true], v('validationMessages.mustAcceptTerms'))
-      .required(v('validationMessages.mustAcceptTerms')),
+    // termsAndConditions: Yup.boolean()
+    // .default(false)
+    //   .oneOf([false], v('validationMessages.mustAcceptTerms'))
   });
 
 export default EditAgencySchema;
