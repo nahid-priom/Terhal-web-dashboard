@@ -112,9 +112,15 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             password: '',
             confirmPassword: '',
             isOnline: false,
+            licenseNumber: "1234567",
+            companyAddress: "alexandria egypt",
+            companyCity: "alexandria",
+            companyStreet: "alexandria egypt",
+            companyZIP: "12345",
         },
-    });
 
+    });
+    console.log({ errors })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
             console.log('Initializing form with user data:', {
@@ -192,6 +198,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
 
     const onSubmit = async (data: any) => {
+        console.log({ data })
         if (!me?.id) {
             toast({
                 variant: 'error',
@@ -217,8 +224,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             ...data,
             avatar: avatarToSend,
             banner: bannerToSend,
-            firstName: '',
-            lastName: '',
+            firstName: data?.agencyName?.split(" ")[0] || "",
+            lastName: data?.agencyName?.split(" ")[0] || '',
         };
 
         // Remove confirmPassword from the data sent to API
@@ -323,8 +330,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 className="size-full rounded-full border border-[#E7E7E7] object-cover"
                             />
                         ) : (
-                            <div className="flex size-full items-center justify-center rounded-full border border-[#E7E7E7] bg-gray-200">
-                                <p className="text-gray-500">{t('common.buttons.click_to_upload_icon')}</p>
+                            <div className="flex size-full items-center  justify-center rounded-full border border-[#E7E7E7] bg-gray-100">
+                                <p className="text-gray-500 text-center">{t('common.buttons.click_to_upload_icon')}</p>
                             </div>
                         )}
                         <input
@@ -355,7 +362,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
 
                     {/* Banner Upload */}
-                    <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+                    <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-100">
                         {bannerImage ? (
                             <Image
                                 src={bannerImage}
@@ -530,50 +537,50 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder="Enter business license number"
                     />
                 </div>
-
-                {/* Compy Address */}
+                {/* Company Address */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company Address</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyAddress")}</Label>
                     <Input
                         {...register("companyAddress")}
                         error={errors.companyAddress}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="Full company address"
+                        placeholder={t("components.table.fields.companyAddressPlaceholder")}
                     />
                 </div>
 
                 {/* Company City */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company City</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyCity")}</Label>
                     <Input
                         {...register("companyCity")}
                         error={errors.companyCity}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="City"
+                        placeholder={t("components.table.fields.companyCityPlaceholder")}
                     />
                 </div>
 
                 {/* Company Street */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company Street</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyStreet")}</Label>
                     <Input
                         {...register("companyStreet")}
                         error={errors.companyStreet}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="Street name"
+                        placeholder={t("components.table.fields.companyStreetPlaceholder")}
                     />
                 </div>
 
                 {/* Company ZIP */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company ZIP</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyZIP")}</Label>
                     <Input
                         {...register("companyZIP")}
                         error={errors.companyZIP}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="ZIP code"
+                        placeholder={t("components.table.fields.companyZIPPlaceholder")}
                     />
                 </div>
+
 
                 {/* Terms and Conditions */}
                 {/* <div className="flex items-center mt-4">
