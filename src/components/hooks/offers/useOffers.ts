@@ -68,7 +68,7 @@ export function useOffers(params: {
   }
 
   return useQuery({
-    queryKey: ['offers', body],
+    queryKey: ['offers', JSON.stringify(params)],
     queryFn: async () => {
       try {
         const res = await offersService.getList(body);

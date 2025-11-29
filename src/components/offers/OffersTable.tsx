@@ -20,7 +20,7 @@ export default function OffersTable({ locale }: { locale: string }) {
     id: '',
   });
 
-  const { data: offersData, isLoading } = useOffers({
+  const { data: offersData, isLoading, refetch } = useOffers({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -29,7 +29,9 @@ export default function OffersTable({ locale }: { locale: string }) {
     id: searchParams.id,
   });
 
-  const columns = useOfferColumns(locale);
+
+  const columns = useOfferColumns(locale, refetch);
+
 
   // =====================================
   // Pagination handlers (memoized)

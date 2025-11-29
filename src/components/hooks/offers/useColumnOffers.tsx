@@ -18,10 +18,10 @@ import { useUpdateOfferFlag } from "@/components/hooks/offers/useUpdateOfferFlag
 import { dateFormatterLocale } from "@/utils/locale-date";
 import { MoreVertical } from "lucide-react";
 
-import { useOffers } from "./useOffers";
+
 import { useConfirmOffer } from "./useConfirmOffer";
 
-export default function useOfferColumns(locale: string) {
+export default function useOfferColumns(locale: string, refetch: () => void) {
   const updateOffer = useUpdateOffer();
   const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
   const [role, setRole] = useState<string>("agency");
@@ -33,10 +33,6 @@ export default function useOfferColumns(locale: string) {
     setRole(storedRole);
   }, []);
 
-  const offersQuery = useOffers({
-    page: 1,
-    take: 10,
-  });
 
   const t = useTranslations("translations");
 
@@ -229,7 +225,7 @@ export default function useOfferColumns(locale: string) {
                           data: { status: newStatus },
                         });
 
-                        offersQuery.refetch();
+                        refetch();
                       } catch (error: any) {
                         console.error(
                           "Error updating offer status:",
@@ -266,7 +262,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await removeTrend(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.remove_trend")}
@@ -278,7 +274,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await setTrend(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.make_trend")}
@@ -291,7 +287,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await removeNewly(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.remove_newly")}
@@ -303,7 +299,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await setNewly(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.make_newly")}
@@ -321,7 +317,7 @@ export default function useOfferColumns(locale: string) {
                               await confirmOffer.mutateAsync(
                                 row.original.id
                               );
-                              offersQuery.refetch();
+                              refetch();
                               const { toast } = await import(
                                 "@/components/hooks/common/use-toast"
                               );
@@ -367,7 +363,6 @@ export default function useOfferColumns(locale: string) {
     [
       locale,
       updateOffer,
-      offersQuery,
       t,
       setTrend,
       setNewly,
