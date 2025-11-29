@@ -283,19 +283,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       },
     },
   });
-  const handleRoomTypeCountChange = (type: string, count: number) => {
-    setSelectedRoomTypes(prev => {
-      const existing = prev.find(r => r.type === type);
-      if (count === 0) {
-        // remove the room type if count = 0
-        return prev.filter(r => r.type !== type);
-      }
-      if (existing) {
-        return prev.map(r => r.type === type ? { ...r, count } : r);
-      }
-      return [...prev, { type, count }];
-    });
-  };
+
   useEffect(() => {
     if (offer) {
       const currentFlights = offer?.servicesIncluded?.flights || [];

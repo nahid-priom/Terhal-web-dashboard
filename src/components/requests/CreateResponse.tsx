@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import type { ICreateOffer } from "@/apis/offers";
@@ -28,7 +28,8 @@ import { Departure, Plus, Return } from "../icons";
 import CustomDatePicker from "@/components/common/dateRangePicker";
 import MultiCheckboxGroup from "../common/MultiCheckboxGroup";
 import { useCategories } from "../hooks/categories/useCategories";
-import { toUTCDate } from "@/utils/date";
+import { dateFormatterUTC, toUTCDate } from "@/utils/date";
+import { useCities } from "../hooks/cities/useCities";
 
 export default function CreateResponse({
   requestId,
@@ -62,8 +63,11 @@ export default function CreateResponse({
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
-  const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const [showLoadMore, setShowLoadMore] = useState(true)
+  // const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
   const hotelSearch = useHotelSearchBooking();
+  const { cities, getCities } = useCities();
+  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   // Pass request info to validation schema context when creating the form
   const form = useForm({
@@ -105,7 +109,7 @@ export default function CreateResponse({
     const { offerType, roundTrip } = request || {};
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRooms = servicesIncluded.hotel?.rooms || [];
+    const hotelRooms = servicesIncluded.hotel?.room || [];
     const flights = servicesIncluded.flights || [];
     const expireDuration = form.getValues('expireDuration');
 
@@ -199,7 +203,7 @@ export default function CreateResponse({
           description: "Please select at least one room for the hotel",
         });
         form.setValue("servicesIncluded.hotel.data", undefined);
-        form.setValue("servicesIncluded.hotel.rooms", []);
+        form.setValue("servicesIncluded.hotel.room", []);
         setSelectedHotel(null);
         return false;
       }
@@ -516,7 +520,8 @@ export default function CreateResponse({
     }
   }, [isReady, request, form]);
 
-  const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
+
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
 
@@ -536,67 +541,58 @@ export default function CreateResponse({
       return [];
     }
 
-    setIsHotelSearchLoading(true);
+
 
     // Get city and country information from request data
     const cityName = request?.to?.label || '';
     const countryName = request?.to?.country?.label || '';
+    // ---- FIXED FINAL SEARCH QUERY ----
+    let finalSearchQuery = "";
 
-    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery && searchQuery.trim()) {
-      // Check if searchQuery already contains city and country format
-      const hasDashFormat = searchQuery.includes(' - ');
-      if (hasDashFormat) {
-        // If it already has the format, use it as is
-        finalSearchQuery = searchQuery.trim();
-      } else {
-        // Check if searchQuery contains city or country names to avoid duplication
-        const searchQueryLower = searchQuery.toLowerCase().trim();
-        const cityNameLower = cityName.toLowerCase();
-        const countryNameLower = countryName.toLowerCase();
+    if (searchQuery && searchQuery.trim().length > 0) {
+      const trimmed = searchQuery.trim();
 
-        // If searchQuery contains city or country names, format it properly
-        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
-          // If it contains city/country but doesn't have proper dashes, format it
-          if (!searchQuery.includes(' - ')) {
-            // Extract hotel name by removing city and country
-            let hotelName = searchQuery.trim();
-            if (searchQueryLower.includes(cityNameLower)) {
-              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
-            }
-            if (searchQueryLower.includes(countryNameLower)) {
-              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
-            }
-            // Clean up extra spaces
-            hotelName = hotelName.replace(/\s+/g, ' ').trim();
 
-            if (hotelName) {
-              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
-            } else {
-              finalSearchQuery = `${cityName} - ${countryName}`;
-            }
-          } else {
-            finalSearchQuery = searchQuery.trim();
-          }
-        } else {
-          // If it's just a hotel name, append it to the city-country format
-          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
-        }
-      }
+      finalSearchQuery = `${trimmed} - ${cityName}`;
+
+
+    } else {
+      // No searchQuery → default format
+      finalSearchQuery = `${cityName} ${countryName}`;
     }
+    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+      finalSearchQuery = 'kuwait'
+    }
+    console.log({ cityName, countryName, finalSearchQuery });
 
-    const payload = {
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
-      searchQuery: finalSearchQuery,
-      page: page || 1,
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
     };
 
-    try {
-      const response = await hotelSearch.mutateAsync(payload);
-      console.log('Search hotels response:', response);
+    const payload = {
+      searchQuery: finalSearchQuery,
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      page,
+      ...(rating && { star_ratings: [ratings[rating]] }),
 
+    };
+
+
+    try {
+      const response = await searchHotels(payload) as any[];
+
+      setSearchedHotels(response);
+
+      if (!response?.length || response.length <= 10) {
+        setShowLoadMore(false);
+      } else {
+        setShowLoadMore(true);
+      }
       // Process and store the response
       let hotelsData = [];
       if (response && typeof response === 'object') {
@@ -611,11 +607,11 @@ export default function CreateResponse({
       }
 
       setSearchedHotels(hotelsData);
-      setIsHotelSearchLoading(false);
+
       return hotelsData;
     } catch (error: any) {
       console.error('Error searching hotels:', error);
-      setIsHotelSearchLoading(false);
+
       // Don't show toast if it's a 404 error
       if (error?.response?.status !== 404) {
         toast({
@@ -637,10 +633,10 @@ export default function CreateResponse({
 
     if (Array.isArray(rooms)) {
       setSelectedRooms(rooms);
-      form.setValue("servicesIncluded.hotel.rooms", rooms);
+      form.setValue("servicesIncluded.hotel.room", rooms);
     } else if (rooms && typeof rooms === "object") {
       setSelectedRooms([rooms]);
-      form.setValue("servicesIncluded.hotel.rooms", [rooms]);
+      form.setValue("servicesIncluded.hotel.room", [rooms]);
     }
   };
 

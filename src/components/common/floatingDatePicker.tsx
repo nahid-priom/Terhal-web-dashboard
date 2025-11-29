@@ -68,7 +68,7 @@ export default function FloatingDatePicker({
         >
           <CalendarIcon />
           {displayDate ? (
-            dateWithMonthFormatterLocale(displayDate, locale)
+            dateWithMonthFormatterLocale(displayDate, locale ?? 'en')
           ) : (
             <span>{t("common.buttons.select_date")}</span>
           )}

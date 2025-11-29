@@ -169,13 +169,11 @@ export function AppSidebar(props: { params: { locale: string } }) {
         confirmButtonText: t("auth.signIn.continue"),
         cancelButtonText: t("common.buttons.cancel"),
       }).then((result) => {
-        /* Read more about isConfirmed, isDenied below */
+        //if modal confirmed
         if (result.isConfirmed) {
-          sessionStorage.clear()
-          localStorage.clear()
-          useAuthStore.getState().setUserId(null);
-          useAuthStore.getState().setPhoneNumber("");
-          queryClient.clear();
+          sessionStorage.removeItem('createOfferForm')
+          sessionStorage.removeItem('uploadedMedia')
+          sessionStorage.removeItem('createOfferExtras')
           router.push(target)
         }
       });

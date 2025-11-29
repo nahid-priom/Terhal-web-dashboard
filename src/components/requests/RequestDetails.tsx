@@ -225,7 +225,7 @@ export default function RequestDetails({
 
       </div>
 
-      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && request?.status !== "responded" && (
+      {request?.status !== "expired" && request?.status !== "closed" && request?.status !== "paid" && (
         <>
 
           {(!responses || responses.length === 0) && role === "agency" && (
@@ -291,7 +291,7 @@ export default function RequestDetails({
                 request?.status !== "expired" &&
                 request?.status !== "closed" &&
                 request?.status !== "paid" && (
-                  request?.status !== "responded" &&
+
                   <div className="flex flex-row flex-wrap items-center justify-center gap-3">
                     <Link
                       href={`/${locale}/panel/requests/${requestId}/response/${response?.id}`}
@@ -348,7 +348,7 @@ export default function RequestDetails({
                       title={t("components.table.fields.start_date")}
                       message={dateWithMonthFormatterLocale(
                         (response?.startDate ??
-                          new Date().toString()) as unknown as Date,
+                          new Date().toString()),
                         locale
                       )}
                     />
@@ -358,7 +358,7 @@ export default function RequestDetails({
                       title={t("components.table.fields.end_date")}
                       message={dateWithMonthFormatterLocale(
                         (response?.endDate ??
-                          new Date().toString()) as unknown as Date,
+                          new Date().toString()),
                         locale
                       )}
                     />
@@ -614,7 +614,7 @@ export default function RequestDetails({
                                   <div className="text-xs font-normal text-[#888888]">
                                     {dateFormatterWithMonthLocale(
                                       (segment?.from?.date ??
-                                        new Date().toString()) as unknown as Date,
+                                        new Date().toString()),
                                       locale
                                     )}
                                   </div>
@@ -632,7 +632,7 @@ export default function RequestDetails({
                                   <div className="text-xs font-normal text-[#888888]">
                                     {dateFormatterWithMonthLocale(
                                       (segment?.to?.date ??
-                                        new Date().toString()) as unknown as Date,
+                                        new Date().toString()),
                                       locale
                                     )}
                                   </div>
