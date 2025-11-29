@@ -181,7 +181,7 @@ export default function HotelSection({
                     <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
                 </div>
 
-                {!selectedHotel || !selectedHotel.rooms?.length ? (
+                {!selectedHotel || !selectedHotel.room?.length ? (
                     <Button type="button" onClick={() => {
                         if (end_date < start_date) {
                             toast({ variant: 'error', description: "Start date must be before end date" });
@@ -205,9 +205,9 @@ export default function HotelSection({
                 )}
             </div>
 
-            {selectedHotel && (selectedHotel.rooms || selectedHotel.room) && (
+            {selectedHotel && (selectedHotel.room) && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.rooms || selectedHotel.room }} />
+                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.room }} />
                 </div>
             )}
 

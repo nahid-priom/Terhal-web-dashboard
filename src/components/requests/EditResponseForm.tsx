@@ -135,6 +135,27 @@ export default function EditResponseForm({
   });
 
   useEffect(() => {
+    console.log({ offerFrom: offer })
+    //  Update city labels
+    if (offer?.from) {
+      getCities('from', '', {
+        ...offer.from,
+        labelFr: offer.from.label,
+        isActive: offer.from?.isActive ?? true,
+      });
+      const fromCityLabel =
+        locale === 'ar' ? offer.from.labelAr : offer.from.label;
+      const fromCountryLabel =
+        locale === 'ar'
+          ? offer.from.country?.labelAr
+          : offer.from.country?.label;
+      setFromCityLabel(`${fromCityLabel} ${fromCountryLabel}`);
+    }
+    console.log({ fromCityLabel })
+  }, [offer])
+
+
+  useEffect(() => {
     if (offer) {
       // Initialize selected flights from offer data
       const flights = offer?.servicesIncluded?.flights || [];
@@ -567,7 +588,6 @@ export default function EditResponseForm({
     try {
       const response = await searchHotels(payload) as any[];
 
-      setSearchedHotels(response);
 
       if (!response?.length || response.length <= 10) {
         setShowLoadMore(false);
@@ -588,7 +608,7 @@ export default function EditResponseForm({
       }
 
       setSearchedHotels(hotelsData);
-
+      console.log({ hotelsData })
       return hotelsData;
     } catch (error: any) {
       console.error('Error searching hotels:', error);
@@ -603,6 +623,8 @@ export default function EditResponseForm({
       return [];
     }
   };
+
+
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
@@ -615,7 +637,7 @@ export default function EditResponseForm({
 
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+    if (Array.isArray(hotel.room) && hotel.room.length > 0) {
       form.setValue('servicesIncluded.hotel.room', hotel.room);
 
 
@@ -745,7 +767,7 @@ export default function EditResponseForm({
         flights: servicesIncluded?.flights?.map((f: any) => f.id),
         hotel: {
           ...servicesIncluded.hotel,
-          room: data?.servicesIncluded?.hotel?.rooms
+          room: servicesIncluded?.hotel?.room
         }
       };
 
@@ -830,7 +852,7 @@ export default function EditResponseForm({
                     locale={locale}
                     startDate={new Date(offer?.startDate || "")}
                     endDate={new Date(offer?.endDate || "")}
-                    fromCity={offer?.from?.label}
+                    fromCity={fromCityLabel}
                     toCity={offer?.to?.label}
                   />
                 </div>
