@@ -87,7 +87,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
         setSelectedHotel(null);
-        console.log({ rating })
+
         setHasSearched(true)
         setPage(1);
         if (handleSearch) {
@@ -447,7 +447,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     }, [searchQuery])
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
-        // console.log({ hotels })
+        console.log({ hotels })
+        console.log({ allHotels })
         let list = handleSearch ? allHotels : hotels;
 
         if (!handleSearch) {
@@ -475,7 +476,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     if (!isOpen) {
         return null;
     }
-
+    console.log({ showSearchInput, hasSearched, showRatingInput, filteredHotels })
     return (
         <div className="fixed inset-0 z-50 flex">
             {/* Overlay */}
@@ -734,7 +735,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
 
                             {/* Initial Show Hotels button */}
-                            {((!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels?.length) || !filteredHotels?.length) && (
+                            {(!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels?.length) && (
                                 <div className="mb-4">
                                     <Button
                                         type="button"
