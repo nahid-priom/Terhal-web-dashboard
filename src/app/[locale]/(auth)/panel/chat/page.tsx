@@ -825,9 +825,9 @@ export default function ChatPage(props: ChatPageProps) {
                             .map((part: string, i: number) => {
                               // Check if this part contains OFFER_CARD
                               const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
-
                               if (offerMatch) {
                                 const id = offerMatch[1];
+                                const realId = id ?? "";
 
                                 return (
                                   <>
@@ -841,6 +841,11 @@ export default function ChatPage(props: ChatPageProps) {
                                     <span
                                       key={i}
                                       title={`${id}`}
+                                      data-real-id={realId}
+                                      onCopy={(e) => {
+                                        e.preventDefault();
+                                        navigator.clipboard.writeText(realId);
+                                      }}
                                       onClick={(e) => router.push(`/${locale}/panel/requests/${e.currentTarget.title}`)}
                                       className="text-blue-600  cursor-pointer hover:text-blue-800"
                                     >
