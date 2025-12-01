@@ -27,6 +27,7 @@ import {
   SendMessage,
 } from "@/components/icons";
 import useSocketStore from "@/store/useSocketStore";
+import { useRouter } from "next/navigation";
 
 interface ChatPageProps {
   params: Promise<{ locale: string }>;
@@ -35,7 +36,7 @@ interface ChatPageProps {
 
 export default function ChatPage(props: ChatPageProps) {
   const searchParams = use(props.searchParams);
-
+  const router = useRouter()
   const {
     agencyId
   } = searchParams;
@@ -61,6 +62,7 @@ export default function ChatPage(props: ChatPageProps) {
     setDeleteGroupHandler,
     setUserStatusChangedHandler,
   } = useSocketStore(); // Get store functions
+
   const [userStatus, setUserStatus] = useState<Record<string, boolean>>({});
   const [mediaFiles, setMediaFiles] = useState<
     { id: string; filePath: string; mimeType: string }[]
@@ -527,6 +529,8 @@ export default function ChatPage(props: ChatPageProps) {
     refetchConversations().finally(() => setIsFiltering(false)); // Stop loading when done
   }, [status, refetchConversations]);
 
+  console.log({ allMessages })
+
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
       {/* ---------------------- Left Column: Conversation List ---------------------- */}
@@ -646,14 +650,14 @@ export default function ChatPage(props: ChatPageProps) {
                       (() => {
                         // Check if first member is a user
                         if (message?.members[0]?.role === "user") {
-                          return message?.members[0]?.avatar;
+                          return message?.members[0]?.avatar ? message?.members[0]?.avatar?.filePath : "";
                         }
                         // If first member is not a user, check the second member
                         else if (message?.members[1]?.role === "user") {
-                          return message?.members[1]?.avatar;
+                          return message?.members[0]?.avatar ? message?.members[1]?.avatar?.filePath : "";
                         }
                         // Fallback to the second member if no user role found
-                        return message?.members[1]?.avatar;
+                        return message?.members[0]?.avatar ? message?.members[1]?.avatar?.filePath : "";
                       })()
                     }
                     status={
@@ -709,14 +713,14 @@ export default function ChatPage(props: ChatPageProps) {
                     (() => {
                       // Check if first member is a user
                       if (members[0]?.role === "user") {
-                        return members[0]?.avatar;
+                        return members[0]?.avatar?.filePath;
                       }
                       // If first member is not a user, check the second member
                       else if (members[1]?.role === "user") {
-                        return members[1]?.avatar;
+                        return members[1]?.avatar?.filePath;
                       }
                       // Fallback to the second member if no user role found
-                      return members[1]?.avatar;
+                      return members[1]?.avatar?.filePath;
                     })()
                   }
                   alt="avatar"
@@ -761,6 +765,20 @@ export default function ChatPage(props: ChatPageProps) {
                 </div>
               )}
               {allMessages.map((message, index) => {
+                // Detect OFFER_CARD:<id> inside message
+
+                const offerMatch = typeof message?.content == 'string' ? message?.content?.match(/OFFER_CARD:([A-Za-z0-9]+)/) : false;
+                const offerId = offerMatch ? offerMatch[1] : null;
+
+                // Handle click : redirect to request Id
+                const handleClick = () => {
+                  if (offerId) {
+                    router.push(`/${locale}/panel/requests/${offerId}`);
+                    return;
+                  }
+
+
+                };
                 const messageDate = moment(message.createdAt).format(
                   "YYYY-MM-DD"
                 );
@@ -801,14 +819,46 @@ export default function ChatPage(props: ChatPageProps) {
                         )}
 
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/<br\/>/g, "\n").split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
-                            if (part.startsWith('**') && part.endsWith('**')) {
-                              // Remove the asterisks and make the text bold
-                              return <strong key={index}>{part.slice(2, -2)}</strong>;
-                            }
-                            return part;
-                          })}
+                          {message?.content
+                            ?.replace(/<br\/>/g, "\n")
+                            .split(/(\*\*.*?\*\*)/)
+                            .map((part: string, i: number) => {
+                              // Check if this part contains OFFER_CARD
+                              const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+
+                              if (offerMatch) {
+                                const id = offerMatch[1];
+
+                                return (
+                                  <>
+
+                                    <span
+                                      key={i}
+
+                                    >
+                                      Request ID:
+                                    </span>
+                                    <span
+                                      key={i}
+                                      title={`${id}`}
+                                      onClick={(e) => router.push(`/${locale}/panel/requests/${e.currentTarget.title}`)}
+                                      className="text-blue-600  cursor-pointer hover:text-blue-800"
+                                    >
+                                      {` ${id?.slice(15).toUpperCase()}`}
+                                    </span>
+                                  </>
+                                );
+                              }
+
+                              // Bold text detection
+                              if (part.startsWith("**") && part.endsWith("**")) {
+                                return <strong key={i}>{part.slice(2, -2)}</strong>;
+                              }
+
+                              return <span key={i}>{part}</span>;
+                            })}
                         </div>
+
 
 
                         {message.mediaFiles?.length > 0 && (
