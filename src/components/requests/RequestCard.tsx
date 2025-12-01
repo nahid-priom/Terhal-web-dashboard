@@ -17,7 +17,7 @@ export default function RequestCard({
     <div className="flex flex-col items-center rounded-xl bg-[#F9FAFB] px-5 py-3 lg:flex-row">
       <div className=" flex w-full gap-4 lg:w-[30%]">
         <Image
-          src={data?.user?.avatar?.filePath || "/images/no-image-placeholder.jpg"}
+          src={(!data?.user?.avatar || !data?.user?.avatar?.filePath) ? "/images/no-image-placeholder.jpg" : data?.user?.avatar?.filePath}
           alt="upload"
           height={100}
           width={100}

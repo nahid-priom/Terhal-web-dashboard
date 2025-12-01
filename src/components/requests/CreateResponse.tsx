@@ -716,7 +716,8 @@ export default function CreateResponse({
                   </>
                 )}
               </div>
-              <div className='my-4  pb-4 '>
+              {/* category selection */}
+              {/* <div className='my-4  pb-4 '>
                 <div
                   className="text-base font-medium leading-6 text-[#1A1A1E]"
                 >
@@ -736,7 +737,7 @@ export default function CreateResponse({
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
               {/* status of the offer refundable or non-refundable */}
               <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
                 <div>

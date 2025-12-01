@@ -42,13 +42,26 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
         {
           accessorKey: "id",
           header: "ID",
-          cell: ({ row }) => (
-            <span className="font-normal text-sm text-gray-600">
-              {row.original.id}
-            </span>
-          ),
+          cell: ({ row }) => {
+            const realId = row.original.id;
+            const shortId = realId?.slice(15).toUpperCase();
+
+            return (
+              <span
+                className="font-normal text-sm text-gray-600 select-text"
+                data-real-id={realId}
+                onCopy={(e) => {
+                  e.preventDefault();
+                  navigator.clipboard.writeText(realId);
+                }}
+              >
+                {shortId}
+              </span>
+            );
+          },
           enableSorting: false,
         },
+
         {
           accessorKey: "name",
           header: t("components.table.fields.offer_name"),
