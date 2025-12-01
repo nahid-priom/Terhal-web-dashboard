@@ -138,8 +138,13 @@ function RequestCard({
           {/* Left Section - Request Info */}
           <div className="flex items-center gap-3 flex-1">
             <div className="w-[120px]">
-              <h3 className="text-sm font-semibold text-[#344054] en-medium  break-words">
-                {request.requestId || request.id}
+              <h3 className="text-sm font-semibold text-[#344054] en-medium  break-words"
+                data-real-id={request.requestId || request.id} onCopy={(e) => {
+                  e.preventDefault(); // Stop default copying
+                  const realId = e.currentTarget.dataset.realId;
+                  if (realId) navigator.clipboard.writeText(realId);
+                }}>
+                {request.requestId?.slice(15).toUpperCase() || request.id?.slice(15).toUpperCase()}
               </h3>
               <p className="text-xs text-[#667085]">
                 {request.user.firstName} {request.user.lastName}
@@ -287,12 +292,12 @@ function RequestCard({
             </div>
           </div>
         </div>
-      </div>
+      </div >
 
       {/* Mobile/Tablet Layout - Full Cards */}
-      <div className="xl:hidden bg-white rounded-lg border border-[#D0D5DD] p-6 shadow-sm hover:shadow-md transition-shadow">
+      < div className="xl:hidden bg-white rounded-lg border border-[#D0D5DD] p-6 shadow-sm hover:shadow-md transition-shadow" >
         {/* Header with Request ID and Status */}
-        <div className="flex justify-between items-start mb-4">
+        <div className="flex justify-between items-start mb-4" >
           <div>
             <h3 className="text-lg font-semibold text-[#344054] en-medium">
               {request.requestId || request.id}
@@ -302,10 +307,10 @@ function RequestCard({
             </p>
           </div>
           {getStatusBadge(request.status)}
-        </div>
+        </div >
 
         {/* Destination */}
-        <div className="mb-4">
+        <div className="mb-4" >
           <h4 className="text-sm font-medium text-[#344054] mb-2">
             {t("components.table.fields.destination")}
           </h4>
@@ -324,10 +329,10 @@ function RequestCard({
               {locale === "ar" ? request.to?.labelAr : request.to?.label}
             </span>
           </div>
-        </div>
+        </div >
 
         {/* Package Type and Travelers */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="grid grid-cols-2 gap-4 mb-4" >
           <div>
             <h4 className="text-sm font-medium text-[#344054] mb-1">
               {t("components.table.fields.package_type")}
@@ -356,10 +361,10 @@ function RequestCard({
               )}
             </div>
           </div>
-        </div>
+        </div >
 
         {/* Dates */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="grid grid-cols-2 gap-4 mb-4" >
           <div>
             <h4 className="text-sm font-medium text-[#344054] mb-1">
               {t("components.table.fields.start_date")}
@@ -376,10 +381,10 @@ function RequestCard({
               {request.endDate ? dateTimeFormatterLocale(new Date(request.endDate), locale) : "-"}
             </p>
           </div>
-        </div>
+        </div >
 
         {/* Expire Date and Countdown */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="grid grid-cols-2 gap-4 mb-4" >
           <div>
             <h4 className="text-sm font-medium text-[#344054] mb-1">
               {t("components.table.fields.expireDate")}
@@ -399,10 +404,10 @@ function RequestCard({
               />
             </p>
           </div>
-        </div>
+        </div >
 
         {/* Responses */}
-        <div className="mb-4">
+        <div className="mb-4" >
           <h4 className="text-sm font-medium text-[#344054] mb-1">
             {t("components.table.fields.responses")}
           </h4>
@@ -419,11 +424,11 @@ function RequestCard({
                 : t("components.table.fields.no")}
             </p>
           </div>
-        </div>
+        </div >
 
 
         {/* Actions */}
-        <div className="flex justify-end gap-2 pt-4 border-t border-[#D0D5DD]">
+        <div className="flex justify-end gap-2 pt-4 border-t border-[#D0D5DD]" >
           <Link href={`/${locale}/panel/requests/${request.id}`}>
             <Button
               variant="outline"
@@ -435,8 +440,8 @@ function RequestCard({
             </Button>
           </Link>
 
-        </div>
-      </div>
+        </div >
+      </div >
     </>
   );
 }

@@ -1,3 +1,6 @@
+import { useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
+
 interface MessageProps {
   avatarClass?: string;
   sender?: string;
@@ -12,7 +15,7 @@ interface MessageProps {
 }
 
 export default function Message({
-  avatarClass = 'size-14 rounded-full bg-yellow-500',
+  avatarClass = 'size-14 rounded-full',
   sender = '',
   message = '',
   timestamp = '',
@@ -23,6 +26,11 @@ export default function Message({
   isActive,
   role,
 }: MessageProps) {
+  const router = useRouter();
+  const locale = useLocale();
+
+
+
   return (
     <div
       className={`flex w-full items-start justify-between border-b border-[#E4E7EC] px-2 py-3 hover:cursor-pointer
@@ -32,7 +40,11 @@ export default function Message({
       <div className="flex w-3/5 items-start gap-2 space-x-2">
         <div className="relative">
           <div className={avatarClass}>
-            <img src={avatar} className="size-full rounded-full" />
+            <img
+              src={(!avatar || !avatar.length) ? "/images/no-image-placeholder.jpg" : avatar}
+              className="size-full rounded-full"
+            />
+
           </div>
           {role !== 'admin' && (
             <div
