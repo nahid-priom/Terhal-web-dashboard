@@ -153,7 +153,7 @@ export default function EditResponseForm({
         // For initial render, set selectedHotel directly from offer data
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded?.hotel?.room || offer.servicesIncluded.hotel.rooms
+          rooms: offer.servicesIncluded?.hotel?.room || offer.servicesIncluded.hotel.rooms
         });
       }
 
@@ -312,7 +312,7 @@ export default function EditResponseForm({
     if (!selectedFlight) {
       return;
     }
-
+    console.log({ selectedFlight })
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
     // Update only the selected flight type (departure or return)

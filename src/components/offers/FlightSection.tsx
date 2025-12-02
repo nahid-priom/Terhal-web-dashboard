@@ -69,6 +69,7 @@ export default function FlightSection({
         flightLoading={flightLoading}
         handleSearch={handleSearch}
         onFlightSelect={(flight, classess, luggageCount) => {
+          console.log({ flight })
           // Add class, luggage, and pieces information to the flight object if not already present
           const updatedFlight = {
             ...flight,
