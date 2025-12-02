@@ -606,6 +606,7 @@ export default function EditResponseForm({
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
+
     form.setValue('servicesIncluded.hotel', {
       data: undefined,
       rooms: [],

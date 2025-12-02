@@ -146,7 +146,7 @@ export default function HotelSection({
                 ...selectedHotel,
                 rooms,
             };
-            console.log({ updatedHotel })
+
 
             onHotelSelect(updatedHotel);
             setIsOpen(false)
@@ -184,7 +184,7 @@ export default function HotelSection({
                     <div className="text-2xl font-semibold text-[#497D83]">{title}</div>
                 </div>
 
-                {!selectedHotel || !selectedHotel.room?.length ? (
+                {!selectedHotel || !selectedHotel.rooms?.length ? (
                     <Button type="button" onClick={() => {
                         if (start_date && end_date && end_date < start_date) {
                             toast({ variant: 'error', description: "Start date must be before end date" });
@@ -208,9 +208,9 @@ export default function HotelSection({
                 )}
             </div>
 
-            {selectedHotel && (selectedHotel.room) && (
+            {selectedHotel && (selectedHotel.rooms) && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.room }} />
+                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.rooms }} />
                 </div>
             )}
 
