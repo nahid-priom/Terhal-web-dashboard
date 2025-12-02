@@ -109,7 +109,7 @@ export default function CreateResponse({
     const { offerType, roundTrip } = request || {};
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRooms = servicesIncluded.hotel?.room || [];
+    const hotelRooms = servicesIncluded.hotel?.rooms || [];
     const flights = servicesIncluded.flights || [];
     const expireDuration = form.getValues('expireDuration');
 
@@ -203,7 +203,7 @@ export default function CreateResponse({
           description: "Please select at least one room for the hotel",
         });
         form.setValue("servicesIncluded.hotel.data", undefined);
-        form.setValue("servicesIncluded.hotel.room", []);
+        form.setValue("servicesIncluded.hotel.rooms", []);
         setSelectedHotel(null);
         return false;
       }
@@ -633,10 +633,10 @@ export default function CreateResponse({
 
     if (Array.isArray(rooms)) {
       setSelectedRooms(rooms);
-      form.setValue("servicesIncluded.hotel.room", rooms);
+      form.setValue("servicesIncluded.hotel.rooms", rooms);
     } else if (rooms && typeof rooms === "object") {
       setSelectedRooms([rooms]);
-      form.setValue("servicesIncluded.hotel.room", [rooms]);
+      form.setValue("servicesIncluded.hotel.rooms", [rooms]);
     }
   };
 

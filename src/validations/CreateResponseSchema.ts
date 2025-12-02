@@ -49,7 +49,7 @@ const CreateResponseSchema = (v: any) =>
         otherwise: (schema) => schema.optional(),
       }),
       
-      room: Yup.array()
+      rooms: Yup.array()
         .of(
           Yup.object()
         )
