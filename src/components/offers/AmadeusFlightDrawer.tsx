@@ -16,7 +16,7 @@ interface DrawerProps {
   flights: any[];
   flightLoading: boolean;
   handleSearch?: () => void;
-  onFlightSelect: (flight: any, classess: string, luggageCount: number) => void;
+  onFlightSelect: (flight: any, classess: string, luggageCount: number, pieces?: number) => void;
   initialClass?: string;
   initialLuggage?: number;
   initialSelectedFlight?: any;
@@ -40,7 +40,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
-  const [pieces, setPieces] = useState<number | null>(0);
+  const [pieces, setPieces] = useState<number>(0);
   const [refresh, setRefresh] = useState(false);
 
   const t = useTranslations('translations');
@@ -57,7 +57,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
   useEffect(() => {
     console.log({ selectedFlight })
-  }, [refresh])
+  }, [refresh, selectedFlight])
 
   // Clear selected flight when drawer is closed
   useEffect(() => {
@@ -82,7 +82,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     }
   }, [selectedFlight]);
 
-  const handleSave = () => {
+  const handleSave = (pieces?: number) => {
+    console.log({ selectedFlight })
     if (selectedFlight) {
       // Use segment's luggageKG if no luggage count is set
       const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
@@ -93,7 +94,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         luggage: finalLuggageCount,
         pieces: typeof pieces === 'number' ? pieces : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
       };
-      onFlightSelect(flightWithDetails, classess, finalLuggageCount);
+      onFlightSelect(flightWithDetails, classess, finalLuggageCount, pieces);
       setLuggageCount(null); // Reset luggage count to null after saving
       setPieces(0); // Reset pieces to default value of 1 after saving
       onClose(false); // Close the drawer
@@ -269,7 +270,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     value={pieces?.toString() ?? ''}
                     onChange={(e) => {
                       const value = parseInt(e.target.value);
-                      setPieces(isNaN(value) ? null : value);
+                      setPieces(isNaN(value) ? 0 : value);
                     }}
                     className="h-14 rtl:font-['GOTHAM']"
                   />
@@ -280,7 +281,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 type="button"
                 className="w-full"
                 size="xl"
-                onClick={handleSave}
+                onClick={() => handleSave(pieces)}
               >
                 {t('common.buttons.save')}
               </Button>
