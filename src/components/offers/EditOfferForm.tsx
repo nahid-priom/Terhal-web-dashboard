@@ -453,6 +453,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             ? offer.from.country?.labelAr
             : offer.from.country?.label;
         setFromCityLabel(`${fromCityLabel} ${fromCountryLabel}`);
+        sessionStorage.setItem('from_city', `${fromCityLabel} ${fromCountryLabel}`)
       }
 
       if (offer.to) {
@@ -466,6 +467,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         const toCountryLabel =
           locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
         setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
+        sessionStorage.setItem('to_city', `${toCityLabel} ${toCountryLabel}`)
       }
 
       //  Load images
@@ -1132,17 +1134,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       ...servicesIncluded,
       flights: flightIds,
     };
-    //submit the room types and count available in the offer
-    // Build availableRoomTypes (array of strings) and roomAvailability (object)
-    // const availableRoomTypes = selectedRoomTypes.map(room => room.type);
-    // const roomAvailability = selectedRoomTypes.reduce((acc: Record<string, number>, room) => {
-    //   acc[room.type] = room.count;
-    //   return acc;
-    // }, {});
 
-    // Assign both values safely
-    // data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
-    // data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room
     if (uploadedMedia?.filter(Item => Item.type == 'image').length > 0) {
 
@@ -1185,7 +1177,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       ...rest,
     };
     await updateOffer({ id: offer?.id, data: payload });
-
+    sessionStorage.removeItem('from_city')
+    sessionStorage.removeItem('to_city')
     router.push(`/${locale}/panel/offers/${offerId}`);
   };
 
