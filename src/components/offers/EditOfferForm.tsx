@@ -453,6 +453,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             ? offer.from.country?.labelAr
             : offer.from.country?.label;
         setFromCityLabel(`${fromCityLabel} ${fromCountryLabel}`);
+        sessionStorage.setItem('from_city', `${fromCityLabel} ${fromCountryLabel}`)
       }
 
       if (offer.to) {
@@ -466,6 +467,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         const toCountryLabel =
           locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
         setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
+        sessionStorage.setItem('to_city', `${toCityLabel} ${toCountryLabel}`)
       }
 
       //  Load images
@@ -1178,7 +1180,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       ...rest,
     };
     await updateOffer({ id: offer?.id, data: payload });
-
+    sessionStorage.removeItem('from_city')
+    sessionStorage.removeItem('to_city')
     router.push(`/${locale}/panel/offers/${offerId}`);
   };
 
