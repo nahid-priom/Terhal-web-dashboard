@@ -1,8 +1,11 @@
 import { Button } from '@/components/common/button';
+import { Dialog, DialogContent, DialogPortal } from '@/components/common/dialog';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import React, { useState } from 'react';
 import ReactStars from 'react-stars';
+import ImagePreview from './ImagePreview';
 
 const convertStarRatingToNumber = (starRating: string): number => {
   switch (starRating) {
@@ -27,6 +30,13 @@ export default function HotelCard({
 
   const images = data?.data?.images || [];
   const displayedImages = showAllImages ? images : images.slice(0, 3);
+  const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
+
+
+  const handleCardClick = (img: any) => {
+    setSelectedMedia(img);
+
+  };
 
   const toggleImages = () => setShowAllImages(!showAllImages);
 
@@ -50,6 +60,10 @@ export default function HotelCard({
 
   const hasLocationData = addressStr || cityName || countryName;
   const t = useTranslations('translations');
+  const closeModal = () => {
+    setSelectedMedia(null);
+
+  };
 
   return (
     <div className="rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
@@ -123,7 +137,9 @@ export default function HotelCard({
           </div>
           <div className="grid grid-cols-3 gap-2">
             {displayedImages.map((image: string, index: number) => (
-              <div key={`image-${index}`} className="h-32 overflow-hidden rounded-lg">
+              <div key={`image-${index}`} className="h-32 overflow-hidden rounded-lg" onClick={() => {
+                handleCardClick(image)
+              }}>
                 <img
                   className="h-full w-full object-cover"
                   src={image}
@@ -144,6 +160,7 @@ export default function HotelCard({
                 : `${t('components.table.fields.show_more')} (${images.length - 3})`}
             </Button>
           )}
+
         </div>
       )}
 
@@ -176,6 +193,9 @@ export default function HotelCard({
                 <div className="font-medium text-[#353535] text-sm mb-1">
                   {room.roomName || t('components.table.fields.room')}
                 </div>
+                {room.roomSize && <div className="font-medium text-[#353535] text-sm mb-1 bg-gray-200 rounded-md w-fit py-2 px-4">
+                  {room.roomSize}
+                </div>}
 
                 {room.description && (
                   <div className="text-xs text-gray-600 mb-2">{room.description}</div>
@@ -249,10 +269,12 @@ export default function HotelCard({
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       {displayedRoomPhotos.map((p: any, i: number) => (
-                        <div key={`photo-${i}`} className="h-24 overflow-hidden rounded-lg">
+                        <div key={`photo-${i}`} className="h-24 overflow-hidden rounded-lg"
+                          onClick={() => handleCardClick(p.urlOriginal || p.url || '/images/image-not-available.png')}
+                        >
                           <img
                             className="h-full w-full object-cover"
-                            src={p.urlOriginal || p.url || '/images/placeholder-room.jpg'}
+                            src={p.urlOriginal || p.url || '/images/image-not-available.png'}
                             alt={`Room ${room.roomName || ''} - ${i + 1}`}
                           />
                         </div>
@@ -274,6 +296,7 @@ export default function HotelCard({
               </div>
             );
           })}
+          <ImagePreview selectedMedia={selectedMedia} closeModal={closeModal} />
         </div>
       )}
     </div>

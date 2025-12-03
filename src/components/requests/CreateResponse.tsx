@@ -231,7 +231,7 @@ export default function CreateResponse({
     const { description, expireDuration, totalPrice, servicesIncluded } = data;
 
     const hasHotel = servicesIncluded?.hotel?.data;
-    const selectedRooms = servicesIncluded?.hotel?.room || [];
+    const selectedRooms = servicesIncluded?.hotel?.rooms || [];
 
     if ((offerType === 'hotelOnly' || offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
       toast({
@@ -328,7 +328,7 @@ export default function CreateResponse({
     }
   };
 
-  const handleFlightSelection = (selectedFlight: any, flightType: string) => {
+  const handleFlightSelection = (selectedFlight: any, flightType: string, pieces?: number) => {
     if (!selectedFlight) {
       return;
     }
@@ -339,8 +339,8 @@ export default function CreateResponse({
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
         luggageKG: selectedFlight.luggage || 0,
-        pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
-          ? selectedFlight.pieces
+        pieces: (typeof pieces === 'number' && pieces > 0)
+          ? pieces
           : (segment?.pieces || 0),
         from: {
           airport: segment?.from?.airport?.id || null,
@@ -878,8 +878,8 @@ export default function CreateResponse({
                           flights={amadeusFlights}
                           flightLoading={flightLoading}
                           handleSearch={departureAmadeusSearch}
-                          onFlightSelect={(flight, classType, luggageCount) =>
-                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "departure")
+                          onSaveFlight={(flight, classType, luggageCount, pieces) =>
+                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount, pieces }, "departure")
                           }
                         />
                       </div>
@@ -931,7 +931,7 @@ export default function CreateResponse({
                             flights={amadeusReturnFlights}
                             flightLoading={returnFlightLoading}
                             handleSearch={returnAmadeusSearch}
-                            onFlightSelect={(flight, classType, luggageCount) =>
+                            onSaveFlight={(flight, classType, luggageCount) =>
                               handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "inbound")
                             }
                           />
