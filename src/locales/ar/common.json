@@ -789,7 +789,9 @@
       }
     },
     "validationMessages": {
-      "invalidVerificationStatus": "حالة التحقق غير صالحة",
+    "iban_required":"مطلوب إدخال رقم الآيبان",
+    "no_spaces_allowed":"لا يُسمح بوجود مسافات",
+    "invalidVerificationStatus": "حالة التحقق غير صالحة",
     "verificationStatusIsRequired": "حقل حالة التحقق مطلوب",
     "licenseNumberIsRequired": "رقم الترخيص مطلوب",
     "invalidLicenseNumber": "رقم الترخيص غير صالح",

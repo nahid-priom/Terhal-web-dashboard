@@ -9,21 +9,23 @@ import RequestsTable from "@/components/requests/RequestsTable";
 const Header = ({
   onChangeStatus,
   role,
+  status
 }: {
   onChangeStatus: () => void;
   role: string;
+  status: string;
 }) => {
   const t = useTranslations('translations');
 
   return (
     <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
       <p className="text-xl font-medium">{t('pages.request.title')}</p>
-      {role !== "admin" && (
+      {role !== "admin" && status && (
         <button
           className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
           onClick={onChangeStatus}
         >
-          {t('common.buttons.change_to_offline')}
+          {status == 'online' ? t('common.buttons.change_to_offline') : t('common.buttons.change_to_online')}
         </button>
       )}
     </div>
@@ -90,6 +92,7 @@ export default function RequestsListPage(
         <Header
           onChangeStatus={() => handleStatusChange(false)}
           role={me?.role || ""}
+          status={me?.status ?? ''}
         />
         <div className="w-full">
           <RequestsTable locale={locale} />
