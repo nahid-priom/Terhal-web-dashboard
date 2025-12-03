@@ -40,7 +40,6 @@ export default function FloatingDatePicker({
   useEffect(() => {
     setDisplayDate(date);
   }, [date]);
-  console.log({ minDate })
 
   function onChange(selectedDate?: Date) {
 

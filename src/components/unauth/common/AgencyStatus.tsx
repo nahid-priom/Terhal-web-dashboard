@@ -20,9 +20,9 @@ export default function AgencyStatus({
     };
 
     return (
-        <div className={`my-2 flex items-center justify-between w-full max-w-[150px] ${className}`}>
+        <div className={`my-2 flex items-center justify-between w-full max-w-[150px] gap-2 ${className}`}>
             <span
-                className={`text-sm font-medium ${isOnline ? "text-green-700" : "text-red-700"
+                className={`text-lg font-medium py-1 px-4 rounded-md ${isOnline ? "text-primary-400 bg-primary-200/60 " : "text-red-500 bg-red-300/30"
                     }`}
             >
                 {isOnline ? "Online" : "Offline"}
@@ -32,7 +32,7 @@ export default function AgencyStatus({
             <button
                 onClick={toggleStatus}
                 type="button"
-                className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${isOnline ? "bg-green-500" : "bg-gray-300"
+                className={`relative inline-flex h-6 py-2 w-10 items-center rounded-full transition-colors ${isOnline ? "bg-primary-400" : "bg-gray-300"
                     }`}
             >
                 <span
