@@ -72,7 +72,7 @@ export default function CreateResponse({
   // Pass request info to validation schema context when creating the form
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema(t)),
-    mode: "onBlur",
+    mode: "onSubmit",
     defaultValues: {},
     context: {
       $requestInfo: {
