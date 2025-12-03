@@ -306,9 +306,21 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             >
 
                 <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-                    <div className="text-lg font-semibold">{t('pages.agency.agency_profile')}</div>
 
+                    <div className="flex gap-3 items-center">
+                        <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
+                        <AgencyStatus
+                            defaultOnline={userData?.isOnline}
+                            onChange={(val) => {
+                                // update local state or trigger mutation
+                                setValue('isOnline', val ?? false)
+
+                            }}
+                        />
+
+                    </div>
                     <div className="flex gap-3">
+
                         <Button
                             type="submit"
                             disabled={isUploading || updateProfileMutation.isPending}
@@ -322,6 +334,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 t('common.buttons.save')
                             )}
                         </Button>
+                        {/* Online/Offline switch */}
+
                     </div>
                 </div>
 
@@ -432,15 +446,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             className="rtl:font-['GOTHAM']"
                         />
                     </div>
-                    {/* Online/Offline switch */}
-                    <AgencyStatus
-                        defaultOnline={userData?.isOnline}
-                        onChange={(val) => {
-                            // update local state or trigger mutation
-                            setValue('isOnline', val ?? false)
 
-                        }}
-                    />
                     <div className="mb-4">
                         <Label className="ml-0 text-sm font-medium text-[#344054]">
                             {t("components.table.fields.phoneNumber")}
