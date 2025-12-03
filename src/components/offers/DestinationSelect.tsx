@@ -174,7 +174,7 @@ export default function DestinationSelect({
 
                   // reload full list so dropdown does not show old filtered list
                   if (getCities) {
-                    getCities("");
+                    getCities(name === "toCode" ? "to" : "from");
                   }
                 }}
 

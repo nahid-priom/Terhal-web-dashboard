@@ -867,6 +867,8 @@ export default function CreateOfferForm(props: any) {
       sessionStorage.removeItem('createOfferForm')
       sessionStorage.removeItem('uploadedMedia')
       sessionStorage.removeItem('cityLabels')
+      sessionStorage.removeItem('from_city')
+      sessionStorage.removeItem('to_city')
       router.push(`/${locale}/panel/offers`);
     } catch (error: any) {
       console.error(' Error creating offer:', error);
