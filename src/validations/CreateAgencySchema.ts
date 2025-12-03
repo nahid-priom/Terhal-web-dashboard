@@ -9,7 +9,7 @@ const CreateAgencySchema = (v: (key: any) => any) =>
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
       .optional(),
-    ibanNumber: Yup.string().required(v("validations.iban_required")).test("no-spaces", v("validations.no_spaces_allowed"), (value) => value ? !/\s/.test(value) : true),
+    ibanNumber: Yup.string().required(v("validationMessages.iban_required")).test("no-spaces", v("validationMessages.no_spaces_allowed"), (value) => value ? !/\s/.test(value) : true),
   
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),
     role: Yup.string().default('agency'),
