@@ -21,6 +21,7 @@ import AgencyStatus from '../unauth/common/AgencyStatus';
 import { Checkbox } from '../common/checkbox';
 import Link from 'next/link';
 import { Input } from '../common/input';
+import { Eye, EyeClosed, LucideEyeOff } from 'lucide-react';
 
 interface EditProfileFormProps {
     locale: string;
@@ -43,6 +44,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
     const initialLoadRef = useRef(false);
     const t = useTranslations('translations');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
@@ -496,24 +499,33 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                         {showPasswordFields && (
                             <div className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
-                                <div>
+                                <div className='flex justify-start items-center gap-3'>
                                     <FloatingInput
                                         label={t('components.table.fields.new_password')}
                                         {...register('password')}
                                         error={errors?.password?.message}
-                                        type="password"
+                                        type={showPassword ? 'text' : "password"}
                                         locale={locale}
                                     />
+                                    <button type='button' onClick={() => setShowPassword(!showPassword)}>
+                                        {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                                    </button>
                                 </div>
 
                                 <div>
-                                    <FloatingInput
-                                        label={t('components.table.fields.confirm_password')}
-                                        {...register('confirmPassword')}
-                                        error={errors?.confirmPassword?.message}
-                                        type="password"
-                                        locale={locale}
-                                    />
+                                    <div className='flex justify-start items-center gap-3'>
+                                        <FloatingInput
+                                            label={t('components.table.fields.confirm_password')}
+                                            {...register('confirmPassword')}
+                                            error={errors?.confirmPassword?.message}
+                                            type={showConfirmPassword ? 'text' : "password"}
+                                            locale={locale}
+                                        />
+                                        <button type='button' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                                            {showConfirmPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                                        </button>
+                                    </div>
+
                                 </div>
                             </div>
                         )}
