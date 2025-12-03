@@ -878,7 +878,7 @@ export default function CreateResponse({
                           flights={amadeusFlights}
                           flightLoading={flightLoading}
                           handleSearch={departureAmadeusSearch}
-                          onFlightSelect={(flight, classType, luggageCount, pieces) =>
+                          onSaveFlight={(flight, classType, luggageCount, pieces) =>
                             handleFlightSelection({ ...flight, class: classType, luggage: luggageCount, pieces }, "departure")
                           }
                         />
@@ -931,7 +931,7 @@ export default function CreateResponse({
                             flights={amadeusReturnFlights}
                             flightLoading={returnFlightLoading}
                             handleSearch={returnAmadeusSearch}
-                            onFlightSelect={(flight, classType, luggageCount) =>
+                            onSaveFlight={(flight, classType, luggageCount) =>
                               handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "inbound")
                             }
                           />

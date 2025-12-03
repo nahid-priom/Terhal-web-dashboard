@@ -1646,7 +1646,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   position={locale === 'ar' ? 'left' : 'right'}
                   flights={amadeusFlights}
                   flightLoading={flightLoading}
-                  onFlightSelect={handleFlightSave}
+                  onSaveFlight={handleFlightSave}
                   initialClass={form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.class || 'economy'}
                   initialLuggage={
                     (form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.segments?.[0]?.luggageKG) || 0
