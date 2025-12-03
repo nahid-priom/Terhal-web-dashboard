@@ -65,6 +65,7 @@ export default function AgencySubscriptionsTable({
     <div className="py-2">
       <BaseTable
         columns={columns}
+        pageName="agencyProfile"
         dateFilter={false}
         data={subscriptionData?.data || []}
         sorting={sorting}
