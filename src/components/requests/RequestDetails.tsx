@@ -333,7 +333,7 @@ export default function RequestDetails({
                     />
                   </div>
                   {/* New budget fields */}
-                  {request?.startBudget !== undefined && (
+                  {request?.startBudget !== undefined && request?.startBudget > 0 && (
                     <div className="w-full lg:w-1/4">
                       <RequestInfoCard
                         title={t("components.table.fields.startBudget")}
@@ -341,7 +341,7 @@ export default function RequestDetails({
                       />
                     </div>
                   )}
-                  {request?.endBudget !== undefined && (
+                  {request?.endBudget !== undefined && request?.endBudget > 0 && (
                     <div className="w-full lg:w-1/4">
                       <RequestInfoCard
                         title={t("components.table.fields.endBudget")}
@@ -431,7 +431,7 @@ export default function RequestDetails({
                       <HotelCard
                         data={{
                           data: response?.servicesIncluded?.hotel?.data,
-                          room: response?.servicesIncluded?.hotel?.room
+                          rooms: response?.servicesIncluded?.hotel?.room
                         }}
                       />
                     </div>
@@ -549,7 +549,7 @@ export default function RequestDetails({
                                   {t("components.table.fields.pieces")}
                                 </div>
                                 <div className="text-sm font-medium text-[#353535]">
-                                  {flight?.segments[0]?.pieces || 0}
+                                  {flight?.pieces || flight?.segments[0]?.pieces || 0}
                                 </div>
                               </div>
                             </div>
