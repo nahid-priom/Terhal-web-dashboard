@@ -823,46 +823,75 @@ export default function ChatPage(props: ChatPageProps) {
                             ?.replace(/<br\/>/g, "\n")
                             .split(/(\*\*.*?\*\*)/)
                             .map((part: string, i: number) => {
-                              // Check if this part contains OFFER_CARD
+                              // OFFER_CARD detection
                               const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+
                               if (offerMatch) {
-                                const id = offerMatch[1];
-                                const realId = id ?? "";
+                                const id = offerMatch[1] ?? '';
 
                                 return (
-                                  <>
+                                  <span key={`offer-${i}`} className="inline-flex items-center gap-1">
+                                    <span className="font-semibold">Offer ID:</span>
 
                                     <span
-                                      key={i}
-
-                                    >
-                                      Request ID:
-                                    </span>
-                                    <span
-                                      key={i}
-                                      title={`${id}`}
-                                      data-real-id={realId}
+                                      title={id}
+                                      data-real-id={id}
                                       onCopy={(e) => {
                                         e.preventDefault();
-                                        navigator.clipboard.writeText(realId);
+                                        navigator.clipboard.writeText(id);
                                       }}
-                                      onClick={(e) => router.push(`/${locale}/panel/requests/${e.currentTarget.title}`)}
-                                      className="text-blue-600  cursor-pointer hover:text-blue-800"
+                                      onClick={() =>
+                                        router.push(`/${locale}/panel/offers/${id}`)
+                                      }
+                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
                                     >
-                                      {` ${id?.slice(15).toUpperCase()}`}
+                                      {id.slice(15).toUpperCase()}
                                     </span>
-                                  </>
+                                  </span>
                                 );
                               }
 
-                              // Bold text detection
-                              if (part.startsWith("**") && part.endsWith("**")) {
-                                return <strong key={i}>{part.slice(2, -2)}</strong>;
+                              //  MONGO ID DETECTION (24 hex chars)
+                              const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
+                              if (mongoMatch) {
+                                const mongoId = mongoMatch[0];
+
+                                return (
+                                  <span key={`mongo-${i}`} className="inline-flex items-center gap-1 w-fit">
+                                    <span className="font-semibold">Request ID:</span>
+
+                                    <span
+                                      title={mongoId}
+                                      data-real-id={mongoId}
+                                      onCopy={(e) => {
+                                        e.preventDefault();
+                                        navigator.clipboard.writeText(mongoId);
+                                      }}
+                                      onClick={() =>
+                                        router.push(`/${locale}/panel/requests/${mongoId}`)
+                                      }
+                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                    >
+                                      {mongoId.slice(15).toUpperCase()}
+                                    </span>
+                                  </span>
+                                );
                               }
 
-                              return <span key={i}>{part}</span>;
+                              // Bold text (**example**)
+                              if (part.startsWith("**") && part.endsWith("**")) {
+                                return (
+                                  <strong key={`bold-${i}`}>
+                                    {part.slice(2, -2)}
+                                  </strong>
+                                );
+                              }
+
+                              // Normal text
+                              return <span key={`text-${i}`}>{part}</span>;
                             })}
                         </div>
+
 
 
 
