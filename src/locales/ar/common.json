@@ -322,7 +322,8 @@
       },
       "table": {
         "fields": {
-
+"iban_required": "مطلوب إدخال رقم الآيبان",
+  "no_spaces_allowed": "غير مسموح بوجود مسافات",
            "companyCityPlaceholder": "المدينة",
     "companyStreetPlaceholder": "اسم الشارع",
     "companyZIPPlaceholder": "الرمز البريدي",

@@ -22,8 +22,5 @@ const CreateAgencySchema = (v: (key: any) => any) =>
       .required(v('validationMessages.passwordIsRequired')),
   });
 
-// Add these keys in your locale files:
-// validationMessages.phoneIsRequired: "Phone number is required"
-// validationMessages.invalidPhoneNumber: "Please enter a valid phone number for the selected country"
 
 export default CreateAgencySchema;
