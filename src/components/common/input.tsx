@@ -28,7 +28,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <>
         <div
           className={cn(
-            'rounded-[12px] group h-14 border border-input bg-transparent text-sm ring-offset-background relative w-full',
+            'rounded-md group h-11 border border-input bg-transparent text-sm ring-offset-background relative w-full',
             error && 'border border-red-500',
           )}
         >
