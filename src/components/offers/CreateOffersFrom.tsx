@@ -30,6 +30,7 @@ import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
+import { clearOfferData } from '@/utils/Helpers';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -863,12 +864,7 @@ export default function CreateOfferForm(props: any) {
     try {
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
-      sessionStorage.removeItem('createOfferExtras')
-      sessionStorage.removeItem('createOfferForm')
-      sessionStorage.removeItem('uploadedMedia')
-      sessionStorage.removeItem('cityLabels')
-      sessionStorage.removeItem('from_city')
-      sessionStorage.removeItem('to_city')
+      clearOfferData()
       router.push(`/${locale}/panel/offers`);
     } catch (error: any) {
       console.error(' Error creating offer:', error);
