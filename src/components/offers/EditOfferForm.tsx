@@ -842,7 +842,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const searchIdRef = useRef<string | null>(null);
 
-  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1) => {
+  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
     const toCity = form.watch('toCode');
@@ -961,12 +961,19 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         }
       }
     }
-
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
+    };
     const payload = {
       searchQuery: finalSearchQuery,
       arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
       departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
-      page
+      page,
+      ...(rating && { star_ratings: [ratings[rating]] }),
     };
 
     try {

@@ -323,10 +323,6 @@
       },
       "table": {
         "fields": {
-
-           "companyCityPlaceholder": "City",
-    "companyStreetPlaceholder": "Street name",
-    "companyZIPPlaceholder": "ZIP code",
           "companyAddress": "Company Address",
     "companyCity": "Company City",
     "companyStreet": "Company Street",

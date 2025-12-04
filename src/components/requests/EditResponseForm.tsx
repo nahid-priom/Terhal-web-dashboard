@@ -134,6 +134,9 @@ export default function EditResponseForm({
     },
   });
 
+
+
+
   useEffect(() => {
     if (offer) {
       // Initialize selected flights from offer data
@@ -523,28 +526,44 @@ export default function EditResponseForm({
       return [];
     }
 
-
-
-    // Get city and country information from request data
+    // Keep the same variables
     const cityName = request?.to?.label || '';
     const countryName = request?.to?.country?.label || '';
-    // ---- FIXED FINAL SEARCH QUERY ----
+
+    // --------------------------------------------
+    //  FIXED: Proper Unified Search Query Format  
+    // --------------------------------------------
+
     let finalSearchQuery = "";
 
     if (searchQuery && searchQuery.trim().length > 0) {
-      const trimmed = searchQuery.trim();
+      const trimmed = searchQuery.trim().toLowerCase();
+      const cityLower = cityName.toLowerCase();
+      const countryLower = countryName.toLowerCase();
 
+      // لو الـ user كتب city أو country جوه searchQuery → نشيلهم
+      let hotelName = trimmed;
+      hotelName = hotelName.replace(cityLower, '').trim();
+      hotelName = hotelName.replace(countryLower, '').trim();
+      hotelName = hotelName.replace(/\s+/g, ' ').trim();
 
-      finalSearchQuery = `${trimmed} - ${cityName}`;
-
+      // لو فيه اسم فندق
+      if (hotelName.length > 0) {
+        finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
+      } else {
+        finalSearchQuery = `${cityName} - ${countryName}`;
+      }
 
     } else {
-      // No searchQuery → default format
-      finalSearchQuery = `${cityName} ${countryName}`;
+      // مفيش searchQuery → city + country فقط
+      finalSearchQuery = `${cityName} - ${countryName}`;
     }
-    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      finalSearchQuery = 'kuwait'
+
+    // Special case for Kuwait
+    if (finalSearchQuery.toLowerCase().includes('kuwait city - kuwait')) {
+      finalSearchQuery = "kuwait";
     }
+
     console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
@@ -561,25 +580,23 @@ export default function EditResponseForm({
       departure_date: formatDateToLocalISOString(new Date(endDate)),
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
-
     };
-
 
     try {
       const response = await searchHotels(payload) as any[];
+
 
       if (!response?.length || response.length <= 10) {
         setShowLoadMore(false);
       } else {
         setShowLoadMore(true);
       }
-      // Process and store the response
+
       let hotelsData = [];
       if (response && typeof response === 'object') {
         if ('data' in response && Array.isArray(response.data)) {
           hotelsData = response.data;
         } else if (!Array.isArray(response)) {
-          // Single hotel object case
           hotelsData = [response];
         } else {
           hotelsData = response;
@@ -587,12 +604,12 @@ export default function EditResponseForm({
       }
 
       setSearchedHotels(hotelsData);
-
+      console.log({ hotelsData });
       return hotelsData;
+
     } catch (error: any) {
       console.error('Error searching hotels:', error);
 
-      // Don't show toast if it's a 404 error
       if (error?.response?.status !== 404) {
         toast({
           variant: "error",
@@ -602,6 +619,7 @@ export default function EditResponseForm({
       return [];
     }
   };
+
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
@@ -747,7 +765,7 @@ export default function EditResponseForm({
         flights: servicesIncluded?.flights?.map((f: any) => f.id),
         hotel: {
           ...servicesIncluded.hotel,
-          room: data?.servicesIncluded?.hotel?.rooms
+          room: servicesIncluded?.hotel?.room
         }
       };
 
@@ -833,7 +851,7 @@ export default function EditResponseForm({
                     locale={locale}
                     startDate={new Date(offer?.startDate || "")}
                     endDate={new Date(offer?.endDate || "")}
-                    fromCity={offer?.from?.label}
+                    fromCity={fromCityLabel}
                     toCity={offer?.to?.label}
                   />
                 </div>
