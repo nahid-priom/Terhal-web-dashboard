@@ -128,7 +128,7 @@ export default function EditResponseForm({
         })),
         hotel: {
           data: offer?.servicesIncluded?.hotel?.data?.id,
-          room: offer?.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.rooms,
+          rooms: offer?.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.rooms,
         },
       },
     },
@@ -156,7 +156,7 @@ export default function EditResponseForm({
         // For initial render, set selectedHotel directly from offer data
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded?.hotel?.room || offer.servicesIncluded.hotel.rooms
+          rooms: offer.servicesIncluded?.hotel?.room || offer.servicesIncluded.hotel.rooms
         });
       }
 
@@ -223,7 +223,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              room: currentValues.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.rooms,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.room,
             },
           },
         });
@@ -315,7 +315,7 @@ export default function EditResponseForm({
     if (!selectedFlight) {
       return;
     }
-
+    console.log({ selectedFlight })
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
     // Update only the selected flight type (departure or return)
@@ -505,6 +505,7 @@ export default function EditResponseForm({
     }
   };
 
+
   const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
@@ -583,7 +584,7 @@ export default function EditResponseForm({
 
     try {
       const response = await searchHotels(payload) as any[];
-      console.log("RAW RESPONSE FROM API:", response);
+
 
       if (!response?.length || response.length <= 10) {
         setShowLoadMore(false);
@@ -619,25 +620,26 @@ export default function EditResponseForm({
     }
   };
 
-  console.log({ searchedHotels })
 
   const handleHotelSelection = useCallback((hotel: any) => {
     if (!hotel) return;
 
+
     form.setValue('servicesIncluded.hotel', {
       data: undefined,
-      room: [],
+      rooms: [],
     });
 
     setSelectedHotel(hotel);
 
     form.setValue('servicesIncluded.hotel.data', hotel.id);
 
-    if (Array.isArray(hotel.room) && hotel.room.length > 0) {
-      form.setValue('servicesIncluded.hotel.room', hotel.room);
+    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+      form.setValue('servicesIncluded.hotel.rooms', hotel.rooms);
 
 
     }
+    console.log({ hotelSelected: form.watch('servicesIncluded.hotel') })
   }, [form]);
 
 
@@ -647,7 +649,7 @@ export default function EditResponseForm({
     const offerType = form.getValues('offerType');
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRooms = servicesIncluded.hotel?.room;
+    const hotelRooms = servicesIncluded.hotel?.rooms;
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
     const expireDuration = form.getValues('expireDuration');
@@ -842,6 +844,7 @@ export default function EditResponseForm({
                     setIsOpen={setIsHotelModalOpen}
                     selectedHotel={selectedHotel}
                     onHotelSelect={handleHotelSelection}
+                    showLoadMore={showLoadMore}
                     hotels={searchedHotels}
                     isLoading={isHotelSearchLoading}
                     handleSearch={handleSearchHotels}

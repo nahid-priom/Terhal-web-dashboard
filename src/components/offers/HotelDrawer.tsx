@@ -562,8 +562,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div
                                         className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between"
                                         onClick={() => {
-                                            setShowRatingInput(false);
-                                            setShowSearchInput(false)
+
                                             setSearchModeOpen(prev => !prev)
                                         }}
                                     >
@@ -585,7 +584,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                     setSearchMode("name");
                                                     setSearchModeOpen(false);
                                                     setShowSearchInput(true);
-                                                    setShowRatingInput(false);
+
                                                 }}
                                             >
                                                 {t("components.table.fields.search_by_name")}
@@ -596,7 +595,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 onClick={() => {
                                                     setSearchMode("rating");
                                                     setSearchModeOpen(false);
-                                                    setShowSearchInput(false);
+
+
                                                     setShowRatingInput(true);
                                                 }}
                                             >

@@ -109,7 +109,7 @@ export default function CreateResponse({
     const { offerType, roundTrip } = request || {};
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
-    const hotelRooms = servicesIncluded.hotel?.room || [];
+    const hotelRooms = servicesIncluded.hotel?.rooms || [];
     const flights = servicesIncluded.flights || [];
     const expireDuration = form.getValues('expireDuration');
 
@@ -203,7 +203,7 @@ export default function CreateResponse({
           description: "Please select at least one room for the hotel",
         });
         form.setValue("servicesIncluded.hotel.data", undefined);
-        form.setValue("servicesIncluded.hotel.room", []);
+        form.setValue("servicesIncluded.hotel.rooms", []);
         setSelectedHotel(null);
         return false;
       }
@@ -633,10 +633,10 @@ export default function CreateResponse({
 
     if (Array.isArray(rooms)) {
       setSelectedRooms(rooms);
-      form.setValue("servicesIncluded.hotel.room", rooms);
+      form.setValue("servicesIncluded.hotel.rooms", rooms);
     } else if (rooms && typeof rooms === "object") {
       setSelectedRooms([rooms]);
-      form.setValue("servicesIncluded.hotel.room", [rooms]);
+      form.setValue("servicesIncluded.hotel.rooms", [rooms]);
     }
   };
 
@@ -716,7 +716,8 @@ export default function CreateResponse({
                   </>
                 )}
               </div>
-              <div className='my-4  pb-4 '>
+              {/* category selection */}
+              {/* <div className='my-4  pb-4 '>
                 <div
                   className="text-base font-medium leading-6 text-[#1A1A1E]"
                 >
@@ -736,7 +737,7 @@ export default function CreateResponse({
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
               {/* status of the offer refundable or non-refundable */}
               <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
                 <div>

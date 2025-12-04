@@ -60,7 +60,7 @@ export default function HotelSection({
     const isEditModeRef = useRef<boolean>(false);
 
     const t = useTranslations('translations');
-
+    console.log({ hotels })
     /** Custom handleSearch that accumulates results */
     const handleSearchWithAccumulation = async (
         query?: string,
@@ -105,17 +105,11 @@ export default function HotelSection({
             }
         }
         console.log({ result })
-        setLocalHotels(result)
+        // setLocalHotels(result)
         return result;
     };
 
-    /** Initialize hotels when prop changes */
-    useEffect(() => {
-        if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
-            accumulatedHotels.current = hotels;
-            setLocalHotels(hotels);
-        }
-    }, [hotels]);
+
 
     /** Reset when city/date changes */
     useEffect(() => {
@@ -135,7 +129,7 @@ export default function HotelSection({
     }, [isOpen, selectedHotel]);
 
     /** Handle hotel selection */
-    const handleHotelSelection = (hotel: any) => {
+    const handleHotelSelection = (hotel: any): void => {
         setSelectedRooms([]);
         onHotelSelect(hotel);
         if (hotel && hotel.id) {
@@ -152,6 +146,7 @@ export default function HotelSection({
                 ...selectedHotel,
                 rooms,
             };
+
 
             onHotelSelect(updatedHotel);
             setIsOpen(false)
@@ -171,8 +166,16 @@ export default function HotelSection({
             isEditModeRef.current = false;
         }
     };
-    const start_date = startDate ? new Date(startDate)?.getTime() : new Date().getTime()
-    const end_date = endDate ? new Date(endDate)?.getTime() : new Date().getTime()
+    const start_date = startDate ? new Date(startDate).getTime() : null;
+    const end_date = endDate ? new Date(endDate).getTime() : null;
+    /** Initialize hotels when prop changes */
+    useEffect(() => {
+        if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
+            accumulatedHotels.current = hotels;
+            setLocalHotels(hotels);
+        }
+    }, [hotels]);
+
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
@@ -183,7 +186,7 @@ export default function HotelSection({
 
                 {!selectedHotel || !selectedHotel.rooms?.length ? (
                     <Button type="button" onClick={() => {
-                        if (end_date < start_date) {
+                        if (start_date && end_date && end_date < start_date) {
                             toast({ variant: 'error', description: "Start date must be before end date" });
                             return;
                         }
@@ -194,7 +197,7 @@ export default function HotelSection({
                     </Button>
                 ) : (
                     <Button type='button' onClick={() => {
-                        if (end_date < start_date) {
+                        if (end_date && start_date && end_date < start_date) {
                             toast({ variant: 'error', description: "Start date must be before end date" });
                             return;
                         }
@@ -205,9 +208,9 @@ export default function HotelSection({
                 )}
             </div>
 
-            {selectedHotel && (selectedHotel.rooms || selectedHotel.room) && (
+            {selectedHotel && (selectedHotel.rooms) && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.rooms || selectedHotel.room }} />
+                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.rooms }} />
                 </div>
             )}
 
