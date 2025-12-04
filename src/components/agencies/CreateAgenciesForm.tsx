@@ -113,6 +113,7 @@ export default function CreateAgenciesForm({
       ...formValues,
       avatar,
       banner,
+      username: formValues.agencyName,
       firstName: formValues.agencyName.split(' ')[0],
       lastName: formValues.agencyName.split(' ')[1],
     };
