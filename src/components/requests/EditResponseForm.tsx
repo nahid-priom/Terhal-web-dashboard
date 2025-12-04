@@ -336,7 +336,7 @@ export default function EditResponseForm({
           luggage: selectedFlight?.luggage || 0,
           pieces: (selectedFlight as any)?.pieces || 0,
         }
-        : flight,
+        : { ...flight, pieces: (selectedFlight as any)?.pieces || 0, },
     );
 
     // If no previous flight of this type existed, add the new one
@@ -949,7 +949,7 @@ export default function EditResponseForm({
                     position={locale === "ar" ? "left" : "right"}
                     flights={amadeusFlights}
                     flightLoading={flightLoading}
-                    onFlightSelect={(flight: any) => handleFlightSave(flight)}
+                    onSaveFlight={(flight: any) => handleFlightSave(flight)}
                     initialClass={flights[editingFlightIndex]?.class || 'economy'}
                     initialLuggage={
                       (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0

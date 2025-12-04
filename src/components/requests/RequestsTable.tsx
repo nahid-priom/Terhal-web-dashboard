@@ -299,8 +299,13 @@ function RequestCard({
         {/* Header with Request ID and Status */}
         <div className="flex justify-between items-start mb-4" >
           <div>
-            <h3 className="text-lg font-semibold text-[#344054] en-medium">
-              {request.requestId || request.id}
+            <h3 className="text-sm font-semibold text-[#344054] en-medium  break-words"
+              data-real-id={request.requestId || request.id} onCopy={(e) => {
+                e.preventDefault(); // Stop default copying
+                const realId = e.currentTarget.dataset.realId;
+                if (realId) navigator.clipboard.writeText(realId);
+              }}>
+              {request.requestId?.slice(15).toUpperCase() || request.id?.slice(15).toUpperCase()}
             </h3>
             <p className="text-sm text-[#667085]">
               {t("components.table.fields.customer")}: {request.user.firstName} {request.user.lastName}

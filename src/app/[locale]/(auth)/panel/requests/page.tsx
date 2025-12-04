@@ -85,22 +85,17 @@ export default function RequestsListPage(
 
   return (
     <div>
-      {me?.isOnline ? (
-        <>
-          <Header
-            onChangeStatus={() => handleStatusChange(false)}
-            role={me?.role || ""}
-          />
-          <div className="w-full">
-            <RequestsTable locale={locale} />
-          </div>
-        </>
-      ) : (
-        <OfflinePrompt
-          onChangeStatus={() => handleStatusChange(true)}
+
+      <>
+        <Header
+          onChangeStatus={() => handleStatusChange(false)}
           role={me?.role || ""}
         />
-      )}
+        <div className="w-full">
+          <RequestsTable locale={locale} />
+        </div>
+      </>
+
     </div>
   );
 }
