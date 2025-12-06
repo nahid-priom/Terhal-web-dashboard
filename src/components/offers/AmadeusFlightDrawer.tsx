@@ -176,6 +176,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   </div>
                   <div className="w-full sm:w-1/3">
                     <TransitSelect value={flightTransit} onChange={(val: any) => {
+                      console.log({ val })
                       sessionStorage.setItem('flight_route_type', val)
                       handleSearch && handleSearch()
                       setFlightTransit(val)
