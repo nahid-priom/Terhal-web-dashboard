@@ -28,6 +28,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     status: Yup.string().optional().default('active'),
     roundTrip: Yup.boolean().optional().default(false),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
+    expiredDate: Yup.date().required('Expiration date is required'),
     endDate: Yup.date()
       .nullable()
       .when(['offerType', 'roundTrip'], {

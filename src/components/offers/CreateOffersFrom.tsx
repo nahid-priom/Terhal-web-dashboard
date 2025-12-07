@@ -853,7 +853,11 @@ export default function CreateOfferForm(props: any) {
 
 
     const payload = {
-      ...data, images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
+      ...data,
+      expiredDate: data.expiredDate
+        ? new Date(data.expiredDate).toISOString()
+        : null,
+      images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
     console.log(' Final payload being sent:', payload);
@@ -1093,6 +1097,23 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
+              {/* offer expiration date/time */}
+              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.expired_date')}
+                </div>
+                <FloatingInputField
+                  label={''} //  "Offer Expiration"
+                  placeholder="YYYY-MM-DD HH:MM"
+                  form={form}
+                  name="expiredDate"
+                  type="datetime-local"
+                  locale={locale}
+                />
+              </div>
+
 
               {/* type of package */}
               <div className=' border-b border-[#E4E7EC] pb-4'>
@@ -1397,6 +1418,6 @@ export default function CreateOfferForm(props: any) {
           </form>
         </Form>
       </div>
-    </div>
+    </div >
   );
 }

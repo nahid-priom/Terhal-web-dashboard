@@ -132,6 +132,7 @@ export interface IOfferDetail {
     };
   };
   startDate: Date;
+  expiredDate: Date;
   endDate: Date;
   images: string[];
   videos: string[];
