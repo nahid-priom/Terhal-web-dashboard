@@ -46,3 +46,15 @@ export const capitalizeWord=(word:string)=>{
 
 
 }
+
+export const clearOfferData =()=>{
+    sessionStorage.removeItem('createOfferExtras')
+      sessionStorage.removeItem('createOfferForm')
+      sessionStorage.removeItem('uploadedMedia')
+      sessionStorage.removeItem('cityLabels')
+      sessionStorage.removeItem('from_city')
+      sessionStorage.removeItem('to_city')
+      sessionStorage.removeItem('from_code')
+      sessionStorage.removeItem('to_code')
+
+}
