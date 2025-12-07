@@ -165,13 +165,13 @@ export default function HotelCard({
       )}
 
       {/* ================= ROOMS SECTION ================= */}
-      {Array.isArray(data?.rooms) && data.rooms.length > 0 && (
+      {Array.isArray(data?.rooms) && data?.rooms?.length > 0 && (
         <div className="mt-6">
           <div className="text-base font-semibold text-[#353535] mb-2">
             {t('components.table.fields.room_details')}
           </div>
 
-          {data.rooms.map((room: IHotelRoom, roomIndex: number) => {
+          {data?.rooms?.map((room: IHotelRoom, roomIndex: number) => {
             const [showFacilities, setShowFacilities] = useState(false);
             const [showBeds, setShowBeds] = useState(false);
             const [showRoomPhotos, setShowRoomPhotos] = useState(false);

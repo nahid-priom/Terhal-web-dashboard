@@ -228,7 +228,7 @@ export default function BaseTable<TData, TValue>({
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
         <div className="flex w-full items-center justify-between">
-          {SearchAction && hasInitialData && !hideSearch && (
+          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && (
             <div className="flex w-full gap-2 lg:w-1/3">
               <Input
                 name="search"

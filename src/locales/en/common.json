@@ -789,8 +789,8 @@
       }
     },
     "validationMessages": {
-    "iban_required" : "IBAN is required" ,
-    "no_spaces_allowed" : "No spaces allowed",
+    "iban_required":"IBAN is required",
+    "no_spaces_allowed":"No spaces are allowed",
     "invalidVerificationStatus": "Invalid verification status",
     "verificationStatusIsRequired": "Verification status is required",
     "licenseNumberIsRequired": "License number is required",
