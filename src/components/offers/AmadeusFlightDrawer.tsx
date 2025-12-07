@@ -97,6 +97,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       onSaveFlight({ ...flightWithDetails, pieces }, classess, finalLuggageCount, pieces);
 
       setLuggageCount(null); // Reset luggage count to null after saving
+      // clear saved value of flight_route_type
+      sessionStorage.removeItem('flight_route_type')
       setPieces(0); // Reset pieces to default value of 1 after saving
       onClose(false); // Close the drawer
     }
@@ -176,6 +178,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   </div>
                   <div className="w-full sm:w-1/3">
                     <TransitSelect value={flightTransit} onChange={(val: any) => {
+                      console.log({ val })
                       sessionStorage.setItem('flight_route_type', val)
                       handleSearch && handleSearch()
                       setFlightTransit(val)

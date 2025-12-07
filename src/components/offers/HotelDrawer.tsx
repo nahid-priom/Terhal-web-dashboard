@@ -577,7 +577,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
 
                                     {searchModeOpen && (
-                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-20">
+                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-40">
                                             <div
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
@@ -621,7 +621,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setAllHotels([]);
                                             handleSearch && handleSearch("", 1, undefined);
                                         }}
-                                        className="absolute -top-1 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                                        className="absolute -top-1 rtl:left-2 ltr:right-[10px] bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>
@@ -631,13 +631,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </label>
 
                                     <div
-                                        className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between"
+                                        className="border rounded-md px-3 py-3 bg-white cursor-pointer flex items-center justify-between"
                                         onClick={() => setRatingOpen(prev => !prev)}
                                     >
-                                        <span className="text-gray-700 text-sm">
+                                        <span className="text-gray-400 text-sm">
                                             {selectedStarRating ? `${selectedStarRating} ${t("components.table.fields.stars")}` : t("components.table.fields.star_rating")}
                                         </span>
-                                        <span className="text-gray-500 text-xs">▼</span>
+                                        <span className="text-gray-400 text-xs">▼</span>
                                     </div>
 
                                     {ratingOpen && (
@@ -690,7 +690,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setSearchMode(null);
                                             handleSearch && handleSearch("", 1, undefined);
                                         }}
-                                        className="absolute -top-7 rtl:left-2 ltr:-right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                                        className="absolute -top-7 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>
@@ -701,7 +701,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             placeholder={t("components.table.fields.search_hotels")}
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
-                                            className="pr-10"
+                                            className="pr-10 "
                                             onKeyDown={(e) => {
                                                 if (e.key === 'Enter') {
                                                     e.preventDefault(); // Prevent modal closing / form submission

@@ -11,6 +11,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 import { useTranslations } from 'next-intl';
 import Swal from 'sweetalert2';
+import { clearOfferData } from '@/utils/Helpers';
 
 const headerVariants = cva('flex w-full items-center justify-between px-6 py-4', {
   variants: {
@@ -76,13 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
       }).then((result: any) => {
         /* Read more about isConfirmed, isDenied below */
         if (result.isConfirmed) {
-          sessionStorage.removeItem('uploadedMedia')
-          sessionStorage.removeItem('createOfferForm')
-          sessionStorage.removeItem('createOfferExtras')
-          sessionStorage.removeItem('from_city')
-          sessionStorage.removeItem('to_city')
-          sessionStorage.removeItem('from_code')
-          sessionStorage.removeItem('to_code')
+          clearOfferData()
           router.push(target)
         }
       });
@@ -98,10 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
             checkDataRemoval(backLink)
           }}>
             <div className={locale === 'ar' ? 'rotate-180' : ''} role='button' onClick={() => {
-              sessionStorage.removeItem('createOfferExtras')
-              sessionStorage.removeItem('createOfferForm')
-              sessionStorage.removeItem('uploadedMedia')
-              sessionStorage.removeItem('cityLabels')
+              clearOfferData()
             }}>
               <Back />
             </div>
