@@ -386,6 +386,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               : hasReturnFlight,
         startDate: offer?.startDate,
         endDate: offer?.endDate,
+        expiredDate: offer?.expiredDate,
         agency: offer?.agency?.id,
         category: Array.isArray(offer?.category)
           ? offer.category.map((c: any) => c.id)
@@ -1148,6 +1149,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     console.log('data===>', data);
     const { ...rest } = {
       ...data,
+      expiredDate: data.expiredDate
+        ? new Date(data.expiredDate).toISOString()
+        : null,
       servicesIncluded: updatedServicesIncluded,
     };
 
@@ -1422,6 +1426,22 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 />
               </div>
             </div>
+          </div>
+          {/* offer expiration date/time */}
+          <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
+            <div
+              className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+            >
+              {t('components.table.fields.expired_date')}
+            </div>
+            <FloatingInputField
+              label={''} //  "Offer Expiration"
+              placeholder="YYYY-MM-DD HH:MM"
+              form={form}
+              name="expiredDate"
+              type="datetime-local"
+              locale={locale}
+            />
           </div>
           {/* package type */}
           <div>

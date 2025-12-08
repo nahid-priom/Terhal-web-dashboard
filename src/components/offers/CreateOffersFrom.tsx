@@ -857,6 +857,7 @@ export default function CreateOfferForm(props: any) {
       expiredDate: data.expiredDate
         ? new Date(data.expiredDate).toISOString()
         : null,
+      personsCount: data.personsCount == 'double' ? 2 : data.personsCount == 'triple' ? 3 : data.personsCount == 'quad' ? 4 : 1,
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
