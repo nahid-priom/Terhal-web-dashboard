@@ -858,6 +858,7 @@ export default function CreateOfferForm(props: any) {
       expiredDate: data.expiredDate
         ? new Date(data.expiredDate).toISOString()
         : null,
+      personsCount: data.personsCount == 'double' ? 2 : data.personsCount == 'triple' ? 3 : data.personsCount == 'quad' ? 4 : 1,
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
@@ -931,9 +932,9 @@ export default function CreateOfferForm(props: any) {
     };
   }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   const personsCountOptions = [
-    { value: 'double', label: 'Double' },
-    { value: 'triple', label: 'Triple' },
-    { value: 'quad', label: 'Quad' },
+    { value: 2, label: 'Double' },
+    { value: 3, label: 'Triple' },
+    { value: 4, label: 'Quad' },
   ];
 
   return (
@@ -990,137 +991,6 @@ export default function CreateOfferForm(props: any) {
 
 
             <div className="px-6">
-              {/* offer name */}
-              <div>
-                <div
-                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.offer_name')}
-                </div>
-                <div className="w-full border-b border-[#E4E7EC] pb-4">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/4">
-                      <FloatingInputField
-                        label={t('components.table.fields.offer_name')}
-                        placeholder=" "
-                        form={form}
-                        name="name"
-                        locale={locale}
-                      />
-                    </div>
-                    <div className="w-full lg:w-1/4">
-                      <FloatingInputField
-                        label={t('components.table.fields.offer_name_ar')}
-                        placeholder=" "
-                        form={form}
-                        name="nameAr"
-                        locale={locale}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* offer price */}
-              <div className='border-b border-[#E4E7EC] pb-4'>
-                <div
-                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.offer_price')}
-                </div>
-
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full md:w-1/4">
-                      <FloatingInputField
-                        label={t('components.table.fields.adult_price')}
-                        placeholder=" "
-                        form={form}
-                        name="price.adult"
-                        type='number'
-                        locale={locale}
-                        className='rtl:font-["GOTHAM"]'
-                      />
-                    </div>
-                    <div className="w-full md:w-1/4">
-                      <FloatingInputField
-                        label={t('components.table.fields.children_price')}
-                        placeholder=" "
-                        form={form}
-                        type='number'
-                        name="price.children"
-                        locale={locale}
-                        className='rtl:font-["GOTHAM"]'
-                      />
-                    </div>
-                    <div className="w-full md:w-1/4">
-                      <FloatingInputField
-                        label={t('components.table.fields.infant_price')}
-                        placeholder=" "
-                        form={form}
-                        type='number'
-                        name="price.infant"
-                        locale={locale}
-                        className='rtl:font-["GOTHAM"]'
-                      />
-                    </div>
-                    <div className="w-full md:w-1/4">
-                      <FloatingInputField
-                        label={t('components.table.fields.quantity')}
-                        placeholder=" "
-                        form={form}
-                        name="quantity"
-                        locale={locale}
-                        type="number"
-                        className='rtl:font-["GOTHAM"]'
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* Note field */}
-              <div className='border-b border-[#E4E7EC] pb-4'>
-                <div
-                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.note')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/2">
-                      <div className="flex flex-col">
-                        <textarea
-                          {...form.register('note')}
-                          placeholder={t('components.table.fields.note_placeholder')}
-                          rows={4}
-                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"
-                        />
-                        {form.formState.errors.note && (
-                          <p className="text-red-500 text-xs mt-1">
-                            {form.formState.errors.note.message?.toString()}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* offer expiration date/time */}
-              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
-                <div
-                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.expired_date')}
-                </div>
-                <FloatingInputField
-                  label={''} //  "Offer Expiration"
-                  placeholder="YYYY-MM-DD HH:MM"
-                  form={form}
-                  name="expiredDate"
-                  type="datetime-local"
-                  locale={locale}
-                />
-              </div>
-
 
               {/* type of package */}
               <div className=' border-b border-[#E4E7EC] pb-4'>
@@ -1206,6 +1076,45 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
+
+              {/* destination */}
+              {form.watch('offerType') && (
+                <div className="border-b border-[#E4E7EC] pb-4">
+                  <div
+                    className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
+                  >
+                    {t('components.table.fields.travel_destination')}
+                  </div>
+                  <div className="w-full">
+                    <div className="flex flex-wrap gap-4">
+                      {form.watch('offerType') !== 'hotelOnly' && (
+                        <div className="w-full lg:w-1/4">
+                          <DestinationSelect
+                            form={form}
+                            name="fromCode"
+                            cities={cities?.from || []}
+                            locale={locale}
+                            getCities={(search: string) => getCities('from', search)}
+                            label={t('components.table.fields.from_where')}
+                            onCitySelect={(label: string) => setFromCityLabel(label)}
+                          />
+                        </div>
+                      )}
+                      <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
+                        <DestinationSelect
+                          form={form}
+                          name="toCode"
+                          cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
+                          locale={locale}
+                          getCities={(search: string) => getCities('to', search)}
+                          label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
+                          onCitySelect={(label: string) => setToCityLabel(label)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
               {/* category */}
               <div className='border-b border-[#E4E7EC] pb-4 w-full'>
                 <div
@@ -1226,8 +1135,6 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-
-
               {/* roundTrip checkbox - if offer has flight */}
               {form.watch('offerType') && (
                 <>
@@ -1271,44 +1178,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <label htmlFor='isRefund' className="!m-0">{t('components.table.fields.is_refundable')}</label>
               </div>
-              {/* destination */}
-              {form.watch('offerType') && (
-                <div className="border-b border-[#E4E7EC] pb-4">
-                  <div
-                    className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"
-                  >
-                    {t('components.table.fields.travel_destination')}
-                  </div>
-                  <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
-                      {form.watch('offerType') !== 'hotelOnly' && (
-                        <div className="w-full lg:w-1/4">
-                          <DestinationSelect
-                            form={form}
-                            name="fromCode"
-                            cities={cities?.from || []}
-                            locale={locale}
-                            getCities={(search: string) => getCities('from', search)}
-                            label={t('components.table.fields.from_where')}
-                            onCitySelect={(label: string) => setFromCityLabel(label)}
-                          />
-                        </div>
-                      )}
-                      <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
-                        <DestinationSelect
-                          form={form}
-                          name="toCode"
-                          cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
-                          locale={locale}
-                          getCities={(search: string) => getCities('to', search)}
-                          label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
-                          onCitySelect={(label: string) => setToCityLabel(label)}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+
               {/* travel date */}
               {form.watch('offerType') && (
                 <div className=' border-b border-[#E4E7EC] pb-4'>
@@ -1343,7 +1213,144 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
+              {/* offer expiration date/time */}
+              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.expired_date')}
+                </div>
+                <FloatingInputField
+                  label={''} //  "Offer Expiration"
+                  placeholder="YYYY-MM-DD HH:MM"
+                  form={form}
+                  name="expiredDate"
+                  type="datetime-local"
+                  locale={locale}
+                />
+              </div>
+              {/* offer price */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.offer_price')}
+                </div>
 
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full md:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.adult_price')}
+                        placeholder=" "
+                        form={form}
+                        name="price.adult"
+                        type='number'
+                        locale={locale}
+                        className='rtl:font-["GOTHAM"]'
+                      />
+                    </div>
+                    <div className="w-full md:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.children_price')}
+                        placeholder=" "
+                        form={form}
+                        type='number'
+                        name="price.children"
+                        locale={locale}
+                        className='rtl:font-["GOTHAM"]'
+                      />
+                    </div>
+                    <div className="w-full md:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.infant_price')}
+                        placeholder=" "
+                        form={form}
+                        type='number'
+                        name="price.infant"
+                        locale={locale}
+                        className='rtl:font-["GOTHAM"]'
+                      />
+                    </div>
+                    <div className="w-full md:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.quantity')}
+                        placeholder=" "
+                        form={form}
+                        name="quantity"
+                        locale={locale}
+                        type="number"
+                        className='rtl:font-["GOTHAM"]'
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {/* offer name */}
+              <div>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.offer_name')}
+                </div>
+                <div className="w-full border-b border-[#E4E7EC] pb-4">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.offer_name')}
+                        placeholder=" "
+                        form={form}
+                        name="name"
+                        locale={locale}
+                      />
+                    </div>
+                    <div className="w-full lg:w-1/4">
+                      <FloatingInputField
+                        label={t('components.table.fields.offer_name_ar')}
+                        placeholder=" "
+                        form={form}
+                        name="nameAr"
+                        locale={locale}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Note field */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.note')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/2">
+                      <div className="flex flex-col">
+                        <textarea
+                          {...form.register('note')}
+                          placeholder={t('components.table.fields.note_placeholder')}
+                          rows={4}
+                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"
+                        />
+                        {form.formState.errors.note && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {form.formState.errors.note.message?.toString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+
+
+
+
+              {/* images & videos */}
               <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
                   className="my-4 text-base font-medium leading-6 text-[#1A1A1E]"

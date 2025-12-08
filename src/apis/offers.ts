@@ -131,6 +131,7 @@ export interface IOfferDetail {
       labelAr: string;
     };
   };
+  personsCount: number;
   startDate: Date;
   expiredDate: Date;
   endDate: Date;
