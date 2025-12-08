@@ -17,12 +17,12 @@ interface FlightSectionProps {
   title: string; // Explicitly type the title
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  selectedFlight?: { id: string;[key: string]: any }; // Adjust to match the flight data structure
-  onFlightSelect: (flight: any) => void; // Replace `any` with the proper flight type if available
-  flights: any[]; // Replace `any` with the proper flight type if available
+  selectedFlight?: { id: string;[key: string]: any };
+  onFlightSelect: (flight: any) => void;
+  flights: any[];
   flightLoading: boolean;
   handleSearch: () => void;
-  type: 'departure' | 'return'; // Explicit type for type prop
+  type: 'departure' | 'return';
   locale: string;
 }
 
@@ -68,13 +68,14 @@ export default function FlightSection({
         flights={flights}
         flightLoading={flightLoading}
         handleSearch={handleSearch}
-        onSaveFlight={(flight, classess, luggageCount, pieces) => {
-          console.log("FROM DRAWER =>", { flight, classess, luggageCount, pieces });
+        onSaveFlight={(flight, classess, luggageCount, pieces, carryOnPieces) => {
+          console.log("FROM DRAWER =>", { flight, classess, luggageCount, pieces, carryOnPieces });
           // Add class, luggage, and pieces information to the flight object if not already present
           const updatedFlight = {
             ...flight,
             class: flight.class || classess,
             luggage: luggageCount, // Always use the luggage count from the selector
+            carryOnPieces: carryOnPieces || flight.carryOnPieces,
             pieces: pieces || flight.pieces || 0 // Default pieces value is 1
           };
           // Log the updated flight to help with debugging
