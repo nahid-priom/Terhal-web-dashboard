@@ -229,7 +229,7 @@ export default function RequestProfile({
                 {t("components.table.fields.startBudget")}
               </div>
               <div className="text-lg font-medium text-[#3F3F46]">
-                {request.startBudget.toFixed(3)}
+                {request.startBudget}
               </div>
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function RequestProfile({
                 {t("components.table.fields.endBudget")}
               </div>
               <div className="text-lg font-medium text-[#3F3F46]">
-                {request?.endBudget?.toFixed(3)}
+                {request?.endBudget}
               </div>
             </div>
           </div>
