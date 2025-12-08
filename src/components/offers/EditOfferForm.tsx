@@ -510,7 +510,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [offer, form, locale, getCities]);
   //check effect of offertype on fromCode value
   useEffect(() => {
-    if (form.watch("offerType") && !form.watch("fromCode")) {
+    if (form.watch("offerType") && (!form.watch("fromCode") || !form.watch("from"))) {
       form.setValue('fromCode', offer?.from?.code)
       form.setValue('from', offer?.from?.id)
     }
