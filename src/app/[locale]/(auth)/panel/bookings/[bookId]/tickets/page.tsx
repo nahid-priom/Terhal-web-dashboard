@@ -223,7 +223,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     return (
         <div className="flex flex-col">
-            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${bookId}`} locale={locale}
+            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${bookId?.slice(15).toUpperCase()}`} locale={locale}
                 backLink={`/${locale}/panel/bookings/${bookId}`}
                 type="back"
             />
