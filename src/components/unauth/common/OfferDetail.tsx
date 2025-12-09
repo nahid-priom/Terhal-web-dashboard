@@ -286,7 +286,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
   return (
     <div className="relative my-3 px-1">
       <div className=" w-full overflow-hidden"></div>
-      <div className="w-full  overflow-hidden rounded-md pb-[100px]">
+      <div className="w-full  overflow-hidden rounded-md md:pb-[30px]">
         <div className="mx-auto ">
           <div className="relative size-full">
             <div className="mx-4 flex items-center justify-between">
@@ -329,8 +329,8 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             <OfferRefundBadge refundable={offer?.isRefundable} />
 
 
-            <div className="my-3 flex items-start justify-start gap-5 flex-col sm:flex-row">
-              <div className="rounded-full">
+            <div className="my-1 w-full md:w-fit flex items-start justify-start gap-5 flex-col sm:flex-row">
+              <div className="rounded-full  w-full">
                 <div
                   className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
                 >
@@ -343,7 +343,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   </p>
                 </div>
               </div>
-              <div className="rounded-full">
+              <div className="rounded-full  w-full">
                 <div
                   className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
                 >
@@ -476,7 +476,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               <div className="w-full lg:w-1/2">
                 {offer?.servicesIncluded?.flights
                   ?.map((flight: any) => (
-                    <div className="py-6" key={flight.id}>
+                    <div className="py-2" key={flight.id}>
                       <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
                         {flight.flightType === "departure"
                           ? t("components.table.fields.departure_flight")

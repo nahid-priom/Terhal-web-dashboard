@@ -30,6 +30,7 @@ import { TrashIcon } from "../icons/Icons";
 import OfferInfoCard from "./OfferInfoCard";
 import { useCurrentUserAgencyPermissions } from "../hooks/agencies/useCurrentUserAgencyPermissions";
 import HotelCard from "@/components/unauth/common/HotelCard";
+import { minsToHoursMinutes } from "@/utils/Helpers";
 
 
 
@@ -652,11 +653,13 @@ export default function OfferDetails({
                                 </div>
                               </div>
                             </div>
+
                           </div>
 
                           <div className="px-3 py-4">
                             {flight?.segments?.map((segment: any, index: any) => (
                               <div key={index}>
+
                                 <div className="mb-3">
                                   <div className="text-xs font-normal text-[#888888]">
                                     {dateFormatterWithMonthLocale(
@@ -673,6 +676,8 @@ export default function OfferDetails({
                                       ? segment.from?.city?.labelAr
                                       : segment.from?.city?.label}
                                   </div>
+
+
                                 </div>
 
                                 <div className="">
@@ -692,6 +697,10 @@ export default function OfferDetails({
                                       : segment.to?.city?.label}
                                   </div>
                                 </div>
+                                <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
+                                  <span className="text-primary-400 font-medium text-base"> Flight Duration :{" "}</span>
+                                  <span> {minsToHoursMinutes(segment?.durationMinutes || 0)} Hrs</span>
+                                </div>
                                 {index !== flight.segments.length - 1 && (
                                   <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
                                     <div className="flex items-center gap-2">
@@ -700,7 +709,9 @@ export default function OfferDetails({
                                       </div>
                                       <div className="text-sm font-normal">
                                         {t("components.table.fields.layover_in")}
+
                                       </div>
+
                                       <div className="text-sm font-medium">
                                         {locale === "ar"
                                           ? flight.segments[index + 1]?.from?.city

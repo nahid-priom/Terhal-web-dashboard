@@ -11,7 +11,7 @@ export default function OfferRefundBadge({ refundable, className = "" }: OfferRe
 
     return (
         <span
-            className={`inline-block px-3 py-1 text-sm font-medium rounded-full ${bgColor} ${className}`}
+            className={`inline-block w-full md:w-fit h-12 text-center px-3 py-1 text-sm font-medium rounded-full ${bgColor} ${className}`}
         >
             {label}
         </span>
