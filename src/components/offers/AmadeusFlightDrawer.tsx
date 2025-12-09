@@ -241,7 +241,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     {t('components.table.fields.flight_type')}
                   </label>
                   <Select value={classess} onValueChange={setClassess}>
-                    <SelectTrigger className="h-12">
+                    <SelectTrigger className="h-10">
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">

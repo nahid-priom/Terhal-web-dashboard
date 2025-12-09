@@ -13,6 +13,7 @@ import { useAppendInvoiceTickets, useEditInvoiceTicket, useInvoiceTickets, useRe
 import { useToast } from "@/components/hooks/common/use-toast";
 import { Spinner } from "@/components/common/loading";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import { shortenId } from "@/utils/Helpers";
 
 type PageProps = {
     params: Promise<{ locale: string; bookId: string }>;
@@ -223,7 +224,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     return (
         <div className="flex flex-col">
-            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${bookId?.slice(15).toUpperCase()}`} locale={locale}
+            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${shortenId(bookId)}`} locale={locale}
                 backLink={`/${locale}/panel/bookings/${bookId}`}
                 type="back"
             />

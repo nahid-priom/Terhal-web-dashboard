@@ -14,6 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 import { shortenId } from "@/utils/Helpers";
+import OfferDetails from "../offers/OfferDetails";
 
 
 
@@ -343,28 +344,7 @@ export default function BookDetails({
             {t("pages.offer.offer_info")}
           </p>
           <hr className="w-full bg-[#F2F4F7]" />
-          <div className="grid grid-cols-3 gap-4">
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">
-                  {t("components.table.fields.offer_name")}
-                </p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.offer?.name}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">
-                  {t("components.table.fields.agency_name")}
-                </p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.agency?.agencyName}
-                </p>
-              </div>
-            </div>
-          </div>
+          <OfferDetails offerId={invoice?.offer?.id ?? ''} locale={locale} />
         </div>
 
         {Array.isArray(tickets) && tickets.length > 0 && (
