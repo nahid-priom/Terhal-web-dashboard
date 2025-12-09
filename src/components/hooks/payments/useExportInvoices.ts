@@ -36,7 +36,7 @@ export function useExportInvoices() {
         body.filters.push({ field: 'agency', operation: 'equal', value: params.agencyId });
       }
       if (params.invoiceId) {
-        body.filters.push({ field: 'agency', operation: 'equal', value: params.invoiceId });
+        body.filters.push({ field: 'invoiceId', operation: 'equal', value: params.invoiceId });
       }
 
       const response = await invoicesService.exportExcel(body);
