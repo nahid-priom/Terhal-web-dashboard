@@ -28,6 +28,7 @@ import {
 } from "@/components/icons";
 import useSocketStore from "@/store/useSocketStore";
 import { useRouter } from "next/navigation";
+import { shortenId } from "@/utils/Helpers";
 
 interface ChatPageProps {
   params: Promise<{ locale: string }>;
@@ -872,7 +873,7 @@ export default function ChatPage(props: ChatPageProps) {
                                       }
                                       className="text-blue-600 cursor-pointer hover:text-blue-800"
                                     >
-                                      {mongoId.slice(15).toUpperCase()}
+                                      {shortenId(mongoId)}
                                     </span>
                                   </span>
                                 );
