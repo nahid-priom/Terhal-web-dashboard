@@ -24,6 +24,7 @@ import type { IRequestSchema } from "@/apis/request";
 import { Input } from "@/components/common/input";
 import RangeDatePicker from "@/components/common/RangeDatePicker";
 import { useDebounce } from "@/components/hooks/common/use-debounce";
+import { shortenId } from "@/utils/Helpers";
 
 // Live countdown component
 function LiveCountdown({
@@ -144,7 +145,7 @@ function RequestCard({
                   const realId = e.currentTarget.dataset.realId;
                   if (realId) navigator.clipboard.writeText(realId);
                 }}>
-                {request.requestId?.slice(15).toUpperCase() || request.id?.slice(15).toUpperCase()}
+                {shortenId(request.requestId || request.id)}
               </h3>
               <p className="text-xs text-[#667085]">
                 {request.user.firstName} {request.user.lastName}
@@ -305,7 +306,7 @@ function RequestCard({
                 const realId = e.currentTarget.dataset.realId;
                 if (realId) navigator.clipboard.writeText(realId);
               }}>
-              {request.requestId?.slice(15).toUpperCase() || request.id?.slice(15).toUpperCase()}
+              {shortenId(request.requestId || request.id)}
             </h3>
             <p className="text-sm text-[#667085]">
               {t("components.table.fields.customer")}: {request.user.firstName} {request.user.lastName}

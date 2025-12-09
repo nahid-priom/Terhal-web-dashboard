@@ -13,6 +13,7 @@ import { useToast } from "@/components/hooks/common/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import { shortenId } from "@/utils/Helpers";
 
 
 
@@ -134,7 +135,7 @@ export default function BookDetails({
             const realId = e.currentTarget.dataset.realId;
             if (realId) navigator.clipboard.writeText(realId);
           }}>
-            {bookId?.slice(15).toUpperCase()}
+            {shortenId(bookId)}
           </span>
 
 

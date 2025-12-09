@@ -103,15 +103,27 @@ export default function CreateOfferForm(props: any) {
     uploading?: boolean;
     error?: boolean;
   }[]>('uploadedMedia', []);
-  // useEffect(() => {
-  //   const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-  //     e.preventDefault();
-  //     e.returnValue = ""; // Required for Chrome
-  //   };
 
-  //   window.addEventListener("beforeunload", handleBeforeUnload);
-  //   return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  // }, []);
+  // a ref to access the container DOM element
+  const datePickerContainerRef = useRef<HTMLInputElement | null>(null);
+
+  // 2. Create the click handler
+  const handleExpiredDateFieldClick = (e: React.MouseEvent) => {
+    // Prevent loop: If user clicked the actual input, let the browser handle it natively
+
+    // Find the input element inside this container
+    const inputElement = datePickerContainerRef.current?.childNodes[0] as any;
+
+    // Programmatically open the picker
+    if (inputElement && 'showPicker' in inputElement) {
+      (inputElement).showPicker();
+    } else {
+      // Fallback for older browsers (just focus the field)
+      (inputElement)?.focus();
+    }
+  };
+
+
   useEffect(() => {
     const storedRole = localStorage.getItem('role');
     setRole(storedRole || 'agency');
@@ -1214,21 +1226,25 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
               {/* offer expiration date/time */}
-              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
+              <div className="border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2">
                 <div
-                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                  onClick={() => datePickerContainerRef.current?.showPicker()}
+                  className="text-base font-medium leading-6 text-[#1A1A1E] cursor-pointer"
                 >
                   {t('components.table.fields.expired_date')}
                 </div>
                 <FloatingInputField
-                  label={''} //  "Offer Expiration"
+                  ref={datePickerContainerRef}
+                  label={''} // "Offer Expiration"
                   placeholder="YYYY-MM-DD HH:MM"
                   form={form}
                   name="expiredDate"
                   type="datetime-local"
                   locale={locale}
+                  className="pt-2"
                 />
               </div>
+
               {/* offer price */}
               <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
