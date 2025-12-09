@@ -51,7 +51,7 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
 
               // Only run for numbers without a decimal point
               if (value && !value.includes('.')) {
-                const newValue = `${value}.000`;
+                const newValue = `${value}`;
                 form.setValue(name, newValue, { shouldValidate: true });
               }
             }

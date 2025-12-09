@@ -68,3 +68,13 @@ export function toLocalDatetime(value?: string | Date | null) {
 export function shortenId(id: string, startingIndex: number = 19) {
   return id.slice(startingIndex).toUpperCase()
 }
+export function minsToHoursMinutes(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  // pad with leading zero if needed
+  const paddedHours = String(hours).padStart(2, "0");
+  const paddedMinutes = String(minutes).padStart(2, "0");
+
+  return `${paddedHours}:${paddedMinutes}`;
+}

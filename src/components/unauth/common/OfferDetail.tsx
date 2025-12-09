@@ -26,6 +26,7 @@ import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 import OfferRefundBadge from './OfferRefundBadge';
+import { minsToHoursMinutes } from '@/utils/Helpers';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
@@ -286,7 +287,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
   return (
     <div className="relative my-3 px-1">
       <div className=" w-full overflow-hidden"></div>
-      <div className="w-full  overflow-hidden rounded-md pb-[100px]">
+      <div className="w-full  overflow-hidden rounded-md md:pb-[30px]">
         <div className="mx-auto ">
           <div className="relative size-full">
             <div className="mx-4 flex items-center justify-between">
@@ -329,16 +330,17 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             <OfferRefundBadge refundable={offer?.isRefundable} />
 
 
-            <div className="my-3 flex items-start justify-start gap-5 flex-col sm:flex-row">
+            <div className="my-1  flex items-start justify-start gap-5 flex-col sm:flex-row">
               <div className="rounded-full">
                 <div
                   className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
                 >
                   <MapPin className="h-6" />
-                  <p className="mt-4 text-[14px] font-normal text-[#3D3D3D]">
+                  <p className="mt-4 text-[14px] font-normal text-[#3D3D3D] capitalize">
                     {locale === 'ar' ? offer?.from?.labelAr : offer?.from?.label}
                     {' '}
                     -
+                    {' '}
                     {locale === 'ar' ? offer.to?.labelAr : offer.to?.label}
                   </p>
                 </div>
@@ -442,7 +444,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 >
                   <AvatarImage
                     className="rounded-full"
-                    src={offer.agency.avatar ?? 'https://github.com/shadcn.png'}
+                    src={!(offer.agency.avatar || offer.agency.avatar?.filePath) ? 'https://github.com/shadcn.png' : offer.agency.avatar?.filePath}
                   />
                   <AvatarFallback>
                     {offer.agency?.agencyName?.substring(0, 1)}
@@ -476,7 +478,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               <div className="w-full lg:w-1/2">
                 {offer?.servicesIncluded?.flights
                   ?.map((flight: any) => (
-                    <div className="py-6" key={flight.id}>
+                    <div className="py-2" key={flight.id}>
                       <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
                         {flight.flightType === "departure"
                           ? t("components.table.fields.departure_flight")
@@ -494,7 +496,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                               />
                             </div>
                             <div>
-                              <div className="text-sm font-medium text-[#353535]">
+                              <div className="text-sm font-medium text-[#353535] capitalize">
                                 {locale === "ar"
                                   ? flight?.segments[0]?.airline?.nameAr
                                   : flight?.segments[0]?.airline?.name}
@@ -513,7 +515,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                               <div className="text-xs font-normal text-[#888888]">
                                 {t("components.table.fields.from")}
                               </div>
-                              <div className="text-base font-medium text-[#353535]">
+                              <div className="text-base font-medium text-[#353535] capitalize">
                                 {locale === "ar"
                                   ? flight?.segments[0]?.from?.city?.labelAr
                                   : flight?.segments[0]?.from?.city?.label}
@@ -538,7 +540,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                               <div className="text-xs font-normal text-[#888888]">
                                 {t("components.table.fields.to")}
                               </div>
-                              <div className="text-base font-medium text-[#353535]">
+                              <div className="text-base font-medium text-[#353535] capitalize">
                                 {locale === "ar"
                                   ? flight?.segments[flight.segments.length - 1]?.to?.city?.labelAr
                                   : flight?.segments[flight.segments.length - 1]?.to?.city?.label}
@@ -621,6 +623,10 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                                     ? segment.to?.city?.labelAr
                                     : segment.to?.city?.label}
                                 </div>
+                              </div>
+                              <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
+                                <span className="text-primary-400 font-medium text-base"> Flight Duration :{" "}</span>
+                                <span> {minsToHoursMinutes(segment?.durationMinutes || 0)} Hrs</span>
                               </div>
                               {index !== flight.segments.length - 1 && (
                                 <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
