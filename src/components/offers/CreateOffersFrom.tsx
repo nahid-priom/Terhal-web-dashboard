@@ -1249,7 +1249,7 @@ export default function CreateOfferForm(props: any) {
                     form.watch('startDate')
                       ? (() => {
                         const d = new Date(form.watch('startDate'));
-                        d.setDate(d.getDate() - 1); // +1 day
+                        d.setDate(d.getDate() - 1); // -1 day
                         return d;
                       })()
                       : new Date()

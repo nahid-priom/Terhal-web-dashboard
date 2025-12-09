@@ -1076,7 +1076,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const { offerType, servicesIncluded } = data;
 
-
+    const start_date = new Date(data.startDate).getTime()
+    const expired_date = new Date(data.expiredDate).getTime()
+    if (expired_date > start_date) {
+      toast({ variant: 'error', description: "Expired date must be before start date" });
+      return;
+    }
     // Check if hotel is selected but room is not selected
     // For hotel-only offers, we're more lenient as the room might be handled differently
     if (offerType === "fullPackage" &&
@@ -1599,6 +1604,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   name="expiredDate"
                   locale={locale}
+                  minDate={new Date()}
+                  maxDate={
+                    form.watch('startDate')
+                      ? (() => {
+                        const d = new Date(form.watch('startDate'));
+                        d.setDate(d.getDate() - 1); // -1 day
+                        return d;
+                      })()
+                      : new Date()
+                  }
                 />
               </div>
 
