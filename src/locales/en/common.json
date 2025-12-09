@@ -67,6 +67,7 @@
         "deleting": "Deleting...",
         "loading": "Loading...",
         "export_to_excel": "Export to Excel",
+        "export_to_pdf": "Export to PDF",
         "change_password": "Change Password",
         "exporting": "Exporting...",
         "export_pdf": "Export PDF",

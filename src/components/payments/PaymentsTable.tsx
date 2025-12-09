@@ -41,8 +41,8 @@ export default function PaymentsTable({ locale }: { locale: string }) {
 
   const handleExport = () => {
     exportMutation.mutate({
+      status: 'PAID',
       searchTerm: searchParams.searchTerm,
-      status: searchParams.status,
       agencyId: searchParams.agencyId,
       sortBy: apiSortBy,
       order: apiSortOrder,
