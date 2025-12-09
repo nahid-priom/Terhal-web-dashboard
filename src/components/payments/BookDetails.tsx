@@ -14,6 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 import { shortenId } from "@/utils/Helpers";
+import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
 import OfferDetails from "../offers/OfferDetails";
 
 
@@ -430,6 +431,7 @@ export default function BookDetails({
                           </>
                         ) : (
                           <>
+
                             {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
                               <Button
                                 variant="outline"
@@ -440,6 +442,7 @@ export default function BookDetails({
                                 {t("common.buttons.preview")}
                               </Button>
                             ) : null}
+                            <TicketSendMenu invoiceId={bookId} ticketId={tkt.fileId} />
                             <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
                               <Edit />
                             </Button>
