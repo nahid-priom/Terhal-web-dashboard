@@ -671,7 +671,7 @@ export default function OfferDetails({
                                   <div className="text-lg font-medium text-[#353535]">
                                     {segment.from.hour}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888]">
+                                  <div className="text-sm font-normal text-[#888888] capitalize">
                                     {locale === "ar"
                                       ? segment.from?.city?.labelAr
                                       : segment.from?.city?.label}
@@ -691,7 +691,7 @@ export default function OfferDetails({
                                   <div className="text-lg font-medium text-[#353535]">
                                     {segment.to.hour}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888]">
+                                  <div className="text-sm font-normal text-[#888888] capitalize">
                                     {locale === "ar"
                                       ? segment.to?.city?.labelAr
                                       : segment.to?.city?.label}
