@@ -824,75 +824,46 @@ export default function ChatPage(props: ChatPageProps) {
                             ?.replace(/<br\/>/g, "\n")
                             .split(/(\*\*.*?\*\*)/)
                             .map((part: string, i: number) => {
-                              // OFFER_CARD detection
+                              // Check if this part contains OFFER_CARD
                               const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
-
                               if (offerMatch) {
-                                const id = offerMatch[1] ?? '';
+                                const id = offerMatch[1];
+                                const realId = id ?? "";
 
                                 return (
-                                  <span key={`offer-${i}`} className="inline-flex items-center gap-1">
-                                    <span className="font-semibold">Offer ID:</span>
+                                  <>
 
                                     <span
-                                      title={id}
-                                      data-real-id={id}
-                                      onCopy={(e) => {
-                                        e.preventDefault();
-                                        navigator.clipboard.writeText(id);
-                                      }}
-                                      onClick={() =>
-                                        router.push(`/${locale}/panel/offers/${id}`)
-                                      }
-                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      key={i}
+
                                     >
-                                      {id.slice(15).toUpperCase()}
+                                      Request ID:
                                     </span>
-                                  </span>
-                                );
-                              }
-
-                              //  MONGO ID DETECTION (24 hex chars)
-                              const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
-                              if (mongoMatch) {
-                                const mongoId = mongoMatch[0];
-
-                                return (
-                                  <span key={`mongo-${i}`} className="inline-flex items-center gap-1 w-fit">
-                                    <span className="font-semibold">Request ID:</span>
-
                                     <span
-                                      title={mongoId}
-                                      data-real-id={mongoId}
+                                      key={i}
+                                      title={`${id}`}
+                                      data-real-id={realId}
                                       onCopy={(e) => {
                                         e.preventDefault();
-                                        navigator.clipboard.writeText(mongoId);
+                                        navigator.clipboard.writeText(realId);
                                       }}
-                                      onClick={() =>
-                                        router.push(`/${locale}/panel/requests/${mongoId}`)
-                                      }
-                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      onClick={(e) => router.push(`/${locale}/panel/requests/${e.currentTarget.title}`)}
+                                      className="text-blue-600  cursor-pointer hover:text-blue-800"
                                     >
                                       {shortenId(mongoId)}
                                     </span>
-                                  </span>
+                                  </>
                                 );
                               }
 
-                              // Bold text (**example**)
+                              // Bold text detection
                               if (part.startsWith("**") && part.endsWith("**")) {
-                                return (
-                                  <strong key={`bold-${i}`}>
-                                    {part.slice(2, -2)}
-                                  </strong>
-                                );
+                                return <strong key={i}>{part.slice(2, -2)}</strong>;
                               }
 
-                              // Normal text
-                              return <span key={`text-${i}`}>{part}</span>;
+                              return <span key={i}>{part}</span>;
                             })}
                         </div>
-
 
 
 
