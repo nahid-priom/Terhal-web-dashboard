@@ -27,6 +27,7 @@ import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 import OfferRefundBadge from './OfferRefundBadge';
 import { minsToHoursMinutes } from '@/utils/Helpers';
+import FlightDuration from '@/components/offers/FlightDuration';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
@@ -547,7 +548,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                               </div>
                             </div>
                           </div>
-
+                          <FlightDuration mins={flight?.segments.reduce((total: any, segment: any) => total + (segment.durationMinutes || 0), 0)} />
                           <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                             <div>
                               <div className="text-xs font-normal text-[#888888]">
@@ -625,8 +626,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                                 </div>
                               </div>
                               <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
-                                <span className="text-primary-400 font-medium text-base"> Flight Duration :{" "}</span>
-                                <span> {minsToHoursMinutes(segment?.durationMinutes || 0)} Hrs</span>
+                                <FlightDuration mins={segment?.durationMinutes || 0} />
                               </div>
                               {index !== flight.segments.length - 1 && (
                                 <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">

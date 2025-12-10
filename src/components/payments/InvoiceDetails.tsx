@@ -6,6 +6,9 @@ import { useInvoice } from "@/components/hooks/payments/useInvoice";
 import { useTransactions } from "@/components/hooks/payments/useTransactions";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 
+import { Button } from "../common/button";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+
 enum PaymentStatus {
   PENDING = "PENDING",
   PAID = "PAID",
@@ -67,6 +70,93 @@ export default function InvoiceDetails({
   const { data: invoice } = useInvoice(invoiceId);
   const { data: transactions } = useTransactions(invoiceId);
   const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+
+  const handleExport = async () => {
+    if (!invoice) return;
+
+
+
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([595, 842]); // A4 size
+
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    let y = 800;
+    const lineHeight = 20;
+
+    const drawText = (text: string, bold = false) => {
+      page.drawText(text, {
+        x: 40,
+        y,
+        size: 12,
+        font: bold ? fontBold : font,
+        color: rgb(0, 0, 0),
+      });
+      y -= lineHeight;
+    };
+
+    // --------------------------
+    // Header
+    // --------------------------
+    drawText("Invoice Details", true);
+    y -= 10;
+
+    drawText(`Invoice #: ${invoice.invoiceId}`);
+    drawText(`Customer: ${invoice.user?.firstName} ${invoice.user?.lastName}`);
+    drawText(`Phone: ${invoice.user?.phone}`);
+    drawText(`Email: ${invoice.user?.email}`);
+
+    y -= 20;
+    drawText("Payment Info", true);
+    y -= 10;
+
+    drawText(`Payment Method: ${invoice.paymentMethod}`);
+    drawText(`Amount: ${invoice.amount}`);
+    drawText(`Discount: ${invoice.discountAmount || 0}`);
+    drawText(`Final Amount: ${invoice.finalAmount}`);
+
+    y -= 20;
+    drawText("Offer Info", true);
+    y -= 10;
+
+    drawText(`Offer: ${invoice.offer?.name}`);
+    drawText(`Agency: ${invoice.agency?.agencyName}`);
+
+    // --------------------------
+    // Transactions Table
+    // --------------------------
+    if (transactions?.length) {
+      y -= 20;
+      drawText("Transactions:", true);
+      y -= 10;
+
+      transactions.forEach((trx) => {
+        drawText(`ID: ${trx.gatewayTransactionId}`);
+        drawText(`Amount: ${trx.invoice?.finalAmount}`);
+        drawText(`Status: ${trx.status}`);
+        y -= 10;
+      });
+    }
+
+    // --------------------------
+    // Save PDF
+    // --------------------------
+
+    const pdfBytes = await pdfDoc.save();
+
+    const blob = new Blob([pdfBytes.buffer as any], {
+      type: "application/pdf",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `invoice-${invoice.invoiceId}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const normalizeKey = (value: unknown) => {
     if (value == null) return null;
     return String(value)
@@ -88,6 +178,14 @@ export default function InvoiceDetails({
           <span>{t("components.table.fields.invoice")} #</span>
           {invoice?.invoiceId ?? ""}
         </div>
+        {/* Export Button */}
+        <Button
+          onClick={handleExport}
+          variant="outline"
+        >
+          {t("common.buttons.export_to_pdf")}
+        </Button>
+
       </div>
 
       <div className="px-6 pb-6 pt-8">

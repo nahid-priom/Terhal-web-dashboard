@@ -1,16 +1,16 @@
 'use client';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/common/button';
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
 import ImageUploadSection from '@/components/common/imageUploadSection';
-import SelectOption from '@/components/common/selectOption';
 import MultiCheckboxGroup from '@/components/common/MultiCheckboxGroup';
+import SelectOption from '@/components/common/selectOption';
 import { useAgencies } from '@/components/hooks/agencies';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { toast } from '@/components/hooks/common/use-toast';
@@ -24,16 +24,18 @@ import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import { Form, FormField, FormItem, FormLabel, FormControl } from '../common/form';
+import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
+import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
+import HotelSection from '@/components/offers/HotelSection';
+import { dateFormatter, dateFormatterUTC } from '@/utils/date';
+import { toLocalDatetime } from '@/utils/Helpers';
 import { Checkbox } from '../common/checkbox';
+import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
-import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
-import HotelSection from '@/components/offers/HotelSection';
-import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
-import { dateFormatter, dateFormatterUTC } from '@/utils/date';
-import { toLocalDatetime } from '@/utils/Helpers';
+
+
 
 interface EditOfferFormProps {
   offerId: string;
@@ -53,7 +55,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
 
-  const { loading: uploadLoading, uploadSingle } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
 
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
@@ -270,10 +272,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         console.log({ res })
       })
       toast({ variant: 'success', description: "File deleted successfully" })
-    } else {
-      abortControllerRef.current?.abort();
-      abortControllerRef.current = null;
-
     }
   }, []);
 
@@ -1114,7 +1112,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const { offerType, servicesIncluded } = data;
 
-
+    const start_date = new Date(data.startDate).getTime()
+    const expired_date = new Date(data.expiredDate).getTime()
+    if (expired_date > start_date) {
+      toast({ variant: 'error', description: "Expired date must be before start date" });
+      return;
+    }
     // Check if hotel is selected but room is not selected
     // For hotel-only offers, we're more lenient as the room might be handled differently
     if (offerType === "fullPackage" &&
@@ -1632,13 +1635,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 >
                   {t('components.table.fields.expired_date')}
                 </div>
-                <FloatingInputField
-                  label={''} //  "Offer Expiration"
-                  placeholder="YYYY-MM-DD HH:MM"
+                <DatePickerField
+                  label={''} // "Offer Expiration"
                   form={form}
                   name="expiredDate"
-                  type="datetime-local"
                   locale={locale}
+                  minDate={new Date()}
+                  maxDate={
+                    form.watch('startDate')
+                      ? (() => {
+                        const d = new Date(form.watch('startDate'));
+                        d.setDate(d.getDate() - 1); // -1 day
+                        return d;
+                      })()
+                      : new Date()
+                  }
                 />
               </div>
 

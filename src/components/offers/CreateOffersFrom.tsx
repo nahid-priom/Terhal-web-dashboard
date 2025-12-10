@@ -25,6 +25,7 @@ import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
+import { clearOfferData } from '@/utils/Helpers';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
@@ -768,6 +769,11 @@ export default function CreateOfferForm(props: any) {
     }
     const start_date = new Date(data.startDate).getTime()
     const end_date = new Date(data.endDate).getTime()
+    const expired_date = new Date(data.expiredDate).getTime()
+    if (expired_date > start_date) {
+      toast({ variant: 'error', description: "Expired date must be before start date" });
+      return;
+    }
     if (end_date < start_date && data.offerType !== 'flightOnly') {
       toast({ variant: 'error', description: "Start date must be before end date" });
       return;
@@ -1237,16 +1243,23 @@ export default function CreateOfferForm(props: any) {
                 >
                   {t('components.table.fields.expired_date')}
                 </div>
-                <FloatingInputField
-                  ref={datePickerContainerRef}
+                <DatePickerField
                   label={''} // "Offer Expiration"
-                  placeholder="YYYY-MM-DD HH:MM"
                   form={form}
                   name="expiredDate"
-                  type="datetime-local"
                   locale={locale}
-                  className="pt-2"
+                  minDate={new Date()}
+                  maxDate={
+                    form.watch('startDate')
+                      ? (() => {
+                        const d = new Date(form.watch('startDate'));
+                        d.setDate(d.getDate() - 1); // -1 day
+                        return d;
+                      })()
+                      : new Date()
+                  }
                 />
+
               </div>
 
               {/* offer price */}
