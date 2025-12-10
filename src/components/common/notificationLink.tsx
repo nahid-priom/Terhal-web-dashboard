@@ -23,6 +23,8 @@ import { useNotificationsCount } from '../hooks/notifications/useNotificationsCo
 import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
 import { Spinner } from './loading';
 import { useRouter } from 'next/navigation';
+import { useApproveStatusChange, useRejectStatusChange } from '../hooks/notifications/useApproveStatusChange';
+import { shortenId } from '@/utils/Helpers';
 
 export default function NotificationLink({ locale }: { locale: string }) {
 
@@ -55,6 +57,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const [selectedNotif, setSelectedNotif] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  const [adminNotes, setAdminNotes] = useState("");
+  const { mutateAsync: approveStatus, isPending: approving } = useApproveStatusChange();
+  const { mutateAsync: rejectStatus, isPending: rejecting } = useRejectStatusChange();
+
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
@@ -84,7 +90,11 @@ export default function NotificationLink({ locale }: { locale: string }) {
     }
   }, [setNewRequestHandler, setNewInvoiceHandler, handleNewRequest, handleNewInvoice, role]);
 
+
+
   // --- CLICK HANDLERS ---
+
+
   const handleNotificationClick = async (notif: any) => {
     if (!notif) return;
     // If unread → mark as seen
@@ -233,7 +243,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 >
                   <p className="font-medium text-gray-900">{title}</p>
                   <p className="text-sm text-gray-600">{message}</p>
-                  {notif?.data?.requestId && (
+                  {notif?.data?.requestId && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && (
                     <p className="text-xs text-blue-600 font-medium mt-1 underline">
                       Request Details
                     </p>
@@ -295,7 +305,76 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 {new Date(selectedNotif.createdAt).toLocaleString()}
               </p>
             )}
-            {selectedNotif?.data?.requestId && (
+            {selectedNotif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST" && (
+              <div className="mt-4">
+
+                {/* Admin Notes Textarea */}
+                <label className="text-sm font-medium text-gray-700">
+                  Admin Notes
+                </label>
+
+                <textarea
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  placeholder="Write admin notes..."
+                  className="w-full border p-2 mt-1 rounded-lg text-sm focus:ring focus:ring-blue-300"
+                  rows={4}
+                />
+
+                {/* Approve + Reject Buttons */}
+                <div className="flex gap-3 mt-4">
+                  <Button
+                    variant="default"
+                    className="w-full bg-primary-400 hover:bg-primary-200 text-white"
+                    disabled={approving}
+                    onClick={async () => {
+                      try {
+                        await approveStatus({
+                          id: selectedNotif?.data?.requestId,
+                          body: { adminNotes },
+                        });
+                        toast({ variant: "success", title: "Request Approved" });
+                        setIsDialogOpen(false);
+                        refetch();
+                      } catch (error: any) {
+                        toast({ variant: "error", description: error?.response?.data?.errors.join(", ") || "Approval failed" });
+                      } finally {
+                        setAdminNotes("");
+                      }
+                    }}
+                  >
+                    {approving ? "Approving..." : "Approve"}
+                  </Button>
+
+                  <Button
+                    variant="default"
+                    className="w-full bg-red-500 hover:bg-red-300 text-white"
+                    disabled={rejecting}
+                    onClick={async () => {
+                      try {
+                        await rejectStatus({
+                          id: selectedNotif?.data?.requestId,
+                          body: { adminNotes },
+                        });
+                        toast({ variant: "success", title: "Request Rejected" });
+
+                        setIsDialogOpen(false);
+                        refetch();
+                      } catch (error: any) {
+                        toast({ variant: "error", description: error?.response?.data?.errors.join(", ") || "Rejection failed" });
+                      } finally {
+                        setAdminNotes("");
+                      }
+                    }}
+                  >
+                    {rejecting ? "Rejecting..." : "Reject"}
+                  </Button>
+                </div>
+
+              </div>
+            )}
+
+            {selectedNotif?.data?.requestId && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
                   Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
@@ -316,7 +395,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             {selectedNotif?.data?.type == 'NEW_INVOICE' && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Invoice ID: <span className="text-blue-600">{selectedNotif?.data?.message || ""}</span>
+                  Invoice ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.message ?? "") || ""}</span>
                 </p>
 
                 <Button
