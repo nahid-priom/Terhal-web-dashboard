@@ -35,7 +35,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             type={type}
             className={cn(
-              ' h-full  w-full bg-transparent   file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 rounded-[12px] py-[5px] px-[20px] text-center flex',
+              ' h-full  w-full bg-transparent   file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 rounded-[12px] py-[5px] px-[20px] flex',
               className,
               error && 'border border-red-500 focus-visible:ring-0',
             )}
