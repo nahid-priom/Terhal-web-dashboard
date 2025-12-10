@@ -31,7 +31,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
-    status: searchParams.status,
+    status: 'PAID',
     agencyId: searchParams.agencyId,
     sortBy: apiSortBy,
     order: apiSortOrder,

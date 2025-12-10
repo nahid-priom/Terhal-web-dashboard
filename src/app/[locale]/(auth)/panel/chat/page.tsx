@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState, use } from "react";
+import React, { useCallback, useEffect, useRef, useState, use, Fragment } from "react";
 import { useInView } from "react-intersection-observer";
 
 import { Dialog, DialogContent } from "@/components/common/dialog";
@@ -74,7 +74,7 @@ export default function ChatPage(props: ChatPageProps) {
   const [agencyID, setAgencyId] = useState<string | undefined>(undefined);
 
   // Set currentUserMessage to agencyId if it exists in query params
-  console.log(agencyId);
+
   useEffect(() => {
     if (agencyId) {
       setAgencyId(agencyId);
@@ -200,7 +200,7 @@ export default function ChatPage(props: ChatPageProps) {
   const [status, setStatus] = useState("");
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
-  // Pass conversationPage to your hook; adjust as needed
+
 
   const {
     data: messageData,
@@ -530,7 +530,7 @@ export default function ChatPage(props: ChatPageProps) {
     refetchConversations().finally(() => setIsFiltering(false)); // Stop loading when done
   }, [status, refetchConversations]);
 
-  console.log({ allMessages })
+
 
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
@@ -764,7 +764,9 @@ export default function ChatPage(props: ChatPageProps) {
                         return !!userStatus[message?.members[1]?.id];
                       })()
                     }
-                    onclick={() => getCurrentUserMessages(message)}
+                    onclick={() => {
+                      getCurrentUserMessages(message)
+                    }}
                     unreadMessageCount={message?.unreadMessageCount}
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
@@ -947,14 +949,14 @@ export default function ChatPage(props: ChatPageProps) {
                                 const realId = id ?? "";
 
                                 return (
-                                  <>
+                                  <span key={`booking-${i}`} className="inline-flex items-center gap-1">
                                     <span
-                                      key={i} className="font-semibold"
+                                      className="font-semibold"
                                     >
                                       Booking ID:
                                     </span>
                                     <span
-                                      key={i}
+
                                       title={`${id}`}
                                       data-real-id={realId}
                                       onCopy={(e) => {
@@ -966,7 +968,7 @@ export default function ChatPage(props: ChatPageProps) {
                                     >
                                       {shortenId(realId)}
                                     </span>
-                                  </>
+                                  </span>
                                 );
                               };
 
