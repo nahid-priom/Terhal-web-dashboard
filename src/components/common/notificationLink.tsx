@@ -24,6 +24,7 @@ import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactio
 import { Spinner } from './loading';
 import { useRouter } from 'next/navigation';
 import { useApproveStatusChange, useRejectStatusChange } from '../hooks/notifications/useApproveStatusChange';
+import { shortenId } from '@/utils/Helpers';
 
 export default function NotificationLink({ locale }: { locale: string }) {
 
@@ -394,7 +395,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             {selectedNotif?.data?.type == 'NEW_INVOICE' && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Invoice ID: <span className="text-blue-600">{selectedNotif?.data?.message || ""}</span>
+                  Invoice ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.message ?? "") || ""}</span>
                 </p>
 
                 <Button
