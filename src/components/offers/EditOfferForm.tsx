@@ -53,7 +53,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
 
-  const { loading: uploadLoading, uploadSingle } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
 
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
@@ -270,10 +270,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         console.log({ res })
       })
       toast({ variant: 'success', description: "File deleted successfully" })
-    } else {
-      abortControllerRef.current?.abort();
-      abortControllerRef.current = null;
-
     }
   }, []);
 
