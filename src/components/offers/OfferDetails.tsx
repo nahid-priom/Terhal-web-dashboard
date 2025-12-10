@@ -497,6 +497,24 @@ export default function OfferDetails({
                   />
                 </div>
               )}
+              {/* Expired Date */}
+              <div className="w-full lg:w-1/4">
+                <OfferInfoCard
+                  title={t("components.table.fields.expired_date")}
+                  message={
+                    offer?.expiredDate
+                      ? new Date(offer.expiredDate).toLocaleString(locale, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                      })
+                      : "-"
+                  }
+                />
+              </div>
             </div>
           </div>
           {/* hotel selected */}

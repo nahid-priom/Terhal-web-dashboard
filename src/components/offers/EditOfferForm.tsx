@@ -32,7 +32,8 @@ import { Departure, Edit, Return } from '../icons';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
 import HotelSection from '@/components/offers/HotelSection';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
-import { dateFormatter } from '@/utils/date';
+import { dateFormatter, dateFormatterUTC } from '@/utils/date';
+import { toLocalDatetime } from '@/utils/Helpers';
 
 interface EditOfferFormProps {
   offerId: string;
@@ -52,7 +53,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
 
-  const { loading: uploadLoading, uploadSingle } = useFileUpload();
+  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
 
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
@@ -244,11 +245,33 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     fileInputRef.current?.click();
   };
 
-  const handleDelete = (image: string) => {
-    const index = images.indexOf(image);
-    setImages(prev => prev.filter(img => img !== image));
-    setImagesId(prev => prev.filter((_, idx) => idx !== index));
-  };
+
+  const handleDelete = useCallback((image: string | any) => {
+    // Handle both string images and image objects with filePath
+    const imageToRemove = typeof image === 'string' ? image : image?.filePath;
+    setImages(prevImages => prevImages.filter(img => {
+      const imgSrc = typeof img === 'string' ? img : img?.filePath;
+      return imgSrc !== imageToRemove;
+    }));
+    setVideos(prevVideos => prevVideos.filter(vid => {
+      const vidSrc = typeof vid === 'string' ? vid : vid?.filePath;
+      return vidSrc !== imageToRemove;
+    }));
+
+    // Also remove from avatars if needed
+    if (typeof image !== 'string' && image?.id) {
+      setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
+      setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
+    }
+
+
+    if (image.id) {
+      deleteFile(image?.id || '').then(res => {
+        console.log({ res })
+      })
+      toast({ variant: 'success', description: "File deleted successfully" })
+    }
+  }, []);
 
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema(t, role)),
@@ -358,6 +381,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               : hasReturnFlight,
         startDate: offer?.startDate,
         endDate: offer?.endDate,
+        personsCount: offer?.personsCount,
+        expiredDate: toLocalDatetime(offer?.expiredDate),
         agency: offer?.agency?.id,
         category: Array.isArray(offer?.category)
           ? offer.category.map((c: any) => c.id)
@@ -476,6 +501,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.imagesId) setImagesId(offer.imagesId);
     }
   }, [offer, form, locale, getCities]);
+  //check effect of offertype on fromCode value
+  useEffect(() => {
+    if (form.watch("offerType") && (!form.watch("fromCode") || !form.watch("from"))) {
+      form.setValue('fromCode', offer?.from?.code)
+      form.setValue('from', offer?.from?.id)
+    }
+    console.log("Changed offerType ⇒ cleared fromCode", {
+      offerType: form.watch("offerType"),
+      fromCode: form.getValues("fromCode")
+    });
+  }, [form.watch("offerType")]);
+
 
   const handleEditFlight = async (index: number) => {
     setEditingFlightIndex(index);
@@ -1134,14 +1171,26 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
     }
     // Ensure we only include valid flights with IDs
-    const flightIds = servicesIncluded?.flights
+    let flightIds = servicesIncluded?.flights
       ?.filter((f: any) => f && f.id)
-      ?.map((f: any) => f.id);
+      ?.map((f: any) => f.id) || [];
+
+    //  NEW: If one-way (roundTrip === false), keep ONLY the departure flight
+    if (data.offerType === "flightOnly" || data.offerType === "fullPackage") {
+      if (data.roundTrip === false) {
+        const departure = servicesIncluded.flights.find(
+          (f: any) => f?.flightType === "departure"
+        );
+
+        flightIds = departure?.id ? [departure.id] : []; // ensure length = 1
+      }
+    }
 
     const updatedServicesIncluded = {
       ...servicesIncluded,
       flights: flightIds,
     };
+
     if (offerType === "fullPackage" || offerType === "hotelOnly") {
 
       data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room
@@ -1163,6 +1212,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     console.log('data===>', data);
     const { ...rest } = {
       ...data,
+      personsCount: +data?.personsCount || 0,
       servicesIncluded: updatedServicesIncluded,
     };
 
@@ -1228,7 +1278,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   if (!offer) {
     return <div>Loading...</div>;
   }
-
+  const personsCountOptions = [
+    { value: 1, label: 'Single' },
+    { value: 2, label: 'Double' },
+    { value: 3, label: 'Triple' },
+    { value: 4, label: 'Quad' },
+  ]
+  console.log({
+    fromCode: form.watch('fromCode'), toCode: form.watch('toCode')
+  })
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
@@ -1438,6 +1496,29 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </div>
             </div>
           </div>
+          {/* persons count */}
+          <div className='border-b border-[#E4E7EC] pb-4'>
+            <div className="my-4 text-base font-medium leading-6 text-[#1A1A1E]">
+              Number of persons in the offer
+            </div>
+
+            <div className="w-full">
+              <div className="flex flex-wrap gap-4">
+                <div className="w-full lg:w-1/4">
+                  <SelectOption
+                    form={form}
+                    name="personsCount"
+                    label={''}
+                    options={personsCountOptions}
+                    displayValue={(option) => option.label}
+                    valueKey="value"
+                    placeholder="select minimum persons count"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* package type */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
@@ -1512,7 +1593,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           </div>
 
 
-
+          {/* travel dates */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.travel_date')}
@@ -1540,6 +1621,23 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   />
                 </div>
               )}
+              {/* offer expiration date/time */}
+              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.expired_date')}
+                </div>
+                <FloatingInputField
+                  label={''} //  "Offer Expiration"
+                  placeholder="YYYY-MM-DD HH:MM"
+                  form={form}
+                  name="expiredDate"
+                  type="datetime-local"
+                  locale={locale}
+                />
+              </div>
+
             </div>
           </div>
 
