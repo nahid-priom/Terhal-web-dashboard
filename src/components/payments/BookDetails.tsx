@@ -128,7 +128,16 @@ export default function BookDetails({
       <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
         <div>
           <span>{t("components.table.fields.invoice")} #</span>
-          {invoice?.invoiceId ?? ""}
+
+          <span data-real-id={bookId} onCopy={(e) => {
+            e.preventDefault(); // Stop default copying
+            const realId = e.currentTarget.dataset.realId;
+            if (realId) navigator.clipboard.writeText(realId);
+          }}>
+            {bookId?.slice(15).toUpperCase()}
+          </span>
+
+
         </div>
       </div>
 

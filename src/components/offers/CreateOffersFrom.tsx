@@ -458,6 +458,7 @@ export default function CreateOfferForm(props: any) {
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
       pieces: selectedFlight?.pieces || 0,
+      carryOnPieces: selectedFlight?.carryOnPieces || 0,
     };
 
     // Update flights array
@@ -929,6 +930,12 @@ export default function CreateOfferForm(props: any) {
       document.body.style.overflow = "";
     };
   }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
+  const personsCountOptions = [
+    { value: 'double', label: 'Double' },
+    { value: 'triple', label: 'Triple' },
+    { value: 'quad', label: 'Quad' },
+  ];
+
   return (
     <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6">
@@ -1121,6 +1128,31 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
+
+              {/* persons count */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
+                <div className="my-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                  Number of persons in the offer
+                </div>
+
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/4">
+                      <SelectOption
+                        form={form}
+                        name="personsCount"
+                        label={''}
+                        options={personsCountOptions}
+                        displayValue={(option) => option.label}
+                        valueKey="value"
+                        placeholder="select minimum persons count"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* agency select for admin only */}
               {role === 'admin' && (
                 <div>
                   <div
@@ -1157,7 +1189,7 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
-
+              {/* category */}
               <div className='border-b border-[#E4E7EC] pb-4 w-full'>
                 <div
                   className="text-base my-4 font-medium leading-6 text-[#1A1A1E]"
@@ -1179,7 +1211,7 @@ export default function CreateOfferForm(props: any) {
               </div>
 
 
-
+              {/* roundTrip checkbox - if offer has flight */}
               {form.watch('offerType') && (
                 <>
                   {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && (
