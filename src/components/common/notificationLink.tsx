@@ -320,8 +320,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   className="w-full border p-2 mt-1 rounded-lg text-sm focus:ring focus:ring-blue-300"
                   rows={4}
                 />
-
-                {/* Approve + Reject Buttons */}
                 <div className="flex gap-3 mt-4">
                   <Button
                     variant="default"
