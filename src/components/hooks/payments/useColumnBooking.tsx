@@ -1,11 +1,16 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { IInvoice } from '@/apis/invoices';
 import { Eye, Ticket } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
+import { ArrowDownNarrowWide, ChevronDown, MoreVertical } from 'lucide-react';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/common/dialog';
+import axiosInstance from '@/libs/axiosInstance';
+import { toast } from '../common/use-toast';
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -133,22 +138,147 @@ export default function useColumnBooking(locale: string) {
           enableSorting: false,
         },
         {
-          accessorKey: 'status',
-          header: t('components.table.fields.status'),
+          accessorKey: "status",
+          header: t("components.table.fields.status"),
           cell: ({ row }) => {
             const status = row.original.status as PaymentStatus;
             const { bg, text } = getStatusStyles(status);
             const localizedStatus = getLocalizedStatus(status, locale);
 
+            const bookingId = row.original.id;
+
+            const [open, setOpen] = useState(false);
+            const [newStatus, setNewStatus] = useState(status);
+            const [reason, setReason] = useState("");
+
+            const handleSubmit = async () => {
+              if (!reason || !newStatus) {
+                toast({
+                  description: "Please provide both status and reason.",
+                  variant: "error",
+                });
+                return
+              };
+              try {
+                await axiosInstance.post(`/invoices/${bookingId}/status-change-request`, {
+                  requestedStatus: newStatus,
+                  reason,
+                });
+                toast({
+                  description: "Status update request submitted successfully.",
+                  variant: "success",
+                });
+                setOpen(false);
+              } catch (err: any) {
+                toast({
+                  description: err?.response?.data?.errors?.join(", ") || err?.response?.data?.message || "Failed to submit status update request.",
+                  variant: "error",
+                });
+                console.error("Status update failed", err?.response?.data?.errors?.join(", ") || err?.response?.data?.message);
+              }
+            };
+
             return (
-              <span
-                className={`rounded-full px-3 py-2 text-sm font-medium ${bg} ${text}`}
-              >
-                {localizedStatus}
-              </span>
+              <>
+                <div className="flex justify-start items-center gap-1">
+                  <span
+                    className={`rounded-full px-3 py-2 text-sm font-medium ${bg} ${text}`}
+                  >
+                    {localizedStatus}
+                  </span>
+
+                  {/* Down Arrow that opens modal */}
+                  <MoreVertical
+                    className="cursor-pointer"
+                    onClick={() => setOpen(true)}
+                  />
+                </div>
+
+                {/* Modal */}
+                <Dialog open={open} onOpenChange={setOpen}>
+                  <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className='text-primary-400 font-normal'>Update Payment Status</DialogTitle>
+                    </DialogHeader>
+
+                    <div className="flex flex-col gap-4">
+
+                      {/* Status Dropdown */}
+                      <div className='w-full'>
+                        <label className="block mb-2 font-medium">Status</label>
+
+                        <DropdownMenu >
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              className="w-full border rounded p-2 flex justify-between items-center text-left"
+                            >
+                              {newStatus
+                                ? newStatus.replace("_", " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+                                : "Select Status"}
+                              <ChevronDown className="h-4 w-4 opacity-60" />
+                            </button>
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] bg-white shadow-md rounded-md p-1"
+                            align="start">
+                            {[
+                              { value: "PAID", label: "Paid" },
+                              { value: "CANCELLED", label: "Cancelled" },
+                              { value: "PENDING", label: "Pending" },
+                              { value: "PARTIALLY_PAID", label: "Partially Paid" },
+                              { value: "REFUNDED", label: "Refunded" },
+                            ].map((status) => (
+                              <DropdownMenuItem
+                                key={status.value}
+                                asChild
+                              >
+                                <button
+                                  className="flex w-full px-2 py-2 text-sm rounded-sm cursor-pointer hover:bg-gray-100"
+                                  onClick={() => setNewStatus(status.value as PaymentStatus)}
+                                >
+                                  {status.label}
+                                </button>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+
+
+                      {/* Reason Input */}
+                      <div>
+                        <label className="block mb-2 font-medium">Reason</label>
+                        <textarea
+                          className="w-full border rounded p-2"
+                          rows={3}
+                          value={reason}
+                          onChange={(e) => setReason(e.target.value)}
+                          placeholder="Describe why you're updating the status..."
+                        />
+                      </div>
+                    </div>
+
+                    <DialogFooter>
+                      <button
+                        className="px-4 py-2 bg-gray-200 rounded"
+                        onClick={() => setOpen(false)}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="px-4 py-2  text-white rounded bg-primary-300 hover:bg-primary-200"
+                        onClick={handleSubmit}
+                      >
+                        Submit
+                      </button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </>
             );
           },
-        },
+        }
+        ,
         {
           accessorKey: 'actions',
           header: '',
@@ -165,7 +295,8 @@ export default function useColumnBooking(locale: string) {
                     <Ticket />
                   </Link>
                 )}
-              </div>
+
+              </div >
             );
           },
           enableSorting: false,
