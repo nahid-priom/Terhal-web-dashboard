@@ -38,9 +38,11 @@ import FlightDuration from "./FlightDuration";
 export default function OfferDetails({
   offerId,
   locale,
+  page = ""
 }: {
   offerId: string;
   locale: string;
+  page?: string;
 }) {
   const { data: offer, isLoading: offerLoading } = useOffer(offerId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
@@ -163,7 +165,7 @@ export default function OfferDetails({
       <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
         <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
           <div> {locale === 'ar' ? (offer?.nameAr ?? offer?.name ?? "") : (offer?.name ?? "")}</div>
-          <div className="flex flex-row flex-wrap items-center justify-center gap-3">
+          {(page !== 'invoice_details' && page !== 'booking_details') && <div className="flex flex-row flex-wrap items-center justify-center gap-3">
             {(role === "admin" || permissions?.canEditOffers) ? (
               <Button variant="outline" onClick={handleEditClick}>
                 <Edit />
@@ -213,7 +215,7 @@ export default function OfferDetails({
                 </div>
               </Button>
             )}
-          </div>
+          </div>}
         </div>
 
         <div className="px-6 pb-6 pt-8">
@@ -651,6 +653,7 @@ export default function OfferDetails({
                                   {flight?.pieces || flight?.segments[0]?.pieces || 0}
                                 </div>
                               </div>
+                              <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                               <div className="flex gap-1 flex-col justify-center items-center">
                                 <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.carry_on')}: </div>
                                 <div className="text-sm font-medium text-[#353535]">

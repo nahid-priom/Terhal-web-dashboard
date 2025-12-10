@@ -45,7 +45,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-    refetchAll,
+    refetch,
   } = useNotificationsDropDown(10);
 
   const { markAllAsSeen } = useNotificationAllAsSeen();
@@ -58,9 +58,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
-    refetchAll();
+    refetch();
     toast({ variant: 'success', title: t('common.message.newRequest') });
-  }, [getNotificationsCount, toast, t, refetchAll]);
+  }, [getNotificationsCount, toast, t, refetch]);
 
   const handleNewInvoice = useCallback(() => {
     getNotificationsCount();
@@ -78,24 +78,15 @@ export default function NotificationLink({ locale }: { locale: string }) {
   }, [notificationsCount, role]);
 
   useEffect(() => {
-    if (!(role === 'agency' || role === 'admin')) return;
-
-    setNewRequestHandler(() => {
-      getNotificationsCount();
-      refetchAll();
-      toast({ variant: 'success', title: t('common.message.newRequest') });
-    });
-
-    setNewInvoiceHandler(() => {
-      getNotificationsCount();
-      toast({ variant: 'success', title: t('common.message.newInvoice') });
-    });
-  }, [role]); // only role
+    if ((role === 'agency' || role === 'admin')) {
+      setNewRequestHandler(handleNewRequest);
+      setNewInvoiceHandler(handleNewInvoice);
+    }
+  }, [setNewRequestHandler, setNewInvoiceHandler, handleNewRequest, handleNewInvoice, role]);
 
   // --- CLICK HANDLERS ---
   const handleNotificationClick = async (notif: any) => {
     if (!notif) return;
-
     // If unread → mark as seen
     if (!notif.isSeen) {
       await markAsSeen.mutateAsync(notif.id);
@@ -106,10 +97,12 @@ export default function NotificationLink({ locale }: { locale: string }) {
       router.push(`/${locale}/panel/requests/${notif.requestId}`);
       return;
     }
+    console.log({ type: notif?.data?.type, id: notif?.data?.message })
 
     // fallback → open dialog if no requestId exists
     setSelectedNotif(notif);
     setIsDialogOpen(true);
+    refetch()
   };
 
   const handleMarkAllAsSeen = () => {
@@ -317,6 +310,24 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   className="w-full"
                 >
                   {t('components.table.fields.view_request')}
+                </Button>
+              </div>
+            )}
+            {selectedNotif?.data?.type == 'NEW_INVOICE' && (
+              <div className="mt-3 flex flex-col gap-2">
+                <p className="text-sm font-medium text-gray-700">
+                  Invoice ID: <span className="text-blue-600">{selectedNotif?.data?.message || ""}</span>
+                </p>
+
+                <Button
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    router.push(`/${locale}/panel/invoices/${selectedNotif?.data?.message}`);
+                  }}
+                  variant="default"
+                  className="w-full"
+                >
+                  {t('components.table.fields.invoice_details')}
                 </Button>
               </div>
             )}

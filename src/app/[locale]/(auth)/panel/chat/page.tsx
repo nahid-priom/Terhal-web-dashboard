@@ -948,10 +948,8 @@ export default function ChatPage(props: ChatPageProps) {
 
                                 return (
                                   <>
-
                                     <span
-                                      key={i}
-
+                                      key={i} className="font-semibold"
                                     >
                                       Booking ID:
                                     </span>

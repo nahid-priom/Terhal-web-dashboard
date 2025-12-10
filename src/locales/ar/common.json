@@ -505,6 +505,7 @@
           "status": "الحالة",
           "invoiceID": "معرف الفاتورة",
           "invoice": "فاتورة",
+          "invoice_details": "تفاصيل الفاتورة",
           "fullName": "الاسم الكامل",
           "firstName": "الاسم الأول",
           "lastName": "الاسم الأخير",
