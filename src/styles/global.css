@@ -62,6 +62,22 @@
   background: #f1f1f1;
   border-radius: 10px;
 }
+.no-arrows::-webkit-inner-spin-button,
+.no-arrows::-webkit-outer-spin-button,
+.no-arrows::-webkit-inner-spin-button:hover,
+.no-arrows::-webkit-outer-spin-button:hover,
+.no-arrows::-webkit-inner-spin-button:focus,
+.no-arrows::-webkit-outer-spin-button:focus {
+  -webkit-appearance: none !important;
+  margin: 0;
+}
+
+.no-arrows[type="number"],
+.no-arrows[type="number"]:hover,
+.no-arrows[type="number"]:focus {
+  -moz-appearance: textfield !important;
+}
+
 
 ::-webkit-scrollbar-thumb {
   background-color: #bcbcbc;
