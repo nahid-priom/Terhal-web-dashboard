@@ -499,6 +499,7 @@
           "status": "Status",
           "invoiceID": "Invoice ID",
           "invoice": "Invoice",
+          "invoice_details": "Invoice Details",
           "fullName": "Full Name",
           "firstName": "First Name",
           "lastName": "Last Name",

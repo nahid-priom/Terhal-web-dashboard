@@ -345,7 +345,7 @@ export default function BookDetails({
             {t("pages.offer.offer_info")}
           </p>
           <hr className="w-full bg-[#F2F4F7]" />
-          <OfferDetails offerId={invoice?.offer?.id ?? ''} locale={locale} />
+          <OfferDetails offerId={invoice?.offer?.id ?? ''} locale={locale} page="booking_details" />
         </div>
 
         {Array.isArray(tickets) && tickets.length > 0 && (
