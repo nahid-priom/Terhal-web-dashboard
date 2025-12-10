@@ -1778,9 +1778,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   title={t('components.table.fields.flight')}
                   locale={locale}
                   position={locale === 'ar' ? 'left' : 'right'}
-                  flights={editingFlightIndex === 0 ? amadeusFlights : amadeusReturnFlights}
-                  flightLoading={editingFlightIndex === 0 ? flightLoading : returnFlightLoading}
+                  flights={editingFlightIndex == 0 ? amadeusFlights : amadeusReturnFlights}
+                  flightLoading={editingFlightIndex == 0 ? flightLoading : returnFlightLoading}
                   onSaveFlight={handleFlightSave}
+                  handleSearch={editingFlightIndex == 0 ? departureAmadeusSearch : returnAmadeusSearch}
                   initialClass={form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.class || 'economy'}
                   initialLuggage={
                     (form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.segments?.[0]?.luggageKG) || 0
@@ -1812,6 +1813,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   )}
 
                   {form.watch('roundTrip') !== false && !selectedReturnFlight && (
+
                     <FlightSection
                       title={t('components.table.fields.return')}
                       isOpen={isReturnModalOpen}
