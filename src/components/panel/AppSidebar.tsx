@@ -41,7 +41,6 @@ import {
 } from "./Sidebar";
 import { Bell } from "lucide-react";
 import Swal from 'sweetalert2';
-import { clearOfferData } from "@/utils/Helpers";
 
 export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
@@ -172,7 +171,9 @@ export function AppSidebar(props: { params: { locale: string } }) {
       }).then((result) => {
         //if modal confirmed
         if (result.isConfirmed) {
-          clearOfferData()
+          sessionStorage.removeItem('createOfferForm')
+          sessionStorage.removeItem('uploadedMedia')
+          sessionStorage.removeItem('createOfferExtras')
           router.push(target)
         }
       });

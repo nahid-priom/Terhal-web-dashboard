@@ -824,31 +824,35 @@ export default function ChatPage(props: ChatPageProps) {
                             ?.replace(/<br\/>/g, "\n")
                             .split(/(\*\*.*?\*\*)/)
                             .map((part: string, i: number) => {
-                              // OFFER_CARD detection
+                              // Check if this part contains OFFER_CARD
                               const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
-
                               if (offerMatch) {
-                                const id = offerMatch[1] ?? '';
+                                const id = offerMatch[1];
+                                const realId = id ?? "";
 
                                 return (
-                                  <span key={`offer-${i}`} className="inline-flex items-center gap-1">
-                                    <span className="font-semibold">Offer ID:</span>
+                                  <>
 
                                     <span
-                                      title={id}
-                                      data-real-id={id}
+                                      key={i}
+
+                                    >
+                                      Request ID:
+                                    </span>
+                                    <span
+                                      key={i}
+                                      title={`${id}`}
+                                      data-real-id={realId}
                                       onCopy={(e) => {
                                         e.preventDefault();
-                                        navigator.clipboard.writeText(id);
+                                        navigator.clipboard.writeText(realId);
                                       }}
-                                      onClick={() =>
-                                        router.push(`/${locale}/panel/offers/${id}`)
-                                      }
-                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      onClick={(e) => router.push(`/${locale}/panel/requests/${e.currentTarget.title}`)}
+                                      className="text-blue-600  cursor-pointer hover:text-blue-800"
                                     >
-                                      {id.slice(15).toUpperCase()}
+                                      {` ${id?.slice(15).toUpperCase()}`}
                                     </span>
-                                  </span>
+                                  </>
                                 );
                               }
 
@@ -881,18 +885,12 @@ export default function ChatPage(props: ChatPageProps) {
 
                               // Bold text (**example**)
                               if (part.startsWith("**") && part.endsWith("**")) {
-                                return (
-                                  <strong key={`bold-${i}`}>
-                                    {part.slice(2, -2)}
-                                  </strong>
-                                );
+                                return <strong key={i}>{part.slice(2, -2)}</strong>;
                               }
 
-                              // Normal text
-                              return <span key={`text-${i}`}>{part}</span>;
+                              return <span key={i}>{part}</span>;
                             })}
                         </div>
-
 
 
 
