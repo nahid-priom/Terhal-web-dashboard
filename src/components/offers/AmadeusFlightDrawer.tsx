@@ -16,7 +16,7 @@ interface DrawerProps {
   flights: any[];
   flightLoading: boolean;
   handleSearch?: () => void;
-  onSaveFlight: (flight: any, classess: string, luggageCount: number, pieces?: number) => void;
+  onSaveFlight: (flight: any, classess: string, luggageCount: number, pieces?: number, carryOnPieces?: number) => void;
   initialClass?: string;
   initialLuggage?: number;
   initialSelectedFlight?: any;
@@ -41,6 +41,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
   const [pieces, setPieces] = useState<number>(0);
+  const [carryOnPieces, setCarryOnPieces] = useState<number>(0);
 
 
   const t = useTranslations('translations');
@@ -57,7 +58,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
   useEffect(() => {
     console.log({ selectedFlight })
-  }, [pieces])
+  }, [carryOnPieces])
 
   // Clear selected flight when drawer is closed
   useEffect(() => {
@@ -74,6 +75,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       const segmentLuggage = selectedFlight?.segments?.[0]?.luggageKG;
       const segmentPieces = selectedFlight?.segments?.[0]?.pieces;
       setLuggageCount(segmentLuggage ?? selectedFlight.luggage ?? null);
+      setCarryOnPieces(selectedFlight.carryOnPieces ?? null);
       setPieces(
         typeof selectedFlight.pieces === 'number'
           ? selectedFlight.pieces
@@ -92,9 +94,10 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         ...selectedFlight,
         class: classess,
         luggage: finalLuggageCount,
+        carryOnPieces: carryOnPieces || selectedFlight?.carryOnPieces,
         pieces: typeof pieces === 'number' ? pieces : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
       };
-      onSaveFlight({ ...flightWithDetails, pieces }, classess, finalLuggageCount, pieces);
+      onSaveFlight({ ...flightWithDetails, pieces }, classess, finalLuggageCount, pieces, carryOnPieces);
 
       setLuggageCount(null); // Reset luggage count to null after saving
       // clear saved value of flight_route_type
@@ -211,7 +214,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                             locale={locale}
                             isSelected={selectedFlight?.id === flight.id}
                             onClick={() => {
-                              setSelectedFlight((prev: any) => prev?.id === flight.id ? null : { ...flight, pieces });
+                              setSelectedFlight((prev: any) => prev?.id === flight.id ? null : { ...flight, pieces, carryOnPieces });
                             }}
 
                           />
@@ -232,13 +235,13 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
 
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-4 gap-4 pb-2">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
                     {t('components.table.fields.flight_type')}
                   </label>
                   <Select value={classess} onValueChange={setClassess}>
-                    <SelectTrigger className="h-14 mt-3">
+                    <SelectTrigger className="h-12">
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
@@ -275,6 +278,21 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     onChange={(e) => {
                       const value = parseInt(e.target.value);
                       setPieces(isNaN(value) ? 0 : value);
+                    }}
+                    className="h-14 rtl:font-['GOTHAM']"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#344054]">
+                    {t('components.table.fields.carry_on')}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={carryOnPieces?.toString() ?? ''}
+                    onChange={(e) => {
+                      const value = parseInt(e.target.value);
+                      setCarryOnPieces(isNaN(value) ? 0 : value);
                     }}
                     className="h-14 rtl:font-['GOTHAM']"
                   />

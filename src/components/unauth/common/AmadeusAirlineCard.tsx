@@ -82,6 +82,8 @@ export default function AmadeusAirlineCard({
 
   // Get pieces information
   const pieces = data?.pieces || data?.segments?.[0]?.pieces || 0;
+  // Get carry-on pieces information
+  const carryOnPieces = data?.carryOnPieces || 0;
 
   return (
     <div
@@ -148,6 +150,12 @@ export default function AmadeusAirlineCard({
           <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.pieces')}: </span>
           <span className="text-xs text-[#5D5D5D]">
             {pieces ? pieces : data?.segments?.[0]?.pieces || 0}
+          </span>
+        </div >
+        <div className="flex items-center gap-1">
+          <span className="text-xs font-medium text-[#353535]">{t('components.table.fields.carry_on')}: </span>
+          <span className="text-xs text-[#5D5D5D]">
+            {carryOnPieces ? carryOnPieces : data?.segments?.[0]?.carryOnPieces || 0}
           </span>
         </div >
 
