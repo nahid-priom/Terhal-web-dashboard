@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { IInvoice } from '@/apis/invoices';
 import { Eye, Ticket } from '@/components/icons';
@@ -57,6 +57,12 @@ const getStatusStyles = (status: PaymentStatus) => {
 };
 
 export default function useColumnBooking(locale: string) {
+  const [role, setRole] = useState<string>("agency");
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role") || "agency";
+    setRole(storedRole);
+  }, []);
+
   const t = useTranslations('translations');
   const isAccountant = typeof window !== 'undefined' && localStorage.getItem('role') === 'accountant';
 
@@ -188,14 +194,14 @@ export default function useColumnBooking(locale: string) {
                   </span>
 
                   {/* Down Arrow that opens modal */}
-                  <MoreVertical
+                  {role == 'agency' && <MoreVertical
                     className="cursor-pointer"
                     onClick={() => setOpen(true)}
-                  />
+                  />}
                 </div>
 
                 {/* Modal */}
-                <Dialog open={open} onOpenChange={setOpen}>
+                {role == 'agency' && <Dialog open={open} onOpenChange={setOpen}>
                   <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                       <DialogTitle className='text-primary-400 font-normal'>Update Payment Status</DialogTitle>
@@ -273,7 +279,7 @@ export default function useColumnBooking(locale: string) {
                       </button>
                     </DialogFooter>
                   </DialogContent>
-                </Dialog>
+                </Dialog>}
               </>
             );
           },
