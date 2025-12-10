@@ -615,7 +615,7 @@ export default function OfferDetails({
                               mins={flight?.segments.reduce((total: any, segment: any) => total + (segment.durationMinutes || 0), 0)} />
 
                             <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
-                              <div>
+                              <div className="flex gap-1 flex-col justify-center items-center">
                                 <div className="text-xs font-normal text-[#888888]">
                                   {t("components.table.fields.flight_type")}
                                 </div>
@@ -634,7 +634,7 @@ export default function OfferDetails({
 
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
 
-                              <div>
+                              <div className="flex gap-1 flex-col justify-center items-center">
                                 <div className="text-xs font-normal text-[#888888]">
                                   {t("components.table.fields.luggage_count")} (kg)
                                 </div>
@@ -643,7 +643,7 @@ export default function OfferDetails({
                                 </div>
                               </div>
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
-                              <div>
+                              <div className="flex gap-1 flex-col justify-center items-center">
                                 <div className="text-xs font-normal text-[#888888]">
                                   {t("components.table.fields.pieces")}
                                 </div>
@@ -651,6 +651,12 @@ export default function OfferDetails({
                                   {flight?.pieces || flight?.segments[0]?.pieces || 0}
                                 </div>
                               </div>
+                              <div className="flex gap-1 flex-col justify-center items-center">
+                                <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.carry_on')}: </div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {flight?.carryOnPieces ? flight.carryOnPieces : flight?.segments?.[0]?.carryOnPieces || 0}
+                                </div>
+                              </div >
                             </div>
 
                           </div>
