@@ -653,6 +653,7 @@ export default function OfferDetails({
                                   {flight?.pieces || flight?.segments[0]?.pieces || 0}
                                 </div>
                               </div>
+                              <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
                               <div className="flex gap-1 flex-col justify-center items-center">
                                 <div className="text-xs font-normal text-[#888888]">{t('components.table.fields.carry_on')}: </div>
                                 <div className="text-sm font-medium text-[#353535]">
