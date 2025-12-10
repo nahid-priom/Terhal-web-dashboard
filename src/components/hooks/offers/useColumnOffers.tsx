@@ -20,6 +20,7 @@ import { MoreVertical } from "lucide-react";
 
 
 import { useConfirmOffer } from "./useConfirmOffer";
+import { shortenId } from "@/utils/Helpers";
 
 export default function useOfferColumns(locale: string, refetch: () => void) {
   const updateOffer = useUpdateOffer();
@@ -44,7 +45,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
           header: "ID",
           cell: ({ row }) => {
             const realId = row.original.id;
-            const shortId = realId?.slice(15).toUpperCase();
+
 
             return (
               <span
@@ -55,7 +56,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
                   navigator.clipboard.writeText(realId);
                 }}
               >
-                {shortId}
+                {shortenId(realId)}
               </span>
             );
           },

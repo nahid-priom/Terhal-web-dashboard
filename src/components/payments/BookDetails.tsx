@@ -13,6 +13,9 @@ import { useToast } from "@/components/hooks/common/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import { shortenId } from "@/utils/Helpers";
+import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
+import OfferDetails from "../offers/OfferDetails";
 
 
 
@@ -134,7 +137,7 @@ export default function BookDetails({
             const realId = e.currentTarget.dataset.realId;
             if (realId) navigator.clipboard.writeText(realId);
           }}>
-            {bookId?.slice(15).toUpperCase()}
+            {shortenId(bookId)}
           </span>
 
 
@@ -342,28 +345,7 @@ export default function BookDetails({
             {t("pages.offer.offer_info")}
           </p>
           <hr className="w-full bg-[#F2F4F7]" />
-          <div className="grid grid-cols-3 gap-4">
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">
-                  {t("components.table.fields.offer_name")}
-                </p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.offer?.name}
-                </p>
-              </div>
-            </div>
-            <div className="w-full">
-              <div className=" w-full  rounded-[10px] border border-solid border-[#D0D5DD] p-3">
-                <p className="mb-2 text-sm font-normal text-[#51525C]">
-                  {t("components.table.fields.agency_name")}
-                </p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                  {invoice?.agency?.agencyName}
-                </p>
-              </div>
-            </div>
-          </div>
+          <OfferDetails offerId={invoice?.offer?.id ?? ''} locale={locale} />
         </div>
 
         {Array.isArray(tickets) && tickets.length > 0 && (
@@ -449,6 +431,7 @@ export default function BookDetails({
                           </>
                         ) : (
                           <>
+
                             {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
                               <Button
                                 variant="outline"
@@ -459,6 +442,7 @@ export default function BookDetails({
                                 {t("common.buttons.preview")}
                               </Button>
                             ) : null}
+                            <TicketSendMenu invoiceId={bookId} ticketId={tkt.fileId} />
                             <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
                               <Edit />
                             </Button>

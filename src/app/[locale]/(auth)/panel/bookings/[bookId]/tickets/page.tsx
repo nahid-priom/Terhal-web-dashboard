@@ -13,6 +13,8 @@ import { useAppendInvoiceTickets, useEditInvoiceTicket, useInvoiceTickets, useRe
 import { useToast } from "@/components/hooks/common/use-toast";
 import { Spinner } from "@/components/common/loading";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import TicketSendMenu from "./TicketSendMenu";
+import { shortenId } from "@/utils/Helpers";
 
 type PageProps = {
     params: Promise<{ locale: string; bookId: string }>;
@@ -80,6 +82,33 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const handlePickFiles = useCallback(() => {
         fileInputRef.current?.click();
     }, []);
+    const mergedTickets: {
+        id?: string;
+        fileId?: string;
+        description?: string;
+        url?: string;
+        isExisting: boolean;
+        file?: File;
+        previewUrl?: string;
+    }[] = useMemo(() => {
+        const existing = existingTicketsArray.map((t) => ({
+            id: t.id,
+            fileId: t.fileId,
+            description: t.description,
+            url: t.file?.filePath,
+            isExisting: true
+        }));
+
+        const local = tickets.map((t) => ({
+            id: t.id,
+            file: t.file,
+            previewUrl: t.previewUrl,
+            description: t.description,
+            isExisting: false
+        }));
+
+        return [...existing, ...local];
+    }, [existingTicketsArray, tickets]);
 
     const onFilesSelected = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
@@ -118,32 +147,44 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     }, []);
 
     const canSubmit = useMemo(() => tickets.length > 0, [tickets.length]);
-
     const handleSubmit = useCallback(async () => {
         if (!canSubmit) return;
         try {
             setSubmitting(true);
-            // 1) Upload files and collect their IDs
-            // Upload sequentially to avoid backend rate/concurrency limits
-            const uploaded: ({ fileId: string; description: string } | null)[] = [];
-            for (const item of tickets) {
-                if (!item.file) { uploaded.push(null); continue; }
-                const formData = new FormData();
-                formData.append("file", item.file);
-                const res = await uploadSingle(formData);
-                uploaded.push(res ? { fileId: res.id, description: item.description || "" } : null);
+
+            const uploaded: { fileId: string; description: string }[] = [];
+
+            for (const item of mergedTickets) {
+                // ----- OLD EXISTING TICKET -----
+                if (item.isExisting && item.fileId) {
+                    uploaded.push({
+                        fileId: item.fileId,
+                        description: item.description || "",
+                    });
+                    continue;
+                }
+
+                // ----- NEW LOCAL TICKET -----
+                if (!item.isExisting && item.file) {
+                    const formData = new FormData();
+                    formData.append("file", item.file);
+
+                    const res = await uploadSingle(formData);
+                    if (res?.id) {
+                        uploaded.push({
+                            fileId: res.id,
+                            description: item.description || "",
+                        });
+                    }
+                }
             }
 
-            const payload = uploaded.filter(Boolean) as { fileId: string; description: string }[];
-
-            if (payload.length === 0) {
-                toast({ variant: "error", description: "No valid files to upload" });
-                setSubmitting(false);
+            if (uploaded.length === 0) {
+                toast({ variant: "error", description: "No valid tickets" });
                 return;
             }
 
-            // 2) Append tickets to invoice
-            await appendTicketsMutation.mutateAsync(payload);
+            await appendTicketsMutation.mutateAsync(uploaded);
 
             toast({ variant: "success", description: "Tickets uploaded successfully" });
             router.push(`/${locale}/panel/bookings/${bookId}`);
@@ -153,7 +194,18 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         } finally {
             setSubmitting(false);
         }
-    }, [appendTicketsMutation, canSubmit, getErrorNodes, bookId, locale, router, tickets, toast, uploadSingle]);
+    }, [
+        mergedTickets,
+        appendTicketsMutation,
+        canSubmit,
+        getErrorNodes,
+        bookId,
+        locale,
+        router,
+        toast,
+        uploadSingle,
+    ]);
+
 
     const beginEdit = useCallback((fileId: string, currentDescription: string) => {
         setEditingId(fileId);
@@ -223,7 +275,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     return (
         <div className="flex flex-col">
-            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${bookId?.slice(15).toUpperCase()}`} locale={locale}
+            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${shortenId(bookId)}`} locale={locale}
                 backLink={`/${locale}/panel/bookings/${bookId}`}
                 type="back"
             />
@@ -252,7 +304,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                         />
                     </div>
 
-                    {tickets.length === 0 ? (
+                    {tickets?.length === 0 ? (
                         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 p-8 text-center text-gray-500">
                             <Picture className="mb-2 h-8 w-8" />
                             <div className="text-sm">{t("pages.invoice.tickets.no_tickets_added_yet")}</div>
@@ -260,7 +312,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                         </div>
                     ) : (
                         <div className="space-y-4">
-                            {tickets.map((item, idx) => (
+                            {tickets?.map((item, idx) => (
                                 <div key={item.id} className="rounded-lg border border-gray-200 p-4">
                                     <div className="mb-3 flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -355,6 +407,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                     <Picture className="h-8 w-8 text-gray-400" />
                                                 )}
                                             </div>
+
                                             <div className="min-w-0">
                                                 {editingId === tkt.fileId ? (
                                                     <div className="space-y-2">
@@ -370,6 +423,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                                 {t("pages.invoice.tickets.choose_files")}
                                                                 <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
                                                             </label>
+
                                                             {editingPreviewUrl ? (
                                                                 editingFile?.type?.startsWith("image/") ? (
                                                                     // eslint-disable-next-line @next/next/no-img-element
@@ -425,6 +479,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                 </>
                                             ) : (
                                                 <>
+
                                                     {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
                                                         <Button
                                                             variant="outline"
@@ -436,6 +491,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                                                             {t("common.buttons.preview")}
                                                         </Button>
                                                     ) : null}
+                                                    <TicketSendMenu invoiceId={bookId} ticketId={tkt.fileId} />
                                                     <Button
                                                         variant="outline"
                                                         onClick={() => beginEdit(tkt.fileId, tkt.description)}

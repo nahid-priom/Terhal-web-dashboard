@@ -12,6 +12,7 @@ interface FloatingInputFieldProps {
   type?: string;
   disabled?: boolean;
   className?: string;
+  ref?: React.RefObject<HTMLInputElement | null>;
 }
 
 const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
@@ -22,16 +23,21 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
   locale,
   type = 'text',
   disabled,
-  className,
+  className, ref
 }) => {
   const error: any = name
     .split('.')
     .reduce((acc: any, key) => (acc ? acc[key] : undefined), form.formState.errors);
 
   return (
-    <div className="w-full">
+    <div className="w-full" ref={ref}>
       <FloatingInput
         type={type}
+        onClick={(e) => {
+          if (type == 'datetime-local') {
+            (e.target as HTMLInputElement).showPicker();
+          }
+        }}
         min={0}
         label={label}
         placeholder={placeholder}
@@ -45,7 +51,7 @@ const FloatingInputField: React.FC<FloatingInputFieldProps> = ({
 
               // Only run for numbers without a decimal point
               if (value && !value.includes('.')) {
-                const newValue = `${value}.000`;
+                const newValue = `${value}`;
                 form.setValue(name, newValue, { shouldValidate: true });
               }
             }

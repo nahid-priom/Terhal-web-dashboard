@@ -30,6 +30,8 @@ import { TrashIcon } from "../icons/Icons";
 import OfferInfoCard from "./OfferInfoCard";
 import { useCurrentUserAgencyPermissions } from "../hooks/agencies/useCurrentUserAgencyPermissions";
 import HotelCard from "@/components/unauth/common/HotelCard";
+import { minsToHoursMinutes } from "@/utils/Helpers";
+import FlightDuration from "./FlightDuration";
 
 
 
@@ -501,18 +503,12 @@ export default function OfferDetails({
               <div className="w-full lg:w-1/4">
                 <OfferInfoCard
                   title={t("components.table.fields.expired_date")}
-                  message={
-                    offer?.expiredDate
-                      ? new Date(offer.expiredDate).toLocaleString(locale, {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                      })
-                      : "-"
-                  }
+                  message={dateWithMonthFormatterLocale(
+                    (offer?.expiredDate ??
+                      new Date().toString()) as unknown as Date,
+                    locale
+                  )}
+
                 />
               </div>
             </div>
@@ -615,6 +611,8 @@ export default function OfferDetails({
                                 </div>
                               </div>
                             </div>
+                            <FlightDuration
+                              mins={flight?.segments.reduce((total: any, segment: any) => total + (segment.durationMinutes || 0), 0)} />
 
                             <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                               <div>
@@ -633,7 +631,9 @@ export default function OfferDetails({
                                           : flight?.class}
                                 </div>
                               </div>
+
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
+
                               <div>
                                 <div className="text-xs font-normal text-[#888888]">
                                   {t("components.table.fields.luggage_count")} (kg)
@@ -652,11 +652,13 @@ export default function OfferDetails({
                                 </div>
                               </div>
                             </div>
+
                           </div>
 
                           <div className="px-3 py-4">
                             {flight?.segments?.map((segment: any, index: any) => (
                               <div key={index}>
+
                                 <div className="mb-3">
                                   <div className="text-xs font-normal text-[#888888]">
                                     {dateFormatterWithMonthLocale(
@@ -668,11 +670,13 @@ export default function OfferDetails({
                                   <div className="text-lg font-medium text-[#353535]">
                                     {segment.from.hour}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888]">
+                                  <div className="text-sm font-normal text-[#888888] capitalize">
                                     {locale === "ar"
                                       ? segment.from?.city?.labelAr
                                       : segment.from?.city?.label}
                                   </div>
+
+
                                 </div>
 
                                 <div className="">
@@ -686,12 +690,13 @@ export default function OfferDetails({
                                   <div className="text-lg font-medium text-[#353535]">
                                     {segment.to.hour}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888]">
+                                  <div className="text-sm font-normal text-[#888888] capitalize">
                                     {locale === "ar"
                                       ? segment.to?.city?.labelAr
                                       : segment.to?.city?.label}
                                   </div>
                                 </div>
+                                <FlightDuration mins={segment?.durationMinutes || 0} />
                                 {index !== flight.segments.length - 1 && (
                                   <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
                                     <div className="flex items-center gap-2">
@@ -700,7 +705,9 @@ export default function OfferDetails({
                                       </div>
                                       <div className="text-sm font-normal">
                                         {t("components.table.fields.layover_in")}
+
                                       </div>
+
                                       <div className="text-sm font-medium">
                                         {locale === "ar"
                                           ? flight.segments[index + 1]?.from?.city
