@@ -785,12 +785,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         return;
       }
     }
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     const params = {
       originLocationCode: from || '',
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
@@ -828,12 +829,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       });
       return;
     }
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     const params = {
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
       adults: adults.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
@@ -1629,17 +1631,33 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 </div>
               )}
               {/* offer expiration date/time */}
-              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2'>
-                <div
-                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.expired_date')}
-                </div>
+              <div className='border-b border-[#E4E7EC] pb-4 w-full lg:w-1/4'>
+
                 <DatePickerField
-                  label={''} // "Offer Expiration"
-                  form={form}
+                  label={t('components.table.fields.expired_date')}
                   name="expiredDate"
+                  form={form}
                   locale={locale}
+                  onBeforeOpen={() => {
+                    const start = form.watch("startDate");
+
+                    if (!start) {
+                      toast({ description: "Please select a start date first!", variant: 'error' });
+                      return false;
+                    }
+
+                    const startDate = new Date(start);
+                    const today = new Date();
+                    startDate.setHours(0, 0, 0, 0);
+                    today.setHours(0, 0, 0, 0);
+
+                    if (startDate.getTime() === today.getTime()) {
+                      toast({ description: "You cannot select expiration date if offer's start date is today!", variant: 'error' });
+                      return false;
+                    }
+
+                    return true;
+                  }}
                   minDate={new Date()}
                   maxDate={
                     form.watch('startDate')
@@ -1760,8 +1778,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   title={t('components.table.fields.flight')}
                   locale={locale}
                   position={locale === 'ar' ? 'left' : 'right'}
-                  flights={amadeusFlights}
-                  flightLoading={flightLoading}
+                  flights={editingFlightIndex === 0 ? amadeusFlights : amadeusReturnFlights}
+                  flightLoading={editingFlightIndex === 0 ? flightLoading : returnFlightLoading}
                   onSaveFlight={handleFlightSave}
                   initialClass={form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.class || 'economy'}
                   initialLuggage={

@@ -22,6 +22,7 @@ interface IDatePicker {
   error?: any;
   minDate?: Date;
   maxDate?: Date;
+  onBeforeOpen?: () => boolean;
 }
 
 export default function FloatingDatePicker({
@@ -32,6 +33,7 @@ export default function FloatingDatePicker({
   error,
   minDate,
   maxDate,
+  onBeforeOpen = undefined,
 }: IDatePicker) {
   const [open, setOpen] = useState(false);
   const [displayDate, setDisplayDate] = useState<Date | undefined>(date);
@@ -51,7 +53,15 @@ export default function FloatingDatePicker({
 
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(nextOpen) => {
+
+      // user is trying to OPEN the calendar
+      if (onBeforeOpen) {
+        const allowed = onBeforeOpen();
+        if (!allowed) return; // stop opening
+      }
+      setOpen(nextOpen);
+    }}>
       <PopoverTrigger
         asChild
         className={`w-full ${error ? " border border-red-500 focus:ring-red-500" : ""}`}

@@ -108,20 +108,35 @@ export default function CreateOfferForm(props: any) {
   const datePickerContainerRef = useRef<HTMLInputElement | null>(null);
 
   // 2. Create the click handler
-  const handleExpiredDateFieldClick = (e: React.MouseEvent) => {
-    // Prevent loop: If user clicked the actual input, let the browser handle it natively
+  const handleExpiredDateClick: any = () => {
+    const start = form.watch("startDate");
 
-    // Find the input element inside this container
-    const inputElement = datePickerContainerRef.current?.childNodes[0] as any;
-
-    // Programmatically open the picker
-    if (inputElement && 'showPicker' in inputElement) {
-      (inputElement).showPicker();
-    } else {
-      // Fallback for older browsers (just focus the field)
-      (inputElement)?.focus();
+    if (!start) {
+      toast({ description: "Please select a start date first!", variant: 'error' });
+      return;
     }
+    if (new Date(start).getDate() == new Date().getDate()) {
+      toast({ description: "You cannot select expiration date if offer start date is today", variant: 'error' });
+      return;
+    }
+
+    const startDate = new Date(start);
+    const today = new Date();
+
+    // تصفير الوقت للمقارنة
+    startDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+
+    // لو startDate = النهاردة
+    if (startDate.getTime() === today.getTime()) {
+      toast({ description: "Start date cannot be today. Please choose a future date.", variant: 'error' });
+      return;
+    }
+
+    // لو كله تمام → نفتح الـ DatePicker
+    datePickerContainerRef.current?.showPicker();
   };
+
 
 
   useEffect(() => {
@@ -1238,16 +1253,36 @@ export default function CreateOfferForm(props: any) {
               {/* offer expiration date/time */}
               <div className="border-b border-[#E4E7EC] pb-4 w-full lg:w-1/2">
                 <div
-                  onClick={() => datePickerContainerRef.current?.showPicker()}
+                  onClick={() => handleExpiredDateClick()}
                   className="text-base font-medium leading-6 text-[#1A1A1E] cursor-pointer"
                 >
                   {t('components.table.fields.expired_date')}
                 </div>
                 <DatePickerField
-                  label={''} // "Offer Expiration"
-                  form={form}
+                  label={''}
                   name="expiredDate"
+                  form={form}
                   locale={locale}
+                  onBeforeOpen={() => {
+                    const start = form.watch("startDate");
+
+                    if (!start) {
+                      toast({ description: "Please select a start date first!", variant: 'error' });
+                      return false;
+                    }
+
+                    const startDate = new Date(start);
+                    const today = new Date();
+                    startDate.setHours(0, 0, 0, 0);
+                    today.setHours(0, 0, 0, 0);
+
+                    if (startDate.getTime() === today.getTime()) {
+                      toast({ description: "You cannot select expiration date if offer's start date is today!", variant: 'error' });
+                      return false;
+                    }
+
+                    return true;
+                  }}
                   minDate={new Date()}
                   maxDate={
                     form.watch('startDate')
@@ -1259,6 +1294,7 @@ export default function CreateOfferForm(props: any) {
                       : new Date()
                   }
                 />
+
 
               </div>
 

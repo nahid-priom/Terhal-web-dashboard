@@ -45,7 +45,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-    refetch,
+    refetchAll,
   } = useNotificationsDropDown(10);
 
   const { markAllAsSeen } = useNotificationAllAsSeen();
@@ -58,9 +58,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
-    refetch();
+    refetchAll();
     toast({ variant: 'success', title: t('common.message.newRequest') });
-  }, [getNotificationsCount, toast, t, refetch]);
+  }, [getNotificationsCount, toast, t, refetchAll]);
 
   const handleNewInvoice = useCallback(() => {
     getNotificationsCount();
@@ -78,11 +78,19 @@ export default function NotificationLink({ locale }: { locale: string }) {
   }, [notificationsCount, role]);
 
   useEffect(() => {
-    if ((role === 'agency' || role === 'admin')) {
-      setNewRequestHandler(handleNewRequest);
-      setNewInvoiceHandler(handleNewInvoice);
-    }
-  }, [setNewRequestHandler, setNewInvoiceHandler, handleNewRequest, handleNewInvoice, role]);
+    if (!(role === 'agency' || role === 'admin')) return;
+
+    setNewRequestHandler(() => {
+      getNotificationsCount();
+      refetchAll();
+      toast({ variant: 'success', title: t('common.message.newRequest') });
+    });
+
+    setNewInvoiceHandler(() => {
+      getNotificationsCount();
+      toast({ variant: 'success', title: t('common.message.newInvoice') });
+    });
+  }, [role]); // only role
 
   // --- CLICK HANDLERS ---
   const handleNotificationClick = async (notif: any) => {
