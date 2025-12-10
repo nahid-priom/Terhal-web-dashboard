@@ -171,7 +171,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
 
   }
-
+  const notifNotBookingStatusReq = (selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REJECTED" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_APPROVED")
   return (
     <>
       {/* Dropdown Menu */}
@@ -243,7 +243,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 >
                   <p className="font-medium text-gray-900">{title}</p>
                   <p className="text-sm text-gray-600">{message}</p>
-                  {notif?.data?.requestId && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && (
+                  {notif?.data?.requestId && notifNotBookingStatusReq && (
                     <p className="text-xs text-blue-600 font-medium mt-1 underline">
                       Request Details
                     </p>
@@ -372,7 +372,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
               </div>
             )}
 
-            {selectedNotif?.data?.requestId && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && (
+            {selectedNotif?.data?.requestId && notifNotBookingStatusReq && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
                   Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
