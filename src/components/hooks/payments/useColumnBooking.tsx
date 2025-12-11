@@ -58,7 +58,15 @@ const getStatusStyles = (status: PaymentStatus) => {
 };
 
 export default function useColumnBooking(locale: string) {
-  const [role, setRole] = useState<string>("agency");
+  const getInitialRole = () => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('role') || 'agency';
+    }
+    return 'agency';
+  };
+
+  const [role, setRole] = useState<string>(getInitialRole());
+
   useEffect(() => {
     const storedRole = localStorage.getItem("role") || "agency";
     setRole(storedRole);
@@ -167,7 +175,6 @@ export default function useColumnBooking(locale: string) {
             const status = row.original.status as PaymentStatus;
             const { bg, text } = getStatusStyles(status);
             const localizedStatus = getLocalizedStatus(status, locale);
-
             const bookingId = row.original.id;
 
             const [open, setOpen] = useState(false);
@@ -211,14 +218,14 @@ export default function useColumnBooking(locale: string) {
                   </span>
 
                   {/* Down Arrow that opens modal */}
-                  {role == 'agency' && <MoreVertical
+                  {role === 'agency' && <MoreVertical
                     className="cursor-pointer"
                     onClick={() => setOpen(true)}
                   />}
                 </div>
 
                 {/* Modal */}
-                {role == 'agency' && <Dialog open={open} onOpenChange={setOpen}>
+                {role === 'agency' && <Dialog open={open} onOpenChange={setOpen}>
                   <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                       <DialogTitle className='text-primary-400 font-normal'>Update Payment Status</DialogTitle>

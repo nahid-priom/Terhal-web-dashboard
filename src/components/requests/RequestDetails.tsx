@@ -429,12 +429,12 @@ export default function RequestDetails({
                       {t("components.table.fields.hotel")}
                     </div>
                     <div className="w-full lg:w-1/2">
-                      <HotelCard
+                      {response?.servicesIncluded?.hotel && response?.servicesIncluded?.hotel?.data && <HotelCard
                         data={{
                           data: response?.servicesIncluded?.hotel?.data,
-                          rooms: response?.servicesIncluded?.hotel?.room
+                          rooms: response?.servicesIncluded?.hotel?.room && response?.servicesIncluded?.hotel?.room.length > 0 ? response?.servicesIncluded?.hotel?.room : response?.servicesIncluded?.hotel?.rooms
                         }}
-                      />
+                      />}
                     </div>
                   </div>
                 )}

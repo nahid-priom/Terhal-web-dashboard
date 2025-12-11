@@ -172,131 +172,137 @@ export default function HotelCard({
           </div>
 
           {data?.rooms?.map((room: IHotelRoom, roomIndex: number) => {
-            const [showFacilities, setShowFacilities] = useState(false);
-            const [showBeds, setShowBeds] = useState(false);
-            const [showRoomPhotos, setShowRoomPhotos] = useState(false);
-
-            const facilities = room.facilities || [];
-            const displayedFacilities = showFacilities ? facilities : facilities.slice(0, 3);
-
-            const bedTypes = room.bedTypes || [];
-            const displayedBeds = showBeds ? bedTypes : bedTypes.slice(0, 3);
-
-            const photos = room.photos || [];
-            const displayedRoomPhotos = showRoomPhotos ? photos : photos.slice(0, 3);
-
-            return (
-              <div
-                key={`room-${roomIndex}`}
-                className="border border-[#DDD] rounded-xl p-3 bg-white mt-3"
-              >
-                <div className="font-medium text-[#353535] text-sm mb-1">
-                  {room.roomName || t('components.table.fields.room')}
-                </div>
-                {room.roomSize && <div className="font-medium text-[#353535] text-sm mb-1 bg-gray-200 rounded-md w-fit py-2 px-4">
-                  {room.roomSize.includes('m2') ? room.roomSize : `${room.roomSize} m2`}
-                </div>}
-
-                {room.description && (
-                  <div className="text-xs text-gray-600 mb-2">{room.description}</div>
-                )}
-
-                {/* Bed types */}
-                {bedTypes.length > 0 && (
-                  <div className="mt-2">
-                    <div className="text-sm text-gray-600 mb-1">
-                      {t('components.table.fields.bed_types')}:
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {displayedBeds.map((b: any, i: number) => (
-                        <div
-                          key={`bed-${i}`}
-                          className="rounded-full bg-[#E6F2F3] px-3 py-1 text-sm text-[#5E9EA6]"
-                        >
-                          {b.name} {b.count ? `(${b.count})` : ''}
-                        </div>
-                      ))}
-                    </div>
-                    {bedTypes.length > 3 && (
-                      <Button
-                        onClick={() => setShowBeds(!showBeds)}
-                        type="button"
-                        className="mt-2 text-sm font-medium hover:underline"
-                      >
-                        {showBeds
-                          ? t('components.table.fields.show_less')
-                          : `${t('components.table.fields.show_more')} (${bedTypes.length - 3})`}
-                      </Button>
-                    )}
-                  </div>
-                )}
-
-                {/* Facilities */}
-                {facilities.length > 0 && (
-                  <div className="mt-3">
-                    <div className="text-sm text-gray-600 mb-1">
-                      {t('components.table.fields.facilities')}:
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {displayedFacilities.map((f: any, i: number) => (
-                        <div
-                          key={`facility-${i}`}
-                          className="rounded-full bg-[#F0E9FB] px-3 py-1 text-sm text-[#8E5EC9]"
-                        >
-                          {f.name}
-                        </div>
-                      ))}
-                    </div>
-                    {facilities.length > 3 && (
-                      <Button
-                        onClick={() => setShowFacilities(!showFacilities)}
-                        type="button"
-                        className="mt-2 text-sm font-medium bg-[#96d9e1] hover:underline hover:bg-[#a0dce4]/70"
-                      >
-                        {showFacilities
-                          ? t('components.table.fields.show_less')
-                          : `${t('components.table.fields.show_more')} (${facilities.length - 3})`}
-                      </Button>
-                    )}
-                  </div>
-                )}
-
-                {/* Room photos */}
-                {photos.length > 0 && (
-                  <div className="mt-3">
-                    <div className="text-sm text-gray-600 mb-1">
-                      {t('components.table.fields.all_images_of_room')}:
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {displayedRoomPhotos.map((p: any, i: number) => (
-                        <div key={`photo-${i}`} className="h-24 overflow-hidden rounded-lg"
-                          onClick={() => handleCardClick(p.urlOriginal || p.url || '/images/image-not-available.png')}
-                        >
-                          <img
-                            className="h-full w-full object-cover"
-                            src={p.urlOriginal || p.url || '/images/image-not-available.png'}
-                            alt={`Room ${room.roomName || ''} - ${i + 1}`}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    {photos.length > 3 && (
-                      <Button
-                        onClick={() => setShowRoomPhotos(!showRoomPhotos)}
-                        type="button"
-                        className="mt-2 text-sm font-medium hover:underline bg-[#96d9e1] hover:bg-[#a0dce4]/70"
-                      >
-                        {showRoomPhotos
-                          ? t('components.table.fields.show_less')
-                          : `${t('components.table.fields.show_more')} (${photos.length - 3})`}
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
+            return <HotelRoomCard room={room} roomIndex={roomIndex} handleCardClick={handleCardClick} />
           })}
           <ImagePreview selectedMedia={selectedMedia} closeModal={closeModal} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+function HotelRoomCard({ room, roomIndex, handleCardClick }: { room: IHotelRoom, roomIndex: number, handleCardClick: (img: any) => void }) {
+  const [showFacilities, setShowFacilities] = useState(false);
+  const [showBeds, setShowBeds] = useState(false);
+  const [showRoomPhotos, setShowRoomPhotos] = useState(false);
+  const t = useTranslations('translations');
+  const facilities = room.facilities || [];
+  const displayedFacilities = showFacilities ? facilities : facilities.slice(0, 3);
+
+  const bedTypes = room.bedTypes || [];
+  const displayedBeds = showBeds ? bedTypes : bedTypes.slice(0, 3);
+
+  const photos = room.photos || [];
+  const displayedRoomPhotos = showRoomPhotos ? photos : photos.slice(0, 3);
+
+  return (
+    <div
+      key={`room-${roomIndex}`}
+      className="border border-[#DDD] rounded-xl p-3 bg-white mt-3"
+    >
+      <div className="font-medium text-[#353535] text-sm mb-1">
+        {room.roomName || t('components.table.fields.room')}
+      </div>
+      {room.roomSize && <div className="font-medium text-[#353535] text-sm mb-1 bg-gray-200 rounded-md w-fit py-2 px-4">
+        {room.roomSize.includes('m2') ? room.roomSize : `${room.roomSize} m2`}
+      </div>}
+
+      {room.description && (
+        <div className="text-xs text-gray-600 mb-2">{room.description}</div>
+      )}
+
+      {/* Bed types */}
+      {bedTypes.length > 0 && (
+        <div className="mt-2">
+          <div className="text-sm text-gray-600 mb-1">
+            {t('components.table.fields.bed_types')}:
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {displayedBeds.map((b: any, i: number) => (
+              <div
+                key={`bed-${i}`}
+                className="rounded-full bg-[#E6F2F3] px-3 py-1 text-sm text-[#5E9EA6]"
+              >
+                {b.name} {b.count ? `(${b.count})` : ''}
+              </div>
+            ))}
+          </div>
+          {bedTypes.length > 3 && (
+            <Button
+              onClick={() => setShowBeds(!showBeds)}
+              type="button"
+              className="mt-2 text-sm font-medium hover:underline"
+            >
+              {showBeds
+                ? t('components.table.fields.show_less')
+                : `${t('components.table.fields.show_more')} (${bedTypes.length - 3})`}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Facilities */}
+      {facilities.length > 0 && (
+        <div className="mt-3">
+          <div className="text-sm text-gray-600 mb-1">
+            {t('components.table.fields.facilities')}:
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {displayedFacilities.map((f: any, i: number) => (
+              <div
+                key={`facility-${i}`}
+                className="rounded-full bg-[#F0E9FB] px-3 py-1 text-sm text-[#8E5EC9]"
+              >
+                {f.name}
+              </div>
+            ))}
+          </div>
+          {facilities.length > 3 && (
+            <Button
+              onClick={() => setShowFacilities(!showFacilities)}
+              type="button"
+              className="mt-2 text-sm font-medium bg-[#96d9e1] hover:underline hover:bg-[#a0dce4]/70"
+            >
+              {showFacilities
+                ? t('components.table.fields.show_less')
+                : `${t('components.table.fields.show_more')} (${facilities.length - 3})`}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Room photos */}
+      {photos.length > 0 && (
+        <div className="mt-3">
+          <div className="text-sm text-gray-600 mb-1">
+            {t('components.table.fields.all_images_of_room')}:
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {displayedRoomPhotos.map((p: any, i: number) => (
+              <div key={`photo-${i}`} className="h-24 overflow-hidden rounded-lg"
+                onClick={() => handleCardClick(p.urlOriginal || p.url || '/images/image-not-available.png')}
+              >
+                <img
+                  className="h-full w-full object-cover"
+                  src={p.urlOriginal || p.url || '/images/image-not-available.png'}
+                  alt={`Room ${room.roomName || ''} - ${i + 1}`}
+                />
+              </div>
+            ))}
+          </div>
+          {photos.length > 3 && (
+            <Button
+              onClick={() => setShowRoomPhotos(!showRoomPhotos)}
+              type="button"
+              className="mt-2 text-sm font-medium hover:underline bg-[#96d9e1] hover:bg-[#a0dce4]/70"
+            >
+              {showRoomPhotos
+                ? t('components.table.fields.show_less')
+                : `${t('components.table.fields.show_more')} (${photos.length - 3})`}
+            </Button>
+          )}
         </div>
       )}
     </div>

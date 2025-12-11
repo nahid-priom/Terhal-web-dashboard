@@ -219,7 +219,7 @@ export default function OfferDetails({
         </div>
 
         <div className="px-6 pb-6 pt-8">
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-base font-medium text-[#1A1A1E]">
               {t("components.table.fields.offer_name")}
             </p>
@@ -240,7 +240,7 @@ export default function OfferDetails({
           </div>
 
           {role === "admin" ? (
-            <div className="mb-4 w-full space-y-4">
+            <div className="mt-2 w-full space-y-4">
               <p className="text-[16px] font-medium">
                 {t("components.table.fields.agency")}
               </p>
@@ -254,7 +254,7 @@ export default function OfferDetails({
             </div>
           ) : null}
 
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.category")}
             </p>
@@ -284,7 +284,7 @@ export default function OfferDetails({
               )}
             </div>
           </div>
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.offer_price")}
             </p>
@@ -311,22 +311,34 @@ export default function OfferDetails({
             </div>
           </div>
 
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.quantity")}
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
-                title={t("components.table.fields.quantity")}
+                title={''}
                 message={`${offer?.quantity ?? '-'}`}
+              />
+            </div>
+          </div>
+          <div className="mt-2 w-full space-y-4">
+            <p className="text-[16px] font-medium">
+              {"Minimum persons count"}
+            </p>
+            <hr className="w-full bg-[#F2F4F7]" />
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={''}
+                message={`${offer?.personsCount ?? '-'}`}
               />
             </div>
           </div>
 
 
           {/* images */}
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.images")}
             </p>
@@ -419,7 +431,7 @@ export default function OfferDetails({
             </Dialog>
           </div>
           {/* package */}
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-base font-medium text-[#1A1A1E]">
               {t("components.table.fields.package_type")}
             </p>
@@ -441,7 +453,7 @@ export default function OfferDetails({
             )}
           </div>
           {/* destination */}
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.travel_destination")}
             </p>
@@ -472,7 +484,7 @@ export default function OfferDetails({
             </div>
           </div>
           {/* travel date */}
-          <div className="mb-4 w-full space-y-4">
+          <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.travel_date")}
             </p>
