@@ -124,6 +124,112 @@ export default function NotificationLink({ locale }: { locale: string }) {
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
   console.log({ notifications })
+  const renderMessagePart = (part: string, i: number) => {
+    // OFFER detection
+    const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+    if (offerMatch) {
+      const id = offerMatch[1] ?? "";
+      return (
+        <span key={`offer-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Offer ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/offers/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // BOOKING detection
+    const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    if (bookingMatch) {
+      const id = bookingMatch[1] ?? "";
+      return (
+        <span key={`booking-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Booking ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/bookings/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // INVOICE detection
+    const invoiceMatch =
+      part.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i) ||
+      part.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
+      part.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
+      part.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
+
+    if (invoiceMatch) {
+      const id = invoiceMatch[1] ?? "";
+      return (
+        <span key={`invoice-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Invoice ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/invoices/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // Mongo ID detection
+    const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
+    if (mongoMatch) {
+      const id = mongoMatch[0];
+      return (
+        <span key={`mongo-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Request ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/requests/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // Bold text (**text**)
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={`bold-${i}`}>{part.slice(2, -2)}</strong>;
+    }
+
+    return <span key={`text-${i}`}>{part}</span>;
+  };
+
   // --- SCROLL HANDLER (infinite scroll) ---
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const handleScroll = useCallback(() => {
@@ -144,34 +250,91 @@ export default function NotificationLink({ locale }: { locale: string }) {
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
-  function translateNotification(notif: NotificationListDataSchema, locale: string): { title: string; message: string } {
-    if (!notif) return {
-      title: '',
-      message: ''
+  function translateNotification(
+    notif: NotificationListDataSchema,
+    locale: string
+  ): { title: string; message: string } {
+
+    if (!notif) {
+      return { title: "", message: "" };
     }
 
+    let title = notif?.title || "";
+    let message = notif?.message || "";
+
+    // ============================================
+    //  1) NEW_REQUEST
+    // ============================================
     if (notif?.type === "NEW_REQUEST") {
-      const customerName = notif?.message?.match(/Customer (.+) requested/)?.[1] || "";
+      const customerName =
+        notif?.message?.match(/Customer (.+) requested/)?.[1] || "";
 
       return {
-        title: locale === "en"
-          ? "New Request Received"
-          : "تم استلام طلب جديد",
-
-        message: locale === "en"
-          ? `Customer ${customerName} requested an offer`
-          : `العميل ${customerName} طلب عرضًا`
+        title:
+          locale === "en"
+            ? "New Request Received"
+            : "تم استلام طلب جديد",
+        message:
+          locale === "en"
+            ? `Customer **${customerName}** requested an offer`
+            : `العميل **${customerName}** طلب عرضًا`,
       };
     }
 
-    // default fallback
+    // ============================================
+    //  2) Offer ID extraction (normalize format)
+    // ============================================
+    const offerMatch = message.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+    if (offerMatch) {
+      const id = offerMatch[1] ?? "";
+      message = message.replace(
+        /OFFER_CARD:[A-Za-z0-9]+/,
+        `OFFER_CARD:${shortenId(id)}`
+      );
+    }
+
+    // ============================================
+    //  3) Booking ID extraction
+    // ============================================
+    const bookingMatch = message.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    if (bookingMatch) {
+      const id = bookingMatch[1] ?? '';
+      message = message.replace(
+        /BOOKING_CARD:[a-fA-F0-9]{24}/,
+        `BOOKING_CARD:${shortenId(id)}`
+      );
+    }
+
+    // ============================================
+    //  4) INVOICE extraction — unify all formats
+    // ============================================
+    const invoiceMatch =
+      message.match(/Invoice\s*Id\s*:\s*([a-fA-F0-9]{24})/i) ||
+      message.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
+      message.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
+      message.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
+
+    if (invoiceMatch) {
+      const id = invoiceMatch[1] ?? "";
+      message = `Invoice Id: ${shortenId(id)}`;
+    }
+
+    // ============================================
+    //  5) MongoDB pure ID (24 hex)
+    // ============================================
+    const mongoMatch = message.match(/\b[a-fA-F0-9]{24}\b/);
+    if (mongoMatch) {
+      const id = mongoMatch[0] ?? "";
+      message = `Request Id: ${shortenId(id)}`;
+    }
+
+    // fallback default
     return {
-      title: notif?.title,
-      message: notif?.message
+      title,
+      message,
     };
-
-
   }
+
   const notifNotBookingStatusReq = (selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REJECTED" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_APPROVED")
   return (
     <>
@@ -231,31 +394,41 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   minute: "2-digit",
                   hour12: true,
                 });
+
                 const { title, message } = translateNotification(notif, locale);
-                return <div
-                  key={notif?.id}
-                  onClick={() => handleNotificationClick(notif)}
-                  className={cn(
-                    'cursor-pointer p-4 rounded-lg mb-2 transition-colors break-words',
-                    notif?.status === 'SEEN'
-                      ? "" // transparent bg for seen
-                      : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
-                  )}
-                >
-                  <p className="font-medium text-gray-900">{title}</p>
-                  <p className="text-sm text-gray-600">{message}</p>
-                  {notif?.data?.requestId && notifNotBookingStatusReq && (
-                    <p className="text-xs text-blue-600 font-medium mt-1 underline">
-                      Request Details
+
+                return (
+                  <div
+                    key={notif?.id}
+                    onClick={() => handleNotificationClick(notif)}
+                    className={cn(
+                      "cursor-pointer p-4 rounded-lg mb-2 transition-colors break-words",
+                      notif?.status === "SEEN"
+                        ? ""
+                        : "bg-blue-50 hover:bg-blue-100"
+                    )}
+                  >
+                    <p className="font-medium text-gray-900">{title}</p>
+
+                    {/* HERE: Apply filters on message */}
+                    <p className="text-sm text-gray-600">
+                      {message
+                        ?.replace(/<br\/>/g, "\n")
+                        .split(/(\*\*.*?\*\*)/)
+                        .map((part: string, i: number) => renderMessagePart(part, i))}
                     </p>
-                  )}
 
-                  <p className="text-xs text-gray-400">
-                    {formattedDate}
-                  </p>
-                </div>
+                    {notif?.data?.requestId && notifNotBookingStatusReq && (
+                      <p className="text-xs text-blue-600 font-medium mt-1 underline">
+                        Request Details
+                      </p>
+                    )}
 
+                    <p className="text-xs text-gray-400">{formattedDate}</p>
+                  </div>
+                );
               })}
+
 
 
               {hasNextPage && (

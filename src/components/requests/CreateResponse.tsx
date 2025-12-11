@@ -368,6 +368,7 @@ export default function CreateResponse({
         class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 0,
+        carryOnPieces: selectedFlight?.carryOnPieces || 0,
       }
     );
     if (flightType === "departure") {
