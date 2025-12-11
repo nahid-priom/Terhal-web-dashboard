@@ -46,13 +46,8 @@ export default function EditResponseForm({
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
-  const {
-    loading: flightLoading,
-    flights: amadeusFlights,
-    getFlights,
-    updateFlight,
-    returnFlights: amadeusReturnFlights,
-  } = useFlights();
+  const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
+  const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
   const { data: hotels } = useHotels(offer?.to?.code || "");
@@ -262,12 +257,13 @@ export default function EditResponseForm({
       });
       return;
     }
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     let params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(startDateObj),
       adults: totalPassengers.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     if (flightType === "inbound") {
@@ -276,6 +272,7 @@ export default function EditResponseForm({
         destinationLocationCode: from,
         departureDate: formatDateToLocalISOString(startDateObj),
         adults: totalPassengers.toString(),
+        ...(flight_route_type && { flightTransit: flight_route_type })
       };
     }
 
@@ -335,6 +332,7 @@ export default function EditResponseForm({
           class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
           pieces: (selectedFlight as any)?.pieces || 0,
+          carryOnPieces: selectedFlight?.carryOnPieces || 0,
         }
         : { ...flight, pieces: (selectedFlight as any)?.pieces || 0, },
     );
@@ -355,6 +353,7 @@ export default function EditResponseForm({
         class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 0,
+        carryOnPieces: selectedFlight?.carryOnPieces || 0,
       });
     }
 
@@ -476,7 +475,15 @@ export default function EditResponseForm({
           pieces: (typeof updatedFlight?.pieces === 'number')
             ? updatedFlight.pieces
             : (updatedFlight?.segments?.[0]?.pieces || 0),
+          carryOnPieces: updatedFlight?.carryOnPieces || 0,
         };
+        if (flights[editingFlightIndex]?.flightType === 'departure') {
+
+          setSelectedDepartureFlight(flightData);
+        } else {
+          setSelectedReturnFlight(flightData);
+
+        }
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
         // Update only the flights in the form state without refetching the entire offer
@@ -939,8 +946,26 @@ export default function EditResponseForm({
                       />
                     )}
                 </div>
-
                 {isFlightModalOpen && editingFlightIndex !== null && (
+                  <AmadeusFlightDrawer
+                    isOpen={isFlightModalOpen}
+                    onClose={() => setIsFlightModalOpen(false)}
+                    title={t('components.table.fields.flight')}
+                    locale={locale}
+                    position={locale === 'ar' ? 'left' : 'right'}
+                    flights={editingFlightIndex == 0 ? amadeusFlights : amadeusReturnFlights}
+                    flightLoading={editingFlightIndex == 0 ? flightLoading : returnFlightLoading}
+                    onSaveFlight={handleFlightSave}
+                    handleSearch={editingFlightIndex == 0 ? departureAmadeusSearch : returnAmadeusSearch}
+                    initialClass={form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.class || 'economy'}
+                    initialLuggage={
+                      (form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.segments?.[0]?.luggageKG) || 0
+                    }
+
+                    initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
+                  />
+                )}
+                {/* {isFlightModalOpen && editingFlightIndex !== null && (
                   <AmadeusFlightDrawer
                     isOpen={isFlightModalOpen}
                     onClose={() => setIsFlightModalOpen(false)}
@@ -956,7 +981,7 @@ export default function EditResponseForm({
                     }
                     initialSelectedFlight={flights[editingFlightIndex]}
                   />
-                )}
+                )} */}
               </div>
             )}
 
