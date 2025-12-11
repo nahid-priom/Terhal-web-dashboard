@@ -586,7 +586,7 @@ export default function RequestDetails({
                                       ? segment.from?.city?.labelAr
                                       : segment.from?.city?.label}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888] capitalize">
+                                  <div className="text-sm font-normal text-[#888888] capitalize my-1">
                                     {locale === "ar"
                                       ? segment.from?.airport?.nameAr
                                       : segment.from?.airport?.name}
@@ -609,7 +609,7 @@ export default function RequestDetails({
                                       ? segment.to?.city?.labelAr
                                       : segment.to?.city?.label}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888] capitalize">
+                                  <div className="text-sm font-normal text-[#888888] capitalize my-1">
                                     {locale === "ar"
                                       ? segment.to?.airport?.nameAr
                                       : segment.to?.airport?.name}
