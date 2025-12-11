@@ -965,23 +965,7 @@ export default function EditResponseForm({
                     initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
                   />
                 )}
-                {/* {isFlightModalOpen && editingFlightIndex !== null && (
-                  <AmadeusFlightDrawer
-                    isOpen={isFlightModalOpen}
-                    onClose={() => setIsFlightModalOpen(false)}
-                    title={t("components.table.fields.flight")}
-                    locale={locale}
-                    position={locale === "ar" ? "left" : "right"}
-                    flights={amadeusFlights}
-                    flightLoading={flightLoading}
-                    onSaveFlight={(flight: any) => handleFlightSave(flight)}
-                    initialClass={flights[editingFlightIndex]?.class || 'economy'}
-                    initialLuggage={
-                      (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
-                    }
-                    initialSelectedFlight={flights[editingFlightIndex]}
-                  />
-                )} */}
+
               </div>
             )}
 

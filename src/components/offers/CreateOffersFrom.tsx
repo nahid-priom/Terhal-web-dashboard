@@ -969,9 +969,9 @@ export default function CreateOfferForm(props: any) {
     };
   }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   const personsCountOptions = [
-    { value: 2, label: 'Double' },
-    { value: 3, label: 'Triple' },
-    { value: 4, label: 'Quad' },
+    { value: 2, label: 'double' },
+    { value: 3, label: 'triple' },
+    { value: 4, label: 'quad' },
   ];
 
   return (
