@@ -211,14 +211,14 @@ export default function useColumnBooking(locale: string) {
                   </span>
 
                   {/* Down Arrow that opens modal */}
-                  {role == 'agency' && <MoreVertical
+                  {role === 'agency' && <MoreVertical
                     className="cursor-pointer"
                     onClick={() => setOpen(true)}
                   />}
                 </div>
 
                 {/* Modal */}
-                {role == 'agency' && <Dialog open={open} onOpenChange={setOpen}>
+                {role === 'agency' && <Dialog open={open} onOpenChange={setOpen}>
                   <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                       <DialogTitle className='text-primary-400 font-normal'>Update Payment Status</DialogTitle>

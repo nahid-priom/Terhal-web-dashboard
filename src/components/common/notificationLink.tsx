@@ -98,7 +98,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const handleNotificationClick = async (notif: any) => {
     if (!notif) return;
     // If unread → mark as seen
-    if (!notif.isSeen) {
+    if (!notif.status || notif.status !== 'SEEN') {
       await markAsSeen.mutateAsync(notif.id);
     }
 
