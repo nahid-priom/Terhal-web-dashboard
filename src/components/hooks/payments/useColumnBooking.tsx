@@ -11,6 +11,7 @@ import { ArrowDownNarrowWide, ChevronDown, MoreVertical } from 'lucide-react';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/common/dialog';
 import axiosInstance from '@/libs/axiosInstance';
 import { toast } from '../common/use-toast';
+import { shortenId } from '@/utils/Helpers';
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -70,8 +71,24 @@ export default function useColumnBooking(locale: string) {
     () =>
       [
         {
-          accessorKey: 'invoiceId',
-          header: t('components.table.fields.invoiceID'),
+          accessorKey: 'id',
+          header: t('components.table.fields.bookingID'),
+          cell: ({ row }) => {
+            const realId = row.original.id;
+
+            return (
+              <span
+                className="font-normal text-sm text-gray-600 select-text"
+                data-real-id={realId}
+                onCopy={(e) => {
+                  e.preventDefault();
+                  navigator.clipboard.writeText(realId);
+                }}
+              >
+                {shortenId(realId)}
+              </span>
+            );
+          }
         },
         {
           accessorKey: 'amount',
