@@ -17,7 +17,7 @@ export function useMessages(params: {
     filters: [],
   };
 
-  console.log("params", params);
+ 
   if (params.userId) {
     body.filters.push({ field: 'userId', operation: 'equal', value: params.userId });
   }

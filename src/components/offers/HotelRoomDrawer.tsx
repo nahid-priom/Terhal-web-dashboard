@@ -45,6 +45,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
     const checkInDate = startDate ? formatDateToLocalISOString(new Date(startDate)) : '';
     const checkOutDate = endDate ? formatDateToLocalISOString(new Date(endDate)) : '';
+    const [isEditingSize, setIsEditingSize] = useState<string | null>(null);
 
     const { data: roomsData, isLoading, error, refetch: refetchRooms } = useHotelRooms(
         hotelId,
@@ -69,13 +70,19 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
     /**  Toggle selection for a single room */
 
-    function getRoomKey(room: IHotelRoom) {
-        return `${room.roomName}-${room.description}-${room.price.amount}-${room.bedTypes?.map(b => b.name || '').join('-')}`;
-    }
     //agency can update rooms names upon selecting them
     const handleRoomNameChange = (roomId: string, newName: string) => {
         setSelectedRooms(prev =>
             prev.map(r => r.roomId === roomId ? { ...r, roomName: newName } : r)
+        );
+    };
+    const handleRoomSizeChange = (roomId: string, value: string) => {
+        setSelectedRooms(prev =>
+            prev.map(room =>
+                room.roomId === roomId
+                    ? { ...room, roomSize: value }
+                    : room
+            )
         );
     };
 
@@ -276,10 +283,69 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     {t('components.table.fields.best_deal')}
                                                                 </span>
                                                             )}
-                                                            {room.roomSize && (
-                                                                <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                                                                    {room.roomSize}
-                                                                </span>
+                                                            {/* Room Size */}
+                                                            {isSelected ? (
+                                                                <div
+                                                                    className="flex items-center gap-2 mt-1 w-full"
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                >
+                                                                    <div className="flex items-center gap-1 w-full">
+                                                                        <span className='text-sm text-gray-600 min-w-[86px]'>Room size : </span>
+                                                                        <input
+                                                                            type="number"
+                                                                            value={selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? ""}
+                                                                            onChange={(e) => {
+                                                                                // يمنع الأرقام السالبة + يمنع الحروف
+                                                                                const onlyNumbers = e.target.value.replace(/[^0-9]/g, "");
+                                                                                handleRoomSizeChange(room.roomId, onlyNumbers);
+                                                                            }}
+                                                                            className={`rounded-lg px-2 py-1 text-sm bg-transparent
+        ${!room.roomSize ? "border border-gray-400" : "border border-transparent"}
+        focus:outline-none focus:border-none w-[70px]`}
+                                                                            placeholder="Size"
+                                                                        />
+
+                                                                        {/* رمز متر مربع */}
+                                                                        <span className="text-gray-600 text-sm whitespace-nowrap">m2</span>
+                                                                    </div>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+
+                                                                            const currentValue =
+                                                                                selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? "";
+
+                                                                            const originalValue = room.roomSize ?? "";
+
+                                                                            if (isEditingSize === room.roomId) {
+                                                                                setIsEditingSize(null);
+                                                                            } else {
+                                                                                setIsEditingSize(room.roomId);
+                                                                            }
+
+                                                                            if (currentValue.trim() === "") {
+                                                                                handleRoomSizeChange(room.roomId, originalValue);
+                                                                            }
+                                                                        }}
+                                                                        className="text-gray-400 hover:text-gray-600 text-lg"
+                                                                    >
+                                                                        {(selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? "") !==
+                                                                            (room.roomSize ?? "") ? (
+                                                                            <Check />
+                                                                        ) : (
+                                                                            <Edit />
+                                                                        )}
+                                                                    </button>
+                                                                </div>
+
+                                                            ) : (
+                                                                room.roomSize && (
+                                                                    <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600 mt-2">
+                                                                        {room.roomSize}
+                                                                    </span>
+                                                                )
                                                             )}
                                                         </div>
 

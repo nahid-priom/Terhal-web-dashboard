@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState, use } from "react";
+import React, { useCallback, useEffect, useRef, useState, use, Fragment } from "react";
 import { useInView } from "react-intersection-observer";
 
 import { Dialog, DialogContent } from "@/components/common/dialog";
@@ -74,7 +74,7 @@ export default function ChatPage(props: ChatPageProps) {
   const [agencyID, setAgencyId] = useState<string | undefined>(undefined);
 
   // Set currentUserMessage to agencyId if it exists in query params
-  console.log(agencyId);
+
   useEffect(() => {
     if (agencyId) {
       setAgencyId(agencyId);
@@ -200,7 +200,7 @@ export default function ChatPage(props: ChatPageProps) {
   const [status, setStatus] = useState("");
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
-  // Pass conversationPage to your hook; adjust as needed
+
 
   const {
     data: messageData,
@@ -530,7 +530,7 @@ export default function ChatPage(props: ChatPageProps) {
     refetchConversations().finally(() => setIsFiltering(false)); // Stop loading when done
   }, [status, refetchConversations]);
 
-  console.log({ allMessages })
+
 
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
@@ -636,14 +636,103 @@ export default function ChatPage(props: ChatPageProps) {
                     message={
                       message?.lastMessage?.user?.id === me?.id
                         ? `you: ${message?.lastMessage?.content?.replace(/\*\*/g, '')}`
-                        : message?.lastMessage?.content?.split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
-                          if (part.startsWith('**') && part.endsWith('**')) {
-                            // Remove the asterisks and make the text bold
-                            return <strong key={index} className="">{part.slice(2, -2)}</strong>;
-                          }
-                          return part;
-                        })
+                        : (
+                          <span className="whitespace-pre-line">
+                            {message?.lastMessage?.content
+                              ?.replace(/<br\/>/g, "\n")
+                              .split(/(\*\*.*?\*\*)/)
+                              .map((part: string, i: number) => {
+
+                                // === OFFER_CARD DETECTION ===
+                                const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+                                if (offerMatch) {
+                                  const id = offerMatch[1] ?? '';
+
+                                  return (
+                                    <span key={`offer-${i}`} className="inline-flex items-center gap-1">
+                                      <span className="font-semibold">Offer ID:</span>
+
+                                      <span
+                                        title={id}
+                                        data-real-id={id}
+                                        onCopy={(e) => {
+                                          e.preventDefault();
+                                          navigator.clipboard.writeText(id);
+                                        }}
+
+                                        className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      >
+                                        {shortenId(id)}
+                                      </span>
+                                    </span>
+                                  );
+                                }
+                                // BOOKING detection
+                                const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+                                if (bookingMatch) {
+                                  const id = bookingMatch[1] ?? '';
+
+                                  return (
+                                    <span key={`booking-${i}`} className="inline-flex items-center gap-1">
+                                      <span className="font-semibold">Booking ID:</span>
+
+                                      <span
+                                        title={id}
+                                        data-real-id={id}
+                                        onCopy={(e) => {
+                                          e.preventDefault();
+                                          navigator.clipboard.writeText(id);
+                                        }}
+
+                                        className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      >
+                                        {shortenId(id)}
+                                      </span>
+                                    </span>
+                                  );
+                                }
+
+                                // === MONGO ID DETECTION ===
+                                const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
+                                if (mongoMatch) {
+                                  const mongoId = mongoMatch[0];
+
+                                  return (
+                                    <span key={`mongo-${i}`} className="inline-flex items-center gap-1 w-fit">
+                                      <span className="font-semibold">Request ID:</span>
+
+                                      <span
+                                        title={mongoId}
+                                        data-real-id={mongoId}
+                                        onCopy={(e) => {
+                                          e.preventDefault();
+                                          navigator.clipboard.writeText(mongoId);
+                                        }}
+
+                                        className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      >
+                                        {shortenId(mongoId)}
+                                      </span>
+                                    </span>
+                                  );
+                                }
+
+                                // === BOLD TEXT (**text**) ===
+                                if (part.startsWith("**") && part.endsWith("**")) {
+                                  return (
+                                    <strong key={`bold-${i}`}>
+                                      {part.slice(2, -2)}
+                                    </strong>
+                                  );
+                                }
+
+                                // === NORMAL TEXT ===
+                                return <span key={`text-${i}`}>{part}</span>;
+                              })}
+                          </span>
+                        )
                     }
+
                     timestamp={moment(
                       message?.lastMessage?.createdAt
                     ).fromNow()}
@@ -675,7 +764,9 @@ export default function ChatPage(props: ChatPageProps) {
                         return !!userStatus[message?.members[1]?.id];
                       })()
                     }
-                    onclick={() => getCurrentUserMessages(message)}
+                    onclick={() => {
+                      getCurrentUserMessages(message)
+                    }}
                     unreadMessageCount={message?.unreadMessageCount}
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
@@ -714,14 +805,14 @@ export default function ChatPage(props: ChatPageProps) {
                     (() => {
                       // Check if first member is a user
                       if (members[0]?.role === "user") {
-                        return members[0]?.avatar?.filePath;
+                        return members[0]?.avatar ? members[0]?.avatar?.filePath : "/images/no-image-placeholder.jpg";
                       }
                       // If first member is not a user, check the second member
                       else if (members[1]?.role === "user") {
-                        return members[1]?.avatar?.filePath;
+                        return members[1]?.avatar ? members[1]?.avatar?.filePath : "/images/no-image-placeholder.jpg";
                       }
                       // Fallback to the second member if no user role found
-                      return members[1]?.avatar?.filePath;
+                      return members[1]?.avatar ? members[1]?.avatar?.filePath : "/images/no-image-placeholder.jpg";
                     })()
                   }
                   alt="avatar"
@@ -851,6 +942,35 @@ export default function ChatPage(props: ChatPageProps) {
                                   </span>
                                 );
                               }
+                              // BOOKING detection
+                              const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+                              if (bookingMatch) {
+                                const id = bookingMatch[1];
+                                const realId = id ?? "";
+
+                                return (
+                                  <span key={`booking-${i}`} className="inline-flex items-center gap-1">
+                                    <span
+                                      className="font-semibold"
+                                    >
+                                      Booking ID:
+                                    </span>
+                                    <span
+
+                                      title={`${id}`}
+                                      data-real-id={realId}
+                                      onCopy={(e) => {
+                                        e.preventDefault();
+                                        navigator.clipboard.writeText(realId);
+                                      }}
+                                      onClick={(e) => router.push(`/${locale}/panel/bookings/${e.currentTarget.title}`)}
+                                      className="text-blue-600  cursor-pointer hover:text-blue-800"
+                                    >
+                                      {shortenId(realId)}
+                                    </span>
+                                  </span>
+                                );
+                              };
 
                               //  MONGO ID DETECTION (24 hex chars)
                               const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);

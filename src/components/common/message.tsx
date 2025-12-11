@@ -1,10 +1,11 @@
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
+import { ReactNode } from "react";
 
 interface MessageProps {
   avatarClass?: string;
   sender?: string;
-  message?: string;
+  message?: string | ReactNode;
   timestamp?: string;
   unreadMessageCount?: any;
   avatar?: string;

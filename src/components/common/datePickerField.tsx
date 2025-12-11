@@ -13,6 +13,7 @@ interface DatePickerFieldProps {
   minDate?: Date;
   maxDate?: Date;
   onChange?: () => void;
+  onBeforeOpen?: () => boolean; // ← لو رجع false مش هنفتح picker
 }
 
 const DatePickerField: React.FC<DatePickerFieldProps> = ({
@@ -23,6 +24,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   minDate,
   maxDate,
   onChange,
+  onBeforeOpen
 }) => {
   const error = getNestedError(form.formState.errors, name);
 
@@ -37,6 +39,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
         date={form.getValues(name) as Date}
         name={name}
         error={error}
+        onBeforeOpen={onBeforeOpen}
         setValue={(fieldName: string, date?: Date) => {
           form.setValue(fieldName, date ? toUTCDate(date) : undefined);
 
