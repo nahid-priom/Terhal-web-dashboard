@@ -123,6 +123,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
+  console.log({ notifications })
   // --- SCROLL HANDLER (infinite scroll) ---
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const handleScroll = useCallback(() => {
@@ -235,7 +236,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   key={notif?.id}
                   onClick={() => handleNotificationClick(notif)}
                   className={cn(
-                    'cursor-pointer p-4 rounded-lg mb-2 transition-colors',
+                    'cursor-pointer p-4 rounded-lg mb-2 transition-colors break-words',
                     notif?.status === 'SEEN'
                       ? "" // transparent bg for seen
                       : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
