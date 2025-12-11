@@ -28,6 +28,7 @@ import HotelCard from "@/components/unauth/common/HotelCard";
 
 import { Airplane, AirplaneOutline, Edit } from "../icons";
 import { TrashIcon } from "../icons/Icons";
+import FlightDuration from "../offers/FlightDuration";
 
 // Live countdown component
 function LiveCountdown({
@@ -516,7 +517,8 @@ export default function RequestDetails({
                                 </div>
                               </div>
                             </div>
-
+                            <FlightDuration
+                              mins={flight?.segments.reduce((total: any, segment: any) => total + (segment.durationMinutes || 0), 0)} />
                             <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                               <div>
                                 <div className="text-xs font-normal text-[#888888]">
@@ -535,7 +537,7 @@ export default function RequestDetails({
                                 </div>
                               </div>
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
-                              <div>
+                              <div className="flex flex-col justify-center items-center gap-1">
                                 <div className="text-xs font-normal text-[#888888]">
                                   {t("components.table.fields.luggage_count")} (kg)
                                 </div>
@@ -544,12 +546,21 @@ export default function RequestDetails({
                                 </div>
                               </div>
                               <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
-                              <div>
+                              <div className="flex flex-col justify-center items-center gap-1">
                                 <div className="text-xs font-normal text-[#888888]">
                                   {t("components.table.fields.pieces")}
                                 </div>
                                 <div className="text-sm font-medium text-[#353535]">
                                   {flight?.pieces || flight?.segments[0]?.pieces || 0}
+                                </div>
+                              </div>
+                              <div className="mx-4 h-6 w-px bg-[#E7E7E7]"></div>
+                              <div className="flex flex-col justify-center items-center gap-1">
+                                <div className="text-xs font-normal text-[#888888]">
+                                  {t("components.table.fields.carry_on")}
+                                </div>
+                                <div className="text-sm font-medium text-[#353535]">
+                                  {flight?.carryOnPieces || flight?.segments[0]?.carryOnPieces || 0}
                                 </div>
                               </div>
                             </div>
@@ -570,10 +581,15 @@ export default function RequestDetails({
                                   <div className="text-lg font-medium text-[#353535]">
                                     {segment.from.hour}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888]">
+                                  <div className="text-sm font-normal text-[#888888] capitalize">
                                     {locale === "ar"
                                       ? segment.from?.city?.labelAr
                                       : segment.from?.city?.label}
+                                  </div>
+                                  <div className="text-sm font-normal text-[#888888] capitalize my-1">
+                                    {locale === "ar"
+                                      ? segment.from?.airport?.nameAr
+                                      : segment.from?.airport?.name}
                                   </div>
                                 </div>
 
@@ -588,12 +604,18 @@ export default function RequestDetails({
                                   <div className="text-lg font-medium text-[#353535]">
                                     {segment.to.hour}
                                   </div>
-                                  <div className="text-sm font-normal text-[#888888]">
+                                  <div className="text-sm font-normal text-[#888888] capitalize">
                                     {locale === "ar"
                                       ? segment.to?.city?.labelAr
                                       : segment.to?.city?.label}
                                   </div>
+                                  <div className="text-sm font-normal text-[#888888] capitalize my-1">
+                                    {locale === "ar"
+                                      ? segment.to?.airport?.nameAr
+                                      : segment.to?.airport?.name}
+                                  </div>
                                 </div>
+                                <FlightDuration mins={segment?.durationMinutes || 0} />
                                 {index !== flight.segments.length - 1 && (
                                   <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2">
                                     <div className="flex items-center gap-2">

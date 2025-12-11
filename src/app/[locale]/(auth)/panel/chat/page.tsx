@@ -398,6 +398,8 @@ export default function ChatPage(props: ChatPageProps) {
     }
     setPage(1);
     setAllMessages([]);
+    refetch();
+    refetchConversations();
     setLoadedMessageIds(new Set());
   };
   const scrollToBottom = () => {
@@ -971,7 +973,38 @@ export default function ChatPage(props: ChatPageProps) {
                                   </span>
                                 );
                               };
+                              // INVOICE detection (formats: INVOICE_CARD:<id>  OR  "Invoice id <id>")
+                              const invoiceMatch =
+                                part.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i) ||
+                                part.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
+                                part.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
+                                part.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
 
+
+                              if (invoiceMatch) {
+                                const inVoiceId = invoiceMatch[1] ?? "";
+
+                                return (
+                                  <span key={`invoice-${i}`} className="inline-flex items-center gap-1">
+                                    <span className="font-semibold">Invoice ID:</span>
+
+                                    <span
+                                      title={inVoiceId}
+                                      data-real-id={inVoiceId}
+                                      onCopy={(e) => {
+                                        e.preventDefault();
+                                        navigator.clipboard.writeText(inVoiceId);
+                                      }}
+                                      onClick={() =>
+                                        router.push(`/${locale}/panel/invoices/${inVoiceId}`)
+                                      }
+                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                    >
+                                      {shortenId(inVoiceId)}
+                                    </span>
+                                  </span>
+                                );
+                              }
                               //  MONGO ID DETECTION (24 hex chars)
                               const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
                               if (mongoMatch) {

@@ -41,7 +41,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
   const handleExport = () => {
     exportMutation.mutate({
       searchTerm: searchParams.searchTerm,
-      status: searchParams.status,
+      status: "PAID",
       agencyId: searchParams.agencyId,
       sortBy: apiSortBy,
       order: apiSortOrder,
@@ -97,6 +97,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
 
       <BaseTable
         columns={columns}
+        pageName="bookings"
         dateFilter={false}
         data={invoicesData?.data || []}
         sorting={sorting}

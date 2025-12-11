@@ -684,6 +684,11 @@ export default function OfferDetails({
                                       ? segment.from?.city?.labelAr
                                       : segment.from?.city?.label}
                                   </div>
+                                  <div className="text-sm font-normal text-[#888888] capitalize my-1">
+                                    {locale === "ar"
+                                      ? segment.from?.airport?.nameAr
+                                      : segment.from?.airport?.name}
+                                  </div>
 
 
                                 </div>
@@ -703,6 +708,11 @@ export default function OfferDetails({
                                     {locale === "ar"
                                       ? segment.to?.city?.labelAr
                                       : segment.to?.city?.label}
+                                  </div>
+                                  <div className="text-sm font-normal text-[#888888] capitalize my-1">
+                                    {locale === "ar"
+                                      ? segment.to?.airport?.nameAr
+                                      : segment.to?.airport?.name}
                                   </div>
                                 </div>
                                 <FlightDuration mins={segment?.durationMinutes || 0} />
