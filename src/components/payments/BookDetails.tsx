@@ -108,15 +108,7 @@ export default function BookDetails({
       offer_children_price: offer.price?.children ?? "-",
       offer_infant_price: offer.price?.infant ?? "-",
       offer_total_price: offer.totalPrice ?? "-",
-      offer_quantity: offer.quantity ?? "-",
       offer_min_passengers: offer.personsCount ?? "-",
-      offer_duration: offer.expireDuration ?? "-",
-
-      offer_categories: offer.category?.length
-        ? offer.category.map((c) => c.nameEn).join(", ")
-        : "-",
-
-
     };
   };
 
