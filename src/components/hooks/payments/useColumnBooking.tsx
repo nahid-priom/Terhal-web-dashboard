@@ -315,7 +315,7 @@ export default function useColumnBooking(locale: string) {
           cell: ({ row }) => {
             return (
               <div className="flex items-center gap-3">
-                {row.original.status === PaymentStatus.PAID && (
+                {(row.original.status === PaymentStatus.PAID || row.original.status === PaymentStatus.REFUNDED) && (
                   <Link href={`/${locale}/panel/bookings/${row.original.id}`}>
                     <Eye />
                   </Link>
