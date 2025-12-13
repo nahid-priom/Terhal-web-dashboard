@@ -1,4 +1,5 @@
 import type { AxiosInstance } from 'axios';
+import { IImage } from './invoices';
 
 export interface ICreateOffer {
   name: string;
@@ -106,7 +107,7 @@ export interface IOfferDetail {
     children: number;
     infant: number;
   };
-  note:string,
+  note?:string,
   from: {
     id: string;
     label: string;
@@ -131,9 +132,9 @@ export interface IOfferDetail {
       labelAr: string;
     };
   };
-  personsCount: number;
+  personsCount?: number;
   startDate: Date;
-  expiredDate: Date;
+  expiredDate?: Date;
   endDate: Date;
   images: string[];
   videos: string[];

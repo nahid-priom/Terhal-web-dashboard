@@ -25,6 +25,7 @@ import { exportToPDF } from "./exportToPDF";
 import InfoField from "./InfoField";
 import ExportMenu from "./ExportMenu";
 import { useExportInvoices } from "../hooks/payments/useExportInvoices";
+import { IOfferDetail } from "@/apis/offers";
 
 
 export default function BookDetails({
@@ -64,6 +65,60 @@ export default function BookDetails({
 
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
+  const buildOfferDetailsForExport = () => {
+    if (!invoice?.offer) {
+      return {
+        offer_name: "-",
+      };
+    }
+
+    const offer: IOfferDetail = invoice.offer as unknown as IOfferDetail;
+
+    return {
+      offer_name: offer.name ?? "-",
+      offer_name_ar: offer.nameAr ?? "-",
+      offer_description: offer.description ?? "-",
+      offer_note: offer.note ?? "-",
+      offer_type: offer.offerType ?? "-",
+      offer_status: offer.status ?? "-",
+      offer_round_trip: offer.roundTrip ? "Yes" : "No",
+
+      /* Locations */
+      offer_from: `${offer.from?.label ?? "-"} (${offer.from?.code ?? "-"})`,
+      offer_from_country: offer.from?.country?.label ?? "-",
+      offer_to: `${offer.to?.label ?? "-"} (${offer.to?.code ?? "-"})`,
+      offer_to_country: offer.to?.country?.label ?? "-",
+
+      /* Dates */
+      offer_start_date: offer.startDate
+        ? format(new Date(offer.startDate), "yyyy-MM-dd")
+        : "-",
+      offer_end_date: offer.endDate
+        ? format(new Date(offer.endDate), "yyyy-MM-dd")
+        : "-",
+      offer_expired_date: offer.expiredDate
+        ? format(new Date(offer.expiredDate), "yyyy-MM-dd")
+        : "-",
+      offer_created_at: offer.createdAt
+        ? format(new Date(offer.createdAt), "yyyy-MM-dd HH:mm")
+        : "-",
+
+      /* Pricing */
+      offer_adult_price: offer.price?.adult ?? "-",
+      offer_children_price: offer.price?.children ?? "-",
+      offer_infant_price: offer.price?.infant ?? "-",
+      offer_total_price: offer.totalPrice ?? "-",
+      offer_quantity: offer.quantity ?? "-",
+      offer_min_passengers: offer.personsCount ?? "-",
+      offer_duration: offer.expireDuration ?? "-",
+
+      offer_categories: offer.category?.length
+        ? offer.category.map((c) => c.nameEn).join(", ")
+        : "-",
+
+
+    };
+  };
 
   const [viewer, setViewer] = useState<{ src: string; mime?: string } | null>(
     null
@@ -75,39 +130,49 @@ export default function BookDetails({
   const handleExportToPdf = async () => {
     if (!invoice) return;
 
-    exportToPDF({
-      booking_id: invoice.invoiceId,
-      customer_name: `${invoice.user?.firstName} ${invoice.user?.lastName}`,
-      phone: invoice.user?.phone,
-      email: invoice.user?.email,
-      amount: invoice.amount,
-      discount_amount: invoice.discountAmount,
-      final_amount: invoice.finalAmount,
-      payment_method: invoice.paymentMethod,
-      status: invoice.status,
-      created_at: format(new Date(invoice.createdAt), "yyyy-MM-dd hh:mm a"),
-      offer_name: invoice.offer?.name,
-      agency_name: invoice.agency?.agencyName,
-      passports:
-        invoice.passports?.length > 0
-          ? invoice.passports
-            .map(
-              (p, i) =>
-                `#${i + 1} | ${p.fullName} | ${p.passportNumber}`
-            )
-            .join("\n")
-          : "No passengers",
-    }, t("components.table.fields.booking_details"), `booking_${bookId}.pdf`);
+    exportToPDF(
+      {
+        booking_id: invoice.invoiceId,
+        customer_name: `${invoice.user?.firstName} ${invoice.user?.lastName}`,
+        phone: invoice.user?.phone,
+        email: invoice.user?.email,
+
+        amount: invoice.amount,
+        discount_amount: invoice.discountAmount,
+        final_amount: invoice.finalAmount,
+
+        payment_method: invoice.paymentMethod,
+        status: invoice.status,
+        created_at: format(new Date(invoice.createdAt), "yyyy-MM-dd hh:mm a"),
+
+        agency_name: invoice.agency?.agencyName,
+
+        passports:
+          invoice.passports?.length > 0
+            ? invoice.passports
+              .map(
+                (p, i) =>
+                  `#${i + 1} | ${p.fullName} | ${p.passportNumber}`
+              )
+              .join("\n")
+            : "No passengers",
+
+        ...buildOfferDetailsForExport(),
+      },
+      t("components.table.fields.booking_details"),
+      `booking_${bookId}.pdf`
+    );
   };
+
   const exportMutation = useExportInvoices();
   const handleExportToExcel = async () => {
-
+    if (!invoice) return;
 
     exportMutation.mutate({
-      invoiceId: invoice?.invoiceId,
+      invoiceId: invoice.invoiceId,
     });
+  };
 
-  }
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
