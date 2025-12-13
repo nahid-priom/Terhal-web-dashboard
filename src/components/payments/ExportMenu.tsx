@@ -48,7 +48,7 @@ export default function ExportMenu({ onExportPDF, onExportExcel }: Props) {
 
             {/* Dropdown */}
             {open && (
-                <div className="absolute top-[40px] !right-[25px] w-[140px] bg-white shadow rounded-lg border z-40">
+                <div className="absolute top-[40px] !-right-5 w-[140px] bg-white shadow rounded-lg border z-40">
                     <div
                         className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                         onClick={handleExportPDF}
