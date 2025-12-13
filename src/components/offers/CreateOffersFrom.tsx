@@ -890,7 +890,7 @@ export default function CreateOfferForm(props: any) {
       expiredDate: data.expiredDate
         ? new Date(data.expiredDate).toISOString()
         : null,
-      personsCount: data.personsCount == 'double' ? 2 : data.personsCount == 'triple' ? 3 : data.personsCount == 'quad' ? 4 : 1,
+      personsCount: data.personsCount,
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
@@ -969,9 +969,9 @@ export default function CreateOfferForm(props: any) {
     };
   }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   const personsCountOptions = [
-    { value: 2, label: 'double' },
-    { value: 3, label: 'triple' },
-    { value: 4, label: 'quad' },
+    { value: 2, label: 'Double' },
+    { value: 3, label: 'Triple' },
+    { value: 4, label: 'Quadruple' },
   ];
 
   return (
