@@ -198,7 +198,6 @@ export default function ChatPage(props: ChatPageProps) {
   const [hasMoreConversations, setHasMoreConversations] = useState(true);
   // Status filter for conversation list
   const [status, setStatus] = useState("");
-  const activeGroupRef = useRef<string | undefined>(undefined);
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
 
@@ -389,40 +388,20 @@ export default function ChatPage(props: ChatPageProps) {
   }, [leftConversations, currentUserMessage]);
 
   const getCurrentUserMessages = (data: any) => {
-    const groupId = data.lastMessage.group;
-
-    if (!groupId) return;
-
-    const isSameGroup = activeGroupRef.current === groupId;
-
-    // ✅ 1. Update ref immediately (sync)
-    activeGroupRef.current = groupId;
-
-    // ✅ 2. Set active conversation
-    setCurrentUserMessage(groupId);
+    setCurrentUserMessage(data.lastMessage.group);
     setMembers(data.members);
-
-    // ✅ 3. Optimistically clear unread count (ALWAYS on first click)
-    setLeftConversations((prev) =>
-      prev.map((conv) =>
-        conv.lastMessage.group === groupId
-          ? { ...conv, unreadMessageCount: 0 }
-          : conv
-      )
-    );
-
-    // ✅ 4. Only reset messages if switching conversations
-    if (isSameGroup) return;
-
+    if (
+      !data.lastMessage.group ||
+      currentUserMessage === data.lastMessage.group
+    ) {
+      return;
+    }
     setPage(1);
     setAllMessages([]);
-    setLoadedMessageIds(new Set());
-
     refetch();
     refetchConversations();
+    setLoadedMessageIds(new Set());
   };
-
-
   const scrollToBottom = () => {
     setTimeout(() => {
       messageContainerRef.current?.scrollTo({
@@ -505,24 +484,13 @@ export default function ChatPage(props: ChatPageProps) {
     setMessageHandler(handleNewMessage);
   }, [handleNewMessage, setMessageHandler]);
 
-  const handelGroupMessage = useCallback(
-    (group: any) => {
-      setLeftConversations((prev) =>
-        prev.map((conv) => {
-          if (conv.lastMessage.group !== group.id) return conv;
-
-          return {
-            ...group,
-            unreadMessageCount:
-              currentUserMessage === group.id
-                ? 0
-                : group.unreadMessageCount,
-          };
-        })
+  const handelGroupMessage = useCallback((group: any) => {
+    setLeftConversations((prevConversations) => {
+      return prevConversations.map((conv) =>
+        conv.lastMessage.group === group.id ? group : conv
       );
-    },
-    [currentUserMessage]
-  );
+    });
+  }, []);
 
   useEffect(() => {
     setGroupHandler(handelGroupMessage);
@@ -801,7 +769,7 @@ export default function ChatPage(props: ChatPageProps) {
                     onclick={() => {
                       getCurrentUserMessages(message)
                     }}
-                    unreadMessageCount={currentUserMessage === message?.lastMessage?.group ? 0 : message?.unreadMessageCount}
+                    unreadMessageCount={message?.unreadMessageCount}
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
                     } // Highlight active conversation
@@ -929,7 +897,7 @@ export default function ChatPage(props: ChatPageProps) {
                         }`}
                     >
                       <div
-                        className={`messageBox relative mb-3 min-w-20 max-w-[400px] break-words rounded-lg p-2  text-base font-normal ${message.user.id === currentUserId || agencyID === message.user.id
+                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${message.user.id === currentUserId || agencyID === message.user.id
                           ? "bg-[#5E9EA6] text-white"
                           : "bg-[#F2F4F7] text-[#667085]"
                           }`}
@@ -1196,12 +1164,12 @@ export default function ChatPage(props: ChatPageProps) {
                               ) {
                                 // Show Audio Files
                                 return (
-                                  <audio className="mt-2 w-[800px] shadow-md rounded-xl bg-gray-100  border     focus:outline-none"
+                                  <audio
                                     key={filePath}
                                     controls
-
+                                    className="mt-2"
                                   >
-                                    <source src={filePath} type={mimeType} className="bg-gray-100" />
+                                    <source src={filePath} type={mimeType} />
                                     Your browser does not support the audio
                                     element.
                                   </audio>
@@ -1400,6 +1368,6 @@ export default function ChatPage(props: ChatPageProps) {
           </div>
         )}
       </div>
-    </div >
+    </div>
   );
 }
