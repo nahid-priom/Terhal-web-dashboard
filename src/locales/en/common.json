@@ -500,6 +500,7 @@
           "invoiceID": "Invoice ID",
           "invoice": "Invoice",
           "invoice_details": "Invoice Details",
+          "booking_details": "Booking Details",
           "fullName": "Full Name",
           "firstName": "First Name",
           "lastName": "Last Name",
