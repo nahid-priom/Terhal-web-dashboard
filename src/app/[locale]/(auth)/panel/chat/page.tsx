@@ -801,7 +801,7 @@ export default function ChatPage(props: ChatPageProps) {
                     onclick={() => {
                       getCurrentUserMessages(message)
                     }}
-                    unreadMessageCount={message?.unreadMessageCount}
+                    unreadMessageCount={currentUserMessage === message?.lastMessage?.group ? 0 : message?.unreadMessageCount}
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
                     } // Highlight active conversation
