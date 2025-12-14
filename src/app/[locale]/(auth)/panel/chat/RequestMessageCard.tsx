@@ -38,9 +38,9 @@ export function RequestMessageCard({
 
             <div>
                 <b>Travelers:</b>{" "}
-                {request.travelers.adult} Adult ·{" "}
-                {request.travelers.children} Child ·{" "}
-                {request.travelers.infant} Infant
+                {request?.travelers?.adult} Adult ·{" "}
+                {request?.travelers?.children} Child ·{" "}
+                {request?.travelers?.infant} Infant
             </div>
             <div>
                 <b>Status:</b>{" "}
