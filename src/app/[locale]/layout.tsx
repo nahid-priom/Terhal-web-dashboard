@@ -39,7 +39,7 @@ export default async function LocaleLayout(props: RootLayoutProps) {
           {children}
 
           <WhatsAppFloating
-            phoneNumber="201234567890"
+            phoneNumber="+201211716865"
             message="Hello, I need support"
           />
           <Toaster />

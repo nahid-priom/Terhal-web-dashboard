@@ -84,6 +84,36 @@ export default function CreateOfferForm(props: any) {
     ],
     [t],
   );
+  const form = useForm<any>({
+    resolver: yupResolver(CreateOfferSchema(t, role)),
+    defaultValues: {
+      name: '',
+      nameAr: '',
+      returnHour: '0',
+      hour: '0',
+      roundTrip: false,
+      startDate: new Date(),
+      endDate: null,
+      quantity: undefined,
+      toCode: '',
+      fromCode: '',
+      price: {
+        adult: undefined,
+        children: undefined,
+        infant: undefined,
+      },
+      servicesIncluded: {
+        flights: [
+        ],
+        hotel: {
+          data: '',
+        },
+      },
+      // initialize multi-select category as empty array
+      category: [],
+      isRefundable: false
+    },
+  });
 
   function useSessionState<T>(key: string, defaultValue: T) {
     const [state, setState] = useState<T>(() => {
@@ -146,36 +176,7 @@ export default function CreateOfferForm(props: any) {
   }, []);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const form = useForm<any>({
-    resolver: yupResolver(CreateOfferSchema(t, role)),
-    defaultValues: {
-      name: '',
-      nameAr: '',
-      returnHour: '0',
-      hour: '0',
-      roundTrip: false,
-      startDate: new Date(),
-      endDate: null,
-      quantity: undefined,
-      toCode: '',
-      fromCode: '',
-      price: {
-        adult: undefined,
-        children: undefined,
-        infant: undefined,
-      },
-      servicesIncluded: {
-        flights: [
-        ],
-        hotel: {
-          data: '',
-        },
-      },
-      // initialize multi-select category as empty array
-      category: [],
-      isRefundable: false
-    },
-  });
+
   // get saved data on mount
   const hasRestoredRef = useRef(false);
 
@@ -513,6 +514,20 @@ export default function CreateOfferForm(props: any) {
     }
   }, [form, mapSegments]);
 
+
+  const selectedCategories = form.watch('category') || [];
+
+  const isUmrahSelected = selectedCategories.some((cat: any) => {
+    // case 1: category is full object
+    if (typeof cat === 'object' && cat?.nameEn) {
+      return cat.nameEn.toLowerCase() === 'umrah';
+    }
+
+    // case 2: category is ID → resolve it from categories list
+    const resolved = categories?.find((c: any) => c.id === cat);
+    return resolved?.nameEn?.toLowerCase() === 'umrah';
+  });
+
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
@@ -582,13 +597,15 @@ export default function CreateOfferForm(props: any) {
 
     // ---- FIXED FINAL SEARCH QUERY ----
     let finalSearchQuery = "";
-
+    console.log({ isUmrahSelected })
+    //  FORCE MAKKAH FOR UMRAH
+    if (isUmrahSelected) {
+      cityName = 'Makkah';
+      countryName = 'Saudi Arabia';
+    }
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
-
-
       finalSearchQuery = `${trimmed} - ${cityName}`;
-
 
     } else {
       // No searchQuery → default format
@@ -597,6 +614,7 @@ export default function CreateOfferForm(props: any) {
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
       finalSearchQuery = 'kuwait'
     }
+
     console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
@@ -890,7 +908,7 @@ export default function CreateOfferForm(props: any) {
       expiredDate: data.expiredDate
         ? new Date(data.expiredDate).toISOString()
         : null,
-      personsCount: data.personsCount == 'double' ? 2 : data.personsCount == 'triple' ? 3 : data.personsCount == 'quad' ? 4 : 1,
+      personsCount: data.personsCount,
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
@@ -969,9 +987,9 @@ export default function CreateOfferForm(props: any) {
     };
   }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   const personsCountOptions = [
-    { value: 2, label: 'double' },
-    { value: 3, label: 'triple' },
-    { value: 4, label: 'quad' },
+    { value: 2, label: 'Double' },
+    { value: 3, label: 'Triple' },
+    { value: 4, label: 'Quadruple' },
   ];
 
   return (
