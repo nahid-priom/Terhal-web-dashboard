@@ -123,7 +123,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
-  console.log({ notifications })
   const renderMessagePart = (part: string, i: number) => {
     // OFFER detection
     const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
