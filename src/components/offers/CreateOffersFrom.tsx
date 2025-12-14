@@ -614,6 +614,9 @@ export default function CreateOfferForm(props: any) {
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
       finalSearchQuery = 'kuwait'
     }
+    if (finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") && isUmrahSelected)) {
+      finalSearchQuery = "Makkah Saudi Arabia"
+    }
 
     console.log({ cityName, countryName, finalSearchQuery });
 
