@@ -4,65 +4,82 @@ import { toast } from "@/components/hooks/common/use-toast";
 
 type Props = {
     invoiceId: string;
-    ticketId: string;
-
+    ticketIds: string[]; // 🔴 multiple tickets
+    disabled?: boolean;
 };
 
-export default function TicketSendMenu({ invoiceId, ticketId }: Props) {
+export default function TicketSendMenu({
+    invoiceId,
+    ticketIds,
+    disabled,
+}: Props) {
     const [open, setOpen] = useState(false);
+    const hasTickets = ticketIds.length > 0;
 
     const sendEmail = async () => {
+        if (!hasTickets) return;
+
         try {
-            const url = `/invoices/${invoiceId}/tickets/${ticketId}/send-email`;
-            await axiosInstance.post(url);
+            const url = `/invoices/${invoiceId}/tickets/send-email`;
+
+            await axiosInstance.post(url, {
+                fileIds: ticketIds,
+            });
+
             toast({
                 description: "Email sent successfully",
                 variant: "success",
             });
-            console.log("Email sent");
-        } catch (err) {
+        } catch (err: any) {
             console.error(err);
             toast({
-                description: "Failed to send email message",
+                description: err?.response?.data?.errors?.join(", ") || "Failed to send email",
                 variant: "error",
             });
         }
     };
 
     const sendWhatsapp = async () => {
+        if (!hasTickets) return;
+
         try {
-            const url = `/invoices/${invoiceId}/tickets/${ticketId}/send-whatsapp`;
-            await axiosInstance.post(url);
+            const url = `/invoices/${invoiceId}/tickets/send-whatsapp`;
+
+            await axiosInstance.post(url, {
+                fileIds: ticketIds,
+            });
+
             toast({
                 description: "WhatsApp message sent successfully",
                 variant: "success",
             });
-            console.log("Whatsapp message sent");
-        } catch (err) {
+        } catch (err: any) {
+            console.error(err);
             toast({
-                description: "Failed to send WhatsApp message",
+                description: err?.response?.data?.errors?.join(", ") || "Failed to send WhatsApp message",
                 variant: "error",
             });
-            console.error(err);
         }
     };
 
-    return (
-        <div className="relative flex justify-start items-center gap-2">
+    if (disabled) return null;
 
-            {/* Clickable box (same style as your searchMode box) */}
+    return (
+        <div className="relative flex items-center gap-2">
             <div
-                className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between gap-2"
-                onClick={() => setOpen((prev) => !prev)}
+                className={`border rounded-lg px-3 py-2 bg-white flex items-center justify-between gap-2 text-sm
+          ${hasTickets ? "cursor-pointer" : "opacity-50 cursor-not-allowed"}
+        `}
+                onClick={() => hasTickets && setOpen(prev => !prev)}
             >
-                <span className="text-gray-700 text-sm">Send Ticket</span>
+                <span className="text-gray-700">
+                    Send {ticketIds.length > 1 ? "Tickets" : "Ticket"}
+                </span>
                 <span className="text-gray-500 text-xs">▼</span>
             </div>
 
-            {/* Dropdown */}
             {open && (
                 <div className="absolute top-[40px] w-[180px] bg-white shadow rounded-lg border z-40">
-
                     <div
                         className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                         onClick={() => {
@@ -82,7 +99,6 @@ export default function TicketSendMenu({ invoiceId, ticketId }: Props) {
                     >
                         Send with Email
                     </div>
-
                 </div>
             )}
         </div>

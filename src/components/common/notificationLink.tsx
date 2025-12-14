@@ -330,7 +330,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // fallback default
     return {
       title,
-      message,
+      message: message.replaceAll('$', 'KWD'),
     };
   }
 
