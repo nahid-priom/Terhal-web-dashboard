@@ -79,3 +79,19 @@ export function minsToHoursMinutes(totalMinutes: number): string {
 
   return `${paddedHours}:${paddedMinutes}`;
 }
+export function formatDateRange(start: string | Date, end: string | Date) {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+
+  const startFormatted = startDate.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+  });
+
+  const endFormatted = endDate.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+  });
+
+  return `${startFormatted} - ${endFormatted}`;
+}
