@@ -180,7 +180,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                 <FlightDuration mins={segment?.durationMinutes || 0} />
                             </div>
                             {index !== flight.segments.length - 1 && (
-                                <div className="my-6 flex items-center justify-between rounded-full bg-[#F6F6F6] px-4 py-2 flex-wrap">
+                                <div className="my-6 flex flex-col items-start justify-start rounded-full bg-[#F6F6F6] px-4 py-2 flex-wrap">
                                     <div className="flex items-center gap-2">
                                         <div className="rtl:rotate-90">
                                             <AirplaneOutline />
@@ -205,14 +205,14 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
 
                                         </div>
 
-                                        <div className="text-sm font-medium text-gray-400">
-                                            {locale === "ar"
-                                                ? flight.segments[index + 1]?.from?.airport
-                                                    ?.nameAr
-                                                : flight.segments[index + 1]?.from?.airport
-                                                    ?.name}
+                                    </div>
+                                    <div className="text-sm font-medium text-gray-400">
+                                        {locale === "ar"
+                                            ? flight.segments[index + 1]?.from?.airport
+                                                ?.nameAr
+                                            : flight.segments[index + 1]?.from?.airport
+                                                ?.name}
 
-                                        </div>
                                     </div>
                                     <div className="text-sm font-medium text-gray-400">
                                         Layover duration   {minsToHoursMinutes((layoverDuration / 1000) / 60)} Hrs
