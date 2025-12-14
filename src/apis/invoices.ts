@@ -179,6 +179,7 @@ export interface ICreateInvoiceResp extends IInvoiceSchema {
 export interface IInvoiceDetail {
   id: string;
   invoiceId: string;
+upaymentsPaymentMethod?: string;
   user: {
     id: string;
     username: string;
