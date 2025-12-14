@@ -501,6 +501,7 @@
           "invoice": "Invoice",
           "invoice_details": "Invoice Details",
           "booking_details": "Booking Details",
+          "contact_admin_on_whatsapp": "Contact Admin on WhatsApp",
           "fullName": "Full Name",
           "firstName": "First Name",
           "lastName": "Last Name",
