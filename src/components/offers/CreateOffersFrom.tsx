@@ -517,17 +517,17 @@ export default function CreateOfferForm(props: any) {
 
   const selectedCategories = form.watch('category') || [];
 
+
   const isUmrahSelected = selectedCategories.some((cat: any) => {
     // case 1: category is full object
     if (typeof cat === 'object' && cat?.nameEn) {
-      return cat.nameEn.toLowerCase() === 'umrah';
+      return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
     }
 
     // case 2: category is ID → resolve it from categories list
     const resolved = categories?.find((c: any) => c.id === cat);
-    return resolved?.nameEn?.toLowerCase() === 'umrah';
+    return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
   });
-
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
@@ -660,7 +660,7 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-  }, [form, searchHotels, toast, t, toCityLabel, cities]);
+  }, [form, searchHotels, toast, t, toCityLabel, cities, isUmrahSelected]);
 
 
   const handleHotelSelection = useCallback((hotel: any) => {
