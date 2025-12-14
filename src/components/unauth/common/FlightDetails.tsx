@@ -206,7 +206,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                         </div>
 
                                     </div>
-                                    <div className="text-sm font-medium text-gray-400">
+                                    <div className="text-sm font-medium text-gray-400  pl-6">
                                         {locale === "ar"
                                             ? flight.segments[index + 1]?.from?.airport
                                                 ?.nameAr
@@ -214,7 +214,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                                 ?.name}
 
                                     </div>
-                                    <div className="text-sm font-medium text-gray-400">
+                                    <div className="text-sm font-medium text-gray-400  pl-6">
                                         Layover duration   {minsToHoursMinutes((layoverDuration / 1000) / 60)} Hrs
 
                                     </div>
