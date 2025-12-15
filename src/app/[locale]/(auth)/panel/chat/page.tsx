@@ -143,7 +143,7 @@ export default function ChatPage(props: ChatPageProps) {
       content.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i);
 
     // GENERIC REQUEST (Mongo ID)
-    const mongoMatch = content.match(/\b[a-fA-F0-9]{24}\b/);
+    const mongoMatch = content.match(/^Request_ID:[A-Z0-9]+$/);
 
     if (offerMatch) {
       return <OfferMessageCard offerId={offerMatch[1] ?? ""} locale={locale} />;
@@ -170,7 +170,7 @@ export default function ChatPage(props: ChatPageProps) {
     if (mongoMatch) {
       return (
         <RequestMessageCard
-          requestId={mongoMatch[0]}
+          requestId={mongoMatch[0].split(":")[1] ?? ""}
           locale={locale}
         />
       );

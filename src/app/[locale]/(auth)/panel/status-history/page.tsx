@@ -8,11 +8,15 @@ import { useInvoiceStatusHistory } from "@/components/hooks/payments/useInvoiceS
 import useColumnInvoiceStatusHistory from "@/components/hooks/payments/useColumnInvoiceStatusHistory";
 import { ReasonModal } from "./ReasonModal";
 
-export default function InvoiceStatusHistoryTable({
-    locale,
-}: {
-    locale: string;
-}) {
+interface PageProps {
+    params: {
+        locale: string;
+    };
+}
+
+export default function StatusHistoryPage({ params }: PageProps) {
+    const { locale } = params;
+
     const [pagination, setPagination] = useState({ page: 1, take: 10 });
     const [sorting, setSorting] = useState<SortingState>([]);
     const [status, setStatus] = useState("");
