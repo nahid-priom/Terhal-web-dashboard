@@ -133,7 +133,7 @@ export default function InvoiceStatusHistoryPage() {
         <div className="p-6 max-w-7xl mx-auto">
             {/* Header */}
             <h1 className="text-xl text-gray-400 mb-6">
-                Invoice Status Change History
+                Booking Status Change History
             </h1>
 
 
@@ -142,7 +142,7 @@ export default function InvoiceStatusHistoryPage() {
                 <table className="w-full text-sm">
                     <thead className="text-primary-400 font-semibold text-md border-b">
                         <tr>
-                            <th className="px-4 py-3 text-left">Invoice</th>
+                            <th className="px-4 py-3 text-left">Booking</th>
                             <th className="px-4 py-3 text-left">Agency</th>
                             <th className="px-4 py-3 text-left">Change</th>
                             <th className="px-4 py-3 text-left">Reason</th>
