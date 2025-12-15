@@ -23,6 +23,7 @@ interface DestinationSelectProps {
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
+  disabled?: boolean;
   onCitySelect?: (cityLabel: string) => void;
 }
 
@@ -34,6 +35,7 @@ export default function DestinationSelect({
   getCities,
   getHotelsByCity,
   label,
+  disabled = false,
   onCitySelect,
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
@@ -135,6 +137,7 @@ export default function DestinationSelect({
             </Label>
             <FormControl>
               <Select
+                disabled={disabled}
                 value={ctrlValue}
                 onValueChange={(val) => {
                   const [id] = val.split(":");
