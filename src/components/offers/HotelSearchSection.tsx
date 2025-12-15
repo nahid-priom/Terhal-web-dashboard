@@ -332,7 +332,7 @@ export default function HotelSearchSection({
             }
         }
 
-        // Log the selection for debugging
+        // Log the selection for  finding bugs
         console.log('Selected hotel:', hotel);
         console.log('Form data after selection:', form.getValues('servicesIncluded'));
 

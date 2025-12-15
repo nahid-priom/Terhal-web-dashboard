@@ -31,6 +31,7 @@ import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
+import { ICity } from '@/apis/cities';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -528,6 +529,33 @@ export default function CreateOfferForm(props: any) {
     const resolved = categories?.find((c: any) => c.id === cat);
     return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
   });
+
+  const JEDDAH_CITY = {
+    id: "675024a1e9d329e9ee301f27",
+    code: 'JED',
+    label: 'Jeddah',
+    countryCode: 'SA',
+  };
+
+  useEffect(() => {
+    if (!isUmrahSelected) return;
+    if (!cities || cities?.to?.length === 0) return;
+
+    const selectedToCity =
+      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
+
+    form.setValue('to', selectedToCity.id);
+    form.setValue('toCode', JEDDAH_CITY.code);
+    setToCityLabel(JEDDAH_CITY.label);
+
+    form.setValue('servicesIncluded.flights', []);
+    setSelectedDepartureFlight(null);
+    setSelectedReturnFlight(null);
+    setSelectedFlight(null);
+  }, [isUmrahSelected, cities]);
+
+
+
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
@@ -688,7 +716,12 @@ export default function CreateOfferForm(props: any) {
 
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
-    const to = form.getValues('toCode');
+
+    const to = isUmrahSelected
+      ? JEDDAH_CITY.code
+      : form.getValues('toCode');
+
+
     const startDate = form.getValues('startDate');
     const adults = 1;
     const flight_route_type = sessionStorage.getItem('flight_route_type')
@@ -1134,7 +1167,26 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               )}
-
+              {/* category */}
+              <div className='border-b border-[#E4E7EC] pb-4 w-full'>
+                <div
+                  className="text-base my-4 font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.category')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4 w-full" ref={categorySectionRef}>
+                    <MultiCheckboxGroup
+                      form={form}
+                      name="category"
+                      // label={t('components.table.fields.category')}
+                      options={categories || []}
+                      displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
+                      valueKey="id"
+                    />
+                  </div>
+                </div>
+              </div>
               {/* destination */}
               {form.watch('offerType') && (
                 <div className="border-b border-[#E4E7EC] pb-4">
@@ -1160,6 +1212,7 @@ export default function CreateOfferForm(props: any) {
                       )}
                       <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
                         <DestinationSelect
+                          disabled={isUmrahSelected}
                           form={form}
                           name="toCode"
                           cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
@@ -1169,30 +1222,12 @@ export default function CreateOfferForm(props: any) {
                           onCitySelect={(label: string) => setToCityLabel(label)}
                         />
                       </div>
+
                     </div>
                   </div>
                 </div>
               )}
-              {/* category */}
-              <div className='border-b border-[#E4E7EC] pb-4 w-full'>
-                <div
-                  className="text-base my-4 font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.category')}
-                </div>
-                <div className="w-full">
-                  <div className="flex flex-wrap gap-4 w-full" ref={categorySectionRef}>
-                    <MultiCheckboxGroup
-                      form={form}
-                      name="category"
-                      // label={t('components.table.fields.category')}
-                      options={categories || []}
-                      displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
-                      valueKey="id"
-                    />
-                  </div>
-                </div>
-              </div>
+
               {/* roundTrip checkbox - if offer has flight */}
               {form.watch('offerType') && (
                 <>

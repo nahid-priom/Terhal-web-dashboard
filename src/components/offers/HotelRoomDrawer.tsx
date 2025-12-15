@@ -293,6 +293,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         <span className='text-sm text-gray-600 min-w-[86px]'>Room size : </span>
                                                                         <input
                                                                             type="number"
+                                                                            defaultValue={room.roomSize}
                                                                             value={selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? ""}
                                                                             onChange={(e) => {
                                                                                 // يمنع الأرقام السالبة + يمنع الحروف

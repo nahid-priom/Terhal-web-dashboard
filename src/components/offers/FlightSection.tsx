@@ -78,7 +78,7 @@ export default function FlightSection({
             carryOnPieces: carryOnPieces || flight.carryOnPieces,
             pieces: pieces || flight.pieces || 0 // Default pieces value is 1
           };
-          // Log the updated flight to help with debugging
+          // Log the updated flight to help with  finding bugs
           console.log('FlightSection updated flight:', updatedFlight);
           onFlightSelect(updatedFlight);
         }}
