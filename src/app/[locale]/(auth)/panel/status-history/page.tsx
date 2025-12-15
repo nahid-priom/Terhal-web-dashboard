@@ -1,9 +1,11 @@
 import StatusHistoryClient from "./StatusHistoryClient";
 
-export default function StatusHistoryPage({
+export default async function StatusHistoryPage({
     params,
 }: {
-    params: { locale: string };
+    params: Promise<{ locale: string }>;
 }) {
-    return <StatusHistoryClient locale={params.locale} />;
+    const { locale } = await params;
+
+    return <StatusHistoryClient locale={locale} />;
 }
