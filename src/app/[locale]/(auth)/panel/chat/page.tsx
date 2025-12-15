@@ -547,53 +547,90 @@ export default function ChatPage(props: ChatPageProps) {
   ];
 
   moment.locale(locale === "ar" ? "ar" : "en");
-
-  // Updated message handler using useCallback to capture currentUserMessage
+  // ======================
+  // NEW MESSAGE HANDLER
+  // ======================
   const handleNewMessage = useCallback(
     (newMessage: any) => {
-      // If the open chat is the same as the new message's group, append the new message to the messages list
-      if (newMessage.group === currentUserMessage) {
-        setAllMessages((prevMessages) => [...prevMessages, newMessage]);
+      const groupId = newMessage.group;
+
+      // 1️⃣ If message belongs to active chat → append message only
+      if (activeGroupRef.current === groupId) {
+        setAllMessages((prev) => [...prev, newMessage]);
+        return;
       }
+
+      // 2️⃣ Message belongs to another chat → update left conversations
+      setLeftConversations((prev) => {
+        const updated = prev.map((conv) =>
+          conv.lastMessage.group === groupId
+            ? {
+              ...conv,
+              lastMessage: newMessage,
+              unreadMessageCount: (conv.unreadMessageCount || 0) + 1,
+            }
+            : conv
+        );
+
+        // 🔁 Move updated conversation to top (UX improvement)
+        const moved = updated.find(
+          (c) => c.lastMessage.group === groupId
+        );
+        const rest = updated.filter(
+          (c) => c.lastMessage.group !== groupId
+        );
+
+        return moved ? [moved, ...rest] : updated;
+      });
     },
-    [currentUserMessage]
+    []
   );
 
-  // Register the updated message handler so that it always uses the latest currentUserMessage
+  // Register message handler
   useEffect(() => {
     setMessageHandler(handleNewMessage);
   }, [handleNewMessage, setMessageHandler]);
 
+  // ======================
+  // GROUP UPDATE HANDLER
+  // ======================
   const handelGroupMessage = useCallback(
     (group: any) => {
       setLeftConversations((prev) =>
-        prev.map((conv) => {
-          if (conv.lastMessage.group !== group.id) return conv;
-
-          return {
-            ...group,
-            unreadMessageCount:
-              currentUserMessage === group.id
-                ? 0
-                : group.unreadMessageCount,
-          };
-        })
+        prev.map((conv) =>
+          conv.lastMessage.group !== group.id
+            ? conv
+            : {
+              ...conv,
+              ...group,
+              unreadMessageCount:
+                activeGroupRef.current === group.id
+                  ? 0
+                  : group.unreadMessageCount,
+            }
+        )
       );
     },
-    [currentUserMessage]
+    []
   );
 
   useEffect(() => {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
 
+  // ======================
+  // DELETE GROUP HANDLER
+  // ======================
   useEffect(() => {
     const handleDeleteGroup = (groupDelete: any) => {
       setLeftConversations((prev) =>
-        prev.filter((conv) => conv.lastMessage.group !== groupDelete.id)
+        prev.filter(
+          (conv) => conv.lastMessage.group !== groupDelete.id
+        )
       );
 
-      if (currentUserMessage === groupDelete.id) {
+      if (activeGroupRef.current === groupDelete.id) {
+        activeGroupRef.current = undefined;
         setCurrentUserMessage(undefined);
         setAllMessages([]);
         setPage(1);
@@ -602,28 +639,32 @@ export default function ChatPage(props: ChatPageProps) {
     };
 
     setDeleteGroupHandler(handleDeleteGroup);
-  }, [currentUserMessage, setDeleteGroupHandler]);
+  }, [setDeleteGroupHandler]);
 
+  // ======================
+  // USER STATUS HANDLER
+  // ======================
   useEffect(() => {
     const handleUserStatusChanged = (status: {
       user: string;
       isConnected: boolean;
     }) => {
-      setUserStatus((prevStatus) => ({
-        ...prevStatus,
-        [status.user]: status.isConnected, // Update user status in state
+      setUserStatus((prev) => ({
+        ...prev,
+        [status.user]: status.isConnected,
       }));
     };
 
     setUserStatusChangedHandler(handleUserStatusChanged);
   }, [setUserStatusChangedHandler]);
 
+  // ======================
+  // FILTER CHANGE (REFETCH)
+  // ======================
   useEffect(() => {
-    setIsFiltering(true); // Start loading
-    refetchConversations().finally(() => setIsFiltering(false)); // Stop loading when done
+    setIsFiltering(true);
+    refetchConversations().finally(() => setIsFiltering(false));
   }, [status, refetchConversations]);
-
-
 
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
