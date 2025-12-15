@@ -1,6 +1,7 @@
-import axiosInstance from '@/libs/axiosInstance';
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+"use client";
+
+import axiosInstance from "@/libs/axiosInstance";
+import { useQuery } from "@tanstack/react-query";
 
 // ======================
 // Types
@@ -10,7 +11,7 @@ export interface HistoryItem {
     requestedStatus: string;
     currentStatus: string;
     reason: string;
-    status: 'approved' | 'rejected' | 'pending';
+    status: "approved" | "rejected" | "pending";
     adminNotes?: string;
     approvedAt?: string;
     rejectedAt?: string;
@@ -32,33 +33,67 @@ export interface HistoryItem {
     };
 }
 
-interface ApiResponse {
-    data: HistoryItem[];
+export interface PaginationMeta {
+    page: number;
+    take: number;
+    itemCount: number;
+    pageCount: number;
+    hasNextPage?: boolean;
+    hasPreviousPage?: boolean;
 }
 
-interface Params {
+interface ApiResponse {
+    data: HistoryItem[];
+    meta: PaginationMeta;
+}
+
+export interface InvoiceStatusHistoryParams {
     page: number;
+    take: number;
     status?: string;
     invoiceId?: string;
+    sortBy?: string;
+    order?: "ASC" | "DESC";
 }
 
 // ======================
 // Hook
 // ======================
-export const useInvoiceStatusHistory = (params: Params) => {
+export const useInvoiceStatusHistory = (
+    params: InvoiceStatusHistoryParams
+) => {
     return useQuery({
-        queryKey: ['invoice-status-history', params],
+        queryKey: ["invoice-status-history", params],
         queryFn: async () => {
+            // ⚠️ Safe localStorage access
+            const role =
+                typeof window !== "undefined"
+                    ? localStorage.getItem("role") ?? "agency"
+                    : "agency";
+
             const res = await axiosInstance.get<ApiResponse>(
-                '/invoices/status-change-requests/history',
+                role === "agency"
+                    ? "/invoices/status-change-requests/my-history"
+                    : "/invoices/status-change-requests/history",
                 {
-                    params: {
-                        take: 10,
-                        ...params,
-                    },
+                    params,
                 }
             );
-            return res.data;
+
+
+            return {
+                ...res.data,
+                meta: {
+                    ...res.data.meta,
+                    hasNextPage: Boolean(res.data.meta.hasNextPage),
+                    hasPreviousPage: Boolean(res.data.meta.hasPreviousPage),
+                },
+            };
+
+
         },
+
+        // ✅ React Query v5 replacement
+        placeholderData: (previousData) => previousData,
     });
 };
