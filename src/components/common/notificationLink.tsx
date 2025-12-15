@@ -249,6 +249,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
+
+
+
   function translateNotification(
     notif: NotificationListDataSchema,
     locale: string
