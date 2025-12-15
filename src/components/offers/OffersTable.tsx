@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 
 import useOfferColumns from '../hooks/offers/useColumnOffers';
 import { useOffers } from '../hooks/offers/useOffers';
 import BaseTable from '../panel/BaseTable';
+import { clearOfferData } from '@/utils/Helpers';
 
 export default function OffersTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
@@ -31,8 +32,8 @@ export default function OffersTable({ locale }: { locale: string }) {
 
 
   const columns = useOfferColumns(locale, refetch);
-
-
+  //reset create offer form
+  useEffect(() => { clearOfferData() }, [])
   // =====================================
   // Pagination handlers (memoized)
   // =====================================
