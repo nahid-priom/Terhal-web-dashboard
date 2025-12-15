@@ -269,9 +269,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     let title = notif?.title || "";
     let message = notif?.message || "";
 
-    // ============================================
-    //  2) Offer ID extraction (normalize format)
-    // ============================================
+    // --- Offer ID ---
     const offerMatch = message.match(/OFFER_CARD:([A-Za-z0-9]+)/);
     if (offerMatch) {
       const id = offerMatch[1] ?? "";
@@ -281,9 +279,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
       );
     }
 
-    // ============================================
-    //  3) Booking ID extraction
-    // ============================================
+    // --- Booking ID ---
     const bookingMatch = message.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
     if (bookingMatch) {
       const id = bookingMatch[1] ?? '';
@@ -293,9 +289,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
       );
     }
 
-    // ============================================
-    //  4) INVOICE extraction — unify all formats
-    // ============================================
+    // --- Invoice ID ---
     const invoiceMatch =
       message.match(/Invoice\s*Id\s*:\s*([a-fA-F0-9]{24})/i) ||
       message.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
@@ -307,21 +301,27 @@ export default function NotificationLink({ locale }: { locale: string }) {
       message = `Invoice Id: ${shortenId(id)}`;
     }
 
-    // ============================================
-    //  5) Request ID
-    // ============================================
+    // --- Request ID ---
     const mongoMatch = message.match(/\b[a-fA-F0-9]{24}\b/);
     if (mongoMatch) {
       const id = mongoMatch[0] ?? "";
       message = `Request Id: ${shortenId(id)}`;
     }
+    // --- Currency conversion ---
 
-    // fallback default
-    return {
-      title,
-      message: message.replaceAll('$', 'KWD'),
-    };
+    const currencyMatch = message.match(/\$(\d+)/);
+    if (currencyMatch) {
+      const fullMatch = currencyMatch[0]; // "$1326"
+      const amount = currencyMatch[1];    // "1326"
+
+      // Replace "$1326" with "1326 KWD"
+      message = message.replace(fullMatch, `${amount} KWD`);
+    }
+
+
+    return { title, message };
   }
+
 
   const notifNotBookingStatusReq = (selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REJECTED" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_APPROVED")
   return (
