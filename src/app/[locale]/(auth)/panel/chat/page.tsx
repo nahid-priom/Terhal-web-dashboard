@@ -554,13 +554,13 @@ export default function ChatPage(props: ChatPageProps) {
     (newMessage: any) => {
       const groupId = newMessage.group;
 
-      // 1️⃣ If message belongs to active chat → append message only
+      // If message belongs to active chat → append message only
       if (activeGroupRef.current === groupId) {
         setAllMessages((prev) => [...prev, newMessage]);
         return;
       }
 
-      // 2️⃣ Message belongs to another chat → update left conversations
+      // Message belongs to another chat → update left conversations
       setLeftConversations((prev) => {
         const updated = prev.map((conv) =>
           conv.lastMessage.group === groupId
@@ -572,7 +572,7 @@ export default function ChatPage(props: ChatPageProps) {
             : conv
         );
 
-        // 🔁 Move updated conversation to top (UX improvement)
+        // Move updated conversation to top (UX improvement)
         const moved = updated.find(
           (c) => c.lastMessage.group === groupId
         );
