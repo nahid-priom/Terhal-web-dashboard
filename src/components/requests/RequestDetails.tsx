@@ -231,8 +231,8 @@ export default function RequestDetails({
       {responses &&
         responses.length > 0 &&
         responses.map((response: any) => (
-          <React.Fragment key={response.id}>
-            <div className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
+          <React.Fragment key={response?.id}>
+            <div id={response?.id} className="mb-3 flex items-center justify-between rounded-lg bg-[#F9FAFB] p-4">
               <div>
                 {role === "admin"
                   ? `${t("components.table.fields.response_from")} - ${response?.agency?.agencyName || ""}`
