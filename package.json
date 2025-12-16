@@ -10,11 +10,12 @@
     "start": "next start",
     "build-stats": "cross-env ANALYZE=true npm run build",
     "clean": "rimraf .next out coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "check-types": "tsc --noEmit --pretty",
     "commit": "cz",
-    "prepare": "husky"
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
+    "format": "prettier --write .",
+    "check-types": "tsc --noEmit --pretty",
+    "prepare": "husky install"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -122,11 +123,12 @@
     "eslint-plugin-react-refresh": "^0.4.12",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-tailwindcss": "^3.17.5",
-    "husky": "^9.1.6",
+    "husky": "^8.0.0",
     "jiti": "^1.21.6",
     "lint-staged": "^15.2.10",
     "npm-run-all": "^4.1.5",
     "postcss": "^8.4.47",
+    "prettier": "^3.7.4",
     "rimraf": "^6.0.1",
     "semantic-release": "^24.1.2",
     "tailwindcss": "^3.4.14",
@@ -166,5 +168,13 @@
   },
   "overrides": {
     "@types/react": "19.1.10"
-  }
+  },
+  "lint-staged": {
+  "*.{js,jsx,ts,tsx}": [
+    "eslint --fix",
+    "prettier --write",
+    "git add"
+  ]
+}
+
 }
