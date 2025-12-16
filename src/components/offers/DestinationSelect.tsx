@@ -23,6 +23,7 @@ interface DestinationSelectProps {
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
+  disabled?: boolean;
   onCitySelect?: (cityLabel: string) => void;
 }
 
@@ -34,6 +35,7 @@ export default function DestinationSelect({
   getCities,
   getHotelsByCity,
   label,
+  disabled = false,
   onCitySelect,
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
@@ -53,13 +55,11 @@ export default function DestinationSelect({
   useEffect(() => {
     const code = form.getValues()[name];
     const savedCityLabel = (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || "").split(' ')[0];
-    console.log({ savedCityLabel })
     if (getCities) {
       getCities(savedCityLabel?.trim() || code || '');
     }
     if (code) {
       const found = cities.find(c => c.code === code);
-      console.log({ found })
       if (found) {
         setSelectedCity(found);
         initialLoadDone.current = true;
@@ -137,6 +137,7 @@ export default function DestinationSelect({
             </Label>
             <FormControl>
               <Select
+                disabled={disabled}
                 value={ctrlValue}
                 onValueChange={(val) => {
                   const [id] = val.split(":");

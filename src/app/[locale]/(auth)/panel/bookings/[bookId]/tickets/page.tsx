@@ -64,6 +64,11 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const existingTicketsArray = Array.isArray(existingTickets) ? existingTickets : [];
 
     const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+    const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
+    const toggleTicket = (id: string) =>
+        setSelectedTickets((prev) =>
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+        );
 
     const getErrorNodes = useCallback((error: any): React.ReactNode => {
         const data = error?.response?.data;
@@ -387,138 +392,204 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                     ) : existingTicketsArray.length === 0 ? (
                         <div className="text-sm text-gray-500">{t("pages.invoice.tickets.no_tickets_found")}</div>
                     ) : (
-                        <ul className="space-y-3">
-                            {existingTicketsArray.map((tkt, i) => (
-                                <li key={`${tkt.fileId}-${i}`} className="rounded border border-gray-200 p-3">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0 flex items-center gap-3">
-                                            <div className="flex-shrink-0">
-                                                {((tkt.file?.mimeType && tkt.file.mimeType.startsWith('image/')) || /\.(png|jpe?g|gif|webp|svg)$/i.test(tkt.file?.filePath || '')) ? (
-                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                    (<img
-                                                        src={tkt.file?.filePath || ''}
-                                                        alt={tkt.file?.originalName || 'ticket'}
-                                                        className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                                                        onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                                    />)
-                                                ) : ((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
-                                                    <Picture className="h-8 w-8 text-gray-400" />
-                                                ) : (
-                                                    <Picture className="h-8 w-8 text-gray-400" />
-                                                )}
-                                            </div>
+                        <>
+                            {selectedTickets.length > 0 && (
+                                <div className="mb-4 flex items-center justify-between rounded-lg border bg-gray-50 p-3">
+                                    <span className="text-sm text-gray-700">
+                                        {selectedTickets.length} ticket
+                                        {selectedTickets.length > 1 ? "s" : ""} selected
+                                    </span>
 
-                                            <div className="min-w-0">
-                                                {editingId === tkt.fileId ? (
-                                                    <div className="space-y-2">
-                                                        <FloatingTextArea
-                                                            rows={3}
-                                                            label={t("pages.invoice.tickets.description")}
-                                                            placeholder={t("pages.invoice.tickets.add_description")}
-                                                            value={editingDescription}
-                                                            onChange={(e) => setEditingDescription(e.target.value)}
-                                                        />
-                                                        <div className="flex items-center gap-2">
-                                                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                                                                {t("pages.invoice.tickets.choose_files")}
-                                                                <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
-                                                            </label>
+                                    <TicketSendMenu
+                                        invoiceId={bookId}
+                                        ticketIds={selectedTickets}
+                                    />
+                                </div>
+                            )}
+                            <ul className="space-y-3">
+                                {existingTicketsArray.map((tkt, i) => {
+                                    const checked = selectedTickets.includes(tkt.fileId);
 
-                                                            {editingPreviewUrl ? (
-                                                                editingFile?.type?.startsWith("image/") ? (
-                                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                                    <img
-                                                                        src={editingPreviewUrl}
-                                                                        alt="preview"
-                                                                        className="h-10 w-10 cursor-zoom-in rounded object-cover"
-                                                                        onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
-                                                                    />
-                                                                ) : editingFile?.type?.includes("pdf") ? (
-                                                                    <div className="flex items-center gap-2">
-                                                                        <button
-                                                                            type="button"
-                                                                            className="flex h-8 items-center justify-center rounded border border-gray-300 bg-gray-50 px-2 text-xs font-medium text-gray-700 hover:bg-gray-100"
-                                                                            onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
-                                                                            title="Preview PDF"
-                                                                        >
-                                                                            Preview
-                                                                        </button>
-                                                                    </div>
-                                                                ) : null
-                                                            ) : null}
-                                                        </div>
+                                    return (
+                                        <li
+                                            key={`${tkt.fileId}-${i}`}
+                                            className={`rounded border p-3 ${checked ? "border-blue-400 bg-blue-50" : "border-gray-200"
+                                                }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                {/* LEFT SIDE */}
+                                                <div className="min-w-0 flex items-start gap-3">
+                                                    {/* CHECKBOX */}
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={() => toggleTicket(tkt.fileId)}
+                                                        className="mt-1 h-4 w-4 cursor-pointer rounded border-gray-300"
+                                                    />
+
+                                                    {/* FILE PREVIEW */}
+                                                    <div className="flex-shrink-0">
+                                                        {((tkt.file?.mimeType &&
+                                                            tkt.file.mimeType.startsWith("image/")) ||
+                                                            /\.(png|jpe?g|gif|webp|svg)$/i.test(
+                                                                tkt.file?.filePath || ""
+                                                            )) ? (
+                                                            // eslint-disable-next-line @next/next/no-img-element
+                                                            <img
+                                                                src={tkt.file?.filePath || ""}
+                                                                alt={tkt.file?.originalName || "ticket"}
+                                                                className="h-12 w-12 cursor-zoom-in rounded object-cover"
+                                                                onClick={() =>
+                                                                    setViewer({
+                                                                        src: tkt.file?.filePath || "",
+                                                                        mime: tkt.file?.mimeType,
+                                                                    })
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <Picture className="h-8 w-8 text-gray-400" />
+                                                        )}
                                                     </div>
-                                                ) : (
-                                                    <>
-                                                        <p className="truncate text-sm font-medium text-gray-800">
-                                                            {tkt.file?.originalName || `Ticket ${i + 1}`}
-                                                        </p>
-                                                        {tkt.description ? (
-                                                            <div className="text-xs text-gray-600">{tkt.description}</div>
-                                                        ) : null}
-                                                    </>
-                                                )}
+
+                                                    {/* CONTENT */}
+                                                    <div className="min-w-0">
+                                                        {editingId === tkt.fileId ? (
+                                                            <div className="space-y-2">
+                                                                <FloatingTextArea
+                                                                    rows={3}
+                                                                    label={t("pages.invoice.tickets.description")}
+                                                                    placeholder={t("pages.invoice.tickets.add_description")}
+                                                                    value={editingDescription}
+                                                                    onChange={(e) =>
+                                                                        setEditingDescription(e.target.value)
+                                                                    }
+                                                                />
+
+                                                                <div className="flex items-center gap-2">
+                                                                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                                                        {t("pages.invoice.tickets.choose_files")}
+                                                                        <input
+                                                                            type="file"
+                                                                            accept="image/*,application/pdf"
+                                                                            onChange={onEditFileSelected}
+                                                                            className="hidden"
+                                                                        />
+                                                                    </label>
+
+                                                                    {editingPreviewUrl &&
+                                                                        (editingFile?.type?.startsWith("image/") ? (
+                                                                            // eslint-disable-next-line @next/next/no-img-element
+                                                                            <img
+                                                                                src={editingPreviewUrl}
+                                                                                alt="preview"
+                                                                                className="h-10 w-10 cursor-zoom-in rounded object-cover"
+                                                                                onClick={() =>
+                                                                                    setViewer({
+                                                                                        src: editingPreviewUrl,
+                                                                                        mime: editingFile?.type,
+                                                                                    })
+                                                                                }
+                                                                            />
+                                                                        ) : editingFile?.type?.includes("pdf") ? (
+                                                                            <button
+                                                                                type="button"
+                                                                                className="flex h-8 items-center justify-center rounded border px-2 text-xs"
+                                                                                onClick={() =>
+                                                                                    setViewer({
+                                                                                        src: editingPreviewUrl,
+                                                                                        mime: editingFile?.type,
+                                                                                    })
+                                                                                }
+                                                                            >
+                                                                                Preview
+                                                                            </button>
+                                                                        ) : null)}
+                                                                </div>
+                                                            </div>
+                                                        ) : (
+                                                            <>
+                                                                <p className="truncate text-sm font-medium text-gray-800">
+                                                                    {tkt.file?.originalName || `Ticket ${i + 1}`}
+                                                                </p>
+                                                                {tkt.description && (
+                                                                    <div className="text-xs text-gray-600">
+                                                                        {tkt.description}
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* RIGHT SIDE ACTIONS */}
+                                                <div className="flex items-center gap-2">
+                                                    {editingId === tkt.fileId ? (
+                                                        <>
+                                                            <Button
+                                                                variant="ghost"
+                                                                onClick={cancelEdit}
+                                                                disabled={editingSubmitting}
+                                                            >
+                                                                {t("common.buttons.cancel")}
+                                                            </Button>
+                                                            <Button
+                                                                onClick={() => saveEdit(tkt.fileId)}
+                                                                disabled={editingSubmitting}
+                                                            >
+                                                                {editingSubmitting
+                                                                    ? t("common.buttons.saving")
+                                                                    : t("common.buttons.save")}
+                                                            </Button>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    setViewer({
+                                                                        src: tkt.file?.filePath || "",
+                                                                        mime: tkt.file?.mimeType,
+                                                                    })
+                                                                }
+                                                            >
+                                                                {t("common.buttons.preview")}
+                                                            </Button>
+
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    beginEdit(tkt.fileId, tkt.description)
+                                                                }
+                                                            >
+                                                                <Edit />
+                                                            </Button>
+
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    removeTicketMutation.mutate(tkt.fileId, {
+                                                                        onError: (e: any) =>
+                                                                            toast({
+                                                                                variant: "error",
+                                                                                description: getErrorNodes(e),
+                                                                            }),
+                                                                    })
+                                                                }
+                                                                disabled={removeTicketMutation.isPending}
+                                                            >
+                                                                <Delete />
+                                                            </Button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            {editingId === tkt.fileId ? (
-                                                <>
-                                                    <Button
-                                                        variant="ghost"
-                                                        onClick={cancelEdit}
-                                                        disabled={editingSubmitting}
-                                                    >
-                                                        {t("common.buttons.cancel")}
-                                                    </Button>
-                                                    <Button
-                                                        onClick={() => saveEdit(tkt.fileId)}
-                                                        disabled={editingSubmitting}
-                                                    >
-                                                        {editingSubmitting ? t("common.buttons.saving") : t("common.buttons.save")}
-                                                    </Button>
-                                                </>
-                                            ) : (
-                                                <>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
 
-                                                    {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
-                                                        <Button
-                                                            variant="outline"
-                                                            onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                                            aria-label="Preview"
-                                                            title={t("common.buttons.preview")}
-                                                        >
+                        </>
 
-                                                            {t("common.buttons.preview")}
-                                                        </Button>
-                                                    ) : null}
-                                                    <TicketSendMenu invoiceId={bookId} ticketId={tkt.fileId} />
-                                                    <Button
-                                                        variant="outline"
-                                                        onClick={() => beginEdit(tkt.fileId, tkt.description)}
-                                                    >
-                                                        <Edit />
-                                                    </Button>
-                                                    <Button
-                                                        variant="outline"
-                                                        type="button"
-                                                        onClick={() =>
-                                                            removeTicketMutation.mutate(tkt.fileId, {
-                                                                onError: (e: any) => {
-                                                                    toast({ variant: "error", description: getErrorNodes(e) });
-                                                                },
-                                                            })
-                                                        }
-                                                        disabled={removeTicketMutation.isPending}
-                                                    >
-                                                        <Delete />
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
                     )}
                 </div>
             </div>

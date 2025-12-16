@@ -29,6 +29,11 @@ import {
 import useSocketStore from "@/store/useSocketStore";
 import { useRouter } from "next/navigation";
 import { shortenId } from "@/utils/Helpers";
+import { MessageEntityCard } from "./MessageEntryCard";
+import { OfferMessageCard } from "./OfferMessageCard";
+import { RequestMessageCard } from "./RequestMessageCard";
+import { InvoiceMessageCard } from "./InvoiceMessageCard";
+import { BookingMessageCard } from "./BookingMessageCard";
 
 interface ChatPageProps {
   params: Promise<{ locale: string }>;
@@ -72,7 +77,7 @@ export default function ChatPage(props: ChatPageProps) {
   const [uploading, setUploading] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
   const [agencyID, setAgencyId] = useState<string | undefined>(undefined);
-
+  // get offer by id (to display offer details in offer card)
   // Set currentUserMessage to agencyId if it exists in query params
 
   useEffect(() => {
@@ -124,6 +129,60 @@ export default function ChatPage(props: ChatPageProps) {
 
   const removeFile = (fileId: string) => {
     setMediaFiles((prev) => prev.filter((file) => file.id !== fileId));
+  };
+  const renderMessageContent = (content: string) => {
+    if (!content) return null;
+
+    // OFFER
+    const offerMatch = content.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+    // BOOKING
+    const bookingMatch = content.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    // INVOICE
+    const invoiceMatch =
+      content.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
+      content.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i);
+
+    // GENERIC REQUEST (Mongo ID)
+    const mongoMatch = content.match(/\b[a-fA-F0-9]{24}\b/);
+
+    if (offerMatch) {
+      return <OfferMessageCard offerId={offerMatch[1] ?? ""} locale={locale} />;
+    }
+
+    if (bookingMatch) {
+      return (
+        <BookingMessageCard
+          bookingId={bookingMatch[1] ?? ""}
+          locale={locale}
+        />
+      );
+    }
+
+    if (invoiceMatch) {
+      return (
+        <InvoiceMessageCard
+          invoiceId={invoiceMatch[1] ?? ""}
+          locale={locale}
+        />
+      );
+    }
+
+    if (mongoMatch) {
+      return (
+        <RequestMessageCard
+          requestId={mongoMatch[0]}
+          locale={locale}
+        />
+      );
+    }
+
+
+    // Fallback → normal text
+    return (
+      <div className="whitespace-pre-line">
+        {content.replace(/<br\/>/g, "\n")}
+      </div>
+    );
   };
 
   const ALLOWED_MIME_TYPES = {
@@ -488,53 +547,90 @@ export default function ChatPage(props: ChatPageProps) {
   ];
 
   moment.locale(locale === "ar" ? "ar" : "en");
-
-  // Updated message handler using useCallback to capture currentUserMessage
+  // ======================
+  // NEW MESSAGE HANDLER
+  // ======================
   const handleNewMessage = useCallback(
     (newMessage: any) => {
-      // If the open chat is the same as the new message's group, append the new message to the messages list
-      if (newMessage.group === currentUserMessage) {
-        setAllMessages((prevMessages) => [...prevMessages, newMessage]);
+      const groupId = newMessage.group;
+
+      // If message belongs to active chat → append message only
+      if (activeGroupRef.current === groupId) {
+        setAllMessages((prev) => [...prev, newMessage]);
+        return;
       }
+
+      // Message belongs to another chat → update left conversations
+      setLeftConversations((prev) => {
+        const updated = prev.map((conv) =>
+          conv.lastMessage.group === groupId
+            ? {
+              ...conv,
+              lastMessage: newMessage,
+              unreadMessageCount: (conv.unreadMessageCount || 0) + 1,
+            }
+            : conv
+        );
+
+        // Move updated conversation to top (UX improvement)
+        const moved = updated.find(
+          (c) => c.lastMessage.group === groupId
+        );
+        const rest = updated.filter(
+          (c) => c.lastMessage.group !== groupId
+        );
+
+        return moved ? [moved, ...rest] : updated;
+      });
     },
-    [currentUserMessage]
+    []
   );
 
-  // Register the updated message handler so that it always uses the latest currentUserMessage
+  // Register message handler
   useEffect(() => {
     setMessageHandler(handleNewMessage);
   }, [handleNewMessage, setMessageHandler]);
 
+  // ======================
+  // GROUP UPDATE HANDLER
+  // ======================
   const handelGroupMessage = useCallback(
     (group: any) => {
       setLeftConversations((prev) =>
-        prev.map((conv) => {
-          if (conv.lastMessage.group !== group.id) return conv;
-
-          return {
-            ...group,
-            unreadMessageCount:
-              currentUserMessage === group.id
-                ? 0
-                : group.unreadMessageCount,
-          };
-        })
+        prev.map((conv) =>
+          conv.lastMessage.group !== group.id
+            ? conv
+            : {
+              ...conv,
+              ...group,
+              unreadMessageCount:
+                activeGroupRef.current === group.id
+                  ? 0
+                  : group.unreadMessageCount,
+            }
+        )
       );
     },
-    [currentUserMessage]
+    []
   );
 
   useEffect(() => {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
 
+  // ======================
+  // DELETE GROUP HANDLER
+  // ======================
   useEffect(() => {
     const handleDeleteGroup = (groupDelete: any) => {
       setLeftConversations((prev) =>
-        prev.filter((conv) => conv.lastMessage.group !== groupDelete.id)
+        prev.filter(
+          (conv) => conv.lastMessage.group !== groupDelete.id
+        )
       );
 
-      if (currentUserMessage === groupDelete.id) {
+      if (activeGroupRef.current === groupDelete.id) {
+        activeGroupRef.current = undefined;
         setCurrentUserMessage(undefined);
         setAllMessages([]);
         setPage(1);
@@ -543,28 +639,32 @@ export default function ChatPage(props: ChatPageProps) {
     };
 
     setDeleteGroupHandler(handleDeleteGroup);
-  }, [currentUserMessage, setDeleteGroupHandler]);
+  }, [setDeleteGroupHandler]);
 
+  // ======================
+  // USER STATUS HANDLER
+  // ======================
   useEffect(() => {
     const handleUserStatusChanged = (status: {
       user: string;
       isConnected: boolean;
     }) => {
-      setUserStatus((prevStatus) => ({
-        ...prevStatus,
-        [status.user]: status.isConnected, // Update user status in state
+      setUserStatus((prev) => ({
+        ...prev,
+        [status.user]: status.isConnected,
       }));
     };
 
     setUserStatusChangedHandler(handleUserStatusChanged);
   }, [setUserStatusChangedHandler]);
 
+  // ======================
+  // FILTER CHANGE (REFETCH)
+  // ======================
   useEffect(() => {
-    setIsFiltering(true); // Start loading
-    refetchConversations().finally(() => setIsFiltering(false)); // Stop loading when done
+    setIsFiltering(true);
+    refetchConversations().finally(() => setIsFiltering(false));
   }, [status, refetchConversations]);
-
-
 
   return (
     <div className="flex h-[calc(100vh-83px)] w-full">
@@ -945,137 +1045,10 @@ export default function ChatPage(props: ChatPageProps) {
                         )}
 
                         <div className="whitespace-pre-line">
-                          {message?.content
-                            ?.replace(/<br\/>/g, "\n")
-                            .split(/(\*\*.*?\*\*)/)
-                            .map((part: string, i: number) => {
-                              // OFFER_CARD detection
-                              const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
 
-                              if (offerMatch) {
-                                const id = offerMatch[1] ?? '';
-
-                                return (
-                                  <span key={`offer-${i}`} className="inline-flex items-center gap-1">
-                                    <span className="font-semibold">Offer ID:</span>
-
-                                    <span
-                                      title={id}
-                                      data-real-id={id}
-                                      onCopy={(e) => {
-                                        e.preventDefault();
-                                        navigator.clipboard.writeText(id);
-                                      }}
-                                      onClick={() =>
-                                        router.push(`/${locale}/panel/offers/${id}`)
-                                      }
-                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
-                                    >
-                                      {shortenId(id)}
-                                    </span>
-                                  </span>
-                                );
-                              }
-                              // BOOKING detection
-                              const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
-                              if (bookingMatch) {
-                                const id = bookingMatch[1];
-                                const realId = id ?? "";
-
-                                return (
-                                  <span key={`booking-${i}`} className="inline-flex items-center gap-1">
-                                    <span
-                                      className="font-semibold"
-                                    >
-                                      Booking ID:
-                                    </span>
-                                    <span
-
-                                      title={`${id}`}
-                                      data-real-id={realId}
-                                      onCopy={(e) => {
-                                        e.preventDefault();
-                                        navigator.clipboard.writeText(realId);
-                                      }}
-                                      onClick={(e) => router.push(`/${locale}/panel/bookings/${e.currentTarget.title}`)}
-                                      className="text-blue-600  cursor-pointer hover:text-blue-800"
-                                    >
-                                      {shortenId(realId)}
-                                    </span>
-                                  </span>
-                                );
-                              };
-                              // INVOICE detection (formats: INVOICE_CARD:<id>  OR  "Invoice id <id>")
-                              const invoiceMatch =
-                                part.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i) ||
-                                part.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
-                                part.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
-                                part.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
+                          {renderMessageContent(message.content)}
 
 
-                              if (invoiceMatch) {
-                                const inVoiceId = invoiceMatch[1] ?? "";
-
-                                return (
-                                  <span key={`invoice-${i}`} className="inline-flex items-center gap-1">
-                                    <span className="font-semibold">Invoice ID:</span>
-
-                                    <span
-                                      title={inVoiceId}
-                                      data-real-id={inVoiceId}
-                                      onCopy={(e) => {
-                                        e.preventDefault();
-                                        navigator.clipboard.writeText(inVoiceId);
-                                      }}
-                                      onClick={() =>
-                                        router.push(`/${locale}/panel/invoices/${inVoiceId}`)
-                                      }
-                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
-                                    >
-                                      {shortenId(inVoiceId)}
-                                    </span>
-                                  </span>
-                                );
-                              }
-                              //  MONGO ID DETECTION (24 hex chars)
-                              const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
-                              if (mongoMatch) {
-                                const mongoId = mongoMatch[0];
-
-                                return (
-                                  <span key={`mongo-${i}`} className="inline-flex items-center gap-1 w-fit">
-                                    <span className="font-semibold">Request ID:</span>
-
-                                    <span
-                                      title={mongoId}
-                                      data-real-id={mongoId}
-                                      onCopy={(e) => {
-                                        e.preventDefault();
-                                        navigator.clipboard.writeText(mongoId);
-                                      }}
-                                      onClick={() =>
-                                        router.push(`/${locale}/panel/requests/${mongoId}`)
-                                      }
-                                      className="text-blue-600 cursor-pointer hover:text-blue-800"
-                                    >
-                                      {shortenId(mongoId)}
-                                    </span>
-                                  </span>
-                                );
-                              }
-
-                              // Bold text (**example**)
-                              if (part.startsWith("**") && part.endsWith("**")) {
-                                return (
-                                  <strong key={`bold-${i}`}>
-                                    {part.slice(2, -2)}
-                                  </strong>
-                                );
-                              }
-
-                              // Normal text
-                              return <span key={`text-${i}`}>{part}</span>;
-                            })}
                         </div>
 
 

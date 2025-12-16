@@ -123,7 +123,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
-  console.log({ notifications })
   const renderMessagePart = (part: string, i: number) => {
     // OFFER detection
     const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
@@ -263,25 +262,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
     let message = notif?.message || "";
 
     // ============================================
-    //  1) NEW_REQUEST
-    // ============================================
-    if (notif?.type === "NEW_REQUEST") {
-      const customerName =
-        notif?.message?.match(/Customer (.+) requested/)?.[1] || "";
-
-      return {
-        title:
-          locale === "en"
-            ? "New Request Received"
-            : "تم استلام طلب جديد",
-        message:
-          locale === "en"
-            ? `Customer **${customerName}** requested an offer`
-            : `العميل **${customerName}** طلب عرضًا`,
-      };
-    }
-
-    // ============================================
     //  2) Offer ID extraction (normalize format)
     // ============================================
     const offerMatch = message.match(/OFFER_CARD:([A-Za-z0-9]+)/);
@@ -331,7 +311,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // fallback default
     return {
       title,
-      message,
+      message: message.replaceAll('$', 'KWD'),
     };
   }
 
@@ -469,7 +449,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <Dialog.Title className="text-lg font-semibold text-gray-900 mb-2">
               {translateNotification(selectedNotif, locale)?.title || t('components.table.fields.untitled')}
             </Dialog.Title>
-            <Dialog.Description className="text-sm text-gray-600 mb-4">
+            <Dialog.Description className="text-sm text-gray-600 mb-4 capitalize">
               {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
 
@@ -549,7 +529,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             {selectedNotif?.data?.requestId && notifNotBookingStatusReq && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
+                  Request ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.requestId)}</span>
                 </p>
 
                 <Button

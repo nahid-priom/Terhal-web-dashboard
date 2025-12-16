@@ -112,6 +112,7 @@
       },
       "sidebar": {
         "home_label": "Home",
+            "history_logs": "History logs",
         "offers_label": "Offers",
         "agencies_label": "Agencies",
         "employee_label": "Employees",
@@ -500,6 +501,8 @@
           "invoiceID": "Invoice ID",
           "invoice": "Invoice",
           "invoice_details": "Invoice Details",
+          "booking_details": "Booking Details",
+          "contact_admin_on_whatsapp": "Contact Admin on WhatsApp",
           "fullName": "Full Name",
           "firstName": "First Name",
           "lastName": "Last Name",

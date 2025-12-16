@@ -202,7 +202,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     }`}
                                                 onClick={() => handleRoomClick(room)}
                                             >
-                                                <div className="flex flex-col sm:flex-row justify-center items-start gap-2 p-2">
+                                                <div className="flex flex-col sm:flex-row justify-center items-start gap-2 p-3">
                                                     <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3 flex justify-center">
                                                         {room.photos?.length > 0 ? (
                                                             <img
@@ -222,13 +222,15 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                     <div className="flex-1 p-3 sm:p-0">
                                                         {isSelected ? (
                                                             <div
-                                                                className="flex items-center gap-1 w-full"
+                                                                className="flex items-center gap-2"
                                                                 onClick={(e) => e.stopPropagation()}
-                                                            >                                                                     <span className='text-xs text-gray-600 min-w-[90px]'>Room Name : </span>
+                                                            >
                                                                 <input
                                                                     value={selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? ""}
                                                                     onChange={(e) => handleRoomNameChange(room.roomId, e.target.value)}
-                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent border border-gray-300`}
+                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent
+                ${isEditing === room.roomId ? "border border-gray-400" : "border border-transparent"}
+                focus:outline-none`}
                                                                     placeholder="Room name"
                                                                 />
 
@@ -288,17 +290,18 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     onClick={(e) => e.stopPropagation()}
                                                                 >
                                                                     <div className="flex items-center gap-1 w-full">
-                                                                        <span className='text-xs text-gray-600 min-w-[86px]'>Room size : </span>
+                                                                        <span className='text-sm text-gray-600 min-w-[86px]'>Room size : </span>
                                                                         <input
                                                                             type="number"
+                                                                            defaultValue={room.roomSize}
                                                                             value={selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? ""}
                                                                             onChange={(e) => {
-                                                                                //prevent negative numbers & letters
+                                                                                // يمنع الأرقام السالبة + يمنع الحروف
                                                                                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, "");
                                                                                 handleRoomSizeChange(room.roomId, onlyNumbers);
                                                                             }}
                                                                             className={`rounded-lg px-2 py-1 text-sm bg-transparent
-        ${!room.roomSize ? "border border-gray-300" : "border border-transparent"}
+        ${!room.roomSize ? "border border-gray-400" : "border border-transparent"}
         focus:outline-none focus:border-none w-[70px]`}
                                                                             placeholder="Size"
                                                                         />
@@ -394,8 +397,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                         );
                                     })}
                                 </div>
-                            )
-                            }
+                            )}
                         </div>
 
                         {/* Buttons */}

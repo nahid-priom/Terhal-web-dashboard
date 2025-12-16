@@ -4,6 +4,7 @@ import { getMessages } from 'next-intl/server';
 
 import { Toaster } from '@/components/common/toaster';
 import { AppConfig } from '@/utils/AppConfig';
+import WhatsAppFloating from '@/components/common/WhatsappFloating';
 
 export function generateStaticParams() {
   return AppConfig.locales.map(locale => ({ locale }));
@@ -36,6 +37,11 @@ export default async function LocaleLayout(props: RootLayoutProps) {
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
+
+          <WhatsAppFloating
+            phoneNumber="+201211716865"
+            message="Hello, I need support"
+          />
           <Toaster />
         </NextIntlClientProvider>
       </body>
