@@ -93,6 +93,7 @@ export interface ICreateOfferResp extends IOfferSchema {
 
 export interface IOfferDetail {
   id: string;
+  offerId?: string;
   name?: string;
   nameAr?: string;
   description?: string;

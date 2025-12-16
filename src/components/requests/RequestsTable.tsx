@@ -130,7 +130,7 @@ function RequestCard({
     }
     return offerType;
   };
-
+  console.log({ request: request.requestId })
   return (
     <>
       {/* Desktop Layout - Narrow Cards with All Fields */}
@@ -145,7 +145,7 @@ function RequestCard({
                   const realId = e.currentTarget.dataset.realId;
                   if (realId) navigator.clipboard.writeText(realId);
                 }}>
-                {shortenId(request.requestId || request.id)}
+                {request.requestId ?? shortenId(request.requestId || request.id)}
               </h3>
               <p className="text-xs text-[#667085]">
                 {request.user.firstName} {request.user.lastName}
@@ -306,7 +306,7 @@ function RequestCard({
                 const realId = e.currentTarget.dataset.realId;
                 if (realId) navigator.clipboard.writeText(realId);
               }}>
-              {shortenId(request.requestId || request.id)}
+              {request.requestId ?? shortenId(request.requestId || request.id)}
             </h3>
             <p className="text-sm text-[#667085]">
               {t("components.table.fields.customer")}: {request.user.firstName} {request.user.lastName}
