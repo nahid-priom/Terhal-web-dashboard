@@ -136,11 +136,11 @@ export default function ChatPage(props: ChatPageProps) {
     // OFFER
     const offerMatch = content.match(/OFFER_CARD:([A-Za-z0-9]+)/);
     // BOOKING
-    const bookingMatch = content.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    const bookingMatch = content.match(/BOOKING_CARD:([a-zA-Z0-9]{2,})/);
     // INVOICE
     const invoiceMatch =
-      content.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
-      content.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i);
+      content.match(/INVOICE_CARD:([a-zA-Z0-9]{2,})/) ||
+      content.match(/Invoice\s+Id\s*:\s*([a-zA-Z0-9]{2,})/i);
 
     // GENERIC REQUEST (Mongo ID)
     const mongoMatch = content.match(/^Request_ID:[A-Z0-9]+$/);
