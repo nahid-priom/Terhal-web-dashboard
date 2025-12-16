@@ -7,6 +7,7 @@ const offersService = new Offers(axiosInstance);
 export function useOffers(params: {
   page?: number;
   id?: string;
+  offerId?: string;
   take?: number;
   searchTerm?: string;
   category?: string;
@@ -26,6 +27,9 @@ export function useOffers(params: {
   }
  if (params.id ) {
     body.filters.push({ field: 'id', operation: 'equal', value: params.id });
+  }
+ if (params.offerId ) {
+    body.filters.push({ field: 'offerId', operation: 'equal', value: params.offerId });
   }
   if (params.categories && params.categories.length > 0) {
     body.filters.push({ field: 'categories', operation: 'equal', value: params.categories });

@@ -14,11 +14,13 @@ export default function OffersTable({ locale }: { locale: string }) {
     fromDate: Date | null;
     toDate: Date | null;
     id: string;
+    offerId: string
   }>({
     searchTerm: '',
     fromDate: null,
     toDate: null,
     id: '',
+    offerId: ""
   });
 
   const { data: offersData, isLoading, refetch } = useOffers({
@@ -28,6 +30,7 @@ export default function OffersTable({ locale }: { locale: string }) {
     fromDate: searchParams.fromDate,
     toDate: searchParams.toDate,
     id: searchParams.id,
+    offerId: searchParams.offerId,
   });
 
 
@@ -58,9 +61,11 @@ export default function OffersTable({ locale }: { locale: string }) {
       fromDate,
       toDate,
       id,
+      offerId
     }: {
       search: string;
       id: string;
+      offerId: string;
       fromDate: Date | null;
       toDate: Date | null;
     }) => {
@@ -69,11 +74,13 @@ export default function OffersTable({ locale }: { locale: string }) {
         fromDate: fromDate || null,
         toDate: toDate || null,
         id: id || '',
+        offerId: offerId || '',
       });
-      setPagination(prev => ({ ...prev, page: 1 })); // reset page
+      setPagination(prev => ({ ...prev, page: 1 }));
     },
     []
   );
+
 
   // =====================================
   // Render
@@ -94,6 +101,7 @@ export default function OffersTable({ locale }: { locale: string }) {
         }
         locale={locale}
         loading={isLoading}
+        pageName='offers_table'
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
         SearchAction={handleSearch}
