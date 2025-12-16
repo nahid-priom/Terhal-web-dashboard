@@ -51,6 +51,7 @@ interface DataTableProps<TData, TValue> {
     fromDate: Date | null;
     toDate: Date | null;
     id: string;
+    offerId: string;
   }) => void;
   columns: ColumnDef<TData, TValue>[];
   dateFilter: boolean;
@@ -93,6 +94,8 @@ export default function BaseTable<TData, TValue>({
 }: Readonly<DataTableProps<TData, TValue>>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [id, setId] = useState("");
+  const [offerId, setOfferId] = useState("");
+
   const [hasInitialData, setHasInitialData] = useState(false);
   const pathname = usePathname();
 
@@ -123,11 +126,13 @@ export default function BaseTable<TData, TValue>({
     fromDate: Date | any;
     toDate: Date | any;
     id: string;
+    offerId: string
   }>({
     search: "",
     fromDate: null,
     toDate: null,
     id: "",
+    offerId: ''
   });
   const sortedData = React.useMemo(() => {
     if (!sorting || sorting.length === 0) return data;
@@ -174,21 +179,25 @@ export default function BaseTable<TData, TValue>({
   });
 
   useEffect(() => {
-    const hasSearchTermChanged =
-      debouncedSearchTerm !== lastSearchParams.current.search;
+    const hasSearchTermChanged = debouncedSearchTerm !== lastSearchParams.current.search;
     const hasDateRangeChanged =
       (dateRange.startDate?.getTime() || null) !==
       (lastSearchParams.current.fromDate?.getTime() || null) ||
       (dateRange.endDate?.getTime() || null) !==
       (lastSearchParams.current.toDate?.getTime() || null);
     const hasIdChanged = id !== lastSearchParams.current.id;
+    const hasOfferIdChanged = offerId !== lastSearchParams.current.offerId;
 
-    if (SearchAction && (hasSearchTermChanged || hasDateRangeChanged || hasIdChanged)) {
+    if (
+      SearchAction &&
+      (hasSearchTermChanged || hasDateRangeChanged || hasIdChanged || hasOfferIdChanged)
+    ) {
       SearchAction({
         search: id ? "" : debouncedSearchTerm,
         fromDate: dateRange.startDate ?? null,
         toDate: dateRange.endDate ?? null,
         id,
+        offerId,
       });
 
       lastSearchParams.current = {
@@ -196,9 +205,10 @@ export default function BaseTable<TData, TValue>({
         fromDate: dateRange.startDate ?? null,
         toDate: dateRange.endDate ?? null,
         id,
+        offerId,
       };
     }
-  }, [debouncedSearchTerm, dateRange, id, SearchAction]);
+  }, [debouncedSearchTerm, dateRange, id, offerId, SearchAction]);
 
   useEffect(() => {
     if (data.length > 0 && !hasInitialData) {
@@ -216,7 +226,7 @@ export default function BaseTable<TData, TValue>({
         search: debouncedSearchTerm,
         fromDate: null,
         toDate: null,
-        id,
+        id, offerId
       });
     }
   };
@@ -227,8 +237,8 @@ export default function BaseTable<TData, TValue>({
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
-        <div className="flex w-full items-center justify-between">
-          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' && (
+        <div className={`flex w-full items-center  ${SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' ? 'justify-between' : 'justify-end'}`}>
+          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' && pageName !== 'offers_table' && (
             <div className="flex w-full gap-2 lg:w-1/3">
               <Input
                 name="search"
@@ -256,7 +266,12 @@ export default function BaseTable<TData, TValue>({
 
             </div>
           )}
-
+          {pageName === 'offers_table' && <Input
+            value={offerId}
+            onChange={(e) => setOfferId(e.target.value)}
+            placeholder={t("common.buttons.search")}
+          />
+          }
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
           {dateFilter && hasInitialData && (

@@ -25,6 +25,8 @@ import { Spinner } from './loading';
 import { useRouter } from 'next/navigation';
 import { useApproveStatusChange, useRejectStatusChange } from '../hooks/notifications/useApproveStatusChange';
 import { shortenId } from '@/utils/Helpers';
+import { useAgency } from '../hooks/agencies';
+import Link from 'next/link';
 
 export default function NotificationLink({ locale }: { locale: string }) {
 
@@ -60,6 +62,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const [adminNotes, setAdminNotes] = useState("");
   const { mutateAsync: approveStatus, isPending: approving } = useApproveStatusChange();
   const { mutateAsync: rejectStatus, isPending: rejecting } = useRejectStatusChange();
+
+  const [selectedAgencyId, setSelectedAgencyId] = useState<string | undefined>();
+  const { data: agencyData } = useAgency(selectedAgencyId);
 
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
@@ -108,7 +113,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
       return;
     }
     console.log({ type: notif?.data?.type, id: notif?.data?.message })
-
+    setSelectedAgencyId(notif?.data?.agencyId);
     // fallback → open dialog if no requestId exists
     setSelectedNotif(notif);
     setIsDialogOpen(true);
@@ -249,6 +254,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
+
+
+
   function translateNotification(
     notif: NotificationListDataSchema,
     locale: string
@@ -300,7 +308,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     }
 
     // ============================================
-    //  5) MongoDB pure ID (24 hex)
+    //  5) Request ID
     // ============================================
     const mongoMatch = message.match(/\b[a-fA-F0-9]{24}\b/);
     if (mongoMatch) {
@@ -459,6 +467,30 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 {new Date(selectedNotif.createdAt).toLocaleString()}
               </p>
             )}
+            {selectedNotif?.data?.type === 'BOOKING_STATUS_CHANGE_REQUEST' && (
+              <div className="mt-4 space-y-2 rounded-lg border p-3 bg-gray-50">
+
+                <p className="text-sm text-gray-700">
+                  <span className="font-medium">Agency:</span>{' '}
+                  {agencyData?.agencyName || '—'}
+                </p>
+
+                <p className="text-sm text-gray-700">
+                  <Link
+                    href={`/${locale}/panel/bookings/${selectedNotif?.data?.invoiceId ?? ""}`}
+
+                    className="text-blue-600"
+                  >
+                    {t("components.table.fields.booking_details")}
+                  </Link>
+                </p>
+
+
+
+
+              </div>
+            )}
+
             {selectedNotif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST" && (
               <div className="mt-4">
 
@@ -474,6 +506,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   className="w-full border p-2 mt-1 rounded-lg text-sm focus:ring focus:ring-blue-300"
                   rows={4}
                 />
+
                 <div className="flex gap-3 mt-4">
                   <Button
                     variant="default"
