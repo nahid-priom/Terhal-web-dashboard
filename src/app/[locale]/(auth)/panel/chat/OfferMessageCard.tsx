@@ -25,12 +25,12 @@ export function OfferMessageCard({
 
     return (
         <div className="my-2  max-w-sm rounded-xl border bg-white p-4 shadow-sm w-[300px]">
-            {offer.request && <div className="mt-2 flex w-full justify-between items-center text-sm  space-y-1 mb-1">
+            <div className="mt-2 flex w-full justify-between items-center text-md mb-2">
                 <h3 className="text-sm font-semibold text-primary-400 capitalize">
-                    {t("components.table.fields.response")}
+                    {offer.request ? t("components.table.fields.response") : t("components.table.fields.offer")}
                 </h3>
             </div>
-            }
+
             <Image
                 src={(offer.images?.[0] as any)?.filePath || "/images/no-image-placeholder.jpg"}
                 alt={offer.name ?? 'offer'}
