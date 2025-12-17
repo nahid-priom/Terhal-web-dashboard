@@ -28,7 +28,7 @@ export function BookingMessageCard({
                 router.push(`/${locale}/panel/bookings/${bookingId}`)
             }
         >
-            <div><b>ID:</b> {shortenId(booking.id)}</div>
+            <div><b>ID:</b> {bookingId}</div>
             <div>
                 <b>Total:</b> {booking.finalAmount ?? booking.amount}{" "}
                 {booking.currency}
