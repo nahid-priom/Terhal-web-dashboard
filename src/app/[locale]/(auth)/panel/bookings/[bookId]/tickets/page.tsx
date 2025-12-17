@@ -256,17 +256,19 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         try {
             setEditingSubmitting(true);
             let newFileId: string | undefined = undefined;
+            console.log({ editingFile })
             if (editingFile) {
                 const formData = new FormData();
                 formData.append("file", editingFile);
                 const uploaded = await uploadSingle(formData);
                 newFileId = uploaded?.id;
+                console.log({ uploaded })
             }
 
             const payload: { description?: string; fileId?: string } = {};
             if (typeof editingDescription === "string") payload.description = editingDescription;
             if (newFileId) payload.fileId = newFileId;
-
+            console.log({ fileId, payload })
             await editTicketMutation.mutateAsync({ fileId, payload });
             toast({ variant: "success", description: t("common.message.item_updated") });
             cancelEdit();
