@@ -95,6 +95,7 @@ export interface IOfferDetail {
   id: string;
   offerId?: string;
   name?: string;
+  request?: string;
   nameAr?: string;
   description?: string;
   expireDuration?: number;
