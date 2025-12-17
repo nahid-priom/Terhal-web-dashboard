@@ -52,7 +52,8 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                             <div className="text-base font-medium text-gray-400 capitalize">
                                 {locale === "ar"
                                     ? flight?.segments[0]?.from?.airport?.nameAr
-                                    : flight?.segments[0]?.from?.airport?.name}
+                                    : flight?.segments[0]?.from?.airport?.name}{" - "}
+                                {flight?.segments[0]?.from?.airport?.code}
                             </div>
                         </div>
 
@@ -82,7 +83,8 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                             <div className="text-base font-medium text-gray-400 capitalize">
                                 {locale === "ar"
                                     ? flight?.segments[flight.segments.length - 1]?.to?.airport?.nameAr
-                                    : flight?.segments[flight.segments.length - 1]?.to?.airport?.name}
+                                    : flight?.segments[flight.segments.length - 1]?.to?.airport?.name}{" - "}
+                                {flight?.segments[flight.segments.length - 1]?.to?.airport?.code}
                             </div>
                         </div>
                     </div>
@@ -222,7 +224,9 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                             ? flight.segments[index + 1]?.from?.airport
                                                 ?.nameAr
                                             : flight.segments[index + 1]?.from?.airport
-                                                ?.name}
+                                                ?.name}{" - "}
+                                        {flight.segments[index + 1]?.from?.airport
+                                            ?.code}
 
                                     </div>
                                     <div className="text-sm font-medium text-gray-400  pl-6">
