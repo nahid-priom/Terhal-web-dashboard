@@ -106,7 +106,7 @@ export default function RequestDetails({
   // navigate to target response section 
   useScrollToHash({
     deps: [responses],
-    offset: 200, // header height
+    offset: 500, // header height
   });
 
 
