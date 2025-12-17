@@ -251,7 +251,7 @@ export default function BookDetails({
       <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
         <div>
           <span>{t("components.table.fields.booking_details")} #</span>
-          <span className="ml-1">{shortenId(bookId)}</span>
+          <span className="ml-1">{invoice?.invoiceId}</span>
         </div>
 
         <ExportMenu
@@ -384,7 +384,7 @@ export default function BookDetails({
           <div className="mb-4 w-full space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-base font-medium text-[#1A1A1E]">
-                {t("pages.invoice.tickets.existing_tickets")}
+                {t("pages.invoice.tickets.existing_attachments")}
               </p>
               {!isAccountant && (
                 <Link
