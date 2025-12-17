@@ -227,7 +227,7 @@
         "kw": "ك.و",
         "transactions": "المعاملات",
         "tickets": {
-          "title": "رفع التذاكر والوصفات",
+          "title": "رفع المرفقات والوصفات",
           "attach_files": "رفع الملفات",
           "choose_files": "اختر الملفات",
           "no_tickets_found": "لا توجد تذاكر لهذه الفاتورة.",
@@ -238,7 +238,7 @@
           "use_the_button_above_to_select_one_or_more_files": "استخدم الزر أعلاه لاختيار واحد أو أكثر من الملفات",
           "description": "الوصف",
           "add_description": "أضف وصفًا قصيرًا لهذه التذكرة",
-          "existing_tickets": "التذاكر الموجودة",
+          "existing_attachments": "المرفقات الموجودة",
           "file_id": "رقم الملف",
           "add_tickets": "إضافة التذاكر"
         }
