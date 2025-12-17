@@ -49,6 +49,11 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                     ? flight?.segments[0]?.from?.city?.labelAr
                                     : flight?.segments[0]?.from?.city?.label}
                             </div>
+                            <div className="text-base font-medium text-gray-400 capitalize">
+                                {locale === "ar"
+                                    ? flight?.segments[0]?.from?.airport?.nameAr
+                                    : flight?.segments[0]?.from?.airport?.name}
+                            </div>
                         </div>
 
                         <div className="relative w-2/3">
@@ -73,6 +78,11 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                 {locale === "ar"
                                     ? flight?.segments[flight.segments.length - 1]?.to?.city?.labelAr
                                     : flight?.segments[flight.segments.length - 1]?.to?.city?.label}
+                            </div>
+                            <div className="text-base font-medium text-gray-400 capitalize">
+                                {locale === "ar"
+                                    ? flight?.segments[flight.segments.length - 1]?.to?.airport?.nameAr
+                                    : flight?.segments[flight.segments.length - 1]?.to?.airport?.name}
                             </div>
                         </div>
                     </div>
@@ -156,6 +166,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                         ? segment.from?.city?.labelAr
                                         : segment.from?.city?.label}
                                 </div>
+
                             </div>
 
                             <div className="">
@@ -174,6 +185,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                         ? segment.to?.city?.labelAr
                                         : segment.to?.city?.label}
                                 </div>
+
                             </div>
                             <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
                                 <FlightDuration mins={segment?.durationMinutes || 0} />
