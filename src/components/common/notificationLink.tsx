@@ -256,11 +256,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
   }, [handleScroll]);
 
 
-
   function translateNotification(
     notif: NotificationListDataSchema,
     locale: string
-  ): { title: string; message: string } {
+  ): { title: string; message: string; reason?: string } {
 
     if (!notif) {
       return { title: "", message: "" };
@@ -268,58 +267,57 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
     let title = notif?.title || "";
     let message = notif?.message || "";
+    let reason: string | undefined;
 
     // ============================================
-    //  2) Offer ID extraction (normalize format)
+    // Booking status change → extract reason
     // ============================================
-    const offerMatch = message.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+    if (notif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST") {
+      const reasonMatch = message.match(/Reason\s*:\s*(.+)$/i) ?? "";
+
+      if (reasonMatch) {
+        reason = reasonMatch[1]?.trim();
+        message = message.replace(reasonMatch[0], "").trim();
+      }
+    }
+
+    // ============================================
+    // Offer ID
+    // ============================================
+    const offerMatch = message.match(/OFFER_CARD:([A-Za-z0-9]+)/) ?? "";
     if (offerMatch) {
-      const id = offerMatch[1] ?? "";
       message = message.replace(
-        /OFFER_CARD:[A-Za-z0-9]+/,
-        `OFFER_CARD:${shortenId(id)}`
+        offerMatch[0],
+        `OFFER_CARD:${shortenId(offerMatch[1] ?? "")}`
       );
     }
 
     // ============================================
-    //  3) Booking ID extraction
+    // Booking ID
     // ============================================
     const bookingMatch = message.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
     if (bookingMatch) {
-      const id = bookingMatch[1] ?? '';
       message = message.replace(
-        /BOOKING_CARD:[a-fA-F0-9]{24}/,
-        `BOOKING_CARD:${shortenId(id)}`
+        bookingMatch[0],
+        `BOOKING_CARD:${shortenId(bookingMatch[1] ?? "")}`
       );
     }
 
     // ============================================
-    //  4) INVOICE extraction — unify all formats
+    // Invoice ID
     // ============================================
     const invoiceMatch =
       message.match(/Invoice\s*Id\s*:\s*([a-fA-F0-9]{24})/i) ||
-      message.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
-      message.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
-      message.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
+      message.match(/INVOICE_CARD:([a-fA-F0-9]{24})/);
 
     if (invoiceMatch) {
-      const id = invoiceMatch[1] ?? "";
-      message = `Invoice Id: ${shortenId(id)}`;
+      message = `Invoice Id: ${shortenId(invoiceMatch[1] ?? "")}`;
     }
 
-    // ============================================
-    //  5) Request ID
-    // ============================================
-    const mongoMatch = message.match(/\b[a-fA-F0-9]{24}\b/);
-    if (mongoMatch) {
-      const id = mongoMatch[0] ?? "";
-      message = `Request Id: ${shortenId(id)}`;
-    }
-
-    // fallback default
     return {
       title,
-      message: message.replaceAll('$', 'KWD'),
+      message: message.replaceAll("$", "KWD"),
+      reason,
     };
   }
 
@@ -460,22 +458,26 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <Dialog.Description className="text-sm text-gray-600 mb-4 capitalize">
               {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
-
-            {selectedNotif?.createdAt && (
-              <p className="text-xs text-gray-400 mb-4">
-                {t('components.table.fields.date')}:{' '}
-                {new Date(selectedNotif.createdAt).toLocaleString()}
-              </p>
+            {translateNotification(selectedNotif, locale)?.reason && (
+              <div className="flex justify-start items-center gap-2">
+                <p className="text-md font-semibold uppercase mb-1">
+                  Reason:
+                </p>
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {translateNotification(selectedNotif, locale)?.reason}
+                </p>
+              </div>
             )}
-            {selectedNotif?.data?.type === 'BOOKING_STATUS_CHANGE_REQUEST' && (
-              <div className="mt-4 space-y-2 rounded-lg border p-3 bg-gray-50">
 
-                <p className="text-sm text-gray-700">
+            {selectedNotif?.data?.type === 'BOOKING_STATUS_CHANGE_REQUEST' && (
+              <div className="space-y-2 mb-2">
+
+                <p className="text-md text-gray-700">
                   <span className="font-medium">Agency:</span>{' '}
                   {agencyData?.agencyName || '—'}
                 </p>
 
-                <p className="text-sm text-gray-700">
+                <p className="text-md text-gray-700 bg-blue-200/60 p-2 rounded-lg w-fit">
                   <Link
                     href={`/${locale}/panel/bookings/${selectedNotif?.data?.invoiceId ?? ""}`}
 
@@ -491,6 +493,12 @@ export default function NotificationLink({ locale }: { locale: string }) {
               </div>
             )}
 
+            {selectedNotif?.createdAt && (
+              <p className="text-xs text-gray-400 mb-4">
+                {t('components.table.fields.date')}:{' '}
+                {new Date(selectedNotif.createdAt).toLocaleString()}
+              </p>
+            )}
             {selectedNotif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST" && (
               <div className="mt-4">
 

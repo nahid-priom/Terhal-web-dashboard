@@ -138,7 +138,6 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                             }
                         }
 
-                        console.log({ layoverDuration });
 
                         return <div key={index}>
                             <div className="mb-3">
