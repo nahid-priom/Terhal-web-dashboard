@@ -272,7 +272,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // ============================================
     // Booking status change → extract reason
     // ============================================
-    if (notif?.data?.type.includes('BOOKING_STATUS')) {
+    if ((notif?.type && notif?.type?.includes('BOOKING_STATUS')) || (notif?.data?.type && notif?.data?.type?.includes('BOOKING_STATUS'))) {
       const reasonMatch = message.match(/Reason\s*:\s*(.+)$/i) ?? "";
 
       if (reasonMatch) {
