@@ -30,6 +30,7 @@ import { Airplane, AirplaneOutline, Edit } from "../icons";
 import { TrashIcon } from "../icons/Icons";
 import FlightDuration from "../offers/FlightDuration";
 import FlightDetails from "../unauth/common/FlightDetails";
+import { useScrollToHash } from "../hooks/useScroll";
 
 // Live countdown component
 function LiveCountdown({
@@ -102,6 +103,12 @@ export default function RequestDetails({
   const [role, setRole] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedResponseId, setSelectedResponseId] = useState<string | null>(null);
+  // navigate to target response section 
+  useScrollToHash({
+    deps: [responses],
+    offset: 200, // header height
+  });
+
 
   // Only call useCurrentUserAgencyPermissions when role is "agency"
   const { data: agencyPermissions, isLoading: isPermissionsLoading } = useCurrentUserAgencyPermissions({
