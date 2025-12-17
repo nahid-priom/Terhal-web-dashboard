@@ -272,7 +272,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // ============================================
     // Booking status change → extract reason
     // ============================================
-    if (notif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST") {
+    if (notif?.data?.type.includes('BOOKING_STATUS')) {
       const reasonMatch = message.match(/Reason\s*:\s*(.+)$/i) ?? "";
 
       if (reasonMatch) {
@@ -460,7 +460,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             </Dialog.Description>
             {translateNotification(selectedNotif, locale)?.reason && (
               <div className="flex justify-start items-center gap-2">
-                <p className="text-md font-semibold uppercase mb-1">
+                <p className="text-md font-semibold text-gray-700 capitalize mb-1">
                   Reason:
                 </p>
                 <p className="text-sm text-gray-500 leading-relaxed">
