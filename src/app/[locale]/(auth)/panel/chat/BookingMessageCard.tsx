@@ -25,7 +25,7 @@ export function BookingMessageCard({
             title="Booking"
             actionLabel="View Booking"
             onAction={() =>
-                router.push(`/${locale}/panel/bookings/${bookingId}`)
+                router.push(`/${locale}/panel/bookings/${booking.id}`)
             }
         >
             <div><b>ID:</b> {bookingId}</div>
