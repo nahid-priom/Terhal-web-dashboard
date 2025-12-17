@@ -3,6 +3,7 @@ import { formatDateRange, toLocalDatetime } from "@/utils/Helpers";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import MessageCardSkeleton from "./MessageCardSkeleton";
+import { useTranslations } from "next-intl";
 
 export function OfferMessageCard({
     offerId,
@@ -13,7 +14,7 @@ export function OfferMessageCard({
 }) {
     const router = useRouter();
     const { data: offer, isLoading } = useOffer(offerId);
-
+    const t = useTranslations('translations')
     if (isLoading) {
         return (
             <MessageCardSkeleton />
@@ -24,6 +25,12 @@ export function OfferMessageCard({
 
     return (
         <div className="my-2  max-w-sm rounded-xl border bg-white p-4 shadow-sm w-[300px]">
+            {offer.request && <div className="mt-2 flex w-full justify-between items-center text-sm  space-y-1 mb-1">
+                <h3 className="text-sm font-semibold text-primary-400 capitalize">
+                    {t("components.table.fields.response")}
+                </h3>
+            </div>
+            }
             <Image
                 src={(offer.images?.[0] as any)?.filePath || "/images/no-image-placeholder.jpg"}
                 alt={offer.name ?? 'offer'}
@@ -31,6 +38,7 @@ export function OfferMessageCard({
                 height={200}
                 className="mb-3 rounded-lg object-cover h-[140px] "
             />
+
 
             <div className="mt-2 flex w-full justify-between items-center text-sm  space-y-1">
                 <h3 className="text-sm font-semibold text-gray-900 capitalize">
@@ -49,11 +57,11 @@ export function OfferMessageCard({
 
             <button
                 onClick={() =>
-                    router.push(`/${locale}/panel/offers/${offerId}`)
+                    router.push(!offer?.request ? `/${locale}/panel/offers/${offerId}` : `/${locale}/panel/requests/${offer.request}#${offer.id}`)
                 }
                 className="mt-3 w-full rounded-md bg-[#5E9EA6] px-3 py-2 text-sm text-white hover:bg-[#4b8a92]"
             >
-                View Offer
+                {!offer.request ? t("components.table.fields.offer_detail") : 'View response'}
             </button>
         </div>
     );
