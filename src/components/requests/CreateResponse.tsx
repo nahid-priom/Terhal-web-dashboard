@@ -31,6 +31,7 @@ import { useCategories } from "../hooks/categories/useCategories";
 import { dateFormatterUTC, toUTCDate } from "@/utils/date";
 import { useCities } from "../hooks/cities/useCities";
 import { ICity } from "@/apis/cities";
+import FlightDetails from "../unauth/common/FlightDetails";
 
 export default function CreateResponse({
   requestId,
@@ -894,10 +895,11 @@ export default function CreateResponse({
                           </Button>
                         </div>
                         {selectedDepartureFlight && (
-                          <AmadeusAirlineCard
+                          <FlightDetails
                             key={selectedDepartureFlight?.id}
-                            data={selectedDepartureFlight}
+                            flight={selectedDepartureFlight}
                             locale={locale}
+                            t={t}
                           />
                         )}
                         {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
@@ -949,10 +951,11 @@ export default function CreateResponse({
                             </Button>
                           </div>
                           {selectedReturnFlight && (
-                            <AmadeusAirlineCard
+                            <FlightDetails
                               key={selectedReturnFlight?.id}
-                              data={selectedReturnFlight}
+                              flight={selectedReturnFlight}
                               locale={locale}
+                              t={t}
                             />
                           )}
                           {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && request?.offerType === 'fullPackage' && (

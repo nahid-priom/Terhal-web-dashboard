@@ -5,6 +5,7 @@ import { Departure, Plus, Return } from '@/components/icons';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { useTranslations } from 'next-intl';
 import { Edit } from 'lucide-react';
+import FlightDetails from '../unauth/common/FlightDetails';
 
 const AmadeusFlightDrawer = dynamic(
   () => import('@/components/offers/AmadeusFlightDrawer'),
@@ -60,7 +61,7 @@ export default function FlightSection({
             <Edit />
           </Button>}
       </div>
-      {selectedFlight && <AmadeusAirlineCard locale={locale} key={selectedFlight.id} data={selectedFlight} />}
+      {selectedFlight && <FlightDetails locale={locale} t={t} key={selectedFlight.id} flight={selectedFlight} />}
       <AmadeusFlightDrawer
         isOpen={isOpen}
         onClose={setIsOpen}

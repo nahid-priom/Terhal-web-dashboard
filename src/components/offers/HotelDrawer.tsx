@@ -454,7 +454,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
 
         return allHotels;
-    }, [hotels, allHotels, searchQuery, handleSearch]);
+    }, [hotels, allHotels, searchQuery, handleSearch, isOpen]);
 
     if (!isOpen) {
         return null;
