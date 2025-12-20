@@ -145,6 +145,7 @@ export interface IPassport {
   issueCountry?: string | { name?: string; label?: string };
 }
 export interface IAgency {
+  avatar: any;
   agencyName: string;
 }
 export interface ICreateInvoice {

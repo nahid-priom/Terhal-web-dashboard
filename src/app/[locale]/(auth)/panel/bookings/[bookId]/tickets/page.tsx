@@ -307,7 +307,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                             ref={fileInputRef}
                             type="file"
                             multiple
-                            accept="image/*,application/pdf"
+                            accept="application/pdf"
                             className="hidden"
                             onChange={onFilesSelected}
                         />

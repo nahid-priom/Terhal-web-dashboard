@@ -56,8 +56,8 @@ export default function BookDetails({
   const queryClient = useQueryClient();
 
   const paymentMethodKey =
-    invoice?.paymentMethod != null
-      ? String(invoice.paymentMethod).replace(/\s+/g, "_").toUpperCase()
+    invoice?.upaymentsPaymentMethod != null
+      ? String(invoice.upaymentsPaymentMethod).replace(/\s+/g, "_").toUpperCase()
       : null;
 
   const walletRailKey =
@@ -70,6 +70,8 @@ export default function BookDetails({
 
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
+
+
   const buildOfferDetailsForExport = () => {
     if (!invoice?.offer) {
       return {
@@ -80,19 +82,17 @@ export default function BookDetails({
     const offer: IOfferDetail = invoice.offer as unknown as IOfferDetail;
 
     return {
+
       offer_name: offer.name ?? "-",
-      offer_name_ar: offer.nameAr ?? "-",
-      offer_description: offer.description ?? "-",
-      offer_note: offer.note ?? "-",
+      offer_name_ar: decodeURI(offer.nameAr ?? "-"),
       offer_type: offer.offerType ?? "-",
-      offer_status: offer.status ?? "-",
       offer_round_trip: offer.roundTrip ? "Yes" : "No",
 
       /* Locations */
-      offer_from: `${offer.from?.label ?? "-"} (${offer.from?.code ?? "-"})`,
-      offer_from_country: offer.from?.country?.label ?? "-",
-      offer_to: `${offer.to?.label ?? "-"} (${offer.to?.code ?? "-"})`,
-      offer_to_country: offer.to?.country?.label ?? "-",
+      offer_from: `${offer.from?.label ?? "-"} (${offer.from?.code ?? "-"}) - ${offer.from?.country?.label ?? "-"}`,
+
+      offer_to: `${offer.to?.label ?? "-"} (${offer.to?.code ?? "-"}) - ${offer.to?.country?.label ?? "-"}  `,
+
 
       /* Dates */
       offer_start_date: offer.startDate
@@ -104,16 +104,13 @@ export default function BookDetails({
       offer_expired_date: offer.expiredDate
         ? format(new Date(offer.expiredDate), "yyyy-MM-dd")
         : "-",
-      offer_created_at: offer.createdAt
-        ? format(new Date(offer.createdAt), "yyyy-MM-dd HH:mm")
-        : "-",
+
 
       /* Pricing */
       offer_adult_price: offer.price?.adult ?? "-",
       offer_children_price: offer.price?.children ?? "-",
       offer_infant_price: offer.price?.infant ?? "-",
-      offer_total_price: offer.totalPrice ?? "-",
-      offer_min_passengers: offer.personsCount ?? "-",
+
     };
   };
   const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
@@ -142,18 +139,19 @@ export default function BookDetails({
         discount_amount: invoice.discountAmount,
         final_amount: invoice.finalAmount,
 
-        payment_method: invoice.paymentMethod,
+        payment_method: invoice.upaymentsPaymentMethod,
         status: invoice.status,
         created_at: format(new Date(invoice.createdAt), "yyyy-MM-dd hh:mm a"),
 
         agency_name: invoice.agency?.agencyName,
+        agency_logo: invoice.agency?.avatar?.filePath ?? "-",
 
         passports:
           invoice.passports?.length > 0
             ? invoice.passports
               .map(
                 (p, i) =>
-                  `#${i + 1} | ${p.fullName} | ${p.passportNumber}`
+                  `${i + 1} | ${p.fullName} | ${p.passportNumber} | ${p.expirationDate ? format(new Date(p.expirationDate), "yyyy-MM-dd") : "-"} `
               )
               .join("\n")
             : "No passengers",
@@ -161,7 +159,7 @@ export default function BookDetails({
         ...buildOfferDetailsForExport(),
       },
       t("components.table.fields.booking_details"),
-      `booking_${bookId}.pdf`
+      `booking_${invoice.invoiceId}.pdf`
     );
   };
 
@@ -244,7 +242,7 @@ export default function BookDetails({
     }
   }, [cancelEdit, editTicketMutation, editingDescription, editingFile, getErrorNodes, t, toast, uploadSingle, editingPreviewUrl]);
 
-
+  const appFee = (invoice?.finalAmount || 0) - (invoice?.amount || 0);
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
@@ -324,6 +322,18 @@ export default function BookDetails({
                     value={p.passportNumber}
 
                   />
+                  <InfoField
+                    label={t("components.table.fields.expirationDate")}
+                    value={
+                      p.expirationDate
+                        ? dateWithMonthFormatterLocale(
+                          p.expirationDate as unknown as Date,
+                          locale
+                        )
+                        : "-"
+                    }
+
+                  />
                 </div>
               </div>
             ))}
@@ -364,6 +374,10 @@ export default function BookDetails({
               label={t("components.table.fields.finalAmount")}
               value={invoice?.finalAmount}
             />
+            {appFee && appFee > 0 ? <InfoField
+              label={t("components.table.fields.appFee")}
+              value={appFee}
+            /> : null}
           </div>
         </section>
 

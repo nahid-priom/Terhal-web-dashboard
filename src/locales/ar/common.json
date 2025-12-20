@@ -233,7 +233,7 @@
           "no_tickets_found": "لا توجد تذاكر لهذه الفاتورة.",
           "loading": "جاري التحميل...",
           "no_tickets_description": "لا توجد تذاكر لهذه الفاتورة.",
-          "max_size": "PNG, JPG, JPEG, PDF • الحد الأقصى للحجم: 2MB لكل ملف",
+          "max_size": "PDF • الحد الأقصى للحجم: 2MB لكل ملف",
           "no_tickets_added_yet": "لا توجد تذاكر مضافة بعد",
           "use_the_button_above_to_select_one_or_more_files": "استخدم الزر أعلاه لاختيار واحد أو أكثر من الملفات",
           "description": "الوصف",
@@ -327,9 +327,7 @@
           "expired_date": "تاريخ الانتهاء",
           "iban_required": "مطلوب إدخال رقم الآيبان",
           "no_spaces_allowed": "غير مسموح بوجود مسافات",
-          "companyCityPlaceholder": "المدينة",
-          "companyStreetPlaceholder": "اسم الشارع",
-          "companyZIPPlaceholder": "الرمز البريدي",
+        "appFee": "رسوم التطبيق",
            "companyAddress": "عنوان الشركة",
           "companyCity": "مدينة الشركة",
           "companyStreet": "شارع الشركة",
@@ -340,7 +338,7 @@
           "companyZIPPlaceholder": "الرمز البريدي",
           "ibanNumber":"رقم الآيبان",
           "view_request":"تفاصيل الطلب",
-          "view_request":"تفاصيل الطلب",
+          
 
           "startBudget":"بدء نطاق السعر",
           "endBudget":"نهاية نطاق السعر",
