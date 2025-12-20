@@ -57,7 +57,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
 
   useEffect(() => {
-    console.log({ selectedFlight })
+    //console.log({ selectedFlight })
   }, [carryOnPieces])
 
   // Clear selected flight when drawer is closed
@@ -89,7 +89,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       // Use segment's luggageKG if no luggage count is set
       const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
       // Add class, luggage, and pieces information to the selectedFlight object
-      console.log({ pieces })
+      //console.log({ pieces })
       const flightWithDetails = {
         ...selectedFlight,
         class: classess,

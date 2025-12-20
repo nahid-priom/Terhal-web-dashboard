@@ -174,7 +174,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           const respFile = await uploadSingle(formData);
 
 
-          console.log({ respFile })
+          //console.log({ respFile })
           if (respFile?.id) {
             uploadedFiles.push({
               filePath: localUrl,
@@ -182,17 +182,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               type: fileType,
               uploading: false,
             });
-            console.log({
-              mediaaa: [
-                ...uploadedMedia,
-                {
-                  filePath: localUrl || respFile?.filePath || respFile?.path,
-                  id: respFile?.id,
-                  type: fileType,
-                  uploading: false,
-                },
-              ]
-            })
+
             setUploadedMedia(prev => [
               ...prev,
               {
@@ -269,7 +259,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     if (image.id) {
       deleteFile(image?.id || '').then(res => {
-        console.log({ res })
+        //console.log({ res })
       })
       toast({ variant: 'success', description: "File deleted successfully" })
     }
@@ -509,10 +499,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       form.setValue('fromCode', offer?.from?.code)
       form.setValue('from', offer?.from?.id)
     }
-    console.log("Changed offerType ⇒ cleared fromCode", {
-      offerType: form.watch("offerType"),
-      fromCode: form.getValues("fromCode")
-    });
+
   }, [form.watch("offerType")]);
 
 
@@ -594,7 +581,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       };
     }
 
-    console.log('Calling Amadeus API with params:', params);
+    //console.log('Calling Amadeus API with params:', params);
     try {
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
@@ -1019,7 +1006,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     try {
       const response = await searchHotels(payload);
-      console.log('Search hotels response:', response);
+      //console.log('Search hotels response:', response);
 
       let hotelsData = [];
       if (response && typeof response === 'object') {
@@ -1076,7 +1063,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       if (searchIdRef.current !== searchId) {
         searchIdRef.current = searchId;
-        console.log('Triggering hotel search with ID:', searchId);
+        //console.log('Triggering hotel search with ID:', searchId);
 
         const timer = setTimeout(() => {
           const toCity = toCityLabel;
@@ -1088,7 +1075,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
         return () => clearTimeout(timer);
       } else {
-        console.log('Skipping duplicate hotel search, ID:', searchId);
+        //console.log('Skipping duplicate hotel search, ID:', searchId);
       }
     }
 
@@ -1217,8 +1204,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       data.videos = offer?.videos.map((item: any) => item.id) ?? []
     }
 
-    console.log({ uploadedMedia })
-    console.log('data===>', data);
+    //console.log({ uploadedMedia })
+    //console.log('data===>', data);
     const { ...rest } = {
       ...data,
       personsCount: +data?.personsCount || 0,
@@ -1293,9 +1280,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     { value: 3, label: 'Triple' },
     { value: 4, label: 'Quad' },
   ]
-  console.log({
-    fromCode: form.watch('fromCode'), toCode: form.watch('toCode')
-  })
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
       <Form {...form}>
@@ -1308,7 +1293,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             await onSubmit(data);
           }, (errors) => {
             if (errors) {
-              console.log('errors', errors);
+              //console.log('errors', errors);
               // Function to recursively extract error messages from nested objects
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
                 return Object.entries(obj).flatMap(([key, value]: [string, any]) => {
@@ -1837,7 +1822,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </Button>
             <Button type="submit" disabled={isFormSubmitting} onClick={() => {
               if (Object.keys(form.formState.errors).length > 0) {
-                console.log('Form has validation errors!', form);
+                //console.log('Form has validation errors!', form);
                 const errorMessages = Object.entries(form.formState.errors)
                   .map(([key, value]) => {
                     const errorObj = value as { message?: string };
