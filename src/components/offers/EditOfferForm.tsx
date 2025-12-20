@@ -34,6 +34,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/for
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
+import { ICity } from '@/apis/cities';
 
 
 
@@ -105,6 +106,39 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     to: false
   });
 
+  const form = useForm({
+    resolver: yupResolver(CreateOfferSchema(t, role)),
+    defaultValues: {
+      name: "",
+      nameAr: "",
+      price: {
+        adult: undefined,
+        children: undefined,
+        infant: undefined,
+      },
+      quantity: undefined,
+      status: undefined,
+      from: undefined,
+      to: undefined,
+      fromCode: undefined,
+      toCode: undefined,
+      roundTrip: false,
+      startDate: undefined,
+      endDate: undefined,
+      note: "",
+      agency: undefined,
+      category: [],
+      images: [],
+      offerType: undefined,
+      servicesIncluded: {
+        flights: [],
+        hotel: {
+          data: undefined,
+          room: undefined
+        },
+      },
+    },
+  });
 
 
   useEffect(() => {
@@ -231,6 +265,187 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     },
     [toast, uploadSingle],
   );
+  const selectedCategories = form.watch('category') || [];
+  const isUmrahSelected = selectedCategories.some((cat: any) => {
+    // case 1: category is full object
+    if (typeof cat === 'object' && cat?.nameEn) {
+      return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
+    }
+
+    // case 2: category is ID → resolve it from categories list
+    const resolved = categories?.find((c: any) => c.id === cat);
+    return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
+  });
+
+
+  const JEDDAH_CITY = {
+    id: "675024a1e9d329e9ee301f27",
+    code: 'JED',
+    label: 'Jeddah',
+    countryCode: 'SA',
+  };
+
+  useEffect(() => {
+    if (!isUmrahSelected) return;
+    if (!cities || cities?.to?.length === 0) return;
+
+    const selectedToCity =
+      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
+
+    form.setValue('to', selectedToCity.id);
+    form.setValue('toCode', JEDDAH_CITY.code);
+    setToCityLabel(JEDDAH_CITY.label);
+
+    form.setValue('servicesIncluded.flights', []);
+    setSelectedDepartureFlight(null);
+    setSelectedReturnFlight(null);
+  }, [isUmrahSelected, cities]);
+  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
+
+    const startDate = form.watch('startDate');
+    const endDate = form.watch('endDate');
+    const toCity = form.watch('toCode');
+
+    if (!startDate || !endDate) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+
+    if (!toCity) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.please_fill_all_fields'),
+      });
+      return null;
+    }
+
+    // Get city and country information
+    const cityLabel = toCityLabel || toCity;
+
+    // Find the selected city from cities data to get country information
+    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
+      cities?.from?.find(city => city.id === toCity);
+
+    let cityName = "";
+    let countryName = "";
+
+    if (selectedCity) {
+      cityName = selectedCity.label || "";
+      countryName = selectedCity.country?.label || "";
+    } else {
+      const parts = cityLabel.split(" ");
+      //console.log({ parts })
+      if (parts.length > 1) {
+        const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
+        const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
+
+        const multiWordCountries = [
+          "united arab emirates",
+          "united states",
+          "united kingdom",
+          "south africa",
+          "new zealand",
+          "sri lanka",
+          "costa rica",
+          "dominican republic",
+          "puerto rico",
+          "el salvador",
+          "saudi arabia",
+          "united states of america"
+        ];
+
+        if (multiWordCountries.includes(lastThreeWords)) {
+          countryName = parts.slice(-3).join(" ");
+          cityName = parts.slice(0, -3).join(" ");
+        } else if (multiWordCountries.includes(lastTwoWords)) {
+          countryName = parts.slice(-2).join(" ");
+          cityName = parts.slice(0, -2).join(" ");
+        } else {
+          countryName = parts[parts.length - 1] ?? "";
+          cityName = parts.slice(0, -1).join(" ");
+        }
+      } else {
+        cityName = cityLabel;
+      }
+    }
+
+    // ---- FIXED FINAL SEARCH QUERY ----
+    let finalSearchQuery = "";
+    //console.log({ isUmrahSelected })
+    //  FORCE MAKKAH FOR UMRAH
+    if (isUmrahSelected) {
+      cityName = 'Makkah';
+      countryName = 'Saudi Arabia';
+    }
+    if (searchQuery && searchQuery.trim().length > 0) {
+      const trimmed = searchQuery.trim();
+      finalSearchQuery = `${trimmed} - ${cityName}`;
+
+    } else {
+      // No searchQuery → default format
+      finalSearchQuery = `${cityName} ${countryName}`;
+    }
+    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+      finalSearchQuery = 'kuwait'
+    }
+    if ((finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") || finalSearchQuery.includes("Jeddah - Makkah")) && isUmrahSelected)) {
+      finalSearchQuery = "Makkah Saudi Arabia"
+    }
+
+    //console.log({ cityName, countryName, finalSearchQuery });
+
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
+    };
+
+    const payload = {
+      searchQuery: finalSearchQuery,
+      arrival_date: dateFormatterUTC(new Date(startDate)),
+      departure_date: dateFormatterUTC(new Date(endDate)),
+      page,
+      ...(rating && { star_ratings: [ratings[rating]] }),
+      ...(selectedCity && { dest_id: selectedCity?.id })
+    };
+
+    try {
+      const response = await searchHotels(payload) as any[];
+
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray(response.data)) {
+          hotelsData = response.data;
+        } else if (!Array.isArray(response)) {
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
+
+      setSearchedHotels(hotelsData);
+      return hotelsData;
+
+
+    } catch (error: any) {
+      console.error('Error searching hotels:', error);
+
+      if (error?.response?.status !== 404) {
+        toast({
+          variant: 'error',
+          description: 'Error searching hotels',
+        });
+      }
+
+      return null;
+    }
+
+  }, [form, searchHotels, toast, t, toCityLabel, cities, isUmrahSelected]);
 
 
   const handleContainerClick = () => {
@@ -265,39 +480,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, []);
 
-  const form = useForm({
-    resolver: yupResolver(CreateOfferSchema(t, role)),
-    defaultValues: {
-      name: "",
-      nameAr: "",
-      price: {
-        adult: undefined,
-        children: undefined,
-        infant: undefined,
-      },
-      quantity: undefined,
-      status: undefined,
-      from: undefined,
-      to: undefined,
-      fromCode: undefined,
-      toCode: undefined,
-      roundTrip: false,
-      startDate: undefined,
-      endDate: undefined,
-      note: "",
-      agency: undefined,
-      category: [],
-      images: [],
-      offerType: undefined,
-      servicesIncluded: {
-        flights: [],
-        hotel: {
-          data: undefined,
-          room: undefined
-        },
-      },
-    },
-  });
 
   useEffect(() => {
     if (offer) {
@@ -870,168 +1052,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const searchIdRef = useRef<string | null>(null);
 
-  const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
-    const startDate = form.watch('startDate');
-    const endDate = form.watch('endDate');
-    const toCity = form.watch('toCode');
-
-    if (!startDate || !endDate) {
-      toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
-      });
-      return null;
-    }
-
-    if (!toCity) {
-      toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
-      });
-      return null;
-    }
-
-    // Get city and country information
-    const cityLabel = toCityLabel || toCity;
-
-    // Find the selected city from cities data to get country information
-    const selectedCity = cities?.to?.find(city => city.id === toCity) ||
-      cities?.from?.find(city => city.id === toCity);
-
-    // Extract city name and country name separately
-    let cityName = '';
-    let countryName = '';
-
-    if (selectedCity) {
-      cityName = selectedCity.label || '';
-      countryName = selectedCity.country?.label || '';
-    } else {
-      // Fallback: try to extract from cityLabel if it contains both city and country
-      const parts = cityLabel.split(' ');
-      if (parts.length > 1) {
-        // For multi-word countries like "united arab emirates", "united states", etc.
-        // Check if the last 2-3 words form a common country pattern
-        const lastTwoWords = parts.slice(-2).join(' ').toLowerCase();
-        const lastThreeWords = parts.slice(-3).join(' ').toLowerCase();
-
-        // Common multi-word country patterns
-        const multiWordCountries = [
-          'united arab emirates',
-          'united states',
-          'united kingdom',
-          'south africa',
-          'new zealand',
-          'sri lanka',
-          'costa rica',
-          'dominican republic',
-          'puerto rico',
-          'el salvador',
-          'saudi arabia',
-          'united states of america'
-        ];
-
-        if (multiWordCountries.includes(lastThreeWords)) {
-          countryName = parts.slice(-3).join(' ');
-          cityName = parts.slice(0, -3).join(' ');
-        } else if (multiWordCountries.includes(lastTwoWords)) {
-          countryName = parts.slice(-2).join(' ');
-          cityName = parts.slice(0, -2).join(' ');
-        } else {
-          // Default: assume last part is country, rest is city
-          countryName = parts[parts.length - 1] || '';
-          cityName = parts.slice(0, -1).join(' ');
-        }
-      } else {
-        cityName = cityLabel;
-      }
-    }
-
-    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery && searchQuery.trim()) {
-      // Check if searchQuery already contains city and country format
-      const hasDashFormat = searchQuery.includes(' - ');
-      if (hasDashFormat) {
-        // If it already has the format, use it as is
-        finalSearchQuery = searchQuery.trim();
-      } else {
-        // Check if searchQuery contains city or country names to avoid duplication
-        const searchQueryLower = searchQuery.toLowerCase().trim();
-        const cityNameLower = cityName.toLowerCase();
-        const countryNameLower = countryName.toLowerCase();
-
-        // If searchQuery contains city or country names, format it properly
-        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
-          // If it contains city/country but doesn't have proper dashes, format it
-          if (!searchQuery.includes(' - ')) {
-            // Extract hotel name by removing city and country
-            let hotelName = searchQuery.trim();
-            if (searchQueryLower.includes(cityNameLower)) {
-              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
-            }
-            if (searchQueryLower.includes(countryNameLower)) {
-              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
-            }
-            // Clean up extra spaces
-            hotelName = hotelName.replace(/\s+/g, ' ').trim();
-
-            if (hotelName) {
-              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
-            } else {
-              finalSearchQuery = `${cityName} - ${countryName}`;
-            }
-          } else {
-            finalSearchQuery = searchQuery.trim();
-          }
-        } else {
-          // If it's just a hotel name, append it to the city-country format
-          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
-        }
-      }
-    }
-    const ratings: Record<number, string> = {
-      1: 'ONE',
-      2: "TWO",
-      3: "THREE",
-      4: "FOUR",
-      5: "FIVE"
-    };
-    const payload = {
-      searchQuery: finalSearchQuery,
-      arrival_date: dateFormatter(startDate instanceof Date ? startDate : new Date(startDate)),
-      departure_date: dateFormatter(endDate instanceof Date ? endDate : new Date(endDate)),
-      page,
-      ...(rating && { star_ratings: [ratings[rating]] }),
-    };
-
-    try {
-      const response = await searchHotels(payload);
-      //console.log('Search hotels response:', response);
-
-      let hotelsData = [];
-      if (response && typeof response === 'object') {
-        if ('data' in response && Array.isArray(response.data)) {
-          hotelsData = response.data;
-        } else if (!Array.isArray(response)) {
-          hotelsData = [response];
-        } else {
-          hotelsData = response;
-        }
-      }
-
-      setSearchedHotels(hotelsData);
-      return hotelsData;
-    } catch (error: any) {
-      console.error('Error searching hotels:', error);
-      if (error?.response?.status !== 404) {
-        toast({
-          variant: 'error',
-          description: 'Error searching hotels',
-        });
-      }
-      return null;
-    }
-  }, [form, searchHotels, toast, t, toCityLabel, cities]);
 
 
   const handleHotelSelection = useCallback((hotel: any) => {
@@ -1574,6 +1594,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               )}
               <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
                 <DestinationSelect
+                  disabled={isUmrahSelected}
                   form={form}
                   name="toCode"
                   cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
