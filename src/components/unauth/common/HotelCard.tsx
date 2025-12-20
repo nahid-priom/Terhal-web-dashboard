@@ -206,7 +206,7 @@ function HotelRoomCard({ room, roomIndex, handleCardClick }: { room: IHotelRoom,
         {room.roomName || t('components.table.fields.room')}
       </div>
       {room.roomSize && <div className="font-medium text-[#353535] text-sm mb-1 bg-gray-200 rounded-md w-fit py-2 px-4">
-        {room.roomSize.includes('m2') ? room.roomSize : `${room.roomSize} m2`}
+        {(room.roomSize.includes('m2') || room.roomSize.includes('m²')) ? room.roomSize : `${room.roomSize} m2`}
       </div>}
 
       {room.description && (

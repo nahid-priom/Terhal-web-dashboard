@@ -284,7 +284,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 </span>
                                                             )}
                                                             {/* Room Size */}
-                                                            {isSelected ? (
+                                                            {isSelected && !room.roomSize ? (
                                                                 <div
                                                                     className="flex items-center gap-2 mt-1 w-full"
                                                                     onClick={(e) => e.stopPropagation()}
