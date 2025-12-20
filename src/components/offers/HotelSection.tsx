@@ -60,7 +60,6 @@ export default function HotelSection({
     const isEditModeRef = useRef<boolean>(false);
 
     const t = useTranslations('translations');
-    console.log({ hotels })
     /** Custom handleSearch that accumulates results */
     const handleSearchWithAccumulation = async (
         query?: string,
@@ -78,7 +77,6 @@ export default function HotelSection({
             lastParams.rating == rating &&
             accumulatedHotels.current.length > 0
         ) {
-            console.log('Skipping duplicate search:', { query, page });
             return accumulatedHotels.current;
         }
 
@@ -104,12 +102,17 @@ export default function HotelSection({
                 setLocalHotels(accumulatedHotels.current);
             }
         }
-        console.log({ result })
         // setLocalHotels(result)
         return result;
     };
 
-
+    useEffect(() => {
+        if (selectedHotel && selectedHotel.rooms) {
+            setSelectedRooms(selectedHotel.rooms);
+        } else {
+            setSelectedRooms([]);
+        }
+    }, [selectedHotel]);
 
     /** Reset when city/date changes */
     useEffect(() => {
@@ -201,7 +204,8 @@ export default function HotelSection({
                             toast({ variant: 'error', description: "Start date must be before end date" });
                             return;
                         }
-                        setIsOpen(true)
+                        setIsOpen(true);
+                        setIsRoomModalOpen(true);
                     }} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
                         <Edit />
                     </Button>
@@ -241,6 +245,7 @@ export default function HotelSection({
                     }
                     fromCity={fromCity}
                     toCity={toCity}
+                    hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
                     dontAutoSearch={false}
                 />
@@ -258,7 +263,7 @@ export default function HotelSection({
                     endDate={endDate}
                     onRoomSelect={handleRoomSelect}
                     locale={locale}
-                    selectedRooms={selectedRooms}
+                    initialSelectedRooms={selectedRooms}
                     onHotelSelect={handleHotelSelection}
                     fromCity={fromCity}
                     toCity={toCity}

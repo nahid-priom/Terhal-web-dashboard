@@ -116,6 +116,7 @@ export default function CreateOfferForm(props: any) {
     },
   });
 
+
   function useSessionState<T>(key: string, defaultValue: T) {
     const [state, setState] = useState<T>(() => {
       const stored = sessionStorage.getItem(key);
@@ -212,6 +213,8 @@ export default function CreateOfferForm(props: any) {
 
     hasRestoredRef.current = true;
   }, []);
+
+
   // save form data on every change
   useEffect(() => {
     const subscription = form.watch((value, { name, type }) => {
@@ -437,9 +440,7 @@ export default function CreateOfferForm(props: any) {
 
   const handleFlightSelection = useCallback((selectedFlight: any, flightType: string) => {
     if (!selectedFlight) { return; }
-    console.log({ selectedFlight })
     // Log flight data to inspect the structure
-    console.log('Selected flight data:', selectedFlight);
 
     // Get luggage count from the flight data
     const luggageCount = selectedFlight.luggage || 0;
@@ -588,7 +589,7 @@ export default function CreateOfferForm(props: any) {
       countryName = selectedCity.country?.label || "";
     } else {
       const parts = cityLabel.split(" ");
-      console.log({ parts })
+      //console.log({ parts })
       if (parts.length > 1) {
         const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
         const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
@@ -625,7 +626,7 @@ export default function CreateOfferForm(props: any) {
 
     // ---- FIXED FINAL SEARCH QUERY ----
     let finalSearchQuery = "";
-    console.log({ isUmrahSelected })
+    //console.log({ isUmrahSelected })
     //  FORCE MAKKAH FOR UMRAH
     if (isUmrahSelected) {
       cityName = 'Makkah';
@@ -642,11 +643,11 @@ export default function CreateOfferForm(props: any) {
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
       finalSearchQuery = 'kuwait'
     }
-    if (finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") && isUmrahSelected)) {
+    if ((finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") || finalSearchQuery.includes("Jeddah - Makkah")) && isUmrahSelected)) {
       finalSearchQuery = "Makkah Saudi Arabia"
     }
 
-    console.log({ cityName, countryName, finalSearchQuery });
+    //console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
       1: 'ONE',
@@ -821,7 +822,7 @@ export default function CreateOfferForm(props: any) {
 
     if (image.id) {
       deleteFile(image?.id || '').then(res => {
-        console.log({ res })
+        //console.log({ res })
       })
       toast({ variant: 'success', description: "File deleted successfully" })
     } else {
@@ -948,7 +949,7 @@ export default function CreateOfferForm(props: any) {
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
-    console.log(' Final payload being sent:', payload);
+    //console.log(' Final payload being sent:', payload);
     if (payload.status) {
 
       delete payload.status;
@@ -1042,7 +1043,7 @@ export default function CreateOfferForm(props: any) {
                   block: 'center',
                 });
               }
-              console.log('errors', errors);
+              //console.log('errors', errors);
               // Function to recursively extract error messages from nested objects
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
                 return Object.entries(obj).flatMap(([key, value]: [string, any]) => {

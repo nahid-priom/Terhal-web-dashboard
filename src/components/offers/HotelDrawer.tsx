@@ -23,6 +23,7 @@ import HotelCardSkeleton from './HotelCardSkeleton';
  */
 interface HotelDrawerProps {
     isOpen: boolean;
+    hotelSelected?: { id: string; name: string;[key: string]: any };
     onClose: (open: boolean) => void;
     position?: 'left' | 'right';
     title?: string;
@@ -48,7 +49,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     hotels,
     isLoading,
     handleSearch,
-    onHotelSelect, locale,
+    onHotelSelect, locale, hotelSelected,
     startDate,
     endDate,
     fromCity,
@@ -57,7 +58,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     dontAutoSearch,
 }) => {
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [selectedHotel, setSelectedHotel] = useState<any>(null);
+    const [selectedHotel, setSelectedHotel] = useState<any>(hotelSelected);
     const [page, setPage] = useState<number>(1);
     const [highestLoadedPage, setHighestLoadedPage] = useState<number>(1);
     const [allHotels, setAllHotels] = useState<any[]>([]);
@@ -86,7 +87,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
-        setSelectedHotel(null);
+
 
         setHasSearched(true)
         setPage(1);
@@ -111,17 +112,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
     }, [isOpen, dontAutoSearch]);
 
-    // Add debug log when drawer opens
-    useEffect(() => {
-        if (isOpen) {
-            console.log('HotelDrawer values:', {
-                fromCity,
-                toCity,
-                startDate: startDate instanceof Date ? startDate.toISOString() : startDate,
-                endDate: endDate instanceof Date ? endDate.toISOString() : endDate
-            });
-        }
-    }, [isOpen, fromCity, toCity, startDate, endDate]);
+
 
     // Store previous values to detect real changes
     const prevFromCityValueRef = useRef(fromCity);
@@ -144,8 +135,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
             if (fromCityChanged || toCityChanged || startDateChanged || endDateChanged) {
                 // Reset ALL state when destination or dates change
-                console.log('Destination or dates changed in HotelDrawer, resetting all state');
-                setSelectedHotel(null);
+
                 setPage(1);
                 setHighestLoadedPage(1);
                 setAllHotels([]);
@@ -181,7 +171,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
-            setSelectedHotel(null);
+
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
             isBackNavigationRef.current = false;
@@ -198,7 +188,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
-            setSelectedHotel(null);
+
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
             isBackNavigationRef.current = false;
@@ -214,8 +204,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     useEffect(() => {
         if (!searchQuery) {
 
-            console.log('Destination or dates changed in HotelDrawer, resetting all state');
-            setSelectedHotel(null);
+
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -289,16 +278,14 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             onHotelSelect(selectedHotel);
 
             // Don't reset state here to preserve it when user navigates back
-            console.log('Selected hotel for room selection, transitioning to room view...');
         }
     };
 
 
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = (reset = false) => {
-        setSelectedHotel(null);
+
         if (handleSearch) {
-            console.log({ searchQuery });
 
             // Use ONLY the search query (ignore city name completely)
             const finalSearchQuery = searchQuery?.trim() || '';
@@ -334,7 +321,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         if (handleSearch) {
             let finalSearchQuery = toCity || '';
 
-            console.log({ finalSearchQuery })
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
                 setPage(1);
@@ -428,8 +414,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     useEffect(() => {
         if (!searchQuery) {
 
-            // console.log('Destination or dates changed in HotelDrawer, resetting all state');
-            setSelectedHotel(null);
+
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -447,8 +432,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     }, [searchQuery])
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
-        console.log({ hotels })
-        console.log({ allHotels })
         let list = handleSearch ? allHotels : hotels;
 
         if (!handleSearch) {
@@ -476,7 +459,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     if (!isOpen) {
         return null;
     }
-    console.log({ showSearchInput, hasSearched, showRatingInput, filteredHotels })
     return (
         <div className="fixed inset-0 z-50 flex">
             {/* Overlay */}
@@ -735,7 +717,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
 
                             {/* Initial Show Hotels button */}
-                            {(!showSearchInput && !hasSearched && !showRatingInput && !filteredHotels?.length) && (
+                            {(!showSearchInput && !showRatingInput && !filteredHotels?.length) && (
                                 <div className="mb-4">
                                     <Button
                                         type="button"
