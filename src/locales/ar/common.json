@@ -413,6 +413,7 @@
           "baggage_include": "شاملة الأمتعة",
           "quantity": "الكمية",
           "carry_on": "حقيبة يد 1x7 كجم",
+          "carry_on_required": "أدخل عدد قطع الأمتعة المحمولة",
           "non_exchangeable": "غير قابلة للتبديل",
           "layover_in": "توقف في",
           "non_refundable": "غير قابلة للاسترداد",

@@ -6,6 +6,7 @@ import { Input } from '@/components/common/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { toast } from '../hooks/common/use-toast';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -86,6 +87,13 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
   const handleSave = (pieces?: number) => {
     if (selectedFlight) {
+      if (!carryOnPieces) {
+        toast({
+          description: t('components.table.fields.carry_on_required'),
+          variant: 'error',
+        });
+        return
+      }
       // Use segment's luggageKG if no luggage count is set
       const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
       // Add class, luggage, and pieces information to the selectedFlight object

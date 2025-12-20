@@ -407,6 +407,7 @@
           "baggage_include": "Baggage Include",
           "quantity": "Quantity",
           "carry_on": "Carry on 1x7 kg",
+          "carry_on_required": "Carry-on pieces required",
           "non_exchangeable": "Non Exchangeable",
           "layover_in": "Layover in",
           "non_refundable": "Non Refundable",

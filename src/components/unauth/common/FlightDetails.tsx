@@ -3,9 +3,24 @@ import { Airplane, AirplaneOutline } from '@/components/icons'
 import FlightDuration from '@/components/offers/FlightDuration'
 import { minsToHoursMinutes } from '@/utils/Helpers'
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date'
-import React from 'react'
+import React, { useMemo } from 'react'
 
 function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: any }) {
+    const airlines = useMemo(() => {
+        if (!flight?.segments?.length) return [];
+
+        const map = new Map();
+
+        flight.segments.forEach((segment: any) => {
+            const airline = segment?.airline;
+            if (airline?.id && !map.has(airline.id)) {
+                map.set(airline.id, airline);
+            }
+        });
+
+        return Array.from(map.values());
+    }, [flight?.segments]);
+
     return (
         <div className="py-2" key={flight.id}>
             <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
@@ -16,26 +31,40 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
 
             <div className="mb-3 rounded-2xl border border-[#E7E7E7] p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">
                 <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
-                    <div className="flex items-center gap-2">
-                        <div className="size-[33px] rounded-full">
-                            <img
-                                className="size-full rounded-full"
-                                src={flight?.segments[0]?.airline?.avatar}
-                                alt=""
-                            />
+                    <div className="flex items-center gap-3">
+                        {/* Logos */}
+                        <div className="flex space-x-2">
+                            {airlines.map((airline: any) => (
+                                <div
+                                    key={airline.id}
+                                    className="size-[48px] rounded-full border bg-white"
+                                >
+                                    <img
+                                        className="size-full rounded-full object-contain"
+                                        src={airline.avatar}
+                                        alt={locale === "ar" ? airline.nameAr : airline.name}
+                                    />
+                                </div>
+                            ))}
                         </div>
+
+                        {/* Names */}
                         <div>
-                            <div className="text-sm font-medium text-[#353535] capitalize">
-                                {locale === "ar"
-                                    ? flight?.segments[0]?.airline?.nameAr
-                                    : flight?.segments[0]?.airline?.name}
+                            <div className="text-sm font-medium text-[#353535]">
+                                {airlines
+                                    .map((airline: any) =>
+                                        locale === "ar" ? airline.nameAr : airline.name
+                                    )
+                                    .join(" + ")}
                             </div>
+
                             <div className="text-xs font-normal text-[#5D5D5D]">
-                                {flight?.segments?.length - 1}{" "}
+                                {flight.segments.length - 1}{" "}
                                 {t("components.table.fields.layovers")}
                             </div>
                         </div>
                     </div>
+
 
                     <div className="my-4 h-px w-full bg-[#E7E7E7]"></div>
 
