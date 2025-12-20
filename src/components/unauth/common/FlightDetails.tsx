@@ -49,6 +49,12 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                     ? flight?.segments[0]?.from?.city?.labelAr
                                     : flight?.segments[0]?.from?.city?.label}
                             </div>
+                            <div className="text-base font-medium text-gray-400 capitalize">
+                                {locale === "ar"
+                                    ? flight?.segments[0]?.from?.airport?.nameAr
+                                    : flight?.segments[0]?.from?.airport?.name}{" - "}
+                                {flight?.segments[0]?.from?.airport?.code}
+                            </div>
                         </div>
 
                         <div className="relative w-2/3">
@@ -73,6 +79,12 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                 {locale === "ar"
                                     ? flight?.segments[flight.segments.length - 1]?.to?.city?.labelAr
                                     : flight?.segments[flight.segments.length - 1]?.to?.city?.label}
+                            </div>
+                            <div className="text-base font-medium text-gray-400 capitalize">
+                                {locale === "ar"
+                                    ? flight?.segments[flight.segments.length - 1]?.to?.airport?.nameAr
+                                    : flight?.segments[flight.segments.length - 1]?.to?.airport?.name}{" - "}
+                                {flight?.segments[flight.segments.length - 1]?.to?.airport?.code}
                             </div>
                         </div>
                     </div>
@@ -138,7 +150,6 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                             }
                         }
 
-                        console.log({ layoverDuration });
 
                         return <div key={index}>
                             <div className="mb-3">
@@ -157,6 +168,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                         ? segment.from?.city?.labelAr
                                         : segment.from?.city?.label}
                                 </div>
+
                             </div>
 
                             <div className="">
@@ -175,6 +187,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                         ? segment.to?.city?.labelAr
                                         : segment.to?.city?.label}
                                 </div>
+
                             </div>
                             <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
                                 <FlightDuration mins={segment?.durationMinutes || 0} />
@@ -211,7 +224,9 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                             ? flight.segments[index + 1]?.from?.airport
                                                 ?.nameAr
                                             : flight.segments[index + 1]?.from?.airport
-                                                ?.name}
+                                                ?.name}{" - "}
+                                        {flight.segments[index + 1]?.from?.airport
+                                            ?.code}
 
                                     </div>
                                     <div className="text-sm font-medium text-gray-400  pl-6">

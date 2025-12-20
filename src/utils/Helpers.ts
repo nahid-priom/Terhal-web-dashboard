@@ -86,11 +86,13 @@ export function formatDateRange(start: string | Date, end: string | Date) {
   const startFormatted = startDate.toLocaleDateString("en-US", {
     month: "short",
     day: "2-digit",
+    timeZone: "UTC",
   });
 
   const endFormatted = endDate.toLocaleDateString("en-US", {
     month: "short",
     day: "2-digit",
+    timeZone: "UTC",
   });
 
   return `${startFormatted} - ${endFormatted}`;

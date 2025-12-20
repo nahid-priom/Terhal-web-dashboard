@@ -41,22 +41,23 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
     () =>
       [
         {
-          accessorKey: "id",
+          accessorKey: "offerId",
           header: "ID",
           cell: ({ row }) => {
-            const realId = row.original.id;
+            const realofferId = row.original.offerId;
+            const id = row.original.id;
 
 
             return (
               <span
                 className="font-normal text-sm text-gray-600 select-text"
-                data-real-id={realId}
+                data-real-offerId={realofferId}
                 onCopy={(e) => {
                   e.preventDefault();
-                  navigator.clipboard.writeText(realId);
+                  navigator.clipboard.writeText(realofferId ?? id);
                 }}
               >
-                {shortenId(realId)}
+                {realofferId ?? shortenId(id)}
               </span>
             );
           },

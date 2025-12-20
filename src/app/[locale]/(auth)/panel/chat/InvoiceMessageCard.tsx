@@ -25,10 +25,10 @@ export function InvoiceMessageCard({
             title="Invoice"
             actionLabel="View Invoice"
             onAction={() =>
-                router.push(`/${locale}/panel/invoices/${invoiceId}`)
+                router.push(`/${locale}/panel/invoices/${invoice.id}`)
             }
         >
-            <div><b>ID:</b> {shortenId(invoice.id)}</div>
+            <div><b>ID:</b> {invoiceId}</div>
             <div>
                 <b>Amount:</b> {invoice.amount} {invoice.currency}
             </div>

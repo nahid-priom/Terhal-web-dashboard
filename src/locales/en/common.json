@@ -227,7 +227,7 @@
         "transactions": "Transactions",
         "kw": "kw",
         "tickets": {
-          "title": "Upload tickets and descriptions",
+          "title": "Upload attachments and descriptions",
           "attach_files": "Attach files",
           "choose_files": "Choose files",
           "no_tickets_found": "No tickets found for this invoice.",
@@ -238,7 +238,7 @@
           "use_the_button_above_to_select_one_or_more_files": "Use the button above to select one or more files",
           "description": "Description",
           "add_description": "Add a short description for this ticket",
-          "existing_tickets": "Existing tickets",
+          "existing_attachments": "Existing attachments",
           "file_id": "File ID",
           "add_tickets": "Add tickets"
         }
@@ -411,7 +411,8 @@
           "layover_in": "Layover in",
           "non_refundable": "Non Refundable",
           "inbound_flight": "Inbound Flight",
-          "offer_detail": "Offer detail",
+          "offer_detail": "Offer details",
+          "offer": "Offer",
           "agencies": "Agencies",
           "agency_username": "Agency Username",
           "number_of_offers": "Number of Offers",

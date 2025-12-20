@@ -15,6 +15,7 @@ import { Spinner } from "@/components/common/loading";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
 import TicketSendMenu from "./TicketSendMenu";
 import { shortenId } from "@/utils/Helpers";
+import { useInvoice } from "@/components/hooks/payments/useInvoice";
 
 type PageProps = {
     params: Promise<{ locale: string; bookId: string }>;
@@ -57,6 +58,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     const { toast } = useToast();
     const { uploadSingle } = useFileUpload();
+    const { data: invoice } = useInvoice(bookId);
     const { data: existingTickets, isLoading: loadingExisting } = useInvoiceTickets(bookId);
     const removeTicketMutation = useRemoveInvoiceTicket(bookId);
     const editTicketMutation = useEditInvoiceTicket(bookId);
@@ -256,17 +258,19 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         try {
             setEditingSubmitting(true);
             let newFileId: string | undefined = undefined;
+            console.log({ editingFile })
             if (editingFile) {
                 const formData = new FormData();
                 formData.append("file", editingFile);
                 const uploaded = await uploadSingle(formData);
                 newFileId = uploaded?.id;
+                console.log({ uploaded })
             }
 
             const payload: { description?: string; fileId?: string } = {};
             if (typeof editingDescription === "string") payload.description = editingDescription;
             if (newFileId) payload.fileId = newFileId;
-
+            console.log({ fileId, payload })
             await editTicketMutation.mutateAsync({ fileId, payload });
             toast({ variant: "success", description: t("common.message.item_updated") });
             cancelEdit();
@@ -280,7 +284,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     return (
         <div className="flex flex-col">
-            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${shortenId(bookId)}`} locale={locale}
+            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${invoice?.invoiceId}`} locale={locale}
                 backLink={`/${locale}/panel/bookings/${bookId}`}
                 type="back"
             />
@@ -383,7 +387,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
             </div>
             {/* Existing tickets list */}
             <div className="w-full px-6 pb-10">
-                <div className="mb-3 text-base font-semibold">{t("pages.invoice.tickets.existing_tickets")}</div>
+                <div className="mb-3 text-base font-semibold">{t("pages.invoice.tickets.existing_attachments")}</div>
                 <div className="rounded-xl border border-gray-200 bg-white p-4">
                     {loadingExisting ? (
                         <div className="text-sm text-gray-500">

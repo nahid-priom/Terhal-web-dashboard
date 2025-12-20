@@ -79,21 +79,21 @@ export default function useColumnBooking(locale: string) {
     () =>
       [
         {
-          accessorKey: 'id',
+          accessorKey: 'invoiceId',
           header: t('components.table.fields.bookingID'),
           cell: ({ row }) => {
-            const realId = row.original.id;
-
+            const realId = row.original.invoiceId;
+            const id = row.original.id;
             return (
               <span
                 className="font-normal text-sm text-gray-600 select-text"
                 data-real-id={realId}
                 onCopy={(e) => {
                   e.preventDefault();
-                  navigator.clipboard.writeText(realId);
+                  navigator.clipboard.writeText(realId ?? id);
                 }}
               >
-                {shortenId(realId)}
+                {realId ?? shortenId(id)}
               </span>
             );
           }
