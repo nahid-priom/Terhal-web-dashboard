@@ -26,6 +26,7 @@ import InfoField from "./InfoField";
 import ExportMenu from "./ExportMenu";
 import { useExportInvoices } from "../hooks/payments/useExportInvoices";
 import { IOfferDetail } from "@/apis/offers";
+import OfferInfoCard from "../offers/OfferInfoCard";
 
 
 export default function BookDetails({
@@ -121,6 +122,14 @@ export default function BookDetails({
   const [viewer, setViewer] = useState<{ src: string; mime?: string } | null>(
     null
   );
+  const passengersData = invoice && invoice.passports?.length > 0
+    ? invoice.passports
+      .map(
+        (p, i) =>
+          `Name: ${p.fullName} |Passport number: ${p.passportNumber} |ExpirationDate: ${p.expirationDate ? format(new Date(p.expirationDate), "yyyy-MM-dd") : "-"} `
+      )
+      .join("\n")
+    : ["No passengers"]
 
   /* =========================
      EXPORT TO PDF
@@ -146,15 +155,7 @@ export default function BookDetails({
         agency_name: invoice.agency?.agencyName,
         agency_logo: invoice.agency?.avatar?.filePath ?? "-",
 
-        passports:
-          invoice.passports?.length > 0
-            ? invoice.passports
-              .map(
-                (p, i) =>
-                  `${i + 1} | ${p.fullName} | ${p.passportNumber} | ${p.expirationDate ? format(new Date(p.expirationDate), "yyyy-MM-dd") : "-"} `
-              )
-              .join("\n")
-            : "No passengers",
+        ...((passengersData?.length ?? 0) > 0 && { passengers: passengersData }),
 
         ...buildOfferDetailsForExport(),
       },
@@ -387,11 +388,24 @@ export default function BookDetails({
             {t("pages.offer.offer_info")}
           </p>
           <hr />
-          <OfferDetails
-            offerId={invoice?.offer?.id ?? ""}
-            locale={locale}
-            page="booking_details"
-          />
+          <div className="mt-2 w-full space-y-4">
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.offer_name")}
+                message={invoice?.offer?.name ?? ""}
+              />
+            </div>
+
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.offer_name_ar")}
+                message={invoice?.offer?.nameAr ?? ""}
+              />
+            </div>
+          </div>
+          {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
+            {t("components.table.fields.offer_detail")}
+          </button> */}
         </section>
 
         {/* {Array.isArray(tickets) && tickets.length > 0 && (
@@ -522,6 +536,7 @@ export default function BookDetails({
         )} */}
 
         <>
+
           {selectedTickets.length > 0 && (
             <div className="mb-4 flex items-center justify-between rounded-lg border bg-gray-50 p-3">
               <span className="text-sm text-gray-700">
@@ -719,6 +734,14 @@ export default function BookDetails({
 
         </>
       </div>
+      {!isAccountant && (
+        <Link
+          href={`/${locale}/panel/bookings/${bookId}/tickets`}
+          className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4"
+        >
+          {t("pages.invoice.tickets.add_tickets")}
+        </Link>
+      )}
 
       {/* Viewer */}
       <Dialog open={!!viewer} onOpenChange={(o) => !o && setViewer(null)}>
