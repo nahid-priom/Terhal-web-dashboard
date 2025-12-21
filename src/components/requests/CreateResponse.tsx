@@ -358,7 +358,6 @@ export default function CreateResponse({
           hour: segment?.to?.hour || "",
         },
         durationMinutes: segment.durationMinutes || 0,
-        terminal: segment?.terminal || null,
         class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : "",
       }));
 

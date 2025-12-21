@@ -476,7 +476,6 @@ export default function CreateOfferForm(props: any) {
             ...segment.to?.city
           }
         },
-        terminal: segment?.terminal || null
       };
     }) || [];
 
