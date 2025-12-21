@@ -154,6 +154,7 @@
       "paymentMethods": {
         "KNET": "KNET",
         "CREDIT_CARD": "CREDIT CARD",
+        "CC": "CREDIT CARD",
         "VISA": "VISA",
         "MASTERCARD": "MASTERCARD",
         "AMEX": "AMEX",
