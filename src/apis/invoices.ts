@@ -220,6 +220,7 @@ upaymentsPaymentMethod?: string;
   offer: {
     id: string;
     name: string;
+    nameAr?: string;
     price: {
       id: string;
       adult: number;

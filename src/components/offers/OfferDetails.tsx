@@ -312,7 +312,7 @@ export default function OfferDetails({
             </div>
           </div>
 
-          <div className="mt-2 w-full space-y-4">
+          {page !== "booking_details" ? <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {t("components.table.fields.quantity")}
             </p>
@@ -323,8 +323,8 @@ export default function OfferDetails({
                 message={`${offer?.quantity ?? '-'}`}
               />
             </div>
-          </div>
-          <div className="mt-2 w-full space-y-4">
+          </div> : null}
+          {page !== "booking_details" ? <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
               {"Minimum persons count"}
             </p>
@@ -335,8 +335,7 @@ export default function OfferDetails({
                 message={`${offer?.personsCount ?? '-'}`}
               />
             </div>
-          </div>
-
+          </div> : null}
 
           {/* images */}
           <div className="mt-2 w-full space-y-4">
