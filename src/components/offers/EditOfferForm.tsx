@@ -815,6 +815,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const luggageKG = segment.luggageKG || 0;
 
       return {
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || '',
         airline: airlineId,

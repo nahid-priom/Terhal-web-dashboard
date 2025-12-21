@@ -337,6 +337,7 @@ export default function CreateResponse({
 
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
