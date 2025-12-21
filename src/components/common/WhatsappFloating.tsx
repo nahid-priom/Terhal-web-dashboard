@@ -22,7 +22,7 @@ export default function WhatsAppFloating({
 
 
     return (
-        <div className="fixed bottom-24 rounded-full shadow-lg shadow-green-300 ltr:right-6 rtl:left-6 z-50 group">
+        <div className="fixed bottom-14 rounded-full shadow-lg shadow-green-300 ltr:right-6 rtl:left-6 z-50 group">
             <Link
                 href={whatsappUrl}
                 className="

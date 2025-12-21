@@ -337,6 +337,7 @@ export default function CreateResponse({
 
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
@@ -357,6 +358,7 @@ export default function CreateResponse({
           hour: segment?.to?.hour || "",
         },
         durationMinutes: segment.durationMinutes || 0,
+        terminal: segment?.terminal || null,
         class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : "",
       }));
 

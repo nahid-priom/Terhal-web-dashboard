@@ -416,6 +416,7 @@ export default function CreateOfferForm(props: any) {
       const luggageKG = segment.luggageKG || 0;
 
       return {
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || '',
         airline: airlineId,
@@ -474,7 +475,8 @@ export default function CreateOfferForm(props: any) {
             // Keep other city properties
             ...segment.to?.city
           }
-        }
+        },
+        terminal: segment?.terminal || null
       };
     }) || [];
 
@@ -490,6 +492,7 @@ export default function CreateOfferForm(props: any) {
       luggage: luggageCount,
       pieces: selectedFlight?.pieces || 0,
       carryOnPieces: selectedFlight?.carryOnPieces || 0,
+
     };
 
     // Update flights array
@@ -1031,7 +1034,7 @@ export default function CreateOfferForm(props: any) {
 
   return (
     <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
-      <div className="pb-6">
+      <div className="pb-6 mb-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
             if (errors) {

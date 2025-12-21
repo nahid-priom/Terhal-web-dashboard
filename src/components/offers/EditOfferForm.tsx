@@ -815,6 +815,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const luggageKG = segment.luggageKG || 0;
 
       return {
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || '',
         airline: airlineId,
@@ -865,7 +866,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             id: segment.to?.city?.id || segment.to?.city || '',
             ...segment.to?.city
           }
-        }
+        },
+        terminal: segment?.terminal || null
       };
     }) || [];
     const flightData = {
@@ -882,6 +884,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       segments: (selectedFlight?.segments || []).map((segment: any) => ({
         ...segment,
         pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : (segment?.pieces !== undefined ? segment?.pieces : 0),
+        terminal: segment?.terminal || null
       })),
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
