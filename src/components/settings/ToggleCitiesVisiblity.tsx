@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axiosInstance from '@/libs/axiosInstance';
 import { Spinner } from '../common/loading';
-import { CornerDownRight } from 'lucide-react';
+import { CornerDownLeft, CornerDownRight } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../common/popover';
 import { useTranslations } from 'next-intl';
 // import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"; // shadcn
@@ -255,7 +255,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                             >
                                                 <div
                                                     className={`bg-white w-4 h-4 rounded-full shadow-md transform transition 
-                                                ${country.isVisible ? 'translate-x-4' : 'translate-x-0'}`}
+                                                ${country.isVisible ? 'ltr:translate-x-4 rtl:-translate-x-4' : 'translate-x-0'}`}
                                                 />
                                             </button>
                                         </div>
@@ -268,7 +268,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                                     className="flex justify-between items-center px-2 py-1 capitalize"
                                                 >
                                                     <div className="flex items-center gap-1 text-sm font-medium">
-                                                        <CornerDownRight size={16} />
+                                                        {locale == 'en' ? <CornerDownRight size={16} /> : <CornerDownLeft size={16} />}
                                                         <span>{city.label}</span>
                                                     </div>
 
@@ -285,7 +285,7 @@ function ToggleCitiesVisibility({ locale }: { locale: string }) {
                                                     >
                                                         <div
                                                             className={`bg-white w-4 h-4 rounded-full shadow-md transform transition
-                                                        ${city.isVisible ? 'translate-x-4' : 'translate-x-0'}`}
+                                                        ${city.isVisible ? 'ltr:translate-x-4 rtl:-translate-x-4' : 'translate-x-0'}`}
                                                         />
                                                     </button>
                                                 </div>

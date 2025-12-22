@@ -288,7 +288,7 @@ export default function BookDetails({
         </section>
 
         {/* Passport Info */}
-        {invoice?.passports?.length && invoice?.passports?.length > 0 && (
+        {invoice?.passports?.length && invoice?.passports?.length > 0 ? (
           <section className="mb-6 space-y-4">
             <p className="text-base font-medium">
               {t("components.table.fields.passportInfo")}
@@ -324,6 +324,11 @@ export default function BookDetails({
 
                   />
                   <InfoField
+                    label={t("components.table.fields.nationality")}
+                    value={typeof p?.nationality === "string" ? p.nationality : locale == 'en' ? p?.nationality?.nationality || "-" : p?.nationality?.nationalityAr || "-"}
+
+                  />
+                  <InfoField
                     label={t("components.table.fields.expirationDate")}
                     value={
                       p.expirationDate
@@ -339,7 +344,7 @@ export default function BookDetails({
               </div>
             ))}
           </section>
-        )}
+        ) : null}
 
         {/* Payment Info */}
         <section className="mb-6 space-y-4">
@@ -369,15 +374,15 @@ export default function BookDetails({
             />
             <InfoField
               label={t("components.table.fields.amount")}
-              value={invoice?.amount}
+              value={invoice?.amount?.toFixed(3)}
             />
             <InfoField
               label={t("components.table.fields.finalAmount")}
-              value={invoice?.finalAmount}
+              value={invoice?.finalAmount?.toFixed(3)}
             />
             {appFee && appFee > 0 ? <InfoField
               label={t("components.table.fields.appFee")}
-              value={appFee}
+              value={appFee?.toFixed(3)}
             /> : null}
           </div>
         </section>

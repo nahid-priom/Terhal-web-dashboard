@@ -155,11 +155,13 @@
       "paymentMethods": {
         "KNET": "كي نت",
         "CREDIT_CARD": "بطاقة ائتمان",
+        "CC": "بطاقة ائتمان",
         "VISA": "فيزا",
         "MASTERCARD": "ماستركارد",
         "AMEX": "اميكس",
         "APPLE_PAY": "أبل باي",
         "GOOGLE_PAY": "جوجل باي"
+        
       },
       "walletRail": "بطاقة ائتمان"
     },

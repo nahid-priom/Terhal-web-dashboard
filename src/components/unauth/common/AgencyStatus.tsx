@@ -36,7 +36,7 @@ export default function AgencyStatus({
                     }`}
             >
                 <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isOnline ? "translate-x-5" : "translate-x-1"
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isOnline ? "ltr:translate-x-5 rtl:-translate-x-5" : "ltr:translate-x-1 rtl:-translate-x-1"
                         }`}
                 />
             </button>

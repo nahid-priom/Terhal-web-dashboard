@@ -354,31 +354,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                   />
                 </div>
               </div>
-              {/* TERMINALS */}
-              <div className="mb-2 flex justify-start items-center gap-4">
-                <label className="block text-sm font-medium text-[#344054]">
-                  {t('components.table.fields.terminal')}
-                </label>
 
-                {selectedFlight.segments.map(
-                  (_: any, index: number) => (
-                    <Input
-                      key={index}
-                      placeholder={`${t(
-                        'components.table.fields.segment'
-                      )} ${index + 1}`}
-                      value={segmentTerminals[index] ?? ''}
-                      onChange={e =>
-                        setSegmentTerminals(prev => ({
-                          ...prev,
-                          [index]: e.target.value,
-                        }))
-                      }
-                      className="h-12 flex justify-start items-center p-2"
-                    />
-                  )
-                )}
-              </div>
               <Button
                 type="button"
                 className="w-full"
