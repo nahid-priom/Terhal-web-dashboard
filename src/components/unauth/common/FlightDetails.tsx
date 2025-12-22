@@ -178,6 +178,11 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                 layoverDuration = fromTime - toTime;
                             }
                         }
+                        const amadeusSegment =
+                            flight?.amadeusOffer?.itineraries?.[0]?.segments?.[index];
+
+                        const departureTerminal = amadeusSegment?.departure?.terminal;
+                        const arrivalTerminal = amadeusSegment?.arrival?.terminal;
 
 
                         return <div key={index}>
@@ -196,6 +201,13 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                     {locale === "ar"
                                         ? segment.from?.city?.labelAr
                                         : segment.from?.city?.label}
+
+                                    {departureTerminal && (
+                                        <div>
+                                            {t("components.table.fields.terminal")}:{" "}
+                                            <span className="font-semibold">{departureTerminal}</span>
+                                        </div>
+                                    )}
                                 </div>
 
                             </div>
@@ -215,6 +227,12 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                     {locale === "ar"
                                         ? segment.to?.city?.labelAr
                                         : segment.to?.city?.label}
+                                    {arrivalTerminal && (
+                                        <div>
+                                            {t("components.table.fields.terminal")}:{" "}
+                                            <span className="font-semibold">{arrivalTerminal}</span>
+                                        </div>
+                                    )}
                                 </div>
 
 
@@ -222,9 +240,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                             <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
                                 <FlightDuration mins={segment?.durationMinutes || 0} />
                             </div>
-                            <div className='font-semibold text-sm text-gray-700'>
-                                {segment?.terminal ? ` Terminal: ${segment?.terminal}` : ''}
-                            </div>
+
                             {index !== flight.segments.length - 1 && (
                                 <div className="my-6 flex flex-col items-start justify-start rounded-full bg-[#F6F6F6] px-4 py-2 flex-wrap">
                                     <div className="flex items-center gap-2">

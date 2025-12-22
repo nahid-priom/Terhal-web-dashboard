@@ -1,5 +1,6 @@
 "use client";
 
+import { toLatinDigits } from "@/utils/Helpers";
 import { Files, Check } from "lucide-react";
 import { useState } from "react";
 
@@ -7,12 +8,14 @@ type InfoFieldProps = {
     label: string;
     value?: string | number | null;
     className?: string;
+    [key: string]: any;
 };
 
 export default function InfoField({
     label,
     value,
     className = "",
+    ...props
 }: InfoFieldProps) {
     const [copied, setCopied] = useState(false);
 
@@ -31,8 +34,8 @@ export default function InfoField({
                 <p className="mb-2 text-sm font-normal text-[#51525C]">
                     {label}
                 </p>
-                <p className="text-base font-medium capitalize text-[#667085]">
-                    {value ?? "-"}
+                <p className={`text-base font-medium capitalize text-[#667085] rtl:font-english-medium`} {...props}>
+                    {toLatinDigits(`${value}`) ?? "-"}
                 </p>
             </div>
 

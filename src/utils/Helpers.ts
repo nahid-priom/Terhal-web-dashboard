@@ -97,3 +97,9 @@ export function formatDateRange(start: string | Date, end: string | Date) {
 
   return `${startFormatted} - ${endFormatted}`;
 }
+
+export  function toLatinDigits(value: string) {
+          return value.replace(/[٠-٩]/g, d =>
+          String.fromCharCode(d.charCodeAt(0) - 0x0660 + 0x30)
+          );
+        }
