@@ -249,7 +249,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   const t = useTranslations('translations');
   return (
     <div className="flex flex-col w-full">
-      <div className={`flex w-full items-center overflow-hidden rounded-xl border ${errorMessage ? 'border-red-500' : 'border-[#5F9AA5]'
+      <div className={`flex ltr:flex-row rtl:flex-row-reverse w-full items-center overflow-hidden rounded-xl border ${errorMessage ? 'border-red-500' : 'border-[#5F9AA5]'
         } bg-[#F6F6F6]`}>
         {/* Country selector */}
         <Select.Root value={selectedCountry} onValueChange={handleCountryChange} onOpenChange={handleOpenChange}>
@@ -355,11 +355,11 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
             className="
               peer h-16 w-full bg-transparent px-3 pb-1 pt-6 text-sm font-medium
               text-[#353535] placeholder:text-transparent focus:outline-none
-              rtl:font-['GOTHAM']
+              rtl:font-['GOTHAM'] rtl:text-right
             "
           />
           <label className="
-            absolute left-3 top-3 text-sm text-gray-500 transition-all duration-200 ease-in-out
+            absolute ltr:left-3 rtl:right-3 top-3 text-sm text-gray-500 transition-all duration-200 ease-in-out
             peer-placeholder-shown:top-5 peer-placeholder-shown:text-gray-400
             peer-focus:top-3 peer-focus:text-gray-500
           ">

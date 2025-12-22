@@ -324,7 +324,7 @@ export default function BookDetails({
                   />
                   <InfoField
                     label={t("components.table.fields.nationality")}
-                    value={typeof p?.nationality === "string" ? p.nationality : p?.nationality?.name || "-"}
+                    value={typeof p?.nationality === "string" ? p.nationality : locale == 'en' ? p?.nationality?.nationality || "-" : p?.nationality?.nationalityAr || "-"}
 
                   />
                   <InfoField

@@ -141,7 +141,7 @@ export interface IPassport {
   expirationDate: string;
   fullName: string;
   passportNumber: string;
-  nationality?: string | { name?: string; label?: string };
+  nationality?: string | { name?: string; label?: string; nationality?: string; nationalityAr?: string };
   issueCountry?: string | { name?: string; label?: string };
 }
 export interface IAgency {
