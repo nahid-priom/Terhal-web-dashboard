@@ -6,6 +6,7 @@ import { Input } from '@/components/common/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { toast } from '../hooks/common/use-toast';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -34,119 +35,171 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   initialClass = 'economy',
   initialSelectedFlight = null,
 }) => {
+  const t = useTranslations('translations');
+
   const [airlineCode, setAirlineCode] = useState<string>('ALL');
-  const [flightTransit, setFlightTransit] = useState<'ALL' | 'direct' | 'transit'>('ALL');
+  const [flightTransit, setFlightTransit] =
+    useState<'ALL' | 'direct' | 'transit'>('ALL');
   const [hour, setHour] = useState<string>('ALL');
-  const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
+  const [selectedFlight, setSelectedFlight] = useState<any>(
+    initialSelectedFlight
+  );
   const [classess, setClassess] = useState<string>(initialClass);
   const [luggageCount, setLuggageCount] = useState<number | null>(null);
   const [pieces, setPieces] = useState<number>(0);
   const [carryOnPieces, setCarryOnPieces] = useState<number>(0);
 
+  /**  terminal per segment (index-based) */
+  const [segmentTerminals, setSegmentTerminals] = useState<
+    Record<number, string>
+  >({});
 
-  const t = useTranslations('translations');
-
-  // Update state when initial values change
+  /* ===============================
+     Sync initial values
+  =============================== */
   useEffect(() => {
     if (initialSelectedFlight) {
       setSelectedFlight(initialSelectedFlight);
-      setLuggageCount(initialSelectedFlight.segments[0].luggageKG);
+      setLuggageCount(initialSelectedFlight.segments?.[0]?.luggageKG);
     }
     setClassess(initialClass);
   }, [initialSelectedFlight, initialClass]);
 
-
-  useEffect(() => {
-    console.log({ selectedFlight })
-  }, [carryOnPieces])
-
-  // Clear selected flight when drawer is closed
+  /* ===============================
+     Reset on close
+  =============================== */
   useEffect(() => {
     if (!isOpen) {
       setSelectedFlight(null);
       setLuggageCount(null);
       setPieces(0);
+      setCarryOnPieces(0);
+      setSegmentTerminals({});
     }
   }, [isOpen]);
 
-  // Update luggage count and pieces when selected flight changes
+  /* ===============================
+     When flight changes → init terminals
+  =============================== */
   useEffect(() => {
-    if (selectedFlight) {
-      const segmentLuggage = selectedFlight?.segments?.[0]?.luggageKG;
-      const segmentPieces = selectedFlight?.segments?.[0]?.pieces;
-      setLuggageCount(segmentLuggage ?? selectedFlight.luggage ?? null);
-      setCarryOnPieces(selectedFlight.carryOnPieces ?? null);
-      setPieces(
-        typeof selectedFlight.pieces === 'number'
-          ? selectedFlight.pieces
-          : (typeof segmentPieces === 'number' ? segmentPieces : 0)
-      );
-    }
+    if (!selectedFlight?.segments) return;
+
+    const initialTerminals: Record<number, string> = {};
+    selectedFlight.segments.forEach((segment: any, index: number) => {
+      initialTerminals[index] = segment.terminal || '';
+    });
+
+    setSegmentTerminals(initialTerminals);
+
+    setLuggageCount(
+      selectedFlight?.segments?.[0]?.luggageKG ??
+      selectedFlight?.luggage ??
+      null
+    );
+    setCarryOnPieces(selectedFlight?.carryOnPieces ?? 0);
+    setPieces(
+      typeof selectedFlight?.pieces === 'number'
+        ? selectedFlight.pieces
+        : selectedFlight?.segments?.[0]?.pieces ?? 0
+    );
   }, [selectedFlight]);
 
+  /* ===============================
+     Save handler
+  =============================== */
   const handleSave = (pieces?: number) => {
-    if (selectedFlight) {
-      // Use segment's luggageKG if no luggage count is set
-      const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
-      // Add class, luggage, and pieces information to the selectedFlight object
-      console.log({ pieces })
-      const flightWithDetails = {
-        ...selectedFlight,
-        class: classess,
-        luggage: finalLuggageCount,
-        carryOnPieces: carryOnPieces || selectedFlight?.carryOnPieces,
-        pieces: typeof pieces === 'number' ? pieces : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
-      };
-      onSaveFlight({ ...flightWithDetails, pieces }, classess, finalLuggageCount, pieces, carryOnPieces);
+    if (!selectedFlight) return;
 
-      setLuggageCount(null); // Reset luggage count to null after saving
-      setPieces(0); // Reset pieces to default value of 1 after saving
-      onClose(false); // Close the drawer
+    if (!carryOnPieces) {
+      toast({
+        description: t('components.table.fields.carry_on_required'),
+        variant: 'error',
+      });
+      return;
     }
-  };
-  // Memoized Filtered Flights
-  const filteredFlights = useMemo(() => {
-    if (!Array.isArray(flights)) {
-      return [];
-    }
-    // First filter by airline and hour
-    let filtered = flights.filter(flight =>
-      flight.segments.some((segment: any) => {
-        const matchesAirline = airlineCode !== 'ALL' ? segment.airline.iataCode === airlineCode : true;
-        const matchesHour = hour !== 'ALL' ? segment.from.hour === hour : true;
-        return matchesAirline && matchesHour;
-      }),
+
+    const finalLuggageCount =
+      luggageCount ?? selectedFlight.segments[0].luggageKG;
+
+    /** ✅ inject terminals back into segments */
+    const updatedSegments = selectedFlight.segments.map(
+      (segment: any, index: number) => ({
+        ...segment,
+        terminal: segmentTerminals[index] || '',
+      })
     );
-    return filtered
-  }, [flights, airlineCode, hour, selectedFlight]);
+
+    const flightWithDetails = {
+      ...selectedFlight,
+      segments: updatedSegments,
+      class: classess,
+      luggage: finalLuggageCount,
+      carryOnPieces,
+      pieces:
+        typeof pieces === 'number'
+          ? pieces
+          : selectedFlight?.pieces ??
+          selectedFlight?.segments?.[0]?.pieces ??
+          0,
+    };
+    // console.log({ flightWithDetails })
+
+    onSaveFlight(
+      flightWithDetails,
+      classess,
+      finalLuggageCount,
+      pieces,
+      carryOnPieces
+    );
+
+    onClose(false);
+  };
+
+  /* ===============================
+     Filters
+  =============================== */
+  const filteredFlights = useMemo(() => {
+    if (!Array.isArray(flights)) return [];
+
+    return flights.filter(flight =>
+      flight.segments.some((segment: any) => {
+        const matchesAirline =
+          airlineCode !== 'ALL'
+            ? segment.airline.iataCode === airlineCode
+            : true;
+        const matchesHour =
+          hour !== 'ALL' ? segment.from.hour === hour : true;
+        return matchesAirline && matchesHour;
+      })
+    );
+  }, [flights, airlineCode, hour]);
 
   const uniqueAirlines = useMemo(() => {
-    if (!Array.isArray(flights)) {
-      return [];
-    }
+    if (!Array.isArray(flights)) return [];
+
     return Array.from(
       new Map(
         flights.flatMap(flight =>
-          flight.segments.map((segment: any) => [segment.airline.iataCode, segment.airline]),
-        ),
-      ).values(),
+          flight.segments.map((segment: any) => [
+            segment.airline.iataCode,
+            segment.airline,
+          ])
+        )
+      ).values()
     );
   }, [flights]);
 
-  // Memoized Unique Hours
   const flightHours = useMemo(() => {
     return Array.from(
       new Set(
         filteredFlights.flatMap((flight: any) =>
-          flight.segments.map((segment: any) => segment.from.hour),
-        ),
-      ),
+          flight.segments.map((segment: any) => segment.from.hour)
+        )
+      )
     ).sort();
   }, [filteredFlights]);
 
-  if (!isOpen) {
-    return null;
-  }
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex">
@@ -228,8 +281,14 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 )}
             </div>
           </div>
+          {/* ===============================
+              Selected Flight Details
+          =============================== */}
+
           {selectedFlight && (
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
+
+
 
 
               <div className="grid grid-cols-4 gap-4 pb-2">

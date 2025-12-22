@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import WhatsappIcon from "../icons/WhatsappIcon";
 
 type WhatsAppFloatingProps = {
     phoneNumber: string; // international format without +
@@ -22,25 +22,25 @@ export default function WhatsAppFloating({
 
 
     return (
-        <div className="fixed bottom-36 rounded-full shadow-lg shadow-green-200 ltr:right-6 rtl:left-6 z-50 group">
+        <div className="fixed bottom-14 rounded-full shadow-lg shadow-green-300 ltr:right-6 rtl:left-6 z-50 group">
             <Link
                 href={whatsappUrl}
-                target="_blank"
-                aria-label="Contact on WhatsApp"
                 className="
-          flex items-center gap-2
-          bg-green-600 text-white
-          rounded-full
-          px-2 py-3
-          shadow-lg
-          transition-all duration-300 ease-out
-          w-12 h-12 group-hover:w-[260px]
-          overflow-hidden
-        "
+                    flex items-center gap-2
+                    text-gray-500 bg-white
+                    rounded-full
+                    px-2
+                    shadow-lg
+                    transition-all duration-300 ease-out
+                    w-12 h-12 group-hover:w-[260px]
+                    overflow-hidden
+                "
+                target="_blank"
             >
+
                 {/* Icon */}
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/80">
-                    <MessageCircle className="h-6 w-8 text-green-600 " />
+                <div className="flex h-8 w-8 items-center justify-center rounded-full">
+                    <WhatsappIcon color="green" />
                 </div>
 
                 {/* Text */}

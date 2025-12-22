@@ -57,9 +57,7 @@ export default class File {
   } catch (error: any) {
     //Gracefully handle cancellation (don’t treat it as an error)
     if (error.name === 'AbortError' || error.message === 'canceled') {
-      console.log('Upload aborted by user.');
        toast({ variant: 'success', type: 'foreground', description: 'Upload cancelled' });
-      console.log({error});
       return null;
     }
     throw error;

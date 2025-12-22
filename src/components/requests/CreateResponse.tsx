@@ -30,6 +30,8 @@ import MultiCheckboxGroup from "../common/MultiCheckboxGroup";
 import { useCategories } from "../hooks/categories/useCategories";
 import { dateFormatterUTC, toUTCDate } from "@/utils/date";
 import { useCities } from "../hooks/cities/useCities";
+import { ICity } from "@/apis/cities";
+import FlightDetails from "../unauth/common/FlightDetails";
 
 export default function CreateResponse({
   requestId,
@@ -335,6 +337,7 @@ export default function CreateResponse({
 
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
@@ -520,6 +523,42 @@ export default function CreateResponse({
       form.setValue("endDate", toUTCDate(initialEndDate));
     }
   }, [isReady, request, form]);
+
+  const selectedCategories = form.watch('category') || [];
+
+
+  const isUmrahSelected = selectedCategories.some((cat: any) => {
+    // case 1: category is full object
+    if (typeof cat === 'object' && cat?.nameEn) {
+      return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
+    }
+
+    // case 2: category is ID → resolve it from categories list
+    const resolved = categories?.find((c: any) => c.id === cat);
+    return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
+  });
+
+  const JEDDAH_CITY = {
+    id: "675024a1e9d329e9ee301f27",
+    code: 'JED',
+    label: 'Jeddah',
+    countryCode: 'SA',
+  };
+
+  useEffect(() => {
+    if (!isUmrahSelected) return;
+    if (!cities || cities?.to?.length === 0) return;
+
+    const selectedToCity =
+      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
+
+    form.setValue('to', selectedToCity.id);
+    form.setValue('toCode', JEDDAH_CITY.code);
+
+    form.setValue('servicesIncluded.flights', []);
+    setSelectedDepartureFlight(null);
+    setSelectedReturnFlight(null);
+  }, [isUmrahSelected, cities]);
 
 
   const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
@@ -857,10 +896,11 @@ export default function CreateResponse({
                           </Button>
                         </div>
                         {selectedDepartureFlight && (
-                          <AmadeusAirlineCard
+                          <FlightDetails
                             key={selectedDepartureFlight?.id}
-                            data={selectedDepartureFlight}
+                            flight={selectedDepartureFlight}
                             locale={locale}
+                            t={t}
                           />
                         )}
                         {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
@@ -912,10 +952,11 @@ export default function CreateResponse({
                             </Button>
                           </div>
                           {selectedReturnFlight && (
-                            <AmadeusAirlineCard
+                            <FlightDetails
                               key={selectedReturnFlight?.id}
-                              data={selectedReturnFlight}
+                              flight={selectedReturnFlight}
                               locale={locale}
+                              t={t}
                             />
                           )}
                           {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && request?.offerType === 'fullPackage' && (

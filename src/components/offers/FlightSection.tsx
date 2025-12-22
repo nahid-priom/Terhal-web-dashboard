@@ -5,6 +5,7 @@ import { Departure, Plus, Return } from '@/components/icons';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { useTranslations } from 'next-intl';
 import { Edit } from 'lucide-react';
+import FlightDetails from '../unauth/common/FlightDetails';
 
 const AmadeusFlightDrawer = dynamic(
   () => import('@/components/offers/AmadeusFlightDrawer'),
@@ -60,7 +61,7 @@ export default function FlightSection({
             <Edit />
           </Button>}
       </div>
-      {selectedFlight && <AmadeusAirlineCard locale={locale} key={selectedFlight.id} data={selectedFlight} />}
+      {selectedFlight && <FlightDetails locale={locale} t={t} key={selectedFlight.id} flight={selectedFlight} />}
       <AmadeusFlightDrawer
         isOpen={isOpen}
         onClose={setIsOpen}
@@ -69,7 +70,7 @@ export default function FlightSection({
         flightLoading={flightLoading}
         handleSearch={handleSearch}
         onSaveFlight={(flight, classess, luggageCount, pieces, carryOnPieces) => {
-          console.log("FROM DRAWER =>", { flight, classess, luggageCount, pieces, carryOnPieces });
+          //console.log("FROM DRAWER =>", { flight, classess, luggageCount, pieces, carryOnPieces });
           // Add class, luggage, and pieces information to the flight object if not already present
           const updatedFlight = {
             ...flight,
@@ -79,7 +80,7 @@ export default function FlightSection({
             pieces: pieces || flight.pieces || 0 // Default pieces value is 1
           };
           // Log the updated flight to help with  finding bugs
-          console.log('FlightSection updated flight:', updatedFlight);
+          // console.log('FlightSection updated flight:', updatedFlight);
           onFlightSelect(updatedFlight);
         }}
         locale={locale}

@@ -19,7 +19,7 @@ interface HotelRoomDrawerProps {
     endDate?: Date;
     onRoomSelect: (room: IHotelRoom[]) => void;
     locale: string;
-    selectedRooms: IHotelRoom[];
+    initialSelectedRooms: IHotelRoom[];
     onHotelSelect?: (hotel: any) => void;
     fromCity?: string;
     toCity?: string;
@@ -35,7 +35,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     startDate,
     endDate,
     onRoomSelect,
-    // selectedRooms: initialSelectedRooms = [],
+    initialSelectedRooms,
     onHotelSelect,
 }) => {
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -63,10 +63,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     /** Reset state when drawer opens */
     useEffect(() => {
         if (isOpen) {
-            setSelectedRooms([]);
+            console.log({ initialSelectedRooms })
+            setSelectedRooms(initialSelectedRooms || []);
             setExpandedFacilities({});
         }
     }, [isOpen, hotelId]);
+
+
+
 
     /**  Toggle selection for a single room */
 
@@ -88,7 +92,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
     const handleRoomClick = (clickedRoom: IHotelRoom) => {
         const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
-        console.log({ exists })
         if (exists) {
             setSelectedRooms(selectedRooms.filter((r) => r.roomId !== clickedRoom.roomId));
         } else {
@@ -107,7 +110,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
     /**  Save selection and close drawer */
     const handleSave = () => {
-        console.log({ selectedRooms })
         if (selectedRooms.length > 0) {
             onRoomSelect([...selectedRooms]);
             onClose(false);
@@ -284,7 +286,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 </span>
                                                             )}
                                                             {/* Room Size */}
-                                                            {isSelected ? (
+                                                            {isSelected && !room.roomSize ? (
                                                                 <div
                                                                     className="flex items-center gap-2 mt-1 w-full"
                                                                     onClick={(e) => e.stopPropagation()}

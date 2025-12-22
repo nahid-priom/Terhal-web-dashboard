@@ -149,7 +149,6 @@ export default function HotelSearchSection({
         const existingHotelData = form.getValues('servicesIncluded.hotel.fullData');
 
         if (existingHotelId && existingHotelData && !selectedHotel) {
-            console.log('Found existing hotel selection in form:', existingHotelData);
             setSelectedHotel(existingHotelData);
         }
     }, [form, selectedHotel]);
@@ -181,7 +180,6 @@ export default function HotelSearchSection({
         const processExternalSearchResults = async () => {
             // When external search loading changes from true to false, and hotels array is empty
             if (externalSearchLoading === false && !isPending && hotels.length === 0) {
-                console.log('External search completed, processing results');
 
                 try {
                     // Similar to handleSearch but without changing loading state
@@ -196,7 +194,6 @@ export default function HotelSearchSection({
                     if (externalHandleSearch) {
                         const response = await externalHandleSearch();
                         if (response) {
-                            console.log('Processing external search response:', response);
 
                             // Use same hotel data processing logic as in handleSearch
                             let hotelsData: Hotel[] = [];
@@ -255,12 +252,7 @@ export default function HotelSearchSection({
             const response = await searchHotelsInternal(payload);
 
             // Log the actual response structure to debug
-            console.log('Load More API Response structure:', {
-                isArray: Array.isArray(response),
-                hasData: response && typeof response === 'object' && 'data' in response,
-                dataIsArray: response && typeof response === 'object' && 'data' in response && Array.isArray(response.data),
-                fullResponse: response
-            });
+
 
             // Handle different possible response structures
             let newHotels: Hotel[] = [];
@@ -268,35 +260,29 @@ export default function HotelSearchSection({
             if (response && typeof response === 'object') {
                 // Case 1: Standard response with data array
                 if ('data' in response && Array.isArray(response.data)) {
-                    console.log('Load More - Processing Case 1: data is an array in response');
                     newHotels = response.data;
                 }
                 // Case 2: Array response with first item containing data array
                 else if (Array.isArray(response) && response.length > 0 &&
                     typeof response[0] === 'object' && response[0] !== null &&
                     'data' in response[0] && Array.isArray(response[0].data)) {
-                    console.log('Load More - Processing Case 2: Array response with first item containing data array');
                     newHotels = response[0].data;
                 }
                 // Case 3: Direct array of hotels
                 else if (Array.isArray(response)) {
-                    console.log('Load More - Processing Case 3: Direct array of hotels');
                     newHotels = response;
                 }
                 // Case 4: Response with data that's a single object or needs flattening
                 else if ('data' in response) {
-                    console.log('Load More - Processing Case 4: Response with data that needs flattening');
                     const dataValue = response.data;
                     newHotels = Array.isArray(dataValue) ? dataValue : [dataValue];
                 }
                 // Case 5: Response is an object with hotel properties
                 else if ('id' in response && 'name' in response) {
-                    console.log('Load More - Processing Case 5: Response is a single hotel object');
                     newHotels = [response as Hotel];
                 }
             }
 
-            console.log('Processed new hotel data:', newHotels);
             if (newHotels.length) {
                 setHotels([...hotels, ...newHotels]);
                 setPage(nextPage);
@@ -332,9 +318,6 @@ export default function HotelSearchSection({
             }
         }
 
-        // Log the selection for  finding bugs
-        console.log('Selected hotel:', hotel);
-        console.log('Form data after selection:', form.getValues('servicesIncluded'));
 
         // Force the form to update
         form.trigger('servicesIncluded.hotel.data');
@@ -362,7 +345,6 @@ export default function HotelSearchSection({
         return hotel.location || 'Address not available';
     };
 
-    console.log(hotels);
     return (
         <div className="w-full">
             <style jsx>{`
