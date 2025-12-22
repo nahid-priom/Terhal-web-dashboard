@@ -158,6 +158,7 @@ export default function InvoiceDetails({
             <InfoField
               label={t("components.table.fields.phoneNumber")}
               value={invoice?.user?.phone}
+              dir="ltr"
             />
             <InfoField
               label={t("components.table.fields.email")}
