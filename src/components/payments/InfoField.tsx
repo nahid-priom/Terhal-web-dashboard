@@ -34,8 +34,8 @@ export default function InfoField({
                 <p className="mb-2 text-sm font-normal text-[#51525C]">
                     {label}
                 </p>
-                <p className={`text-base font-medium capitalize text-[#667085] rtl:font-english-medium`} {...props}>
-                    {toLatinDigits(`${value}`) ?? "-"}
+                <p className={`text-base font-medium capitalize text-[#667085] ${(props.type == 'phone' || props.type == 'email') ? "rtl:font-english-medium" : ""}`} {...props}>
+                    {(props.type == 'phone' || props.type == 'email') ? toLatinDigits(`${value}`) : `${value || '-'}`}
                 </p>
             </div>
 
