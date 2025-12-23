@@ -28,7 +28,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import HotelSection from '@/components/offers/HotelSection';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
-import { toLocalDatetime } from '@/utils/Helpers';
+import { isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useCategories } from '../hooks/categories/useCategories';
@@ -266,6 +266,37 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     },
     [toast, uploadSingle],
   );
+  const originalOfferRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (offer && !originalOfferRef.current) {
+      originalOfferRef.current = {
+        name: offer.name,
+        nameAr: offer.nameAr,
+        price: offer.price,
+        quantity: offer.quantity,
+        status: offer.status,
+        from: offer.from?.id,
+        to: offer.to?.id,
+        startDate: offer.startDate,
+        endDate: offer.endDate,
+        expiredDate: offer.expiredDate,
+        offerType: offer.offerType,
+        roundTrip: offer.roundTrip,
+        category: Array.isArray(offer.category)
+          ? offer.category.map((c: any) => c.id)
+          : [],
+        servicesIncluded: {
+          flights: (offer.servicesIncluded?.flights || []).map((f: any) => f.id),
+          hotel: {
+            data: offer.servicesIncluded?.hotel?.data?.id,
+            room: offer.servicesIncluded?.hotel?.room || [],
+          },
+        },
+      };
+    }
+  }, [offer]);
+
   const selectedCategories = form.watch('category') || [];
   const isUmrahSelected = selectedCategories.some((cat: any) => {
     // case 1: category is full object
@@ -1123,7 +1154,41 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       toast({ variant: 'error', description: 'This offer is sold out' });
       return;
     }
+    const currentData = {
+      name: data.name,
+      nameAr: data.nameAr,
+      price: data.price,
+      quantity: data.quantity,
+      status: data.status,
+      from: data.from,
+      to: data.to,
+      startDate: dateFormatter(data.startDate),
+      endDate: data.endDate ? dateFormatter(data.endDate) : null,
+      expiredDate: data.expiredDate,
+      offerType: data.offerType,
+      roundTrip: data.roundTrip,
+      category: data.category || [],
+      servicesIncluded: {
+        flights: (data.servicesIncluded?.flights || [])
+          .filter((f: any) => f?.id)
+          .map((f: any) => f.id),
+        hotel: {
+          data: data.servicesIncluded?.hotel?.data,
+          room: selectedHotel?.rooms || [],
+        },
+      },
+    };
 
+    const aNormalized = normalizeOfferForCompare(currentData);
+    const bNormalized = normalizeOfferForCompare(originalOfferRef.current);
+
+    if (isEqual(aNormalized, bNormalized)) {
+      toast({
+        variant: 'error',
+        description: locale == 'en' ? 'No changes were made to the data' : 'لم يتم إجراء أي تعديل على البيانات',
+      });
+      return;
+    }
     const { offerType, servicesIncluded } = data;
 
     const start_date = new Date(data.startDate).getTime()

@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/common/button";
@@ -26,6 +26,7 @@ import { useRequest } from "../hooks/requests/useRequest";
 import { useCities } from "../hooks/cities/useCities";
 import { dateFormatterUTC } from "@/utils/date";
 import FlightDetails from "../unauth/common/FlightDetails";
+import { isEqual, normalizeRequestOfferForCompare } from "@/utils/Helpers";
 
 export default function EditResponseForm({
   responseId,
@@ -131,6 +132,33 @@ export default function EditResponseForm({
 
 
 
+  const originalRequestOfferRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (offer && !originalRequestOfferRef.current) {
+      originalRequestOfferRef.current = normalizeRequestOfferForCompare({
+        name: offer.name,
+        description: offer.description,
+        expireDuration: offer.expireDuration,
+        totalPrice: offer.totalPrice,
+        status: offer.status,
+        offerType: offer.offerType,
+        from: offer.from?.id,
+        to: offer.to?.id,
+        startDate: offer.startDate,
+        endDate: offer.endDate,
+        price: offer.price,
+        servicesIncluded: {
+          flights: offer.servicesIncluded?.flights?.map((f: any) => f.id),
+          hotel: {
+            room:
+              offer.servicesIncluded?.hotel?.room ||
+              offer.servicesIncluded?.hotel?.rooms,
+          },
+        },
+      });
+    }
+  }, [offer]);
 
   useEffect(() => {
     if (offer) {
@@ -746,7 +774,19 @@ export default function EditResponseForm({
     if (!validateBeforeSubmit()) {
       return;
     }
+    const currentNormalized = normalizeRequestOfferForCompare(data);
+    const originalNormalized = normalizeRequestOfferForCompare(originalRequestOfferRef.current);
 
+    if (
+      originalRequestOfferRef.current &&
+      isEqual(currentNormalized, originalNormalized)
+    ) {
+      toast({
+        variant: 'error',
+        description: locale == 'en' ? 'No changes were made to the data' : 'لم يتم إجراء أي تعديل على البيانات',
+      });
+      return;
+    }
     setIsSubmitting(true);
 
     try {
