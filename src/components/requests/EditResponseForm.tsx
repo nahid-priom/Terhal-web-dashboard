@@ -319,6 +319,7 @@ export default function EditResponseForm({
     const updatedFlights = existingFlights.map(flight =>
       flight.flightType === flightType
         ? {
+          ...selectedFlight,
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(
@@ -334,12 +335,13 @@ export default function EditResponseForm({
           pieces: (selectedFlight as any)?.pieces || 0,
           carryOnPieces: selectedFlight?.carryOnPieces || 0,
         }
-        : { ...flight, pieces: (selectedFlight as any)?.pieces || 0, },
+        : { ...flight },
     );
 
     // If no previous flight of this type existed, add the new one
     if (!existingFlights.some(f => f.flightType === flightType)) {
       updatedFlights.push({
+        ...selectedFlight,
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(
