@@ -871,6 +871,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       };
     }) || [];
     const flightData = {
+      ...selectedFlight,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
@@ -879,6 +880,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : 0,
     };
     const flighToShow = {
+      ...selectedFlight,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: (selectedFlight?.segments || []).map((segment: any) => ({
@@ -897,9 +899,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       if (departureIndex >= 0 && currentFlights[departureIndex] && currentFlights[departureIndex].id) {
         currentFlights[departureIndex] = { id: currentFlights[departureIndex].id, ...flightData };
-        if (currentFlights[departureIndex].id) {
-          setSelectedDepartureFlight({ id: currentFlights[departureIndex].id, ...flighToShow });
-          await updateFlight(currentFlights[departureIndex].id, flightData);
+        if (currentFlights?.[departureIndex]?.id) {
+          setSelectedDepartureFlight({ id: currentFlights?.[departureIndex]?.id, ...flighToShow });
+          await updateFlight(currentFlights?.[departureIndex]?.id, flightData);
         }
       } else {
         const newFlight = await addFlight(flightData);
@@ -915,9 +917,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       if (returnIndex >= 0 && currentFlights[returnIndex] && currentFlights[returnIndex].id) {
         currentFlights[returnIndex] = { id: currentFlights[returnIndex].id, ...flightData };
-        if (currentFlights[returnIndex].id) {
-          setSelectedReturnFlight({ id: currentFlights[returnIndex].id, ...flighToShow });
-          await updateFlight(currentFlights[returnIndex].id, flightData);
+        if (currentFlights?.[returnIndex]?.id) {
+          setSelectedReturnFlight({ id: currentFlights?.[returnIndex]?.id, ...flighToShow });
+          await updateFlight(currentFlights?.[returnIndex]?.id, flightData);
         }
       } else {
         const newFlight = await addFlight(flightData);

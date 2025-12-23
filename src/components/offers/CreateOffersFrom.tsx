@@ -484,6 +484,7 @@ export default function CreateOfferForm(props: any) {
 
     // Create new flight object
     const newFlight = {
+      ...selectedFlight,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
