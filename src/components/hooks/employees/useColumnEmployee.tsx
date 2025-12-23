@@ -6,6 +6,7 @@ import type { IEmployee } from '@/apis/employees';
 import Link from 'next/link';
 import { Button } from '@/components/common/button';
 import { Edit, Trash } from '@/components/icons';
+import { toLatinDigits } from '@/utils/Helpers';
 
 export default function useEmployeeColumns(
   locale: string,
@@ -27,11 +28,28 @@ export default function useEmployeeColumns(
         {
           accessorKey: 'email',
           header: t('components.table.fields.email'),
+          cell: ({ row: { original } }) => (
+            <span className='rtl:font-english-medium'>{toLatinDigits((original as IEmployee).email)}</span>
+          ),
           enableSorting: false,
         },
         {
           accessorKey: 'phone',
           header: t('components.table.fields.phoneNumber'),
+          cell: ({ row: { original } }) => {
+
+
+            const phoneNumber = toLatinDigits(
+              original?.phone ?? ''
+            );
+
+            return (
+              <span dir="ltr" className="rtl:font-english-medium">
+                {phoneNumber}
+              </span>
+            );
+
+          },
           enableSorting: false,
         },
         {

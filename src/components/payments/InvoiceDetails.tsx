@@ -14,6 +14,8 @@ import { format } from "date-fns";
 import InfoField from "./InfoField";
 import { useExportInvoices } from "../hooks/payments/useExportInvoices";
 import ExportMenu from "./ExportMenu";
+import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import OfferInfoCard from "../offers/OfferInfoCard";
 
 enum PaymentStatus {
   PENDING = "PENDING",
@@ -126,7 +128,7 @@ export default function InvoiceDetails({
   const walletRailKey = normalizeKey(invoice?.walletRail);
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
-
+  const appFee = (invoice?.finalAmount || 0) - (invoice?.amount || 0);
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
@@ -158,6 +160,7 @@ export default function InvoiceDetails({
             <InfoField
               label={t("components.table.fields.phoneNumber")}
               value={invoice?.user?.phone}
+              dir="ltr"
             />
             <InfoField
               label={t("components.table.fields.email")}
@@ -166,12 +169,71 @@ export default function InvoiceDetails({
           </div>
         </div>
 
+        {/* Passport Info */}
+        {invoice?.passports?.length && invoice?.passports?.length > 0 ? (
+          <section className="mb-6 space-y-4">
+            <p className="text-base font-medium">
+              {t("components.table.fields.passportInfo")}
+            </p>
+            <hr />
+
+            {invoice?.passports.map((p, i) => (
+              <div key={i}>
+                <p className="mb-2 font-medium">
+                  {t("components.table.fields.passenger")} {i + 1}
+                </p>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <InfoField
+                    label={t("components.table.fields.fullName")}
+                    value={p.fullName}
+
+                  />
+                  <InfoField
+                    label={t("components.table.fields.birthDate")}
+                    value={
+                      p.birthDate
+                        ? dateWithMonthFormatterLocale(
+                          p.birthDate as unknown as Date,
+                          locale
+                        )
+                        : "-"
+                    }
+                  />
+                  <InfoField
+                    label={t("components.table.fields.passportNumber")}
+                    value={p.passportNumber}
+
+                  />
+                  <InfoField
+                    label={t("components.table.fields.nationality")}
+                    value={typeof p?.nationality === "string" ? p.nationality : locale == 'en' ? p?.nationality?.nationality || "-" : p?.nationality?.nationalityAr || "-"}
+
+                  />
+                  <InfoField
+                    label={t("components.table.fields.expirationDate")}
+                    value={
+                      p.expirationDate
+                        ? dateWithMonthFormatterLocale(
+                          p.expirationDate as unknown as Date,
+                          locale
+                        )
+                        : "-"
+                    }
+
+                  />
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : null}
+
         {/* Payment Info */}
-        <div className="mb-4 space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">
+        <section className="mb-6 space-y-4">
+          <p className="text-base font-medium">
             {t("components.table.fields.paymentInfo")}
           </p>
-          <hr className="bg-[#F2F4F7]" />
+          <hr />
 
           <div className="grid grid-cols-3 gap-4">
             <InfoField
@@ -187,43 +249,50 @@ export default function InvoiceDetails({
                     | "AMEX"
                     | "APPLE_PAY"
                     | "GOOGLE_PAY"}`
-                  )}${isCreditCardRail && !isCreditCardMethod
-                    ? ` (${t("common.walletRail")})`
-                    : ""
+                  )}${isCreditCardRail && !isCreditCardMethod ? " (Wallet)" : ""
                   }`
                   : invoice?.paymentMethod
               }
             />
-
             <InfoField
               label={t("components.table.fields.amount")}
-              value={invoice?.amount}
+              value={invoice?.amount?.toFixed(3)}
             />
-
-            <InfoField
-              label={t("components.table.fields.discountAmount")}
-              value={invoice?.discountAmount || 0}
-            />
-
             <InfoField
               label={t("components.table.fields.finalAmount")}
-              value={invoice?.finalAmount || 0}
+              value={invoice?.finalAmount?.toFixed(3)}
             />
+            {appFee && appFee > 0 ? <InfoField
+              label={t("components.table.fields.appFee")}
+              value={appFee?.toFixed(3)}
+            /> : null}
           </div>
-        </div>
-
+        </section>
         {/* Offer Info */}
-        <div className="mb-4 space-y-4">
-          <p className="text-base font-medium text-[#1A1A1E]">
+        <section className="mb-6 space-y-4">
+          <p className="text-base font-medium">
             {t("pages.offer.offer_info")}
           </p>
-          <hr className="bg-[#F2F4F7]" />
-          <OfferDetails
-            offerId={invoice?.offer?.id ?? ""}
-            locale={locale}
-            page="invoice_details"
-          />
-        </div>
+          <hr />
+          <div className="mt-2 w-full space-y-4">
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.offer_name")}
+                message={invoice?.offer?.name ?? ""}
+              />
+            </div>
+
+            <div className="w-full min-w-[100px] lg:w-1/4">
+              <OfferInfoCard
+                title={t("components.table.fields.offer_name_ar")}
+                message={invoice?.offer?.nameAr ?? ""}
+              />
+            </div>
+          </div>
+          {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
+            {t("components.table.fields.offer_detail")}
+          </button> */}
+        </section>
 
         {/* Transactions */}
         <div className="mb-4 space-y-4">
