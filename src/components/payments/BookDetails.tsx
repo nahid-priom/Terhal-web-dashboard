@@ -277,12 +277,13 @@ export default function BookDetails({
             <InfoField
               label={t("components.table.fields.phoneNumber")}
               value={invoice?.user?.phone}
-
+              dir="ltr"
+              type="phone"
             />
             <InfoField
               label={t("components.table.fields.email")}
               value={invoice?.user?.email}
-
+              type="email"
             />
           </div>
         </section>
