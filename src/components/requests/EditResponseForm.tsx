@@ -15,7 +15,6 @@ import { useOffer } from "@/components/hooks/offers/useOffer";
 import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
 import FlightSection from "@/components/offers/FlightSection";
-import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
 import { formatDateToLocalISOString } from "@/utils/dateUtils";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
@@ -26,6 +25,7 @@ import { Departure, Edit as EditIcon, Return } from "../icons";
 import { useRequest } from "../hooks/requests/useRequest";
 import { useCities } from "../hooks/cities/useCities";
 import { dateFormatterUTC } from "@/utils/date";
+import FlightDetails from "../unauth/common/FlightDetails";
 
 export default function EditResponseForm({
   responseId,
@@ -903,7 +903,7 @@ export default function EditResponseForm({
                       </div>
                       {/* Only render return flight card if roundTrip is true */}
                       {(flight.flightType !== "inbound" || request?.roundTrip) && (
-                        <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
+                        <FlightDetails key={flight.id} t={t} flight={flight} locale={locale} />
                       )}
                     </div>
                   ))}
