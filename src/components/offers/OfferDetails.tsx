@@ -33,6 +33,7 @@ import HotelCard from "@/components/unauth/common/HotelCard";
 import { minsToHoursMinutes } from "@/utils/Helpers";
 import FlightDuration from "./FlightDuration";
 import FlightDetails from "../unauth/common/FlightDetails";
+import Link from "next/link";
 
 
 
@@ -168,10 +169,15 @@ export default function OfferDetails({
           <div> {locale === 'ar' ? (offer?.nameAr ?? offer?.name ?? "") : (offer?.name ?? "")}</div>
           {(page !== 'invoice_details' && page !== 'booking_details') && <div className="flex flex-row flex-wrap items-center justify-center gap-3">
             {(role === "admin" || permissions?.canEditOffers) ? (
-              <Button variant="outline" onClick={handleEditClick}>
-                <Edit />
-                {t("common.buttons.edit")}
-              </Button>
+              <Link href={`/${locale}/panel/offers/${offerId}/edit`} onClick={(e) => {
+                e.preventDefault();
+                handleEditClick()
+              }}>
+                <Button variant="outline" >
+                  <Edit />
+                  {t("common.buttons.edit")}
+                </Button>
+              </Link>
             ) : (
               <Button variant="outline" onClick={handleNoPermissionAction}>
                 <Edit />

@@ -1,5 +1,6 @@
 import useAuthStore from '@/store/authStore';
 import { AppConfig } from './AppConfig';
+import { dateFormatter } from './date';
 
 export const getBaseUrl = () => {
   if (process.env.NEXT_PUBLIC_APP_URL) {
@@ -103,3 +104,97 @@ export  function toLatinDigits(value: string) {
           String.fromCharCode(d.charCodeAt(0) - 0x0660 + 0x30)
           );
         }
+
+export const isEqual = (a: any, b: any) =>{
+  console.log({a,b})
+
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+export const normalizeOfferForCompare = (data: any) => ({
+  name: data.name,
+  nameAr: data.nameAr,
+  offerType: data.offerType,
+  status: data.status,
+  quantity: Number(data.quantity),
+  roundTrip: Boolean(data.roundTrip),
+
+  from: data.from,
+  to: data.to,
+
+  startDate: dateFormatter(
+    data.startDate instanceof Date ? data.startDate : new Date(data.startDate)
+  ),
+  endDate: data.endDate
+    ? dateFormatter(
+        data.endDate instanceof Date ? data.endDate : new Date(data.endDate)
+      )
+    : null,
+
+  expiredDate: dateFormatter(
+    data.expiredDate instanceof Date
+      ? data.expiredDate
+      : new Date(data.expiredDate)
+  ),
+
+  category: [...(data.category || [])].sort(),
+
+  price: {
+    adult: Number(data.price?.adult || 0),
+    children: Number(data.price?.children || 0),
+    infant: Number(data.price?.infant || 0),
+  },
+
+  servicesIncluded: {
+    flights: [...(data.servicesIncluded?.flights || [])]
+      .map((f: any) => (typeof f === 'object' ? f.id : f))
+      .sort(),
+
+    hotel: {
+      room: data.servicesIncluded?.hotel?.room || [],
+    },
+  },
+});
+export const normalizeRequestOfferForCompare = (data: any) => ({
+  name: data.name,
+  description: data.description ?? null,
+  expireDuration: data.expireDuration ?? null,
+  totalPrice: data.totalPrice ?? null,
+
+  status: data.status,
+  offerType: data.offerType,
+
+  from: data.from,
+  to: data.to,
+
+  startDate: data.startDate
+    ? dateFormatter(
+        data.startDate instanceof Date ? data.startDate : new Date(data.startDate)
+      )
+    : null,
+
+  endDate: data.endDate
+    ? dateFormatter(
+        data.endDate instanceof Date ? data.endDate : new Date(data.endDate)
+      )
+    : null,
+
+  price: {
+    adult: Number(data.price?.adult || 0),
+    children: Number(data.price?.children || 0),
+    infant: Number(data.price?.infant || 0),
+  },
+
+  servicesIncluded: {
+    flights: (data.servicesIncluded?.flights || [])
+      .map((f: any) => (typeof f === 'object' ? f.id : f))
+      .filter(Boolean)
+      .sort(),
+
+    hotel: {
+      room:
+        data.servicesIncluded?.hotel?.rooms ||
+        data.servicesIncluded?.hotel?.room ||
+        [],
+    },
+  },
+});
