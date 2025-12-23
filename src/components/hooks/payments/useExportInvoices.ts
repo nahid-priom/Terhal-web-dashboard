@@ -73,3 +73,43 @@ export function useExportInvoices() {
     },
   });
 } 
+
+
+interface DownloadInvoicePdfParams {
+  invoiceId: string; // the invoice id you want to download
+}
+
+export function useDownloadInvoicePdf() {
+  return useMutation({
+    mutationFn: async ({ invoiceId }: DownloadInvoicePdfParams) => {
+      // Call backend endpoint to get PDF
+      const response = await axiosInstance.get(`/invoices/${invoiceId}/receipt/pdf`, {
+        responseType: 'blob', // important to get binary data
+      });
+
+      return response.data;
+    },
+    onSuccess: (data: Blob) => {
+      // Create a blob URL and trigger download
+      const url = window.URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `invoice_${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        variant: 'success',
+        description: 'PDF downloaded successfully',
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'error',
+        description: error?.response?.data?.message || error.message || 'Failed to download PDF',
+      });
+    },
+  });
+}
