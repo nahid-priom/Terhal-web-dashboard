@@ -94,7 +94,8 @@ export const Header: React.FC<HeaderProps> = ({
     <div className={cn(headerVariants({ background, size }), className)} {...props}>
       {type === 'back' && backLink && (
         <div className="cursor-pointer">
-          <button onClick={() => {
+          <Link href={backLink} onClick={(e) => {
+            e.preventDefault()
             checkDataRemoval(backLink)
           }}>
             <div className={locale === 'ar' ? 'rotate-180' : ''} role='button' onClick={() => {
@@ -105,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}>
               <Back />
             </div>
-          </button>
+          </Link>
         </div>
       )}
 
