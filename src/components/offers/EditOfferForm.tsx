@@ -35,6 +35,7 @@ import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
 import { ICity } from '@/apis/cities';
+import FlightDetails from '../unauth/common/FlightDetails';
 
 
 
@@ -1756,7 +1757,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     </div>
                   </div>
 
-                  <AmadeusAirlineCard key={selectedDepartureFlight?.id} data={selectedDepartureFlight} locale={locale} />
+                  <FlightDetails key={selectedDepartureFlight?.id} t={t} flight={selectedDepartureFlight} locale={locale} />
                 </div>}
                 {form.watch('roundTrip') !== false && selectedReturnFlight && <div className="mb-3" key={selectedReturnFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
@@ -1775,7 +1776,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     </div>
                   </div>
 
-                  <AmadeusAirlineCard key={selectedReturnFlight?.id} data={selectedReturnFlight} locale={locale} />
+                  <FlightDetails key={selectedReturnFlight?.id} t={t} flight={selectedReturnFlight} locale={locale} />
                 </div>}
               </div>
 

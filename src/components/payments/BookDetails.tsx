@@ -24,7 +24,7 @@ import { format } from "date-fns";
 import { exportToPDF } from "./exportToPDF";
 import InfoField from "./InfoField";
 import ExportMenu from "./ExportMenu";
-import { useExportInvoices } from "../hooks/payments/useExportInvoices";
+import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useExportInvoices";
 import { IOfferDetail } from "@/apis/offers";
 import OfferInfoCard from "../offers/OfferInfoCard";
 
@@ -132,37 +132,18 @@ export default function BookDetails({
     : ["No passengers"]
 
   /* =========================
-     EXPORT TO PDF
+     DOWNLOAD PDF FROM BACKEND
+  ========================== */
+  const downloadPdfMutation = useDownloadInvoicePdf();
+
+  /* =========================
+     EXPORT TO PDF (client-side)
   ========================== */
   const handleExportToPdf = async () => {
     if (!invoice) return;
-
-    exportToPDF(
-      {
-        booking_id: invoice.invoiceId,
-        customer_name: `${invoice.user?.firstName} ${invoice.user?.lastName}`,
-        phone: invoice.user?.phone,
-        email: invoice.user?.email,
-
-        amount: invoice.amount,
-        discount_amount: invoice.discountAmount,
-        final_amount: invoice.finalAmount,
-
-        payment_method: invoice.upaymentsPaymentMethod,
-        status: invoice.status,
-        created_at: format(new Date(invoice.createdAt), "yyyy-MM-dd hh:mm a"),
-
-        agency_name: invoice.agency?.agencyName,
-        agency_logo: invoice.agency?.avatar?.filePath ?? "-",
-
-        ...((passengersData?.length ?? 0) > 0 && { passengers: passengersData }),
-
-        ...buildOfferDetailsForExport(),
-      },
-      t("components.table.fields.booking_details"),
-      `booking_${invoice.invoiceId}.pdf`
-    );
+    downloadPdfMutation.mutate({ invoiceId: invoice.invoiceId });
   };
+
 
   const exportMutation = useExportInvoices();
   const handleExportToExcel = async () => {
