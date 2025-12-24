@@ -813,6 +813,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   };
 
   const handleFlightSave = async (updatedFlight: any) => {
+
     try {
       await handleFlightSelection(updatedFlight, editingFlightIndex === 0 ? 'departure' : 'inbound');
     } catch (error) {
@@ -912,6 +913,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
       pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : 0,
+      carryOnPieces: selectedFlight?.carryOnPieces || 0,
     };
     const flighToShow = {
       amadeusOffer: selectedFlight?.amadeusOffer || null,
@@ -924,6 +926,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : 'economy',
       luggage: luggageCount,
       pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : 0,
+      carryOnPieces: selectedFlight?.carryOnPieces || 0,
     }
 
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
@@ -963,7 +966,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         }
       }
     }
-
     form.setValue('servicesIncluded.flights', currentFlights);
   }, [form, mapSegments]);
 
@@ -1271,6 +1273,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const hasReturnFlight = servicesIncluded.flights?.some((flight: any) =>
         flight && (flight.flightType === 'inbound' || flight.flightType === 'return')
       );
+
 
       if (data.roundTrip && !hasReturnFlight) {
         toast({
