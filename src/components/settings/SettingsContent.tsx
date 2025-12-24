@@ -32,7 +32,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [paymentMethod, setPaymentMethod] =
         useState<PaymentMethod>('cc');
 
-    const { data: paymentFees } = usePaymentFees(paymentMethod);
+    const { data: paymentFees, isLoading: isPaymentFeesLoading } = usePaymentFees(paymentMethod);
     const updatePaymentFees = useUpdatePaymentFees(paymentMethod);
 
     /* =======================
@@ -162,6 +162,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <SimpleSelectOption
+                    disabled={updateSettings.isPending || isPaymentFeesLoading}
                     label="Payment Method"
                     options={paymentMethodOptions}
                     displayValue={(o) => o.label}
@@ -171,6 +172,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 />
 
                 <SimpleSelectOption
+                    disabled={updateSettings.isPending || isPaymentFeesLoading}
                     label="Fee Type"
                     options={[
                         { value: 'percentage', label: 'Percentage (%)' },
@@ -188,7 +190,8 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                     </label>
                     <input
                         type="number"
-                        className="mt-2 w-full rounded-lg border px-3 py-2"
+                        disabled={updateSettings.isPending || isPaymentFeesLoading}
+                        className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
                         value={feeValue}
                         onChange={(e) =>
                             setFeeValue(Number(e.target.value))
