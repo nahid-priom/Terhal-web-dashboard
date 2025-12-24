@@ -434,18 +434,16 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const filteredHotels = useMemo(() => {
         let list = handleSearch ? allHotels : hotels;
 
-        if (!handleSearch) {
-            // Only filter locally if there's no external search handler
-            return hotels.filter(hotel => {
-                const matchesSearchQuery = searchQuery === '' ||
-                    hotel.name.toLowerCase().includes(searchQuery.toLowerCase());
+        // Search filter (only when no external search handler)
+        if (!handleSearch && searchQuery.trim() !== "") {
+            const query = searchQuery.toLowerCase();
 
-                return matchesSearchQuery;
-            });
+            list = list.filter((hotel) =>
+                hotel.name.toLowerCase().includes(query)
+            );
         }
-        // If using external search, just return all hotels
 
-        //  NEW: Filter by star rating
+        // Star rating filter
         if (selectedStarRating) {
             list = list.filter((hotel) => {
                 const rating = Number(hotel.starRating) || 0;
@@ -453,8 +451,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             });
         }
 
-        return allHotels;
-    }, [hotels, allHotels, searchQuery, handleSearch, isOpen]);
+        return list;
+    }, [hotels, allHotels, searchQuery, handleSearch, selectedStarRating]);
 
     if (!isOpen) {
         return null;

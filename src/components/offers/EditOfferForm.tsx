@@ -1581,7 +1581,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
           </div>
           {/* persons count */}
-          <div className='border-b border-[#E4E7EC] pb-4'>
+          {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') ? <div className='border-b border-[#E4E7EC] pb-4'>
             <div className="my-4 text-base font-medium leading-6 text-[#1A1A1E]">
               Number of persons in the offer
             </div>
@@ -1601,7 +1601,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </div> : null}
 
           {/* package type */}
           <div>
