@@ -453,9 +453,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         return list;
     }, [hotels, allHotels, searchQuery, handleSearch, selectedStarRating]);
 
-    console.log({ hotels })
-    console.log({ filteredHotels })
-    console.log({ allHotels })
     if (!isOpen) {
         return null;
     }
