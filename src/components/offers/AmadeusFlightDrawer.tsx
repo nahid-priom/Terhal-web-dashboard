@@ -166,10 +166,10 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       flight.segments.length > 0 &&
       flight.segments.some((segment: any) => {
         const matchesAirline =
-          airlineCode === 'ALL' || segment.carrierCode === airlineCode;
+          airlineCode === 'ALL' || segment.airline.iataCode === airlineCode;
 
         const matchesHour =
-          hour === 'ALL' || segment.from?.hour === hour;
+          hour === 'ALL' || segment.from.hour === hour;
 
         return matchesAirline && matchesHour;
       })
