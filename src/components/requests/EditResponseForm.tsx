@@ -347,7 +347,7 @@ export default function EditResponseForm({
     const updatedFlights = existingFlights.map(flight =>
       flight.flightType === flightType
         ? {
-          ...selectedFlight,
+          amadeusOffer: selectedFlight?.amadeusOffer || null,
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(
@@ -369,7 +369,7 @@ export default function EditResponseForm({
     // If no previous flight of this type existed, add the new one
     if (!existingFlights.some(f => f.flightType === flightType)) {
       updatedFlights.push({
-        ...selectedFlight,
+        amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(
