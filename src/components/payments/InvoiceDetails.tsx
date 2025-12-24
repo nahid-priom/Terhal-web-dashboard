@@ -81,7 +81,11 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
       .toUpperCase();
   };
 
-  const paymentMethodKey = normalizeKey(invoice?.paymentMethod);
+  const paymentMethodKey =
+    invoice?.upaymentsPaymentMethod != null
+      ? String(invoice.upaymentsPaymentMethod).replace(/\s+/g, "_").toUpperCase()
+      : null;
+
   const walletRailKey = normalizeKey(invoice?.walletRail);
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
