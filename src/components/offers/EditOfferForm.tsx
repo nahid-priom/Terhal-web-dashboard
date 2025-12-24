@@ -903,7 +903,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       };
     }) || [];
     const flightData = {
-      ...selectedFlight,
+      amadeusOffer: selectedFlight?.amadeusOffer || null,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
@@ -912,7 +912,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       pieces: (selectedFlight as any)?.pieces !== undefined ? (selectedFlight as any)?.pieces : 0,
     };
     const flighToShow = {
-      ...selectedFlight,
+      amadeusOffer: selectedFlight?.amadeusOffer || null,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: (selectedFlight?.segments || []).map((segment: any) => ({

@@ -365,7 +365,7 @@ export default function CreateResponse({
     form.setValue(
       `servicesIncluded.flights[${flightType === "departure" ? 0 : 1}]` as any,
       {
-        ...selectedFlight,
+        amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
