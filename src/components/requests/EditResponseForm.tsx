@@ -245,7 +245,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              rooms: currentValues.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.room,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms || (offer?.servicesIncluded?.hotel?.rooms as any || []),
             },
           },
         });
@@ -314,7 +314,9 @@ export default function EditResponseForm({
       waitingToast = toast({
         description: 'Searching flights... This may take up to 5 minutes.',
       });
-      if (editingFlightIndex && editingFlightIndex == 0) { await getFlights(params.toString()); } else {
+      if (flightType === 'departure') {
+        await getFlights(params.toString());
+      } else {
         await getReturnFlights(params.toString())
       }
     } catch (error: any) {
@@ -703,7 +705,7 @@ export default function EditResponseForm({
       });
       return false;
     }
-
+    console.log({ hotelRooms: servicesIncluded.hotel });
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
