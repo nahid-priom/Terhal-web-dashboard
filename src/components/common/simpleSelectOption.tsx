@@ -20,6 +20,7 @@ interface SimpleSelectOptionProps<T> {
     onChange: (value: string, selectedItem: T | undefined) => void;
     placeholder?: string;
     searchable?: boolean;
+    disabled?: boolean;
     searchKey?: keyof T;
     // When true, filters by the stringified result of displayValue(item)
     // This is useful when you want to search across multiple fields
@@ -32,6 +33,7 @@ interface SimpleSelectOptionProps<T> {
 }
 
 const SimpleSelectOption = <T,>({
+    disabled = false,
     label,
     options = [],
     displayValue,
@@ -121,6 +123,7 @@ const SimpleSelectOption = <T,>({
             )}
 
             <Select
+                disabled={disabled}
                 onValueChange={handleValueChange}
                 value={value || ''}
                 onOpenChange={setOpen}
