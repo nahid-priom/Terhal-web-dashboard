@@ -159,22 +159,24 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
      Filters
   =============================== */
   const filteredFlights = useMemo(() => {
-    if (!Array.isArray(flights)) return [];
+    if (!Array.isArray(flights) || flights.length === 0) return [];
 
     return flights.filter(flight =>
+      Array.isArray(flight.segments) &&
+      flight.segments.length > 0 &&
       flight.segments.some((segment: any) => {
         const matchesAirline =
-          airlineCode !== 'ALL'
-            ? segment.airline.iataCode === airlineCode
-            : true;
+          airlineCode === 'ALL' || segment.carrierCode === airlineCode;
+
         const matchesHour =
-          hour !== 'ALL' ? segment.from.hour === hour : true;
+          hour === 'ALL' || segment.from?.hour === hour;
+
         return matchesAirline && matchesHour;
       })
     );
-  }, [flights, airlineCode, hour, flightLoading, isOpen]);
+  }, [flights, airlineCode, hour]);
 
-
+  console.log({ filteredFlights })
 
   const uniqueAirlines = useMemo(() => {
     if (!Array.isArray(flights)) return [];

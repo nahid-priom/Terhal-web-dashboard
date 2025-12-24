@@ -60,6 +60,23 @@ export default function HotelSection({
     const isEditModeRef = useRef<boolean>(false);
 
     const t = useTranslations('translations');
+
+
+    const moveSelectedHotelToTop = (
+        hotels: any[],
+        selectedHotel: any | null
+    ) => {
+        if (!selectedHotel || !selectedHotel.id) return hotels;
+
+        const filtered = hotels.filter(
+            (hotel) => hotel.id !== selectedHotel.id
+        );
+
+        return [selectedHotel, ...filtered];
+    };
+
+
+
     /** Custom handleSearch that accumulates results */
     const handleSearchWithAccumulation = async (
         query?: string,
@@ -93,14 +110,19 @@ export default function HotelSection({
             const existingIds = new Set(accumulatedHotels.current.map(h => h.id));
             const newHotels = result.filter(h => !existingIds.has(h.id));
 
-            accumulatedHotels.current =
+            const merged =
                 page === 1
                     ? [...result]
                     : [...accumulatedHotels.current, ...newHotels];
 
+            const reordered = moveSelectedHotelToTop(merged, selectedHotel);
+
+            accumulatedHotels.current = reordered;
+
             if (!skipStateUpdate) {
-                setLocalHotels(accumulatedHotels.current);
+                setLocalHotels(reordered);
             }
+
         }
         // setLocalHotels(result)
         return result;
@@ -174,10 +196,25 @@ export default function HotelSection({
     /** Initialize hotels when prop changes */
     useEffect(() => {
         if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
-            accumulatedHotels.current = hotels;
-            setLocalHotels(hotels);
+            const updatedList = moveSelectedHotelToTop(hotels, selectedHotel);
+
+            accumulatedHotels.current = updatedList;
+            setLocalHotels(updatedList);
         }
-    }, [hotels]);
+    }, [hotels, selectedHotel]);
+    useEffect(() => {
+        if (!selectedHotel) return;
+
+        setLocalHotels((prev) =>
+            moveSelectedHotelToTop(prev, selectedHotel)
+        );
+
+        accumulatedHotels.current = moveSelectedHotelToTop(
+            accumulatedHotels.current,
+            selectedHotel
+        );
+    }, [selectedHotel]);
+
 
     return (
         <div>
