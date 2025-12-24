@@ -28,13 +28,14 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import HotelSection from '@/components/offers/HotelSection';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
-import { toLocalDatetime } from '@/utils/Helpers';
+import { isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useCategories } from '../hooks/categories/useCategories';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Departure, Edit, Return } from '../icons';
 import { ICity } from '@/apis/cities';
+import FlightDetails from '../unauth/common/FlightDetails';
 
 
 
@@ -265,6 +266,37 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     },
     [toast, uploadSingle],
   );
+  const originalOfferRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (offer && !originalOfferRef.current) {
+      originalOfferRef.current = {
+        name: offer.name,
+        nameAr: offer.nameAr,
+        price: offer.price,
+        quantity: offer.quantity,
+        status: offer.status,
+        from: offer.from?.id,
+        to: offer.to?.id,
+        startDate: offer.startDate,
+        endDate: offer.endDate,
+        expiredDate: offer.expiredDate,
+        offerType: offer.offerType,
+        roundTrip: offer.roundTrip,
+        category: Array.isArray(offer.category)
+          ? offer.category.map((c: any) => c.id)
+          : [],
+        servicesIncluded: {
+          flights: (offer.servicesIncluded?.flights || []).map((f: any) => f.id),
+          hotel: {
+            data: offer.servicesIncluded?.hotel?.data?.id,
+            room: offer.servicesIncluded?.hotel?.room || [],
+          },
+        },
+      };
+    }
+  }, [offer]);
+
   const selectedCategories = form.watch('category') || [];
   const isUmrahSelected = selectedCategories.some((cat: any) => {
     // case 1: category is full object
@@ -1122,7 +1154,41 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       toast({ variant: 'error', description: 'This offer is sold out' });
       return;
     }
+    const currentData = {
+      name: data.name,
+      nameAr: data.nameAr,
+      price: data.price,
+      quantity: data.quantity,
+      status: data.status,
+      from: data.from,
+      to: data.to,
+      startDate: dateFormatter(data.startDate),
+      endDate: data.endDate ? dateFormatter(data.endDate) : null,
+      expiredDate: data.expiredDate,
+      offerType: data.offerType,
+      roundTrip: data.roundTrip,
+      category: data.category || [],
+      servicesIncluded: {
+        flights: (data.servicesIncluded?.flights || [])
+          .filter((f: any) => f?.id)
+          .map((f: any) => f.id),
+        hotel: {
+          data: data.servicesIncluded?.hotel?.data,
+          room: selectedHotel?.rooms || [],
+        },
+      },
+    };
 
+    const aNormalized = normalizeOfferForCompare(currentData);
+    const bNormalized = normalizeOfferForCompare(originalOfferRef.current);
+
+    if (isEqual(aNormalized, bNormalized)) {
+      toast({
+        variant: 'error',
+        description: locale == 'en' ? 'No changes were made to the data' : 'لم يتم إجراء أي تعديل على البيانات',
+      });
+      return;
+    }
     const { offerType, servicesIncluded } = data;
 
     const start_date = new Date(data.startDate).getTime()
@@ -1515,7 +1581,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
           </div>
           {/* persons count */}
-          <div className='border-b border-[#E4E7EC] pb-4'>
+          {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') ? <div className='border-b border-[#E4E7EC] pb-4'>
             <div className="my-4 text-base font-medium leading-6 text-[#1A1A1E]">
               Number of persons in the offer
             </div>
@@ -1535,7 +1601,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </div> : null}
 
           {/* package type */}
           <div>
@@ -1758,7 +1824,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     </div>
                   </div>
 
-                  <AmadeusAirlineCard key={selectedDepartureFlight?.id} data={selectedDepartureFlight} locale={locale} />
+                  <FlightDetails key={selectedDepartureFlight?.id} t={t} flight={selectedDepartureFlight} locale={locale} />
                 </div>}
                 {form.watch('roundTrip') !== false && selectedReturnFlight && <div className="mb-3" key={selectedReturnFlight?.id}>
                   <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-[#F9FAFB] p-3">
@@ -1777,7 +1843,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     </div>
                   </div>
 
-                  <AmadeusAirlineCard key={selectedReturnFlight?.id} data={selectedReturnFlight} locale={locale} />
+                  <FlightDetails key={selectedReturnFlight?.id} t={t} flight={selectedReturnFlight} locale={locale} />
                 </div>}
               </div>
 

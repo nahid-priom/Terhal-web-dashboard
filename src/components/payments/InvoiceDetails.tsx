@@ -1,21 +1,18 @@
 "use client";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
-
 import { useInvoice } from "@/components/hooks/payments/useInvoice";
 import { useTransactions } from "@/components/hooks/payments/useTransactions";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
-
 import { Button } from "../common/button";
 import OfferDetails from "../offers/OfferDetails";
 import { exportToPDF } from "./exportToPDF";
 import { format } from "date-fns";
-
 import InfoField from "./InfoField";
-import { useExportInvoices } from "../hooks/payments/useExportInvoices";
+import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useExportInvoices";
 import ExportMenu from "./ExportMenu";
-import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import OfferInfoCard from "../offers/OfferInfoCard";
+import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 
 enum PaymentStatus {
   PENDING = "PENDING",
@@ -28,93 +25,53 @@ enum PaymentStatus {
 const getStatusStyles = (status?: string) => {
   switch (status) {
     case PaymentStatus.PENDING:
-      return {
-        bg: "bg-yellow-100",
-        text: "text-yellow-800",
-        border: "border-yellow-400",
-      };
+      return { bg: "bg-yellow-100", text: "text-yellow-800", border: "border-yellow-400" };
     case PaymentStatus.PAID:
-      return {
-        bg: "bg-green-100",
-        text: "text-green-800",
-        border: "border-green-400",
-      };
+      return { bg: "bg-green-100", text: "text-green-800", border: "border-green-400" };
     case PaymentStatus.CANCELLED:
-      return {
-        bg: "bg-red-100",
-        text: "text-red-800",
-        border: "border-red-400",
-      };
+      return { bg: "bg-red-100", text: "text-red-800", border: "border-red-400" };
     case PaymentStatus.REFUNDED:
-      return {
-        bg: "bg-blue-100",
-        text: "text-blue-800",
-        border: "border-blue-400",
-      };
+      return { bg: "bg-blue-100", text: "text-blue-800", border: "border-blue-400" };
     case PaymentStatus.SUCCESS:
-      return {
-        bg: "bg-green-100",
-        text: "text-green-800",
-        border: "border-green-400",
-      };
+      return { bg: "bg-green-100", text: "text-green-800", border: "border-green-400" };
     default:
-      return {
-        bg: "bg-gray-100",
-        text: "text-gray-800",
-        border: "border-gray-400",
-      };
+      return { bg: "bg-gray-100", text: "text-gray-800", border: "border-gray-400" };
   }
 };
 
-export default function InvoiceDetails({
-  invoiceId,
-  locale,
-}: {
-  invoiceId: string;
-  locale: string;
-}) {
+export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: string; locale: string }) {
   const t = useTranslations("translations");
   const { data: invoice } = useInvoice(invoiceId);
   const { data: transactions } = useTransactions(invoiceId);
   const [viewerSrc, setViewerSrc] = useState<string | null>(null);
-
+  /* =========================
+      DOWNLOAD PDF FROM BACKEND
+   ========================== */
+  const downloadPdfMutation = useDownloadInvoicePdf();
 
   /* =========================
-     EXPORT TO PDF
+     EXPORT TO PDF (client-side)
   ========================== */
   const handleExportToPdf = async () => {
     if (!invoice) return;
-
-    exportToPDF({
-      invoice_id: invoice.invoiceId,
-      customer_name: `${invoice.user?.firstName} ${invoice.user?.lastName}`,
-      amount: invoice.amount,
-      discount_amount: invoice.discountAmount,
-      final_amount: invoice.finalAmount,
-      paymentMethod: invoice.paymentMethod,
-      currency: "KWD",
-      status: invoice.status,
-      created_at: format(new Date(invoice.createdAt), "yyyy-MM-dd hh:mm a"),
-      offer_name: invoice.offer?.name,
-      agency_name: invoice.agency?.agencyName,
-      transactions:
-        transactions && transactions.length > 0
-          ? transactions
-            .map(
-              (trx, index) =>
-                `#${index + 1} | ID: ${trx.gatewayTransactionId} | Amount: ${trx.invoice?.finalAmount} | Status: ${trx.status}`
-            )
-            .join("\n")
-          : "No transactions",
-    });
+    downloadPdfMutation.mutate({ invoiceId: invoice.invoiceId });
   };
+
+  /* =========================
+     EXPORT TO EXCEL
+  ========================== */
   const exportMutation = useExportInvoices();
-  const handleExportToExcel = async () => {
+  const handleExportToExcel = () => {
     exportMutation.mutate({
       invoiceId: invoice?.invoiceId,
     });
+  };
 
-  }
+
+
+  /* =========================
+     UTILS
+  ========================== */
   const normalizeKey = (value: unknown) => {
     if (value == null) return null;
     return String(value)
@@ -129,6 +86,7 @@ export default function InvoiceDetails({
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
   const appFee = (invoice?.finalAmount || 0) - (invoice?.amount || 0);
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
@@ -161,13 +119,16 @@ export default function InvoiceDetails({
               label={t("components.table.fields.phoneNumber")}
               value={invoice?.user?.phone}
               dir="ltr"
+              type="phone"
             />
             <InfoField
               label={t("components.table.fields.email")}
               value={invoice?.user?.email}
+              type="email"
             />
           </div>
         </div>
+
 
         {/* Passport Info */}
         {invoice?.passports?.length && invoice?.passports?.length > 0 ? (
@@ -268,6 +229,7 @@ export default function InvoiceDetails({
             /> : null}
           </div>
         </section>
+
         {/* Offer Info */}
         <section className="mb-6 space-y-4">
           <p className="text-base font-medium">
@@ -290,8 +252,8 @@ export default function InvoiceDetails({
             </div>
           </div>
           {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
-            {t("components.table.fields.offer_detail")}
-          </button> */}
+                   {t("components.table.fields.offer_detail")}
+                 </button> */}
         </section>
 
         {/* Transactions */}
