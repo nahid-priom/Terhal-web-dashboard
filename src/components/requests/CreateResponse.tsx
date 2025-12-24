@@ -422,7 +422,7 @@ export default function CreateResponse({
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to seconds.',
+        description: 'Searching flights... This may take up to few seconds.',
       });
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
