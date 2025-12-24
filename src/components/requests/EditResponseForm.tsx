@@ -498,6 +498,7 @@ export default function EditResponseForm({
 
         // Update only the departure flight
         const flightData = {
+          ...updatedFlight,
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
