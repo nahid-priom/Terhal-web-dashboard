@@ -70,6 +70,7 @@ export function useFlights() {
 
       const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
+      console.log({extractedFlights})
       setReturnFlights(extractedFlights);
     }
     catch (error) {
