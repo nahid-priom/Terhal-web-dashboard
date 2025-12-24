@@ -286,13 +286,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         category: Array.isArray(offer.category)
           ? offer.category.map((c: any) => c.id)
           : [],
-        servicesIncluded: {
-          flights: (offer.servicesIncluded?.flights || []).map((f: any) => f.id),
-          hotel: {
-            data: offer.servicesIncluded?.hotel?.data?.id,
-            room: offer.servicesIncluded?.hotel?.room || [],
-          },
-        },
+
       };
     }
   }, [offer]);
@@ -722,6 +716,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     setIsFlightModalOpen(true);
 
     const currentFlights = form.getValues('servicesIncluded.flights') || [];
+
     if (currentFlights[index]) {
       const luggage = currentFlights[index]?.segments?.[0]?.luggageKG ?? 0;
 
@@ -779,25 +774,32 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
     }
 
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     let params: any = {
-      originLocationCode: from || '',
+      originLocationCode: from,
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
-      adults: adults.toString(),
+      adults: adults?.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
-    if (flightType === 'inbound') {
+    if (flightType === "inbound") {
       params = {
         originLocationCode: to,
         destinationLocationCode: from,
         departureDate: formatDateToLocalISOString(endDate instanceof Date ? endDate : new Date(endDate || '')),
-        adults: adults.toString(),
+        adults: adults?.toString(),
+        ...(flight_route_type && { flightTransit: flight_route_type })
       };
     }
-
     //console.log('Calling Amadeus API with params:', params);
     try {
-      await getFlights(new URLSearchParams(params).toString());
+
+      if (flightType === 'departure') {
+        await getFlights(new URLSearchParams(params).toString());
+      } else {
+        await getReturnFlights(new URLSearchParams(params).toString())
+      }
     } catch (error: any) {
       console.error('Error fetching flights:', error);
       const errorMessage = error?.message?.includes('timeout')
@@ -965,101 +967,110 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     form.setValue('servicesIncluded.flights', currentFlights);
   }, [form, mapSegments]);
 
-  const departureAmadeusSearch = useCallback(async () => {
-    const from = form.getValues('fromCode');
-    const to = form.getValues('toCode');
-    const startDate = form.getValues('startDate');
-    const offerType = form.getValues('offerType');
-    const adults = 1;
+  const departureAmadeusSearch = async () => {
+    await amadeusSearch("departure");
+  };
 
-    // For hotel-only offers, we don't need fromCode
-    if (offerType === 'hotelOnly') {
-      if (!to || !startDate) {
-        toast({
-          variant: 'error',
-          description: t('validationMessages.please_fill_all_fields'),
-        });
-        return;
-      }
-    } else {
-      if (!from || !to || !startDate) {
-        toast({
-          variant: 'error',
-          description: t('validationMessages.please_fill_all_fields'),
-        });
-        return;
-      }
-    }
-    const flight_route_type = sessionStorage.getItem('flight_route_type')
-    const params = {
-      originLocationCode: from || '',
-      destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
-      adults: adults.toString(),
-      ...(flight_route_type && { flightTransit: flight_route_type })
-    };
+  const returnAmadeusSearch = async () => {
+    await amadeusSearch("inbound");
+  };
+  // const departureAmadeusSearch = useCallback(async () => {
+  //   const from = form.getValues('fromCode');
+  //   const to = form.getValues('toCode');
+  //   const startDate = form.getValues('startDate');
+  //   const offerType = form.getValues('offerType');
+  //   const adults = 1;
 
-    let waitingToast: { dismiss: () => void } | null = null;
-    try {
-      waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
-      });
-      await getFlights(new URLSearchParams(params).toString());
-      waitingToast?.dismiss();
-      toast({
-        variant: 'success',
-        description: 'flight fetched successfully',
-      });
-    }
-    catch (error) {
-      console.error('Error fetching flights:', error);
-      waitingToast?.dismiss();
-      toast({
-        variant: 'error',
-        description: 'error fetching data',
-      });
-    }
-  }, []);
+  //   // For hotel-only offers, we don't need fromCode
+  //   if (offerType === 'hotelOnly') {
+  //     if (!to || !startDate) {
+  //       toast({
+  //         variant: 'error',
+  //         description: t('validationMessages.please_fill_all_fields'),
+  //       });
+  //       return;
+  //     }
+  //   } else {
+  //     if (!from || !to || !startDate) {
+  //       toast({
+  //         variant: 'error',
+  //         description: t('validationMessages.please_fill_all_fields'),
+  //       });
+  //       return;
+  //     }
+  //   }
+  //   const flight_route_type = sessionStorage.getItem('flight_route_type')
+  //   const params = {
+  //     originLocationCode: from || '',
+  //     destinationLocationCode: to,
+  //     departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
+  //     adults: adults.toString(),
+  //     ...(flight_route_type && { flightTransit: flight_route_type })
+  //   };
 
-  const returnAmadeusSearch = useCallback(async () => {
-    const from = form.getValues('toCode');
-    const to = form.getValues('fromCode');
-    const startDate = form.getValues('endDate');
-    const adults = 1;
+  //   let waitingToast: { dismiss: () => void } | null = null;
+  //   try {
+  //     waitingToast = toast({
+  //       description: 'Searching flights... This may take up to few seconds.',
+  //     });
+  //     await getFlights(new URLSearchParams(params).toString());
+  //     waitingToast?.dismiss();
+  //     toast({
+  //       variant: 'success',
+  //       description: 'flight fetched successfully',
+  //     });
+  //   }
+  //   catch (error) {
+  //     console.error('Error fetching flights:', error);
+  //     waitingToast?.dismiss();
+  //     toast({
+  //       variant: 'error',
+  //       description: 'error fetching data',
+  //     });
+  //   }
+  // }, []);
 
-    if (!from || !to || !startDate) {
-      toast({
-        variant: 'error',
-        description: t('validationMessages.please_fill_all_fields'),
-      });
-      return;
-    }
-    const flight_route_type = sessionStorage.getItem('flight_route_type')
-    const params = {
-      originLocationCode: from,
-      destinationLocationCode: to,
-      departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
-      adults: adults.toString(),
-      ...(flight_route_type && { flightTransit: flight_route_type })
-    };
+  // const returnAmadeusSearch = useCallback(async () => {
 
-    let waitingToast: { dismiss: () => void } | null = null;
-    try {
-      waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
-      });
-      await getReturnFlights(new URLSearchParams(params).toString());
-      waitingToast?.dismiss();
-    }
-    catch (error) {
-      console.error('Error fetching flights:', error);
-      waitingToast?.dismiss();
-      toast({
-        variant: 'error',
-        description: 'error fetching data',
-      });
-    }
-  }, []);
+  //   const from = form.getValues('toCode');
+  //   const to = form.getValues('fromCode');
+  //   const startDate = form.getValues('endDate');
+  //   const adults = 1;
+
+  //   if (!from || !to || !startDate) {
+  //     toast({
+  //       variant: 'error',
+  //       description: t('validationMessages.please_fill_all_fields'),
+  //     });
+  //     return;
+  //   }
+  //   const flight_route_type = sessionStorage.getItem('flight_route_type')
+  //   const params = {
+  //     originLocationCode: from,
+  //     destinationLocationCode: to,
+  //     departureDate: formatDateToLocalISOString(startDate instanceof Date ? startDate : new Date(startDate)),
+  //     adults: adults.toString(),
+  //     ...(flight_route_type && { flightTransit: flight_route_type })
+  //   };
+
+  //   let waitingToast: { dismiss: () => void } | null = null;
+  //   try {
+  //     waitingToast = toast({
+  //       description: 'Searching flights... This may take up to few seconds.',
+  //     });
+  //     await getReturnFlights(new URLSearchParams(params).toString());
+  //     waitingToast?.dismiss();
+  //     console.log({ amadeusReturnFlights })
+  //   }
+  //   catch (error) {
+  //     console.error('Error fetching flights:', error);
+  //     waitingToast?.dismiss();
+  //     toast({
+  //       variant: 'error',
+  //       description: 'error fetching data',
+  //     });
+  //   }
+  // }, []);
 
   const previousHotelValuesRef = useRef({
     toCode: offer?.to?.code || '',
@@ -1168,27 +1179,55 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       offerType: data.offerType,
       roundTrip: data.roundTrip,
       category: data.category || [],
-      servicesIncluded: {
-        flights: (data.servicesIncluded?.flights || [])
-          .filter((f: any) => f?.id)
-          .map((f: any) => f.id),
-        hotel: {
-          data: data.servicesIncluded?.hotel?.data,
-          room: selectedHotel?.rooms || [],
-        },
-      },
+    };
+    const currentFlightsIds = (data.servicesIncluded?.flights || [])
+      .filter((f: any) => f?.id)
+      .map((f: any) => f.id)
+      .sort();
+
+    const originalFlightsIds = (originalOfferRef.current?.servicesIncluded?.flights || [])
+      .filter((f: any) => f?.id)
+      .map((f: any) => f.id)
+      .sort();
+
+    const flightsChanged = !isEqual(currentFlightsIds, originalFlightsIds);
+    const currentHotel = {
+      data: data.servicesIncluded?.hotel?.data,
+      room: selectedHotel?.rooms || [],
     };
 
-    const aNormalized = normalizeOfferForCompare(currentData);
-    const bNormalized = normalizeOfferForCompare(originalOfferRef.current);
+    const originalHotel = {
+      data: originalOfferRef.current?.servicesIncluded?.hotel?.data,
+      room:
+        originalOfferRef.current?.servicesIncluded?.hotel?.room ||
+        originalOfferRef.current?.servicesIncluded?.hotel?.rooms ||
+        [],
+    };
 
-    if (isEqual(aNormalized, bNormalized)) {
+    const hotelChanged = !isEqual(currentHotel, originalHotel);
+
+    const aNormalized = normalizeOfferForCompare({
+      ...currentData,
+      servicesIncluded: undefined,
+    });
+
+    const bNormalized = normalizeOfferForCompare({
+      ...originalOfferRef.current,
+      servicesIncluded: undefined,
+    });
+
+    const mainDataChanged = !isEqual(aNormalized, bNormalized);
+    if (!mainDataChanged && !flightsChanged && !hotelChanged) {
       toast({
         variant: 'error',
-        description: locale == 'en' ? 'No changes were made to the data' : 'لم يتم إجراء أي تعديل على البيانات',
+        description:
+          locale === 'en'
+            ? 'No changes were made to the data'
+            : 'لم يتم إجراء أي تعديل على البيانات',
       });
       return;
     }
+
     const { offerType, servicesIncluded } = data;
 
     const start_date = new Date(data.startDate).getTime()
