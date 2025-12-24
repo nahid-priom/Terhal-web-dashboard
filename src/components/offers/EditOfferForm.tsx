@@ -966,7 +966,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         }
       }
     }
-    console.log({ currentFlights })
     form.setValue('servicesIncluded.flights', currentFlights);
   }, [form, mapSegments]);
 
