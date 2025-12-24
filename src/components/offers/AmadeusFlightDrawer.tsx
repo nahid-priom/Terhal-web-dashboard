@@ -174,9 +174,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
         return matchesAirline && matchesHour;
       })
     );
-  }, [flights, airlineCode, hour]);
+  }, [flights, airlineCode, hour, isOpen]);
 
-
+  console.log({ flights })
 
   const uniqueAirlines = useMemo(() => {
     if (!Array.isArray(flights)) return [];

@@ -99,7 +99,7 @@ export function useDownloadInvoicePdf() {
 
       const link = document.createElement('a');
       link.href = url;
-      link.download = `invoice-${invoiceId}.pdf`; // ✅ required format
+      link.download = `invoice-${invoiceId}.pdf`; // required format
       document.body.appendChild(link);
       link.click();
 
