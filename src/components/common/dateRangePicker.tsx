@@ -27,23 +27,35 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   onChange,
 }) => {
   const today = startOfDay(new Date());
-  const year = today.getFullYear();
-  const startDate = startOfMonth(new Date(year, selectedMonth - 1));
+  const currentYear = today.getFullYear();
+
+  // Infer correct year based on selected month
+  let inferredYear = currentYear;
+  const tentativeStartDate = startOfMonth(
+    new Date(currentYear, selectedMonth - 1)
+  );
+
+  if (tentativeStartDate < today) {
+    inferredYear = currentYear + 1;
+  }
+
+  const startDate = startOfMonth(new Date(inferredYear, selectedMonth - 1));
   const nextMonthStart = startOfMonth(
-    addMonths(new Date(year, selectedMonth - 1), 1)
+    addMonths(new Date(inferredYear, selectedMonth - 1), 1)
   );
 
   // Calculate minDate based on selected month
   const minDate =
-    selectedMonth === today.getMonth() + 1
-      ? today // If current month, disable days before today
-      : selectedMonth < today.getMonth() + 1
-        ? startDate // For past months, use start of selected month
-        : startOfMonth(new Date(year, selectedMonth - 1)); // For future months, disable previous months
+    selectedMonth === today.getMonth() + 1 && inferredYear === currentYear
+      ? today
+      : startDate;
 
   // If selected month is current month, ensure startDate is not before today
   const initialStartDate =
-    selectedMonth === today.getMonth() + 1 ? today : startDate;
+    selectedMonth === today.getMonth() + 1 && inferredYear === currentYear
+      ? today
+      : startDate;
+
 
   let tempEndDate = addDays(initialStartDate, duration - 1);
 
@@ -114,22 +126,26 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         maxDate={nextMonthStart} // Show next month in the view
         showMonthAndYearPickers={false} // Disable month/year pickers to prevent going to previous months
         disabledDay={(date) => {
-          const dateMonth = getMonth(date) + 1; // Convert to 1-based month
+          const dateMonth = getMonth(date) + 1;
+          const dateYear = date.getFullYear();
           const startOfDate = startOfDay(date);
 
-          // For current month
-          if (selectedMonth === today.getMonth() + 1) {
-            // Only disable dates before today
+          // Current month & current year
+          if (
+            selectedMonth === today.getMonth() + 1 &&
+            inferredYear === currentYear
+          ) {
             return isBefore(startOfDate, today);
           }
 
-          // For other months (including next month)
-          if (dateMonth !== selectedMonth) {
-            return true; // Disable dates from other months
+          // Disable other months or wrong year
+          if (dateMonth !== selectedMonth || dateYear !== inferredYear) {
+            return true;
           }
 
-          return false; // Enable dates from the selected month
+          return false;
         }}
+
       />
     </div>
   );

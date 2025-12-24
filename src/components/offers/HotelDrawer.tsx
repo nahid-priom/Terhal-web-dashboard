@@ -430,26 +430,43 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             handleSearch && handleSearch("", 1, selectedStarRating)
         }
     }, [searchQuery])
+
+
+    const STAR_RATING_MAP: Record<string, number> = {
+        ONE: 1,
+        TWO: 2,
+        THREE: 3,
+        FOUR: 4,
+        FIVE: 5,
+    };
+
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
-        let list = handleSearch ? allHotels : hotels;
+        let list =
+            handleSearch && allHotels.length > 0
+                ? allHotels
+                : hotels;
 
-        // Search filter (only when no external search handler)
-        if (!handleSearch && searchQuery.trim() !== "") {
+        if (!handleSearch && searchQuery.trim()) {
             const query = searchQuery.toLowerCase();
-
             list = list.filter((hotel) =>
-                hotel.name.toLowerCase().includes(query)
+                hotel.name?.toLowerCase().includes(query)
             );
         }
 
-        // Star rating filter
-        if (selectedStarRating) {
+        if (selectedStarRating != null) {
+            const selected = Number(selectedStarRating);
+
             list = list.filter((hotel) => {
-                const rating = Number(hotel.starRating) || 0;
-                return rating === selectedStarRating;
+                const rating =
+                    STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
+
+                return rating === selected;
             });
         }
+
+
+
 
         return list;
     }, [hotels, allHotels, searchQuery, handleSearch, selectedStarRating]);

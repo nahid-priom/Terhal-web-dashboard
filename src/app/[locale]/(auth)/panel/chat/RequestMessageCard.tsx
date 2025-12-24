@@ -31,10 +31,7 @@ export function RequestMessageCard({
                 <b>Route:</b>{" "}
                 {request.from?.label ?? ""} → {request.to?.label ?? ""}
             </div>
-            <div>
-                <b>Trip:</b>{" "}
-                {request.roundTrip ? "Round Trip" : "One Way"}
-            </div>
+
 
             <div>
                 <b>Travelers:</b>{" "}
