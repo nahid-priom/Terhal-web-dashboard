@@ -207,56 +207,56 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
                 </div>
               ),
             },
-            {
-              accessorKey: "status",
-              header: t("components.table.fields.visibility"),
-              cell: ({ row }: { row: any }) =>
-                row.original.status === "soldOut" ? (
-                  <span className="text-sm font-medium text-red-600">
-                    {t("components.table.fields.soldOut")}
-                  </span>
-                ) : (
-                  <Switch
-                    checked={row.original.status === "active"}
-                    onCheckedChange={async () => {
-                      if (row.original.status === "soldOut") {
-                        const { toast } = await import(
-                          "@/components/hooks/common/use-toast"
-                        );
-                        toast({
-                          variant: "error",
-                          description: "This offer is sold out",
-                        });
-                        return;
-                      }
-                      try {
-                        const newStatus =
-                          row.original.status === "active"
-                            ? "deactive"
-                            : "active";
+            // {
+            //   accessorKey: "status",
+            //   header: t("components.table.fields.visibility"),
+            //   cell: ({ row }: { row: any }) =>
+            //     row.original.status === "soldOut" ? (
+            //       <span className="text-sm font-medium text-red-600">
+            //         {t("components.table.fields.soldOut")}
+            //       </span>
+            //     ) : (
+            //       <Switch
+            //         checked={row.original.status === "active"}
+            //         onCheckedChange={async () => {
+            //           if (row.original.status === "soldOut") {
+            //             const { toast } = await import(
+            //               "@/components/hooks/common/use-toast"
+            //             );
+            //             toast({
+            //               variant: "error",
+            //               description: "This offer is sold out",
+            //             });
+            //             return;
+            //           }
+            //           try {
+            //             const newStatus =
+            //               row.original.status === "active"
+            //                 ? "deactive"
+            //                 : "active";
 
-                        setUpdatingOfferId(row.original.id);
+            //             setUpdatingOfferId(row.original.id);
 
-                        await updateOffer.mutateAsync({
-                          id: row.original.id,
-                          data: { status: newStatus },
-                        });
+            //             await updateOffer.mutateAsync({
+            //               id: row.original.id,
+            //               data: { status: newStatus },
+            //             });
 
-                        refetch();
-                      } catch (error: any) {
-                        console.error(
-                          "Error updating offer status:",
-                          error
-                        );
-                      } finally {
-                        setUpdatingOfferId(null);
-                      }
-                    }}
-                    disabled={updatingOfferId === row.original.id}
-                  />
-                ),
-              enableSorting: false,
-            },
+            //             refetch();
+            //           } catch (error: any) {
+            //             console.error(
+            //               "Error updating offer status:",
+            //               error
+            //             );
+            //           } finally {
+            //             setUpdatingOfferId(null);
+            //           }
+            //         }}
+            //         disabled={updatingOfferId === row.original.id}
+            //       />
+            //     ),
+            //   enableSorting: false,
+            // },
           ]
           : []),
         {
