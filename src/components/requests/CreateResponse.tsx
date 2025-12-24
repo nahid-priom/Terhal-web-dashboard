@@ -509,12 +509,26 @@ export default function CreateResponse({
   useEffect(() => {
     if (isReady && request) {
       const today = new Date();
-      const year = today.getFullYear();
-      const startDate = new Date(year, request.month - 1);
+      const currentYear = today.getFullYear();
 
-      // If current month, use today as start date, otherwise use first available date of selected month
+      // افترض السنة الحالية مبدئيًا
+      let year = currentYear;
+
+      // تاريخ مبدئي من الشهر فقط
+      let startDate = new Date(year, request.month - 1, 1);
+
+      // لو التاريخ ده في الماضي → السنة الجاية
+      if (startDate < today) {
+        year = currentYear + 1;
+        startDate = new Date(year, request.month - 1, 1);
+      }
+
+      // لو نفس الشهر والسنة الحالية، ابدأ من النهارده
       const initialStartDate =
-        request.month === today.getMonth() + 1 ? today : startDate;
+        request.month === today.getMonth() + 1 && year === currentYear
+          ? today
+          : startDate;
+
       const initialEndDate = new Date(initialStartDate);
       initialEndDate.setDate(
         initialStartDate.getDate() + request.durationInDays - 1
