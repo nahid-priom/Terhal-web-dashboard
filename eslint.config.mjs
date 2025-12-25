@@ -5,51 +5,65 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import tailwind from 'eslint-plugin-tailwindcss';
 
 export default antfu(
-	{
-		react: true,
-		typescript: true,
+  {
+    files: ['**/*.{js,jsx,ts,tsx}'],
 
-		lessOpinionated: true,
-		isInEditor: false,
+    react: true,
+    typescript: true,
 
-		stylistic: false,
+    lessOpinionated: true,
+    isInEditor: false,
+    stylistic: false,
 
-		formatters: {
-			css: true,
-		},
+    formatters: {
+      css: true,
+    },
 
-		ignores: ["migrations/**/*", "next-env.d.ts"],
-	},
-	...tailwind.configs["flat/recommended"],
-	jsxA11y.flatConfigs.recommended,
-	{
-		plugins: {
-			"@next/next": nextPlugin,
-		},
-		rules: {
-			...nextPlugin.configs.recommended.rules,
-			...nextPlugin.configs["core-web-vitals"].rules,
-		},
-	},
-	{
-		plugins: {
-			"simple-import-sort": simpleImportSort,
-		},
-		rules: {
-			"simple-import-sort/imports": "error",
-			"simple-import-sort/exports": "error",
-		},
-	},
+    ignores: [
+      'node_modules/**',
+      '.next/**',
+      'dist/**',
+      'build/**',
+      'migrations/**/*',
+      'next-env.d.ts',
+    ],
+  },
 
-	{
-		rules: {
-			"import/order": "off", // Avoid conflicts with `simple-import-sort` plugin
-			"sort-imports": "off", // Avoid conflicts with `simple-import-sort` plugin
-			// 'style/brace-style': ['error', '1tbs'], // Use the default brace style
-			// 'ts/consistent-type-definitions': ['error', 'type'], // Use `type` instead of `interface`
-			"react/prefer-destructuring-assignment": "off", // Vscode doesn't support automatically destructuring, it's a pain to add a new variable
-			"node/prefer-global/process": "off", // Allow using `process.env`
-			
-		},
-	}
+  // Tailwind (Flat Config compatible)
+  ...tailwind.configs['flat/recommended'],
+
+  // JSX A11y
+  jsxA11y.flatConfigs.recommended,
+
+  // Next.js rules
+  {
+    plugins: {
+      '@next/next': nextPlugin,
+    },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+    },
+  },
+
+  // Import sorting
+  {
+    plugins: {
+      'simple-import-sort': simpleImportSort,
+    },
+    rules: {
+      'simple-import-sort/imports': 'error',
+      'simple-import-sort/exports': 'error',
+    },
+  },
+
+  // Overrides / conflicts cleanup
+  {
+    rules: {
+      'import/order': 'off',
+      'sort-imports': 'off',
+      'react/prefer-destructuring-assignment': 'off',
+      'node/prefer-global/process': 'off',
+    },
+  }
 );
