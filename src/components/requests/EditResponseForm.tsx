@@ -312,7 +312,7 @@ export default function EditResponseForm({
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to few seconds.',
       });
       if (flightType === 'departure') {
         await getFlights(params.toString());
@@ -347,7 +347,7 @@ export default function EditResponseForm({
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
     // Update only the selected flight type (departure or return)
-    const updatedFlights = existingFlights.map(flight =>
+    const updatedFlights = existingFlights.map((flight: any) =>
       flight.flightType === flightType
         ? {
           amadeusOffer: selectedFlight?.amadeusOffer || null,
