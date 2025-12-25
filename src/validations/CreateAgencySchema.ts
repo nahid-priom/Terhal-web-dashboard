@@ -9,6 +9,8 @@ const CreateAgencySchema = (v: (key: any) => any) =>
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
       .optional(),
+    ibanNumber: Yup.string().required(v("validationMessages.iban_required")).test("no-spaces", v("validationMessages.no_spaces_allowed"), (value) => value ? !/\s/.test(value) : true),
+  
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),
     role: Yup.string().default('agency'),
     status: Yup.string().default('active'),
@@ -20,8 +22,5 @@ const CreateAgencySchema = (v: (key: any) => any) =>
       .required(v('validationMessages.passwordIsRequired')),
   });
 
-// Add these keys in your locale files:
-// validationMessages.phoneIsRequired: "Phone number is required"
-// validationMessages.invalidPhoneNumber: "Please enter a valid phone number for the selected country"
 
 export default CreateAgencySchema;

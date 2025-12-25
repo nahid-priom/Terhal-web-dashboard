@@ -5,6 +5,7 @@ import { Departure, Plus, Return } from '@/components/icons';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import { useTranslations } from 'next-intl';
 import { Edit } from 'lucide-react';
+import FlightDetails from '../unauth/common/FlightDetails';
 
 const AmadeusFlightDrawer = dynamic(
   () => import('@/components/offers/AmadeusFlightDrawer'),
@@ -17,12 +18,12 @@ interface FlightSectionProps {
   title: string; // Explicitly type the title
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  selectedFlight?: { id: string;[key: string]: any }; // Adjust to match the flight data structure
-  onFlightSelect: (flight: any) => void; // Replace `any` with the proper flight type if available
-  flights: any[]; // Replace `any` with the proper flight type if available
+  selectedFlight?: { id: string;[key: string]: any };
+  onFlightSelect: (flight: any) => void;
+  flights: any[];
   flightLoading: boolean;
   handleSearch: () => void;
-  type: 'departure' | 'return'; // Explicit type for type prop
+  type: 'departure' | 'return';
   locale: string;
 }
 
@@ -60,7 +61,7 @@ export default function FlightSection({
             <Edit />
           </Button>}
       </div>
-      {selectedFlight && <AmadeusAirlineCard locale={locale} key={selectedFlight.id} data={selectedFlight} />}
+      {selectedFlight && <FlightDetails locale={locale} t={t} key={selectedFlight.id} flight={selectedFlight} />}
       <AmadeusFlightDrawer
         isOpen={isOpen}
         onClose={setIsOpen}
@@ -68,16 +69,18 @@ export default function FlightSection({
         flights={flights}
         flightLoading={flightLoading}
         handleSearch={handleSearch}
-        onFlightSelect={(flight, classess, luggageCount) => {
+        onSaveFlight={(flight, classess, luggageCount, pieces, carryOnPieces) => {
+          //console.log("FROM DRAWER =>", { flight, classess, luggageCount, pieces, carryOnPieces });
           // Add class, luggage, and pieces information to the flight object if not already present
           const updatedFlight = {
             ...flight,
             class: flight.class || classess,
             luggage: luggageCount, // Always use the luggage count from the selector
-            pieces: flight.pieces || 0 // Default pieces value is 1
+            carryOnPieces: carryOnPieces || flight.carryOnPieces,
+            pieces: pieces || flight.pieces || 0 // Default pieces value is 1
           };
-          // Log the updated flight to help with debugging
-          console.log('FlightSection updated flight:', updatedFlight);
+          // Log the updated flight to help with  finding bugs
+          // console.log('FlightSection updated flight:', updatedFlight);
           onFlightSelect(updatedFlight);
         }}
         locale={locale}

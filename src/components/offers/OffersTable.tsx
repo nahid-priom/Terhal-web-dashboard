@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 
 import useOfferColumns from '../hooks/offers/useColumnOffers';
 import { useOffers } from '../hooks/offers/useOffers';
 import BaseTable from '../panel/BaseTable';
+import { clearOfferData } from '@/utils/Helpers';
 
 export default function OffersTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
@@ -13,24 +14,29 @@ export default function OffersTable({ locale }: { locale: string }) {
     fromDate: Date | null;
     toDate: Date | null;
     id: string;
+    offerId: string
   }>({
     searchTerm: '',
     fromDate: null,
     toDate: null,
     id: '',
+    offerId: ""
   });
 
-  const { data: offersData, isLoading } = useOffers({
+  const { data: offersData, isLoading, refetch } = useOffers({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
     fromDate: searchParams.fromDate,
     toDate: searchParams.toDate,
     id: searchParams.id,
+    offerId: searchParams.offerId,
   });
 
-  const columns = useOfferColumns(locale);
 
+  const columns = useOfferColumns(locale, refetch);
+  //reset create offer form
+  useEffect(() => { clearOfferData() }, [])
   // =====================================
   // Pagination handlers (memoized)
   // =====================================
@@ -55,9 +61,11 @@ export default function OffersTable({ locale }: { locale: string }) {
       fromDate,
       toDate,
       id,
+      offerId
     }: {
       search: string;
       id: string;
+      offerId: string;
       fromDate: Date | null;
       toDate: Date | null;
     }) => {
@@ -66,11 +74,13 @@ export default function OffersTable({ locale }: { locale: string }) {
         fromDate: fromDate || null,
         toDate: toDate || null,
         id: id || '',
+        offerId: offerId || '',
       });
-      setPagination(prev => ({ ...prev, page: 1 })); // reset page
+      setPagination(prev => ({ ...prev, page: 1 }));
     },
     []
   );
+
 
   // =====================================
   // Render
@@ -91,6 +101,7 @@ export default function OffersTable({ locale }: { locale: string }) {
         }
         locale={locale}
         loading={isLoading}
+        pageName='offers_table'
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
         SearchAction={handleSearch}

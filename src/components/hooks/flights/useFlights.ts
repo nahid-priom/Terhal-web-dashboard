@@ -4,6 +4,7 @@ import type { IFlight } from '@/apis/flights';
 import Flights from '@/apis/flights';
 import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
+import { toast } from '../common/use-toast';
 
 export function useFlights() {
   const [flights, setFlights] = useState<IFlight[]>([]);
@@ -21,6 +22,10 @@ export function useFlights() {
     }
     catch (error) {
       console.error(`Failed to fetch flights:`, error);
+      toast({
+        variant: "error",
+        description: "Failed to fetch flights.Please try again later",
+      });
       setFlights([]);
     }
     finally {
@@ -65,6 +70,7 @@ export function useFlights() {
 
       const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
+      console.log({extractedFlights})
       setReturnFlights(extractedFlights);
     }
     catch (error) {

@@ -113,8 +113,9 @@ export default function CreateAgenciesForm({
       ...formValues,
       avatar,
       banner,
-      firstName: "",
-      lastName: "",
+      username: formValues.agencyName,
+      firstName: formValues.agencyName.split(' ')[0],
+      lastName: formValues.agencyName.split(' ')[1],
     };
 
     try {
@@ -269,6 +270,21 @@ export default function CreateAgenciesForm({
             >
               {showPassword ? <EyeOff /> : <Eye />}
             </span>
+          </div>
+          <div className="mb-4">
+            <FloatingInput
+              label={t("components.table.fields.ibanNumber")}
+              {...register("ibanNumber")}
+              error={errors?.ibanNumber?.message}
+              type="text"
+              locale={locale}
+              className="rtl:font-['GOTHAM']"
+              onInput={(e: any) => {
+                // Auto-remove spaces as user types
+                const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
+                setValue("ibanNumber", valueWithoutSpaces, { shouldValidate: true });
+              }}
+            />
           </div>
 
           <div className="mb-4">

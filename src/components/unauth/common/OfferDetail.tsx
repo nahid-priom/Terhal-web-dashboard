@@ -21,11 +21,14 @@ import {
 } from '@/components/common/avatar';
 import { Button } from '@/components/common/button';
 import { Dialog, DialogContent, DialogPortal, DialogTrigger } from '@/components/common/dialog';
-import { MessageText, Share } from '@/components/icons';
+import { Airplane, AirplaneOutline, MessageText, Share } from '@/components/icons';
 import AirlineCard from '@/components/unauth/common/AirlineCard';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { dateFormatterWithMonthLocale } from '@/utils/locale-date';
 import OfferRefundBadge from './OfferRefundBadge';
+import { minsToHoursMinutes } from '@/utils/Helpers';
+import FlightDuration from '@/components/offers/FlightDuration';
+import FlightDetails from './FlightDetails';
 
 export default function OfferDetail({ offer, locale }: { offer: any; locale: string }) {
   const t = useTranslations('translations');
@@ -284,9 +287,9 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
   const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
 
   return (
-    <div className="relative my-3">
+    <div className="relative my-3 px-1">
       <div className=" w-full overflow-hidden"></div>
-      <div className="w-full  overflow-hidden rounded-md pb-[100px]">
+      <div className="w-full  overflow-hidden rounded-md md:pb-[30px]">
         <div className="mx-auto ">
           <div className="relative size-full">
             <div className="mx-4 flex items-center justify-between">
@@ -310,25 +313,65 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
             </div>
           </div>
 
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
+          <div className="my-4 space-y-4 px-1 md:px-3 lg:mx-10">
             <ImagesGrid data={offer?.images || []} alt={offer?.name || 'Offer Image'} />
           </div>
 
           {/* <div className="m-2 flex w-full justify-center gap-2 rounded-full bg-transparent"> */}
-          {/*  <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-3 py-2 text-[14px] font-medium text-[#353535]"> */}
+          {/*  <p className="rounded-full border-2 border-solid border-[#c7c7c7] bg-[#FFFFFFCC] px-1 md:px-3 py-2 text-[14px] font-medium text-[#353535]"> */}
           {/*    20% */}
           {/*    {' '} */}
           {/*    {t('discount')} */}
           {/*  </p> */}
           {/* </div> */}
 
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
+          <div className="my-4 space-y-4 px-1 md:px-3 lg:mx-10">
             <h4 className="text-xl font-medium text-[#3D3D3D] md:text-[36px] ">
               {locale === 'ar' ? (offer.nameAr || offer.name) : offer.name}
             </h4>
             <OfferRefundBadge refundable={offer?.isRefundable} />
+
+
+            <div className="my-1  flex items-start justify-start gap-5 flex-col sm:flex-row">
+              <div className="rounded-full">
+                <div
+                  className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
+                >
+                  <MapPin className="h-6" />
+                  <p className="mt-4 text-[14px] font-normal text-[#3D3D3D] capitalize">
+                    {locale === 'ar' ? offer?.from?.labelAr : offer?.from?.label}
+                    {' '}
+                    -
+                    {' '}
+                    {locale === 'ar' ? offer.to?.labelAr : offer.to?.label}
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-full">
+                <div
+                  className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
+                >
+                  <CalendarRange />
+                  <p className="text-[14px] font-[400] text-[#888888]">
+                    {dateFormatterWithMonthLocale(
+                      (offer?.startDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
+                    {' '}
+                    -
+                    {' '}
+                    {dateFormatterWithMonthLocale(
+                      (offer?.endDate
+                        ?? new Date().toString()) as unknown as Date,
+                      locale,
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
             <div
-              className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D]"
+              className="my-4 flex max-w-sm items-start justify-between gap-3 text-[14px] font-[400] text-[#5D5D5D] flex-col sm:flex-row"
             >
               <div className="flex items-center justify-start gap-3">
                 <h4 className="text-[14px] font-normal">
@@ -380,47 +423,9 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               {/*  </h6> */}
               {/* </div> */}
             </div>
-
-            <div className="my-3 flex items-start justify-start gap-5">
-              <div className="rounded-full">
-                <div
-                  className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
-                >
-                  <MapPin className="h-6" />
-                  <p className="mt-4 text-[14px] font-normal text-[#3D3D3D]">
-                    {locale === 'ar' ? offer?.from?.labelAr : offer?.from?.label}
-                    {' '}
-                    -
-                    {locale === 'ar' ? offer.to?.labelAr : offer.to?.label}
-                  </p>
-                </div>
-              </div>
-              <div className="rounded-full">
-                <div
-                  className="flex h-10 items-center justify-start gap-3 rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-6 text-[14px] font-[400] text-[#888888]"
-                >
-                  <CalendarRange />
-                  <p className="text-[14px] font-[400] text-[#888888]">
-                    {dateFormatterWithMonthLocale(
-                      (offer?.startDate
-                        ?? new Date().toString()) as unknown as Date,
-                      locale,
-                    )}
-                    {' '}
-                    -
-                    {' '}
-                    {dateFormatterWithMonthLocale(
-                      (offer?.endDate
-                        ?? new Date().toString()) as unknown as Date,
-                      locale,
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
           <div className="my-8 w-full border border-solid border-[#F6F6F6]"></div>
-          <div className="my-4 space-y-4 px-3 lg:mx-10">
+          <div className="my-4 space-y-4 px-1 md:px-3 lg:mx-10">
             <div className="flex items-start justify-between">
               <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.agency')}</h4>
               <Link href={`/${locale}/agency/${offer.agency.id}?offerId=${offer.id}`}>
@@ -433,7 +438,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
               </Link>
             </div>
             <div
-              className="flex items-center justify-between rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-5 py-1"
+              className="flex items-center justify-between rounded-full border border-solid border-[#E7E7E7] bg-[#F6F6F6] px-1 md:px-5 py-1"
             >
               <div className="flex flex-[4] items-center justify-start gap-2">
                 <Avatar
@@ -441,7 +446,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                 >
                   <AvatarImage
                     className="rounded-full"
-                    src={offer.agency.avatar ?? 'https://github.com/shadcn.png'}
+                    src={!(offer.agency.avatar || offer.agency.avatar?.filePath) ? 'https://github.com/shadcn.png' : offer.agency.avatar?.filePath}
                   />
                   <AvatarFallback>
                     {offer.agency?.agencyName?.substring(0, 1)}
@@ -460,7 +465,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
           </div>
 
           {(offer.offerType === 'flightOnly' || offer.offerType === 'fullPackage') && (
-            <div className="my-4 space-y-4 px-3 lg:mx-10">
+            <div className="my-4 space-y-4 px-1 md:px-3 lg:mx-10">
               <div className="flex items-start justify-between">
                 <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.airline_details')}</h4>
                 <Link href={`/${locale}/airline/${offer.id}?offerId=${offer.id}`}>
@@ -472,157 +477,17 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
                   </h4>
                 </Link>
               </div>
-
-              <div>
-                {offer?.servicesIncluded?.flights?.map((flight: any, index: number) => (
-                  <div
-                    key={index}
-                    className="rounded-2xl border border-[#E7E7E7] bg-[#FAFAFA] p-4 my-3"
-                  >
-                    {/* ✈️ AirlineCard (main info) */}
-                    <AirlineCard data={flight} locale={locale} />
-
-                    {/* ✈️ Flight General Info */}
-                    <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
-                      <h5 className="text-lg font-semibold text-[#3D3D3D]">
-                        {t('components.table.fields.flight_information')}
-                      </h5>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
-                        <p>
-                          <strong>{t('components.table.fields.flight_class')}:</strong>{' '}
-                          {flight.class ?? '-'}
-                        </p>
-                        <p>
-                          <strong>{t('components.table.fields.flight_number')}:</strong>{' '}
-                          {flight.flightNumber ?? '-'}
-                        </p>
-                        <p>
-                          <strong>{t('components.table.fields.gate_number')}:</strong>{' '}
-                          {flight.gateNumber ?? '-'}
-                        </p>
-                        <p>
-                          <strong>{t('components.table.fields.flight_type')}:</strong>{' '}
-                          {flight.flightType ?? '-'}
-                        </p>
-                        <p>
-                          <strong>{t('components.table.fields.duration')}:</strong>{' '}
-                          {flight.durationMinutes
-                            ? `${flight.durationMinutes} min`
-                            : '-'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 🔁 Segments Info */}
-                    {flight.segments?.length > 0 && (
-                      <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
-                        <h5 className="text-lg font-semibold text-[#3D3D3D]">
-                          {t('components.table.fields.flight_segments')}
-                        </h5>
-
-                        {flight.segments.map((segment: any, i: number) => (
-                          <div
-                            key={i}
-                            className="rounded-xl bg-white border border-[#E7E7E7] p-3 mb-3"
-                          >
-                            <h6 className="font-semibold text-[#3D3D3D] mb-2">
-                              {t('components.table.fields.segment')} {i + 1}
-                            </h6>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
-                              <p>
-                                <strong>{t('components.table.fields.airline')}:</strong>{' '}
-                                {segment.airline?.name ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.flight_number')}:</strong>{' '}
-                                {segment.flightNumber ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.class')}:</strong>{' '}
-                                {segment.class ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.duration')}:</strong>{' '}
-                                {segment.durationMinutes
-                                  ? `${segment.durationMinutes} min`
-                                  : '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.departure_city')}:</strong>{' '}
-                                {segment.from?.city?.label ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.arrival_city')}:</strong>{' '}
-                                {segment.to?.city?.label ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.departure_airport')}:</strong>{' '}
-                                {segment.from?.airport?.name ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.arrival_airport')}:</strong>{' '}
-                                {segment.to?.airport?.name ?? '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.departure_date')}:</strong>{' '}
-                                {segment.from?.date
-                                  ? new Date(segment.from.date).toLocaleString(locale)
-                                  : '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.arrival_date')}:</strong>{' '}
-                                {segment.to?.date
-                                  ? new Date(segment.to.date).toLocaleString(locale)
-                                  : '-'}
-                              </p>
-
-                              <p>
-                                <strong>{t('components.table.fields.luggage_weight')}:</strong>{' '}
-                                {segment.luggageKG
-                                  ? `${segment.luggageKG} kg`
-                                  : '-'}
-                              </p>
-                              <p>
-                                <strong>{t('components.table.fields.baggage_pieces')}:</strong>{' '}
-                                {segment.pieces ?? '-'}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* 🎒 Baggage Info */}
-                    <div className="mt-4 border-t border-[#E7E7E7] pt-4 space-y-2">
-                      <h5 className="text-lg font-semibold text-[#3D3D3D]">
-                        {t('components.table.fields.baggage_information')}
-                      </h5>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14px] text-[#555]">
-                        <p>
-                          <strong>{t('components.table.fields.baggage_pieces')}:</strong>{' '}
-                          {flight.segments?.[0]?.pieces ?? '-'}
-                        </p>
-                        <p>
-                          <strong>{t('components.table.fields.carry_on_included')}:</strong>{' '}
-                          {flight.carryOnIncluded ? t('components.table.fields.yes') : t('components.table.fields.no')}
-                        </p>
-                        <p>
-                          <strong>{t('components.table.fields.checked_bag_included')}:</strong>{' '}
-                          {flight.baggageIncluded ? t('components.table.fields.yes') : t('components.table.fields.no')}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-
+              <div className="w-full lg:w-1/2">
+                {offer?.servicesIncluded?.flights
+                  ?.map((flight: any) => (
+                    <FlightDetails flight={flight} locale={locale} t={t} />
+                  ))}
               </div>
             </div>
           )}
 
           {(offer.offerType === 'hotelOnly' || offer.offerType === 'fullPackage') && (
-            <div className="my-4 space-y-4 px-3 lg:mx-10">
+            <div className="my-4 space-y-4 px-1 md:px-3 lg:mx-10">
               <div className="flex items-start justify-between">
                 <h4 className="text-lg font-medium text-[#3D3D3D]">{t('components.table.fields.hotel_details')}</h4>
                 <Link href={`/${locale}/hotel/${offer?.servicesIncluded?.hotel?.data?.id}?offerId=${offer.id}`}>

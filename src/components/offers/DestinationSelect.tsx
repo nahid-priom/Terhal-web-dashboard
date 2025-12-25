@@ -23,6 +23,7 @@ interface DestinationSelectProps {
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
+  disabled?: boolean;
   onCitySelect?: (cityLabel: string) => void;
 }
 
@@ -34,6 +35,7 @@ export default function DestinationSelect({
   getCities,
   getHotelsByCity,
   label,
+  disabled = false,
   onCitySelect,
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
@@ -53,13 +55,11 @@ export default function DestinationSelect({
   useEffect(() => {
     const code = form.getValues()[name];
     const savedCityLabel = (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || "").split(' ')[0];
-    console.log({ savedCityLabel })
     if (getCities) {
       getCities(savedCityLabel?.trim() || code || '');
     }
     if (code) {
       const found = cities.find(c => c.code === code);
-      console.log({ found })
       if (found) {
         setSelectedCity(found);
         initialLoadDone.current = true;
@@ -137,19 +137,25 @@ export default function DestinationSelect({
             </Label>
             <FormControl>
               <Select
+                disabled={disabled}
                 value={ctrlValue}
                 onValueChange={(val) => {
-                  // Map the packed value back to your city object + form values
-                  const [id] = val.split(':');
-                  const city = displayCities.find(c => c.id.toString() === id);
+                  const [id] = val.split(":");
+                  const city = displayCities.find((c) => c.id.toString() === id);
 
                   if (city) {
                     setSelectedCity(city);
-                    // Call onCitySelect with the city label if the prop exists
+
                     if (onCitySelect) {
-                      const cityLabel = locale === 'ar' ? city.labelAr : city.label;
-                      const countryLabel = locale === 'ar' ? city.country.labelAr : city.country.label;
-                      sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${city.label} ${city.country.label}`)
+                      const cityLabel = locale === "ar" ? city.labelAr : city.label;
+                      const countryLabel =
+                        locale === "ar" ? city.country.labelAr : city.country.label;
+
+                      sessionStorage.setItem(
+                        `${name.split("Code")[0]}_city`,
+                        `${city.label} ${city.country.label}`
+                      );
+
                       onCitySelect(`${cityLabel} ${countryLabel}`);
                     }
                   }
@@ -157,15 +163,22 @@ export default function DestinationSelect({
                   const code = pickCode(val);
                   field.onChange(code);
 
-                  if (getHotelsByCity && name === 'toCode' && code) {
+                  if (getHotelsByCity && name === "toCode" && code) {
                     getHotelsByCity(code);
                   }
 
-                  form.setValue(
-                    name === 'toCode' ? 'to' : 'from',
-                    city?.id ?? ''
-                  );
+                  form.setValue(name === "toCode" ? "to" : "from", city?.id ?? "");
+
+                  // RESET DROPDOWN SEARCH STATE
+                  setSearchTerm("");
+                  lastSearchTerm.current = "";
+
+                  // reload full list so dropdown does not show old filtered list
+                  if (getCities) {
+                    getCities(name === "toCode" ? "to" : "from");
+                  }
                 }}
+
                 onOpenChange={(open) => {
                   if (!open && searchInputRef.current) {
                     setSearchTerm('')

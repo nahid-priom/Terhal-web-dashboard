@@ -61,6 +61,22 @@ export default function HotelSection({
 
     const t = useTranslations('translations');
 
+
+    const moveSelectedHotelToTop = (
+        hotels: any[],
+        selectedHotel: any | null
+    ) => {
+        if (!selectedHotel || !selectedHotel.id) return hotels;
+
+        const filtered = hotels.filter(
+            (hotel) => hotel.id !== selectedHotel.id
+        );
+
+        return [selectedHotel, ...filtered];
+    };
+
+
+
     /** Custom handleSearch that accumulates results */
     const handleSearchWithAccumulation = async (
         query?: string,
@@ -78,7 +94,6 @@ export default function HotelSection({
             lastParams.rating == rating &&
             accumulatedHotels.current.length > 0
         ) {
-            console.log('Skipping duplicate search:', { query, page });
             return accumulatedHotels.current;
         }
 
@@ -95,27 +110,31 @@ export default function HotelSection({
             const existingIds = new Set(accumulatedHotels.current.map(h => h.id));
             const newHotels = result.filter(h => !existingIds.has(h.id));
 
-            accumulatedHotels.current =
+            const merged =
                 page === 1
                     ? [...result]
                     : [...accumulatedHotels.current, ...newHotels];
 
+            const reordered = moveSelectedHotelToTop(merged, selectedHotel);
+
+            accumulatedHotels.current = reordered;
+
             if (!skipStateUpdate) {
-                setLocalHotels(accumulatedHotels.current);
+                setLocalHotels(reordered);
             }
+
         }
-        console.log({ result })
-        setLocalHotels(result)
+        // setLocalHotels(result)
         return result;
     };
 
-    /** Initialize hotels when prop changes */
     useEffect(() => {
-        if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
-            accumulatedHotels.current = hotels;
-            setLocalHotels(hotels);
+        if (selectedHotel && selectedHotel.rooms) {
+            setSelectedRooms(selectedHotel.rooms);
+        } else {
+            setSelectedRooms([]);
         }
-    }, [hotels]);
+    }, [selectedHotel]);
 
     /** Reset when city/date changes */
     useEffect(() => {
@@ -135,7 +154,7 @@ export default function HotelSection({
     }, [isOpen, selectedHotel]);
 
     /** Handle hotel selection */
-    const handleHotelSelection = (hotel: any) => {
+    const handleHotelSelection = (hotel: any): void => {
         setSelectedRooms([]);
         onHotelSelect(hotel);
         if (hotel && hotel.id) {
@@ -152,6 +171,7 @@ export default function HotelSection({
                 ...selectedHotel,
                 rooms,
             };
+
 
             onHotelSelect(updatedHotel);
             setIsOpen(false)
@@ -171,8 +191,31 @@ export default function HotelSection({
             isEditModeRef.current = false;
         }
     };
-    const start_date = startDate ? new Date(startDate)?.getTime() : new Date().getTime()
-    const end_date = endDate ? new Date(endDate)?.getTime() : new Date().getTime()
+    const start_date = startDate ? new Date(startDate).getTime() : null;
+    const end_date = endDate ? new Date(endDate).getTime() : null;
+    /** Initialize hotels when prop changes */
+    useEffect(() => {
+        if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
+            const updatedList = moveSelectedHotelToTop(hotels, selectedHotel);
+
+            accumulatedHotels.current = updatedList;
+            setLocalHotels(updatedList);
+        }
+    }, [hotels, selectedHotel]);
+    useEffect(() => {
+        if (!selectedHotel) return;
+
+        setLocalHotels((prev) =>
+            moveSelectedHotelToTop(prev, selectedHotel)
+        );
+
+        accumulatedHotels.current = moveSelectedHotelToTop(
+            accumulatedHotels.current,
+            selectedHotel
+        );
+    }, [selectedHotel]);
+
+
     return (
         <div>
             <div className="my-4 flex items-center justify-between">
@@ -183,7 +226,7 @@ export default function HotelSection({
 
                 {!selectedHotel || !selectedHotel.rooms?.length ? (
                     <Button type="button" onClick={() => {
-                        if (end_date < start_date) {
+                        if (start_date && end_date && end_date < start_date) {
                             toast({ variant: 'error', description: "Start date must be before end date" });
                             return;
                         }
@@ -194,20 +237,21 @@ export default function HotelSection({
                     </Button>
                 ) : (
                     <Button type='button' onClick={() => {
-                        if (end_date < start_date) {
+                        if (end_date && start_date && end_date < start_date) {
                             toast({ variant: 'error', description: "Start date must be before end date" });
                             return;
                         }
-                        setIsOpen(true)
+                        setIsOpen(true);
+                        setIsRoomModalOpen(true);
                     }} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
                         <Edit />
                     </Button>
                 )}
             </div>
 
-            {selectedHotel && (selectedHotel.rooms || selectedHotel.room) && (
+            {selectedHotel && ((selectedHotel.rooms && selectedHotel.rooms.length > 0 ? selectedHotel.rooms : selectedHotel.room)) && (
                 <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, rooms: selectedHotel.rooms || selectedHotel.room }} />
+                    <HotelCard data={{ data: selectedHotel, rooms: (selectedHotel.rooms && selectedHotel.rooms.length > 0 ? selectedHotel.rooms : selectedHotel.room) }} />
                 </div>
             )}
 
@@ -238,6 +282,7 @@ export default function HotelSection({
                     }
                     fromCity={fromCity}
                     toCity={toCity}
+                    hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
                     dontAutoSearch={false}
                 />
@@ -255,7 +300,7 @@ export default function HotelSection({
                     endDate={endDate}
                     onRoomSelect={handleRoomSelect}
                     locale={locale}
-                    selectedRooms={selectedRooms}
+                    initialSelectedRooms={selectedRooms}
                     onHotelSelect={handleHotelSelection}
                     fromCity={fromCity}
                     toCity={toCity}

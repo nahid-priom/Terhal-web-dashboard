@@ -21,6 +21,7 @@ import AgencyStatus from '../unauth/common/AgencyStatus';
 import { Checkbox } from '../common/checkbox';
 import Link from 'next/link';
 import { Input } from '../common/input';
+import { Eye, EyeClosed, LucideEyeOff } from 'lucide-react';
 
 interface EditProfileFormProps {
     locale: string;
@@ -43,6 +44,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
     const initialLoadRef = useRef(false);
     const t = useTranslations('translations');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
@@ -112,9 +115,15 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             password: '',
             confirmPassword: '',
             isOnline: false,
+            licenseNumber: '',
+            companyAddress: '',
+            companyCity: '',
+            companyStreet: '',
+            companyZIP: '',
         },
-    });
 
+    });
+    console.log({ errors })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
             console.log('Initializing form with user data:', {
@@ -135,7 +144,14 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 phone: userData?.phone || '',
                 password: '',
                 confirmPassword: '',
-                isOnline: userData.isOnline || false
+                isOnline: userData.isOnline || false,
+
+                // Company / license fields
+                licenseNumber: userData?.licenseNumber || '',
+                companyAddress: userData?.companyAddress || '',
+                companyCity: userData?.companyCity || '',
+                companyStreet: userData?.companyStreet || '',
+                companyZIP: userData?.companyZIP || '',
             };
 
             // Clear any existing errors before reset
@@ -192,6 +208,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
 
     const onSubmit = async (data: any) => {
+        console.log({ data })
         if (!me?.id) {
             toast({
                 variant: 'error',
@@ -217,8 +234,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             ...data,
             avatar: avatarToSend,
             banner: bannerToSend,
-            firstName: '',
-            lastName: '',
+            firstName: data?.agencyName?.split(" ")[0] || "",
+            lastName: data?.agencyName?.split(" ")[1] || '',
         };
 
         // Remove confirmPassword from the data sent to API
@@ -292,9 +309,21 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             >
 
                 <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-                    <div className="text-lg font-semibold">{t('pages.agency.agency_profile')}</div>
 
+                    <div className="flex gap-3 items-center">
+                        <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
+                        <AgencyStatus
+                            defaultOnline={userData?.isOnline}
+                            onChange={(val) => {
+                                // update local state or trigger mutation
+                                setValue('isOnline', val ?? false)
+
+                            }}
+                        />
+
+                    </div>
                     <div className="flex gap-3">
+
                         <Button
                             type="submit"
                             disabled={isUploading || updateProfileMutation.isPending}
@@ -308,6 +337,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 t('common.buttons.save')
                             )}
                         </Button>
+                        {/* Online/Offline switch */}
+
                     </div>
                 </div>
 
@@ -323,8 +354,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 className="size-full rounded-full border border-[#E7E7E7] object-cover"
                             />
                         ) : (
-                            <div className="flex size-full items-center justify-center rounded-full border border-[#E7E7E7] bg-gray-200">
-                                <p className="text-gray-500">{t('common.buttons.click_to_upload_icon')}</p>
+                            <div className="flex size-full items-center  justify-center rounded-full border border-[#E7E7E7] bg-gray-100">
+                                <p className="text-gray-500 text-center">{t('common.buttons.click_to_upload_icon')}</p>
                             </div>
                         )}
                         <input
@@ -355,7 +386,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
 
                     {/* Banner Upload */}
-                    <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+                    <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-100">
                         {bannerImage ? (
                             <Image
                                 src={bannerImage}
@@ -418,15 +449,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             className="rtl:font-['GOTHAM']"
                         />
                     </div>
-                    {/* Online/Offline switch */}
-                    <AgencyStatus
-                        defaultOnline={userData?.isOnline}
-                        onChange={(val) => {
-                            // update local state or trigger mutation
-                            setValue('isOnline', val ?? false)
 
-                        }}
-                    />
                     <div className="mb-4">
                         <Label className="ml-0 text-sm font-medium text-[#344054]">
                             {t("components.table.fields.phoneNumber")}
@@ -482,24 +505,33 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                         {showPasswordFields && (
                             <div className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
-                                <div>
+                                <div className='flex justify-start items-center gap-3'>
                                     <FloatingInput
                                         label={t('components.table.fields.new_password')}
                                         {...register('password')}
                                         error={errors?.password?.message}
-                                        type="password"
+                                        type={showPassword ? 'text' : "password"}
                                         locale={locale}
                                     />
+                                    <button type='button' onClick={() => setShowPassword(!showPassword)}>
+                                        {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                                    </button>
                                 </div>
 
                                 <div>
-                                    <FloatingInput
-                                        label={t('components.table.fields.confirm_password')}
-                                        {...register('confirmPassword')}
-                                        error={errors?.confirmPassword?.message}
-                                        type="password"
-                                        locale={locale}
-                                    />
+                                    <div className='flex justify-start items-center gap-3'>
+                                        <FloatingInput
+                                            label={t('components.table.fields.confirm_password')}
+                                            {...register('confirmPassword')}
+                                            error={errors?.confirmPassword?.message}
+                                            type={showConfirmPassword ? 'text' : "password"}
+                                            locale={locale}
+                                        />
+                                        <button type='button' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                                            {showConfirmPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                                        </button>
+                                    </div>
+
                                 </div>
                             </div>
                         )}
@@ -530,50 +562,50 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder="Enter business license number"
                     />
                 </div>
-
-                {/* Compy Address */}
+                {/* Company Address */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company Address</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyAddress")}</Label>
                     <Input
                         {...register("companyAddress")}
                         error={errors.companyAddress}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="Full company address"
+                        placeholder={t("components.table.fields.companyAddressPlaceholder")}
                     />
                 </div>
 
                 {/* Company City */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company City</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyCity")}</Label>
                     <Input
                         {...register("companyCity")}
                         error={errors.companyCity}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="City"
+                        placeholder={t("components.table.fields.companyCityPlaceholder")}
                     />
                 </div>
 
                 {/* Company Street */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company Street</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyStreet")}</Label>
                     <Input
                         {...register("companyStreet")}
                         error={errors.companyStreet}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="Street name"
+                        placeholder={t("components.table.fields.companyStreetPlaceholder")}
                     />
                 </div>
 
                 {/* Company ZIP */}
                 <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Company ZIP</Label>
+                    <Label className="mb-2">{t("components.table.fields.companyZIP")}</Label>
                     <Input
                         {...register("companyZIP")}
                         error={errors.companyZIP}
                         className="w-full rtl:font-['GOTHAM']"
-                        placeholder="ZIP code"
+                        placeholder={t("components.table.fields.companyZIPPlaceholder")}
                     />
                 </div>
+
 
                 {/* Terms and Conditions */}
                 {/* <div className="flex items-center mt-4">

@@ -24,41 +24,17 @@ export default withSentryConfig(
 			},
 			poweredByHeader: false,
 			reactStrictMode: true,
-            images: {
-                remotePatterns: [
-                    {
-                        protocol: "https",
-                        hostname: "fra1.digitaloceanspaces.com",
-                        port: "",
-                        pathname: "/terhal/**", // Allow any images under the /images/ path
-                    },
-                    {
-                        protocol: "https",
-                        hostname: "picsum.photos",
-                        port: "",
-                        pathname: "/**",
-                    },
-                    {
-                        protocol: "https",
-                        hostname: "i.picsum.photos",
-                        port: "",
-                        pathname: "/**",
-                    },
-                    {
-                        protocol: "https",
-                        hostname: "cdn.prod.website-files.com",
-                        port: "",
-                        pathname: "/**",
-                    },
-                    {
-                        protocol: "https",
-                        hostname: "www.logo-designer.co",
-                        port: "",
-                        pathname: "/**",
-                    },
-                ],
-                domains: ["fra1.digitaloceanspaces.com", "picsum.photos", "i.picsum.photos", "cdn.prod.website-files.com", "www.logo-designer.co"],
-            },
+         	 images: {
+			remotePatterns: [
+				{
+					protocol: "https",
+					hostname: "**", // allow any hostname
+					port: "",
+					pathname: "/**",
+				},
+			],
+				domains: [], // keep empty when using wildcard
+			},
 
 			webpack(config) {
 				// Grab the existing rule that handles SVG imports

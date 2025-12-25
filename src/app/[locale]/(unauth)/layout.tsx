@@ -13,7 +13,7 @@ export default function Layout(props: {
   return (
     <ReactQueryProvider>
       <TopBar />
-      <div className="relative px-5 text-xl lg:px-0 [&_p]:my-6">
+      <div className="relative px-1 md:px-5 text-xl lg:px-0 [&_p]:my-6">
         <div>{props.children}</div>
       </div>
       <FooterSection />

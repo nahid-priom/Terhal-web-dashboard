@@ -65,7 +65,7 @@ export default function RequestProfile({
         <div className="border-r border-[#E4E7EC] h-full w-full lg:w-1/5 pr-5">
           <div className="flex w-full h-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-2 py-3   lg:flex-col lg:justify-center">
             <Image
-              src={request?.user?.avatar || "/images/no-image-placeholder.jpg"}
+              src={(!request?.user?.avatar || !request?.user?.avatar?.filePath) ? "/images/no-image-placeholder.jpg" : request?.user?.avatar?.filePath}
               alt="upload"
               height={100}
               width={100}
@@ -229,7 +229,7 @@ export default function RequestProfile({
                 {t("components.table.fields.startBudget")}
               </div>
               <div className="text-lg font-medium text-[#3F3F46]">
-                {request.startBudget.toFixed(3)}
+                {request.startBudget}
               </div>
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function RequestProfile({
                 {t("components.table.fields.endBudget")}
               </div>
               <div className="text-lg font-medium text-[#3F3F46]">
-                {request?.endBudget?.toFixed(3)}
+                {request?.endBudget}
               </div>
             </div>
           </div>

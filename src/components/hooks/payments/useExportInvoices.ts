@@ -10,6 +10,7 @@ interface ExportInvoicesParams {
   searchTerm?: string;
   status?: string;
   agencyId?: string;
+  id?: string;
   invoiceId?: string;
   sortBy?: string;
   order?: 'ASC' | 'DESC';
@@ -36,7 +37,10 @@ export function useExportInvoices() {
         body.filters.push({ field: 'agency', operation: 'equal', value: params.agencyId });
       }
       if (params.invoiceId) {
-        body.filters.push({ field: 'agency', operation: 'equal', value: params.invoiceId });
+        body.filters.push({ field: 'invoiceId', operation: 'equal', value: params.invoiceId });
+      }
+      if (params.id) {
+        body.filters.push({ field: 'id', operation: 'equal', value: params.id });
       }
 
       const response = await invoicesService.exportExcel(body);
@@ -69,3 +73,53 @@ export function useExportInvoices() {
     },
   });
 } 
+
+interface DownloadInvoicePdfParams {
+  invoiceId: string;
+}
+
+export function useDownloadInvoicePdf() {
+  return useMutation({
+    mutationFn: async ({ invoiceId }: DownloadInvoicePdfParams) => {
+      const response = await axiosInstance.get(
+        `/invoices/${invoiceId}/receipt/pdf`,
+        {
+          responseType: 'blob',
+        }
+      );
+
+      return response.data;
+    },
+
+    onSuccess: (data: Blob, variables) => {
+      const { invoiceId } = variables;
+
+      const blob = new Blob([data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `invoice-${invoiceId}.pdf`; // required format
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        variant: 'success',
+        description: 'PDF downloaded successfully',
+      });
+    },
+
+    onError: (error: any) => {
+      toast({
+        variant: 'error',
+        description:
+          error?.response?.data?.message ||
+          error.message ||
+          'Failed to download PDF',
+      });
+    },
+  });
+}

@@ -141,10 +141,11 @@ export interface IPassport {
   expirationDate: string;
   fullName: string;
   passportNumber: string;
-  nationality?: string | { name?: string; label?: string };
+  nationality?: string | { name?: string; label?: string; nationality?: string; nationalityAr?: string };
   issueCountry?: string | { name?: string; label?: string };
 }
 export interface IAgency {
+  avatar: any;
   agencyName: string;
 }
 export interface ICreateInvoice {
@@ -179,6 +180,7 @@ export interface ICreateInvoiceResp extends IInvoiceSchema {
 export interface IInvoiceDetail {
   id: string;
   invoiceId: string;
+upaymentsPaymentMethod?: string;
   user: {
     id: string;
     username: string;
@@ -218,6 +220,7 @@ export interface IInvoiceDetail {
   offer: {
     id: string;
     name: string;
+    nameAr?: string;
     price: {
       id: string;
       adult: number;

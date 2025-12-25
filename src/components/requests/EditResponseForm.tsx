@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/common/button";
@@ -15,7 +15,6 @@ import { useOffer } from "@/components/hooks/offers/useOffer";
 import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
 import FlightSection from "@/components/offers/FlightSection";
-import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
 import { formatDateToLocalISOString } from "@/utils/dateUtils";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
 import { useHotelSearchBooking } from "@/components/hooks/hotels/useHotelSearchBooking";
@@ -24,6 +23,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Label } from "../common/label";
 import { Departure, Edit as EditIcon, Return } from "../icons";
 import { useRequest } from "../hooks/requests/useRequest";
+import { useCities } from "../hooks/cities/useCities";
+import { dateFormatterUTC } from "@/utils/date";
+import FlightDetails from "../unauth/common/FlightDetails";
+import { isEqual, normalizeRequestOfferForCompare } from "@/utils/Helpers";
 
 export default function EditResponseForm({
   responseId,
@@ -39,30 +42,28 @@ export default function EditResponseForm({
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>("");
-  console.log('lastAmadeusData', lastAmadeusData);
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
-  const {
-    loading: flightLoading,
-    flights: amadeusFlights,
-    getFlights,
-    updateFlight,
-    returnFlights: amadeusReturnFlights,
-  } = useFlights();
+  const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
+  const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
+
+  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
   const { data: hotels } = useHotels(offer?.to?.code || "");
   const { data: request } = useRequest(requestId);
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
-  const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  // const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const hotelSearch = useHotelSearchBooking();
-
+  // const hotelSearch = useHotelSearchBooking();
+  const { cities, getCities } = useCities();
+  const [fromCityLabel, setFromCityLabel] = useState<string>('');
+  const [toCityLabel, setToCityLabel] = useState<string>('');
   const t = useTranslations("translations");
-
+  const [showLoadMore, setShowLoadMore] = useState(true)
   const flights = offer?.servicesIncluded?.flights || [];
 
   const form = useForm({
@@ -123,11 +124,40 @@ export default function EditResponseForm({
         })),
         hotel: {
           data: offer?.servicesIncluded?.hotel?.data?.id,
-          rooms: offer?.servicesIncluded?.hotel?.rooms,
+          rooms: offer?.servicesIncluded?.hotel?.room || offer?.servicesIncluded?.hotel?.rooms,
         },
       },
     },
   });
+
+
+
+  const originalRequestOfferRef = useRef<any>(null);
+  useEffect(() => {
+    if (offer && !originalRequestOfferRef.current) {
+      originalRequestOfferRef.current = {
+        name: offer.name,
+        description: offer.description,
+        expireDuration: offer.expireDuration,
+        totalPrice: offer.totalPrice,
+        status: offer.status,
+        offerType: offer.offerType,
+        from: offer.from?.id,
+        to: offer.to?.id,
+        startDate: offer.startDate,
+        endDate: offer.endDate,
+        price: offer.price,
+        servicesIncluded: {
+          flights: offer.servicesIncluded?.flights?.map((f: any) => f.id),
+          hotel: {
+            room:
+              offer.servicesIncluded?.hotel?.room ||
+              offer.servicesIncluded?.hotel?.rooms,
+          },
+        },
+      };
+    }
+  }, [offer]);
 
   useEffect(() => {
     if (offer) {
@@ -148,7 +178,7 @@ export default function EditResponseForm({
         // For initial render, set selectedHotel directly from offer data
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          room: offer.servicesIncluded.hotel.rooms
+          rooms: offer.servicesIncluded?.hotel?.room || offer.servicesIncluded.hotel.rooms
         });
       }
 
@@ -215,14 +245,14 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              rooms: currentValues.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.rooms,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms && (currentValues.servicesIncluded?.hotel?.rooms?.length || 0) > 0 ? currentValues.servicesIncluded?.hotel?.rooms : offer.servicesIncluded?.hotel?.rooms,
             },
           },
         });
+
       }
     }
   }, [offer, hotels, selectedHotel]);
-
   const amadeusSearch = async (flightType: string = "departure") => {
     setLastAmadeusData(flightType);
     const from = offer?.from.code;
@@ -254,12 +284,13 @@ export default function EditResponseForm({
       });
       return;
     }
-
+    const flight_route_type = sessionStorage.getItem('flight_route_type')
     let params: any = {
       originLocationCode: from,
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(startDateObj),
       adults: totalPassengers.toString(),
+      ...(flight_route_type && { flightTransit: flight_route_type })
     };
 
     if (flightType === "inbound") {
@@ -268,6 +299,7 @@ export default function EditResponseForm({
         destinationLocationCode: from,
         departureDate: formatDateToLocalISOString(startDateObj),
         adults: totalPassengers.toString(),
+        ...(flight_route_type && { flightTransit: flight_route_type })
       };
     }
 
@@ -280,9 +312,13 @@ export default function EditResponseForm({
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to 5 minutes.',
+        description: 'Searching flights... This may take up to few seconds.',
       });
-      await getFlights(params.toString());
+      if (flightType === 'departure') {
+        await getFlights(params.toString());
+      } else {
+        await getReturnFlights(params.toString())
+      }
     } catch (error: any) {
       console.error("Error fetching flights:", error);
       const errorMessage = error?.message?.includes('timeout')
@@ -307,13 +343,14 @@ export default function EditResponseForm({
     if (!selectedFlight) {
       return;
     }
-
+    console.log({ selectedFlight })
     const existingFlights = form.getValues('servicesIncluded.flights') || [];
 
     // Update only the selected flight type (departure or return)
-    const updatedFlights = existingFlights.map(flight =>
+    const updatedFlights = existingFlights.map((flight: any) =>
       flight.flightType === flightType
         ? {
+          amadeusOffer: selectedFlight?.amadeusOffer || null,
           flightType,
           flightNumber: selectedFlight?.flightNumber || '',
           segments: mapSegments(
@@ -327,13 +364,15 @@ export default function EditResponseForm({
           class: selectedFlight?.class || 'economy',
           luggage: selectedFlight?.luggage || 0,
           pieces: (selectedFlight as any)?.pieces || 0,
+          carryOnPieces: selectedFlight?.carryOnPieces || 0,
         }
-        : flight,
+        : { ...flight },
     );
 
     // If no previous flight of this type existed, add the new one
     if (!existingFlights.some(f => f.flightType === flightType)) {
       updatedFlights.push({
+        amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || '',
         segments: mapSegments(
@@ -347,6 +386,7 @@ export default function EditResponseForm({
         class: selectedFlight?.class || 'economy',
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 0,
+        carryOnPieces: selectedFlight?.carryOnPieces || 0,
       });
     }
 
@@ -363,6 +403,7 @@ export default function EditResponseForm({
 
   const mapSegments = (segments: any[]) => {
     return segments.map((segment: any, index: number) => ({
+      ...segment,
       segmentNumber: index + 1,
       flightNumber: segment.flightNumber || '',
       airline: segment?.airline?.id || '',
@@ -422,6 +463,7 @@ export default function EditResponseForm({
   };
 
   const handleFlightSave = async (updatedFlight: any) => {
+
     try {
       delete updatedFlight.id;
       if (
@@ -460,6 +502,7 @@ export default function EditResponseForm({
 
         // Update only the departure flight
         const flightData = {
+          amadeusOffer: flights[editingFlightIndex]?.amadeusOffer || null,
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
@@ -468,7 +511,15 @@ export default function EditResponseForm({
           pieces: (typeof updatedFlight?.pieces === 'number')
             ? updatedFlight.pieces
             : (updatedFlight?.segments?.[0]?.pieces || 0),
+          carryOnPieces: updatedFlight?.carryOnPieces || 0,
         };
+        if (flights[editingFlightIndex]?.flightType === 'departure') {
+
+          setSelectedDepartureFlight(flightData);
+        } else {
+          setSelectedReturnFlight(flightData);
+
+        }
         await updateFlight(flights[editingFlightIndex]?.id, flightData);
 
         // Update only the flights in the form state without refetching the entire offer
@@ -497,24 +548,144 @@ export default function EditResponseForm({
     }
   };
 
-  // Add hotel selection handler
-  const handleHotelSelection = (hotel: any) => {
-    if (!hotel) return;
 
-    // Clear previous hotel data
-    setSelectedHotel(null);
-    form.setValue('servicesIncluded.hotel.data', undefined);
-    form.setValue('servicesIncluded.hotel.rooms', undefined);
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
+    const startDate = request?.startDate || form.getValues("startDate");
+    const endDate = request?.endDate || form.getValues("endDate");
 
-    // Set new hotel data
-    setSelectedHotel(hotel);
-    form.setValue('servicesIncluded.hotel.data', hotel.id);
+    if (!request?.to?.label) {
+      toast({
+        variant: "error",
+        description: "Destination city is required",
+      });
+      return [];
+    }
 
-    // Set room data if it exists
-    if (hotel.rooms) {
-      form.setValue('servicesIncluded.hotel.rooms', hotel.room);
+    if (!startDate || !endDate) {
+      toast({
+        variant: "error",
+        description: t("validationMessages.please_fill_all_fields"),
+      });
+      return [];
+    }
+
+    // Keep the same variables
+    const cityName = request?.to?.label || '';
+    const countryName = request?.to?.country?.label || '';
+
+    // --------------------------------------------
+    //  FIXED: Proper Unified Search Query Format  
+    // --------------------------------------------
+
+    let finalSearchQuery = "";
+
+    if (searchQuery && searchQuery.trim().length > 0) {
+      const trimmed = searchQuery.trim().toLowerCase();
+      const cityLower = cityName.toLowerCase();
+      const countryLower = countryName.toLowerCase();
+
+      // لو الـ user كتب city أو country جوه searchQuery → نشيلهم
+      let hotelName = trimmed;
+      hotelName = hotelName.replace(cityLower, '').trim();
+      hotelName = hotelName.replace(countryLower, '').trim();
+      hotelName = hotelName.replace(/\s+/g, ' ').trim();
+
+      // لو فيه اسم فندق
+      if (hotelName.length > 0) {
+        finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
+      } else {
+        finalSearchQuery = `${cityName} - ${countryName}`;
+      }
+
+    } else {
+      // مفيش searchQuery → city + country فقط
+      finalSearchQuery = `${cityName} - ${countryName}`;
+    }
+
+    // Special case for Kuwait
+    if (finalSearchQuery.toLowerCase().includes('kuwait city - kuwait')) {
+      finalSearchQuery = "kuwait";
+    }
+
+    console.log({ cityName, countryName, finalSearchQuery });
+
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
+    };
+
+    const payload = {
+      searchQuery: finalSearchQuery,
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      page,
+      ...(rating && { star_ratings: [ratings[rating]] }),
+    };
+
+    try {
+      const response = await searchHotels(payload) as any[];
+
+
+      if (!response?.length || response.length <= 10) {
+        setShowLoadMore(false);
+      } else {
+        setShowLoadMore(true);
+      }
+
+      let hotelsData = [];
+      if (response && typeof response === 'object') {
+        if ('data' in response && Array.isArray(response.data)) {
+          hotelsData = response.data;
+        } else if (!Array.isArray(response)) {
+          hotelsData = [response];
+        } else {
+          hotelsData = response;
+        }
+      }
+
+      setSearchedHotels(hotelsData);
+      console.log({ hotelsData });
+      return hotelsData;
+
+    } catch (error: any) {
+      console.error('Error searching hotels:', error);
+
+      if (error?.response?.status !== 404) {
+        toast({
+          variant: "error",
+          description: "Error searching hotels",
+        });
+      }
+      return [];
     }
   };
+
+
+  const handleHotelSelection = useCallback((hotel: any) => {
+    if (!hotel) return;
+
+
+    form.setValue('servicesIncluded.hotel', {
+      data: undefined,
+      rooms: [],
+    });
+
+    setSelectedHotel(hotel);
+
+    form.setValue('servicesIncluded.hotel.data', hotel.id);
+
+    if (Array.isArray(hotel.rooms) && hotel.rooms.length > 0) {
+      form.setValue('servicesIncluded.hotel.rooms', hotel.rooms);
+
+
+    }
+    console.log({ hotelSelected: form.watch('servicesIncluded.hotel') })
+  }, [form]);
+
+
 
   // Add validation before submission
   const validateBeforeSubmit = () => {
@@ -534,7 +705,7 @@ export default function EditResponseForm({
       });
       return false;
     }
-
+    console.log({ servicesIncluded });
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
@@ -604,6 +775,7 @@ export default function EditResponseForm({
   };
 
   const onSubmit = async (data: any) => {
+
     // Run additional validations
     if (!validateBeforeSubmit()) {
       return;
@@ -637,7 +809,7 @@ export default function EditResponseForm({
         flights: servicesIncluded?.flights?.map((f: any) => f.id),
         hotel: {
           ...servicesIncluded.hotel,
-          room: data?.servicesIncluded?.hotel?.rooms
+          room: servicesIncluded?.hotel?.room
         }
       };
 
@@ -668,114 +840,6 @@ export default function EditResponseForm({
     }
   };
 
-  // Add hotel search function
-  const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
-    if (!offer?.to?.label) {
-      toast({
-        variant: "error",
-        description: "Destination city is required",
-      });
-      return [];
-    }
-
-    if (!offer?.startDate || !offer?.endDate) {
-      toast({
-        variant: "error",
-        description: "Start and end dates are required",
-      });
-      return [];
-    }
-
-    setIsHotelSearchLoading(true);
-
-    // Get city and country information from offer data
-    const cityName = offer?.to?.label || '';
-    const countryName = offer?.to?.country?.label || '';
-
-    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery && searchQuery.trim()) {
-      // Check if searchQuery already contains city and country format
-      const hasDashFormat = searchQuery.includes(' - ');
-      if (hasDashFormat) {
-        // If it already has the format, use it as is
-        finalSearchQuery = searchQuery.trim();
-      } else {
-        // Check if searchQuery contains city or country names to avoid duplication
-        const searchQueryLower = searchQuery.toLowerCase().trim();
-        const cityNameLower = cityName.toLowerCase();
-        const countryNameLower = countryName.toLowerCase();
-
-        // If searchQuery contains city or country names, format it properly
-        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
-          // If it contains city/country but doesn't have proper dashes, format it
-          if (!searchQuery.includes(' - ')) {
-            // Extract hotel name by removing city and country
-            let hotelName = searchQuery.trim();
-            if (searchQueryLower.includes(cityNameLower)) {
-              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
-            }
-            if (searchQueryLower.includes(countryNameLower)) {
-              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
-            }
-            // Clean up extra spaces
-            hotelName = hotelName.replace(/\s+/g, ' ').trim();
-
-            if (hotelName) {
-              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
-            } else {
-              finalSearchQuery = `${cityName} - ${countryName}`;
-            }
-          } else {
-            finalSearchQuery = searchQuery.trim();
-          }
-        } else {
-          // If it's just a hotel name, append it to the city-country format
-          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
-        }
-      }
-    }
-
-    const payload = {
-      arrival_date: formatDateToLocalISOString(new Date(offer.startDate)),
-      departure_date: formatDateToLocalISOString(new Date(offer.endDate)),
-      searchQuery: finalSearchQuery,
-      page: page || 1,
-    };
-
-    try {
-      const response = await hotelSearch.mutateAsync(payload);
-      console.log('Search hotels response:', response);
-
-      // Process and store the response
-      let hotelsData = [];
-      if (response && typeof response === 'object') {
-        if ('data' in response && Array.isArray((response as any).data)) {
-          hotelsData = (response as any).data;
-        } else if (!Array.isArray(response)) {
-          // Single hotel object case
-          hotelsData = [response];
-        } else {
-          hotelsData = response;
-        }
-      }
-
-      setSearchedHotels(hotelsData);
-      return hotelsData;
-    } catch (error: any) {
-      console.error('Error searching hotels:', error);
-      // Don't show toast if it's a 404 error
-      if (error?.response?.status !== 404) {
-        toast({
-          variant: "error",
-          description: "Error searching hotels",
-        });
-      }
-      return [];
-    } finally {
-      setIsHotelSearchLoading(false);
-    }
-  };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
@@ -824,13 +888,14 @@ export default function EditResponseForm({
                     setIsOpen={setIsHotelModalOpen}
                     selectedHotel={selectedHotel}
                     onHotelSelect={handleHotelSelection}
+                    showLoadMore={showLoadMore}
                     hotels={searchedHotels}
                     isLoading={isHotelSearchLoading}
                     handleSearch={handleSearchHotels}
                     locale={locale}
                     startDate={new Date(offer?.startDate || "")}
                     endDate={new Date(offer?.endDate || "")}
-                    fromCity={offer?.from?.label}
+                    fromCity={fromCityLabel}
                     toCity={offer?.to?.label}
                   />
                 </div>
@@ -874,7 +939,7 @@ export default function EditResponseForm({
                       </div>
                       {/* Only render return flight card if roundTrip is true */}
                       {(flight.flightType !== "inbound" || request?.roundTrip) && (
-                        <AmadeusAirlineCard key={flight.id} data={flight} locale={locale} />
+                        <FlightDetails key={flight.id} t={t} flight={flight} locale={locale} />
                       )}
                     </div>
                   ))}
@@ -918,24 +983,26 @@ export default function EditResponseForm({
                       />
                     )}
                 </div>
-
                 {isFlightModalOpen && editingFlightIndex !== null && (
                   <AmadeusFlightDrawer
                     isOpen={isFlightModalOpen}
                     onClose={() => setIsFlightModalOpen(false)}
-                    title={t("components.table.fields.flight")}
+                    title={t('components.table.fields.flight')}
                     locale={locale}
-                    position={locale === "ar" ? "left" : "right"}
-                    flights={amadeusFlights}
-                    flightLoading={flightLoading}
-                    onFlightSelect={(flight: any) => handleFlightSave(flight)}
-                    initialClass={flights[editingFlightIndex]?.class || 'economy'}
+                    position={locale === 'ar' ? 'left' : 'right'}
+                    flights={editingFlightIndex == 0 ? amadeusFlights : amadeusReturnFlights}
+                    flightLoading={editingFlightIndex == 0 ? flightLoading : returnFlightLoading}
+                    onSaveFlight={handleFlightSave}
+                    handleSearch={editingFlightIndex == 0 ? departureAmadeusSearch : returnAmadeusSearch}
+                    initialClass={form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.class || 'economy'}
                     initialLuggage={
-                      (flights[editingFlightIndex]?.segments && flights[editingFlightIndex]?.segments[0]?.luggageKG) || 0
+                      (form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.segments?.[0]?.luggageKG) || 0
                     }
-                    initialSelectedFlight={flights[editingFlightIndex]}
+
+                    initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
                   />
                 )}
+
               </div>
             )}
 

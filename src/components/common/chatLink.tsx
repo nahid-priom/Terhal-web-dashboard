@@ -21,11 +21,19 @@ export default function ChatLink({ locale }: { locale: string }) {
   const [totalUnreadMessages, setTotalUnreadMessages] = useState(0);
 
   // Handle real-time updates from WebSocket
-  const handleMessageStats = useCallback((newStats: any) => {
-    if (newStats) {
+  const handleMessageStats = useCallback(
+    (newStats: any) => {
+      if (!newStats) return;
+      //don't update counter in case user is already inside the chat page
+      if (pathname.includes('/panel/chat')) {
+        setTotalUnreadMessages(0);
+        return;
+      }
       setTotalUnreadMessages(newStats.totalUnreadMessage);
-    }
-  }, []);
+    },
+    [pathname]
+  );
+
   const checkDataRemoval = (target: string) => {
     if (pathname.includes('/offers/new')) {
       Swal.fire({

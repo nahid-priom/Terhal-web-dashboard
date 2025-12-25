@@ -23,6 +23,10 @@ import { useNotificationsCount } from '../hooks/notifications/useNotificationsCo
 import { useNotificationAllAsSeen } from '../hooks/notifications/useNotinifactionAllAsSeen';
 import { Spinner } from './loading';
 import { useRouter } from 'next/navigation';
+import { useApproveStatusChange, useRejectStatusChange } from '../hooks/notifications/useApproveStatusChange';
+import { shortenId } from '@/utils/Helpers';
+import { useAgency } from '../hooks/agencies';
+import Link from 'next/link';
 
 export default function NotificationLink({ locale }: { locale: string }) {
 
@@ -55,6 +59,13 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const [selectedNotif, setSelectedNotif] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  const [adminNotes, setAdminNotes] = useState("");
+  const { mutateAsync: approveStatus, isPending: approving } = useApproveStatusChange();
+  const { mutateAsync: rejectStatus, isPending: rejecting } = useRejectStatusChange();
+
+  const [selectedAgencyId, setSelectedAgencyId] = useState<string | undefined>();
+  const { data: agencyData } = useAgency(selectedAgencyId);
+
   // --- SOCKET HANDLERS ---
   const handleNewRequest = useCallback(() => {
     getNotificationsCount();
@@ -84,12 +95,15 @@ export default function NotificationLink({ locale }: { locale: string }) {
     }
   }, [setNewRequestHandler, setNewInvoiceHandler, handleNewRequest, handleNewInvoice, role]);
 
+
+
   // --- CLICK HANDLERS ---
+
+
   const handleNotificationClick = async (notif: any) => {
     if (!notif) return;
-
     // If unread → mark as seen
-    if (!notif.isSeen) {
+    if (!notif.status || notif.status !== 'SEEN') {
       await markAsSeen.mutateAsync(notif.id);
     }
 
@@ -98,10 +112,12 @@ export default function NotificationLink({ locale }: { locale: string }) {
       router.push(`/${locale}/panel/requests/${notif.requestId}`);
       return;
     }
-
+    console.log({ type: notif?.data?.type, id: notif?.data?.message })
+    setSelectedAgencyId(notif?.data?.agencyId);
     // fallback → open dialog if no requestId exists
     setSelectedNotif(notif);
     setIsDialogOpen(true);
+    refetch()
   };
 
   const handleMarkAllAsSeen = () => {
@@ -112,6 +128,112 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
+  const renderMessagePart = (part: string, i: number) => {
+    // OFFER detection
+    const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+    if (offerMatch) {
+      const id = offerMatch[1] ?? "";
+      return (
+        <span key={`offer-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Offer ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/offers/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // BOOKING detection
+    const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    if (bookingMatch) {
+      const id = bookingMatch[1] ?? "";
+      return (
+        <span key={`booking-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Booking ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/bookings/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // INVOICE detection
+    const invoiceMatch =
+      part.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i) ||
+      part.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
+      part.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
+      part.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
+
+    if (invoiceMatch) {
+      const id = invoiceMatch[1] ?? "";
+      return (
+        <span key={`invoice-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Invoice ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/invoices/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // Mongo ID detection
+    const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
+    if (mongoMatch) {
+      const id = mongoMatch[0];
+      return (
+        <span key={`mongo-${i}`} className="inline-flex items-center gap-1">
+          <span className="font-semibold">Request ID:</span>
+          <span
+            title={id}
+            data-real-id={id}
+            onCopy={(e) => {
+              e.preventDefault();
+              navigator.clipboard.writeText(id);
+            }}
+            onClick={() => router.push(`/${locale}/panel/requests/${id}`)}
+            className="text-blue-600 cursor-pointer hover:text-blue-800"
+          >
+            {shortenId(id)}
+          </span>
+        </span>
+      );
+    }
+
+    // Bold text (**text**)
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={`bold-${i}`}>{part.slice(2, -2)}</strong>;
+    }
+
+    return <span key={`text-${i}`}>{part}</span>;
+  };
+
   // --- SCROLL HANDLER (infinite scroll) ---
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const handleScroll = useCallback(() => {
@@ -132,35 +254,74 @@ export default function NotificationLink({ locale }: { locale: string }) {
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
-  function translateNotification(notif: NotificationListDataSchema, locale: string): { title: string; message: string } {
-    if (!notif) return {
-      title: '',
-      message: ''
+
+
+  function translateNotification(
+    notif: NotificationListDataSchema,
+    locale: string
+  ): { title: string; message: string; reason?: string } {
+
+    if (!notif) {
+      return { title: "", message: "" };
     }
 
-    if (notif?.type === "NEW_REQUEST") {
-      const customerName = notif?.message?.match(/Customer (.+) requested/)?.[1] || "";
+    let title = notif?.title || "";
+    let message = notif?.message || "";
+    let reason: string | undefined;
 
-      return {
-        title: locale === "en"
-          ? "New Request Received"
-          : "تم استلام طلب جديد",
+    // ============================================
+    // Booking status change → extract reason
+    // ============================================
+    if ((notif?.type && notif?.type?.includes('BOOKING_STATUS')) || (notif?.data?.type && notif?.data?.type?.includes('BOOKING_STATUS'))) {
+      const reasonMatch = message.match(/Reason\s*:\s*(.+)$/i) ?? "";
 
-        message: locale === "en"
-          ? `Customer ${customerName} requested an offer`
-          : `العميل ${customerName} طلب عرضًا`
-      };
+      if (reasonMatch) {
+        reason = reasonMatch[1]?.trim();
+        message = message.replace(reasonMatch[0], "").trim();
+      }
     }
 
-    // default fallback
+    // ============================================
+    // Offer ID
+    // ============================================
+    const offerMatch = message.match(/OFFER_CARD:([A-Za-z0-9]+)/) ?? "";
+    if (offerMatch) {
+      message = message.replace(
+        offerMatch[0],
+        `OFFER_CARD:${shortenId(offerMatch[1] ?? "")}`
+      );
+    }
+
+    // ============================================
+    // Booking ID
+    // ============================================
+    const bookingMatch = message.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    if (bookingMatch) {
+      message = message.replace(
+        bookingMatch[0],
+        `BOOKING_CARD:${shortenId(bookingMatch[1] ?? "")}`
+      );
+    }
+
+    // ============================================
+    // Invoice ID
+    // ============================================
+    const invoiceMatch =
+      message.match(/Invoice\s*Id\s*:\s*([a-fA-F0-9]{24})/i) ||
+      message.match(/INVOICE_CARD:([a-fA-F0-9]{24})/);
+
+    if (invoiceMatch) {
+      message = `Invoice Id: ${shortenId(invoiceMatch[1] ?? "")}`;
+    }
+
     return {
-      title: notif?.title,
-      message: notif?.message
+      title,
+      message: message.replaceAll("$", "KWD"),
+      reason,
     };
-
-
   }
 
+  const notifNotBookingStatusReq = (selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REJECTED" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_APPROVED")
   return (
     <>
       {/* Dropdown Menu */}
@@ -219,31 +380,41 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   minute: "2-digit",
                   hour12: true,
                 });
+
                 const { title, message } = translateNotification(notif, locale);
-                return <div
-                  key={notif?.id}
-                  onClick={() => handleNotificationClick(notif)}
-                  className={cn(
-                    'cursor-pointer p-4 rounded-lg mb-2 transition-colors',
-                    notif?.status === 'SEEN'
-                      ? "" // transparent bg for seen
-                      : 'bg-blue-50 hover:bg-blue-100' // bright blue for unread
-                  )}
-                >
-                  <p className="font-medium text-gray-900">{title}</p>
-                  <p className="text-sm text-gray-600">{message}</p>
-                  {notif?.data?.requestId && (
-                    <p className="text-xs text-blue-600 font-medium mt-1 underline">
-                      Request Details
+
+                return (
+                  <div
+                    key={notif?.id}
+                    onClick={() => handleNotificationClick(notif)}
+                    className={cn(
+                      "cursor-pointer p-4 rounded-lg mb-2 transition-colors break-words",
+                      notif?.status === "SEEN"
+                        ? ""
+                        : "bg-blue-50 hover:bg-blue-100"
+                    )}
+                  >
+                    <p className="font-medium text-gray-900">{title}</p>
+
+                    {/* HERE: Apply filters on message */}
+                    <p className="text-sm text-gray-600">
+                      {message
+                        ?.replace(/<br\/>/g, "\n")
+                        .split(/(\*\*.*?\*\*)/)
+                        .map((part: string, i: number) => renderMessagePart(part, i))}
                     </p>
-                  )}
 
-                  <p className="text-xs text-gray-400">
-                    {formattedDate}
-                  </p>
-                </div>
+                    {notif?.data?.requestId && notifNotBookingStatusReq && (
+                      <p className="text-xs text-blue-600 font-medium mt-1 underline">
+                        Request Details
+                      </p>
+                    )}
 
+                    <p className="text-xs text-gray-400">{formattedDate}</p>
+                  </div>
+                );
               })}
+
 
 
               {hasNextPage && (
@@ -284,9 +455,43 @@ export default function NotificationLink({ locale }: { locale: string }) {
             <Dialog.Title className="text-lg font-semibold text-gray-900 mb-2">
               {translateNotification(selectedNotif, locale)?.title || t('components.table.fields.untitled')}
             </Dialog.Title>
-            <Dialog.Description className="text-sm text-gray-600 mb-4">
+            <Dialog.Description className="text-sm text-gray-600 mb-4 capitalize">
               {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
+            {translateNotification(selectedNotif, locale)?.reason && (
+              <div className="flex justify-start items-center gap-2">
+                <p className="text-md font-semibold text-gray-700 capitalize mb-1">
+                  Reason:
+                </p>
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {translateNotification(selectedNotif, locale)?.reason}
+                </p>
+              </div>
+            )}
+
+            {selectedNotif?.data?.type === 'BOOKING_STATUS_CHANGE_REQUEST' && (
+              <div className="space-y-2 mb-2">
+
+                <p className="text-md text-gray-700">
+                  <span className="font-medium">Agency:</span>{' '}
+                  {agencyData?.agencyName || '—'}
+                </p>
+
+                <p className="text-md text-gray-700 bg-blue-200/60 p-2 rounded-lg w-fit">
+                  <Link
+                    href={`/${locale}/panel/bookings/${selectedNotif?.data?.invoiceId ?? ""}`}
+
+                    className="text-blue-600"
+                  >
+                    {t("components.table.fields.booking_details")}
+                  </Link>
+                </p>
+
+
+
+
+              </div>
+            )}
 
             {selectedNotif?.createdAt && (
               <p className="text-xs text-gray-400 mb-4">
@@ -294,10 +499,78 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 {new Date(selectedNotif.createdAt).toLocaleString()}
               </p>
             )}
-            {selectedNotif?.data?.requestId && (
+            {selectedNotif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST" && (
+              <div className="mt-4">
+
+                {/* Admin Notes Textarea */}
+                <label className="text-sm font-medium text-gray-700">
+                  Admin Notes
+                </label>
+
+                <textarea
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  placeholder="Write admin notes..."
+                  className="w-full border p-2 mt-1 rounded-lg text-sm focus:ring focus:ring-blue-300"
+                  rows={4}
+                />
+
+                <div className="flex gap-3 mt-4">
+                  <Button
+                    variant="default"
+                    className="w-full bg-primary-400 hover:bg-primary-200 text-white"
+                    disabled={approving}
+                    onClick={async () => {
+                      try {
+                        await approveStatus({
+                          id: selectedNotif?.data?.requestId,
+                          body: { adminNotes },
+                        });
+                        toast({ variant: "success", title: "Request Approved" });
+                        setIsDialogOpen(false);
+                        refetch();
+                      } catch (error: any) {
+                        toast({ variant: "error", description: error?.response?.data?.errors.join(", ") || "Approval failed" });
+                      } finally {
+                        setAdminNotes("");
+                      }
+                    }}
+                  >
+                    {approving ? "Approving..." : "Approve"}
+                  </Button>
+
+                  <Button
+                    variant="default"
+                    className="w-full bg-red-500 hover:bg-red-300 text-white"
+                    disabled={rejecting}
+                    onClick={async () => {
+                      try {
+                        await rejectStatus({
+                          id: selectedNotif?.data?.requestId,
+                          body: { adminNotes },
+                        });
+                        toast({ variant: "success", title: "Request Rejected" });
+
+                        setIsDialogOpen(false);
+                        refetch();
+                      } catch (error: any) {
+                        toast({ variant: "error", description: error?.response?.data?.errors.join(", ") || "Rejection failed" });
+                      } finally {
+                        setAdminNotes("");
+                      }
+                    }}
+                  >
+                    {rejecting ? "Rejecting..." : "Reject"}
+                  </Button>
+                </div>
+
+              </div>
+            )}
+
+            {selectedNotif?.data?.requestId && notifNotBookingStatusReq && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
+                  Request ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.requestId)}</span>
                 </p>
 
                 <Button
@@ -309,6 +582,24 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   className="w-full"
                 >
                   {t('components.table.fields.view_request')}
+                </Button>
+              </div>
+            )}
+            {selectedNotif?.data?.type == 'NEW_INVOICE' && (
+              <div className="mt-3 flex flex-col gap-2">
+                <p className="text-sm font-medium text-gray-700">
+                  Invoice ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.message ?? "") || ""}</span>
+                </p>
+
+                <Button
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    router.push(`/${locale}/panel/invoices/${selectedNotif?.data?.message}`);
+                  }}
+                  variant="default"
+                  className="w-full"
+                >
+                  {t('components.table.fields.invoice_details')}
                 </Button>
               </div>
             )}

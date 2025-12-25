@@ -6,6 +6,7 @@ import { Input } from '@/components/common/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { toast } from '../hooks/common/use-toast';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -16,7 +17,7 @@ interface DrawerProps {
   flights: any[];
   flightLoading: boolean;
   handleSearch?: () => void;
-  onFlightSelect: (flight: any, classess: string, luggageCount: number) => void;
+  onSaveFlight: (flight: any, classess: string, luggageCount: number, pieces?: number, carryOnPieces?: number) => void;
   initialClass?: string;
   initialLuggage?: number;
   initialSelectedFlight?: any;
@@ -30,118 +31,174 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   locale,
   flights,
   flightLoading,
-  onFlightSelect, handleSearch,
+  onSaveFlight, handleSearch,
   initialClass = 'economy',
   initialSelectedFlight = null,
 }) => {
-  const [airlineCode, setAirlineCode] = useState<string>('ALL');
-  const [flightTransit, setFlightTransit] = useState<'ALL' | 'direct' | 'transit'>('ALL');
-  const [hour, setHour] = useState<string>('ALL');
-  const [selectedFlight, setSelectedFlight] = useState<any>(initialSelectedFlight);
-  const [classess, setClassess] = useState<string>(initialClass);
-  const [luggageCount, setLuggageCount] = useState<number | null>(null);
-  const [pieces, setPieces] = useState<number | null>(0);
-  const [refresh, setRefresh] = useState(false);
-
   const t = useTranslations('translations');
 
-  // Update state when initial values change
+  /* ===============================
+     Filters
+  =============================== */
+  const [airlineCode, setAirlineCode] = useState('ALL');
+  const [flightTransit, setFlightTransit] =
+    useState<'ALL' | 'direct' | 'transit'>('ALL');
+  const [hour, setHour] = useState('ALL');
+
+  /* ===============================
+     Selected flight (DATA ONLY)
+  =============================== */
+  const [selectedFlight, setSelectedFlight] = useState<any>(null);
+
+  /* ===============================
+     Editable values (SOURCE OF TRUTH)
+  =============================== */
+  const [classess, setClassess] = useState(initialClass);
+  const [luggageCount, setLuggageCount] = useState<number | null>(null);
+  const [pieces, setPieces] = useState(0);
+  const [carryOnPieces, setCarryOnPieces] = useState(0);
+
+  /** terminal per segment */
+  const [segmentTerminals, setSegmentTerminals] = useState<Record<number, string>>(
+    {}
+  );
+
+  /* ===============================
+     Init from initialSelectedFlight
+  =============================== */
   useEffect(() => {
-    if (initialSelectedFlight) {
-      setSelectedFlight(initialSelectedFlight);
-      setLuggageCount(initialSelectedFlight.segments[0].luggageKG);
-    }
+    if (!initialSelectedFlight) return;
+    setSelectedFlight(initialSelectedFlight);
     setClassess(initialClass);
   }, [initialSelectedFlight, initialClass]);
 
-
+  /* ===============================
+     Init editable values ONCE per flight
+  =============================== */
   useEffect(() => {
-    console.log({ selectedFlight })
-  }, [refresh])
+    if (!selectedFlight) return;
 
-  // Clear selected flight when drawer is closed
+    const terminals: Record<number, string> = {};
+    selectedFlight.segments?.forEach((s: any, i: number) => {
+      terminals[i] = s.terminal || '';
+    });
+
+    setSegmentTerminals(terminals);
+
+    setLuggageCount(
+      selectedFlight?.segments?.[0]?.luggageKG ??
+      selectedFlight?.luggage ??
+      null
+    );
+
+    setPieces(
+      typeof selectedFlight?.pieces === 'number'
+        ? selectedFlight.pieces
+        : selectedFlight?.segments?.[0]?.pieces ?? 0
+    );
+
+    setCarryOnPieces(
+      typeof selectedFlight?.carryOnPieces === 'number'
+        ? selectedFlight.carryOnPieces
+        : 0
+    );
+  }, [selectedFlight?.id]);
+
+  /* ===============================
+     Reset on close
+  =============================== */
   useEffect(() => {
     if (!isOpen) {
       setSelectedFlight(null);
       setLuggageCount(null);
       setPieces(0);
+      setCarryOnPieces(0);
+      setSegmentTerminals({});
     }
   }, [isOpen]);
 
-  // Update luggage count and pieces when selected flight changes
-  useEffect(() => {
-    if (selectedFlight) {
-      const segmentLuggage = selectedFlight?.segments?.[0]?.luggageKG;
-      const segmentPieces = selectedFlight?.segments?.[0]?.pieces;
-      setLuggageCount(segmentLuggage ?? selectedFlight.luggage ?? null);
-      setPieces(
-        typeof selectedFlight.pieces === 'number'
-          ? selectedFlight.pieces
-          : (typeof segmentPieces === 'number' ? segmentPieces : 0)
-      );
-    }
-  }, [selectedFlight]);
-
+  /* ===============================
+     Save
+  =============================== */
   const handleSave = () => {
-    if (selectedFlight) {
-      // Use segment's luggageKG if no luggage count is set
-      const finalLuggageCount = luggageCount ?? selectedFlight.segments[0].luggageKG;
-      // Add class, luggage, and pieces information to the selectedFlight object
-      const flightWithDetails = {
-        ...selectedFlight,
-        class: classess,
-        luggage: finalLuggageCount,
-        pieces: typeof pieces === 'number' ? pieces : (selectedFlight?.pieces || selectedFlight?.segments?.[0]?.pieces || 0)
-      };
-      onFlightSelect(flightWithDetails, classess, finalLuggageCount);
-      setLuggageCount(null); // Reset luggage count to null after saving
-      setPieces(0); // Reset pieces to default value of 1 after saving
-      onClose(false); // Close the drawer
+    if (!selectedFlight) return;
+
+    if (carryOnPieces <= 0) {
+      toast({
+        variant: 'error',
+        description: t('components.table.fields.carry_on_required'),
+      });
+      return;
     }
-  };
-  // Memoized Filtered Flights
-  const filteredFlights = useMemo(() => {
-    if (!Array.isArray(flights)) {
-      return [];
-    }
-    // First filter by airline and hour
-    let filtered = flights.filter(flight =>
-      flight.segments.some((segment: any) => {
-        const matchesAirline = airlineCode !== 'ALL' ? segment.airline.iataCode === airlineCode : true;
-        const matchesHour = hour !== 'ALL' ? segment.from.hour === hour : true;
-        return matchesAirline && matchesHour;
-      }),
+
+    const updatedSegments = selectedFlight.segments.map(
+      (segment: any, index: number) => ({
+        ...segment,
+        terminal: segmentTerminals[index] || '',
+        luggageKG: luggageCount,
+        pieces,
+      })
     );
-    return filtered
-  }, [flights, airlineCode, hour, selectedFlight]);
+
+    const flightWithDetails = {
+      ...selectedFlight,
+      segments: updatedSegments,
+      class: classess,
+      luggage: luggageCount,
+      pieces,
+      carryOnPieces,
+    };
+
+    onSaveFlight(
+      flightWithDetails,
+      classess,
+      luggageCount ?? 0,
+      pieces,
+      carryOnPieces
+    );
+
+    onClose(false);
+  };
+
+  /* ===============================
+     Filters logic
+  =============================== */
+  const filteredFlights = useMemo(() => {
+    if (!Array.isArray(flights)) return [];
+
+    return flights.filter(flight =>
+      flight.segments?.some((segment: any) => {
+        const airlineMatch =
+          airlineCode === 'ALL' ||
+          segment.airline?.iataCode === airlineCode;
+        const hourMatch = hour === 'ALL' || segment.from?.hour === hour;
+        return airlineMatch && hourMatch;
+      })
+    );
+  }, [flights, airlineCode, hour]);
 
   const uniqueAirlines = useMemo(() => {
-    if (!Array.isArray(flights)) {
-      return [];
-    }
+    if (!Array.isArray(flights)) return [];
     return Array.from(
       new Map(
-        flights.flatMap(flight =>
-          flight.segments.map((segment: any) => [segment.airline.iataCode, segment.airline]),
-        ),
-      ).values(),
+        flights.flatMap(f =>
+          f.segments.map((s: any) => [s.airline.iataCode, s.airline])
+        )
+      ).values()
     );
   }, [flights]);
 
-  // Memoized Unique Hours
   const flightHours = useMemo(() => {
     return Array.from(
       new Set(
-        filteredFlights.flatMap((flight: any) =>
-          flight.segments.map((segment: any) => segment.from.hour),
-        ),
-      ),
+        filteredFlights.flatMap((f: any) =>
+          f.segments.map((s: any) => s.from.hour)
+        )
+      )
     ).sort();
   }, [filteredFlights]);
 
-  if (!isOpen) {
-    return null;
-  }
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex">
@@ -206,7 +263,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                             locale={locale}
                             isSelected={selectedFlight?.id === flight.id}
                             onClick={() => {
-                              setSelectedFlight((prev: any) => prev?.id === flight.id ? null : flight);
+                              setSelectedFlight((prev: any) => prev?.id === flight.id ? null : { ...flight, pieces, carryOnPieces });
                             }}
 
                           />
@@ -223,17 +280,23 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 )}
             </div>
           </div>
+          {/* ===============================
+              Selected Flight Details
+          =============================== */}
+
           {selectedFlight && (
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
 
 
-              <div className="grid grid-cols-3 gap-4">
+
+
+              <div className="grid grid-cols-4 gap-4 pb-2">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
                     {t('components.table.fields.flight_type')}
                   </label>
                   <Select value={classess} onValueChange={setClassess}>
-                    <SelectTrigger className="h-14 mt-3">
+                    <SelectTrigger className="h-10">
                       <SelectValue placeholder={t('common.buttons.search')} />
                     </SelectTrigger>
                     <SelectContent className="bg-white">
@@ -269,7 +332,22 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     value={pieces?.toString() ?? ''}
                     onChange={(e) => {
                       const value = parseInt(e.target.value);
-                      setPieces(isNaN(value) ? null : value);
+                      setPieces(isNaN(value) ? 0 : value);
+                    }}
+                    className="h-14 rtl:font-['GOTHAM']"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#344054]">
+                    {t('components.table.fields.carry_on')}
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={carryOnPieces?.toString() ?? ''}
+                    onChange={(e) => {
+                      const value = parseInt(e.target.value);
+                      setCarryOnPieces(isNaN(value) ? 0 : value);
                     }}
                     className="h-14 rtl:font-['GOTHAM']"
                   />
@@ -280,7 +358,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                 type="button"
                 className="w-full"
                 size="xl"
-                onClick={handleSave}
+                onClick={() => handleSave()}
               >
                 {t('common.buttons.save')}
               </Button>

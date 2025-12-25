@@ -13,6 +13,9 @@ import { useAppendInvoiceTickets, useEditInvoiceTicket, useInvoiceTickets, useRe
 import { useToast } from "@/components/hooks/common/use-toast";
 import { Spinner } from "@/components/common/loading";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import TicketSendMenu from "./TicketSendMenu";
+import { shortenId } from "@/utils/Helpers";
+import { useInvoice } from "@/components/hooks/payments/useInvoice";
 
 type PageProps = {
     params: Promise<{ locale: string; bookId: string }>;
@@ -55,6 +58,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     const { toast } = useToast();
     const { uploadSingle } = useFileUpload();
+    const { data: invoice } = useInvoice(bookId);
     const { data: existingTickets, isLoading: loadingExisting } = useInvoiceTickets(bookId);
     const removeTicketMutation = useRemoveInvoiceTicket(bookId);
     const editTicketMutation = useEditInvoiceTicket(bookId);
@@ -62,6 +66,11 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const existingTicketsArray = Array.isArray(existingTickets) ? existingTickets : [];
 
     const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+    const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
+    const toggleTicket = (id: string) =>
+        setSelectedTickets((prev) =>
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+        );
 
     const getErrorNodes = useCallback((error: any): React.ReactNode => {
         const data = error?.response?.data;
@@ -80,6 +89,33 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const handlePickFiles = useCallback(() => {
         fileInputRef.current?.click();
     }, []);
+    const mergedTickets: {
+        id?: string;
+        fileId?: string;
+        description?: string;
+        url?: string;
+        isExisting: boolean;
+        file?: File;
+        previewUrl?: string;
+    }[] = useMemo(() => {
+        const existing = existingTicketsArray.map((t) => ({
+            id: t.id,
+            fileId: t.fileId,
+            description: t.description,
+            url: t.file?.filePath,
+            isExisting: true
+        }));
+
+        const local = tickets.map((t) => ({
+            id: t.id,
+            file: t.file,
+            previewUrl: t.previewUrl,
+            description: t.description,
+            isExisting: false
+        }));
+
+        return [...existing, ...local];
+    }, [existingTicketsArray, tickets]);
 
     const onFilesSelected = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
@@ -118,32 +154,44 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     }, []);
 
     const canSubmit = useMemo(() => tickets.length > 0, [tickets.length]);
-
     const handleSubmit = useCallback(async () => {
         if (!canSubmit) return;
         try {
             setSubmitting(true);
-            // 1) Upload files and collect their IDs
-            // Upload sequentially to avoid backend rate/concurrency limits
-            const uploaded: ({ fileId: string; description: string } | null)[] = [];
-            for (const item of tickets) {
-                if (!item.file) { uploaded.push(null); continue; }
-                const formData = new FormData();
-                formData.append("file", item.file);
-                const res = await uploadSingle(formData);
-                uploaded.push(res ? { fileId: res.id, description: item.description || "" } : null);
+
+            const uploaded: { fileId: string; description: string }[] = [];
+
+            for (const item of mergedTickets) {
+                // ----- OLD EXISTING TICKET -----
+                if (item.isExisting && item.fileId) {
+                    uploaded.push({
+                        fileId: item.fileId,
+                        description: item.description || "",
+                    });
+                    continue;
+                }
+
+                // ----- NEW LOCAL TICKET -----
+                if (!item.isExisting && item.file) {
+                    const formData = new FormData();
+                    formData.append("file", item.file);
+
+                    const res = await uploadSingle(formData);
+                    if (res?.id) {
+                        uploaded.push({
+                            fileId: res.id,
+                            description: item.description || "",
+                        });
+                    }
+                }
             }
 
-            const payload = uploaded.filter(Boolean) as { fileId: string; description: string }[];
-
-            if (payload.length === 0) {
-                toast({ variant: "error", description: "No valid files to upload" });
-                setSubmitting(false);
+            if (uploaded.length === 0) {
+                toast({ variant: "error", description: "No valid tickets" });
                 return;
             }
 
-            // 2) Append tickets to invoice
-            await appendTicketsMutation.mutateAsync(payload);
+            await appendTicketsMutation.mutateAsync(uploaded);
 
             toast({ variant: "success", description: "Tickets uploaded successfully" });
             router.push(`/${locale}/panel/bookings/${bookId}`);
@@ -153,7 +201,18 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         } finally {
             setSubmitting(false);
         }
-    }, [appendTicketsMutation, canSubmit, getErrorNodes, bookId, locale, router, tickets, toast, uploadSingle]);
+    }, [
+        mergedTickets,
+        appendTicketsMutation,
+        canSubmit,
+        getErrorNodes,
+        bookId,
+        locale,
+        router,
+        toast,
+        uploadSingle,
+    ]);
+
 
     const beginEdit = useCallback((fileId: string, currentDescription: string) => {
         setEditingId(fileId);
@@ -199,17 +258,19 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         try {
             setEditingSubmitting(true);
             let newFileId: string | undefined = undefined;
+            console.log({ editingFile })
             if (editingFile) {
                 const formData = new FormData();
                 formData.append("file", editingFile);
                 const uploaded = await uploadSingle(formData);
                 newFileId = uploaded?.id;
+                console.log({ uploaded })
             }
 
             const payload: { description?: string; fileId?: string } = {};
             if (typeof editingDescription === "string") payload.description = editingDescription;
             if (newFileId) payload.fileId = newFileId;
-
+            console.log({ fileId, payload })
             await editTicketMutation.mutateAsync({ fileId, payload });
             toast({ variant: "success", description: t("common.message.item_updated") });
             cancelEdit();
@@ -223,7 +284,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
     return (
         <div className="flex flex-col">
-            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${bookId}`} locale={locale}
+            <Header title={`${t("pages.bookings.title")} • ${t("components.table.fields.bookingID")}: ${invoice?.invoiceId}`} locale={locale}
                 backLink={`/${locale}/panel/bookings/${bookId}`}
                 type="back"
             />
@@ -246,13 +307,13 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                             ref={fileInputRef}
                             type="file"
                             multiple
-                            accept="image/*,application/pdf"
+                            accept="application/pdf"
                             className="hidden"
                             onChange={onFilesSelected}
                         />
                     </div>
 
-                    {tickets.length === 0 ? (
+                    {tickets?.length === 0 ? (
                         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 p-8 text-center text-gray-500">
                             <Picture className="mb-2 h-8 w-8" />
                             <div className="text-sm">{t("pages.invoice.tickets.no_tickets_added_yet")}</div>
@@ -260,7 +321,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                         </div>
                     ) : (
                         <div className="space-y-4">
-                            {tickets.map((item, idx) => (
+                            {tickets?.map((item, idx) => (
                                 <div key={item.id} className="rounded-lg border border-gray-200 p-4">
                                     <div className="mb-3 flex items-center justify-between">
                                         <div className="flex items-center gap-3">
@@ -326,7 +387,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
             </div>
             {/* Existing tickets list */}
             <div className="w-full px-6 pb-10">
-                <div className="mb-3 text-base font-semibold">{t("pages.invoice.tickets.existing_tickets")}</div>
+                <div className="mb-3 text-base font-semibold">{t("pages.invoice.tickets.existing_attachments")}</div>
                 <div className="rounded-xl border border-gray-200 bg-white p-4">
                     {loadingExisting ? (
                         <div className="text-sm text-gray-500">
@@ -335,134 +396,204 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
                     ) : existingTicketsArray.length === 0 ? (
                         <div className="text-sm text-gray-500">{t("pages.invoice.tickets.no_tickets_found")}</div>
                     ) : (
-                        <ul className="space-y-3">
-                            {existingTicketsArray.map((tkt, i) => (
-                                <li key={`${tkt.fileId}-${i}`} className="rounded border border-gray-200 p-3">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0 flex items-center gap-3">
-                                            <div className="flex-shrink-0">
-                                                {((tkt.file?.mimeType && tkt.file.mimeType.startsWith('image/')) || /\.(png|jpe?g|gif|webp|svg)$/i.test(tkt.file?.filePath || '')) ? (
-                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                    (<img
-                                                        src={tkt.file?.filePath || ''}
-                                                        alt={tkt.file?.originalName || 'ticket'}
-                                                        className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                                                        onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                                    />)
-                                                ) : ((tkt.file?.mimeType && tkt.file.mimeType.includes('pdf')) || /\.pdf$/i.test(tkt.file?.filePath || '')) ? (
-                                                    <Picture className="h-8 w-8 text-gray-400" />
-                                                ) : (
-                                                    <Picture className="h-8 w-8 text-gray-400" />
-                                                )}
-                                            </div>
-                                            <div className="min-w-0">
-                                                {editingId === tkt.fileId ? (
-                                                    <div className="space-y-2">
-                                                        <FloatingTextArea
-                                                            rows={3}
-                                                            label={t("pages.invoice.tickets.description")}
-                                                            placeholder={t("pages.invoice.tickets.add_description")}
-                                                            value={editingDescription}
-                                                            onChange={(e) => setEditingDescription(e.target.value)}
-                                                        />
-                                                        <div className="flex items-center gap-2">
-                                                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                                                                {t("pages.invoice.tickets.choose_files")}
-                                                                <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
-                                                            </label>
-                                                            {editingPreviewUrl ? (
-                                                                editingFile?.type?.startsWith("image/") ? (
-                                                                    // eslint-disable-next-line @next/next/no-img-element
-                                                                    <img
-                                                                        src={editingPreviewUrl}
-                                                                        alt="preview"
-                                                                        className="h-10 w-10 cursor-zoom-in rounded object-cover"
-                                                                        onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
-                                                                    />
-                                                                ) : editingFile?.type?.includes("pdf") ? (
-                                                                    <div className="flex items-center gap-2">
-                                                                        <button
-                                                                            type="button"
-                                                                            className="flex h-8 items-center justify-center rounded border border-gray-300 bg-gray-50 px-2 text-xs font-medium text-gray-700 hover:bg-gray-100"
-                                                                            onClick={() => setViewer({ src: editingPreviewUrl, mime: editingFile?.type })}
-                                                                            title="Preview PDF"
-                                                                        >
-                                                                            Preview
-                                                                        </button>
-                                                                    </div>
-                                                                ) : null
-                                                            ) : null}
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <>
-                                                        <p className="truncate text-sm font-medium text-gray-800">
-                                                            {tkt.file?.originalName || `Ticket ${i + 1}`}
-                                                        </p>
-                                                        {tkt.description ? (
-                                                            <div className="text-xs text-gray-600">{tkt.description}</div>
-                                                        ) : null}
-                                                    </>
-                                                )}
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            {editingId === tkt.fileId ? (
-                                                <>
-                                                    <Button
-                                                        variant="ghost"
-                                                        onClick={cancelEdit}
-                                                        disabled={editingSubmitting}
-                                                    >
-                                                        {t("common.buttons.cancel")}
-                                                    </Button>
-                                                    <Button
-                                                        onClick={() => saveEdit(tkt.fileId)}
-                                                        disabled={editingSubmitting}
-                                                    >
-                                                        {editingSubmitting ? t("common.buttons.saving") : t("common.buttons.save")}
-                                                    </Button>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
-                                                        <Button
-                                                            variant="outline"
-                                                            onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                                            aria-label="Preview"
-                                                            title={t("common.buttons.preview")}
-                                                        >
+                        <>
+                            {selectedTickets.length > 0 && (
+                                <div className="mb-4 flex items-center justify-between rounded-lg border bg-gray-50 p-3">
+                                    <span className="text-sm text-gray-700">
+                                        {selectedTickets.length} ticket
+                                        {selectedTickets.length > 1 ? "s" : ""} selected
+                                    </span>
 
-                                                            {t("common.buttons.preview")}
-                                                        </Button>
-                                                    ) : null}
-                                                    <Button
-                                                        variant="outline"
-                                                        onClick={() => beginEdit(tkt.fileId, tkt.description)}
-                                                    >
-                                                        <Edit />
-                                                    </Button>
-                                                    <Button
-                                                        variant="outline"
-                                                        type="button"
-                                                        onClick={() =>
-                                                            removeTicketMutation.mutate(tkt.fileId, {
-                                                                onError: (e: any) => {
-                                                                    toast({ variant: "error", description: getErrorNodes(e) });
-                                                                },
-                                                            })
-                                                        }
-                                                        disabled={removeTicketMutation.isPending}
-                                                    >
-                                                        <Delete />
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                                    <TicketSendMenu
+                                        invoiceId={bookId}
+                                        ticketIds={selectedTickets}
+                                    />
+                                </div>
+                            )}
+                            <ul className="space-y-3">
+                                {existingTicketsArray.map((tkt, i) => {
+                                    const checked = selectedTickets.includes(tkt.fileId);
+
+                                    return (
+                                        <li
+                                            key={`${tkt.fileId}-${i}`}
+                                            className={`rounded border p-3 ${checked ? "border-blue-400 bg-blue-50" : "border-gray-200"
+                                                }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                {/* LEFT SIDE */}
+                                                <div className="min-w-0 flex items-start gap-3">
+                                                    {/* CHECKBOX */}
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={() => toggleTicket(tkt.fileId)}
+                                                        className="mt-1 h-4 w-4 cursor-pointer rounded border-gray-300"
+                                                    />
+
+                                                    {/* FILE PREVIEW */}
+                                                    <div className="flex-shrink-0">
+                                                        {((tkt.file?.mimeType &&
+                                                            tkt.file.mimeType.startsWith("image/")) ||
+                                                            /\.(png|jpe?g|gif|webp|svg)$/i.test(
+                                                                tkt.file?.filePath || ""
+                                                            )) ? (
+                                                            // eslint-disable-next-line @next/next/no-img-element
+                                                            <img
+                                                                src={tkt.file?.filePath || ""}
+                                                                alt={tkt.file?.originalName || "ticket"}
+                                                                className="h-12 w-12 cursor-zoom-in rounded object-cover"
+                                                                onClick={() =>
+                                                                    setViewer({
+                                                                        src: tkt.file?.filePath || "",
+                                                                        mime: tkt.file?.mimeType,
+                                                                    })
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <Picture className="h-8 w-8 text-gray-400" />
+                                                        )}
+                                                    </div>
+
+                                                    {/* CONTENT */}
+                                                    <div className="min-w-0">
+                                                        {editingId === tkt.fileId ? (
+                                                            <div className="space-y-2">
+                                                                <FloatingTextArea
+                                                                    rows={3}
+                                                                    label={t("pages.invoice.tickets.description")}
+                                                                    placeholder={t("pages.invoice.tickets.add_description")}
+                                                                    value={editingDescription}
+                                                                    onChange={(e) =>
+                                                                        setEditingDescription(e.target.value)
+                                                                    }
+                                                                />
+
+                                                                <div className="flex items-center gap-2">
+                                                                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                                                                        {t("pages.invoice.tickets.choose_files")}
+                                                                        <input
+                                                                            type="file"
+                                                                            accept="image/*,application/pdf"
+                                                                            onChange={onEditFileSelected}
+                                                                            className="hidden"
+                                                                        />
+                                                                    </label>
+
+                                                                    {editingPreviewUrl &&
+                                                                        (editingFile?.type?.startsWith("image/") ? (
+                                                                            // eslint-disable-next-line @next/next/no-img-element
+                                                                            <img
+                                                                                src={editingPreviewUrl}
+                                                                                alt="preview"
+                                                                                className="h-10 w-10 cursor-zoom-in rounded object-cover"
+                                                                                onClick={() =>
+                                                                                    setViewer({
+                                                                                        src: editingPreviewUrl,
+                                                                                        mime: editingFile?.type,
+                                                                                    })
+                                                                                }
+                                                                            />
+                                                                        ) : editingFile?.type?.includes("pdf") ? (
+                                                                            <button
+                                                                                type="button"
+                                                                                className="flex h-8 items-center justify-center rounded border px-2 text-xs"
+                                                                                onClick={() =>
+                                                                                    setViewer({
+                                                                                        src: editingPreviewUrl,
+                                                                                        mime: editingFile?.type,
+                                                                                    })
+                                                                                }
+                                                                            >
+                                                                                Preview
+                                                                            </button>
+                                                                        ) : null)}
+                                                                </div>
+                                                            </div>
+                                                        ) : (
+                                                            <>
+                                                                <p className="truncate text-sm font-medium text-gray-800">
+                                                                    {tkt.file?.originalName || `Ticket ${i + 1}`}
+                                                                </p>
+                                                                {tkt.description && (
+                                                                    <div className="text-xs text-gray-600">
+                                                                        {tkt.description}
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* RIGHT SIDE ACTIONS */}
+                                                <div className="flex items-center gap-2">
+                                                    {editingId === tkt.fileId ? (
+                                                        <>
+                                                            <Button
+                                                                variant="ghost"
+                                                                onClick={cancelEdit}
+                                                                disabled={editingSubmitting}
+                                                            >
+                                                                {t("common.buttons.cancel")}
+                                                            </Button>
+                                                            <Button
+                                                                onClick={() => saveEdit(tkt.fileId)}
+                                                                disabled={editingSubmitting}
+                                                            >
+                                                                {editingSubmitting
+                                                                    ? t("common.buttons.saving")
+                                                                    : t("common.buttons.save")}
+                                                            </Button>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    setViewer({
+                                                                        src: tkt.file?.filePath || "",
+                                                                        mime: tkt.file?.mimeType,
+                                                                    })
+                                                                }
+                                                            >
+                                                                {t("common.buttons.preview")}
+                                                            </Button>
+
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    beginEdit(tkt.fileId, tkt.description)
+                                                                }
+                                                            >
+                                                                <Edit />
+                                                            </Button>
+
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    removeTicketMutation.mutate(tkt.fileId, {
+                                                                        onError: (e: any) =>
+                                                                            toast({
+                                                                                variant: "error",
+                                                                                description: getErrorNodes(e),
+                                                                            }),
+                                                                    })
+                                                                }
+                                                                disabled={removeTicketMutation.isPending}
+                                                            >
+                                                                <Delete />
+                                                            </Button>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+
+                        </>
+
                     )}
                 </div>
             </div>

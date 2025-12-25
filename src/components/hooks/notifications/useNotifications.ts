@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/libs/axiosInstance';
 import Notifications, { IGetNotificationListResp } from '@/apis/notifications';
 
@@ -49,9 +49,10 @@ export function useNotifications({
 
 
 export function useNotificationsDropDown(take: number = 10) {
-  return useInfiniteQuery({
-    queryKey: ['notifications-dropdown', take],
+  const queryClient = useQueryClient();
 
+  const query = useInfiniteQuery({
+    queryKey: ['notifications-dropdown', take],
     queryFn: async ({ pageParam = 1 }) => {
       try {
         const res = await notificationsApi.getNotificationsList({
@@ -59,22 +60,27 @@ export function useNotificationsDropDown(take: number = 10) {
         });
         return res?.data;
       } catch (e) {
-        // Prevent crash when API fails (401, 500, etc.)
         return {
           meta: { page: 1, hasNextPage: false },
           items: [],
         };
       }
     },
-
     getNextPageParam: (lastPage) => {
       if (!lastPage || !lastPage?.meta) return undefined;
-
-      const { page, hasNextPage } = lastPage?.meta;
+      const { page, hasNextPage } = lastPage.meta;
       return hasNextPage ? page + 1 : undefined;
     },
-
     initialPageParam: 1,
   });
-}
 
+  // helper to refresh all pages
+  const refetchAll = async () => {
+    await queryClient.invalidateQueries({queryKey: ['notifications-dropdown', take]});
+  };
+
+  return {
+    ...query,
+    refetchAll, // استخدمي ده بدل refetch في socket handler
+  };
+}

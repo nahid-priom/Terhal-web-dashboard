@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import type { ICreateOffer } from "@/apis/offers";
@@ -28,7 +28,10 @@ import { Departure, Plus, Return } from "../icons";
 import CustomDatePicker from "@/components/common/dateRangePicker";
 import MultiCheckboxGroup from "../common/MultiCheckboxGroup";
 import { useCategories } from "../hooks/categories/useCategories";
-import { toUTCDate } from "@/utils/date";
+import { dateFormatterUTC, toUTCDate } from "@/utils/date";
+import { useCities } from "../hooks/cities/useCities";
+import { ICity } from "@/apis/cities";
+import FlightDetails from "../unauth/common/FlightDetails";
 
 export default function CreateResponse({
   requestId,
@@ -62,13 +65,16 @@ export default function CreateResponse({
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
-  const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const [showLoadMore, setShowLoadMore] = useState(true)
+  // const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
   const hotelSearch = useHotelSearchBooking();
+  const { cities, getCities } = useCities();
+  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
   // Pass request info to validation schema context when creating the form
   const form = useForm({
     resolver: yupResolver(CreateResponseSchema(t)),
-    mode: "onBlur",
+    mode: "onSubmit",
     defaultValues: {},
     context: {
       $requestInfo: {
@@ -324,19 +330,20 @@ export default function CreateResponse({
     }
   };
 
-  const handleFlightSelection = (selectedFlight: any, flightType: string) => {
+  const handleFlightSelection = (selectedFlight: any, flightType: string, pieces?: number) => {
     if (!selectedFlight) {
       return;
     }
 
     const mapSegments = (segments: any[]) =>
       segments.map((segment: any, index: number) => ({
+        ...segment,
         segmentNumber: index + 1,
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
         luggageKG: selectedFlight.luggage || 0,
-        pieces: (typeof selectedFlight?.pieces === 'number' && selectedFlight.pieces > 0)
-          ? selectedFlight.pieces
+        pieces: (typeof pieces === 'number' && pieces > 0)
+          ? pieces
           : (segment?.pieces || 0),
         from: {
           airport: segment?.from?.airport?.id || null,
@@ -358,12 +365,14 @@ export default function CreateResponse({
     form.setValue(
       `servicesIncluded.flights[${flightType === "departure" ? 0 : 1}]` as any,
       {
+        amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
         class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 0,
+        carryOnPieces: selectedFlight?.carryOnPieces || 0,
       }
     );
     if (flightType === "departure") {
@@ -413,7 +422,7 @@ export default function CreateResponse({
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to seconds.',
+        description: 'Searching flights... This may take up to few seconds.',
       });
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
@@ -500,12 +509,26 @@ export default function CreateResponse({
   useEffect(() => {
     if (isReady && request) {
       const today = new Date();
-      const year = today.getFullYear();
-      const startDate = new Date(year, request.month - 1);
+      const currentYear = today.getFullYear();
 
-      // If current month, use today as start date, otherwise use first available date of selected month
+      // افترض السنة الحالية مبدئيًا
+      let year = currentYear;
+
+      // تاريخ مبدئي من الشهر فقط
+      let startDate = new Date(year, request.month - 1, 1);
+
+      // لو التاريخ ده في الماضي → السنة الجاية
+      if (startDate < today) {
+        year = currentYear + 1;
+        startDate = new Date(year, request.month - 1, 1);
+      }
+
+      // لو نفس الشهر والسنة الحالية، ابدأ من النهارده
       const initialStartDate =
-        request.month === today.getMonth() + 1 ? today : startDate;
+        request.month === today.getMonth() + 1 && year === currentYear
+          ? today
+          : startDate;
+
       const initialEndDate = new Date(initialStartDate);
       initialEndDate.setDate(
         initialStartDate.getDate() + request.durationInDays - 1
@@ -516,7 +539,44 @@ export default function CreateResponse({
     }
   }, [isReady, request, form]);
 
-  const handleSearchHotels = async (searchQuery?: string, page: number = 1) => {
+  const selectedCategories = form.watch('category') || [];
+
+
+  const isUmrahSelected = selectedCategories.some((cat: any) => {
+    // case 1: category is full object
+    if (typeof cat === 'object' && cat?.nameEn) {
+      return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
+    }
+
+    // case 2: category is ID → resolve it from categories list
+    const resolved = categories?.find((c: any) => c.id === cat);
+    return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
+  });
+
+  const JEDDAH_CITY = {
+    id: "675024a1e9d329e9ee301f27",
+    code: 'JED',
+    label: 'Jeddah',
+    countryCode: 'SA',
+  };
+
+  useEffect(() => {
+    if (!isUmrahSelected) return;
+    if (!cities || cities?.to?.length === 0) return;
+
+    const selectedToCity =
+      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
+
+    form.setValue('to', selectedToCity.id);
+    form.setValue('toCode', JEDDAH_CITY.code);
+
+    form.setValue('servicesIncluded.flights', []);
+    setSelectedDepartureFlight(null);
+    setSelectedReturnFlight(null);
+  }, [isUmrahSelected, cities]);
+
+
+  const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
 
@@ -536,67 +596,58 @@ export default function CreateResponse({
       return [];
     }
 
-    setIsHotelSearchLoading(true);
+
 
     // Get city and country information from request data
     const cityName = request?.to?.label || '';
     const countryName = request?.to?.country?.label || '';
+    // ---- FIXED FINAL SEARCH QUERY ----
+    let finalSearchQuery = "";
 
-    // Format searchQuery as: ${city} - ${country} - ${name}(optional)
-    let finalSearchQuery = `${cityName} - ${countryName}`;
-    if (searchQuery && searchQuery.trim()) {
-      // Check if searchQuery already contains city and country format
-      const hasDashFormat = searchQuery.includes(' - ');
-      if (hasDashFormat) {
-        // If it already has the format, use it as is
-        finalSearchQuery = searchQuery.trim();
-      } else {
-        // Check if searchQuery contains city or country names to avoid duplication
-        const searchQueryLower = searchQuery.toLowerCase().trim();
-        const cityNameLower = cityName.toLowerCase();
-        const countryNameLower = countryName.toLowerCase();
+    if (searchQuery && searchQuery.trim().length > 0) {
+      const trimmed = searchQuery.trim();
 
-        // If searchQuery contains city or country names, format it properly
-        if (searchQueryLower.includes(cityNameLower) || searchQueryLower.includes(countryNameLower)) {
-          // If it contains city/country but doesn't have proper dashes, format it
-          if (!searchQuery.includes(' - ')) {
-            // Extract hotel name by removing city and country
-            let hotelName = searchQuery.trim();
-            if (searchQueryLower.includes(cityNameLower)) {
-              hotelName = hotelName.replace(new RegExp(cityName, 'gi'), '').trim();
-            }
-            if (searchQueryLower.includes(countryNameLower)) {
-              hotelName = hotelName.replace(new RegExp(countryName, 'gi'), '').trim();
-            }
-            // Clean up extra spaces
-            hotelName = hotelName.replace(/\s+/g, ' ').trim();
 
-            if (hotelName) {
-              finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
-            } else {
-              finalSearchQuery = `${cityName} - ${countryName}`;
-            }
-          } else {
-            finalSearchQuery = searchQuery.trim();
-          }
-        } else {
-          // If it's just a hotel name, append it to the city-country format
-          finalSearchQuery = `${cityName} - ${countryName} - ${searchQuery.trim()}`;
-        }
-      }
+      finalSearchQuery = `${trimmed} - ${cityName}`;
+
+
+    } else {
+      // No searchQuery → default format
+      finalSearchQuery = `${cityName} ${countryName}`;
     }
+    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+      finalSearchQuery = 'kuwait'
+    }
+    console.log({ cityName, countryName, finalSearchQuery });
 
-    const payload = {
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
-      searchQuery: finalSearchQuery,
-      page: page || 1,
+    const ratings: Record<number, string> = {
+      1: 'ONE',
+      2: "TWO",
+      3: "THREE",
+      4: "FOUR",
+      5: "FIVE"
     };
 
-    try {
-      const response = await hotelSearch.mutateAsync(payload);
-      console.log('Search hotels response:', response);
+    const payload = {
+      searchQuery: finalSearchQuery,
+      arrival_date: formatDateToLocalISOString(new Date(startDate)),
+      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      page,
+      ...(rating && { star_ratings: [ratings[rating]] }),
 
+    };
+
+
+    try {
+      const response = await searchHotels(payload) as any[];
+
+      setSearchedHotels(response);
+
+      if (!response?.length || response.length <= 10) {
+        setShowLoadMore(false);
+      } else {
+        setShowLoadMore(true);
+      }
       // Process and store the response
       let hotelsData = [];
       if (response && typeof response === 'object') {
@@ -611,11 +662,11 @@ export default function CreateResponse({
       }
 
       setSearchedHotels(hotelsData);
-      setIsHotelSearchLoading(false);
+
       return hotelsData;
     } catch (error: any) {
       console.error('Error searching hotels:', error);
-      setIsHotelSearchLoading(false);
+
       // Don't show toast if it's a 404 error
       if (error?.response?.status !== 404) {
         toast({
@@ -720,7 +771,8 @@ export default function CreateResponse({
                   </>
                 )}
               </div>
-              <div className='my-4  pb-4 '>
+              {/* category selection */}
+              {/* <div className='my-4  pb-4 '>
                 <div
                   className="text-base font-medium leading-6 text-[#1A1A1E]"
                 >
@@ -740,7 +792,7 @@ export default function CreateResponse({
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
               {/* status of the offer refundable or non-refundable */}
               <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
                 <div>
@@ -859,10 +911,11 @@ export default function CreateResponse({
                           </Button>
                         </div>
                         {selectedDepartureFlight && (
-                          <AmadeusAirlineCard
+                          <FlightDetails
                             key={selectedDepartureFlight?.id}
-                            data={selectedDepartureFlight}
+                            flight={selectedDepartureFlight}
                             locale={locale}
+                            t={t}
                           />
                         )}
                         {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
@@ -881,8 +934,8 @@ export default function CreateResponse({
                           flights={amadeusFlights}
                           flightLoading={flightLoading}
                           handleSearch={departureAmadeusSearch}
-                          onFlightSelect={(flight, classType, luggageCount) =>
-                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "departure")
+                          onSaveFlight={(flight, classType, luggageCount, pieces) =>
+                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount, pieces }, "departure")
                           }
                         />
                       </div>
@@ -914,10 +967,11 @@ export default function CreateResponse({
                             </Button>
                           </div>
                           {selectedReturnFlight && (
-                            <AmadeusAirlineCard
+                            <FlightDetails
                               key={selectedReturnFlight?.id}
-                              data={selectedReturnFlight}
+                              flight={selectedReturnFlight}
                               locale={locale}
+                              t={t}
                             />
                           )}
                           {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && request?.offerType === 'fullPackage' && (
@@ -934,7 +988,7 @@ export default function CreateResponse({
                             flights={amadeusReturnFlights}
                             flightLoading={returnFlightLoading}
                             handleSearch={returnAmadeusSearch}
-                            onFlightSelect={(flight, classType, luggageCount) =>
+                            onSaveFlight={(flight, classType, luggageCount) =>
                               handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "inbound")
                             }
                           />

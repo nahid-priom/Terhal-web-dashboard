@@ -64,6 +64,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
         transports: ["websocket"],
         auth: { token: `Bearer ${accessToken}` },
         autoConnect: true,
+        withCredentials:true
       });
 
       newSocket.on("connect", () => {

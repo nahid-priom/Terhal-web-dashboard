@@ -1,92 +1,204 @@
 "use client";
+
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import type { FlightProvider, HotelProvider } from '@/apis/settings';
 import { Button } from '@/components/common/button';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
-import { useSettings, useUpdateSettings } from '@/components/hooks/settings/useSettings';
+import {
+    usePaymentFees,
+    useSettings,
+    useUpdateSettings,
+    useUpdatePaymentFees,
+    type PaymentMethod,
+} from '@/components/hooks/settings/useSettings';
 import ToggleCitiesVisibility from './ToggleCitiesVisiblity';
 import { toast } from '../hooks/common/use-toast';
 
-interface SettingsContentProps { locale: string }
+interface SettingsContentProps {
+    locale: string;
+}
 
-export default function SettingsContent(props: SettingsContentProps) {
+export default function SettingsContent({ locale }: SettingsContentProps) {
     const t = useTranslations('translations');
 
     const { data: allSettings } = useSettings();
+
+    /* =======================
+       PAYMENT METHOD
+    ======================= */
+
+    const [paymentMethod, setPaymentMethod] =
+        useState<PaymentMethod>('cc');
+
+    const { data: paymentFees, isLoading: isPaymentFeesLoading } = usePaymentFees(paymentMethod);
+    const updatePaymentFees = useUpdatePaymentFees(paymentMethod);
+
+    /* =======================
+       SETTINGS STATES
+    ======================= */
+
     const updateSettings = useUpdateSettings();
 
-    const [hotelProvider, setHotelProvider] = useState<HotelProvider | ''>('');
-    const [flightProvider, setFlightProvider] = useState<FlightProvider | ''>('');
+    const [hotelProvider, setHotelProvider] =
+        useState<HotelProvider | ''>('');
+    const [flightProvider, setFlightProvider] =
+        useState<FlightProvider | ''>('');
+
+    const [feeType, setFeeType] =
+        useState<'percentage' | 'fixed'>('percentage');
+    const [feeValue, setFeeValue] = useState<number>(0);
+
+    /* =======================
+       EFFECTS
+    ======================= */
 
     useEffect(() => {
-        if (allSettings?.data?.default_hotel_provider) setHotelProvider(allSettings.data.default_hotel_provider);
-    }, [allSettings?.data?.default_hotel_provider]);
+        if (!paymentFees) return;
+
+        setFeeType(paymentFees.feeType);
+        setFeeValue(Number(paymentFees.feeValue));
+    }, [paymentFees]);
 
     useEffect(() => {
-        if (allSettings?.data?.default_flight_provider) setFlightProvider(allSettings.data.default_flight_provider);
-    }, [allSettings?.data?.default_flight_provider]);
+        if (allSettings?.data?.default_hotel_provider) {
+            setHotelProvider(allSettings.data.default_hotel_provider);
+        }
+        if (allSettings?.data?.default_flight_provider) {
+            setFlightProvider(allSettings.data.default_flight_provider);
+        }
+    }, [allSettings]);
 
-    const hotelOptions = useMemo(() => (
-        [
+    /* =======================
+       OPTIONS
+    ======================= */
+
+    const hotelOptions = useMemo(
+        () => [
             { value: 'AGODA', label: 'Agoda' },
             { value: 'BOOKING', label: 'Booking' },
-        ] as { value: HotelProvider; label: string }[]
-    ), []);
+        ],
+        []
+    );
 
-    const flightOptions = useMemo(() => (
-        [
+    const flightOptions = useMemo(
+        () => [
             { value: 'AMADEUS', label: 'Amadeus' },
             { value: 'AVIATION', label: 'Aviation' },
-        ] as { value: FlightProvider; label: string }[]
-    ), []);
+        ],
+        []
+    );
+
+    const paymentMethodOptions = [
+        { value: 'cc', label: 'Credit Card' },
+        { value: 'knet', label: 'KNET' },
+        { value: 'applepay', label: 'Apple Pay' },
+    ];
+
+    /* =======================
+       SAVE
+    ======================= */
 
     const handleSaveAll = async () => {
-        toast({ variant: 'success', description: "Your changes are saved succesfully" })
-        if (!hotelProvider && !flightProvider) return;
-        await updateSettings.mutateAsync({
-            ...(hotelProvider ? { default_hotel_provider: hotelProvider as HotelProvider } : {}),
-            ...(flightProvider ? { default_flight_provider: flightProvider as FlightProvider } : {}),
-        });
+        try {
+            const promises: Promise<any>[] = [];
+
+            if (hotelProvider || flightProvider) {
+                promises.push(
+                    updateSettings.mutateAsync({
+                        ...(hotelProvider && {
+                            default_hotel_provider: hotelProvider,
+                        }),
+                        ...(flightProvider && {
+                            default_flight_provider: flightProvider,
+                        }),
+                    })
+                );
+            }
+
+            promises.push(
+                updatePaymentFees.mutateAsync({
+                    feeType,
+                    feeValue,
+                })
+            );
+
+            await Promise.all(promises);
+
+            toast({
+                variant: 'success',
+                description: 'Settings saved successfully',
+            });
+        } catch {
+            toast({
+                variant: 'error',
+                description: 'Error saving settings',
+            });
+        }
     };
 
-    return (
-        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] p-6">
-            <div className="mb-6 flex items-center justify-between border-b border-[#F2F4F7] pb-4">
-                <div className="text-lg font-semibold">{t('common.sidebar.settings_label')}</div>
-                <div className="flex gap-3">
-                    <Button onClick={handleSaveAll} disabled={updateSettings.isPending}>
-                        {updateSettings.isPending ? t('common.buttons.saving') : t('common.buttons.save')}
-                    </Button>
-                </div>
-            </div>
-            <ToggleCitiesVisibility locale={props.locale} />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="space-y-3">
-                    <SimpleSelectOption
-                        label={t('components.table.fields.default_hotel_provider')}
-                        options={hotelOptions}
-                        displayValue={(o) => o.label}
-                        valueKey={'value'}
-                        value={hotelProvider || ''}
-                        onChange={(v) => setHotelProvider(v as HotelProvider)}
-                    />
-                </div>
+    /* =======================
+       UI
+    ======================= */
 
-                <div className="space-y-3">
-                    <SimpleSelectOption
-                        label={t('components.table.fields.default_flight_provider')}
-                        options={flightOptions}
-                        displayValue={(o) => o.label}
-                        valueKey={'value'}
-                        value={flightProvider || ''}
-                        onChange={(v) => setFlightProvider(v as FlightProvider)}
+    return (
+        <div className="rounded-2xl border bg-white p-6">
+            <div className="mb-6 flex items-center justify-between border-b pb-4">
+                <div className="text-lg font-semibold">
+                    {t('common.sidebar.settings_label')}
+                </div>
+                <Button
+                    onClick={handleSaveAll}
+                    disabled={
+                        updateSettings.isPending || updatePaymentFees.isPending
+                    }
+                >
+                    {t('common.buttons.save')}
+                </Button>
+            </div>
+
+            <ToggleCitiesVisibility locale={locale} />
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <SimpleSelectOption
+                    disabled={updateSettings.isPending || isPaymentFeesLoading}
+                    label="Payment Method"
+                    options={paymentMethodOptions}
+                    displayValue={(o) => o.label}
+                    valueKey="value"
+                    value={paymentMethod}
+                    onChange={(v) => setPaymentMethod(v as PaymentMethod)}
+                />
+
+                <SimpleSelectOption
+                    disabled={updateSettings.isPending || isPaymentFeesLoading}
+                    label="Fee Type"
+                    options={[
+                        { value: 'percentage', label: 'Percentage (%)' },
+                        { value: 'fixed', label: 'Fixed Amount' },
+                    ]}
+                    displayValue={(o) => o.label}
+                    valueKey="value"
+                    value={feeType}
+                    onChange={(v) => setFeeType(v as any)}
+                />
+
+                <div>
+                    <label className="text-sm font-medium text-gray-500">
+                        Fee Value
+                    </label>
+                    <input
+                        type="number"
+                        disabled={updateSettings.isPending || isPaymentFeesLoading}
+                        className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
+                        value={feeValue}
+                        onChange={(e) =>
+                            setFeeValue(Number(e.target.value))
+                        }
                     />
                 </div>
             </div>
         </div>
     );
 }
-
-

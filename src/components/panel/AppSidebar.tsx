@@ -39,7 +39,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "./Sidebar";
-import { Bell } from "lucide-react";
+import { Bell, History } from "lucide-react";
 import Swal from 'sweetalert2';
 
 export function AppSidebar(props: { params: { locale: string } }) {
@@ -112,6 +112,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,
     },
+    {
+      access: ["admin", "agency"],
+      title: t("common.sidebar.history_logs"),
+      url: `/${props.params.locale}/panel/status-history`,
+      icon: History,
+    },
     // {
     //   access: ["admin"],
     //   title: t("common.sidebar.eSIM_label"),
@@ -161,6 +167,10 @@ export function AppSidebar(props: { params: { locale: string } }) {
       icon: Airlines,
     },
   ];
+
+
+
+
   const checkDataRemoval = (target: string) => {
     if (pathname.includes('/offers/new')) {
       Swal.fire({
@@ -169,27 +179,22 @@ export function AppSidebar(props: { params: { locale: string } }) {
         confirmButtonText: t("auth.signIn.continue"),
         cancelButtonText: t("common.buttons.cancel"),
       }).then((result) => {
-        /* Read more about isConfirmed, isDenied below */
         if (result.isConfirmed) {
-          sessionStorage.clear()
-          localStorage.clear()
-          useAuthStore.getState().setUserId(null);
-          useAuthStore.getState().setPhoneNumber("");
-          queryClient.clear();
-          router.push(target)
+          sessionStorage.removeItem('createOfferForm');
+          sessionStorage.removeItem('uploadedMedia');
+          sessionStorage.removeItem('createOfferExtras');
+          router.push(target);
         }
       });
     } else {
-      router.push(target)
+      router.push(target);
     }
-  }
+  };
+
   return (
     <Sidebar params={props.params}>
       <SidebarHeader>
-        <button onClick={() => {
-          checkDataRemoval('/')
-        }}
-        >
+        <Link href="/" onClick={(e) => { e.preventDefault(); checkDataRemoval('/'); }}>
           <Image
             src="/images/logo.svg"
             alt="terhal-logo"
@@ -197,8 +202,9 @@ export function AppSidebar(props: { params: { locale: string } }) {
             height={100}
             className="border-b-solid h-[74px] w-full border-b border-b-[#E4E7EC] object-contain"
           />
-        </button>
+        </Link>
       </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
@@ -212,18 +218,16 @@ export function AppSidebar(props: { params: { locale: string } }) {
                         asChild
                         className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
-                        <button
-                          onClick={() => {
-                            checkDataRemoval(item.url)
-                          }}
-
+                        <Link
+                          href={item.url}
+                          onClick={(e) => { e.preventDefault(); checkDataRemoval(item.url); }}
                           className="flex items-center text-[16px] font-medium [&>svg]:size-6"
                         >
                           <div className="text-gray-400">
                             <item.icon />
                           </div>
                           <p>{item.title}</p>
-                        </button>
+                        </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
@@ -232,49 +236,48 @@ export function AppSidebar(props: { params: { locale: string } }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               {role === "agency" && (
-                <button
-                  onClick={() => { checkDataRemoval(`/${props.params.locale}/panel/profile`) }}
+                <Link
+                  href={`/${props.params.locale}/panel/profile`}
+                  onClick={(e) => { e.preventDefault(); checkDataRemoval(`/${props.params.locale}/panel/profile`); }}
                   className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
                 >
                   <Settings />
-                  <div className="">{t("common.sidebar.settings_label")}</div>
-                </button>
+                  <div>{t("common.sidebar.settings_label")}</div>
+                </Link>
               )}
             </SidebarMenuButton>
 
             <hr className="my-3 w-full" />
+
             <div className="flex items-center w-full justify-start ">
+              {/* User Avatar / Logout */}
               <div className="flex flex-[4] items-center justify-start gap-2">
                 <Avatar className="flex size-8 items-center justify-center overflow-hidden rounded-full ring-1 ">
                   <AvatarImage
                     className="size-full rounded-full object-cover"
-                    src={
-                      me ? me?.avatar?.filePath : "https://github.com/shadcn.png"
-                    }
+                    src={me?.avatar?.filePath || "https://github.com/shadcn.png"}
                   />
-
-
-
                 </Avatar>
                 <div className="w-[9vw]">
                   <p className="text-[16px] font-[600] text-[#344054]">
-                    {role === "agency"
-                      ? me?.agencyName || "Guest"
-                      : `${me?.firstName || ""} ${me?.lastName || ""}`.trim() || "Guest"}
+                    {role === "agency" ? me?.agencyName || "Guest" : `${me?.firstName || ""} ${me?.lastName || ""}`.trim() || "Guest"}
                   </p>
                   <p className="text-xs font-[400] text-[#475467] overflow-hidden text-ellipsis">
                     {me?.email || "guest@example.com"}
                   </p>
                 </div>
               </div>
-              <div
+              <Link
+                href={`/${props.params.locale}/sign-in`}
                 className="flex h-fit flex-[1] cursor-pointer justify-center rtl:rotate-180"
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
                   Swal.fire({
                     text: t("validationMessages.logout_msg"),
                     showCancelButton: true,
@@ -282,24 +285,22 @@ export function AppSidebar(props: { params: { locale: string } }) {
                     cancelButtonText: t("common.buttons.cancel"),
                   }).then(res => {
                     if (res.isConfirmed) {
-                      sessionStorage.clear()
-                      localStorage.clear()
+                      sessionStorage.clear();
+                      localStorage.clear();
                       useAuthStore.getState().setUserId(null);
                       useAuthStore.getState().setPhoneNumber("");
                       queryClient.clear();
-                      router.push(`/${props.params.locale}/sign-in`)
-                    } else {
-                      return;
+                      router.push(`/${props.params.locale}/sign-in`);
                     }
-                  })
+                  });
                 }}
               >
                 <Logout />
-              </div>
+              </Link>
             </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-    </Sidebar >
+    </Sidebar>
   );
-}
+};

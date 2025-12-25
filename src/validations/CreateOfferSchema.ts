@@ -16,6 +16,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
     note: Yup.string().optional(),
+    personsCount: Yup.number().default(1).optional(),
     images: Yup.array().of(Yup.object()).optional(),
     videos: Yup.array().of(Yup.object()).optional(),
   // .required(v('validationMessages.noteIsRequired'))
@@ -28,6 +29,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     status: Yup.string().optional().default('active'),
     roundTrip: Yup.boolean().optional().default(false),
     startDate: Yup.date().required(v('validationMessages.startDateIsRequired')),
+    expiredDate: Yup.string().required('Expiration date is required'),
     endDate: Yup.date()
       .nullable()
       .when(['offerType', 'roundTrip'], {

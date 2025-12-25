@@ -9,21 +9,23 @@ import RequestsTable from "@/components/requests/RequestsTable";
 const Header = ({
   onChangeStatus,
   role,
+  isOnline
 }: {
   onChangeStatus: () => void;
   role: string;
+  isOnline: boolean;
 }) => {
   const t = useTranslations('translations');
 
   return (
     <div className="flex h-[62px] w-full items-center justify-between bg-[#F9FAFB] px-3">
       <p className="text-xl font-medium">{t('pages.request.title')}</p>
-      {role !== "admin" && (
+      {role !== "admin" && status && (
         <button
           className="rounded-xl bg-[#5E9EA6] px-4 py-2.5 text-base font-medium text-white"
           onClick={onChangeStatus}
         >
-          {t('common.buttons.change_to_offline')}
+          {isOnline == true ? t('common.buttons.change_to_offline') : t('common.buttons.change_to_online')}
         </button>
       )}
     </div>
@@ -85,22 +87,18 @@ export default function RequestsListPage(
 
   return (
     <div>
-      {me?.isOnline ? (
-        <>
-          <Header
-            onChangeStatus={() => handleStatusChange(false)}
-            role={me?.role || ""}
-          />
-          <div className="w-full">
-            <RequestsTable locale={locale} />
-          </div>
-        </>
-      ) : (
-        <OfflinePrompt
-          onChangeStatus={() => handleStatusChange(true)}
+
+      <>
+        <Header
+          onChangeStatus={() => handleStatusChange(!me?.isOnline)}
           role={me?.role || ""}
+          isOnline={me?.isOnline ?? false}
         />
-      )}
+        <div className="w-full">
+          <RequestsTable locale={locale} />
+        </div>
+      </>
+
     </div>
   );
 }

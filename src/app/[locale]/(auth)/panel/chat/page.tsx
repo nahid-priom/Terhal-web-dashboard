@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState, use } from "react";
+import React, { useCallback, useEffect, useRef, useState, use, Fragment } from "react";
 import { useInView } from "react-intersection-observer";
 
 import { Dialog, DialogContent } from "@/components/common/dialog";
@@ -27,6 +27,13 @@ import {
   SendMessage,
 } from "@/components/icons";
 import useSocketStore from "@/store/useSocketStore";
+import { useRouter } from "next/navigation";
+import { shortenId } from "@/utils/Helpers";
+import { MessageEntityCard } from "./MessageEntryCard";
+import { OfferMessageCard } from "./OfferMessageCard";
+import { RequestMessageCard } from "./RequestMessageCard";
+import { InvoiceMessageCard } from "./InvoiceMessageCard";
+import { BookingMessageCard } from "./BookingMessageCard";
 
 interface ChatPageProps {
   params: Promise<{ locale: string }>;
@@ -35,7 +42,7 @@ interface ChatPageProps {
 
 export default function ChatPage(props: ChatPageProps) {
   const searchParams = use(props.searchParams);
-
+  const router = useRouter()
   const {
     agencyId
   } = searchParams;
@@ -61,6 +68,7 @@ export default function ChatPage(props: ChatPageProps) {
     setDeleteGroupHandler,
     setUserStatusChangedHandler,
   } = useSocketStore(); // Get store functions
+
   const [userStatus, setUserStatus] = useState<Record<string, boolean>>({});
   const [mediaFiles, setMediaFiles] = useState<
     { id: string; filePath: string; mimeType: string }[]
@@ -69,9 +77,9 @@ export default function ChatPage(props: ChatPageProps) {
   const [uploading, setUploading] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
   const [agencyID, setAgencyId] = useState<string | undefined>(undefined);
-
+  // get offer by id (to display offer details in offer card)
   // Set currentUserMessage to agencyId if it exists in query params
-  console.log(agencyId);
+
   useEffect(() => {
     if (agencyId) {
       setAgencyId(agencyId);
@@ -121,6 +129,60 @@ export default function ChatPage(props: ChatPageProps) {
 
   const removeFile = (fileId: string) => {
     setMediaFiles((prev) => prev.filter((file) => file.id !== fileId));
+  };
+  const renderMessageContent = (content: string) => {
+    if (!content) return null;
+
+    // OFFER
+    const offerMatch = content.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+    // BOOKING
+    const bookingMatch = content.match(/BOOKING_CARD:([a-zA-Z0-9]{2,})/);
+    // INVOICE
+    const invoiceMatch =
+      content.match(/INVOICE_CARD:([a-zA-Z0-9]{2,})/) ||
+      content.match(/Invoice\s+Id\s*:\s*([a-zA-Z0-9]{2,})/i);
+
+    // GENERIC REQUEST (Mongo ID)
+    const mongoMatch = content.match(/^Request_ID:[A-Z0-9]+$/);
+
+    if (offerMatch) {
+      return <OfferMessageCard offerId={offerMatch[1] ?? ""} locale={locale} />;
+    }
+
+    if (bookingMatch) {
+      return (
+        <BookingMessageCard
+          bookingId={bookingMatch[1] ?? ""}
+          locale={locale}
+        />
+      );
+    }
+
+    if (invoiceMatch) {
+      return (
+        <InvoiceMessageCard
+          invoiceId={invoiceMatch[1] ?? ""}
+          locale={locale}
+        />
+      );
+    }
+
+    if (mongoMatch) {
+      return (
+        <RequestMessageCard
+          requestId={mongoMatch[0].split(":")[1] ?? ""}
+          locale={locale}
+        />
+      );
+    }
+
+
+    // Fallback → normal text
+    return (
+      <div className="whitespace-pre-line">
+        {content.replace(/<br\/>/g, "\n")}
+      </div>
+    );
   };
 
   const ALLOWED_MIME_TYPES = {
@@ -195,9 +257,10 @@ export default function ChatPage(props: ChatPageProps) {
   const [hasMoreConversations, setHasMoreConversations] = useState(true);
   // Status filter for conversation list
   const [status, setStatus] = useState("");
+  const activeGroupRef = useRef<string | undefined>(undefined);
 
   // ---------------------- Left Column: Use Messages Hook ----------------------
-  // Pass conversationPage to your hook; adjust as needed
+
 
   const {
     data: messageData,
@@ -385,18 +448,40 @@ export default function ChatPage(props: ChatPageProps) {
   }, [leftConversations, currentUserMessage]);
 
   const getCurrentUserMessages = (data: any) => {
-    setCurrentUserMessage(data.lastMessage.group);
+    const groupId = data.lastMessage.group;
+
+    if (!groupId) return;
+
+    const isSameGroup = activeGroupRef.current === groupId;
+
+    // ✅ 1. Update ref immediately (sync)
+    activeGroupRef.current = groupId;
+
+    // ✅ 2. Set active conversation
+    setCurrentUserMessage(groupId);
     setMembers(data.members);
-    if (
-      !data.lastMessage.group ||
-      currentUserMessage === data.lastMessage.group
-    ) {
-      return;
-    }
+
+    // ✅ 3. Optimistically clear unread count (ALWAYS on first click)
+    setLeftConversations((prev) =>
+      prev.map((conv) =>
+        conv.lastMessage.group === groupId
+          ? { ...conv, unreadMessageCount: 0 }
+          : conv
+      )
+    );
+
+    // ✅ 4. Only reset messages if switching conversations
+    if (isSameGroup) return;
+
     setPage(1);
     setAllMessages([]);
     setLoadedMessageIds(new Set());
+
+    refetch();
+    refetchConversations();
   };
+
+
   const scrollToBottom = () => {
     setTimeout(() => {
       messageContainerRef.current?.scrollTo({
@@ -462,42 +547,90 @@ export default function ChatPage(props: ChatPageProps) {
   ];
 
   moment.locale(locale === "ar" ? "ar" : "en");
-
-  // Updated message handler using useCallback to capture currentUserMessage
+  // ======================
+  // NEW MESSAGE HANDLER
+  // ======================
   const handleNewMessage = useCallback(
     (newMessage: any) => {
-      // If the open chat is the same as the new message's group, append the new message to the messages list
-      if (newMessage.group === currentUserMessage) {
-        setAllMessages((prevMessages) => [...prevMessages, newMessage]);
+      const groupId = newMessage.group;
+
+      // If message belongs to active chat → append message only
+      if (activeGroupRef.current === groupId) {
+        setAllMessages((prev) => [...prev, newMessage]);
+        return;
       }
+
+      // Message belongs to another chat → update left conversations
+      setLeftConversations((prev) => {
+        const updated = prev.map((conv) =>
+          conv.lastMessage.group === groupId
+            ? {
+              ...conv,
+              lastMessage: newMessage,
+              unreadMessageCount: (conv.unreadMessageCount || 0) + 1,
+            }
+            : conv
+        );
+
+        // Move updated conversation to top (UX improvement)
+        const moved = updated.find(
+          (c) => c.lastMessage.group === groupId
+        );
+        const rest = updated.filter(
+          (c) => c.lastMessage.group !== groupId
+        );
+
+        return moved ? [moved, ...rest] : updated;
+      });
     },
-    [currentUserMessage]
+    []
   );
 
-  // Register the updated message handler so that it always uses the latest currentUserMessage
+  // Register message handler
   useEffect(() => {
     setMessageHandler(handleNewMessage);
   }, [handleNewMessage, setMessageHandler]);
 
-  const handelGroupMessage = useCallback((group: any) => {
-    setLeftConversations((prevConversations) => {
-      return prevConversations.map((conv) =>
-        conv.lastMessage.group === group.id ? group : conv
+  // ======================
+  // GROUP UPDATE HANDLER
+  // ======================
+  const handelGroupMessage = useCallback(
+    (group: any) => {
+      setLeftConversations((prev) =>
+        prev.map((conv) =>
+          conv.lastMessage.group !== group.id
+            ? conv
+            : {
+              ...conv,
+              ...group,
+              unreadMessageCount:
+                activeGroupRef.current === group.id
+                  ? 0
+                  : group.unreadMessageCount,
+            }
+        )
       );
-    });
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     setGroupHandler(handelGroupMessage);
   }, [handelGroupMessage, setGroupHandler]);
 
+  // ======================
+  // DELETE GROUP HANDLER
+  // ======================
   useEffect(() => {
     const handleDeleteGroup = (groupDelete: any) => {
       setLeftConversations((prev) =>
-        prev.filter((conv) => conv.lastMessage.group !== groupDelete.id)
+        prev.filter(
+          (conv) => conv.lastMessage.group !== groupDelete.id
+        )
       );
 
-      if (currentUserMessage === groupDelete.id) {
+      if (activeGroupRef.current === groupDelete.id) {
+        activeGroupRef.current = undefined;
         setCurrentUserMessage(undefined);
         setAllMessages([]);
         setPage(1);
@@ -506,25 +639,31 @@ export default function ChatPage(props: ChatPageProps) {
     };
 
     setDeleteGroupHandler(handleDeleteGroup);
-  }, [currentUserMessage, setDeleteGroupHandler]);
+  }, [setDeleteGroupHandler]);
 
+  // ======================
+  // USER STATUS HANDLER
+  // ======================
   useEffect(() => {
     const handleUserStatusChanged = (status: {
       user: string;
       isConnected: boolean;
     }) => {
-      setUserStatus((prevStatus) => ({
-        ...prevStatus,
-        [status.user]: status.isConnected, // Update user status in state
+      setUserStatus((prev) => ({
+        ...prev,
+        [status.user]: status.isConnected,
       }));
     };
 
     setUserStatusChangedHandler(handleUserStatusChanged);
   }, [setUserStatusChangedHandler]);
 
+  // ======================
+  // FILTER CHANGE (REFETCH)
+  // ======================
   useEffect(() => {
-    setIsFiltering(true); // Start loading
-    refetchConversations().finally(() => setIsFiltering(false)); // Stop loading when done
+    setIsFiltering(true);
+    refetchConversations().finally(() => setIsFiltering(false));
   }, [status, refetchConversations]);
 
   return (
@@ -631,14 +770,103 @@ export default function ChatPage(props: ChatPageProps) {
                     message={
                       message?.lastMessage?.user?.id === me?.id
                         ? `you: ${message?.lastMessage?.content?.replace(/\*\*/g, '')}`
-                        : message?.lastMessage?.content?.split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
-                          if (part.startsWith('**') && part.endsWith('**')) {
-                            // Remove the asterisks and make the text bold
-                            return <strong key={index}>{part.slice(2, -2)}</strong>;
-                          }
-                          return part;
-                        })
+                        : (
+                          <span className="whitespace-pre-line">
+                            {message?.lastMessage?.content
+                              ?.replace(/<br\/>/g, "\n")
+                              .split(/(\*\*.*?\*\*)/)
+                              .map((part: string, i: number) => {
+
+                                // === OFFER_CARD DETECTION ===
+                                const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
+                                if (offerMatch) {
+                                  const id = offerMatch[1] ?? '';
+
+                                  return (
+                                    <span key={`offer-${i}`} className="inline-flex items-center gap-1">
+                                      <span className="font-semibold">Offer ID:</span>
+
+                                      <span
+                                        title={id}
+                                        data-real-id={id}
+                                        onCopy={(e) => {
+                                          e.preventDefault();
+                                          navigator.clipboard.writeText(id);
+                                        }}
+
+                                        className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      >
+                                        {shortenId(id)}
+                                      </span>
+                                    </span>
+                                  );
+                                }
+                                // BOOKING detection
+                                const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+                                if (bookingMatch) {
+                                  const id = bookingMatch[1] ?? '';
+
+                                  return (
+                                    <span key={`booking-${i}`} className="inline-flex items-center gap-1">
+                                      <span className="font-semibold">Booking ID:</span>
+
+                                      <span
+                                        title={id}
+                                        data-real-id={id}
+                                        onCopy={(e) => {
+                                          e.preventDefault();
+                                          navigator.clipboard.writeText(id);
+                                        }}
+
+                                        className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      >
+                                        {shortenId(id)}
+                                      </span>
+                                    </span>
+                                  );
+                                }
+
+                                // === MONGO ID DETECTION ===
+                                const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
+                                if (mongoMatch) {
+                                  const mongoId = mongoMatch[0];
+
+                                  return (
+                                    <span key={`mongo-${i}`} className="inline-flex items-center gap-1 w-fit">
+                                      <span className="font-semibold">Request ID:</span>
+
+                                      <span
+                                        title={mongoId}
+                                        data-real-id={mongoId}
+                                        onCopy={(e) => {
+                                          e.preventDefault();
+                                          navigator.clipboard.writeText(mongoId);
+                                        }}
+
+                                        className="text-blue-600 cursor-pointer hover:text-blue-800"
+                                      >
+                                        {shortenId(mongoId)}
+                                      </span>
+                                    </span>
+                                  );
+                                }
+
+                                // === BOLD TEXT (**text**) ===
+                                if (part.startsWith("**") && part.endsWith("**")) {
+                                  return (
+                                    <strong key={`bold-${i}`}>
+                                      {part.slice(2, -2)}
+                                    </strong>
+                                  );
+                                }
+
+                                // === NORMAL TEXT ===
+                                return <span key={`text-${i}`}>{part}</span>;
+                              })}
+                          </span>
+                        )
                     }
+
                     timestamp={moment(
                       message?.lastMessage?.createdAt
                     ).fromNow()}
@@ -646,14 +874,14 @@ export default function ChatPage(props: ChatPageProps) {
                       (() => {
                         // Check if first member is a user
                         if (message?.members[0]?.role === "user") {
-                          return message?.members[0]?.avatar;
+                          return message?.members[0]?.avatar ? message?.members[0]?.avatar?.filePath : "";
                         }
                         // If first member is not a user, check the second member
                         else if (message?.members[1]?.role === "user") {
-                          return message?.members[1]?.avatar;
+                          return message?.members[0]?.avatar ? message?.members[1]?.avatar?.filePath : "";
                         }
                         // Fallback to the second member if no user role found
-                        return message?.members[1]?.avatar;
+                        return message?.members[0]?.avatar ? message?.members[1]?.avatar?.filePath : "";
                       })()
                     }
                     status={
@@ -670,8 +898,10 @@ export default function ChatPage(props: ChatPageProps) {
                         return !!userStatus[message?.members[1]?.id];
                       })()
                     }
-                    onclick={() => getCurrentUserMessages(message)}
-                    unreadMessageCount={message?.unreadMessageCount}
+                    onclick={() => {
+                      getCurrentUserMessages(message)
+                    }}
+                    unreadMessageCount={currentUserMessage === message?.lastMessage?.group ? 0 : message?.unreadMessageCount}
                     isActive={
                       currentUserMessage === message?.lastMessage?.group
                     } // Highlight active conversation
@@ -709,14 +939,14 @@ export default function ChatPage(props: ChatPageProps) {
                     (() => {
                       // Check if first member is a user
                       if (members[0]?.role === "user") {
-                        return members[0]?.avatar;
+                        return members[0]?.avatar ? members[0]?.avatar?.filePath : "/images/no-image-placeholder.jpg";
                       }
                       // If first member is not a user, check the second member
                       else if (members[1]?.role === "user") {
-                        return members[1]?.avatar;
+                        return members[1]?.avatar ? members[1]?.avatar?.filePath : "/images/no-image-placeholder.jpg";
                       }
                       // Fallback to the second member if no user role found
-                      return members[1]?.avatar;
+                      return members[1]?.avatar ? members[1]?.avatar?.filePath : "/images/no-image-placeholder.jpg";
                     })()
                   }
                   alt="avatar"
@@ -761,6 +991,20 @@ export default function ChatPage(props: ChatPageProps) {
                 </div>
               )}
               {allMessages.map((message, index) => {
+                // Detect OFFER_CARD:<id> inside message
+
+                const offerMatch = typeof message?.content == 'string' ? message?.content?.match(/OFFER_CARD:([A-Za-z0-9]+)/) : false;
+                const offerId = offerMatch ? offerMatch[1] : null;
+
+                // Handle click : redirect to request Id
+                const handleClick = () => {
+                  if (offerId) {
+                    router.push(`/${locale}/panel/requests/${offerId}`);
+                    return;
+                  }
+
+
+                };
                 const messageDate = moment(message.createdAt).format(
                   "YYYY-MM-DD"
                 );
@@ -785,7 +1029,7 @@ export default function ChatPage(props: ChatPageProps) {
                         }`}
                     >
                       <div
-                        className={`messageBox relative mb-3 min-w-20 max-w-64 break-words rounded-lg p-2  text-base font-normal ${message.user.id === currentUserId || agencyID === message.user.id
+                        className={`messageBox relative mb-3 min-w-20 max-w-[400px] break-words rounded-lg p-2  text-base font-normal ${message.user.id === currentUserId || agencyID === message.user.id
                           ? "bg-[#5E9EA6] text-white"
                           : "bg-[#F2F4F7] text-[#667085]"
                           }`}
@@ -801,14 +1045,13 @@ export default function ChatPage(props: ChatPageProps) {
                         )}
 
                         <div className="whitespace-pre-line">
-                          {message?.content?.replace(/<br\/>/g, "\n").split(/(\*\*.*?\*\*)/).map((part: string, index: number) => {
-                            if (part.startsWith('**') && part.endsWith('**')) {
-                              // Remove the asterisks and make the text bold
-                              return <strong key={index}>{part.slice(2, -2)}</strong>;
-                            }
-                            return part;
-                          })}
+
+                          {renderMessageContent(message.content)}
+
+
                         </div>
+
+
 
 
                         {message.mediaFiles?.length > 0 && (
@@ -926,12 +1169,12 @@ export default function ChatPage(props: ChatPageProps) {
                               ) {
                                 // Show Audio Files
                                 return (
-                                  <audio
+                                  <audio className="mt-2 w-[800px] shadow-md rounded-xl bg-gray-100  border     focus:outline-none"
                                     key={filePath}
                                     controls
-                                    className="mt-2"
+
                                   >
-                                    <source src={filePath} type={mimeType} />
+                                    <source src={filePath} type={mimeType} className="bg-gray-100" />
                                     Your browser does not support the audio
                                     element.
                                   </audio>
@@ -1130,6 +1373,6 @@ export default function ChatPage(props: ChatPageProps) {
           </div>
         )}
       </div>
-    </div>
+    </div >
   );
 }

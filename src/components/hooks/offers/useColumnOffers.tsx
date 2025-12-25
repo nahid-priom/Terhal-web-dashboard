@@ -18,10 +18,11 @@ import { useUpdateOfferFlag } from "@/components/hooks/offers/useUpdateOfferFlag
 import { dateFormatterLocale } from "@/utils/locale-date";
 import { MoreVertical } from "lucide-react";
 
-import { useOffers } from "./useOffers";
-import { useConfirmOffer } from "./useConfirmOffer";
 
-export default function useOfferColumns(locale: string) {
+import { useConfirmOffer } from "./useConfirmOffer";
+import { shortenId } from "@/utils/Helpers";
+
+export default function useOfferColumns(locale: string, refetch: () => void) {
   const updateOffer = useUpdateOffer();
   const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
   const [role, setRole] = useState<string>("agency");
@@ -33,10 +34,6 @@ export default function useOfferColumns(locale: string) {
     setRole(storedRole);
   }, []);
 
-  const offersQuery = useOffers({
-    page: 1,
-    take: 10,
-  });
 
   const t = useTranslations("translations");
 
@@ -44,15 +41,29 @@ export default function useOfferColumns(locale: string) {
     () =>
       [
         {
-          accessorKey: "id",
+          accessorKey: "offerId",
           header: "ID",
-          cell: ({ row }) => (
-            <span className="font-normal text-sm text-gray-600">
-              {row.original.id}
-            </span>
-          ),
+          cell: ({ row }) => {
+            const realofferId = row.original.offerId;
+            const id = row.original.id;
+
+
+            return (
+              <span
+                className="font-normal text-sm text-gray-600 select-text"
+                data-real-offerId={realofferId}
+                onCopy={(e) => {
+                  e.preventDefault();
+                  navigator.clipboard.writeText(realofferId ?? id);
+                }}
+              >
+                {realofferId ?? shortenId(id)}
+              </span>
+            );
+          },
           enableSorting: false,
         },
+
         {
           accessorKey: "name",
           header: t("components.table.fields.offer_name"),
@@ -196,56 +207,56 @@ export default function useOfferColumns(locale: string) {
                 </div>
               ),
             },
-            {
-              accessorKey: "status",
-              header: t("components.table.fields.visibility"),
-              cell: ({ row }: { row: any }) =>
-                row.original.status === "soldOut" ? (
-                  <span className="text-sm font-medium text-red-600">
-                    {t("components.table.fields.soldOut")}
-                  </span>
-                ) : (
-                  <Switch
-                    checked={row.original.status === "active"}
-                    onCheckedChange={async () => {
-                      if (row.original.status === "soldOut") {
-                        const { toast } = await import(
-                          "@/components/hooks/common/use-toast"
-                        );
-                        toast({
-                          variant: "error",
-                          description: "This offer is sold out",
-                        });
-                        return;
-                      }
-                      try {
-                        const newStatus =
-                          row.original.status === "active"
-                            ? "deactive"
-                            : "active";
+            // {
+            //   accessorKey: "status",
+            //   header: t("components.table.fields.visibility"),
+            //   cell: ({ row }: { row: any }) =>
+            //     row.original.status === "soldOut" ? (
+            //       <span className="text-sm font-medium text-red-600">
+            //         {t("components.table.fields.soldOut")}
+            //       </span>
+            //     ) : (
+            //       <Switch
+            //         checked={row.original.status === "active"}
+            //         onCheckedChange={async () => {
+            //           if (row.original.status === "soldOut") {
+            //             const { toast } = await import(
+            //               "@/components/hooks/common/use-toast"
+            //             );
+            //             toast({
+            //               variant: "error",
+            //               description: "This offer is sold out",
+            //             });
+            //             return;
+            //           }
+            //           try {
+            //             const newStatus =
+            //               row.original.status === "active"
+            //                 ? "deactive"
+            //                 : "active";
 
-                        setUpdatingOfferId(row.original.id);
+            //             setUpdatingOfferId(row.original.id);
 
-                        await updateOffer.mutateAsync({
-                          id: row.original.id,
-                          data: { status: newStatus },
-                        });
+            //             await updateOffer.mutateAsync({
+            //               id: row.original.id,
+            //               data: { status: newStatus },
+            //             });
 
-                        offersQuery.refetch();
-                      } catch (error: any) {
-                        console.error(
-                          "Error updating offer status:",
-                          error
-                        );
-                      } finally {
-                        setUpdatingOfferId(null);
-                      }
-                    }}
-                    disabled={updatingOfferId === row.original.id}
-                  />
-                ),
-              enableSorting: false,
-            },
+            //             refetch();
+            //           } catch (error: any) {
+            //             console.error(
+            //               "Error updating offer status:",
+            //               error
+            //             );
+            //           } finally {
+            //             setUpdatingOfferId(null);
+            //           }
+            //         }}
+            //         disabled={updatingOfferId === row.original.id}
+            //       />
+            //     ),
+            //   enableSorting: false,
+            // },
           ]
           : []),
         {
@@ -268,7 +279,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await removeTrend(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.remove_trend")}
@@ -280,7 +291,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await setTrend(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.make_trend")}
@@ -293,7 +304,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await removeNewly(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.remove_newly")}
@@ -305,7 +316,7 @@ export default function useOfferColumns(locale: string) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await setNewly(row.original.id);
-                            offersQuery.refetch();
+                            refetch();
                           }}
                         >
                           {t("common.buttons.make_newly")}
@@ -323,7 +334,7 @@ export default function useOfferColumns(locale: string) {
                               await confirmOffer.mutateAsync(
                                 row.original.id
                               );
-                              offersQuery.refetch();
+                              refetch();
                               const { toast } = await import(
                                 "@/components/hooks/common/use-toast"
                               );
@@ -369,7 +380,6 @@ export default function useOfferColumns(locale: string) {
     [
       locale,
       updateOffer,
-      offersQuery,
       t,
       setTrend,
       setNewly,
