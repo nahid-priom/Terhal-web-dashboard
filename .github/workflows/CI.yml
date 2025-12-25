@@ -55,7 +55,7 @@ jobs:
 
       - name: Install dependencies (fix Rollup optional deps bug)
         run: |
-          rm -rf node_modules package-lock.json
+          rm -rf node_modules
           npm ci
           npm rebuild
 
