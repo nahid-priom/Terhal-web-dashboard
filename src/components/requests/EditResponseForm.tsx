@@ -249,10 +249,10 @@ export default function EditResponseForm({
             },
           },
         });
+
       }
     }
   }, [offer, hotels, selectedHotel]);
-
   const amadeusSearch = async (flightType: string = "departure") => {
     setLastAmadeusData(flightType);
     const from = offer?.from.code;
@@ -705,7 +705,7 @@ export default function EditResponseForm({
       });
       return false;
     }
-    console.log({ hotelRooms: servicesIncluded.hotel });
+    console.log({ servicesIncluded });
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
