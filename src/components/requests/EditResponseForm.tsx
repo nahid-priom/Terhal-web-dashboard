@@ -245,14 +245,14 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              rooms: currentValues.servicesIncluded?.hotel?.rooms || (offer?.servicesIncluded?.hotel?.rooms as any || []),
+              rooms: currentValues.servicesIncluded?.hotel?.rooms && (currentValues.servicesIncluded?.hotel?.rooms?.length || 0) > 0 ? currentValues.servicesIncluded?.hotel?.rooms : offer.servicesIncluded?.hotel?.room,
             },
           },
         });
+
       }
     }
   }, [offer, hotels, selectedHotel]);
-
   const amadeusSearch = async (flightType: string = "departure") => {
     setLastAmadeusData(flightType);
     const from = offer?.from.code;
@@ -705,7 +705,7 @@ export default function EditResponseForm({
       });
       return false;
     }
-    console.log({ hotelRooms: servicesIncluded.hotel });
+    console.log({ servicesIncluded });
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
