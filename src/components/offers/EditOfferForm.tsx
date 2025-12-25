@@ -286,7 +286,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         category: Array.isArray(offer.category)
           ? offer.category.map((c: any) => c.id)
           : [],
-
+        servicesIncluded: {
+          flights: (offer.servicesIncluded?.flights || []).map((f: any) => f.id),
+          hotel: {
+            data: offer.servicesIncluded?.hotel?.data?.id,
+            room: offer.servicesIncluded?.hotel?.room || [],
+          },
+        },
       };
     }
   }, [offer]);
