@@ -57,7 +57,7 @@ jobs:
         run: |
           rm -rf node_modules package-lock.json
           npm install --legacy-peer-deps
-          npm ci
+          npm ci --legacy-peer-deps
           npm rebuild
 
       - name: Build Next.js for E2E tests
