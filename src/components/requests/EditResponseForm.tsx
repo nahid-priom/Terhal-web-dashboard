@@ -42,13 +42,13 @@ export default function EditResponseForm({
   const [isFlightModalOpen, setIsFlightModalOpen] = useState(false);
   const [editingFlightIndex, setEditingFlightIndex] = useState<number | null>(null);
   const [lastAmadeusData, setLastAmadeusData] = useState<string>("");
-  console.log('lastAmadeusData', lastAmadeusData);
   const [isDepartureModalOpen, setIsDepartureModalOpen] = useState(false);
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
   const [selectedReturnFlight, setSelectedReturnFlight] = useState<any>(null);
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
+
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
   const { data: offer, refetch: refetchOffer } = useOffer(responseId);
   const { data: hotels } = useHotels(offer?.to?.code || "");
@@ -133,10 +133,9 @@ export default function EditResponseForm({
 
 
   const originalRequestOfferRef = useRef<any>(null);
-
   useEffect(() => {
     if (offer && !originalRequestOfferRef.current) {
-      originalRequestOfferRef.current = normalizeRequestOfferForCompare({
+      originalRequestOfferRef.current = {
         name: offer.name,
         description: offer.description,
         expireDuration: offer.expireDuration,
@@ -156,7 +155,7 @@ export default function EditResponseForm({
               offer.servicesIncluded?.hotel?.rooms,
           },
         },
-      });
+      };
     }
   }, [offer]);
 
@@ -246,7 +245,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              rooms: currentValues.servicesIncluded?.hotel?.rooms || offer?.servicesIncluded?.hotel?.room,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms || (offer?.servicesIncluded?.hotel?.rooms as any || []),
             },
           },
         });
@@ -315,7 +314,11 @@ export default function EditResponseForm({
       waitingToast = toast({
         description: 'Searching flights... This may take up to 5 minutes.',
       });
-      await getFlights(params.toString());
+      if (flightType === 'departure') {
+        await getFlights(params.toString());
+      } else {
+        await getReturnFlights(params.toString())
+      }
     } catch (error: any) {
       console.error("Error fetching flights:", error);
       const errorMessage = error?.message?.includes('timeout')
@@ -460,6 +463,7 @@ export default function EditResponseForm({
   };
 
   const handleFlightSave = async (updatedFlight: any) => {
+
     try {
       delete updatedFlight.id;
       if (
@@ -498,7 +502,7 @@ export default function EditResponseForm({
 
         // Update only the departure flight
         const flightData = {
-          ...updatedFlight,
+          amadeusOffer: flights[editingFlightIndex]?.amadeusOffer || null,
           flightType: flights[editingFlightIndex]?.flightType,
           flightNumber: updatedFlight?.flightNumber || "",
           segments: mapSegments(updatedFlight?.segments || []),
@@ -701,7 +705,7 @@ export default function EditResponseForm({
       });
       return false;
     }
-
+    console.log({ hotelRooms: servicesIncluded.hotel });
     // Hotel validation for hotel-only and full package
     if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
       if (!hotel) {
@@ -771,23 +775,12 @@ export default function EditResponseForm({
   };
 
   const onSubmit = async (data: any) => {
+
     // Run additional validations
     if (!validateBeforeSubmit()) {
       return;
     }
-    const currentNormalized = normalizeRequestOfferForCompare(data);
-    const originalNormalized = normalizeRequestOfferForCompare(originalRequestOfferRef.current);
 
-    if (
-      originalRequestOfferRef.current &&
-      isEqual(currentNormalized, originalNormalized)
-    ) {
-      toast({
-        variant: 'error',
-        description: locale == 'en' ? 'No changes were made to the data' : 'لم يتم إجراء أي تعديل على البيانات',
-      });
-      return;
-    }
     setIsSubmitting(true);
 
     try {
