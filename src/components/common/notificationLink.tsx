@@ -321,7 +321,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
     };
   }
 
-
   const notifNotBookingStatusReq = (selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REJECTED" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_APPROVED")
   return (
     <>
