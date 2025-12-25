@@ -1,8 +1,14 @@
 import type { UserConfig } from '@commitlint/types';
+
 const Configuration: UserConfig = {
   extends: ['@commitlint/config-conventional'],
   ignores: [
-    (commit) => commit === 'e495d6ca493da7818370b3b65b11b2b9fbd50185',
+    // auto-generated commits
+    (message) => message.startsWith('Merge'),
+    (message) => message.startsWith('Revert'),
+
+    // legacy bad commit (already merged & reverted)
+    (message) => message.trim() === 'fix packeg',
   ],
 };
 
