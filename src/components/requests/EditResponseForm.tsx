@@ -245,7 +245,7 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              rooms: currentValues.servicesIncluded?.hotel?.rooms || (offer?.servicesIncluded?.hotel?.rooms as any || []),
+              rooms: currentValues.servicesIncluded?.hotel?.rooms && (currentValues.servicesIncluded?.hotel?.rooms?.length || 0) > 0 ? currentValues.servicesIncluded?.hotel?.rooms : offer.servicesIncluded?.hotel?.rooms,
             },
           },
         });
