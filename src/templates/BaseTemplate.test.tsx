@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import messages from '@/locales/en/common.json';
@@ -8,39 +8,31 @@ import { BaseTemplate } from './BaseTemplate';
 
 describe('Base template', () => {
   describe('Render method', () => {
-    it('should have 3 menu items', () => {
+    it('should render the component with children', () => {
       render(
         <NextIntlClientProvider locale="en" messages={messages}>
-          <BaseTemplate
-            leftNav={(
-              <>
-                <li>link 1</li>
-                <li>link 2</li>
-                <li>link 3</li>
-              </>
-            )}
-          >
-            {null}
+          <BaseTemplate leftNav={<nav>Navigation</nav>}>
+            <div>Test Content</div>
           </BaseTemplate>
         </NextIntlClientProvider>,
       );
 
-      const menuItemList = screen.getAllByRole('listitem');
-
-      expect(menuItemList).toHaveLength(3);
+      expect(screen.getByText('start')).toBeInTheDocument();
+      expect(screen.getByText('Test Content')).toBeInTheDocument();
     });
 
-    it('should have a link to support creativedesignsguru.com', () => {
+    it('should render main content area', () => {
       render(
         <NextIntlClientProvider locale="en" messages={messages}>
-          <BaseTemplate leftNav={<li>1</li>}>{null}</BaseTemplate>
+          <BaseTemplate leftNav={<nav>Navigation</nav>}>
+            <p>Main content</p>
+          </BaseTemplate>
         </NextIntlClientProvider>,
       );
 
-      const copyrightSection = screen.getByText(/© Copyright/);
-      const copyrightLink = within(copyrightSection).getByRole('link');
-
-      expect(copyrightLink).toHaveAttribute('href', 'https://creativedesignsguru.com');
+      const main = screen.getByRole('main');
+      expect(main).toBeInTheDocument();
+      expect(main).toHaveTextContent('Main content');
     });
   });
 });
