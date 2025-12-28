@@ -101,7 +101,7 @@
         "no_permission": "You can only edit a pending subscription",
         "no_permissions": "You Don't Have Permission",
         "unlimited": "Unlimited",
-        "newRequest": "New Request Received",
+        "newRequest": "New Request",
         "newInvoice": "New Offer Payment Received",
         "soldOut": "This offer is sold out"
       },

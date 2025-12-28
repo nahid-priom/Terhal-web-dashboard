@@ -126,7 +126,23 @@ const useSocketStore = create<SocketState>((set, get) => ({
         const h = get().newRequestHandler;
         if (h) h();
       });
+      
       newSocket.on("newNotification", () => {
+        const h = get().newRequestHandler;
+        if (h) h();
+      });
+      
+      newSocket.on("bookingStatusChangeRequest", () => {
+        const h = get().newRequestHandler;
+        if (h) h();
+      });
+      
+      newSocket.on("bookingStatusChangeApproved", () => {
+        const h = get().newRequestHandler;
+        if (h) h();
+      });
+
+      newSocket.on("bookingStatusChangeRequest", () => {
         const h = get().newRequestHandler;
         if (h) h();
       });
