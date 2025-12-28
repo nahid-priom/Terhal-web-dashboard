@@ -100,6 +100,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
         const h = get().groupHandler;
         if (h) h(group);
       });
+    
 
       newSocket.on("messageStats", (stats) => {
         const h = get().messageStatsHandler;
@@ -122,6 +123,10 @@ const useSocketStore = create<SocketState>((set, get) => ({
       });
 
       newSocket.on("newRequest", () => {
+        const h = get().newRequestHandler;
+        if (h) h();
+      });
+      newSocket.on("newNotification", () => {
         const h = get().newRequestHandler;
         if (h) h();
       });
