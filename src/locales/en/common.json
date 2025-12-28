@@ -90,7 +90,8 @@
         "delete_des": "If you delete this item, you will not be able to get it back",
         "unansweredRequest": "This request has not been responded to. Be quick to respond to the customer's request.",
         "messageSent": "Message sent. You can edit or delete your response until the customer views it.",
-        "item_created": "Offer created successfully, and is waiting for admin to confirm it.",
+        "item_created": "Item created successfully.",
+        "offer_created": "Offer created successfully, and is waiting for admin to confirm it.",
         "item_updated": "Item updated.",
         "item_removed": "Item removed.",
         "file_uploaded": "File has been uploaded",
@@ -753,7 +754,9 @@
         "types": {
           "new_invoice": "New Invoice",
           "new_request": "New Request",
-          "new_message": "New Message"
+          "new_message": "New Message",
+          "offer_approved": "Offer Approved",
+          "booking_status_change_approved": "Booking Status Changed"
         }
       },
       "form": {

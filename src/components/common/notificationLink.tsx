@@ -370,9 +370,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
             </p>
           ) : (
             <>
-              {notifications?.map((notif) => {
+              {(notifications?.length || 0) > 0 && notifications?.map((notif) => {
                 const date = new Date(notif?.createdAt);
-                const formattedDate = date.toLocaleString(locale, {
+                const formattedDate = date?.toLocaleString(locale, {
                   year: "numeric",
                   month: "short",
                   day: "numeric",

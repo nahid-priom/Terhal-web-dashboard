@@ -22,7 +22,7 @@ export function useCreateOffer(page='new offer' ) {
       if(page =='new offer'){
         toast({
           variant: 'success',
-          description: t('common.message.item_created'),
+          description: t('common.message.offer_created'),
         });
       }
           //  toast({ variant: 'success', description: 'Offer created successfully!' });
