@@ -103,6 +103,10 @@
         "no_permissions": "ليس لديك صلاحيات",
         "unlimited": "غير محدود",
         "newRequest": "طلب جديد من عميل",
+        "bookingStatusChangeRequest": "طلب تغيير حالة الحجز الجديد",
+        "bookingStatusChangeRejected": "طلب تغيير حالة الحجز مرفوض",
+        "bookingStatusChangeApproved": "طلب تغيير حالة الحجز معتمد",
+        "newNotification": "إشعار جديد",
         "newInvoice": "فاتورة جديدة من عميل",
         "soldOut": "تم البيع"
       },

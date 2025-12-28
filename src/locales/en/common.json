@@ -102,6 +102,10 @@
         "no_permissions": "You Don't Have Permission",
         "unlimited": "Unlimited",
         "newRequest": "New Request",
+        "newNotification": "New Notifications",
+        "bookingStatusChangeRequest": "New booking status change request",
+        "bookingStatusChangeRejected": "New booking status change rejected",
+        "bookingStatusChangeApproved": "New booking status change approved",
         "newInvoice": "New Offer Payment Received",
         "soldOut": "This offer is sold out"
       },
