@@ -421,6 +421,8 @@ export default function NotificationLink({ locale }: { locale: string }) {
           ) : (
             <>
               {(notifications?.length || 0) > 0 && notifications?.map((notif) => {
+
+                if (!notif?.createdAt) return null;
                 const date = new Date(notif?.createdAt);
                 const formattedDate = date?.toLocaleString(locale, {
                   year: "numeric",
