@@ -245,14 +245,17 @@ export default function EditResponseForm({
             })),
             hotel: {
               data: currentValues.servicesIncluded?.hotel?.data || offer?.servicesIncluded?.hotel?.data?.id,
-              rooms: currentValues.servicesIncluded?.hotel?.rooms && (currentValues.servicesIncluded?.hotel?.rooms?.length || 0) > 0 ? currentValues.servicesIncluded?.hotel?.rooms : offer.servicesIncluded?.hotel?.rooms,
+              rooms: currentValues.servicesIncluded?.hotel?.rooms && (currentValues.servicesIncluded?.hotel?.rooms?.length || 0) > 0 ? currentValues.servicesIncluded?.hotel?.rooms : offer.servicesIncluded?.hotel?.room && offer.servicesIncluded?.hotel?.room.length > 0 ? offer.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
             },
           },
         });
 
+
       }
     }
   }, [offer, hotels, selectedHotel]);
+
+
   const amadeusSearch = async (flightType: string = "departure") => {
     setLastAmadeusData(flightType);
     const from = offer?.from.code;
@@ -693,6 +696,7 @@ export default function EditResponseForm({
     const servicesIncluded = form.getValues('servicesIncluded') || {};
     const hotel = servicesIncluded.hotel?.data;
     const hotelRooms = servicesIncluded.hotel?.rooms;
+    console.log({ hotelRooms })
     const flights = servicesIncluded.flights || [];
     const roundTrip = request?.roundTrip;
     const expireDuration = form.getValues('expireDuration');
