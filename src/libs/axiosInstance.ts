@@ -36,14 +36,27 @@ const resolveQueue = (token: string | null) => {
 };
 
 /**
- * Create instance
+ * ✅ NGROK BASE URL
+ * Example: https://abcd-12-34-56-78.ngrok-free.app
+ */
+const NGROK_BASE_URL = AppConfig.baseURL;
+
+/**
+ * Common headers (required for ngrok)
+ */
+const COMMON_HEADERS: any = {
+  'Content-Type': 'application/json',
+  'ngrok-skip-browser-warning': 'true',
+  Accept: 'application/json',
+};
+
+/**
+ * Create AUTH instance
  */
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: AppConfig.baseURL,
+  baseURL: NGROK_BASE_URL,
   timeout: AppConfig.requestTimeOut,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: COMMON_HEADERS,
 });
 
 /**
@@ -54,27 +67,30 @@ axiosInstance.interceptors.request.use(
     const accessToken = localStorage.getItem('accessToken');
     const refreshToken = localStorage.getItem('refreshToken');
 
-    if (!config.headers) config.headers = {} as AxiosRequestHeaders;
+    if (!config.headers) {
+      config.headers = {} as AxiosRequestHeaders;
+    }
 
-    // If no access token, continue without adding auth
+    // Always apply ngrok headers
+    Object.assign(config.headers, COMMON_HEADERS);
+
     if (!accessToken) return config;
 
-    // If access token expired → refresh it (silently)
+    // Access token expired → refresh
     if (isTokenExpired(accessToken)) {
       if (!refreshToken) {
-        // No refresh token: user must login manually
         resolveQueue(null);
         return config;
       }
 
-      // If no active refresh in progress → start one
       if (!isRefreshing) {
         isRefreshing = true;
 
         try {
           const response = await axios.post<RefreshResponse>(
-            `${AppConfig.baseURL}/auth/refresh`,
-            { refreshToken }
+            `${NGROK_BASE_URL}/auth/refresh`,
+            { refreshToken },
+            { headers: COMMON_HEADERS }
           );
 
           const newAccessToken = response.data.accessToken;
@@ -84,26 +100,24 @@ axiosInstance.interceptors.request.use(
           localStorage.setItem('refreshToken', newRefreshToken);
 
           resolveQueue(newAccessToken);
-        } catch (error) {
-          // Refresh token expired → do not logout automatically
+        } catch {
           resolveQueue(null);
         } finally {
           isRefreshing = false;
         }
       }
 
-      // Queue current request until refresh completes
       return new Promise((resolve) => {
         queueRequest((newToken) => {
-          if (newToken && config.headers) {
-            config.headers.Authorization = `Bearer ${newToken}`;
+          if (newToken) {
+            config.headers!.Authorization = `Bearer ${newToken}`;
           }
           resolve(config);
         });
       });
     }
 
-    // Access token valid → attach normally
+    // Token valid
     config.headers.Authorization = `Bearer ${accessToken}`;
     return config;
   },
@@ -112,16 +126,16 @@ axiosInstance.interceptors.request.use(
 
 /**
  * RESPONSE INTERCEPTOR
- * If backend returns 401 BUT refresh token is valid,
- * we retry the request automatically.
  */
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as AxiosRequestConfig & {
+      _retry?: boolean;
+    };
+
     const refreshToken = localStorage.getItem('refreshToken');
 
-    // If 401 and request not retried yet
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (!refreshToken) {
         return Promise.reject(error);
@@ -129,7 +143,6 @@ axiosInstance.interceptors.response.use(
 
       originalRequest._retry = true;
 
-      // If already refreshing, wait for refresh to complete
       if (isRefreshing) {
         return new Promise((resolve) => {
           queueRequest((newToken) => {
@@ -141,13 +154,13 @@ axiosInstance.interceptors.response.use(
         });
       }
 
-      // Start refresh
       isRefreshing = true;
 
       try {
         const response = await axios.post<RefreshResponse>(
-          `${AppConfig.baseURL}/auth/refresh`,
-          { refreshToken }
+          `${NGROK_BASE_URL}/auth/refresh`,
+          { refreshToken },
+          { headers: COMMON_HEADERS }
         );
 
         const newAccessToken = response.data.accessToken;
@@ -176,14 +189,12 @@ axiosInstance.interceptors.response.use(
 );
 
 /**
- * Public (non-auth) instance
+ * ✅ Public (non-auth) instance
  */
 export const publicAxiosInstance: AxiosInstance = axios.create({
-  baseURL: AppConfig.baseURL,
+  baseURL: NGROK_BASE_URL,
   timeout: AppConfig.requestTimeOut,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: COMMON_HEADERS,
 });
 
 export default axiosInstance;
