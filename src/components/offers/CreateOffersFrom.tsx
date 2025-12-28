@@ -946,7 +946,9 @@ export default function CreateOfferForm(props: any) {
     const payload = {
       ...data,
       expiredDate: data.expiredDate
-        ? new Date(data.expiredDate).toISOString()
+        ? new Date(
+          new Date(data.expiredDate).setHours(23, 59, 0, 0)
+        ).toISOString()
         : null,
       personsCount: data.personsCount,
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
