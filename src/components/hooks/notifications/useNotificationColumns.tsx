@@ -42,6 +42,8 @@ export default function useNotificationColumns({ locale }: UseNotificationColumn
               | "components.table.types.new_invoice"
               | "components.table.types.new_request"
               | "components.table.types.new_message"
+              | "components.table.types.offer_approved"
+              | "components.table.types.booking_status_change_approved"
             )}
           </div>
         );

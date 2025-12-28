@@ -130,7 +130,6 @@ function RequestCard({
     }
     return offerType;
   };
-  console.log({ request: request.requestId })
   return (
     <>
       {/* Desktop Layout - Narrow Cards with All Fields */}
