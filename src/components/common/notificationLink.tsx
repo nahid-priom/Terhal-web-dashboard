@@ -79,26 +79,31 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   const handleNewRequest = useCallback(() => {
     refreshNotifications();
+    getNotificationsCount();
     toast({ variant: 'success', title: t('common.message.newRequest') });
   }, [refreshNotifications, toast, t]);
 
   const handleNewNotification = useCallback(() => {
     refreshNotifications();
+    getNotificationsCount();
     toast({ variant: 'success', title: t('common.message.newNotification') });
   }, [refreshNotifications, toast, t]);
 
   const handleBookingRequest = useCallback(() => {
     refreshNotifications();
+    getNotificationsCount();
     toast({ variant: 'success', title: t('common.message.bookingStatusChangeRequest') });
   }, [refreshNotifications, toast, t]);
 
   const handleBookingApproved = useCallback(() => {
     refreshNotifications();
+    getNotificationsCount();
     toast({ variant: 'success', title: t('common.message.bookingStatusChangeApproved') });
   }, [refreshNotifications, toast, t]);
 
   const handleBookingRejected = useCallback(() => {
     refreshNotifications();
+    getNotificationsCount();
     toast({ variant: 'success', title: t('common.message.bookingStatusChangeRejected') });
   }, [refreshNotifications, toast, t]);
 
@@ -421,6 +426,8 @@ export default function NotificationLink({ locale }: { locale: string }) {
           ) : (
             <>
               {(notifications?.length || 0) > 0 && notifications?.map((notif) => {
+
+                if (!notif?.createdAt) return null;
                 const date = new Date(notif?.createdAt);
                 const formattedDate = date?.toLocaleString(locale, {
                   year: "numeric",

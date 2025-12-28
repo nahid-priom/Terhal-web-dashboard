@@ -102,7 +102,7 @@
         "no_permissions": "You Don't Have Permission",
         "unlimited": "Unlimited",
         "newRequest": "New Request",
-        "newNotification": "New Notifications",
+        "newNotification": "New Notification",
         "bookingStatusChangeRequest": "New booking status change request",
         "bookingStatusChangeRejected": "New booking status change rejected",
         "bookingStatusChangeApproved": "New booking status change approved",
