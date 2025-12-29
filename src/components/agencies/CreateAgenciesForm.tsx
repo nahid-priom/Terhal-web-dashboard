@@ -188,7 +188,7 @@ export default function CreateAgenciesForm({
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
           {/* Banner Upload */}
@@ -228,7 +228,7 @@ export default function CreateAgenciesForm({
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
           <div className="mb-4">
