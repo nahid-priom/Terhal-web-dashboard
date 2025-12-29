@@ -24,7 +24,7 @@ import { shortenId } from "@/utils/Helpers";
 
 export default function useOfferColumns(locale: string, refetch: () => void) {
   const updateOffer = useUpdateOffer();
-  const { setTrend, setNewly, removeTrend, removeNewly } = useUpdateOfferFlag();
+  const { setTrend, setNewly, removeTrend, removeNewly, isLoading } = useUpdateOfferFlag();
   const [role, setRole] = useState<string>("agency");
   const [updatingOfferId, setUpdatingOfferId] = useState<string | null>(null);
   const confirmOffer = useConfirmOffer();
@@ -202,9 +202,14 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
               accessorKey: "flag",
               header: t("components.table.fields.flags"),
               cell: ({ row }: { row: any }) => (
-                <div className="capitalize">
-                  {row.original.flags?.join(", ")}
-                </div>
+                <>
+                  {isLoading && updatingOfferId === row.original.id ?
+                    <span className="text-sm text-gray-500 opacity-70">Updating...</span>
+                    :
+                    <div className="capitalize">
+                      {row.original.flags?.join(", ")}
+                    </div>}
+                </>
               ),
             },
             // {
@@ -279,6 +284,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await removeTrend(row.original.id);
+                            setUpdatingOfferId(row.original.id);
                             refetch();
                           }}
                         >
@@ -291,6 +297,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await setTrend(row.original.id);
+                            setUpdatingOfferId(row.original.id);
                             refetch();
                           }}
                         >
@@ -304,6 +311,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await removeNewly(row.original.id);
+                            setUpdatingOfferId(row.original.id);
                             refetch();
                           }}
                         >
@@ -316,6 +324,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
                           className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                           onClick={async () => {
                             await setNewly(row.original.id);
+                            setUpdatingOfferId(row.original.id);
                             refetch();
                           }}
                         >
