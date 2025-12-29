@@ -93,6 +93,12 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
         enableSorting: false,
       },
       {
+        accessorKey: "agencyCode",
+        header: t("components.table.fields.agency_code_label"),
+        cell: ({ row: { original } }) => <span>{original.agencyCode}</span>,
+        enableSorting: false,
+      },
+      {
         accessorKey: "numberOfOffers",
         header: t("components.table.fields.number_of_offers"),
         cell: ({ row: { original } }) => <span>{original.offerCount}</span>,

@@ -76,7 +76,7 @@ export default function CreateOfferForm(props: any) {
   const categorySectionRef = useRef<HTMLDivElement>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const MAX_FILE_SIZE_MB = 2;
+  const MAX_FILE_SIZE_MB = 5;
   const packageOptions = useMemo(
     () => [
       { value: PackageOptions.FULL_PACKAGE, label: t('components.table.fields.full_package') },
@@ -1029,6 +1029,7 @@ export default function CreateOfferForm(props: any) {
     };
   }, [isHotelModalOpen, isReturnModalOpen, isDepartureModalOpen]);
   const personsCountOptions = [
+    { value: 1, label: 'Single' },
     { value: 2, label: 'Double' },
     { value: 3, label: 'Triple' },
     { value: 4, label: 'Quadruple' },
@@ -1485,7 +1486,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <div className="mb-4 flex gap-2 w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
                   <TriangleAlert size={16} />
-                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 2MB
+                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 5MB
                 </div>
                 <ImageUploadSection
                   images={images}

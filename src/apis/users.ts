@@ -85,6 +85,7 @@ export interface IUserSchema {
   username: string;
   email: string;
   agencyName: string;
+  agencyCode?: string;
   firstName?: string;
   lastName?: string;
   role: string;

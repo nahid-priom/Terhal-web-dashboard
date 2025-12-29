@@ -38,7 +38,7 @@ export default function CreateAgenciesForm({
   const t = useTranslations("translations");
   const { uploadSingle } = useFileUpload();
 
-  const MAX_FILE_SIZE_MB = 2;
+  const MAX_FILE_SIZE_MB = 5;
 
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -51,7 +51,7 @@ export default function CreateAgenciesForm({
       if (fileSizeMB > MAX_FILE_SIZE_MB) {
         toast({
           variant: "error",
-          description: "File size exceeds 2MB. Please upload a smaller file."
+          description: "File size exceeds 5MB. Please upload a smaller file."
         });
         return;
       }
@@ -113,9 +113,9 @@ export default function CreateAgenciesForm({
       ...formValues,
       avatar,
       banner,
-      username: formValues.agencyName,
-      firstName: formValues.agencyName.split(' ')[0],
-      lastName: formValues.agencyName.split(' ')[1] || " ",
+      username: formValues.agencyName?.trim(),
+      firstName: formValues.agencyName.split(' ')[0]?.trim(),
+      lastName: formValues.agencyName.split(' ')[1]?.trim() || " ",
     };
 
     try {
@@ -127,7 +127,7 @@ export default function CreateAgenciesForm({
       console.log(error);
       toast({
         variant: "error",
-        description: error?.response?.data?.errors?.join(", ") || "Somthing went wrong",
+        description: error?.response?.data?.errors?.join(", ") || error?.response?.data?.error || error?.response?.data?.message.includes('ALREADY_EXISTS') ? t("common.message.user_exists") : "",
       });
     } finally {
       setIsSubmitting(false);
@@ -152,7 +152,7 @@ export default function CreateAgenciesForm({
               {t("common.buttons.cancel")}
             </Button>
             <Button type="submit" disabled={isUploading || !avatar || !banner || isSubmitting}>
-              {isSubmitting ? t("common.buttons.creating") || "Creating..." : t("common.buttons.create")}
+              {isUploading ? t("common.buttons.uploading") || "Uploading..." : t("common.buttons.create")}
             </Button>
           </div>
         </div>
@@ -188,7 +188,7 @@ export default function CreateAgenciesForm({
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
           {/* Banner Upload */}
@@ -228,7 +228,7 @@ export default function CreateAgenciesForm({
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
           <div className="mb-4">
