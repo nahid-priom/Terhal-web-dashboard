@@ -115,7 +115,7 @@ export default function CreateAgenciesForm({
       banner,
       username: formValues.agencyName,
       firstName: formValues.agencyName.split(' ')[0],
-      lastName: formValues.agencyName.split(' ')[1],
+      lastName: formValues.agencyName.split(' ')[1] || " ",
     };
 
     try {
@@ -127,7 +127,7 @@ export default function CreateAgenciesForm({
       console.log(error);
       toast({
         variant: "error",
-        description: error?.response?.data?.message,
+        description: error?.response?.data?.errors?.join(", ") || "Somthing went wrong",
       });
     } finally {
       setIsSubmitting(false);
