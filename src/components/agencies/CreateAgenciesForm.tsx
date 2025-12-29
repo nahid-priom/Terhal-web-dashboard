@@ -127,7 +127,7 @@ export default function CreateAgenciesForm({
       console.log(error);
       toast({
         variant: "error",
-        description: error?.response?.data?.message || error?.response?.data?.errors?.join(", "),
+        description: error?.response?.data?.errors?.join(", ") || "Somthing went wrong",
       });
     } finally {
       setIsSubmitting(false);
