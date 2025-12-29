@@ -136,16 +136,13 @@ export default function useColumnBooking(locale: string) {
           header: t('components.table.fields.customer'),
           cell: ({ row }) => {
             const status = row.original.status as PaymentStatus;
-            if (status === PaymentStatus.PAID) {
-              return (
-                <>
-                  {row?.original?.user?.firstName}
-                  {' '}
-                  {row?.original?.user?.lastName}
-                </>
-              );
-            }
-            return <>-</>;
+            return (
+              <>
+                {row?.original?.user?.firstName}
+                {' '}
+                {row?.original?.user?.lastName}
+              </>
+            );
           },
           enableSorting: false,
         },
