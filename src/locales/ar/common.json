@@ -91,7 +91,8 @@
         "delete_des": "إذا قمت بحذف هذا العنصر، فلن تتمكن من استعادته.",
         "unansweredRequest": "لم يتم الرد على هذا الطلب. كن سريعًا في الرد على طلب العميل.",
         "messageSent": "تم إرسال رسالة إلى العميل. إذا قبل العميل ردك، سيتم إعلامك. يمكنك تعديل أو حذف الرد حتى يراه العميل.",
-        "item_created": "تم إنشاء العنصر, و بانتظار المدير ليتم تأكيده",
+        "offer_created": "تم إنشاء العرض, و بانتظار المدير ليتم تأكيده",
+        "item_created": "تم إنشاء العنصر",
         "item_updated": "تم تحديث العنصر.",
         "item_removed": "تمت إزالة العنصر.",
         "file_uploaded": "تم رفع الملف.",
@@ -102,6 +103,10 @@
         "no_permissions": "ليس لديك صلاحيات",
         "unlimited": "غير محدود",
         "newRequest": "طلب جديد من عميل",
+        "bookingStatusChangeRequest": "طلب تغيير حالة الحجز الجديد",
+        "bookingStatusChangeRejected": "طلب تغيير حالة الحجز مرفوض",
+        "bookingStatusChangeApproved": "طلب تغيير حالة الحجز معتمد",
+        "newNotification": "إشعار جديد",
         "newInvoice": "فاتورة جديدة من عميل",
         "soldOut": "تم البيع"
       },
@@ -754,7 +759,9 @@
         "types": {
           "new_invoice": "فاتورة جديدة",
           "new_request": "طلب جديد",
-          "new_message": "رسالة جديدة"
+          "new_message": "رسالة جديدة",
+            "offer_approved": "تمت الموافقة على العرض",
+          "booking_status_change_approved": "تم تغيير حالة الحجز"
         }
       },
       "form": {
