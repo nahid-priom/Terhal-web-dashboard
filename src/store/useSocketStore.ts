@@ -4,10 +4,13 @@ import { create } from "zustand";
 
 import { AppConfig } from "@/utils/AppConfig";
 
+type VoidHandler = () => void;
+
 interface SocketState {
   socket: Socket | null;
   isConnected: boolean;
 
+  // ---------- single handlers ----------
   messageHandler: ((message: any) => void) | null;
   groupHandler: ((group: any) => void) | null;
   messageStatsHandler: ((stats: any) => void) | null;
@@ -15,18 +18,21 @@ interface SocketState {
   deleteGroupMessageHandler: ((stats: any) => void) | null;
   userStatusChangedHandler: ((status: any) => void) | null;
 
-  newRequestHandler: (() => void) | null;
-  newNotificationHandler: (() => void) | null;
+  newRequestHandler: VoidHandler | null;
+  newInvoiceHandler: VoidHandler | null;
 
-  bookingStatusChangeRequest: (() => void) | null;
-  bookingStatusChangeApproved: (() => void) | null;
-  bookingStatusChangeRejected: (() => void) | null;
+  bookingStatusChangeRequest: VoidHandler | null;
+  bookingStatusChangeRejected: VoidHandler | null;
 
-  newInvoiceHandler: (() => void) | null;
+  // ---------- multi listeners ----------
+  bookingStatusChangeApprovedHandlers: Set<VoidHandler>;
+  newNotificationHandlers: Set<VoidHandler>;
 
+  // ---------- socket ----------
   connectSocket: (params: { userId: any }) => void;
   disconnectSocket: () => void;
 
+  // ---------- setters (single) ----------
   setMessageHandler: (handler: (message: any) => void) => void;
   setGroupHandler: (handler: (group: any) => void) => void;
   setMessageStatsHandler: (handler: (stats: any) => void) => void;
@@ -34,20 +40,25 @@ interface SocketState {
   setDeleteGroupMessageHandler: (handler: (stats: any) => void) => void;
   setUserStatusChangedHandler: (handler: (status: any) => void) => void;
 
-  setNewRequestHandler: (handler: () => void) => void;
-  setNewNotificationHandler: (handler: () => void) => void;
+  setNewRequestHandler: (handler: VoidHandler) => void;
+  setNewInvoiceHandler: (handler: VoidHandler) => void;
 
-  setBookingStatusChangeRequest: (handler: () => void) => void;
-  setBookingStatusChangeApproved: (handler: () => void) => void;
-  setBookingStatusChangeRejected: (handler: () => void) => void;
+  setBookingStatusChangeRequest: (handler: VoidHandler) => void;
+  setBookingStatusChangeRejected: (handler: VoidHandler) => void;
 
-  setNewInvoiceHandler: (handler: () => void) => void;
+  // ---------- add / remove (multi) ----------
+  addBookingStatusChangeApproved: (handler: VoidHandler) => void;
+  removeBookingStatusChangeApproved: (handler: VoidHandler) => void;
+
+  addNewNotificationHandler: (handler: VoidHandler) => void;
+  removeNewNotificationHandler: (handler: VoidHandler) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
   socket: null,
   isConnected: false,
 
+  // ---------- single handlers ----------
   messageHandler: null,
   groupHandler: null,
   messageStatsHandler: null,
@@ -56,14 +67,16 @@ const useSocketStore = create<SocketState>((set, get) => ({
   userStatusChangedHandler: null,
 
   newRequestHandler: null,
-  newNotificationHandler: null,
-
-  bookingStatusChangeRequest: null,
-  bookingStatusChangeApproved: null,
-  bookingStatusChangeRejected: null,
-
   newInvoiceHandler: null,
 
+  bookingStatusChangeRequest: null,
+  bookingStatusChangeRejected: null,
+
+  // ---------- multi ----------
+  bookingStatusChangeApprovedHandlers: new Set(),
+  newNotificationHandlers: new Set(),
+
+  // ---------- socket ----------
   connectSocket: ({ userId }) => {
     if (get().socket || !userId) return;
 
@@ -75,7 +88,6 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
       if (!accessToken) {
         console.warn("Socket skipped: no access token");
-        set({ socket: null, isConnected: false });
         return;
       }
 
@@ -91,20 +103,11 @@ const useSocketStore = create<SocketState>((set, get) => ({
         set({ isConnected: true });
       });
 
-      newSocket.on("disconnect", (reason) => {
-        console.info("Socket disconnected:", reason);
+      newSocket.on("disconnect", () => {
         set({ isConnected: false });
       });
 
-      newSocket.on("connect_error", (err) => {
-        console.error("Socket connect_error:", err);
-        try {
-          newSocket.disconnect();
-        } catch {}
-        set({ socket: null, isConnected: false });
-      });
-
-      // ---------- Events ----------
+      // ---------- events ----------
       newSocket.on("newMessage", (message) => {
         get().messageHandler?.(message);
       });
@@ -133,17 +136,18 @@ const useSocketStore = create<SocketState>((set, get) => ({
         get().newRequestHandler?.();
       });
 
+      // ✅ multi
       newSocket.on("newNotification", () => {
-        get().newNotificationHandler?.();
+        get().newNotificationHandlers.forEach((h) => h());
       });
 
-      // ✅ NEWLY ADDED – booking status events
       newSocket.on("bookingStatusChangeRequest", () => {
         get().bookingStatusChangeRequest?.();
       });
 
+      // ✅ multi
       newSocket.on("bookingStatusChangeApproved", () => {
-        get().bookingStatusChangeApproved?.();
+        get().bookingStatusChangeApprovedHandlers.forEach((h) => h());
       });
 
       newSocket.on("bookingStatusChangeRejected", () => {
@@ -162,16 +166,14 @@ const useSocketStore = create<SocketState>((set, get) => ({
   },
 
   disconnectSocket: () => {
-    const existing = get().socket;
     try {
-      existing?.disconnect();
-    } catch (err) {
-      console.error("Error disconnecting socket:", err);
+      get().socket?.disconnect();
+    } finally {
+      set({ socket: null, isConnected: false });
     }
-    set({ socket: null, isConnected: false });
   },
 
-  // ---------- Setters ----------
+  // ---------- setters (single) ----------
   setMessageHandler: (handler) => set({ messageHandler: handler }),
   setGroupHandler: (handler) => set({ groupHandler: handler }),
   setMessageStatsHandler: (handler) => set({ messageStatsHandler: handler }),
@@ -182,17 +184,37 @@ const useSocketStore = create<SocketState>((set, get) => ({
     set({ userStatusChangedHandler: handler }),
 
   setNewRequestHandler: (handler) => set({ newRequestHandler: handler }),
-  setNewNotificationHandler: (handler) =>
-    set({ newNotificationHandler: handler }),
+  setNewInvoiceHandler: (handler) => set({ newInvoiceHandler: handler }),
 
   setBookingStatusChangeRequest: (handler) =>
     set({ bookingStatusChangeRequest: handler }),
-  setBookingStatusChangeApproved: (handler) =>
-    set({ bookingStatusChangeApproved: handler }),
   setBookingStatusChangeRejected: (handler) =>
     set({ bookingStatusChangeRejected: handler }),
 
-  setNewInvoiceHandler: (handler) => set({ newInvoiceHandler: handler }),
+  // ---------- multi add / remove ----------
+  addBookingStatusChangeApproved: (handler) =>
+    set((state) => {
+      state.bookingStatusChangeApprovedHandlers.add(handler);
+      return { bookingStatusChangeApprovedHandlers: state.bookingStatusChangeApprovedHandlers };
+    }),
+
+  removeBookingStatusChangeApproved: (handler) =>
+    set((state) => {
+      state.bookingStatusChangeApprovedHandlers.delete(handler);
+      return { bookingStatusChangeApprovedHandlers: state.bookingStatusChangeApprovedHandlers };
+    }),
+
+  addNewNotificationHandler: (handler) =>
+    set((state) => {
+      state.newNotificationHandlers.add(handler);
+      return { newNotificationHandlers: state.newNotificationHandlers };
+    }),
+
+  removeNewNotificationHandler: (handler) =>
+    set((state) => {
+      state.newNotificationHandlers.delete(handler);
+      return { newNotificationHandlers: state.newNotificationHandlers };
+    }),
 }));
 
 export default useSocketStore;
