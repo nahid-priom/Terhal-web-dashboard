@@ -783,8 +783,12 @@
         "username_label": "Username",
         "email_label": "Email",
         "password_label": "Password",
+        "otp_label": "OTP Code ",
         "remember_me_label": "Remember me for 30 days",
         "forget_password_text": "Forget Password",
+        "new_password_label": "New Password",
+        "reset_password_text": "Reset Password",
+        "send_otp": "Send OTP",
         "forget_password_link": "/forget-password",
         "sign_in_button_text": "Sign In",
         "login_signup": "Log in or sign up",
@@ -800,7 +804,10 @@
         "loading": "loading",
         "dashboardLogin": "Login to Dashboard",
         "agency_code_label":"Agency Code"
-      }
+      }, 
+      "otpSent":"OTP Sent",
+      "failed":"Reset password failed. Please try again.",
+      "success":"Password has been reset successfully. You can now log in with your new password."
     },
     "validationMessages": {
     "iban_required":"IBAN is required",
