@@ -218,9 +218,13 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
             {openForgotDialog && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                     <div className="w-[400px] rounded-xl bg-white p-6">
-                        <h2 className="mb-4 text-lg font-semibold">
-                            {t("auth.signIn.forget_password_text")}
-                        </h2>
+                        <div className="flex justify-between items-center w-full">
+
+                            <h2 className="mb-4 text-lg font-semibold">
+                                {t("auth.signIn.forget_password_text")}
+                            </h2>
+                            <X onClick={() => setOpenForgotDialog(false)} />
+                        </div>
 
                         <Input
                             value={forgotEmail}
