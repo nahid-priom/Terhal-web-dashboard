@@ -28,7 +28,8 @@ export const dateFormatterLocale = (dateStr: Date, locale: string) => {
 };
 
 export const dateWithMonthFormatterLocale = (dateStr: Date, locale: string) => {
-  const date = parseISOAsUTC(dateStr.toString());
+  if(!dateStr) return '';
+  const date = parseISOAsUTC(dateStr?.toString());
   return format(date, 'dd MMMM, yyyy', { locale: getLocale(locale) });
 };
 
