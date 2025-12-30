@@ -10,6 +10,7 @@ import { Button } from "@/components/common/button";
 
 import BaseTable from "../panel/BaseTable";
 import useColumnBooking from "../hooks/payments/useColumnBooking";
+import useSocketStore from "@/store/useSocketStore";
 
 export default function BookingsTable({ locale }: { locale: string }) {
   const t = useTranslations("translations");
@@ -22,11 +23,12 @@ export default function BookingsTable({ locale }: { locale: string }) {
 
   const [sorting, setSorting] = useState<SortingState>([]);
 
+
   // Convert sorting to API format (asc/desc → ASC/DESC)
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
   const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
 
-  const { data: invoicesData } = useInvoices({
+  const { data: invoicesData, refetch } = useInvoices({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -47,6 +49,22 @@ export default function BookingsTable({ locale }: { locale: string }) {
       order: apiSortOrder,
     });
   };
+  const {
+    addBookingStatusChangeApproved,
+    removeBookingStatusChangeApproved,
+  } = useSocketStore();
+
+
+  // refetch all bookings after booking approval
+  useEffect(() => {
+    addBookingStatusChangeApproved(refetch);
+
+    return () => {
+      removeBookingStatusChangeApproved(refetch);
+    };
+  }, [refetch, addBookingStatusChangeApproved, removeBookingStatusChangeApproved]);
+
+
 
   const handleNextPage = () => {
     if (invoicesData?.meta?.hasNextPage) {
