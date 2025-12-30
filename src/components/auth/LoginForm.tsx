@@ -16,6 +16,7 @@ import { useAuth } from "../hooks/auth/‍useAuth";
 import { usePathname } from "next/navigation";
 import useAuthStore from "@/store/authStore";
 import { X } from "lucide-react";
+import { toast } from "../hooks/common/use-toast";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit, forgotPasswordSubmit,
@@ -48,8 +49,11 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const [forgotEmail, setForgotEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
-
   const handleForgotPassword = async () => {
+    if (!forgotEmail) {
+      toast({ variant: 'error', description: t('auth.signIn.email_required') });
+      return
+    };
     try {
       forgotPasswordSubmit(forgotEmail);
       if (!errorForgot) {
@@ -62,6 +66,10 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   };
 
   const handleResetPassword = async () => {
+    if (!otp || !newPassword) {
+      toast({ variant: 'error', description: t('auth.signIn.reset_password_all_fields_required') });
+      return
+    };
     try {
       resetPasswordSubmit({
         email: forgotEmail,
@@ -75,7 +83,6 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
       console.error(e);
     }
   };
-
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const DEFAULT_IMAGE = "/images/logo.svg";
