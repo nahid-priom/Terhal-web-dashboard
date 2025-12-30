@@ -48,9 +48,8 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const [forgotEmail, setForgotEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [loadingForgot, setLoadingForgot] = useState(false);
+
   const handleForgotPassword = async () => {
-    setLoadingForgot(true);
     try {
       forgotPasswordSubmit(forgotEmail);
       if (!errorForgot) {
@@ -59,8 +58,6 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      setLoadingForgot(false);
     }
   };
 

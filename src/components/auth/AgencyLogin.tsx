@@ -19,7 +19,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     const { loading, agencyLoginSubmit, forgotPasswordSubmit,
         resetPasswordSubmit,
         forgotLoading,
-        resetLoading, } = useAuth();
+        resetLoading, errorForgot, errorReset } = useAuth();
     const t = useTranslations("translations");
 
     const {
@@ -35,28 +35,29 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     const [forgotEmail, setForgotEmail] = useState("");
     const [otp, setOtp] = useState("");
     const [newPassword, setNewPassword] = useState("");
-    const [loadingForgot, setLoadingForgot] = useState(false);
+
     const handleForgotPassword = async () => {
-        setLoadingForgot(true);
         try {
-            await forgotPasswordSubmit(forgotEmail);
-            setOpenForgotDialog(false);
-            setOpenResetDialog(true);
+            forgotPasswordSubmit(forgotEmail);
+            if (!errorForgot) {
+                setOpenForgotDialog(false);
+                setOpenResetDialog(true);
+            }
         } catch (e) {
             console.error(e);
-        } finally {
-            setLoadingForgot(false);
         }
     };
 
     const handleResetPassword = async () => {
         try {
-            await resetPasswordSubmit({
+            resetPasswordSubmit({
                 email: forgotEmail,
                 otp,
                 newPassword,
             });
-            setOpenResetDialog(false);
+            if (!errorReset) {
+                setOpenResetDialog(false);
+            }
         } catch (e) {
             console.error(e);
         }
