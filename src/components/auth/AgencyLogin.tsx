@@ -217,6 +217,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             value={forgotEmail}
                             onChange={(e) => setForgotEmail(e.target.value)}
                             placeholder={t("auth.signIn.email_label")}
+                            required
                         />
 
                         <Button
@@ -257,6 +258,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             <Label>{t("auth.signIn.otp_label")}</Label>
                             <Input
                                 value={otp}
+                                required
                                 onChange={(e) => setOtp(e.target.value)}
                                 placeholder="******"
                             />
@@ -268,6 +270,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             <Input
                                 type={showNewPassword ? "text" : "password"}
                                 value={newPassword}
+                                required
                                 onChange={(e) => setNewPassword(e.target.value)}
                             />
                             <div className="absolute top-[30px] ltr:right-2 rtl:left-2 px-2">
