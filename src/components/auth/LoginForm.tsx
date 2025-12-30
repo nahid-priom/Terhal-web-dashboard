@@ -16,6 +16,7 @@ import { useAuth } from "../hooks/auth/‍useAuth";
 import { usePathname } from "next/navigation";
 import useAuthStore from "@/store/authStore";
 import { X } from "lucide-react";
+import { toast } from "../hooks/common/use-toast";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit, forgotPasswordSubmit,
@@ -48,9 +49,11 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
   const [forgotEmail, setForgotEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [loadingForgot, setLoadingForgot] = useState(false);
   const handleForgotPassword = async () => {
-    setLoadingForgot(true);
+    if (!forgotEmail) {
+      toast({ variant: 'error', description: t('auth.signIn.email_required') });
+      return
+    };
     try {
       forgotPasswordSubmit(forgotEmail);
       if (!errorForgot) {
@@ -59,12 +62,14 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
       }
     } catch (e) {
       console.error(e);
-    } finally {
-      setLoadingForgot(false);
     }
   };
 
   const handleResetPassword = async () => {
+    if (!otp || !newPassword) {
+      toast({ variant: 'error', description: t('auth.signIn.reset_password_all_fields_required') });
+      return
+    };
     try {
       resetPasswordSubmit({
         email: forgotEmail,
@@ -78,7 +83,6 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
       console.error(e);
     }
   };
-
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const DEFAULT_IMAGE = "/images/logo.svg";
@@ -244,6 +248,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
               <Label>{t("auth.signIn.otp_label")}</Label>
               <Input
                 value={otp}
+                required
                 onChange={(e) => setOtp(e.target.value)}
                 placeholder="******"
               />
@@ -255,6 +260,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
               <Input
                 type={showNewPassword ? "text" : "password"}
                 value={newPassword}
+                required
                 onChange={(e) => setNewPassword(e.target.value)}
               />
               <div className="absolute top-[30px] ltr:right-2 rtl:left-2 px-2">

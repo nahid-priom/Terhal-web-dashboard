@@ -14,12 +14,13 @@ import { useAuth } from "../hooks/auth/‍useAuth";
 import { usePathname } from "next/navigation";
 import useAuthStore from "@/store/authStore";
 import { X } from "lucide-react";
+import { toast } from "../hooks/common/use-toast";
 
 export default function AgencyLoginForm({ params }: { params: { locale: string } }) {
     const { loading, agencyLoginSubmit, forgotPasswordSubmit,
         resetPasswordSubmit,
         forgotLoading,
-        resetLoading, } = useAuth();
+        resetLoading, errorForgot, errorReset } = useAuth();
     const t = useTranslations("translations");
 
     const {
@@ -35,28 +36,37 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     const [forgotEmail, setForgotEmail] = useState("");
     const [otp, setOtp] = useState("");
     const [newPassword, setNewPassword] = useState("");
-    const [loadingForgot, setLoadingForgot] = useState(false);
+
     const handleForgotPassword = async () => {
-        setLoadingForgot(true);
+        if (!forgotEmail) {
+            toast({ variant: 'error', description: t('auth.signIn.email_required') });
+            return
+        };
         try {
-            await forgotPasswordSubmit(forgotEmail);
-            setOpenForgotDialog(false);
-            setOpenResetDialog(true);
+            forgotPasswordSubmit(forgotEmail);
+            if (!errorForgot) {
+                setOpenForgotDialog(false);
+                setOpenResetDialog(true);
+            }
         } catch (e) {
             console.error(e);
-        } finally {
-            setLoadingForgot(false);
         }
     };
 
     const handleResetPassword = async () => {
+        if (!otp || !newPassword) {
+            toast({ variant: 'error', description: t('auth.signIn.reset_password_all_fields_required') });
+            return
+        };
         try {
-            await resetPasswordSubmit({
+            resetPasswordSubmit({
                 email: forgotEmail,
                 otp,
                 newPassword,
             });
-            setOpenResetDialog(false);
+            if (!errorReset) {
+                setOpenResetDialog(false);
+            }
         } catch (e) {
             console.error(e);
         }
@@ -216,6 +226,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             value={forgotEmail}
                             onChange={(e) => setForgotEmail(e.target.value)}
                             placeholder={t("auth.signIn.email_label")}
+                            required
                         />
 
                         <Button
@@ -256,6 +267,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             <Label>{t("auth.signIn.otp_label")}</Label>
                             <Input
                                 value={otp}
+                                required
                                 onChange={(e) => setOtp(e.target.value)}
                                 placeholder="******"
                             />
@@ -267,6 +279,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             <Input
                                 type={showNewPassword ? "text" : "password"}
                                 value={newPassword}
+                                required
                                 onChange={(e) => setNewPassword(e.target.value)}
                             />
                             <div className="absolute top-[30px] ltr:right-2 rtl:left-2 px-2">

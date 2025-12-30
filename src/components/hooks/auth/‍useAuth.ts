@@ -200,8 +200,8 @@ export const useAuth = () => {
     resetPasswordSubmit,
     errorForgot: forgotPasswordMutation.isError,
     errorReset: resetPasswordMutation.isError,
-    loading: mutation.status === 'pending',
-    forgotLoading: forgotPasswordMutation.status === 'pending',
-    resetLoading: resetPasswordMutation.status === 'pending',
+    loading: mutation.isPending,
+    forgotLoading: forgotPasswordMutation.isPending,
+    resetLoading: resetPasswordMutation.isPending,
   };
 };
