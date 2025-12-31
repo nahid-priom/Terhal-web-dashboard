@@ -26,7 +26,7 @@ interface SocketState {
 
   // ---------- multi listeners ----------
   bookingStatusChangeApprovedHandlers: Set<VoidHandler>;
-  newNotificationHandlers: Set<VoidHandler>;
+  newNotificationHandlers: Set<(notification: any) => void>;
 
   // ---------- socket ----------
   connectSocket: (params: { userId: any }) => void;
@@ -50,8 +50,8 @@ interface SocketState {
   addBookingStatusChangeApproved: (handler: VoidHandler) => void;
   removeBookingStatusChangeApproved: (handler: VoidHandler) => void;
 
-  addNewNotificationHandler: (handler: VoidHandler) => void;
-  removeNewNotificationHandler: (handler: VoidHandler) => void;
+  addNewNotificationHandler: (handler: (notification: any) => void) => void;
+  removeNewNotificationHandler: (handler: (notification: any) => void) => void;
 }
 
 const useSocketStore = create<SocketState>((set, get) => ({
@@ -136,16 +136,36 @@ const useSocketStore = create<SocketState>((set, get) => ({
         get().newRequestHandler?.();
       });
 
-      // ✅ multi
-      newSocket.on("newNotification", () => {
-        get().newNotificationHandlers.forEach((h) => h());
-      });
+ //  multi
+    newSocket.on("newNotification", (notification) => {
+      console.log("New notification received:", notification);
+
+      // get role safely (client-side only)
+      const role =
+        typeof window !== "undefined"
+          ? localStorage.getItem("role")
+          : null;
+
+      // Admin should NOT receive OFFER_APPROVE notifications
+      if (role === "admin" && notification?.type === "OFFER_APPROVE") {
+        console.info("OFFER_APPROVE ignored for admin");
+        return;
+      }
+
+      // Optional logging
+      if (notification?.type === "NEW_AGENCY_OFFER") {
+        console.log("Agency offer data:", notification.data);
+      }
+
+      // Dispatch to listeners
+      get().newNotificationHandlers.forEach((h) => h(notification));
+    });
 
       newSocket.on("bookingStatusChangeRequest", () => {
         get().bookingStatusChangeRequest?.();
       });
 
-      // ✅ multi
+      //  multi
       newSocket.on("bookingStatusChangeApproved", () => {
         get().bookingStatusChangeApprovedHandlers.forEach((h) => h());
       });
@@ -207,13 +227,13 @@ const useSocketStore = create<SocketState>((set, get) => ({
   addNewNotificationHandler: (handler) =>
     set((state) => {
       state.newNotificationHandlers.add(handler);
-      return { newNotificationHandlers: state.newNotificationHandlers };
+      return { newNotificationHandlers: new Set(state.newNotificationHandlers) };
     }),
 
   removeNewNotificationHandler: (handler) =>
     set((state) => {
       state.newNotificationHandlers.delete(handler);
-      return { newNotificationHandlers: state.newNotificationHandlers };
+      return { newNotificationHandlers: new Set(state.newNotificationHandlers) };
     }),
 }));
 

@@ -32,7 +32,7 @@ export default class File {
 
     const resp = await this.axiosInstance.post('/files/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
-      timeout: 30000, // 30 seconds
+      timeout: 60000, // 60 seconds
       ...options, // to allow cancellation
     });
 

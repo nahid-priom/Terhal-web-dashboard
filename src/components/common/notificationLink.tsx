@@ -185,23 +185,41 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   const handleNotificationClick = async (notif: any) => {
     if (!notif) return;
-    // If unread → mark as seen
+
+    // Mark as seen if unread
     if (!notif.status || notif.status !== 'SEEN') {
       await markAsSeen.mutateAsync(notif.id);
     }
 
-    // redirect only if it contains a requestId
+
+    // ---------- REQUEST ----------
     if (notif.requestId) {
       router.push(`/${locale}/panel/requests/${notif.requestId}`);
       return;
     }
-    console.log({ type: notif?.data?.type, id: notif?.data?.message })
+
+    // ---------- FALLBACK ----------
     setSelectedAgencyId(notif?.data?.agencyId);
-    // fallback → open dialog if no requestId exists
     setSelectedNotif(notif);
     setIsDialogOpen(true);
-    refetch()
+    refetch();
   };
+  const renderOfferAction = (notif: any) => {
+    if (notif?.data?.type !== 'NEW_AGENCY_OFFER') return null;
+
+    const offerId = notif?.data?.offerId;
+    if (!offerId) return null;
+
+    return (
+      <Link
+        href={`/${locale}/panel/offers/${offerId}`}
+        className="mt-2 inline-flex items-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        View Offer {offerId}
+      </Link>
+    );
+  };
+
 
   const handleMarkAllAsSeen = () => {
     markAllAsSeen.mutate();
@@ -686,6 +704,23 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 >
                   {t('components.table.fields.invoice_details')}
                 </Button>
+              </div>
+            )}
+            {selectedNotif?.data?.type == 'NEW_AGENCY_OFFER' && (
+              <div className="mt-3 flex flex-col gap-2">
+                <p className="text-sm font-medium text-gray-700">
+                  Offer ID: <span className="text-blue-600">{selectedNotif?.data?.offerId ?? ""}</span>
+                </p>
+
+                <Link
+                  href={`/${locale}/panel/offers/${selectedNotif?.data?.offerId}`}
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                  }}
+                  className="w-full bg-primary-300 hover:bg-primary-400 text-white text-center py-2 rounded-md"
+                >
+                  {t('components.table.fields.offer_detail')}
+                </Link>
               </div>
             )}
 

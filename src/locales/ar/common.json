@@ -783,11 +783,17 @@
         "description": "مرحبًا بعودتك! يرجى إدخال بياناتك.",
         "username_label": "اسم المستخدم",
         "email_label": "البريد الإلكتروني",
+        "email_required":"البريد الإلكتروني مطلوب",
         "password_label": "كلمة المرور",
+        "otp_label":" رمز التحقق",  
+        "reset_password_all_fields_required":"جميع الحقول مطلوبة.", 
         "remember_me_label": "تذكرني لمدة 30 يومًا",
+        "new_password_label": "كلمة المرور الجديدة",
         "forget_password_text": "نسيت كلمة المرور",
+        "reset_password_text": "تحديث كلمة المرور",
         "forget_password_link": "/forget-password",
         "sign_in_button_text": "تسجيل الدخول",
+        "send_otp": "ارسال رمز التحقق",
         "login_signup": "تسجيل الدخول أو إنشاء حساب",
         "personalized_experience": "تسجيل الدخول للاستمتاع بتجربة مخصصة أكثر.",
         "confirmation_message": "سنتصل أو نرسل رسالة لتأكيد رقمك.",
@@ -801,7 +807,10 @@
         "loading": "جارٍ التحميل",
         "dashboardLogin": "تسجيل الدخول إلى لوحة التحكم",
         "agency_code_label":"رمز الوكالة"
-      }
+      },
+      "otpSent":"تم ارسال رمز التحقق إلى رقم هاتفك.",
+      "failed":"فشل تسجيل الدخول، يرجى التحقق من بيانات الاعتماد الخاصة بك.",
+      "success":"تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة."
     },
     "validationMessages": {
     "iban_required":"مطلوب إدخال رقم الآيبان",

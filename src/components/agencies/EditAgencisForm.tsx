@@ -98,6 +98,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     resolver: yupResolver(EditAgencySchema(t)),
     defaultValues: {
       agencyName: agency?.agencyName,
+      username: agency?.agencyName,
       avatar: agency?.avatar?.filePath,
       email: agency?.email,
       description: agency?.description,
@@ -111,6 +112,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       initialLoadRef.current = true;
       reset({
         agencyName: agency?.agencyName || '',
+        username: agency?.agencyName || '',
         avatar: agency?.avatar?.filePath || '',
         email: agency?.email || '',
         description: agency?.description || '',
@@ -171,6 +173,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
     const _data = {
       ...data,
+      agencyName: data.agencyName,
+      username: data.agencyName,
       avatar: avatarToSend,
       banner: bannerToSend,
       firstName: '',
