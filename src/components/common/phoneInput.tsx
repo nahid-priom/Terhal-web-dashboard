@@ -76,13 +76,10 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     // Skip this effect if the value is empty or if we're in the first render
     if (!value || !value.startsWith('+') || value.length <= 3) return;
 
-    console.log('PhoneInput received value:', value);
     try {
       // Try to parse the phone number to get country
       const parsedNumber = parsePhoneNumber(value);
-      console.log('PhoneInput parsed number:', parsedNumber);
       if (parsedNumber && parsedNumber.country) {
-        console.log('PhoneInput detected country:', parsedNumber.country);
         // Update country if it has changed and is allowed
         if (parsedNumber.country !== 'IL' && parsedNumber.country !== selectedCountry) {
           setSelectedCountry(parsedNumber.country);
@@ -90,7 +87,6 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
 
         // Always update the subscriber part if we have a national number
         if (parsedNumber.nationalNumber) {
-          console.log('PhoneInput setting subscriber:', parsedNumber.nationalNumber);
           setSubscriber(parsedNumber.nationalNumber);
         }
       }
@@ -105,14 +101,11 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
     // Skip if no value or prefix is empty
     if (!value || !prefix) return;
 
-    console.log('PhoneInput initializing subscriber - value:', value, 'prefix:', prefix);
     // Prevent unnecessary updates that can cause loops
     const newSubscriber = value.startsWith(prefix) ? value.slice(prefix.length) : '';
-    console.log('PhoneInput calculated newSubscriber:', newSubscriber);
 
     // Only update if there's an actual change
     if (newSubscriber !== subscriber) {
-      console.log('PhoneInput setting subscriber to:', newSubscriber);
       setSubscriber(newSubscriber);
     }
   }, [value, prefix]);
@@ -323,6 +316,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
           <input
             ref={phoneInputRef}
             type="tel"
+            maxLength={15}
             name={name}
             value={prefix + subscriber}
             onChange={handlePhoneInputChange}
