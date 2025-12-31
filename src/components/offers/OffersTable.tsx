@@ -6,6 +6,7 @@ import useOfferColumns from '../hooks/offers/useColumnOffers';
 import { useOffers } from '../hooks/offers/useOffers';
 import BaseTable from '../panel/BaseTable';
 import { clearOfferData } from '@/utils/Helpers';
+import useSocketStore from '@/store/useSocketStore';
 
 export default function OffersTable({ locale }: { locale: string }) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
@@ -32,6 +33,21 @@ export default function OffersTable({ locale }: { locale: string }) {
     id: searchParams.id,
     offerId: searchParams.offerId,
   });
+  const {
+    addNewNotificationHandler,
+    removeNewNotificationHandler,
+  } = useSocketStore();
+
+
+  // 🔁 refetch all offers after any new notification
+  useEffect(() => {
+    addNewNotificationHandler(refetch);
+
+    return () => {
+      removeNewNotificationHandler(refetch);
+    };
+  }, [refetch, addNewNotificationHandler, removeNewNotificationHandler]);
+
 
 
   const columns = useOfferColumns(locale, refetch);
