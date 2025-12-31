@@ -38,13 +38,13 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     const [newPassword, setNewPassword] = useState("");
 
     const handleForgotPassword = async () => {
-        if (!forgotEmail) {
-            toast({ variant: 'error', description: t('auth.signIn.email_required') });
-            return
-        };
         try {
+            if (!forgotEmail) {
+                toast({ variant: 'error', description: t('auth.signIn.email_required') });
+                return
+            };
             forgotPasswordSubmit(forgotEmail);
-            if (!errorForgot) {
+            if (!errorForgot && !forgotLoading) {
                 setOpenForgotDialog(false);
                 setOpenResetDialog(true);
             }
@@ -54,11 +54,11 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     };
 
     const handleResetPassword = async () => {
-        if (!otp || !newPassword) {
-            toast({ variant: 'error', description: t('auth.signIn.reset_password_all_fields_required') });
-            return
-        };
         try {
+            if (!otp || !newPassword) {
+                toast({ variant: 'error', description: t('auth.signIn.reset_password_all_fields_required') });
+                return
+            };
             resetPasswordSubmit({
                 email: forgotEmail,
                 otp,
