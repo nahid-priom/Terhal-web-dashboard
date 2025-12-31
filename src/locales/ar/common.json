@@ -880,7 +880,7 @@
       "invalidEmailPattern": "يرجى إدخال عنوان بريد إلكتروني صالح (مثال: user@domain.com)",
       "invalidEmailTemplate": "يجب أن يكون البريد الإلكتروني في التنسيق example@example.com",
       "phoneIsRequired": "رقم الهاتف مطلوب",
-      "fileSizeExceeds": "حجم الملف يتجاوز 2MB. يرجى رفع ملف أصغر.",
+      "fileSizeExceeds": "حجم الملف يتجاوز 5MB. يرجى رفع ملف أصغر.",
       "phoneNumberMustBeNumeric": "يجب أن يكون رقم الهاتف رقمًا عدديًا",
       "phoneNumberTooShort": "يجب أن يكون رقم الهاتف 10 أرقام",
       "phoneNumberTooLong": "يجب أن يكون رقم الهاتف 10 أرقام",
