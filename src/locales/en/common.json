@@ -880,7 +880,7 @@
       "invalidEmailTemplate": "Email must be in the format example@example.com",
       "phoneIsRequired": "Phone number is required",
       "invalidPhoneNumber": "Please enter a valid phone number for the selected country",
-      "fileSizeExceeds": "File size exceeds 2MB. Please upload a smaller file.",
+      "fileSizeExceeds": "File size exceeds 5MB. Please upload a smaller file.",
       "phoneNumberMustBeNumeric": "Phone number must be numeric",
       "phoneNumberTooShort": "Phone number must be 10 digits",
       "phoneNumberTooLong": "Phone number must be 10 digits",
