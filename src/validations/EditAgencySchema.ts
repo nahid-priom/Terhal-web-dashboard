@@ -17,6 +17,7 @@ const EditAgencySchema = (v: (key: any) => any) =>
       .optional(),
 
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),
+    username: Yup.string().optional(),
 
     role: Yup.string().default('agency'),
     status: Yup.string().default('active'),

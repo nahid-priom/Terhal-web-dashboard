@@ -107,6 +107,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         resolver: yupResolver(EditAgencySchema(t)),
         defaultValues: {
             agencyName: '',
+            username: '',
             avatar: '',
             email: '',
             description: '',
@@ -137,6 +138,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
             const formData = {
                 agencyName: userData?.agencyName || '',
+                username: userData?.agencyName || '',
                 avatar: userData?.avatar?.filePath || '',
                 email: userData?.email || '',
                 description: userData?.description || '',
@@ -232,6 +234,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
         const updateData = {
             ...data,
+            username: data.agencyName,
             avatar: avatarToSend,
             banner: bannerToSend,
             firstName: data?.agencyName?.split(" ")[0] || "",
