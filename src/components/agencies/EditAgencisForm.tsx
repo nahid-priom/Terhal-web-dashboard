@@ -49,7 +49,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       if (fileSizeMB > MAX_FILE_SIZE_MB) {
         toast({
           variant: "error",
-          description: "File size exceeds 2MB. Please upload a smaller file."
+          description: "File size exceeds 5MB. Please upload a smaller file."
         });
         return;
       }
@@ -66,9 +66,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         const uploadResp = await uploadSingle(formData);
         console.log('Upload response:', uploadResp);
 
-        if (uploadResp && uploadResp.id) {
+        if (uploadResp && uploadResp?.id) {
           console.log('Setting path callback with ID:', uploadResp.id);
-          setPathCallback(uploadResp.id);
+          setPathCallback(uploadResp?.id);
         } else {
           console.error('Upload response missing ID');
         }
@@ -131,8 +131,11 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
   // Ensure phone field is registered for RHF when using custom component
   useEffect(() => {
-    register('phone');
-  }, [register]);
+    if (currentPhoneValue) {
+      setValue('phone', currentPhoneValue, { shouldValidate: true, shouldDirty: true });
+      register('phone');
+    }
+  }, [register, currentPhoneValue]);
 
   const handlePhoneInputChange = (phone: string, isValid?: boolean) => {
     // Only update if value has changed to prevent infinite loops
@@ -279,7 +282,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
 
@@ -322,7 +325,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
 
