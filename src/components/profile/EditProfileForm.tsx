@@ -27,7 +27,7 @@ interface EditProfileFormProps {
     locale: string;
 }
 
-const MAX_FILE_SIZE_MB = 2;
+const MAX_FILE_SIZE_MB = 5;
 
 export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
@@ -58,7 +58,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             if (fileSizeMB > MAX_FILE_SIZE_MB) {
                 toast({
                     variant: "error",
-                    description: "File size exceeds 2MB. Please upload a smaller file."
+                    description: "File size exceeds 5MB. Please upload a smaller file."
                 });
                 return;
             }
