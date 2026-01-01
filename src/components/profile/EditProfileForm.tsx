@@ -234,11 +234,12 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
         const updateData = {
             ...data,
-            username: data.agencyName,
+            agencyName: data.agencyName?.trim(),
+            username: data.agencyName?.trim(),
             avatar: avatarToSend,
             banner: bannerToSend,
-            firstName: data?.agencyName?.split(" ")[0] || "",
-            lastName: data?.agencyName?.split(" ")[1] || '',
+            firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
+            lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
         };
 
         // Remove confirmPassword from the data sent to API
