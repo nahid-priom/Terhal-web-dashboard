@@ -387,8 +387,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             />
           </div>
           {/* Liancense Number */}
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">License Number</Label>
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >License Number</Label>
             <Input
               {...register("licenseNumber")}
               error={errors.licenseNumber}
@@ -397,8 +397,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             />
           </div>
           {/* Company Address */}
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("components.table.fields.companyAddress")}</Label>
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >{t("components.table.fields.companyAddress")}</Label>
             <Input
               {...register("companyAddress")}
               error={errors.companyAddress}
@@ -408,8 +408,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
           </div>
 
           {/* Company City */}
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("components.table.fields.companyCity")}</Label>
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >{t("components.table.fields.companyCity")}</Label>
             <Input
               {...register("companyCity")}
               error={errors.companyCity}
@@ -419,8 +419,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
           </div>
 
           {/* Company Street */}
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("components.table.fields.companyStreet")}</Label>
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >{t("components.table.fields.companyStreet")}</Label>
             <Input
               {...register("companyStreet")}
               error={errors.companyStreet}
@@ -430,8 +430,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
           </div>
 
           {/* Company ZIP */}
-          <div className="flex w-full flex-col items-start gap-[4px]">
-            <Label className="mb-2">{t("components.table.fields.companyZIP")}</Label>
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >{t("components.table.fields.companyZIP")}</Label>
             <Input
               {...register("companyZIP")}
               error={errors.companyZIP}
