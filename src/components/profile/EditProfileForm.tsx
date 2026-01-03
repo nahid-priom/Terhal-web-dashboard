@@ -20,6 +20,8 @@ import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import AgencyStatus from '../unauth/common/AgencyStatus';
+import Link from 'next/link';
+import { Checkbox } from '../common/checkbox';
 
 interface EditProfileFormProps {
     locale: string;
@@ -70,6 +72,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             companyCity: '',
             companyStreet: '',
             companyZIP: '',
+            termsAndConditions: false,
         },
 
     });
@@ -151,6 +154,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 companyCity: userData?.companyCity || '',
                 companyStreet: userData?.companyStreet || '',
                 companyZIP: userData?.companyZIP || '',
+
+                termsAndConditions: false,
             };
 
             // Clear any existing errors before reset
@@ -204,7 +209,13 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
+    useEffect(() => {
+        const termsAccepted = watch('termsAndConditions');
+        if (termsAccepted) {
+            clearErrors('termsAndConditions')
 
+        }
+    }, [watch('termsAndConditions')])
 
     const onSubmit = async (data: any) => {
         try {
@@ -613,18 +624,24 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
 
                 {/* Terms and Conditions */}
-                {/* <div className="flex items-center mt-4">
+                <div className="flex items-center mt-4">
                     <Checkbox {...register("termsAndConditions")} />
+
                     <Label
                         className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
                             }`}
                     >
-                        I agree to the{" "}
-                        <Link href="/terms-conditions" className="text-[#7CB500] underline">
-                            Terms and Conditions
+                        {t('landing.iAgrreeToThe')}{" "}
+                        <Link href="/terms-conditions" className="text-primary-400 underline">
+                            {t("landing.termsOfUse")}
                         </Link>
                     </Label>
-                </div> */}
+                </div>
+                {errors?.termsAndConditions && (
+                    <p className="mt-1 text-sm text-red-600">
+                        {errors?.termsAndConditions.message ? t('validationMessages.mustAcceptTerms') : ""}
+                    </p>
+                )}
 
             </form>
         </div>
