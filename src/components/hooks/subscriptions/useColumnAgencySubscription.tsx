@@ -126,6 +126,7 @@ export default function useColumnAgencySubscription(locale: string, refetch: () 
   const [role, setRole] = useState<string | null>(null);
   const pathname = usePathname();
   const isProfilePage = pathname.includes('/panel/profile');
+  const router = useRouter()
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -167,6 +168,9 @@ export default function useColumnAgencySubscription(locale: string, refetch: () 
       // });
     }
   };
+  const handleEditClick = (subscription: ISubscriptionSchema, locale: string) => {
+    router.push(`/${locale}/panel/subscriptions/${subscription?.id}/edit`)
+  }
 
   const columns = useMemo(
     () => {
@@ -234,8 +238,7 @@ export default function useColumnAgencySubscription(locale: string, refetch: () 
           header: () => <div className="text-left" />,
           cell: ({ row }) => {
             const subscription = row.original;
-            const isPending = subscription.status === "PENDING";
-            const isPaid = subscription.status === "PAID";
+            const isActive = subscription.status === PaymentStatus.ACTIVE;
 
             return (
               <DropdownMenu>
@@ -246,16 +249,15 @@ export default function useColumnAgencySubscription(locale: string, refetch: () 
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
                   <DropdownMenuItem asChild>
-                    <EditButton
-                      subscription={subscription}
-                      locale={locale}
-                      t={t}
-                      toast={toast}
-                    />
+                    <button
+                      className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                      onClick={() => handleEditClick(subscription, locale)}
+                    >
+                      {t("common.buttons.edit")}
+                    </button>
                   </DropdownMenuItem>
 
-
-                  {isPaid || isPending && (
+                  {!isActive && (
                     <DropdownMenuItem asChild>
                       <button
                         className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
