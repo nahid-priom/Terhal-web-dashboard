@@ -14,6 +14,7 @@ import CreateSubscriptionSchema from "@/validations/CreateSubscriptionSchema";
 import { Button } from "../common/button";
 import { useUpdateCurrentSubscription } from "../hooks/subscriptions/useUpdateCurrentSubscription";
 import { useSubscription } from "../hooks/subscriptions/useSubscription";
+import { getStatusStyles, PaymentStatus } from "../hooks/subscriptions/useColumnAgencySubscription";
 
 interface EditSubscriptionsFormProps {
   subscriptionId: string;
@@ -106,6 +107,15 @@ export default function EditSubscriptionForm({
       });
     }
   };
+  const status = form.watch("status") as PaymentStatus;
+  const [open, setOpen] = React.useState(false);
+
+  const statuses: PaymentStatus[] = [
+    PaymentStatus.PENDING,
+    PaymentStatus.ACTIVE,
+    PaymentStatus.EXPIRED,
+    PaymentStatus.CANCELLED,
+  ];
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
@@ -175,20 +185,52 @@ export default function EditSubscriptionForm({
                 />
               </div>
 
-              {/*  Status */}
-              <div className="mb-4">
+              {/* Status */}
+              <div className="mb-4 relative">
                 <label className="mb-1 block text-sm font-medium text-[#344054]">
                   {t("components.table.fields.status")}
                 </label>
-                <select
-                  {...form.register("status")}
-                  className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 text-[#667085]"
+
+                {/* Selected badge */}
+                <button
+                  type="button"
+                  onClick={() => setOpen((prev) => !prev)}
+                  className={`
+      w-full flex items-center justify-between rounded-[10px] border border-[#D0D5DD] p-3
+      ${getStatusStyles(status).bg} ${getStatusStyles(status).text}
+    `}
                 >
-                  <option value="PENDING">Pending</option>
-                  <option value="ACTIVE">Active</option>
-                  <option value="EXPIRED">Expired</option>
-                  <option value="CANCELLED">Cancelled</option>
-                </select>
+                  <span className="font-medium !capitalize">{status}</span>
+                  <span className="text-sm">▼</span>
+                </button>
+
+                {/* Dropdown */}
+                {open && (
+                  <div className="absolute z-10 mt-2 w-full rounded-[10px] border border-[#E4E7EC] bg-white shadow-md">
+                    {statuses.map((s) => {
+                      const styles = getStatusStyles(s);
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => {
+                            form.setValue("status", s, { shouldDirty: true });
+                            setOpen(false);
+                          }}
+                          className={`
+              flex w-full items-center px-4 py-2 text-left hover:opacity-80 ${styles.bg} ${styles.text}`}
+                        >
+                          <span className="rounded-full px-3 py-1 text-sm font-medium">
+                            {s}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* RHF hidden input */}
+                <input type="hidden" {...form.register("status")} />
               </div>
 
               {/* Notes */}
