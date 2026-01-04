@@ -66,7 +66,7 @@ const getStatusStyles = (status: PaymentStatus) => {
       bg: "bg-blue-50",
       text: "text-blue-700",
     },
-  };
+  } satisfies Record<PaymentStatus, { bg: string; text: string }>;
 
   return styles[status];
 };
@@ -210,9 +210,12 @@ export default function useColumnSubscription(locale: string) {
           accessorKey: "status",
           header: t("components.table.fields.status"),
           cell: ({ row }) => {
-            const status = row.original.status as PaymentStatus;
+            const status = row.original?.status as PaymentStatus | undefined;
+            if (!status) return "—";
             const { bg, text } = getStatusStyles(status);
-            const localizedStatus = getLocalizedStatus(status, locale);
+            const localizedStatus = status
+              ? getLocalizedStatus(status, locale)
+              : "—";
 
             return (
               <span
@@ -223,7 +226,8 @@ export default function useColumnSubscription(locale: string) {
             );
           },
           enableSorting: true,
-        },
+        }
+        ,
         {
           id: "actions",
           header: () => <div className="text-left" />,
