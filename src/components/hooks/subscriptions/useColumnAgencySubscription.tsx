@@ -12,6 +12,7 @@ import { useApproveSubscription } from "./useApproveSubscription";
 import { useRouter } from "next/navigation";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu";
 import { MoreVertical } from "lucide-react";
+import { ref } from "process";
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -117,7 +118,7 @@ const EditButton = ({
   );
 };
 
-export default function useColumnAgencySubscription(locale: string) {
+export default function useColumnAgencySubscription(locale: string, refetch: () => void) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updatePaySubscription } = usePaySubscription();
@@ -136,6 +137,7 @@ export default function useColumnAgencySubscription(locale: string) {
   const handleApprove = async (id: string) => {
     try {
       await updateApproveSubscription.mutateAsync({ id });
+      refetch()
     } catch (error: any) {
       console.log(error);
       // const errorMessage =
@@ -252,18 +254,8 @@ export default function useColumnAgencySubscription(locale: string) {
                     />
                   </DropdownMenuItem>
 
-                  {isPending && (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={() => handlePay(subscription.id)}
-                      >
-                        {t("common.buttons.pay")}
-                      </button>
-                    </DropdownMenuItem>
-                  )}
 
-                  {isPaid && (
+                  {isPaid || isPending && (
                     <DropdownMenuItem asChild>
                       <button
                         className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"

@@ -88,7 +88,7 @@ const EditButton = ({
 
   // Only fetch permissions when isEditing is true
   const { data: permissions } = useSubscriptionPermissions(
-    subscription.user.id,
+    subscription.user?.id,
     isEditing ? subscription.id : undefined
   );
 
@@ -102,9 +102,9 @@ const EditButton = ({
         });
       } else {
         // Only proceed with navigation if permissions allow
-        localStorage.setItem("currentSubscriptionId", subscription.id);
+        localStorage.setItem("currentSubscriptionId", subscription?.id);
         // Navigate to edit page using Next.js router
-        router.push(`/${locale}/panel/subscriptions/${subscription.id}/edit`);
+        router.push(`/${locale}/panel/subscriptions/${subscription?.id}/edit`);
       }
       setIsEditing(false);
     }
@@ -125,7 +125,7 @@ const EditButton = ({
   );
 };
 
-export default function useColumnSubscription(locale: string) {
+export default function useColumnSubscription(locale: string, refetch: () => void) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const { updatePaySubscription } = usePaySubscription();
@@ -136,7 +136,7 @@ export default function useColumnSubscription(locale: string) {
   const handleApprove = async (id: string) => {
     try {
       await updateApproveSubscription.mutateAsync({ id });
-
+      refetch()
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.errors?.[0] ||
@@ -235,7 +235,10 @@ export default function useColumnSubscription(locale: string) {
             const subscription = row.original;
             const isPending = subscription.status === PaymentStatus.PENDING;
             const isPaid = subscription.status === PaymentStatus.PAID;
+            if (isPending) {
 
+              console.log({ subscription })
+            }
             return (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -252,28 +255,15 @@ export default function useColumnSubscription(locale: string) {
                       toast={toast}
                     />
                   </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <button
+                      className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                      onClick={() => handleApprove(subscription.id)}
+                    >
+                      {t("common.buttons.active")}
+                    </button>
+                  </DropdownMenuItem>
 
-                  {isPending && (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={() => handlePay(subscription.id)}
-                      >
-                        {t("common.buttons.pay")}
-                      </button>
-                    </DropdownMenuItem>
-                  )}
-
-                  {isPaid && (
-                    <DropdownMenuItem asChild>
-                      <button
-                        className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-                        onClick={() => handleApprove(subscription.id)}
-                      >
-                        {t("common.buttons.active")}
-                      </button>
-                    </DropdownMenuItem>
-                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             );
