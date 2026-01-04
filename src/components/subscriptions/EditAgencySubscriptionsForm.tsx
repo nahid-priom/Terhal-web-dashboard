@@ -14,11 +14,14 @@ import CreateSubscriptionSchema from "@/validations/CreateSubscriptionSchema";
 import { Button } from "../common/button";
 import { useUpdateCurrentSubscription } from "../hooks/subscriptions/useUpdateCurrentSubscription";
 import { useSubscription } from "../hooks/subscriptions/useSubscription";
+import { getStatusStyles, PaymentStatus } from "../hooks/subscriptions/useColumnAgencySubscription";
 
 interface EditSubscriptionsFormProps {
   subscriptionId: string;
   locale: string;
 }
+
+type SubscriptionStatus = "PENDING" | "ACTIVE" | "CANCELLED" | "EXPIRED";
 
 export default function EditAgencySubscriptionsForm({
   subscriptionId,
@@ -28,7 +31,6 @@ export default function EditAgencySubscriptionsForm({
   const { data: subscription, isLoading } = useSubscription(subscriptionId);
   const router = useRouter();
   const { toast } = useToast();
-
   const t = useTranslations("translations");
 
   const form = useForm({
@@ -38,13 +40,14 @@ export default function EditAgencySubscriptionsForm({
       startDate: undefined,
       endDate: undefined,
       notes: "",
+      status: "PENDING" as SubscriptionStatus, // added
     },
     mode: "onChange",
   });
 
   const startDate = form.watch("startDate");
 
-  // Update form values when subscription data is loaded
+  // Load subscription data
   React.useEffect(() => {
     if (subscription) {
       form.reset({
@@ -56,6 +59,7 @@ export default function EditAgencySubscriptionsForm({
           ? new Date(subscription.endDate)
           : undefined,
         notes: subscription.notes || "",
+        status: subscription.status, // added
       });
     }
   }, [subscription, form]);
@@ -72,7 +76,9 @@ export default function EditAgencySubscriptionsForm({
       ...formValues,
       startDate: formatDate(formValues.startDate),
       endDate: formatDate(formValues.endDate),
+      status: formValues.status, // included explicitly
     };
+
     try {
       await updateSubscription.mutateAsync({
         id: subscriptionId,
@@ -90,27 +96,16 @@ export default function EditAgencySubscriptionsForm({
       });
     }
   };
+  const status = form.watch("status") as PaymentStatus;
+  const statusStyles = getStatusStyles(status);
 
-  const onError = (errors: any) => {
-    const errorMessages = Object.values(errors).map(
-      (error: any) => error.message
-    );
-    if (errorMessages.length > 0) {
-      toast({
-        variant: "error",
-        description: errorMessages[0],
-      });
-    }
-    console.log("Form Validation Errors:", errors);
-  };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
       <Form {...form}>
         <form
-          action=""
           className="w-full space-y-4 p-6"
-          onSubmit={form.handleSubmit(onSubmit, onError)}
+          onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
             <div>{t("pages.subscription.edit_subscription")}</div>
@@ -132,17 +127,14 @@ export default function EditAgencySubscriptionsForm({
               >
                 {isLoading || updateSubscription.isPending
                   ? t("common.buttons.saving") || "Saving..."
-                  : t("common.buttons.save")
-                }
+                  : t("common.buttons.save")}
               </Button>
             </div>
           </div>
-          {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-            </div>
-          ) : (
+
+          {!isLoading && (
             <div className="w-full lg:w-1/2">
+              {/* Start Date */}
               <div className="mb-4">
                 <DatePickerField
                   label={t("components.table.fields.start_date")}
@@ -150,13 +142,10 @@ export default function EditAgencySubscriptionsForm({
                   form={form}
                   locale={locale}
                   minDate={new Date()}
-                  onChange={() => {
-                    form.trigger("startDate");
-                    form.trigger("endDate");
-                  }}
                 />
               </div>
 
+              {/* End Date */}
               <div className="mb-4">
                 <DatePickerField
                   label={t("components.table.fields.end_date")}
@@ -164,29 +153,43 @@ export default function EditAgencySubscriptionsForm({
                   form={form}
                   locale={locale}
                   minDate={startDate}
-                  onChange={() => {
-                    form.trigger("endDate");
-                  }}
                 />
               </div>
 
+              {/* Price */}
               <div className="mb-4">
                 <FloatingInputField
                   label={t("components.table.fields.amount")}
                   placeholder=" "
                   form={form}
                   name="price"
-                  locale={locale}
                   type="number"
-                  className='rtl:font-["GOTHAM"]'
                 />
               </div>
 
+              {/* Status */}
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-medium text-[#344054]">
+                  {t("components.table.fields.status")}
+                </label>
+
+                <select
+                  {...form.register("status")}
+                  className={`w-full rounded-[10px] border border-[#D0D5DD] p-3 ${statusStyles.bg} ${statusStyles.text} focus:outline-none focus:ring-2 focus:ring-offset-1`}
+                >
+                  <option value="PENDING">Pending</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="EXPIRED">Expired</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+
+              {/* Notes */}
               <div className="mb-4">
                 <textarea
                   {...form.register("notes")}
                   placeholder={t("components.table.fields.note")}
-                  className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
+                  className="w-full rounded-[10px] border border-[#D0D5DD] p-3 text-[#667085]"
                   rows={5}
                 />
               </div>

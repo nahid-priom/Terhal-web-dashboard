@@ -20,6 +20,8 @@ interface EditSubscriptionsFormProps {
   locale: string;
 }
 
+type SubscriptionStatus = "PENDING" | "ACTIVE" | "CANCELLED" | "EXPIRED";
+
 export default function EditSubscriptionForm({
   subscriptionId,
   locale,
@@ -28,7 +30,6 @@ export default function EditSubscriptionForm({
   const { data: subscription, isLoading } = useSubscription(subscriptionId);
   const router = useRouter();
   const { toast } = useToast();
-
   const t = useTranslations("translations");
 
   const form = useForm({
@@ -38,11 +39,12 @@ export default function EditSubscriptionForm({
       startDate: undefined,
       endDate: undefined,
       notes: "",
+      status: "PENDING" as SubscriptionStatus, //  added
     },
     mode: "onChange",
   });
 
-  // Update form values when subscription data is loaded
+  //  Load subscription data
   React.useEffect(() => {
     if (subscription) {
       form.reset({
@@ -54,6 +56,7 @@ export default function EditSubscriptionForm({
           ? new Date(subscription.endDate)
           : undefined,
         notes: subscription.notes || "",
+        status: subscription.status, //  added
       });
     }
   }, [subscription, form]);
@@ -71,7 +74,9 @@ export default function EditSubscriptionForm({
       ...formValues,
       startDate: formatDate(formValues.startDate),
       endDate: formatDate(formValues.endDate),
+      status: formValues.status, //  included
     };
+
     try {
       await updateSubscription.mutateAsync({
         id: subscriptionId,
@@ -100,14 +105,12 @@ export default function EditSubscriptionForm({
         description: errorMessages[0],
       });
     }
-    console.log("Form Validation Errors:", errors);
   };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
       <Form {...form}>
         <form
-          action=""
           className="w-full space-y-4 p-6"
           onSubmit={form.handleSubmit(onSubmit, onError)}
         >
@@ -127,17 +130,18 @@ export default function EditSubscriptionForm({
               >
                 {isLoading || updateSubscription.isPending
                   ? t("common.buttons.saving") || "Saving..."
-                  : t("common.buttons.save")
-                }
+                  : t("common.buttons.save")}
               </Button>
             </div>
           </div>
+
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
           ) : (
             <div className="w-full lg:w-1/2">
+              {/* Start Date */}
               <div className="mb-4">
                 <DatePickerField
                   label={t("components.table.fields.start_date")}
@@ -145,13 +149,10 @@ export default function EditSubscriptionForm({
                   form={form}
                   locale={locale}
                   minDate={new Date()}
-                  onChange={() => {
-                    form.trigger("startDate");
-                    form.trigger("endDate");
-                  }}
                 />
               </div>
 
+              {/* End Date */}
               <div className="mb-4">
                 <DatePickerField
                   label={t("components.table.fields.end_date")}
@@ -159,12 +160,10 @@ export default function EditSubscriptionForm({
                   form={form}
                   locale={locale}
                   minDate={form.watch("startDate") || new Date()}
-                  onChange={() => {
-                    form.trigger("endDate");
-                  }}
                 />
               </div>
 
+              {/* Price */}
               <div className="mb-4">
                 <FloatingInputField
                   label={t("components.table.fields.amount")}
@@ -173,10 +172,26 @@ export default function EditSubscriptionForm({
                   name="price"
                   locale={locale}
                   type="number"
-                  className='rtl:font-["GOTHAM"]'
                 />
               </div>
 
+              {/*  Status */}
+              <div className="mb-4">
+                <label className="mb-1 block text-sm font-medium text-[#344054]">
+                  {t("components.table.fields.status")}
+                </label>
+                <select
+                  {...form.register("status")}
+                  className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 text-[#667085]"
+                >
+                  <option value="PENDING">Pending</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="EXPIRED">Expired</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+
+              {/* Notes */}
               <div className="mb-4">
                 <textarea
                   {...form.register("notes")}

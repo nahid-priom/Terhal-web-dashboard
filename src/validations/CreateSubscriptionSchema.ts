@@ -11,6 +11,7 @@ const CreateSubscriptionSchema = (v: (key: any) => any) =>
       .required(v('validationMessages.endDateIsRequired'))
       .min(Yup.ref('startDate'), v('validationMessages.endDateMustBeAfterStartDate')),
     notes: Yup.string().optional(),
+    status: Yup.string().optional(),
   });
 
 export default CreateSubscriptionSchema;
