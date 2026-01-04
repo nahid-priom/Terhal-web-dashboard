@@ -71,59 +71,7 @@ const getStatusStyles = (status: PaymentStatus) => {
   return styles[status];
 };
 
-// Create a separate component for the edit button to handle permissions properly
-const EditButton = ({
-  subscription,
-  locale,
-  t,
-  toast
-}: {
-  subscription: ISubscriptionSchema;
-  locale: string;
-  t: any;
-  toast: any;
-}) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const router = useRouter();
 
-  // Only fetch permissions when isEditing is true
-  const { data: permissions } = useSubscriptionPermissions(
-    subscription.user?.id,
-    isEditing ? subscription.id : undefined
-  );
-
-  // Effect to handle permissions check
-  useEffect(() => {
-    if (isEditing && permissions) {
-      if (!permissions.canEdit) {
-        toast({
-          variant: "error",
-          description: t("common.message.no_permission"),
-        });
-      } else {
-        // Only proceed with navigation if permissions allow
-        localStorage.setItem("currentSubscriptionId", subscription?.id);
-        // Navigate to edit page using Next.js router
-        router.push(`/${locale}/panel/subscriptions/${subscription?.id}/edit`);
-      }
-      setIsEditing(false);
-    }
-  }, [isEditing, permissions, subscription.id, t, toast, router, locale]);
-
-  const handleEditClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsEditing(true);
-  };
-
-  return (
-    <button
-      className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
-      onClick={handleEditClick}
-    >
-      {t("common.buttons.edit")}
-    </button>
-  );
-};
 
 export default function useColumnSubscription(locale: string, refetch: () => void) {
   const t = useTranslations("translations");
@@ -166,6 +114,9 @@ export default function useColumnSubscription(locale: string, refetch: () => voi
       });
     }
   };
+  const handleEditClick = (subscription: ISubscriptionSchema, locale: string) => {
+    router.push(`/${locale}/panel/subscriptions/${subscription?.id}/edit`)
+  }
 
   const columns = useMemo(
     () =>
@@ -233,36 +184,32 @@ export default function useColumnSubscription(locale: string, refetch: () => voi
           header: () => <div className="text-left" />,
           cell: ({ row }) => {
             const subscription = row.original;
-            const isPending = subscription.status === PaymentStatus.PENDING;
-            const isPaid = subscription.status === PaymentStatus.PAID;
-            if (isPending) {
+            const isActive = subscription.status === PaymentStatus.ACTIVE;
 
-              console.log({ subscription })
-            }
             return (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-5 w-5 cursor-pointer">
+                  <span className="h-5 w-5 cursor-pointer">
                     <MoreVertical />
-                  </button>
+                  </span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="min-w-[8rem] rounded-md bg-white z-30 p-1 shadow-md">
                   <DropdownMenuItem asChild>
-                    <EditButton
-                      subscription={subscription}
-                      locale={locale}
-                      t={t}
-                      toast={toast}
-                    />
+                    <button
+                      className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
+                      onClick={() => handleEditClick(subscription, locale)}
+                    >
+                      {t("common.buttons.edit")}
+                    </button>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  {!isActive && <DropdownMenuItem asChild>
                     <button
                       className="flex w-full cursor-pointer items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100"
                       onClick={() => handleApprove(subscription.id)}
                     >
                       {t("common.buttons.active")}
                     </button>
-                  </DropdownMenuItem>
+                  </DropdownMenuItem>}
 
                 </DropdownMenuContent>
               </DropdownMenu>
