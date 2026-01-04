@@ -26,7 +26,11 @@ type LocalTicket = {
     file?: File;
     previewUrl?: string;
     description: string;
+
+    uploading?: boolean;
+    abortController?: AbortController;
 };
+
 
 export default function InvoiceTicketsUploadPage(props: PageProps) {
     const params = use(props.params);
@@ -65,7 +69,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const appendTicketsMutation = useAppendInvoiceTickets(bookId);
     const existingTicketsArray = Array.isArray(existingTickets) ? existingTickets : [];
 
-    const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+    const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
     const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
     const toggleTicket = (id: string) =>
         setSelectedTickets((prev) =>
@@ -143,6 +147,8 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         setTickets((prev) => {
             const toRemove = prev.find((t) => t.id === id);
             try {
+                toRemove?.abortController?.abort();
+                setSubmitting(false)
                 if (toRemove?.previewUrl) URL.revokeObjectURL(toRemove.previewUrl);
             } catch { }
             return prev.filter((t) => t.id !== id);
@@ -156,35 +162,76 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
     const canSubmit = useMemo(() => tickets.length > 0, [tickets.length]);
     const handleSubmit = useCallback(async () => {
         if (!canSubmit) return;
+
+        let submissionCancelled = false;
+
         try {
             setSubmitting(true);
 
             const uploaded: { fileId: string; description: string }[] = [];
 
             for (const item of mergedTickets) {
-                // ----- OLD EXISTING TICKET -----
-                if (item.isExisting && item.fileId) {
-                    uploaded.push({
-                        fileId: item.fileId,
-                        description: item.description || "",
-                    });
-                    continue;
-                }
+                if (submissionCancelled) break;
 
-                // ----- NEW LOCAL TICKET -----
-                if (!item.isExisting && item.file) {
-                    const formData = new FormData();
-                    formData.append("file", item.file);
+                const controller = new AbortController();
 
-                    const res = await uploadSingle(formData);
-                    if (res?.id) {
+                setTickets(prev =>
+                    prev.map(t =>
+                        t.id === item.id
+                            ? { ...t, abortController: controller, uploading: true }
+                            : t
+                    )
+                );
+
+                try {
+                    // EXISTING FILE
+                    if (item.isExisting && item.fileId) {
                         uploaded.push({
-                            fileId: res.id,
+                            fileId: item.fileId,
                             description: item.description || "",
                         });
+                        continue;
                     }
+
+                    // NEW FILE
+                    if (!item.isExisting && item.file) {
+                        const formData = new FormData();
+                        formData.append("file", item.file);
+
+                        const res = await uploadSingle(formData, {
+                            signal: controller.signal,
+                        });
+
+                        if (res?.id) {
+                            uploaded.push({
+                                fileId: res.id,
+                                description: item.description || "",
+                            });
+                        }
+                    }
+                } catch (e: any) {
+                    if (
+                        e?.name === "CanceledError" ||
+                        e?.name === "AbortError"
+                    ) {
+                        submissionCancelled = true;
+                        break;
+                    }
+
+                    throw e;
+                } finally {
+                    setTickets(prev =>
+                        prev.map(t =>
+                            t.id === item.id
+                                ? { ...t, uploading: false, abortController: undefined }
+                                : t
+                        )
+                    );
                 }
             }
+
+            // 🚫 STOP EVERYTHING IF CANCELLED
+            if (submissionCancelled) return;
 
             if (uploaded.length === 0) {
                 toast({ variant: "error", description: "No valid tickets" });
@@ -193,10 +240,8 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
 
             await appendTicketsMutation.mutateAsync(uploaded);
 
-            toast({ variant: "success", description: "Tickets uploaded successfully" });
             router.push(`/${locale}/panel/bookings/${bookId}`);
         } catch (e: any) {
-            console.error(e);
             toast({ variant: "error", description: getErrorNodes(e) });
         } finally {
             setSubmitting(false);
@@ -212,6 +257,7 @@ export default function InvoiceTicketsUploadPage(props: PageProps) {
         toast,
         uploadSingle,
     ]);
+
 
 
     const beginEdit = useCallback((fileId: string, currentDescription: string) => {

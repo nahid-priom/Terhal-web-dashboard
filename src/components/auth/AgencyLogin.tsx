@@ -13,9 +13,14 @@ import { Label } from "../common/label";
 import { useAuth } from "../hooks/auth/‍useAuth";
 import { usePathname } from "next/navigation";
 import useAuthStore from "@/store/authStore";
+import { X } from "lucide-react";
+import { toast } from "../hooks/common/use-toast";
 
 export default function AgencyLoginForm({ params }: { params: { locale: string } }) {
-    const { loading, agencyLoginSubmit } = useAuth();
+    const { loading, agencyLoginSubmit, forgotPasswordSubmit,
+        resetPasswordSubmit,
+        forgotLoading,
+        resetLoading, errorForgot, errorReset } = useAuth();
     const t = useTranslations("translations");
 
     const {
@@ -25,8 +30,50 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
     } = useForm({
         resolver: yupResolver(AgencyLoginSchema(t)),
     });
+    const [openForgotDialog, setOpenForgotDialog] = useState(false);
+    const [openResetDialog, setOpenResetDialog] = useState(false);
+
+    const [forgotEmail, setForgotEmail] = useState("");
+    const [otp, setOtp] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+
+    const handleForgotPassword = async () => {
+        try {
+            if (!forgotEmail) {
+                toast({ variant: 'error', description: t('auth.signIn.email_required') });
+                return
+            };
+            forgotPasswordSubmit(forgotEmail);
+            if (!errorForgot && !forgotLoading) {
+                setOpenForgotDialog(false);
+                setOpenResetDialog(true);
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    const handleResetPassword = async () => {
+        try {
+            if (!otp || !newPassword) {
+                toast({ variant: 'error', description: t('auth.signIn.reset_password_all_fields_required') });
+                return
+            };
+            resetPasswordSubmit({
+                email: forgotEmail,
+                otp,
+                newPassword,
+            });
+            if (!errorReset) {
+                setOpenResetDialog(false);
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    };
 
     const [showPassword, setShowPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
     const [isOnline, setIsOnline] = useState(true);
     const DEFAULT_IMAGE = "/images/logo.svg";
     useEffect(() => {
@@ -126,7 +173,17 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             {showPassword ? <EyeOff /> : <Eye />}
                         </span>
                     </div>
+                    {/* forgot password */}
+                    <div className="w-full text-right">
+                        <button
 
+                            type="button"
+                            onClick={() => setOpenForgotDialog(true)}
+                            className="text-sm text-7cb-500 hover:underline"
+                        >
+                            {t("auth.signIn.forget_password_text")}
+                        </button>
+                    </div>
 
                     {/* Remember Me */}
                     <div className="mt-[16px] flex w-full items-center justify-between">
@@ -158,6 +215,98 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                     </div>
                 </form>
             </div>
+            {openForgotDialog && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="w-[400px] rounded-xl bg-white p-6">
+                        <div className="flex justify-between items-center w-full">
+
+                            <h2 className="mb-4 text-lg font-semibold">
+                                {t("auth.signIn.forget_password_text")}
+                            </h2>
+                            <X onClick={() => setOpenForgotDialog(false)} />
+                        </div>
+
+                        <Input
+                            value={forgotEmail}
+                            onChange={(e) => setForgotEmail(e.target.value)}
+                            placeholder={t("auth.signIn.email_label")}
+                            required
+                        />
+
+                        <Button
+                            onClick={handleForgotPassword}
+                            disabled={forgotLoading}
+                            className="mt-4 w-full bg-7cb-500 text-white"
+                        >
+                            {t("auth.signIn.send_otp")}
+                        </Button>
+                    </div>
+                </div>
+            )}
+            {openResetDialog && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="w-[400px] rounded-xl bg-white p-6 flex flex-col gap-3">
+
+                        <div className="flex justify-between items-center w-full">
+                            <h2 className="text-lg font-semibold">
+                                {t("auth.signIn.reset_password_text")}
+                            </h2>
+                            <X
+                                className="cursor-pointer"
+                                onClick={() => setOpenResetDialog(false)}
+                            />
+                        </div>
+
+                        {/* Email */}
+                        <div className="flex flex-col gap-1 w-full">
+                            <Label>{t("auth.signIn.email_label")}</Label>
+                            <Input
+                                value={forgotEmail}
+                                disabled
+                            />
+                        </div>
+
+                        {/* OTP */}
+                        <div className="flex flex-col gap-1 w-full">
+                            <Label>{t("auth.signIn.otp_label")}</Label>
+                            <Input
+                                value={otp}
+                                required
+                                onChange={(e) => setOtp(e.target.value)}
+                                placeholder="******"
+                            />
+                        </div>
+
+                        {/* New Password */}
+                        <div className="flex flex-col gap-1 w-full relative">
+                            <Label>{t("auth.signIn.new_password_label")}</Label>
+                            <Input
+                                type={showNewPassword ? "text" : "password"}
+                                value={newPassword}
+                                required
+                                onChange={(e) => setNewPassword(e.target.value)}
+                            />
+                            <div className="absolute top-[30px] ltr:right-2 rtl:left-2 px-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowNewPassword(!showNewPassword)}
+                                    className="text-sm text-blue-500"
+                                >
+                                    {showNewPassword ? <EyeOff /> : <Eye />}
+                                </button>
+                            </div>
+                        </div>
+
+                        <Button
+                            disabled={resetLoading}
+                            onClick={handleResetPassword}
+                            className="mt-4 w-full bg-7cb-500 text-white"
+                        >
+                            {t("auth.signIn.reset_password_text")}
+                        </Button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

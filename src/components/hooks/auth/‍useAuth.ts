@@ -22,18 +22,23 @@ export const useAuth = () => {
   const auth = new Auth(axiosInstance);
   const t = useTranslations('translations');
 
-  const saveUserSession = (data: { accessToken: string; refreshToken: string; role: string }) => {
-    const { accessToken, refreshToken, role } = data;
-
-    // Save session data
-    localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
-    localStorage.setItem('role', role);
+  const saveUserSession = (data: {
+    accessToken: string;
+    refreshToken: string;
+    role: string;
+  }) => {
+    localStorage.setItem('accessToken', data.accessToken);
+    localStorage.setItem('refreshToken', data.refreshToken);
+    localStorage.setItem('role', data.role);
   };
 
   const handleSuccess = (locale: string) => {
     const role = localStorage.getItem('role');
-    const redirectPath = role === 'accountant' ? `/${locale}/panel/agencies` : `/${locale}/panel/offers`;
+    const redirectPath =
+      role === 'accountant'
+        ? `/${locale}/panel/agencies`
+        : `/${locale}/panel/offers`;
+
     router.push(redirectPath);
     toast({
       variant: 'success',
@@ -41,103 +46,162 @@ export const useAuth = () => {
     });
   };
 
+  /* ================= LOGIN ================= */
   const mutation = useMutation({
     mutationFn: async ({ data, locale }: { data: Readonly<ILogin>; locale: string }) => {
-      const response = await auth.login(data); // Call the login API
-      return { response, locale }; // Return both response and locale
-    },
-    onSuccess: ({ response, locale }) => {
-      const userData = extractData(response);
-      if (!userData) {
-    // Treat it as failed login
-    toast({
-      variant: 'error',
-      type: 'foreground',
-      description: t('rootLayout.invalid_creds'),
-    });
-    return; //  STOP redirect, stop crash, stop reload
-  }
-
-  saveUserSession(userData);
-  handleSuccess(locale);
-    },
-    onError: (error: any) => {
-      console.error(error);
-      const errors = error.response?.data?.errors;
-      if (Array.isArray(errors)) {
-        errors.forEach((err) => {
-          toast({
-            variant: 'error',
-            type: 'foreground',
-            description: err,
-          });
-        });
-      } else {
-        toast({
-          variant: 'error',
-          type: 'foreground',
-          description: t('rootLayout.invalid_creds')||
-            error.response?.data?.message ||
-            error.message ||
-            'An error occurred',
-        });
-      }
-    },
-  });
- const agencyLoginMutation = useMutation({
-    mutationFn: async ({ data, locale }: { data: any; locale: string }) => {
-      const response = await axiosInstance.post("/auth/agency/login", data);
+      const response = await auth.login(data);
       return { response, locale };
     },
     onSuccess: ({ response, locale }) => {
       const userData = extractData(response);
-   if (!userData) {
-    // Treat it as failed login
-    toast({
-      variant: 'error',
-      type: 'foreground',
-      description: t('rootLayout.invalid_creds'),
-    });
-    return; //  STOP redirect, stop crash, stop reload
-  }
+      if (!userData) {
+        toast({
+          variant: 'error',
+          type: 'foreground',
+          description: t('rootLayout.invalid_creds'),
+        });
+        return;
+      }
 
-  saveUserSession(userData);
-  handleSuccess(locale);
+      saveUserSession(userData);
+      handleSuccess(locale);
     },
     onError: (error: any) => {
-      console.error(error);
       const errors = error.response?.data?.errors;
       if (Array.isArray(errors)) {
-        errors.forEach((err) => {
-          toast({
-            variant: "error",
-            type: "foreground",
-            description: err,
-          });
-        });
+        errors.forEach((err) =>
+          toast({ variant: 'error', type: 'foreground', description: err })
+        );
       } else {
         toast({
-          variant: "error",
-          type: "foreground",
-          description:t('rootLayout.invalid_creds')||
+          variant: 'error',
+          type: 'foreground',
+          description:
+            t('rootLayout.invalid_creds') ||
             error.response?.data?.message ||
-            error.message ||
-            "An error occurred",
+            error.message,
         });
       }
     },
   });
+
+  /* ================= AGENCY LOGIN ================= */
+  const agencyLoginMutation = useMutation({
+    mutationFn: async ({ data, locale }: { data: any; locale: string }) => {
+      const response = await axiosInstance.post('/auth/agency/login', data);
+      return { response, locale };
+    },
+    onSuccess: ({ response, locale }) => {
+      const userData = extractData(response);
+      if (!userData) {
+        toast({
+          variant: 'error',
+          type: 'foreground',
+          description: t('rootLayout.invalid_creds'),
+        });
+        return;
+      }
+
+      saveUserSession(userData);
+      handleSuccess(locale);
+    },
+    onError: (error: any) => {
+      const errors = error.response?.data?.errors;
+      if (Array.isArray(errors)) {
+        errors.forEach((err) =>
+          toast({ variant: 'error', type: 'foreground', description: err })
+        );
+      } else {
+        toast({
+          variant: 'error',
+          type: 'foreground',
+          description:
+            t('rootLayout.invalid_creds') ||
+            error.response?.data?.message ||
+            error.message,
+        });
+      }
+    },
+  });
+
+  /* ================= FORGOT PASSWORD ================= */
+  const forgotPasswordMutation = useMutation({
+    mutationFn: async (email: string) => {
+      return axiosInstance.post('/auth/forgot-password', { email });
+    },
+    onSuccess: () => {
+      toast({
+        variant: 'success',
+        description: t('auth.otpSent'),
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'error',
+        description:
+          error.response?.data?.errors?.join(", ") ||
+          error.response?.data?.error?.join(", ") ||
+          error.response?.data?.message ||
+          t('auth.failed'),
+      });
+    },
+  });
+
+  /* ================= RESET PASSWORD ================= */
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (data: {
+      email: string;
+      otp: string;
+      newPassword: string;
+    }) => {
+      return axiosInstance.post('/auth/reset-password', data);
+    },
+    onSuccess: () => {
+      toast({
+        variant: 'success',
+        description: t('auth.success'),
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'error',
+        description:
+          error.response?.data?.message ||
+          t('auth.failed'),
+      });
+    },
+  });
+
+  /* ================= SUBMIT FUNCTIONS ================= */
   const loginSubmit = (data: Readonly<ILogin>, locale: string = 'en') => {
     mutation.mutate({ data, locale });
   };
- 
-  const agencyLoginSubmit = (data: any, locale: string = "en") => {
+
+  const agencyLoginSubmit = (data: any, locale: string = 'en') => {
     agencyLoginMutation.mutate({ data, locale });
+  };
+
+  const forgotPasswordSubmit = (email: string) => {
+    forgotPasswordMutation.mutate(email);
+  };
+
+  const resetPasswordSubmit = (data: {
+    email: string;
+    otp: string;
+    newPassword: string;
+  }) => {
+    resetPasswordMutation.mutate(data);
   };
 
   return {
     loginSubmit,
     agencyLoginSubmit,
-    loading: mutation.status === 'pending', // Use "pending" instead of "loading"
+    forgotPasswordSubmit,
+    resetPasswordSubmit,
+    errorForgot: forgotPasswordMutation.isError,
+    errorReset: resetPasswordMutation.isError,
+    loading: mutation.isPending,
+    forgotLoading: forgotPasswordMutation.isPending,
+    resetLoading: resetPasswordMutation.isPending,
   };
 };

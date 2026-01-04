@@ -34,6 +34,7 @@ import { minsToHoursMinutes } from "@/utils/Helpers";
 import FlightDuration from "./FlightDuration";
 import FlightDetails from "../unauth/common/FlightDetails";
 import Link from "next/link";
+import { useConfirmOffer } from "../hooks/offers/useConfirmOffer";
 
 
 
@@ -46,7 +47,7 @@ export default function OfferDetails({
   locale: string;
   page?: string;
 }) {
-  const { data: offer, isLoading: offerLoading } = useOffer(offerId);
+  const { data: offer, isLoading: offerLoading, refetch } = useOffer(offerId);
   const { mutateAsync: updateOffer } = useUpdateOffer();
   const { mutate: removeOffer, isPending: isDeleting } = useRemoveOffer();
   const router = useRouter();
@@ -69,6 +70,7 @@ export default function OfferDetails({
   const handleCardClick = (image: any) => {
     setSelectedImage(image);
   };
+  const confirmOffer = useConfirmOffer();
 
   const handleStatusToggle = async () => {
     if (!offer) {
@@ -93,10 +95,16 @@ export default function OfferDetails({
 
     setIsUpdatingStatus(true);
     try {
+      if (offer.status !== "active") {
+        await confirmOffer.mutateAsync(
+          offer?.id || offerId
+        );
+      }
       await updateOffer({
         id: offerId,
-        data: { status: offer.status === "active" ? "deactive" : "active" },
+        data: { status: offer.status === "active" ? "pending" : "active" },
       });
+      refetch();
     } catch (error) {
       console.error("Error updating offer status:", error);
       toast({
