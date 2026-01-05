@@ -570,20 +570,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder={t("components.table.fields.companyAddressPlaceholder")}
                     />
                 </div>
-                {/* Terms and Conditions */}
-                <div className="flex items-center mt-4">
-                    <Checkbox {...register("termsAndConditions")} />
 
-                    <Label
-                        className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
-                            }`}
-                    >
-                        {t('landing.iAgrreeToThe')}{" "}
-                        <Link href="/terms-conditions" className="text-primary-400 underline">
-                            {t("landing.termsOfUse")}
-                        </Link>
-                    </Label>
-                </div>
+
                 {errors?.termsAndConditions && (
                     <p className="mt-1 text-sm text-red-600">
                         {errors?.termsAndConditions.message ? t('validationMessages.mustAcceptTerms') : ""}
