@@ -15,6 +15,8 @@ import { Button } from "../common/button";
 import { useUpdateCurrentSubscription } from "../hooks/subscriptions/useUpdateCurrentSubscription";
 import { useSubscription } from "../hooks/subscriptions/useSubscription";
 import { getStatusStyles, PaymentStatus } from "../hooks/subscriptions/useColumnAgencySubscription";
+import { ChevronDown } from "lucide-react";
+import { capitalizeWord } from "@/utils/Helpers";
 
 interface EditSubscriptionsFormProps {
   subscriptionId: string;
@@ -114,7 +116,6 @@ export default function EditSubscriptionForm({
     PaymentStatus.PENDING,
     PaymentStatus.ACTIVE,
     PaymentStatus.EXPIRED,
-    PaymentStatus.CANCELLED,
   ];
 
   return (
@@ -200,8 +201,10 @@ export default function EditSubscriptionForm({
       ${getStatusStyles(status).bg} ${getStatusStyles(status).text}
     `}
                 >
-                  <span className="font-medium !capitalize">{status}</span>
-                  <span className="text-sm">▼</span>
+                  <span className="font-medium">{capitalizeWord(status)}</span>
+                  <span className="text-sm">
+                    <ChevronDown />
+                  </span>
                 </button>
 
                 {/* Dropdown */}
@@ -218,10 +221,10 @@ export default function EditSubscriptionForm({
                             setOpen(false);
                           }}
                           className={`
-              flex w-full items-center px-4 py-2 text-left hover:opacity-80 ${styles.bg} ${styles.text}`}
+              flex w-full items-center px-4 py-2 text-left hover:opacity-80 `}
                         >
-                          <span className="rounded-full px-3 py-1 text-sm font-medium">
-                            {s}
+                          <span className={`rounded-full px-3 py-1 text-sm font-medium ${styles.bg} ${styles.text}`}>
+                            {capitalizeWord(s)}
                           </span>
                         </button>
                       );
