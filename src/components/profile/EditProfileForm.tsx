@@ -44,7 +44,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const t = useTranslations('translations');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
@@ -117,7 +116,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             licenseNumber: '',
             companyAddress: ''
         },
-    })
+    });
+
+    console.log({ errors })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
 
@@ -195,9 +196,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         const termsAccepted = watch('termsAndConditions');
         if (termsAccepted) {
             clearErrors('termsAndConditions')
-
-        }
-    }, [watch('termsAndConditions')])
 
     const onSubmit = async (data: any) => {
         try {
@@ -571,6 +569,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder={t("components.table.fields.companyAddressPlaceholder")}
                     />
                 </div>
+
 
 
             </form>
