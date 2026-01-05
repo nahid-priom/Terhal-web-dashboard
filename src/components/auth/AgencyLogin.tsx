@@ -43,7 +43,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                 toast({ variant: 'error', description: t('auth.signIn.email_required') });
                 return
             };
-            forgotPasswordSubmit(forgotEmail);
+            forgotPasswordSubmit(forgotEmail.trim());
             if (!errorForgot && !forgotLoading) {
                 setOpenForgotDialog(false);
                 setOpenResetDialog(true);
@@ -60,9 +60,9 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                 return
             };
             resetPasswordSubmit({
-                email: forgotEmail,
-                otp,
-                newPassword,
+                email: forgotEmail.trim(),
+                otp: otp.trim(),
+                newPassword: newPassword.trim(),
             });
             if (!errorReset) {
                 setOpenResetDialog(false);
