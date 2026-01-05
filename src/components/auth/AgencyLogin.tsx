@@ -83,8 +83,8 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
         useAuthStore.getState().setPhoneNumber("");
     }, [])
     const onSubmit = async (data: any) => {
-        const agencyCode = `AGN-${data.agencyCode}`;
-        await agencyLoginSubmit(data, params.locale);
+        const payload = { agencyCode: data?.agencyCode.trim(), username: data?.username?.trim(), password: data?.password?.trim() }
+        await agencyLoginSubmit(payload, params.locale);
     };
     const pathname = usePathname();
     const getLocaleHref = (targetLocale: string) => {
