@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { FlightProvider, HotelProvider } from '@/apis/settings';
 import { Button } from '@/components/common/button';
@@ -9,11 +9,10 @@ import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import {
     usePaymentFees,
     useSettings,
-    useUpdateSettings,
     useUpdatePaymentFees,
+    useUpdateSettings,
     type PaymentMethod,
 } from '@/components/hooks/settings/useSettings';
-import ToggleCitiesVisibility from './ToggleCitiesVisiblity';
 import { toast } from '../hooks/common/use-toast';
 
 interface SettingsContentProps {
@@ -158,7 +157,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 </Button>
             </div>
 
-            <ToggleCitiesVisibility locale={locale} />
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <SimpleSelectOption

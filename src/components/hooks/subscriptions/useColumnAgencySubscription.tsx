@@ -19,7 +19,7 @@ export enum PaymentStatus {
   PENDING = "PENDING",
   EXPIRED = "EXPIRED",
   ACTIVE = "ACTIVE",
-  CANCELLED = "CANCELLED",
+  // CANCELLED = "CANCELLED",
   PAID = "PAID",
 }
 
@@ -30,14 +30,12 @@ const getLocalizedStatus = (status: PaymentStatus, locale: string) => {
       PENDING: "Pending",
       EXPIRED: "Expired",
       ACTIVE: "Active",
-      CANCELLED: "Cancelled",
       PAID: "Paid",
     },
     ar: {
       PENDING: "معلق",
       EXPIRED: "منتهي الصلاحية",
       ACTIVE: "نشيط",
-      CANCELLED: "ملغي",
       PAID: "مدفوع",
     },
   };
@@ -56,8 +54,6 @@ export const getStatusStyles = (status: PaymentStatus) => {
       return { bg: "bg-red-100", text: "text-red-800" };
     case PaymentStatus.ACTIVE:
       return { bg: "bg-green-100", text: "text-green-800" };
-    case PaymentStatus.CANCELLED:
-      return { bg: "bg-gray-100", text: "text-gray-800" };
     case PaymentStatus.PAID:
       return { bg: "bg-blue-100", text: "text-blue-800" };
     default:
