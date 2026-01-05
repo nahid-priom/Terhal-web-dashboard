@@ -15,7 +15,7 @@ import { MoreVertical } from "lucide-react";
 import { ref } from "process";
 
 // Define Payment Status Enum
-enum PaymentStatus {
+export enum PaymentStatus {
   PENDING = "PENDING",
   EXPIRED = "EXPIRED",
   ACTIVE = "ACTIVE",
@@ -48,7 +48,7 @@ const getLocalizedStatus = (status: PaymentStatus, locale: string) => {
 };
 
 // Function to get status styles
-const getStatusStyles = (status: PaymentStatus) => {
+export const getStatusStyles = (status: PaymentStatus) => {
   switch (status) {
     case PaymentStatus.PENDING:
       return { bg: "bg-yellow-100", text: "text-yellow-800" };
