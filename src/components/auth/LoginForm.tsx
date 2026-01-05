@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation";
 import useAuthStore from "@/store/authStore";
 import { X } from "lucide-react";
 import { toast } from "../hooks/common/use-toast";
+import { ILogin } from "@/apis/auth";
 
 export default function LoginForm({ params }: { params: { locale: string } }) {
   const { loading, loginSubmit, forgotPasswordSubmit,
@@ -33,8 +34,10 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
     resolver: yupResolver(LoginSchema(t)),
   });
   // Handle form submission
-  const onSubmit = async (data: any) => {
-    loginSubmit(data, params.locale);
+  const onSubmit = async (data: ILogin) => {
+    if (!data?.identifier || !data?.password) return;
+    const payload = { identifier: data?.identifier?.trim(), password: data?.password?.trim() }
+    loginSubmit(payload, params.locale);
   };
   const pathname = usePathname();
   const getLocaleHref = (targetLocale: string) => {
@@ -55,7 +58,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
         toast({ variant: 'error', description: t('auth.signIn.email_required') });
         return
       };
-      forgotPasswordSubmit(forgotEmail);
+      forgotPasswordSubmit(forgotEmail.trim());
       if (!errorForgot) {
         setOpenForgotDialog(false);
         setOpenResetDialog(true);
@@ -72,9 +75,9 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
         return
       };
       resetPasswordSubmit({
-        email: forgotEmail,
-        otp,
-        newPassword,
+        email: forgotEmail.trim(),
+        otp: otp.trim(),
+        newPassword: newPassword.trim(),
       });
       if (!errorReset) {
         setOpenResetDialog(false);
