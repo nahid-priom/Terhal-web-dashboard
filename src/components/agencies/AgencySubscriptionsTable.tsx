@@ -23,7 +23,7 @@ export default function AgencySubscriptionsTable({
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
   const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
 
-  const { data: subscriptionData } = useAgencySubscriptions({
+  const { data: subscriptionData, refetch } = useAgencySubscriptions({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -43,7 +43,7 @@ export default function AgencySubscriptionsTable({
     }
   };
 
-  const columns = useColumnAgencySubscription(locale);
+  const columns = useColumnAgencySubscription(locale, refetch);
 
   const handleSearch = ({ search }: { search: string }) => {
     setSearchParams((prev) => ({ ...prev, searchTerm: search }));
