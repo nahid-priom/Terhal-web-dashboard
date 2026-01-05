@@ -1,27 +1,25 @@
 'use client';
-import { yupResolver } from '@hookform/resolvers/yup';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import React, { useEffect, useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
 import { FloatingInput } from '@/components/common/floatingInput';
-import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
 import { useAgency } from '@/components/hooks/agencies/useAgency';
-import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
+import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
 import { toast } from '@/components/hooks/common/use-toast';
+import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
 import EditAgencySchema from '@/validations/EditAgencySchema';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
+import { Eye, LucideEyeOff } from 'lucide-react';
 import { Button } from '../common/button';
+import { Input } from '../common/input';
 import { Label } from '../common/label';
+import { Spinner } from '../common/loading';
 import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
-import { Spinner } from '../common/loading';
 import AgencyStatus from '../unauth/common/AgencyStatus';
-import { Checkbox } from '../common/checkbox';
-import Link from 'next/link';
-import { Input } from '../common/input';
-import { Eye, EyeClosed, LucideEyeOff } from 'lucide-react';
 
 interface EditProfileFormProps {
     locale: string;
@@ -117,19 +115,14 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             confirmPassword: '',
             isOnline: false,
             licenseNumber: '',
-
+            companyAddress: ''
         },
 
     });
     console.log({ errors })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
-            console.log('Initializing form with user data:', {
-                phone: userData.phone,
-                agencyName: userData.agencyName,
-                email: userData.email,
-                isOnline: userData.isOnline
-            });
+
 
             initialLoadRef.current = true;
 
@@ -144,10 +137,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 password: '',
                 confirmPassword: '',
                 isOnline: userData.isOnline || false,
-
+                companyAddress: userData?.companyAddress || "",
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
-
             };
 
             // Clear any existing errors before reset
@@ -560,7 +552,16 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     />
                 </div>
 
-
+                {/* Company Address */}
+                <div className="flex w-full flex-col items-start gap-[4px] my-4">
+                    <Label >{t("components.table.fields.companyAddress")}</Label>
+                    <Input
+                        {...register("companyAddress")}
+                        error={errors.companyAddress}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder={t("components.table.fields.companyAddressPlaceholder")}
+                    />
+                </div>
                 {/* Terms and Conditions */}
                 {/* <div className="flex items-center mt-4">
                     <Checkbox {...register("termsAndConditions")} />

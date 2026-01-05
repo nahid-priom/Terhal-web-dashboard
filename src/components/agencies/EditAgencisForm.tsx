@@ -106,7 +106,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       banner: agency?.banner?.filePath,
       phone: agency?.phone,
       licenseNumber: agency?.licenseNumber,
-
+      companyAddress: agency?.companyAddress,
 
     },
   });
@@ -392,6 +392,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               error={errors.licenseNumber}
               className="w-full rtl:font-['GOTHAM']"
               placeholder="Enter business license number"
+            />
+          </div>
+          {/* Company Address */}
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >{t("components.table.fields.companyAddress")}</Label>
+            <Input
+              {...register("companyAddress")}
+              error={errors.companyAddress}
+              className="w-full rtl:font-['GOTHAM']"
+              placeholder={t("components.table.fields.companyAddressPlaceholder")}
             />
           </div>
 
