@@ -192,6 +192,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
+    useEffect(() => {
+        const termsAccepted = watch('termsAndConditions');
+        if (termsAccepted) {
+            clearErrors('termsAndConditions')
 
     const onSubmit = async (data: any) => {
         try {
