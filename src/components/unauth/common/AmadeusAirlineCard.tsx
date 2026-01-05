@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import { Airplane } from '@/components/icons';
+import FlightDuration from '@/components/offers/FlightDuration';
 
 export default function AmadeusAirlineCard({
   data,
@@ -199,39 +200,52 @@ export default function AmadeusAirlineCard({
             : '';
 
           return (
-            <div className="flex w-full items-center" key={index}>
-              <div className="w-1/3">
-                <div className="text-xs font-normal text-[#888888]">
-                  {t('components.table.fields.from')}
+            <div>
+              <div className="flex w-full items-center" key={index}>
+                <div className={`w-1/3`}>
+                  <div className="text-xs font-normal text-[#888888]">
+                    {t('components.table.fields.from')}
+                  </div>
+                  <div className="text-sm font-medium text-[#353535] lg:text-base">
+                    {fromCity}
+                  </div>
+                  {isSelected ? <div className="text-xs font-normal text-[#888888]">
+                    {segment?.from?.hour}
+                  </div> : null}
                 </div>
-                <div className="text-sm font-medium text-[#353535] lg:text-base">
-                  {fromCity}
-                </div>
-              </div>
 
-              <div className="relative w-2/3">
-                <div className="relative mx-auto my-2 w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]">
-                  {locale === 'ar' ? (
-                    <div className="rtl:rotate-180">
+                <div className={`relative w-2/3`}>
+                  <div className="relative mx-auto my-2 w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]">
+                    {locale === 'ar' ? (
+                      <div className="rtl:rotate-180">
+                        <Airplane />
+                      </div>
+                    ) : (
                       <Airplane />
-                    </div>
-                  ) : (
-                    <Airplane />
-                  )}
+                    )}
+                  </div>
+                  <div className="text-center text-sm font-normal text-[#888888]">
+                    {formattedTime}
+                  </div>
                 </div>
-                <div className="text-center text-sm font-normal text-[#888888]">
-                  {formattedTime}
-                </div>
-              </div>
 
-              <div className="w-1/3">
-                <div className="text-xs font-normal text-[#888888]">
-                  {t('components.table.fields.to')}
+
+                <div className={`w-1/3`}>
+                  <div className="text-xs font-normal text-[#888888]">
+                    {t('components.table.fields.to')}
+                  </div>
+                  <div className="text-sm font-medium text-[#353535] lg:text-base">
+                    {toCity}
+                  </div>
+                  {isSelected ? <div className="text-xs font-medium text-[#888888]">
+                    {segment.to.hour}
+                  </div> : null}
                 </div>
-                <div className="text-sm font-medium text-[#353535] lg:text-base">
-                  {toCity}
-                </div>
+
               </div>
+              {isSelected ? <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
+                <FlightDuration mins={segment?.durationMinutes || 0} />
+              </div> : null}
             </div>
           );
         })}
