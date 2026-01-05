@@ -33,21 +33,35 @@ export interface ICountry {
   cities: ICity[];
 }
 
-interface VisibilityData {
-  countries: ICountry[];
+interface VisibilityResponse {
+  countries: any[];
+  meta: {
+    page: number;
+    take: number;
+    hasNextPage: boolean;
+  };
 }
 
-const fetchVisibility = async (): Promise<VisibilityData> => {
-  const res = await axiosInstance.get('/admin/location/visibility');
+const fetchVisibility = async ({
+  pageParam = 1,
+}: {
+  pageParam?: number;
+}): Promise<VisibilityResponse> => {
+  const res = await axiosInstance.get(
+    `/admin/location/visibility?page=${pageParam}&take=10`
+  );
 
-  const countries =
-    res.data?.data?.countries?.map((country: any) => {
+  const countries: ICountry[] =
+    res.data?.data?.map((item: any) => {
       const countryData =
-        country.cities?.length > 0 ? country.cities[0].country : country;
+        item.cities?.length > 0 ? item.cities[0].country : item;
 
       return {
-        ...countryData,
-        cities: (country.cities || []).map((city: any) => ({
+        id: countryData.id,
+        label: countryData.label,
+        labelAr: countryData.labelAr,
+        isVisible: item.isVisible,
+        cities: (item.cities || []).map((city: any) => ({
           id: city.id,
           label: city.label,
           labelAr: city.labelAr,
@@ -57,8 +71,16 @@ const fetchVisibility = async (): Promise<VisibilityData> => {
       };
     }) || [];
 
-  return { countries };
+  return {
+    countries,
+    meta: {
+      page: pageParam,
+      take: 10,
+      hasNextPage: countries.length === 10, // safe pagination fallback
+    },
+  };
 };
+
 
 export function useCitiesList({
   page = 1,
@@ -147,30 +169,40 @@ export function useUpdateCity() {
 }
 
 export function useCitiesVisibility() {
+
   const queryClient = useQueryClient();
 
   /* =========================
-     QUERY
+     QUERY (INFINITE)
   ========================= */
 
-  const visibilityQuery = useQuery<VisibilityData, Error>({
-    queryKey: ['cities-visibility'],
-    queryFn: fetchVisibility,
-    staleTime: 1000 * 60 * 5,
-  });
+const visibilityQuery = useInfiniteQuery<VisibilityResponse, Error>({
+  queryKey: ['cities-visibility'],
+  queryFn: ({ pageParam = 1 }) =>
+    fetchVisibility({ pageParam: pageParam as number }),
+  initialPageParam: 1, //  REQUIRED in v5
+  getNextPageParam: (lastPage) =>
+    lastPage.meta.hasNextPage
+      ? lastPage.meta.page + 1
+      : undefined,
+  staleTime: 1000 * 60 * 5,
+});
+
+  /* =========================
+     FLATTEN COUNTRIES
+  ========================= */
+
+  const countries =
+    visibilityQuery.data?.pages
+      .flatMap(page => page.countries)
+      .filter(country => country.cities.length > 0) ?? [];
 
   /* =========================
      TOGGLE COUNTRY
   ========================= */
 
   const toggleCountry = useMutation({
-    mutationFn: async ({
-      id,
-      isVisible,
-    }: {
-      id: string;
-      isVisible: boolean;
-    }) =>
+    mutationFn: async ({ id, isVisible }: { id: string; isVisible: boolean }) =>
       axiosInstance.put(`/admin/location/countries/${id}/visibility`, {
         isVisible,
       }),
@@ -178,16 +210,19 @@ export function useCitiesVisibility() {
     onMutate: async ({ id }) => {
       await queryClient.cancelQueries({ queryKey: ['cities-visibility'] });
 
-      queryClient.setQueryData<VisibilityData>(['cities-visibility'], (old) => {
+      queryClient.setQueryData<any>(['cities-visibility'], (old:any) => {
         if (!old) return old;
 
         return {
           ...old,
-          countries: old.countries.map((country) =>
-            country.id === id
-              ? { ...country, isVisible: !country.isVisible }
-              : country
-          ),
+          pages: old.pages.map((page: any) => ({
+            ...page,
+            countries: page.countries.map((country: any) =>
+              country.id === id
+                ? { ...country, isVisible: !country.isVisible }
+                : country
+            ),
+          })),
         };
       });
     },
@@ -198,13 +233,7 @@ export function useCitiesVisibility() {
   ========================= */
 
   const toggleCity = useMutation({
-    mutationFn: async ({
-      id,
-      isVisible,
-    }: {
-      id: string;
-      isVisible: boolean;
-    }) =>
+    mutationFn: async ({ id, isVisible }: { id: string; isVisible: boolean }) =>
       axiosInstance.put(`/admin/location/cities/${id}/visibility`, {
         isVisible,
       }),
@@ -212,34 +241,35 @@ export function useCitiesVisibility() {
     onMutate: async ({ id }) => {
       await queryClient.cancelQueries({ queryKey: ['cities-visibility'] });
 
-      queryClient.setQueryData<VisibilityData>(['cities-visibility'], (old) => {
+      queryClient.setQueryData<any>(['cities-visibility'], (old:any) => {
         if (!old) return old;
 
         return {
           ...old,
-          countries: old.countries.map((country) => ({
-            ...country,
-            cities: country.cities.map((city) =>
-              city.id === id
-                ? { ...city, isVisible: !city.isVisible }
-                : city
-            ),
+          pages: old.pages.map((page: any) => ({
+            ...page,
+            countries: page.countries.map((country: any) => ({
+              ...country,
+              cities: country.cities.map((city: any) =>
+                city.id === id
+                  ? { ...city, isVisible: !city.isVisible }
+                  : city
+              ),
+            })),
           })),
         };
       });
     },
   });
 
-  /* =========================
-     DATA
-  ========================= */
-
-  const countries = visibilityQuery.data?.countries.filter(country => country.cities.length > 0) ?? [];
-
   return {
-    ...visibilityQuery,
     countries,
     toggleCountry,
     toggleCity,
+    isLoading: visibilityQuery.isLoading,
+    fetchNextPage: visibilityQuery.fetchNextPage,
+    refetch: visibilityQuery.refetch,
+    hasNextPage: visibilityQuery.hasNextPage,
+    isFetchingNextPage: visibilityQuery.isFetchingNextPage,
   };
 }
