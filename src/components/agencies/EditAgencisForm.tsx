@@ -171,8 +171,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
     const _data = {
       ...data,
-      agencyName: data.agencyName,
-      username: data.agencyName,
+      agencyName: data.agencyName?.trim(),
+      username: data.agencyName?.trim(),
       avatar: avatarToSend,
       banner: bannerToSend,
       firstName: '',
