@@ -117,6 +117,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             companyAddress: ''
         },
     });
+
+    console.log({ errors })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
 
@@ -190,13 +192,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
-    useEffect(() => {
-        const termsAccepted = watch('termsAndConditions');
-        if (termsAccepted) {
-            clearErrors('termsAndConditions')
-
-        }
-    }, [watch('termsAndConditions')])
 
     const onSubmit = async (data: any) => {
         try {
@@ -572,11 +567,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 </div>
 
 
-                {errors?.termsAndConditions && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {errors?.termsAndConditions.message ? t('validationMessages.mustAcceptTerms') : ""}
-                    </p>
-                )}
 
             </form>
         </div>

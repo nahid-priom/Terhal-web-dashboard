@@ -110,8 +110,20 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
     },
   });
-
+  console.log({ errors })
   useEffect(() => {
+    reset({
+      agencyName: agency?.agencyName,
+      username: agency?.agencyName,
+      avatar: agency?.avatar?.filePath,
+      email: agency?.email,
+      description: agency?.description,
+      banner: agency?.banner?.filePath,
+      phone: agency?.phone,
+      licenseNumber: agency?.licenseNumber,
+      companyAddress: agency?.companyAddress,
+
+    })
     if (agency && !initialLoadRef.current) {
       initialLoadRef.current = true;
       setImage(agency?.avatar?.filePath || '');

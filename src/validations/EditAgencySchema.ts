@@ -64,9 +64,6 @@ const EditAgencySchema = (v: (key: any) => any) =>
     companyZIP: Yup.string()
       .matches(/^\d{4,10}$/, v('validationMessages.invalidZIPCode')).optional(),
 
-    termsAndConditions: Yup.boolean()
-    .default(false)
-      .oneOf([true], v('validationMessages.mustAcceptTerms'))
   });
 
 export default EditAgencySchema;
