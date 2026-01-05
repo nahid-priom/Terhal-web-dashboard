@@ -117,9 +117,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             licenseNumber: '',
             companyAddress: ''
         },
-
-    });
-    console.log({ errors })
+    })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
 
@@ -193,92 +191,103 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
+    useEffect(() => {
+        const termsAccepted = watch('termsAndConditions');
+        if (termsAccepted) {
+            clearErrors('termsAndConditions')
 
+        }
+    }, [watch('termsAndConditions')])
 
     const onSubmit = async (data: any) => {
-        console.log({ data })
-        if (!me?.id) {
-            toast({
-                variant: 'error',
-                description: 'User not found.',
-            });
-            return;
-        }
-
-        // Check if passwords match when password is being changed
-        if (data.password && data.password !== data.confirmPassword) {
-            toast({
-                variant: 'error',
-                description: t('validationMessages.passwordsDoNotMatch'),
-            });
-            return;
-        }
-
-        // Determine what values to send for avatar and banner
-        const avatarToSend = avatar || (userData?.avatar?.id || null);
-        const bannerToSend = banner || (userData?.banner?.id || null);
-
-        const updateData = {
-            ...data,
-            username: data.agencyName,
-            avatar: avatarToSend,
-            banner: bannerToSend,
-            firstName: data?.agencyName?.split(" ")[0] || "",
-            lastName: data?.agencyName?.split(" ")[1] || '',
-        };
-
-        // Remove confirmPassword from the data sent to API
-        delete updateData.confirmPassword;
-
-        // Only include password if it's being changed
-        if (!data.password) {
-            delete updateData.password;
-        }
-
-        // Set loading state
-        setIsUpdatingProfile(true);
-
-        // Use the mutation to update the profile
-        updateProfileMutation.mutate(
-            { id: me.id, data: updateData },
-            {
-                onSettled: async (error) => {
-                    if (!error) {
-                        console.log('Profile update successful, refetching data...');
-
-                        // Reset form state after successful update
-                        setShowPasswordFields(false);
-                        setAvatar('');
-                        setBanner('');
-
-                        // Refetch data and wait for it to complete
-                        await Promise.all([
-                            refetchMe(),
-                            refetchAgency()
-                        ]);
-
-                        // Don't reset initialLoadRef to prevent form from re-initializing with old data
-                        // The form will be updated with new data from the refetch
-                    }
-
-                    // Clear loading state
-                    setIsUpdatingProfile(false);
-                }
+        try {
+            console.log({ data })
+            if (!me?.id) {
+                toast({
+                    variant: 'error',
+                    description: 'User not found.',
+                });
+                return;
             }
-        );
 
+            // Check if passwords match when password is being changed
+            if (data.password && data.password !== data.confirmPassword) {
+                toast({
+                    variant: 'error',
+                    description: t('validationMessages.passwordsDoNotMatch'),
+                });
+                return;
+            }
+
+            // Determine what values to send for avatar and banner
+            const avatarToSend = avatar || (userData?.avatar?.id || null);
+            const bannerToSend = banner || (userData?.banner?.id || null);
+
+            const updateData = {
+                ...data,
+                agencyName: data.agencyName?.trim(),
+                username: data.agencyName?.trim(),
+                avatar: avatarToSend,
+                banner: bannerToSend,
+                firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
+                lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
+            };
+
+            // Remove confirmPassword from the data sent to API
+            delete updateData.confirmPassword;
+
+            // Only include password if it's being changed
+            if (!data.password) {
+                delete updateData.password;
+            }
+
+            // Set loading state
+            setIsUpdatingProfile(true);
+
+            // Use the mutation to update the profile
+            updateProfileMutation.mutate(
+                { id: me.id, data: updateData },
+                {
+                    onSettled: async (error) => {
+                        if (!error) {
+                            console.log('Profile update successful, refetching data...');
+
+                            // Reset form state after successful update
+                            setShowPasswordFields(false);
+                            setAvatar('');
+                            setBanner('');
+
+                            // Refetch data and wait for it to complete
+                            await Promise.all([
+                                refetchMe(),
+                                refetchAgency()
+                            ]);
+                        }
+
+                        // Clear loading state
+                        setIsUpdatingProfile(false);
+                    }
+                }
+            );
+        } catch (error: any) {
+            const status = error?.response?.status;
+            const backendMessage = error?.response?.data?.message || error?.response?.data?.errors
+            const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
+            console.log({ error })
+            // If duplicate/conflict on agency name, surface error on the field
+            // if (status === 409 || /exist|duplicate/i.test(String(description))) {
+            //     setError('agencyName', { type: 'server', message: description });
+            // }
+
+            toast({
+                variant: 'error',
+                description,
+            });
+        }
 
     };
 
-    if (userLoading || !userData) {
-        return (
-            <div className="flex items-center justify-center p-8">
-                <div className="text-lg">
-                    <Spinner />
-                </div>
-            </div>
-        );
-    }
+
 
     return (
         <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8 relative">
@@ -562,19 +571,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder={t("components.table.fields.companyAddressPlaceholder")}
                     />
                 </div>
-                {/* Terms and Conditions */}
-                {/* <div className="flex items-center mt-4">
-                    <Checkbox {...register("termsAndConditions")} />
-                    <Label
-                        className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
-                            }`}
-                    >
-                        I agree to the{" "}
-                        <Link href="/terms-conditions" className="text-[#7CB500] underline">
-                            Terms and Conditions
-                        </Link>
-                    </Label>
-                </div> */}
+
 
             </form>
         </div>

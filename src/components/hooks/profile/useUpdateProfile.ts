@@ -42,9 +42,11 @@ export const useUpdateProfile = () => {
     },
     onError: (error: any) => {
       console.error('Profile update error:', error);
+       const backendMessage = error?.response?.data?.message || error?.response?.data?.errors
+            const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
       toast({
         variant: 'error',
-        description: error?.message || 'Failed to update profile.',
+        description: description,
       });
     },
   });
