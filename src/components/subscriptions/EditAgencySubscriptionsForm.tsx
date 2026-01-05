@@ -21,7 +21,7 @@ interface EditSubscriptionsFormProps {
   locale: string;
 }
 
-type SubscriptionStatus = "PENDING" | "ACTIVE" | "CANCELLED" | "EXPIRED";
+type SubscriptionStatus = "PENDING" | "ACTIVE" | "EXPIRED";
 
 export default function EditAgencySubscriptionsForm({
   subscriptionId,

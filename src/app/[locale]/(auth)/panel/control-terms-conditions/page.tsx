@@ -44,7 +44,7 @@ export default function TermsAdminPage() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto space-y-6 p-5">
             <h1 className="text-2xl font-semibold">Terms & Conditions (EN)</h1>
 
             <Card className="rounded-2xl">
@@ -91,15 +91,7 @@ export default function TermsAdminPage() {
                 <Plus size={16} /> Add Section
             </Button>
 
-            {/* Final payload example */}
-            <pre className="bg-muted p-4 rounded-xl text-sm overflow-auto">
-                {JSON.stringify({
-                    en: {
-                        title,
-                        sections,
-                    },
-                }, null, 2)}
-            </pre>
+
         </div>
     );
 }
