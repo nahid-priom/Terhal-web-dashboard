@@ -728,6 +728,7 @@
           "flight_number": "Flight Number",
           "flight_class": "Flight Class",
           "flight_duration": "Flight Duration",
+          "total_flight_duration": "Total Flight Duration",
           "departure_city": "Departure City",
           "arrival_city": "Arrival City",
           "departure_time": "Departure Time",

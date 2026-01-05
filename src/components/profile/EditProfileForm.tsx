@@ -117,10 +117,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             confirmPassword: '',
             isOnline: false,
             licenseNumber: '',
-            companyAddress: '',
-            companyCity: '',
-            companyStreet: '',
-            companyZIP: '',
+
         },
 
     });
@@ -150,10 +147,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
-                companyAddress: userData?.companyAddress || '',
-                companyCity: userData?.companyCity || '',
-                companyStreet: userData?.companyStreet || '',
-                companyZIP: userData?.companyZIP || '',
+
             };
 
             // Clear any existing errors before reset
@@ -563,49 +557,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         error={errors.licenseNumber}
                         className="w-full rtl:font-['GOTHAM']"
                         placeholder="Enter business license number"
-                    />
-                </div>
-                {/* Company Address */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyAddress")}</Label>
-                    <Input
-                        {...register("companyAddress")}
-                        error={errors.companyAddress}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyAddressPlaceholder")}
-                    />
-                </div>
-
-                {/* Company City */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyCity")}</Label>
-                    <Input
-                        {...register("companyCity")}
-                        error={errors.companyCity}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyCityPlaceholder")}
-                    />
-                </div>
-
-                {/* Company Street */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyStreet")}</Label>
-                    <Input
-                        {...register("companyStreet")}
-                        error={errors.companyStreet}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyStreetPlaceholder")}
-                    />
-                </div>
-
-                {/* Company ZIP */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyZIP")}</Label>
-                    <Input
-                        {...register("companyZIP")}
-                        error={errors.companyZIP}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyZIPPlaceholder")}
                     />
                 </div>
 
