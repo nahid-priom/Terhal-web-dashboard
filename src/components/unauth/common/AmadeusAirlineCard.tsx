@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 
 import { Airplane } from '@/components/icons';
 import FlightDuration from '@/components/offers/FlightDuration';
+import { minsToHoursMinutes } from '@/utils/Helpers';
 
 export default function AmadeusAirlineCard({
   data,
@@ -50,6 +51,14 @@ export default function AmadeusAirlineCard({
       airline?.logo ||
       '/images/no-image-placeholder.jpg'
   );
+  const totalFlightDurationMins = useMemo(() => {
+    if (!Array.isArray(data?.segments)) return 0;
+
+    return data.segments.reduce(
+      (total: number, segment: any) => total + (segment?.durationMinutes || 0),
+      0
+    );
+  }, [data?.segments]);
 
   /**
    * Helpers
@@ -135,10 +144,21 @@ export default function AmadeusAirlineCard({
             </div>
           </div>
         </div>
+        {/* ===== Full Flight Duration ===== */}
+        {totalFlightDurationMins > 0 && (
+          <div className="mt-1 flex items-center justify-start gap-1 border-[#E7E7E7] pt-3">
+            <span className="text-xs font-medium text-[#353535]">
+              {t('components.table.fields.total_flight_duration')}:
+            </span>
+            <span className="text-xs font-medium text-[#5D5D5D]">
+              {minsToHoursMinutes(totalFlightDurationMins)} Hrs
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="my-4 h-px w-full bg-[#E7E7E7]" />
 
+      <div className="my-4 h-px w-full bg-[#E7E7E7]" />
       {/* ===== Flight Meta ===== */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         {data?.class && (
@@ -194,9 +214,13 @@ export default function AmadeusAirlineCard({
           const fromCity = getCityName(segment?.from?.city);
           const toCity = getCityName(segment?.to?.city);
 
-          const time = segment?.from?.hour || '';
-          const formattedTime = time
-            ? time.replace(/:\d{2}(\s|$)/, '$1')
+          const fromTime = segment?.from?.hour || '';
+          const toTime = segment?.from?.hour || '';
+          const formattedFromTime = fromTime
+            ? fromTime.replace(/:\d{2}(\s|$)/, '$1')
+            : '';
+          const formattedToTime = toTime
+            ? toTime.replace(/:\d{2}(\s|$)/, '$1')
             : '';
 
           return (
@@ -209,9 +233,9 @@ export default function AmadeusAirlineCard({
                   <div className="text-sm font-medium text-[#353535] lg:text-base">
                     {fromCity}
                   </div>
-                  {isSelected ? <div className="text-xs font-normal text-[#888888]">
-                    {segment?.from?.hour}
-                  </div> : null}
+                  <div className="text-sm font-normal text-[#888888]">
+                    {formattedFromTime}
+                  </div>
                 </div>
 
                 <div className={`relative w-2/3`}>
@@ -224,9 +248,7 @@ export default function AmadeusAirlineCard({
                       <Airplane />
                     )}
                   </div>
-                  <div className="text-center text-sm font-normal text-[#888888]">
-                    {formattedTime}
-                  </div>
+
                 </div>
 
 
@@ -237,18 +259,20 @@ export default function AmadeusAirlineCard({
                   <div className="text-sm font-medium text-[#353535] lg:text-base">
                     {toCity}
                   </div>
-                  {isSelected ? <div className="text-xs font-medium text-[#888888]">
-                    {segment.to.hour}
-                  </div> : null}
+                  <div className="text-sm font-normal text-[#888888]">
+                    {formattedToTime}
+                  </div>
                 </div>
 
               </div>
-              {isSelected ? <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
+              <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
                 <FlightDuration mins={segment?.durationMinutes || 0} />
-              </div> : null}
+              </div>
             </div>
           );
         })}
+
+
     </div>
   );
 }

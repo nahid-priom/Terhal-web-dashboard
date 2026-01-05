@@ -732,6 +732,7 @@
           "flight_number": "رقم الرحلة",
           "flight_class": "درجة الرحلة",
           "flight_duration": "مدة الرحلة",
+          "total_flight_duration":  "مدة الرحلة كاملة",
           "departure_city": "مدينة المغادرة",
           "arrival_city": "مدينة الوصول",
           "departure_time": "وقت المغادرة",
