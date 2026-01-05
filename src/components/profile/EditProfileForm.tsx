@@ -46,36 +46,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const t = useTranslations('translations');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-        setValue,
-        watch,
-        clearErrors,
-    } = useForm({
-        resolver: yupResolver(EditAgencySchema(t)),
-        defaultValues: {
-            agencyName: '',
-            username: '',
-            avatar: '',
-            email: '',
-            description: '',
-            banner: '',
-            phone: '',
-            password: '',
-            confirmPassword: '',
-            isOnline: false,
-            licenseNumber: '',
-            companyAddress: '',
-            companyCity: '',
-            companyStreet: '',
-            companyZIP: '',
-            termsAndConditions: false,
-        },
 
-    });
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
@@ -148,6 +119,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             licenseNumber: '',
 
         },
+    });
 
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
