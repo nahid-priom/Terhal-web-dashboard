@@ -118,7 +118,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         },
     });
 
-    console.log({ errors })
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
 
@@ -567,8 +566,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 </div>
 
 
-
-            </form>
-        </div>
+            </form >
+        </div >
     );
 } 
