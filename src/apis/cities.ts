@@ -83,6 +83,6 @@ export default class Cities {
   }
 
   async updateCity(id: string, payload: Partial<ICreateCityPayload>) {
-    return this.axiosInstance.put<ICityResp>(`/location/cities/${id}`, payload);
+    return this.axiosInstance.put<ICityResp>(`/admin/location/cities/${id}`, payload);
   }
 }
