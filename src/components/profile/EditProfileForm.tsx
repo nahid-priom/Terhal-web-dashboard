@@ -20,8 +20,6 @@ import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import AgencyStatus from '../unauth/common/AgencyStatus';
-import Link from 'next/link';
-import { Checkbox } from '../common/checkbox';
 
 interface EditProfileFormProps {
     locale: string;
@@ -46,36 +44,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const t = useTranslations('translations');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-        setValue,
-        watch,
-        clearErrors,
-    } = useForm({
-        resolver: yupResolver(EditAgencySchema(t)),
-        defaultValues: {
-            agencyName: '',
-            username: '',
-            avatar: '',
-            email: '',
-            description: '',
-            banner: '',
-            phone: '',
-            password: '',
-            confirmPassword: '',
-            isOnline: false,
-            licenseNumber: '',
-            companyAddress: '',
-            companyCity: '',
-            companyStreet: '',
-            companyZIP: '',
-            termsAndConditions: false,
-        },
-
-    });
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
@@ -124,15 +92,35 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     };
 
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+        setValue,
+        watch,
+        clearErrors,
+    } = useForm({
+        resolver: yupResolver(EditAgencySchema(t)),
+        defaultValues: {
+            agencyName: '',
+            username: '',
+            avatar: '',
+            email: '',
+            description: '',
+            banner: '',
+            phone: '',
+            password: '',
+            confirmPassword: '',
+            isOnline: false,
+            licenseNumber: '',
+            companyAddress: ''
+        },
+    });
 
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
-            console.log('Initializing form with user data:', {
-                phone: userData.phone,
-                agencyName: userData.agencyName,
-                email: userData.email,
-                isOnline: userData.isOnline
-            });
+
 
             initialLoadRef.current = true;
 
@@ -147,15 +135,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 password: '',
                 confirmPassword: '',
                 isOnline: userData.isOnline || false,
-
+                companyAddress: userData?.companyAddress || "",
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
-                companyAddress: userData?.companyAddress || '',
-                companyCity: userData?.companyCity || '',
-                companyStreet: userData?.companyStreet || '',
-                companyZIP: userData?.companyZIP || '',
-
-                termsAndConditions: false,
             };
 
             // Clear any existing errors before reset
@@ -209,13 +191,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
-    useEffect(() => {
-        const termsAccepted = watch('termsAndConditions');
-        if (termsAccepted) {
-            clearErrors('termsAndConditions')
-
-        }
-    }, [watch('termsAndConditions')])
 
     const onSubmit = async (data: any) => {
         try {
@@ -578,9 +553,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder="Enter business license number"
                     />
                 </div>
+
                 {/* Company Address */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyAddress")}</Label>
+                <div className="flex w-full flex-col items-start gap-[4px] my-4">
+                    <Label >{t("components.table.fields.companyAddress")}</Label>
                     <Input
                         {...register("companyAddress")}
                         error={errors.companyAddress}
@@ -589,61 +565,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     />
                 </div>
 
-                {/* Company City */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyCity")}</Label>
-                    <Input
-                        {...register("companyCity")}
-                        error={errors.companyCity}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyCityPlaceholder")}
-                    />
-                </div>
 
-                {/* Company Street */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyStreet")}</Label>
-                    <Input
-                        {...register("companyStreet")}
-                        error={errors.companyStreet}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyStreetPlaceholder")}
-                    />
-                </div>
-
-                {/* Company ZIP */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyZIP")}</Label>
-                    <Input
-                        {...register("companyZIP")}
-                        error={errors.companyZIP}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyZIPPlaceholder")}
-                    />
-                </div>
-
-
-                {/* Terms and Conditions */}
-                <div className="flex items-center mt-4">
-                    <Checkbox {...register("termsAndConditions")} />
-
-                    <Label
-                        className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
-                            }`}
-                    >
-                        {t('landing.iAgrreeToThe')}{" "}
-                        <Link href="/terms-conditions" className="text-primary-400 underline">
-                            {t("landing.termsOfUse")}
-                        </Link>
-                    </Label>
-                </div>
-                {errors?.termsAndConditions && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {errors?.termsAndConditions.message ? t('validationMessages.mustAcceptTerms') : ""}
-                    </p>
-                )}
-
-            </form>
-        </div>
+            </form >
+        </div >
     );
 } 

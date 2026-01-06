@@ -107,13 +107,23 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       phone: agency?.phone,
       licenseNumber: agency?.licenseNumber,
       companyAddress: agency?.companyAddress,
-      companyCity: agency?.companyCity,
-      companyStreet: agency?.companyStreet,
-      companyZIP: agency?.companyZIP,
+
     },
   });
-
+  console.log({ errors })
   useEffect(() => {
+    reset({
+      agencyName: agency?.agencyName,
+      username: agency?.agencyName,
+      avatar: agency?.avatar?.filePath,
+      email: agency?.email,
+      description: agency?.description,
+      banner: agency?.banner?.filePath,
+      phone: agency?.phone,
+      licenseNumber: agency?.licenseNumber,
+      companyAddress: agency?.companyAddress,
+
+    })
     if (agency && !initialLoadRef.current) {
       initialLoadRef.current = true;
       setImage(agency?.avatar?.filePath || '');
@@ -407,38 +417,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             />
           </div>
 
-          {/* Company City */}
-          <div className="flex w-full flex-col items-start gap-[4px] my-4">
-            <Label >{t("components.table.fields.companyCity")}</Label>
-            <Input
-              {...register("companyCity")}
-              error={errors.companyCity}
-              className="w-full rtl:font-['GOTHAM']"
-              placeholder={t("components.table.fields.companyCityPlaceholder")}
-            />
-          </div>
 
-          {/* Company Street */}
-          <div className="flex w-full flex-col items-start gap-[4px] my-4">
-            <Label >{t("components.table.fields.companyStreet")}</Label>
-            <Input
-              {...register("companyStreet")}
-              error={errors.companyStreet}
-              className="w-full rtl:font-['GOTHAM']"
-              placeholder={t("components.table.fields.companyStreetPlaceholder")}
-            />
-          </div>
-
-          {/* Company ZIP */}
-          <div className="flex w-full flex-col items-start gap-[4px] my-4">
-            <Label >{t("components.table.fields.companyZIP")}</Label>
-            <Input
-              {...register("companyZIP")}
-              error={errors.companyZIP}
-              className="w-full rtl:font-['GOTHAM']"
-              placeholder={t("components.table.fields.companyZIPPlaceholder")}
-            />
-          </div>
         </div>
       </form>
     </div>

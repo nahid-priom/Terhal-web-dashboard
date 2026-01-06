@@ -1,7 +1,7 @@
 import type { AxiosInstance } from 'axios';
 
 export interface ILogin {
-  username: string;
+  identifier: string;
   password: string;
 }
 
