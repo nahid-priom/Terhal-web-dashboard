@@ -20,6 +20,8 @@ import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import AgencyStatus from '../unauth/common/AgencyStatus';
+import Link from 'next/link';
+import { Checkbox } from '../common/checkbox';
 
 interface EditProfileFormProps {
     locale: string;
@@ -191,7 +193,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
-
+  
     const onSubmit = async (data: any) => {
         try {
             console.log({ data })
