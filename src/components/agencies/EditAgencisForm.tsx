@@ -16,6 +16,7 @@ import { Label } from '../common/label';
 import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
+import { Input } from '../common/input';
 
 interface UpdateAgenciesFormProps {
   agencyId: string;
@@ -49,7 +50,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       if (fileSizeMB > MAX_FILE_SIZE_MB) {
         toast({
           variant: "error",
-          description: "File size exceeds 2MB. Please upload a smaller file."
+          description: "File size exceeds 5MB. Please upload a smaller file."
         });
         return;
       }
@@ -66,9 +67,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         const uploadResp = await uploadSingle(formData);
         console.log('Upload response:', uploadResp);
 
-        if (uploadResp && uploadResp.id) {
+        if (uploadResp && uploadResp?.id) {
           console.log('Setting path callback with ID:', uploadResp.id);
-          setPathCallback(uploadResp.id);
+          setPathCallback(uploadResp?.id);
         } else {
           console.error('Upload response missing ID');
         }
@@ -104,21 +105,27 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       description: agency?.description,
       banner: agency?.banner?.filePath,
       phone: agency?.phone,
+      licenseNumber: agency?.licenseNumber,
+      companyAddress: agency?.companyAddress,
+
     },
   });
-
+  console.log({ errors })
   useEffect(() => {
+    reset({
+      agencyName: agency?.agencyName,
+      username: agency?.agencyName,
+      avatar: agency?.avatar?.filePath,
+      email: agency?.email,
+      description: agency?.description,
+      banner: agency?.banner?.filePath,
+      phone: agency?.phone,
+      licenseNumber: agency?.licenseNumber,
+      companyAddress: agency?.companyAddress,
+
+    })
     if (agency && !initialLoadRef.current) {
       initialLoadRef.current = true;
-      reset({
-        agencyName: agency?.agencyName || '',
-        username: agency?.agencyName || '',
-        avatar: agency?.avatar?.filePath || '',
-        email: agency?.email || '',
-        description: agency?.description || '',
-        banner: agency?.banner?.filePath || '',
-        phone: agency?.phone || '',
-      });
       setImage(agency?.avatar?.filePath || '');
       setBannerImage(agency?.banner?.filePath || '');
 
@@ -131,8 +138,11 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
   // Ensure phone field is registered for RHF when using custom component
   useEffect(() => {
-    register('phone');
-  }, [register]);
+    if (currentPhoneValue) {
+      setValue('phone', currentPhoneValue, { shouldValidate: true, shouldDirty: true });
+      register('phone');
+    }
+  }, [register, currentPhoneValue]);
 
   const handlePhoneInputChange = (phone: string, isValid?: boolean) => {
     // Only update if value has changed to prevent infinite loops
@@ -173,8 +183,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
     const _data = {
       ...data,
-      agencyName: data.agencyName,
-      username: data.agencyName,
+      agencyName: data.agencyName?.trim(),
+      username: data.agencyName?.trim(),
       avatar: avatarToSend,
       banner: bannerToSend,
       firstName: '',
@@ -234,7 +244,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               type="submit"
               disabled={isUploading || updateAgency.isPending}
             >
-              {updateAgency.isPending ? t('common.buttons.saving') : t('common.buttons.save')}
+              {updateAgency.isPending ? t('common.buttons.saving') : isUploading ? t('common.buttons.uploading') : t('common.buttons.save')}
             </Button>
           </div>
         </div>
@@ -279,7 +289,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
 
@@ -322,7 +332,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            Formats: PNG, JPG, JPEG • Max size: 2MB
+            Formats: PNG, JPG, JPEG • Max size: 5MB
           </div>
 
 
@@ -386,6 +396,28 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               rows={5}
             />
           </div>
+          {/* Liancense Number */}
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >License Number</Label>
+            <Input
+              {...register("licenseNumber")}
+              error={errors.licenseNumber}
+              className="w-full rtl:font-['GOTHAM']"
+              placeholder="Enter business license number"
+            />
+          </div>
+          {/* Company Address */}
+          <div className="flex w-full flex-col items-start gap-[4px] my-4">
+            <Label >{t("components.table.fields.companyAddress")}</Label>
+            <Input
+              {...register("companyAddress")}
+              error={errors.companyAddress}
+              className="w-full rtl:font-['GOTHAM']"
+              placeholder={t("components.table.fields.companyAddressPlaceholder")}
+            />
+          </div>
+
+
         </div>
       </form>
     </div>
