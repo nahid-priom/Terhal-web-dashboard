@@ -50,28 +50,13 @@ const EditAgencySchema = (v: (key: any) => any) =>
     //   // .required(v('validationMessages.verificationStatusIsRequired')),
 
     licenseNumber: Yup.string()
-      .required(v('validationMessages.licenseNumberIsRequired'))
-      .matches(/^[A-Za-z0-9-]{3,30}$/, v('validationMessages.invalidLicenseNumber')),
+      .matches(/^[A-Za-z0-9-]{3,30}$/, v('validationMessages.invalidLicenseNumber')).optional(),
 
     companyAddress: Yup.string()
-      .required(v('validationMessages.companyAddressIsRequired'))
-      .max(200, v('validationMessages.companyAddressTooLong')),
+      .max(200, v('validationMessages.companyAddressTooLong')).optional(),
 
-    companyCity: Yup.string()
-      .required(v('validationMessages.companyCityIsRequired'))
-      .max(100, v('validationMessages.companyCityTooLong')),
+   
 
-    companyStreet: Yup.string()
-      .required(v('validationMessages.companyStreetIsRequired'))
-      .max(100, v('validationMessages.companyStreetTooLong')),
-
-    companyZIP: Yup.string()
-      .required(v('validationMessages.companyZIPIsRequired'))
-      .matches(/^\d{4,10}$/, v('validationMessages.invalidZIPCode')),
-
-    // termsAndConditions: Yup.boolean()
-    // .default(false)
-    //   .oneOf([false], v('validationMessages.mustAcceptTerms'))
   });
 
 export default EditAgencySchema;

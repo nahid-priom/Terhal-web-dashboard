@@ -1,33 +1,31 @@
 'use client';
-import { yupResolver } from '@hookform/resolvers/yup';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import React, { useEffect, useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
 import { FloatingInput } from '@/components/common/floatingInput';
-import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
 import { useAgency } from '@/components/hooks/agencies/useAgency';
-import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
+import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
 import { toast } from '@/components/hooks/common/use-toast';
+import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
 import EditAgencySchema from '@/validations/EditAgencySchema';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
+import { Eye, LucideEyeOff } from 'lucide-react';
 import { Button } from '../common/button';
+import { Input } from '../common/input';
 import { Label } from '../common/label';
+import { Spinner } from '../common/loading';
 import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
-import { Spinner } from '../common/loading';
 import AgencyStatus from '../unauth/common/AgencyStatus';
-import { Checkbox } from '../common/checkbox';
-import Link from 'next/link';
-import { Input } from '../common/input';
-import { Eye, EyeClosed, LucideEyeOff } from 'lucide-react';
 
 interface EditProfileFormProps {
     locale: string;
 }
 
-const MAX_FILE_SIZE_MB = 2;
+const MAX_FILE_SIZE_MB = 5;
 
 export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
@@ -46,7 +44,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const t = useTranslations('translations');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
@@ -58,7 +55,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             if (fileSizeMB > MAX_FILE_SIZE_MB) {
                 toast({
                     variant: "error",
-                    description: "File size exceeds 2MB. Please upload a smaller file."
+                    description: "File size exceeds 5MB. Please upload a smaller file."
                 });
                 return;
             }
@@ -117,22 +114,13 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             confirmPassword: '',
             isOnline: false,
             licenseNumber: '',
-            companyAddress: '',
-            companyCity: '',
-            companyStreet: '',
-            companyZIP: '',
+            companyAddress: ''
         },
-
     });
-    console.log({ errors })
+
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
-            console.log('Initializing form with user data:', {
-                phone: userData.phone,
-                agencyName: userData.agencyName,
-                email: userData.email,
-                isOnline: userData.isOnline
-            });
+
 
             initialLoadRef.current = true;
 
@@ -147,13 +135,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 password: '',
                 confirmPassword: '',
                 isOnline: userData.isOnline || false,
-
+                companyAddress: userData?.companyAddress || "",
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
-                companyAddress: userData?.companyAddress || '',
-                companyCity: userData?.companyCity || '',
-                companyStreet: userData?.companyStreet || '',
-                companyZIP: userData?.companyZIP || '',
             };
 
             // Clear any existing errors before reset
@@ -208,91 +192,95 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     }, [userData?.phone, currentPhoneValue, setValue]);
 
 
-
     const onSubmit = async (data: any) => {
-        console.log({ data })
-        if (!me?.id) {
-            toast({
-                variant: 'error',
-                description: 'User not found.',
-            });
-            return;
-        }
-
-        // Check if passwords match when password is being changed
-        if (data.password && data.password !== data.confirmPassword) {
-            toast({
-                variant: 'error',
-                description: t('validationMessages.passwordsDoNotMatch'),
-            });
-            return;
-        }
-
-        // Determine what values to send for avatar and banner
-        const avatarToSend = avatar || (userData?.avatar?.id || null);
-        const bannerToSend = banner || (userData?.banner?.id || null);
-
-        const updateData = {
-            ...data,
-            username: data.agencyName,
-            avatar: avatarToSend,
-            banner: bannerToSend,
-            firstName: data?.agencyName?.split(" ")[0] || "",
-            lastName: data?.agencyName?.split(" ")[1] || '',
-        };
-
-        // Remove confirmPassword from the data sent to API
-        delete updateData.confirmPassword;
-
-        // Only include password if it's being changed
-        if (!data.password) {
-            delete updateData.password;
-        }
-
-        // Set loading state
-        setIsUpdatingProfile(true);
-
-        // Use the mutation to update the profile
-        updateProfileMutation.mutate(
-            { id: me.id, data: updateData },
-            {
-                onSettled: async (error) => {
-                    if (!error) {
-                        console.log('Profile update successful, refetching data...');
-
-                        // Reset form state after successful update
-                        setShowPasswordFields(false);
-                        setAvatar('');
-                        setBanner('');
-
-                        // Refetch data and wait for it to complete
-                        await Promise.all([
-                            refetchMe(),
-                            refetchAgency()
-                        ]);
-
-                        // Don't reset initialLoadRef to prevent form from re-initializing with old data
-                        // The form will be updated with new data from the refetch
-                    }
-
-                    // Clear loading state
-                    setIsUpdatingProfile(false);
-                }
+        try {
+            console.log({ data })
+            if (!me?.id) {
+                toast({
+                    variant: 'error',
+                    description: 'User not found.',
+                });
+                return;
             }
-        );
 
+            // Check if passwords match when password is being changed
+            if (data.password && data.password !== data.confirmPassword) {
+                toast({
+                    variant: 'error',
+                    description: t('validationMessages.passwordsDoNotMatch'),
+                });
+                return;
+            }
+
+            // Determine what values to send for avatar and banner
+            const avatarToSend = avatar || (userData?.avatar?.id || null);
+            const bannerToSend = banner || (userData?.banner?.id || null);
+
+            const updateData = {
+                ...data,
+                agencyName: data.agencyName?.trim(),
+                username: data.agencyName?.trim(),
+                avatar: avatarToSend,
+                banner: bannerToSend,
+                firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
+                lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
+            };
+
+            // Remove confirmPassword from the data sent to API
+            delete updateData.confirmPassword;
+
+            // Only include password if it's being changed
+            if (!data.password) {
+                delete updateData.password;
+            }
+
+            // Set loading state
+            setIsUpdatingProfile(true);
+
+            // Use the mutation to update the profile
+            updateProfileMutation.mutate(
+                { id: me.id, data: updateData },
+                {
+                    onSettled: async (error) => {
+                        if (!error) {
+                            console.log('Profile update successful, refetching data...');
+
+                            // Reset form state after successful update
+                            setShowPasswordFields(false);
+                            setAvatar('');
+                            setBanner('');
+
+                            // Refetch data and wait for it to complete
+                            await Promise.all([
+                                refetchMe(),
+                                refetchAgency()
+                            ]);
+                        }
+
+                        // Clear loading state
+                        setIsUpdatingProfile(false);
+                    }
+                }
+            );
+        } catch (error: any) {
+            const status = error?.response?.status;
+            const backendMessage = error?.response?.data?.message || error?.response?.data?.errors
+            const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
+            console.log({ error })
+            // If duplicate/conflict on agency name, surface error on the field
+            // if (status === 409 || /exist|duplicate/i.test(String(description))) {
+            //     setError('agencyName', { type: 'server', message: description });
+            // }
+
+            toast({
+                variant: 'error',
+                description,
+            });
+        }
 
     };
 
-    if (userLoading || !userData) {
-        return (
-            <div className="flex items-center justify-center p-8">
-                <div className="text-lg">
-                    <Spinner />
-                </div>
-            </div>
-        );
-    }
+
 
     return (
         <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8 relative">
@@ -565,9 +553,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         placeholder="Enter business license number"
                     />
                 </div>
+
                 {/* Company Address */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyAddress")}</Label>
+                <div className="flex w-full flex-col items-start gap-[4px] my-4">
+                    <Label >{t("components.table.fields.companyAddress")}</Label>
                     <Input
                         {...register("companyAddress")}
                         error={errors.companyAddress}
@@ -576,55 +565,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     />
                 </div>
 
-                {/* Company City */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyCity")}</Label>
-                    <Input
-                        {...register("companyCity")}
-                        error={errors.companyCity}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyCityPlaceholder")}
-                    />
-                </div>
 
-                {/* Company Street */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyStreet")}</Label>
-                    <Input
-                        {...register("companyStreet")}
-                        error={errors.companyStreet}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyStreetPlaceholder")}
-                    />
-                </div>
-
-                {/* Company ZIP */}
-                <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">{t("components.table.fields.companyZIP")}</Label>
-                    <Input
-                        {...register("companyZIP")}
-                        error={errors.companyZIP}
-                        className="w-full rtl:font-['GOTHAM']"
-                        placeholder={t("components.table.fields.companyZIPPlaceholder")}
-                    />
-                </div>
-
-
-                {/* Terms and Conditions */}
-                {/* <div className="flex items-center mt-4">
-                    <Checkbox {...register("termsAndConditions")} />
-                    <Label
-                        className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
-                            }`}
-                    >
-                        I agree to the{" "}
-                        <Link href="/terms-conditions" className="text-[#7CB500] underline">
-                            Terms and Conditions
-                        </Link>
-                    </Label>
-                </div> */}
-
-            </form>
-        </div>
+            </form >
+        </div >
     );
 } 
