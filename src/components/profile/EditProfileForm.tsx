@@ -46,7 +46,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const t = useTranslations('translations');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
@@ -117,18 +116,13 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             confirmPassword: '',
             isOnline: false,
             licenseNumber: '',
-
+            companyAddress: ''
         },
     });
 
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
-            console.log('Initializing form with user data:', {
-                phone: userData.phone,
-                agencyName: userData.agencyName,
-                email: userData.email,
-                isOnline: userData.isOnline
-            });
+
 
             initialLoadRef.current = true;
 
@@ -143,10 +137,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 password: '',
                 confirmPassword: '',
                 isOnline: userData.isOnline || false,
-
+                companyAddress: userData?.companyAddress || "",
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
-
             };
 
             // Clear any existing errors before reset
@@ -200,14 +193,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     }, [userData?.phone, currentPhoneValue, setValue]);
 
-    useEffect(() => {
-        const termsAccepted = watch('termsAndConditions');
-        if (termsAccepted) {
-            clearErrors('termsAndConditions')
-
-        }
-    }, [watch('termsAndConditions')])
-
+  
     const onSubmit = async (data: any) => {
         try {
             console.log({ data })
@@ -570,28 +556,19 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     />
                 </div>
 
-
-                {/* Terms and Conditions */}
-                <div className="flex items-center mt-4">
-                    <Checkbox {...register("termsAndConditions")} />
-
-                    <Label
-                        className={`mt-[3px] text-[14px] font-[500] text-[#344054] ${locale === "en" ? "ml-2" : "mr-2"
-                            }`}
-                    >
-                        {t('landing.iAgrreeToThe')}{" "}
-                        <Link href="/terms-conditions" className="text-primary-400 underline">
-                            {t("landing.termsOfUse")}
-                        </Link>
-                    </Label>
+                {/* Company Address */}
+                <div className="flex w-full flex-col items-start gap-[4px] my-4">
+                    <Label >{t("components.table.fields.companyAddress")}</Label>
+                    <Input
+                        {...register("companyAddress")}
+                        error={errors.companyAddress}
+                        className="w-full rtl:font-['GOTHAM']"
+                        placeholder={t("components.table.fields.companyAddressPlaceholder")}
+                    />
                 </div>
-                {errors?.termsAndConditions && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {errors?.termsAndConditions.message ? t('validationMessages.mustAcceptTerms') : ""}
-                    </p>
-                )}
 
-            </form>
-        </div>
+
+            </form >
+        </div >
     );
 } 
