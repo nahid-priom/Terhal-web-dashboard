@@ -20,7 +20,7 @@ export default function AirlinesTable({ locale }: AirlinesTableProps) {
     const apiSortBy = sorting?.[0]?.id;
     const apiSortOrder = sorting?.[0]?.desc ? 'DESC' : 'ASC';
 
-    const { data: airlinesData, isLoading } = useAirlines({
+    const { data: airlinesData, isLoading, refetch } = useAirlines({
         page: pagination.page,
         take: pagination.take,
         searchTerm: searchParams.searchTerm,
@@ -117,6 +117,7 @@ export default function AirlinesTable({ locale }: AirlinesTableProps) {
                                     setUpdatingId(id);
                                     try {
                                         await updateAirline({ id, data: { isActive: checked } });
+                                        refetch()
                                     } finally {
                                         setUpdatingId(null);
                                     }
