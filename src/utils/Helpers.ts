@@ -1,6 +1,7 @@
 import useAuthStore from '@/store/authStore';
 import { AppConfig } from './AppConfig';
 import { dateFormatter } from './date';
+import * as Sentry from "@sentry/nextjs";
 
 export const getBaseUrl = () => {
   if (process.env.NEXT_PUBLIC_APP_URL) {
@@ -198,3 +199,19 @@ export const normalizeRequestOfferForCompare = (data: any) => ({
     },
   },
 });
+
+
+export function setSentryUser(user: {
+  id: string;
+  email?: string;
+  role?: string;
+}) {
+  Sentry.setUser({
+    id: user.id,
+    email: user.email,
+  });
+
+  Sentry.setContext("user_data", {
+    role: user.role,
+  });
+}
