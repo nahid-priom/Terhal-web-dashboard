@@ -39,7 +39,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "./Sidebar";
-import { Bell, History } from "lucide-react";
+import { Bell, History, FileQuestion } from "lucide-react";
 import Swal from 'sweetalert2';
 
 export function AppSidebar(props: { params: { locale: string } }) {
@@ -111,6 +111,12 @@ export function AppSidebar(props: { params: { locale: string } }) {
       title: t("common.sidebar.subscription_label"),
       url: `/${props.params.locale}/panel/subscriptions`,
       icon: Dollar,
+    },
+    {
+      access: ["admin"],
+      title: t("landing.termsOfUse"),
+      url: `/${props.params.locale}/panel/control-terms-conditions`,
+      icon: FileQuestion,
     },
     {
       access: ["admin", "agency"],

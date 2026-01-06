@@ -393,33 +393,38 @@ export default function BaseTable<TData, TValue>({
           <PaginationContent className="w-full justify-between">
             <PaginationItem>
               <Button
+                type="button"
                 variant="outline"
                 className="rounded-[12px]"
                 onClick={onPreviousPage}
                 disabled={!meta.hasPreviousPage}
               >
-                <PaginationPrevious href="#" />
+                <PaginationPrevious />
               </Button>
             </PaginationItem>
+
             <PaginationItem>
-              <PaginationLink href="#">
+              <span className="px-2">
                 {t("common.pagination.page")} {meta.page}{" "}
                 {t("common.pagination.of")} {meta.pageCount}
-              </PaginationLink>
+              </span>
             </PaginationItem>
+
             <PaginationItem>
               <Button
+                type="button"
                 variant="outline"
                 className="rounded-[12px]"
                 onClick={onNextPage}
                 disabled={!meta.hasNextPage}
               >
-                <PaginationNext href="#" />
+                <PaginationNext />
               </Button>
             </PaginationItem>
           </PaginationContent>
         </Pagination>
       )}
+
     </div>
   );
 }
