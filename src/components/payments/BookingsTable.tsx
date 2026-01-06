@@ -28,7 +28,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
   const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
 
-  const { data: invoicesData, refetch } = useInvoices({
+  const { data: invoicesData, refetch, isLoading } = useInvoices({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -136,6 +136,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
             search,
           })
         }
+        loading={isLoading}
         FiltersComponent={
           invoicesData?.data?.length ? <div className="flex gap-3">
             <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
