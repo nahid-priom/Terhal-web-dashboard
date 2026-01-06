@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/common/card';
 import { Input } from '@/components/common/input';
 import { Button } from '@/components/common/button';
 import { FloatingTextArea } from '@/components/common/floatingTextArea';
+import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 
 
 // Data shape compatible with your Terms structure
@@ -24,6 +25,12 @@ export type TermSection = {
 export default function TermsAdminPage() {
     const [title, setTitle] = useState('TERHAL TERMS OF SERVICE');
     const [sections, setSections] = useState<TermSection[]>([]);
+    const { mutateAsync: updateTerms, isPending } = useUpdateTerms();
+    const { data, isLoading } = useAppContent();
+    const terms = data?.find(
+        item => item.type === 'terms_and_conditions'
+    );
+    console.log({ data })
 
     const addSection = () => {
         setSections(prev => [
@@ -91,6 +98,31 @@ export default function TermsAdminPage() {
                 <Plus size={16} /> Add Section
             </Button>
 
+            {sections && sections?.length > 0 && <Button
+                disabled={isPending}
+                onClick={async () => {
+                    await updateTerms({
+                        type: 'terms_and_conditions',
+                        contentEn: {
+                            title,
+                            sections,
+                        },
+                    });
+                }}
+            >
+                {isPending ? 'Saving...' : 'Save Terms & Conditions'}
+            </Button>}
+            {terms && (
+                <>
+                    <h1>{terms.contentEn.title}</h1>
+                    {terms.contentEn.sections.map((section, i) => (
+                        <div key={i}>
+                            <h2>{section.heading}</h2>
+                            <p>{section.content}</p>
+                        </div>
+                    ))}
+                </>
+            )}
 
         </div>
     );
