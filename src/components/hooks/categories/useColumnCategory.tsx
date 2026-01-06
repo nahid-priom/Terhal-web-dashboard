@@ -7,22 +7,22 @@ import { usePathname } from "next/navigation";
 
 import { useToast } from "@/components/hooks/common/use-toast";
 import { Eye } from "@/components/icons";
-import { useCategories } from "./useCategories";
+import { useCategories, useUpdateCategoryVisibility } from "./useCategories";
 import type { CategoryListDataSchema } from "@/apis/categories";
 import Image from "next/image";
 
 interface UseCategoryColumnsProps {
   locale: string;
+  refetch: () => void
 }
 
-export default function useCategoryColumns({ locale }: UseCategoryColumnsProps) {
+export default function useCategoryColumns({ locale, refetch }: UseCategoryColumnsProps) {
   const t = useTranslations("translations");
   const { toast } = useToast();
   const pathname = usePathname();
 
-
-
-  const categoriesQuery = useCategories();
+  const { mutateAsync: updateVisibility, isPending } =
+    useUpdateCategoryVisibility();
 
   const columns = useMemo<ColumnDef<CategoryListDataSchema>[]>(
     () => [
@@ -31,7 +31,12 @@ export default function useCategoryColumns({ locale }: UseCategoryColumnsProps) 
         header: t("components.table.fields.icon"),
         enableSorting: false,
         cell: ({ row }) => (
-          <Image src={row.original.icon} alt={row.original.nameAr} width={50} height={50} />
+          <Image
+            src={row.original.icon}
+            alt={row.original.nameAr}
+            width={50}
+            height={50}
+          />
         ),
       },
       {
@@ -44,6 +49,47 @@ export default function useCategoryColumns({ locale }: UseCategoryColumnsProps) 
         header: t("components.table.fields.name_en"),
         enableSorting: false,
       },
+
+      // Visibility Switch Column
+      {
+        accessorKey: "isVisible",
+        header: t("components.table.fields.visibility"),
+        enableSorting: false,
+        cell: ({ row }) => {
+          const { id, isVisible } = row.original;
+
+          return (
+            <label className="relative inline-flex cursor-pointer items-center">
+              <input
+                type="checkbox"
+                checked={isVisible}
+                disabled={isPending}
+                className="sr-only peer"
+                onChange={async () => {
+                  try {
+                    await updateVisibility({
+                      id,
+                      isVisible: !isVisible,
+                    });
+
+                    refetch()
+                    toast({
+                      description: t("common.message.item_updated"),
+                    });
+                  } catch {
+                    toast({
+                      variant: "error",
+                      description: t("common.message.update_failed"),
+                    });
+                  }
+                }}
+              />
+              <div className="peer h-6 w-11 rounded-full bg-gray-300 peer-checked:bg-primary-400 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full" />
+            </label>
+          );
+        },
+      },
+
       {
         id: "actions",
         header: () => <div className="text-left" />,
@@ -52,13 +98,12 @@ export default function useCategoryColumns({ locale }: UseCategoryColumnsProps) 
             <Link href={`/${locale}/panel/categories/${row.original.id}`}>
               <Eye />
             </Link>
-
           </div>
         ),
         enableSorting: false,
       },
     ],
-    [t, locale, categoriesQuery, toast, pathname]
+    [t, locale, toast, updateVisibility, isPending]
   );
 
   return columns;
