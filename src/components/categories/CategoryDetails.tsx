@@ -101,6 +101,10 @@ export default function CategoryDetails({
                   title={t("components.table.fields.name_en")}
                   message={category?.nameEn ?? ""}
                 />
+                <AgencyInfoCard
+                  title={t("components.table.fields.visibility")}
+                  message={category?.isVisible ? t("components.table.fields.visible") : t("components.table.fields.invisible")}
+                />
               </div>
             </div>
           </div>
