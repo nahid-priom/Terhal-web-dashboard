@@ -4,7 +4,12 @@ import type { ICategory } from '@/apis/categories';
 import Categories from '@/apis/categories';
 import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+interface UpdateVisibilityPayload {
+  id: string;
+  isVisible: boolean;
+}
 const category = new Categories(axiosInstance);
 
 export function useCategories() {
@@ -30,4 +35,21 @@ export function useCategories() {
     error,
     getCategories,
   };
+}
+export function useUpdateCategoryVisibility() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, isVisible }: UpdateVisibilityPayload) => {
+      const response = await axiosInstance.patch(
+        `/categories/${id}/visibility`,
+        { isVisible }
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      // Refresh categories list after update
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+  });
 }

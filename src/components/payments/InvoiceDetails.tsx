@@ -1,6 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useInvoice } from "@/components/hooks/payments/useInvoice";
 import { useTransactions } from "@/components/hooks/payments/useTransactions";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
@@ -13,6 +13,7 @@ import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useE
 import ExportMenu from "./ExportMenu";
 import OfferInfoCard from "../offers/OfferInfoCard";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { getUserRole } from "@/utils/Helpers";
 
 enum PaymentStatus {
   PENDING = "PENDING",
@@ -80,6 +81,12 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
       .replace(/^_+|_+$/g, "")
       .toUpperCase();
   };
+  const [userRole, setUserRole] = useState<string>('');
+
+  useEffect(() => {
+    const role = getUserRole();
+    setUserRole(role ?? 'agency')
+  }, [])
 
   const paymentMethodKey =
     invoice?.upaymentsPaymentMethod != null
@@ -233,7 +240,19 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
             /> : null}
           </div>
         </section>
-
+        {/* agency info */}
+        {
+          (invoice?.agency && userRole == 'admin') ? (
+            <div className="my-3">
+              <>
+                <InfoField
+                  label={t("components.table.fields.agency")}
+                  value={invoice?.agency?.agencyName}
+                />
+              </>
+            </div>
+          ) : null
+        }
         {/* Offer Info */}
         <section className="mb-6 space-y-4">
           <p className="text-base font-medium">
