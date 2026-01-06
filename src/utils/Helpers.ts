@@ -215,3 +215,7 @@ export function setSentryUser(user: {
     role: user.role,
   });
 }
+export const getUserRole = () =>{
+  const role = localStorage.getItem('role');
+  return role;
+}
