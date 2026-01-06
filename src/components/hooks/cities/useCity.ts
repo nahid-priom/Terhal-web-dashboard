@@ -237,7 +237,11 @@ const visibilityQuery = useInfiniteQuery<VisibilityResponse, Error>({
       axiosInstance.put(`/admin/location/cities/${id}/visibility`, {
         isVisible,
       }),
-
+    onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ['cities'],
+        });
+      },
     onMutate: async ({ id }) => {
       await queryClient.cancelQueries({ queryKey: ['cities-visibility'] });
 

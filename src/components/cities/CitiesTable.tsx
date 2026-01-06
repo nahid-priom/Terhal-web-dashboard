@@ -4,7 +4,7 @@ import type { SortingState, ColumnDef } from "@tanstack/react-table";
 
 import BaseTable from "../panel/BaseTable";
 import type { ICity } from "@/apis/cities";
-import { useCitiesList } from "../hooks/cities";
+import { useCitiesList, useCitiesVisibility } from "../hooks/cities";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Eye } from "../icons";
@@ -12,6 +12,29 @@ import { Eye } from "../icons";
 interface CitiesTableProps {
     locale: string;
 }
+const Switch = ({
+    checked,
+    onChange,
+    disabled,
+}: {
+    checked: boolean;
+    onChange: () => void;
+    disabled?: boolean;
+}) => (
+    <button
+        type="button"
+        disabled={disabled}
+        onClick={onChange}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition
+      ${checked ? "bg-primary-400" : "bg-gray-300"}
+      ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+    >
+        <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition
+        ${checked ? "translate-x-6" : "translate-x-1"}`}
+        />
+    </button>
+);
 
 export default function CitiesTable({ locale }: CitiesTableProps) {
     const [pagination, setPagination] = useState({ page: 1, take: 10 });
@@ -22,20 +45,49 @@ export default function CitiesTable({ locale }: CitiesTableProps) {
     const apiSortBy = sorting?.[0]?.id;
     const apiSortOrder = sorting?.[0]?.desc ? "DESC" : "ASC";
 
-    const { data: citiesData, isLoading } = useCitiesList({
+    const { data: citiesData, isLoading, refetch } = useCitiesList({
         page: pagination.page,
         take: pagination.take,
         searchTerm: searchParams.searchTerm,
         sortBy: apiSortBy,
         order: apiSortOrder,
     });
+    const { toggleCity } = useCitiesVisibility();
 
     const columns: ColumnDef<ICity>[] = [
         { accessorKey: "label", header: t("components.table.fields.name_en") },
         { accessorKey: "labelAr", header: t("components.table.fields.name_ar") },
         { accessorKey: "code", header: t("components.table.fields.code") },
         { accessorKey: "country", header: t("components.table.fields.country"), enableSorting: false, cell: ({ row }) => row.original.country?.label },
-        { accessorKey: "countryAr", header: t("components.table.fields.country"), enableSorting: false, cell: ({ row }) => row.original.country?.labelAr },
+        { accessorKey: "countryAr", header: t("components.table.fields.country_ar"), enableSorting: false, cell: ({ row }) => row.original.country?.labelAr },
+        {
+            id: "status",
+            header: t("components.table.fields.visibility"),
+            cell: ({ row }) => {
+                const city = row.original;
+
+                return (
+                    <div className="flex items-center gap-3">
+
+                        {/* Switch */}
+                        <Switch
+                            checked={city.isVisible ?? false}
+                            onChange={() => {
+                                toggleCity.mutate({
+                                    id: city.id,
+                                    isVisible: !city.isVisible,
+                                });
+
+                            }
+                            }
+                            disabled={toggleCity.isPending}
+                        />
+                    </div>
+                );
+            },
+            enableSorting: false,
+        },
+
         {
             id: "actions",
             header: () => <div className="text-left" />,
