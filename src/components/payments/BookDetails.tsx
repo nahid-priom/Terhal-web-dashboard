@@ -1,6 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import { useInvoice } from "@/components/hooks/payments/useInvoice";
 import {
@@ -17,7 +17,7 @@ import { useToast } from "@/components/hooks/common/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
-import { shortenId } from "@/utils/Helpers";
+import { getUserRole, shortenId } from "@/utils/Helpers";
 import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
 import OfferDetails from "../offers/OfferDetails";
 import { format } from "date-fns";
@@ -42,9 +42,19 @@ export default function BookDetails({
   const [editingSubmitting, setEditingSubmitting] = useState(false);
   const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
   const t = useTranslations("translations");
+
+  const [userRole, setUserRole] = useState<string>('');
+
+  useEffect(() => {
+    const role = getUserRole();
+    setUserRole(role ?? 'agency')
+  }, [])
+
   const isAccountant =
     typeof window !== "undefined" &&
-    localStorage.getItem("role") === "accountant";
+    userRole === "accountant";
+
+
 
   const { data: invoice } = useInvoice(bookId);
   const { data: tickets } = useInvoiceTickets(bookId);
@@ -368,7 +378,19 @@ export default function BookDetails({
             /> : null}
           </div>
         </section>
-
+        {/* agency info */}
+        {
+          (invoice?.agency && userRole == 'admin') ? (
+            <div className="my-3">
+              <>
+                <InfoField
+                  label={t("components.table.fields.agency")}
+                  value={invoice?.agency?.agencyName}
+                />
+              </>
+            </div>
+          ) : null
+        }
         {/* Offer Info */}
         <section className="mb-6 space-y-4">
           <p className="text-base font-medium">

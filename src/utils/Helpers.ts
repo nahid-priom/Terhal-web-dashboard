@@ -198,3 +198,8 @@ export const normalizeRequestOfferForCompare = (data: any) => ({
     },
   },
 });
+
+export const getUserRole = () =>{
+  const role = localStorage.getItem('role');
+  return role;
+}
