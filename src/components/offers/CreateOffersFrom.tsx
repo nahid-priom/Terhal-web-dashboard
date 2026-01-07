@@ -1156,6 +1156,7 @@ export default function CreateOfferForm(props: any) {
                         <SelectOption
                           form={form}
                           searchable={true}
+                          searchKey={'agencyName'}
                           name="agency"
                           label={t('components.table.fields.agency')}
                           options={agencies?.data || []}
