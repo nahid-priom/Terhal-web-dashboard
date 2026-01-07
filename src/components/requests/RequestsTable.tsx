@@ -556,7 +556,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
             options={statusOptions}
           />
         </div>
-        <div className="flex w-full flex-col lg:flex-row items-center gap-2 justify-between">
+        <div className="flex w-full flex-col xl:flex-row items-center gap-2 justify-between">
           {hasInitialData && (
             <form action="" className="w-full min-w-[200px] lg:w-1/3">
               <Input
@@ -574,7 +574,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
 
 
           {hasInitialData && (
-            <div className="flex w-full justify-end gap-3 mt-3 lg:w-1/3">
+            <div className="flex w-full justify-end gap-3 mt-3 lg:w-1/3 items-center">
               {isDateRangeSet && (
                 <Button
                   variant="outline"

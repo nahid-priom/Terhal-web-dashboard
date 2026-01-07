@@ -78,10 +78,8 @@ export default withSentryConfig(bundleAnalyzer(
 ), {
  // For all available options, see:
 	// https://www.npmjs.com/package/@sentry/webpack-plugin#options
-
-	org: "sara-ahmad",
-
- project: "javascript-nextjs",
+		org: "sara-ahmad",
+		project: "sara-ahmad",
 
  // Only print logs for uploading source maps in CI
 	silent: !process.env.CI,

@@ -945,6 +945,7 @@ export default function CreateOfferForm(props: any) {
 
     const payload = {
       ...data,
+      notes: data?.note,
       expiredDate: data.expiredDate
         ? new Date(
           new Date(data.expiredDate).setHours(23, 59, 0, 0)
@@ -954,6 +955,9 @@ export default function CreateOfferForm(props: any) {
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
+
+    delete payload.note;
+
     //console.log(' Final payload being sent:', payload);
     if (payload.status) {
 
@@ -1151,6 +1155,7 @@ export default function CreateOfferForm(props: any) {
                       <div className="w-full lg:w-1/4">
                         <SelectOption
                           form={form}
+                          searchable={true}
                           name="agency"
                           label={t('components.table.fields.agency')}
                           options={agencies?.data || []}

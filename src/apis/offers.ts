@@ -110,6 +110,7 @@ export interface IOfferDetail {
     infant: number;
   };
   note?:string,
+  notes?:string,
   from: {
     id: string;
     label: string;
