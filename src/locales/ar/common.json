@@ -613,6 +613,7 @@
           "show_all": "عرض جميع",
           "try_again": "حاول مرة أخرى",
           "note_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض",
+          "note_ar_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض بالغة العربية",
           "loading": "جارٍ التحميل",
           "error_loading_rooms": "خطأ في تحميل الغرف",
           "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",

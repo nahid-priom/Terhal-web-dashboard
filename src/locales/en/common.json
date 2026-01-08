@@ -652,6 +652,7 @@
           "role": "Role",
           "gender": "Gender",
           "note_placeholder":"Note",
+          "note_ar_placeholder":"Note Ar",
           "loading": "Loading...",
           "nationality": "Nationality",
           "categories": "Categories",
