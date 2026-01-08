@@ -18,13 +18,13 @@ export default class Statistics {
     });
   }
 
-  async getAgencyResponseTime(startDate?: string, endDate?: string,agencyId?:string,requestId?:string) {
+  async getAgencyResponseTime(startDate?: string, endDate?: string,agencyId?:string,request?:string) {
     return this.axiosInstance.get<any>(`/statistics/agency-response-time`, {
       params: {
         startDate,
         endDate,
         agencyId,
-        requestId
+        request
       }
     });
   }
