@@ -1494,14 +1494,14 @@ export default function CreateOfferForm(props: any) {
                     <div className="w-full lg:w-1/2">
                       <div className="flex flex-col">
                         <textarea
-                          {...form.register('noteAr')}
+                          {...form.register('notesAr')}
                           placeholder={t('components.table.fields.note_ar_placeholder')}
                           rows={4}
                           className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"
                         />
-                        {form.formState.errors.noteAr && (
+                        {form.formState.errors.notesAr && (
                           <p className="text-red-500 text-xs mt-1">
-                            {form.formState.errors.noteAr.message?.toString()}
+                            {form.formState.errors.notesAr.message?.toString()}
                           </p>
                         )}
                       </div>
