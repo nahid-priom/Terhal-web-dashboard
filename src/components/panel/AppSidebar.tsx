@@ -56,7 +56,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
   useEffect(() => {
     const storedRole = getUserRole()
     setRole(storedRole ?? "agency");
-    console.log({ storedRole })
+
   }, [me]);
 
   // Menu items
