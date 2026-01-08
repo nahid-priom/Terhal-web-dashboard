@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import { useOffers } from '../hooks/offers/useOffers';
 import BaseTable from '../panel/BaseTable';
@@ -17,18 +17,23 @@ export default function DashboardOffersTable({
     searchTerm: string;
     fromDate: Date | null;
     toDate: Date | null;
+    id: string;
+    offerId: string
   }>({
     searchTerm: '',
     fromDate: null,
     toDate: null,
+    id: '',
+    offerId: ""
   });
-
-  const { data: offersData, isLoading } = useOffers({
+  const { data: offersData, isLoading, refetch } = useOffers({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
     fromDate: searchParams.fromDate,
     toDate: searchParams.toDate,
+    id: searchParams.id,
+    offerId: searchParams.offerId,
   });
 
   const columns = useColumnDashboardOffers(locale);
@@ -45,18 +50,31 @@ export default function DashboardOffersTable({
     }
   };
 
-  const handleSearch = ({
-    search,
-    fromDate,
-    toDate,
-  }: {
-    search: string;
-    fromDate: Date | null;
-    toDate: Date | null;
-  }) => {
-    setSearchParams({ searchTerm: search, fromDate, toDate });
-    setPagination(prev => ({ ...prev, page: 1 })); // Reset to the first page
-  };
+  const handleSearch = useCallback(
+    ({
+      search,
+      fromDate,
+      toDate,
+      id,
+      offerId
+    }: {
+      search: string;
+      id: string;
+      offerId: string;
+      fromDate: Date | null;
+      toDate: Date | null;
+    }) => {
+      setSearchParams({
+        searchTerm: search,
+        fromDate: fromDate || null,
+        toDate: toDate || null,
+        id: id || '',
+        offerId: offerId || '',
+      });
+      setPagination(prev => ({ ...prev, page: 1 }));
+    },
+    []
+  );
 
   return (
     <div className="py-2">
@@ -69,12 +87,8 @@ export default function DashboardOffersTable({
         loading={isLoading}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search, fromDate, toDate }) =>
-          handleSearch({
-            search,
-            fromDate: fromDate || null,
-            toDate: toDate || null,
-          })}
+        SearchAction={handleSearch}
+        pageName='offers_table'
         hideSearch={hideSearch}
       />
     </div>

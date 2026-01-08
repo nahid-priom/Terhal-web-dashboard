@@ -104,9 +104,6 @@ export function useCitiesList({
         sort: sortBy ? { sortBy, order } : undefined,
       };
 
-      // Always fetch only active cities
-      body.filters.push({ field: 'isActive', operation: 'equal', value: true });
-
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
