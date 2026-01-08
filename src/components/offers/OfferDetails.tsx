@@ -95,11 +95,6 @@ export default function OfferDetails({
 
     setIsUpdatingStatus(true);
     try {
-      if (offer.status !== "active") {
-        await confirmOffer.mutateAsync(
-          offer?.id || offerId
-        );
-      }
       await updateOffer({
         id: offerId,
         data: { status: offer.status === "active" ? "pending" : "active" },
