@@ -579,6 +579,14 @@ export default function OfferDetails({
                 message={offer?.notes ?? offer?.description}
               /> : null}
           </div>
+          {/* notes ar */}
+          <div className="w-full lg:w-1/4 my-4">
+            {(offer?.notesAr || offer?.description) ?
+              <OfferInfoCard
+                title={t("components.table.fields.note_placeholder")}
+                message={offer?.notesAr ?? offer?.description}
+              /> : null}
+          </div>
         </div>
       </div>
       {
