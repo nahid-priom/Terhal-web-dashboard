@@ -1455,7 +1455,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
               </div>
 
-              {/* Note field */}
+              {/* Note En field */}
               <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
                   className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
@@ -1482,7 +1482,33 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-
+              {/* Note Ar field */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.note')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/2">
+                      <div className="flex flex-col">
+                        <textarea
+                          {...form.register('noteAr')}
+                          placeholder={t('components.table.fields.note_ar_placeholder')}
+                          rows={4}
+                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"
+                        />
+                        {form.formState.errors.noteAr && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {form.formState.errors.noteAr.message?.toString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
               {/* images & videos */}
               <div className='border-b border-[#E4E7EC] pb-4'>
                 <div

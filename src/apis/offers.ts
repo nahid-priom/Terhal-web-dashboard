@@ -111,6 +111,7 @@ export interface IOfferDetail {
   };
   note?:string,
   notes?:string,
+  notesAr?:string,
   from: {
     id: string;
     label: string;
