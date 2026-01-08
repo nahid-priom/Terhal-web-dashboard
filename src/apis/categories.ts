@@ -6,6 +6,7 @@ export interface ICategory {
   id: string;
   nameAr: string;
   nameEn: string;
+  isVisible?: boolean;
   icon: string;
   createdAt: string;
   updatedAt: string;
@@ -28,6 +29,7 @@ export interface CategoryListDataSchema {
   id: string;
   nameAr: string;
   nameEn: string;
+  isVisible?: boolean;
   icon: string;
   createdAt: string;
 }

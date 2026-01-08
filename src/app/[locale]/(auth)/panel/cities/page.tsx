@@ -27,7 +27,7 @@ export default function CitiesListPage(props: CitiesListPageProps) {
             />
 
             <div className="w-full">
-                <ToggleCitiesVisibility locale={locale} />
+                {/* <ToggleCitiesVisibility locale={locale} /> */}
                 <CitiesTable locale={locale} />
             </div>
         </>

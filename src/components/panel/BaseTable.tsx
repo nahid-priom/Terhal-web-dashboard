@@ -237,8 +237,8 @@ export default function BaseTable<TData, TValue>({
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
-        <div className={`flex w-full items-center  ${SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' ? 'justify-between' : 'justify-end'}`}>
-          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' && pageName !== 'offers_table' && (
+        <div className={`flex w-full flex-wrap gap-4 md:flex-nowrap items-center  ${SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' ? 'lg:justify-between' : 'justify-end'}`}>
+          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'offers_table' && (
             <div className="flex w-full gap-2 lg:w-1/3">
               <Input
                 name="search"
@@ -278,8 +278,8 @@ export default function BaseTable<TData, TValue>({
             <div
               className={
                 isDashboardRoute
-                  ? "flex w-full justify-end gap-3 lg:w-2/3"
-                  : "flex w-full justify-end gap-3 lg:w-1/3"
+                  ? "flex w-full justify-end gap-3 lg:w-2/3 items-center"
+                  : "flex w-full justify-end gap-3 lg:w-1/3 items-center"
               }
             >
               {isDateRangeSet && (
@@ -393,33 +393,38 @@ export default function BaseTable<TData, TValue>({
           <PaginationContent className="w-full justify-between">
             <PaginationItem>
               <Button
+                type="button"
                 variant="outline"
                 className="rounded-[12px]"
                 onClick={onPreviousPage}
                 disabled={!meta.hasPreviousPage}
               >
-                <PaginationPrevious href="#" />
+                <PaginationPrevious />
               </Button>
             </PaginationItem>
+
             <PaginationItem>
-              <PaginationLink href="#">
+              <span className="px-2">
                 {t("common.pagination.page")} {meta.page}{" "}
                 {t("common.pagination.of")} {meta.pageCount}
-              </PaginationLink>
+              </span>
             </PaginationItem>
+
             <PaginationItem>
               <Button
+                type="button"
                 variant="outline"
                 className="rounded-[12px]"
                 onClick={onNextPage}
                 disabled={!meta.hasNextPage}
               >
-                <PaginationNext href="#" />
+                <PaginationNext />
               </Button>
             </PaginationItem>
           </PaginationContent>
         </Pagination>
       )}
+
     </div>
   );
 }

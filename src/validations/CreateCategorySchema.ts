@@ -5,6 +5,7 @@ const CreateCategorySchema = (v: (key: any) => any) =>
     nameAr: Yup.string().required(v('validationMessages.nameArIsRequired')),
     nameEn: Yup.string().required(v('validationMessages.nameEnIsRequired')),
     icon: Yup.string().optional(),
+    isVisible: Yup.boolean().default(true),
   });
 
 export default CreateCategorySchema;

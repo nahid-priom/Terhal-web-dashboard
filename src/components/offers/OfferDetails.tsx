@@ -466,6 +466,7 @@ export default function OfferDetails({
               </div>
             )}
           </div>
+
           {/* destination */}
           <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
@@ -575,6 +576,14 @@ export default function OfferDetails({
                 </div>
               </div>
             )}
+          {/* notes */}
+          <div className="w-full lg:w-1/4 my-4">
+            {(offer?.notes || offer?.description) ?
+              <OfferInfoCard
+                title={t("components.table.fields.note")}
+                message={offer?.notes ?? offer?.description}
+              /> : null}
+          </div>
         </div>
       </div>
       {

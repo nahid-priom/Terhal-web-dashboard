@@ -92,7 +92,7 @@ export default function AirlineDetailPage(props: AirlineDetailPageProps) {
                                             <img
                                                 src={`${((data?.avatar as any) || (data?.logo as any))}${data?.updatedAt ? `?t=${encodeURIComponent(data.updatedAt)}` : ''}`}
                                                 alt={data?.name || "airline"}
-                                                className="h-32 w-32 rounded-full object-cover"
+                                                className="h-32 w-32 rounded-full object-contain"
                                             />
                                         )}
                                         <div>
