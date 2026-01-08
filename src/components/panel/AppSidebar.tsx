@@ -20,6 +20,7 @@ import {
   Logout,
   Money,
   Offer,
+  Profile,
   Request,
   Settings,
   User
@@ -41,6 +42,7 @@ import {
 } from "./Sidebar";
 import { Bell, History, FileQuestion } from "lucide-react";
 import Swal from 'sweetalert2';
+import { getUserRole } from "@/utils/Helpers";
 
 export function AppSidebar(props: { params: { locale: string } }) {
   const pathname = usePathname();
@@ -52,9 +54,10 @@ export function AppSidebar(props: { params: { locale: string } }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const storedRole = localStorage.getItem("role") || "agency";
-    setRole(storedRole);
-  }, []);
+    const storedRole = getUserRole()
+    setRole(storedRole ?? "agency");
+    console.log({ storedRole })
+  }, [me]);
 
   // Menu items
   const items = [
@@ -247,7 +250,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              {role === "agency" && (
+              {role === "agency" ? (
                 <Link
                   href={`/${props.params.locale}/panel/profile`}
                   onClick={(e) => { e.preventDefault(); checkDataRemoval(`/${props.params.locale}/panel/profile`); }}
@@ -255,6 +258,15 @@ export function AppSidebar(props: { params: { locale: string } }) {
                 >
                   <Settings />
                   <div>{t("common.sidebar.settings_label")}</div>
+                </Link>
+              ) : (
+                <Link
+                  href={`/${props.params.locale}/panel/admin/profile`}
+                  onClick={(e) => { e.preventDefault(); checkDataRemoval(`/${props.params.locale}/panel/admin/profile`); }}
+                  className="flex items-center justify-start gap-2 space-x-3 [&>svg]:size-6"
+                >
+                  <Profile />
+                  <div>{t("common.sidebar.profile_label")}</div>
                 </Link>
               )}
             </SidebarMenuButton>

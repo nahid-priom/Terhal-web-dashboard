@@ -17,6 +17,10 @@ export interface IGetMeResp {
     avatar: IAvatar;
     createdAt: string;
     isOnline: boolean;
+    description?:string;
+    preferredLang?: string;
+    gender?:"male"|"female"|null;
+    birthdate?: string;
   };
   message: string;
 }
@@ -92,20 +96,21 @@ export interface IUserSchema {
   status: 'active' | 'deactivated';
   avatar: any;
   banner: any;
+  preferredLang?:string;
   description: string;
   createdAt: string;
   whatsappPhone: string;
   phone: string;
   latestSubscriptionStatus: string;
   nationality?: INationality;
-  gender?: string;
+  gender?:"male"|"female"|null;
   birthdate?: string | null;
   isOnline?:boolean;
   licenseNumber:string,
   companyAddress:string,
-  companyCity:string,
-  companyStreet:string,
-  companyZIP:string,
+  companyCity?:string,
+  companyStreet?:string,
+  companyZIP?:string,
 }
 
 export interface IAgencySchema extends IUserSchema {
