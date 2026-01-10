@@ -1,5 +1,59 @@
 import { createPhoneValidationSchema } from '@/utils/phoneValidation';
 import * as Yup from 'yup';
+import * as yup from "yup";
+
+export const EditAdminProfileSchema = (t: any) =>
+  yup.object({
+     firstName: Yup.string().optional(),
+    lastName: Yup.string().optional(),
+    phone: createPhoneValidationSchema(t, 'IR'), // Using Iran as default country code
+
+    email: Yup.string()
+      .email(t('validationMessages.invalidEmailFormat'))
+      .matches(
+        /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+        t('validationMessages.invalidEmailPattern')
+      )
+      .optional(),
+
+   avatar: Yup.string().optional(),
+
+    description: Yup.string().optional(),
+
+    preferredLang: yup
+      .string()
+      .required(),
+
+    gender: yup
+      .string()
+      .oneOf(["male", "female"])
+      .nullable(),
+
+    birthdate: yup
+      .string()
+      .nullable(),
+
+    isOnline: yup.boolean(),
+
+   
+    password: Yup.string()
+      .optional()
+      .test(
+        'password-length',
+        t('validationMessages.passwordIsTooShort'),
+        function (value) {
+          if (!value || value.length === 0) return true; // optional
+          return value.length >= 8; // must be at least 8 chars if provided
+        }
+      ),
+
+    confirmPassword: Yup.string()
+      .optional()
+      .oneOf([Yup.ref('password')], t('validationMessages.passwordsDoNotMatch')),
+
+  });
+
+  ;
 
 const EditAgencySchema = (v: (key: any) => any) =>
   Yup.object().shape({

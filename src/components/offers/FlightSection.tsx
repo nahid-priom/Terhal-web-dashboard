@@ -72,6 +72,7 @@ export default function FlightSection({
         onSaveFlight={(flight, classess, luggageCount, pieces, carryOnPieces) => {
           //console.log("FROM DRAWER =>", { flight, classess, luggageCount, pieces, carryOnPieces });
           // Add class, luggage, and pieces information to the flight object if not already present
+
           const updatedFlight = {
             ...flight,
             class: flight.class || classess,

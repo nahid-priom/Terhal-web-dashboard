@@ -104,9 +104,6 @@ export function useCitiesList({
         sort: sortBy ? { sortBy, order } : undefined,
       };
 
-      // Always fetch only active cities
-      body.filters.push({ field: 'isActive', operation: 'equal', value: true });
-
       if (searchTerm) {
         body.searchTerm = searchTerm;
       }
@@ -232,39 +229,57 @@ const visibilityQuery = useInfiniteQuery<VisibilityResponse, Error>({
      TOGGLE CITY
   ========================= */
 
-  const toggleCity = useMutation({
-    mutationFn: async ({ id, isVisible }: { id: string; isVisible: boolean }) =>
-      axiosInstance.put(`/admin/location/cities/${id}/visibility`, {
-        isVisible,
-      }),
-    onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ['cities'],
-        });
-      },
-    onMutate: async ({ id }) => {
-      await queryClient.cancelQueries({ queryKey: ['cities-visibility'] });
+const toggleCity = useMutation({
+  mutationFn: async ({ id, isVisible }: { id: string; isVisible: boolean }) => {
+    const res = await axiosInstance.put(
+      `/admin/location/cities/${id}/visibility`,
+      { isVisible }
+    );
 
-      queryClient.setQueryData<any>(['cities-visibility'], (old:any) => {
-        if (!old) return old;
+    return res.data; // ✅ IMPORTANT
+  },
 
-        return {
-          ...old,
-          pages: old.pages.map((page: any) => ({
-            ...page,
-            countries: page.countries.map((country: any) => ({
-              ...country,
-              cities: country.cities.map((city: any) =>
-                city.id === id
-                  ? { ...city, isVisible: !city.isVisible }
-                  : city
-              ),
-            })),
+  onSuccess: (data, variables) => {
+    const updatedCity = data.data; //  depends on your API shape
+
+    //  Update city details cache using returned city
+    queryClient.setQueryData(["city", variables.id], (old: any) => {
+      if (!old) return old;
+
+      return {
+        ...old,
+        data: updatedCity,
+      };
+    });
+
+    // (optional) also refresh cities list if needed
+    queryClient.invalidateQueries({ queryKey: ["cities"] });
+  },
+
+  onMutate: async ({ id }) => {
+    await queryClient.cancelQueries({ queryKey: ["cities-visibility"] });
+
+    queryClient.setQueryData<any>(["cities-visibility"], (old: any) => {
+      if (!old) return old;
+
+      return {
+        ...old,
+        pages: old.pages.map((page: any) => ({
+          ...page,
+          countries: page.countries.map((country: any) => ({
+            ...country,
+            cities: country.cities.map((city: any) =>
+              city.id === id
+                ? { ...city, isVisible: !city.isVisible }
+                : city
+            ),
           })),
-        };
-      });
-    },
-  });
+        })),
+      };
+    });
+  },
+});
+
 
   return {
     countries,

@@ -95,11 +95,6 @@ export default function OfferDetails({
 
     setIsUpdatingStatus(true);
     try {
-      if (offer.status !== "active") {
-        await confirmOffer.mutateAsync(
-          offer?.id || offerId
-        );
-      }
       await updateOffer({
         id: offerId,
         data: { status: offer.status === "active" ? "pending" : "active" },
@@ -582,6 +577,14 @@ export default function OfferDetails({
               <OfferInfoCard
                 title={t("components.table.fields.note")}
                 message={offer?.notes ?? offer?.description}
+              /> : null}
+          </div>
+          {/* notes ar */}
+          <div className="w-full lg:w-1/4 my-4">
+            {(offer?.notesAr || offer?.description) ?
+              <OfferInfoCard
+                title={t("components.table.fields.note_placeholder")}
+                message={offer?.notesAr ?? offer?.description}
               /> : null}
           </div>
         </div>

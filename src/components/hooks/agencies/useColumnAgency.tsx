@@ -101,7 +101,14 @@ export default function useAgencyColumns({ locale }: UseAgencyColumnsProps) {
       {
         accessorKey: "numberOfOffers",
         header: t("components.table.fields.number_of_offers"),
-        cell: ({ row: { original } }) => <span>{original.offerCount}</span>,
+        cell: ({ row: { original } }) => (
+          <Link
+            href={`/${locale}/panel/offers/agency/${original.id ?? ""}`}
+            className="cursor-pointer font-medium text-primary underline-offset-2 hover:underline"
+          >
+            {original.offerCount}
+          </Link>
+        ),
         enableSorting: false,
       },
       {

@@ -89,7 +89,7 @@ export function AgencyResponseTime() {
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         agencyId: selectedAgencyId || undefined,
-        requestId: selectedRequestId || undefined
+        request: selectedRequestId || undefined
     });
 
     // Use the actual data or fallback data if there's an error or data is not available
