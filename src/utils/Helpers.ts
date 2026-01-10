@@ -219,3 +219,8 @@ export const getUserRole = () =>{
   const role = localStorage.getItem('role');
   return role;
 }
+
+export function extractNumber(value: string) {
+  const match = value.match(/\d+/);
+  return match ? Number(match[0]) : "";
+}

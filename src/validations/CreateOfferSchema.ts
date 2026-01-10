@@ -15,6 +15,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
+    notes: Yup.string().optional(),
     note: Yup.string().optional(),
     notesAr: Yup.string().optional(),
     personsCount: Yup.number().default(1).optional(),

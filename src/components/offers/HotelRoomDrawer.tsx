@@ -7,6 +7,7 @@ import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRoo
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import { Check, Edit } from 'lucide-react';
 import { CloseCircle } from '../icons';
+import { extractNumber } from '@/utils/Helpers';
 
 interface HotelRoomDrawerProps {
     isOpen: boolean;
@@ -195,6 +196,9 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                         const isSelected = selectedRooms.some(
                                             (r) => r.roomId === room.roomId
                                         );
+                                        const defRoomSize = extractNumber(room.roomSize)
+                                        console.log({ roomSizeSaved: selectedRooms.find(r => r.roomId === room.roomId)?.roomSize })
+                                        console.log({ defRoomSize })
                                         return (
                                             <div
                                                 key={room.roomId}
@@ -286,7 +290,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 </span>
                                                             )}
                                                             {/* Room Size */}
-                                                            {isSelected && !room.roomSize ? (
+                                                            {isSelected ? (
                                                                 <div
                                                                     className="flex items-center gap-2 mt-1 w-full"
                                                                     onClick={(e) => e.stopPropagation()}
@@ -295,8 +299,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         <span className='text-sm text-gray-600 min-w-[86px]'>Room size : </span>
                                                                         <input
                                                                             type="number"
-                                                                            defaultValue={room.roomSize}
-                                                                            value={selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? ""}
+                                                                            value={selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? defRoomSize}
                                                                             onChange={(e) => {
                                                                                 // يمنع الأرقام السالبة + يمنع الحروف
                                                                                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, "");
@@ -318,7 +321,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                             e.stopPropagation();
 
                                                                             const currentValue =
-                                                                                selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? "";
+                                                                                selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? `${defRoomSize}`;
 
                                                                             const originalValue = room.roomSize ?? "";
 
@@ -335,7 +338,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         className="text-gray-400 hover:text-gray-600 text-lg"
                                                                     >
                                                                         {(selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? "") !==
-                                                                            (room.roomSize ?? "") ? (
+                                                                            (defRoomSize ?? "") ? (
                                                                             <Check />
                                                                         ) : (
                                                                             <Edit />
