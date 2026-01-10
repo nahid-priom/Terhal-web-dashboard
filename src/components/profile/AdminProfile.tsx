@@ -148,6 +148,7 @@ export default function EditAdminProfileForm({ locale }: Props) {
 
         const previewUrl = URL.createObjectURL(file);
         setPreview(previewUrl);
+        setImage(previewUrl)
 
         try {
             setIsUploading(true);
@@ -156,6 +157,7 @@ export default function EditAdminProfileForm({ locale }: Props) {
             formData.append("file", file);
 
             const uploaded = await uploadSingle(formData);
+            setImage(uploaded?.filePath)
             setFileId(uploaded.id);
         } catch {
             toast({ variant: "error", description: "File size exceeds 5MB", });
