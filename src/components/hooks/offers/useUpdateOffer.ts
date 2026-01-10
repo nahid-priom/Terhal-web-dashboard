@@ -29,3 +29,25 @@ export function useUpdateOffer() {
     },
   });
 }
+export function useUpdateOfferStatus() {
+  const queryClient = useQueryClient();
+  const t = useTranslations('translations');
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: any; data: any }) =>
+      offersService.updateStatus(id, data),
+    onSuccess: () => {
+      toast({
+        variant: 'success',
+        description: t('common.message.item_updated'),
+      });
+      queryClient.invalidateQueries({ queryKey: ['offer'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: 'error',
+        description: error?.response?.data?.message || error.message,
+      });
+    },
+  });
+}
