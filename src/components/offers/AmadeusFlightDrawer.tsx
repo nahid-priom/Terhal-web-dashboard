@@ -409,7 +409,7 @@ function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredAirlines = airlines.filter(airline =>
-    airline.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    airline?.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
   );
 
   return (

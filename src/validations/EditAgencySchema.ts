@@ -4,15 +4,8 @@ import * as yup from "yup";
 
 export const EditAdminProfileSchema = (t: any) =>
   yup.object({
-    firstName: yup
-      .string()
-      .trim()
-      .required(t("validationMessages.required")),
-
-    lastName: yup
-      .string()
-      .trim()
-      .required(t("validationMessages.required")),
+     firstName: Yup.string().optional(),
+    lastName: Yup.string().optional(),
     phone: createPhoneValidationSchema(t, 'IR'), // Using Iran as default country code
 
     email: Yup.string()
