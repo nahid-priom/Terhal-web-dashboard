@@ -10,7 +10,7 @@ import useSocketStore from '@/store/useSocketStore';
 
 export default function OffersTable({
   locale,
-  agencyId = "",
+  agencyId,
 }: {
   locale: string;
   agencyId?: string;
