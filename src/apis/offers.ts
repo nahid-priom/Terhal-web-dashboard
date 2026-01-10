@@ -225,6 +225,9 @@ export default class Offers {
   async update(id: string, payload: Partial<ICreateOffer>) {
     return this.axiosInstance.put<ICreateOfferResp>(`/offers/${id}`, payload);
   }
+  async updateStatus(id: string, payload: Partial<ICreateOffer>) {
+    return this.axiosInstance.put<ICreateOfferResp>(`/offers/${id}/status`, payload);
+  }
 
   async updateFlag(id: string, payload: any) {
     return this.axiosInstance.patch<any>(`/offers/${id}/flag`, payload);

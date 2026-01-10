@@ -7,7 +7,7 @@ import { useToast } from "@/components/hooks/common/use-toast";
 
 import { useOffer } from "@/components/hooks/offers/useOffer";
 import { useRemoveOffer } from "@/components/hooks/offers/useRemoveOffer";
-import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
+import { useUpdateOffer, useUpdateOfferStatus } from "@/components/hooks/offers/useUpdateOffer";
 import {
   dateFormatterWithMonthLocale,
   dateWithMonthFormatterLocale,
@@ -48,7 +48,7 @@ export default function OfferDetails({
   page?: string;
 }) {
   const { data: offer, isLoading: offerLoading, refetch } = useOffer(offerId);
-  const { mutateAsync: updateOffer } = useUpdateOffer();
+  const { mutateAsync: updateOffer } = useUpdateOfferStatus();
   const { mutate: removeOffer, isPending: isDeleting } = useRemoveOffer();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export default function OfferDetails({
     try {
       await updateOffer({
         id: offerId,
-        data: { status: offer.status === "active" ? "pending" : "active" },
+        data: { status: offer.status === "active" ? "deactive" : "active" },
       });
       refetch();
     } catch (error) {

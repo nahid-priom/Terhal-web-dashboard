@@ -38,6 +38,8 @@ const FloatingInput = React.forwardRef<HTMLInputElement, InputProps>(
             className,
             error && 'border-red-500 focus:ring-red-500',
           )}
+          autoComplete='off'
+          name={placeholder}
           placeholder={placeholder}
           ref={ref}
           step={type == 'number' ? "any" : ""}

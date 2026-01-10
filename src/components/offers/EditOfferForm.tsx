@@ -126,7 +126,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       roundTrip: false,
       startDate: undefined,
       endDate: undefined,
-      note: "",
+      notes: "",
       notesAr: "",
       agency: undefined,
       category: [],
@@ -1564,7 +1564,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                       {t('components.table.fields.note')}
                     </label>
                     <textarea
-                      {...form.register('note')}
+                      {...form.register('notes')}
                       placeholder={t('components.table.fields.note_placeholder')}
                       rows={4}
                       className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
