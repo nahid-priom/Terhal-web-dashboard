@@ -32,6 +32,7 @@ import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { ICity } from '@/apis/cities';
+import { id } from 'date-fns/locale';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -485,6 +486,7 @@ export default function CreateOfferForm(props: any) {
     // Create new flight object
     const newFlight = {
       amadeusOffer: selectedFlight.amadeusOffer || null,
+      id: selectedFlight?.id,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
@@ -931,6 +933,7 @@ export default function CreateOfferForm(props: any) {
     if (Array.isArray(data?.servicesIncluded?.flights)) {
       data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
         ...flight,
+        id: flight?.id,
         pieces: Number(flight.pieces) || 1,
         luggage: Number(flight.luggage) || 0,
       }));
