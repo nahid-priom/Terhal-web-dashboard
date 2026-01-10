@@ -17,13 +17,14 @@ import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import { Input } from '../common/input';
+import { Eye, LucideEyeOff } from 'lucide-react';
 
 interface UpdateAgenciesFormProps {
   agencyId: string;
   locale: string;
 }
 
-const MAX_FILE_SIZE_MB = 2;
+const MAX_FILE_SIZE_MB = 5;
 
 export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesFormProps) {
   const { data: agency, refetch: refetchAgency } = useAgency(agencyId);
@@ -38,7 +39,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   const [currentPhoneValue, setCurrentPhoneValue] = useState('');
   const initialLoadRef = useRef(false);
   const t = useTranslations('translations');
-
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showPasswordFields, setShowPasswordFields] = useState(false);
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setImageCallback: (imageUrl: string) => void,
@@ -178,8 +181,16 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     const avatarToSend = avatar || (agency?.avatar?.id || null);
     const bannerToSend = banner || (agency?.banner?.id || null);
 
-    console.log('Submitting with avatar:', avatarToSend);
-    console.log('Submitting with banner:', bannerToSend);
+
+    // Check if passwords match when password is being changed
+    if (data.password && data.password !== data.confirmPassword) {
+      toast({
+        variant: 'error',
+        description: t('validationMessages.passwordsDoNotMatch'),
+      });
+      return;
+    }
+
 
     const _data = {
       ...data,
@@ -294,13 +305,13 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
 
           {/* Banner Upload */}
-          <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+          <div className="relative mb-6 h-[200px] max-w-[800px] rounded-lg border border-[#E7E7E7] bg-gray-200">
             {bannerImage ? (
               <Image
                 src={bannerImage}
                 alt="banner upload"
                 layout="fill"
-                objectFit="cover"
+                objectFit="fill"
                 className="rounded-lg"
               />
             ) : (
@@ -417,7 +428,52 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             />
           </div>
 
+          {/* Password Change Section */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-medium">{t('components.table.fields.password')}</h3>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowPasswordFields(!showPasswordFields)}
+              >
+                {showPasswordFields ? t('common.buttons.cancel') : t('common.buttons.change_password')}
+              </Button>
+            </div>
 
+            {showPasswordFields && (
+              <div className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                <div className='flex justify-start items-center gap-3'>
+                  <FloatingInput
+                    label={t('components.table.fields.new_password')}
+                    {...register('password')}
+                    error={errors?.password?.message}
+                    type={showPassword ? 'text' : "password"}
+                    locale={locale}
+                  />
+                  <button type='button' onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                  </button>
+                </div>
+
+                <div>
+                  <div className='flex justify-start items-center gap-3'>
+                    <FloatingInput
+                      label={t('components.table.fields.confirm_password')}
+                      {...register('confirmPassword')}
+                      error={errors?.confirmPassword?.message}
+                      type={showConfirmPassword ? 'text' : "password"}
+                      locale={locale}
+                    />
+                    <button type='button' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                      {showConfirmPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </form>
     </div>
