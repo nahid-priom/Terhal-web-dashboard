@@ -277,15 +277,10 @@ export default function BaseTable<TData, TValue>({
             </div>
           )}
           {pageName === 'offers_table' && (<div className="flex justify-start items-center gap-2 w-full">
-            <Input
-              value={offerId}
-              containerClassName="w-[20%]"
-              onChange={(e) => setOfferId(e.target.value)}
-              placeholder={t("common.buttons.search_with_id")}
-            />
+
             <Input
               name="search"
-              placeholder={role == 'admin' ? t("common.buttons.search_with_name_agency") : t("common.buttons.search_with_offer_name")}
+              placeholder={t("common.buttons.search")}
               Icon={Search}
               IconClassName="ltr:left-4 rtl:right-4 flex items-center justify-center h-full top-0 bottom-0"
               className="ltr:pl-10 rtl:pr-10"

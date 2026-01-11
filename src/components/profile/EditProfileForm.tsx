@@ -102,23 +102,11 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         clearErrors,
     } = useForm({
         resolver: yupResolver(EditAgencySchema(t)),
-        defaultValues: {
-            agencyName: '',
-            username: '',
-            avatar: '',
-            email: '',
-            description: '',
-            banner: '',
-            phone: '',
-            password: '',
-            confirmPassword: '',
-            isOnline: false,
-            licenseNumber: '',
-            companyAddress: ''
-        },
+
     });
 
     useEffect(() => {
+        console.log({ userData })
         if (userData && !initialLoadRef.current) {
 
 
@@ -134,7 +122,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 phone: userData?.phone || '',
                 password: '',
                 confirmPassword: '',
-                isOnline: userData.isOnline || false,
+                isOnline: userData.isOnline,
                 companyAddress: userData?.companyAddress || "",
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
@@ -180,6 +168,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             setCurrentPhoneValue(phoneFormValue);
         }
     }, [phoneFormValue]);
+    console.log({ isOnline: watch('isOnline') })
 
     // Additional effect to ensure phone value is set when userData loads
     useEffect(() => {
@@ -304,11 +293,12 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     <div className="flex gap-3 items-center">
                         <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
                         <AgencyStatus
-                            defaultOnline={userData?.isOnline}
+                            defaultOnline={watch('isOnline')}
                             onChange={(val) => {
                                 // update local state or trigger mutation
-                                setValue('isOnline', val ?? false)
-
+                                setValue('isOnline', val)
+                                console.log({ me })
+                                console.log({ isOnline: watch('isOnline') })
                             }}
                         />
 
