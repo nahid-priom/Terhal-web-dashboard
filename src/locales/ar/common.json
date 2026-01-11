@@ -29,7 +29,8 @@
         "select_date": "اختر التاريخ",
         "search": "بحث",
         "search_with_name_id": "ابحث بالمعرّف أو بالاسم",
-       
+        "search_with_id":"ابحث بالمعرّف",
+        "search_with_name_agency": "ابحث باسم العرض او الوكالة",
         "kd": "دينار كويتي",
         "active": "نشط",
         "deactive": "غير نشط",
