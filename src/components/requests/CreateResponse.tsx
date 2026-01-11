@@ -519,28 +519,29 @@ export default function CreateResponse({
     const currentYear = today.getFullYear();
     const currentMonth = today.getMonth() + 1;
 
-    // 1) Determine year
-    let year = request.year ?? currentYear;
-    // If no year provided, infer
-    if (!request.year) {
+    // 1) Determine year safely
+    let year: number;
+
+    if (typeof request.year === "number") {
+      year = request.year;
+      console.log({ year })
+    } else {
+      // Infer only if year is truly missing
       const firstOfMonth = new Date(currentYear, request.month - 1, 1);
-      if (firstOfMonth < todayStart) {
-        year = currentYear + 1;
-      }
+      year = firstOfMonth < todayStart ? currentYear + 1 : currentYear;
     }
 
     // 2) Determine start date
     let startDate: Date;
-    console.log({ currentMonth })
-    console.log({ reqMonth: request.month })
-    console.log({ currentYear })
+
     if (request.month === currentMonth && year === currentYear) {
-      // Current month → today
+      // Same month & same year → start from today
       startDate = todayStart;
     } else {
-      console.log({ request: request.year })
+      // Otherwise → first day of that month/year
       startDate = new Date(year, request.month - 1, 1);
     }
+
 
     // 3) End date by duration
     const endDate = new Date(startDate);

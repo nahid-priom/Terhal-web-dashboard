@@ -26,24 +26,18 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   selectedMonth,
   duration,
   onChange,
-  selectedYear
+  selectedYear,
 }) => {
   const today = startOfDay(new Date());
   const currentYear = today.getFullYear();
 
-  let inferredYear = selectedYear ?? currentYear;
-
-  if (!selectedYear) {
+  // Infer year safely
+  let inferredYear: number;
+  if (typeof selectedYear === "number") {
+    inferredYear = selectedYear;
+  } else {
     const tentative = new Date(currentYear, selectedMonth - 1, 1);
-    if (tentative < today) inferredYear = currentYear + 1;
-  }
-
-  const tentativeStartDate = startOfMonth(
-    new Date(currentYear, selectedMonth - 1)
-  );
-
-  if (tentativeStartDate < today) {
-    inferredYear = currentYear + 1;
+    inferredYear = tentative < today ? currentYear + 1 : currentYear;
   }
 
   const startDate = startOfMonth(new Date(inferredYear, selectedMonth - 1));
@@ -51,73 +45,70 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     addMonths(new Date(inferredYear, selectedMonth - 1), 1)
   );
 
-  // Calculate minDate based on selected month
+  // Min date
   const minDate =
     selectedMonth === today.getMonth() + 1 && inferredYear === currentYear
       ? today
       : startDate;
 
-  // If selected month is current month, ensure startDate is not before today
+  // Initial start date
   const initialStartDate =
     selectedMonth === today.getMonth() + 1 && inferredYear === currentYear
       ? today
       : startDate;
 
-
-  let tempEndDate = addDays(initialStartDate, duration - 1);
+  const initialEndDate = addDays(initialStartDate, duration - 1);
 
   const [range, setRange] = useState([
     {
       startDate: initialStartDate,
-      endDate: tempEndDate,
+      endDate: initialEndDate,
       key: "selection",
     },
   ]);
 
-  const [key, setKey] = useState(0); // Unique key to force re-render
+  const [key, setKey] = useState(0);
+
+  // Recalculate when month/year/duration changes
   useEffect(() => {
-    const newStartDate = range[0]?.startDate;
-    if (!newStartDate) return;
+    const newStartDate = initialStartDate;
+    const newEndDate = addDays(newStartDate, duration - 1);
 
-    let newEndDate = addDays(newStartDate, duration - 1);
-
-    if (range[0]?.endDate && !isSameDay(range[0].endDate, newEndDate)) {
-      setRange([
-        { startDate: newStartDate, endDate: newEndDate, key: "selection" },
-      ]);
-      setKey((prevKey) => prevKey + 1); // Force re-render
-      onChange({ startDate: toUTCDate(newStartDate), endDate: toUTCDate(newEndDate) });
-    }
-  }, [selectedMonth, duration]);
+    setRange([
+      { startDate: newStartDate, endDate: newEndDate, key: "selection" },
+    ]);
+    setKey((k) => k + 1);
+    onChange({
+      startDate: toUTCDate(newStartDate),
+      endDate: toUTCDate(newEndDate),
+    });
+  }, [selectedMonth, selectedYear, duration]);
 
   const handleDateChange = useCallback(
     (item: any) => {
       const newStartDate = item.selection.startDate!;
-      let newEndDate = addDays(newStartDate, duration - 1);
+      if (isBefore(newStartDate, minDate)) return;
 
-      // Ensure we're not setting dates before the minimum allowed date
-      if (isBefore(newStartDate, minDate)) {
-        return;
-      }
-
-      // Create dates in local timezone to prevent conversion issues
       const selectedDate = new Date(
         newStartDate.getFullYear(),
         newStartDate.getMonth(),
         newStartDate.getDate()
       );
 
-      const endDate = new Date(
-        newEndDate.getFullYear(),
-        newEndDate.getMonth(),
-        newEndDate.getDate()
-      );
+      const newEndDate = addDays(selectedDate, duration - 1);
 
       setRange([
-        { startDate: selectedDate, endDate: endDate, key: "selection" },
+        {
+          startDate: selectedDate,
+          endDate: newEndDate,
+          key: "selection",
+        },
       ]);
-      setKey((prevKey) => prevKey + 1); // Force re-render
-      onChange({ startDate: toUTCDate(selectedDate), endDate: toUTCDate(endDate) });
+      setKey((k) => k + 1);
+      onChange({
+        startDate: toUTCDate(selectedDate),
+        endDate: toUTCDate(newEndDate),
+      });
     },
     [duration, onChange, minDate]
   );
@@ -125,19 +116,19 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   return (
     <div className="w-full">
       <DateRange
-        key={key} // Unique key forces component to update properly
+        key={key}
         ranges={range}
         onChange={handleDateChange}
         moveRangeOnFirstSelection={false}
         minDate={minDate}
-        maxDate={nextMonthStart} // Show next month in the view
-        showMonthAndYearPickers={false} // Disable month/year pickers to prevent going to previous months
+        maxDate={nextMonthStart}
+        showMonthAndYearPickers={false}
         disabledDay={(date) => {
           const dateMonth = getMonth(date) + 1;
           const dateYear = date.getFullYear();
           const startOfDate = startOfDay(date);
 
-          // Current month & current year
+          // Current month & year → block past days
           if (
             selectedMonth === today.getMonth() + 1 &&
             inferredYear === currentYear
@@ -145,14 +136,13 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             return isBefore(startOfDate, today);
           }
 
-          // Disable other months or wrong year
+          // Block other months/years
           if (dateMonth !== selectedMonth || dateYear !== inferredYear) {
             return true;
           }
 
           return false;
         }}
-
       />
     </div>
   );
