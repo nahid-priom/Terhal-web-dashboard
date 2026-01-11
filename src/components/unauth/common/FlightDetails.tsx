@@ -279,7 +279,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
 
                                     </div>
                                     <div className="text-sm font-medium text-gray-400  pl-6">
-                                        Layover duration   {minsToHoursMinutes((layoverDuration / 1000) / 60)} Hrs
+                                        {t('components.table.fields.layover_duration')}    {minsToHoursMinutes((layoverDuration / 1000) / 60)} Hrs
 
                                     </div>
                                 </div>
