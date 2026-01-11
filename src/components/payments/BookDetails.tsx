@@ -220,6 +220,7 @@ export default function BookDetails({
       if (newFileId) payload.fileId = newFileId;
 
       await editTicketMutation.mutateAsync({ fileId, payload });
+      setSelectedTickets([])
       toast({ variant: "success", description: t("common.message.item_updated") });
       cancelEdit();
     } catch (e: any) {
@@ -556,6 +557,7 @@ export default function BookDetails({
               <TicketSendMenu
                 invoiceId={bookId}
                 ticketIds={selectedTickets}
+                setSelectedTickets={setSelectedTickets}
               />
             </div>
           )}
