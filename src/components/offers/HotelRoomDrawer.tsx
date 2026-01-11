@@ -92,8 +92,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     };
 
     const handleRoomClick = (clickedRoom: IHotelRoom) => {
-        console.log({ clickedRoom })
-        console.log({ selectedRooms })
+
         const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
         if (exists) {
             setSelectedRooms(selectedRooms.filter((r) => r.roomId !== clickedRoom.roomId));
@@ -199,8 +198,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                             (r) => r.roomId === room.roomId
                                         );
                                         const defRoomSize = extractNumber(room.roomSize)
-                                        console.log({ roomSizeSaved: selectedRooms.find(r => r.roomId === room.roomId)?.roomSize })
-                                        console.log({ defRoomSize })
                                         return (
                                             <div
                                                 key={room.roomId}
