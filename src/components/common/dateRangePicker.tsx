@@ -16,8 +16,9 @@ import "react-date-range/dist/theme/default.css";
 import { toUTCDate } from "@/utils/date";
 
 interface CustomDatePickerProps {
-  selectedMonth: number; // 1-12 (January-December)
-  duration: number; // Number of days
+  selectedMonth: number;
+  selectedYear?: number;
+  duration: number;
   onChange: (range: { startDate: Date; endDate: Date }) => void;
 }
 
@@ -25,12 +26,18 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   selectedMonth,
   duration,
   onChange,
+  selectedYear
 }) => {
   const today = startOfDay(new Date());
   const currentYear = today.getFullYear();
 
-  // Infer correct year based on selected month
-  let inferredYear = currentYear;
+  let inferredYear = selectedYear ?? currentYear;
+
+  if (!selectedYear) {
+    const tentative = new Date(currentYear, selectedMonth - 1, 1);
+    if (tentative < today) inferredYear = currentYear + 1;
+  }
+
   const tentativeStartDate = startOfMonth(
     new Date(currentYear, selectedMonth - 1)
   );
