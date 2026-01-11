@@ -34,6 +34,7 @@ import {
 } from "../common/table";
 import { Search } from "../icons";
 import Image from "next/image";
+import { getUserRole } from "@/utils/Helpers";
 
 interface Meta {
   page: number;
@@ -100,6 +101,7 @@ export default function BaseTable<TData, TValue>({
   const pathname = usePathname();
 
   const isDashboardRoute = pathname.includes("/dashboard");
+  const [role, setRole] = useState<string | null>(null)
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -118,6 +120,14 @@ export default function BaseTable<TData, TValue>({
     setDateRange(range);
     setIsDateRangeSet(true);
   };
+
+  useEffect(() => {
+    const currRole = getUserRole()
+    if (currRole) {
+      setRole(currRole)
+    }
+
+  }, [])
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -275,7 +285,7 @@ export default function BaseTable<TData, TValue>({
             />
             <Input
               name="search"
-              placeholder={t("common.buttons.search_with_name_agency")}
+              placeholder={role == 'admin' ? t("common.buttons.search_with_name_agency") : t("common.buttons.search_with_offer_name")}
               Icon={Search}
               IconClassName="ltr:left-4 rtl:right-4 flex items-center justify-center h-full top-0 bottom-0"
               className="ltr:pl-10 rtl:pr-10"
