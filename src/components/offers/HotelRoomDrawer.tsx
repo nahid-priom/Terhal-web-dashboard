@@ -92,6 +92,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     };
 
     const handleRoomClick = (clickedRoom: IHotelRoom) => {
+        console.log({ clickedRoom })
+        console.log({ selectedRooms })
         const exists = selectedRooms.find((r) => r.roomId === clickedRoom.roomId);
         if (exists) {
             setSelectedRooms(selectedRooms.filter((r) => r.roomId !== clickedRoom.roomId));
@@ -299,7 +301,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         <span className='text-sm text-gray-600 min-w-[86px]'>Room size : </span>
                                                                         <input
                                                                             type="number"
-                                                                            value={selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? defRoomSize}
+                                                                            defaultValue={defRoomSize}
                                                                             onChange={(e) => {
                                                                                 // يمنع الأرقام السالبة + يمنع الحروف
                                                                                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, "");
