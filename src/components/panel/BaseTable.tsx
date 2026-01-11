@@ -266,11 +266,38 @@ export default function BaseTable<TData, TValue>({
 
             </div>
           )}
-          {pageName === 'offers_table' && <Input
-            value={offerId}
-            onChange={(e) => setOfferId(e.target.value)}
-            placeholder={t("common.buttons.search")}
-          />
+          {pageName === 'offers_table' && (<div className="flex justify-start items-center gap-2 w-full">
+            <Input
+              value={offerId}
+              containerClassName="w-[20%]"
+              onChange={(e) => setOfferId(e.target.value)}
+              placeholder={t("common.buttons.search_with_id")}
+            />
+            <Input
+              name="search"
+              placeholder={t("common.buttons.search_with_name_agency")}
+              Icon={Search}
+              IconClassName="ltr:left-4 rtl:right-4 flex items-center justify-center h-full top-0 bottom-0"
+              className="ltr:pl-10 rtl:pr-10"
+              containerClassName='w-2/3'
+              value={searchTerm ?? id}
+              onChange={(e) => {
+                const value = e.target.value.trim();
+                const mongoIdRegex = /^[0-9a-fA-F]{24}$/;
+
+                // Always update visible text
+                setSearchTerm(value);
+
+                if (mongoIdRegex.test(value)) {
+                  // Automatically detect and set as ID
+                  setId(value);
+                } else {
+                  setId(""); // clear ID if it’s not a MongoID
+                }
+              }}
+
+            />
+          </div>)
           }
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
