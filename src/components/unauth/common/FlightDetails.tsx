@@ -20,6 +20,37 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
 
         return Array.from(map.values());
     }, [flight?.segments]);
+    const layoverDuration = useMemo(() => {
+        if (!Array.isArray(flight?.segments)) return 0;
+
+        let total = 0;
+
+        for (let i = 0; i < flight.segments.length - 1; i++) {
+            const currentToDate = flight.segments[i]?.to?.date;
+            const nextFromDate = flight.segments[i + 1]?.from?.date;
+
+            if (currentToDate && nextFromDate) {
+                const toTime = new Date(currentToDate).getTime();
+                const fromTime = new Date(nextFromDate).getTime();
+
+                if (!isNaN(toTime) && !isNaN(fromTime)) {
+                    total += fromTime - toTime;
+                }
+            }
+        }
+
+        return total;
+    }, [flight?.segments]);
+    const totalFlightDurationMins = useMemo(() => {
+        if (!Array.isArray(flight?.segments)) return 0;
+
+        const totalDuration = flight.segments.reduce(
+            (total: number, segment: any) => total + (segment?.durationMinutes || 0),
+            0
+        );
+
+        return totalDuration + layoverDuration / 1000 / 60; // convert ms → minutes
+    }, [flight?.segments, layoverDuration]);
 
     return (
         <div className="py-2" key={flight.id}>
@@ -117,7 +148,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                             </div>
                         </div>
                     </div>
-                    <FlightDuration mins={flight?.segments.reduce((total: any, segment: any) => total + (segment.durationMinutes || 0), 0)} />
+                    <FlightDuration mins={totalFlightDurationMins} />
                     <div className="mt-4 flex items-center justify-between rounded-lg bg-white px-4 py-3">
                         <div className="flex gap-1 flex-col justify-center items-center">
                             <div className="text-xs font-normal text-[#888888]">

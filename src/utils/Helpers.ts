@@ -70,7 +70,8 @@ export function toLocalDatetime(value?: string | Date | null) {
 export function shortenId(id: string, startingIndex: number = 19) {
   return id.slice(startingIndex).toUpperCase()
 }
-
+// arabic regex
+export const arabicRegex = new RegExp(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\s]/g)
 export function minsToHoursMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;

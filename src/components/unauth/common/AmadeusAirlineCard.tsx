@@ -248,19 +248,7 @@ export default function AmadeusAirlineCard({
           const formattedToTime = toTime
             ? toTime.replace(/:\d{2}(\s|$)/, '$1')
             : '';
-          const currentToDate = data?.segments[index]?.to?.date;
-          const nextFromDate = data?.segments[index + 1]?.from?.date;
 
-          let layoverDuration = 0;
-
-          if (currentToDate && nextFromDate) {
-            const toTime = new Date(currentToDate).getTime();
-            const fromTime = new Date(nextFromDate).getTime();
-
-            if (!isNaN(toTime) && !isNaN(fromTime)) {
-              layoverDuration = fromTime - toTime;
-            }
-          }
 
           return (
             <div>
