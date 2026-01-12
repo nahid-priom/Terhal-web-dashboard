@@ -293,6 +293,7 @@ upaymentsPaymentMethod?: string;
   createdAt: string;
   updatedAt: string;
   agency: IAgency;
+  tickets:IInvoiceTicket
 }
 
 export interface ITransaction {

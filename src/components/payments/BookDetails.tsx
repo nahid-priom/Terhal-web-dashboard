@@ -27,6 +27,7 @@ import ExportMenu from "./ExportMenu";
 import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useExportInvoices";
 import { IOfferDetail } from "@/apis/offers";
 import OfferInfoCard from "../offers/OfferInfoCard";
+import { CheckCircle } from "lucide-react";
 
 
 export default function BookDetails({
@@ -57,7 +58,6 @@ export default function BookDetails({
 
 
   const { data: invoice } = useInvoice(bookId);
-  const { data: tickets } = useInvoiceTickets(bookId);
 
   const editTicketMutation = useEditInvoiceTicket(bookId);
   const removeTicketMutation = useRemoveInvoiceTicket(bookId);
@@ -417,136 +417,7 @@ export default function BookDetails({
             {t("components.table.fields.offer_detail")}
           </button> */}
         </section>
-
-        {/* {Array.isArray(tickets) && tickets.length > 0 && (
-          <div className="mb-4 w-full space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-base font-medium text-[#1A1A1E]">
-                {t("pages.invoice.tickets.existing_attachments")}
-              </p>
-              {!isAccountant && (
-                <Link
-                  href={`/${locale}/panel/bookings/${bookId}/tickets`}
-                  className="text-sm font-medium text-primary-600 "
-                >
-                  {t("pages.invoice.tickets.add_tickets")}
-                </Link>
-              )}
-            </div>
-            <hr className="w-full bg-[#F2F4F7]" />
-            <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {tickets.map((tkt, idx) => (
-                <li key={`${tkt.fileId}-${idx}`} className="rounded-lg border border-gray-200 p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex items-center gap-3">
-                      <div className="flex-shrink-0">
-                        {((tkt.file?.mimeType && tkt.file.mimeType.startsWith("image/")) ||
-                          /\.(png|jpe?g|gif|webp|svg)$/i.test(tkt.file?.filePath || "")) ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={tkt.file?.filePath || ""}
-                            alt={tkt.file?.originalName || "ticket"}
-                            className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                            onClick={() => setViewer({ src: tkt.file?.filePath || "", mime: tkt.file?.mimeType })}
-                          />
-                        ) : (
-                          <Picture className="h-8 w-8 text-gray-400" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        {editingId === tkt.fileId ? (
-                          <div className="space-y-2">
-                            <FloatingTextArea
-                              rows={3}
-                              label={t("pages.invoice.tickets.description")}
-                              placeholder={t("pages.invoice.tickets.add_description")}
-                              value={editingDescription}
-                              onChange={(e) => setEditingDescription(e.target.value)}
-                            />
-                            <div className="flex items-center gap-2">
-                              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                                {t("pages.invoice.tickets.choose_files")}
-                                <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
-                              </label>
-                              {editingPreviewUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={editingPreviewUrl}
-                                  alt="preview"
-                                  className="h-10 w-10 cursor-zoom-in rounded object-cover"
-                                  onClick={() => setViewer({ src: editingPreviewUrl })}
-                                />
-                              ) : null}
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            {tkt.description ? (
-                              <p className="text-xs text-gray-600">{tkt.description}</p>
-                            ) : null}
-                          </>
-                        )}
-                      </div>
-                    </div>
-                    {!isAccountant && (
-                      <div className="flex items-center gap-2">
-                        {editingId === tkt.fileId ? (
-                          <>
-                            <Button variant="ghost" onClick={cancelEdit} disabled={editingSubmitting}>
-                              {t("common.buttons.cancel")}
-                            </Button>
-                            <Button onClick={() => saveEdit(tkt.fileId)} disabled={editingSubmitting}>
-                              {editingSubmitting ? t("common.buttons.saving") : t("common.buttons.save")}
-                            </Button>
-                          </>
-                        ) : (
-                          <>
-
-                            {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
-                              <Button
-                                variant="outline"
-                                onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                aria-label="Preview"
-                                title={t("common.buttons.preview")}
-                              >
-                                {t("common.buttons.preview")}
-                              </Button>
-                            ) : null}
-                            <TicketSendMenu invoiceId={bookId} ticketIds={selectedTickets} />
-                            <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
-                              <Edit />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              type="button"
-                              onClick={() =>
-                                removeTicketMutation.mutate(tkt.fileId, {
-                                  onSuccess: async () => {
-                                    toast({ variant: "success", description: t("common.message.item_removed") });
-                                    await queryClient.invalidateQueries({ queryKey: ["invoice", bookId] });
-                                  },
-                                  onError: (e: any) => {
-                                    toast({ variant: "error", description: getErrorNodes(e) });
-                                  },
-                                })
-                              }
-                              disabled={removeTicketMutation.isPending}
-                            >
-                              <Delete />
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )} */}
-
         <>
-
           {selectedTickets.length > 0 && (
             <div className="mb-4 flex items-center justify-between rounded-lg border bg-gray-50 p-3">
               <span className="text-sm text-gray-700">
@@ -562,9 +433,8 @@ export default function BookDetails({
             </div>
           )}
           <ul className="space-y-3">
-            {tickets && Array.isArray(tickets) && tickets?.map((tkt, i) => {
+            {invoice?.tickets && Array.isArray(invoice?.tickets) && invoice?.tickets?.map((tkt, i) => {
               const checked = selectedTickets.includes(tkt.fileId);
-
               return (
                 <li
                   key={`${tkt.fileId}-${i}`}
@@ -680,14 +550,14 @@ export default function BookDetails({
                     <div className="flex items-center gap-2">
                       {/* sent with email / whatsapp */}
                       {tkt?.isSentWithEmail ?
-                        (<span className="p-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
-                          {tkt?.isSentWithEmail ? 'Sent with email' : ""}
-                        </span>
+                        (<div className="p-2 flex justify-start items-center gap-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          <CheckCircle size={16} />  {tkt?.isSentWithEmail ? t('pages.invoice.tickets.sent_email') : ""}
+                        </div>
                         ) : null}
                       {tkt?.isSentWithWhatsapp ?
-                        <span className="p-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
-                          {tkt?.isSentWithWhatsapp ? 'Sent with whatsapp' : ""}
-                        </span>
+                        <div className="p-2 flex justify-start items-center gap-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          <CheckCircle size={16} /> {tkt?.isSentWithWhatsapp ? t('pages.invoice.tickets.sent_whatsapp') : ""}
+                        </div>
                         : null}
                       {editingId === tkt.fileId ? (
                         <>

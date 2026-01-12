@@ -253,7 +253,9 @@
           "add_description": "أضف وصفًا قصيرًا لهذه التذكرة",
           "existing_attachments": "المرفقات الموجودة",
           "file_id": "رقم الملف",
-          "add_tickets": "إضافة المرفقات"
+          "add_tickets": "إضافة المرفقات",
+          "sent_whatsapp":"تم الارسال عن طريق الواتساب",
+          "sent_email":"تم الارسال عن طريق الايميل"
         }
       },
       "subscription": {
