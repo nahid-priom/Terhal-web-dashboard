@@ -25,7 +25,7 @@ import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import { clearOfferData } from '@/utils/Helpers';
+import { arabicRegex, clearOfferData } from '@/utils/Helpers';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
@@ -1497,7 +1497,15 @@ export default function CreateOfferForm(props: any) {
                     <div className="w-full lg:w-1/2">
                       <div className="flex flex-col">
                         <textarea
-                          {...form.register('notesAr')}
+                          {...form.register('notesAr', {
+                            onChange: (e) => {
+                              const arabicOnly = e.target.value.replace(
+                                arabicRegex,
+                                ''
+                              );
+                              e.target.value = arabicOnly;
+                            },
+                          })}
                           placeholder={t('components.table.fields.note_ar_placeholder')}
                           rows={4}
                           className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"

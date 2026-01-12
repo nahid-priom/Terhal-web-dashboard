@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-import { Airplane } from '@/components/icons';
+import { Airplane, AirplaneOutline } from '@/components/icons';
 import FlightDuration from '@/components/offers/FlightDuration';
 import { minsToHoursMinutes } from '@/utils/Helpers';
 
@@ -51,18 +51,44 @@ export default function AmadeusAirlineCard({
       airline?.logo ||
       '/images/no-image-placeholder.jpg'
   );
+  const layoverDuration = useMemo(() => {
+    if (!Array.isArray(data?.segments)) return 0;
+
+    let total = 0;
+
+    for (let i = 0; i < data.segments.length - 1; i++) {
+      const currentToDate = data.segments[i]?.to?.date;
+      const nextFromDate = data.segments[i + 1]?.from?.date;
+
+      if (currentToDate && nextFromDate) {
+        const toTime = new Date(currentToDate).getTime();
+        const fromTime = new Date(nextFromDate).getTime();
+
+        if (!isNaN(toTime) && !isNaN(fromTime)) {
+          total += fromTime - toTime;
+        }
+      }
+    }
+
+    return total;
+  }, [data?.segments]);
+
   const totalFlightDurationMins = useMemo(() => {
     if (!Array.isArray(data?.segments)) return 0;
 
-    return data.segments.reduce(
+    const totalDuration = data.segments.reduce(
       (total: number, segment: any) => total + (segment?.durationMinutes || 0),
       0
     );
-  }, [data?.segments]);
+
+    return totalDuration + layoverDuration / 1000 / 60; // convert ms → minutes
+  }, [data?.segments, layoverDuration]);
+
 
   /**
    * Helpers
    */
+
   const getCityName = (cityData: any): string => {
     if (!cityData) return 'Unknown';
 
@@ -215,13 +241,14 @@ export default function AmadeusAirlineCard({
           const toCity = getCityName(segment?.to?.city);
 
           const fromTime = segment?.from?.hour || '';
-          const toTime = segment?.from?.hour || '';
+          const toTime = segment?.to?.hour || '';
           const formattedFromTime = fromTime
             ? fromTime.replace(/:\d{2}(\s|$)/, '$1')
             : '';
           const formattedToTime = toTime
             ? toTime.replace(/:\d{2}(\s|$)/, '$1')
             : '';
+
 
           return (
             <div>
@@ -268,6 +295,51 @@ export default function AmadeusAirlineCard({
               <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
                 <FlightDuration mins={segment?.durationMinutes || 0} />
               </div>
+              {layoverDuration > 0 ? <div className="text-sm font-medium text-gray-400">
+                {index !== data?.segments.length - 1 && (
+                  <div className="flex items-start justify-start rounded-full bg-[#FFFFFF] flex-wrap pl-2 py-2">
+                    <div className="flex items-center gap-1">
+                      <div className="rtl:rotate-90">
+                        <AirplaneOutline />
+                      </div>
+                      <div className="text-sm font-normal">
+                        {t("components.table.fields.layover_in")}
+                      </div>
+                      <div className="text-sm font-medium capitalize">
+                        {locale === "ar"
+                          ? data?.segments[index + 1]?.from?.city
+                            ?.labelAr
+                          : data?.segments[index + 1]?.from?.city
+                            ?.label},
+
+                      </div> {" "}
+                      <div className="text-sm font-medium text-gray-400 capitalize">
+                        {locale === "ar"
+                          ? data?.segments[index + 1]?.from?.city.country
+                            ?.labelAr
+                          : data?.segments[index + 1]?.from?.city.country
+                            ?.label}
+
+                      </div>
+
+                    </div>
+                    {data?.segments[index + 1]?.from?.airport ? <div className="text-sm font-medium text-gray-400 py-2">
+                      {locale === "ar"
+                        ? data.segments[index + 1]?.from?.airport
+                          ?.nameAr
+                        : data.segments[index + 1]?.from?.airport
+                          ?.name}{" - "}
+                      {data.segments[index + 1]?.from?.airport
+                        ?.code}
+
+                    </div> : null}
+                    <div className="text-sm font-medium text-gray-400 p-2">
+                      {t('components.table.fields.layover_duration')}    {minsToHoursMinutes((layoverDuration / 1000) / 60)} Hrs
+
+                    </div>
+                  </div>
+                )}
+              </div> : null}
             </div>
           );
         })}

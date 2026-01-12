@@ -28,7 +28,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import HotelSection from '@/components/offers/HotelSection';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
-import { isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
+import { arabicRegex, isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useCategories } from '../hooks/categories/useCategories';
@@ -1591,7 +1591,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <div className="w-full lg:w-1/2">
                   <div className="flex flex-col">
                     <textarea
-                      {...form.register('notesAr')}
+                      {...form.register('notesAr', {
+                        onChange: (e) => {
+                          const arabicOnly = e.target.value.replace(
+                            arabicRegex,
+                            ''
+                          );
+                          e.target.value = arabicOnly;
+                        },
+                      })}
                       placeholder={t('components.table.fields.note_ar_placeholder')}
                       rows={4}
                       className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"

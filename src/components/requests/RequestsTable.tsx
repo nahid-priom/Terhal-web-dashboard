@@ -151,7 +151,7 @@ function RequestCard({
               </p>
             </div>
 
-            <div className="w-[250px]">
+            <div className="min-w-[250px]">
               <h4 className="text-xs font-medium text-[#344054] mb-1">
                 {t("components.table.fields.destination")}
               </h4>
