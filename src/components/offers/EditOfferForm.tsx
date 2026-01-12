@@ -597,7 +597,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             ? [(offer as any).category.id]
             : [],
         offerType: offer?.offerType,
-        note: offer?.note || '', // include note if exists
+        notes: offer?.notes || '', // include note if exists
         notesAr: offer?.notesAr || '', // include note if exists
         servicesIncluded: {
           flights:
@@ -1565,7 +1565,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     </label>
                     <textarea
                       {...form.register('notes')}
-                      placeholder={t('components.table.fields.note_placeholder')}
+                      placeholder={t('components.table.fields.note_ar_placeholder')}
                       rows={4}
                       className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                     />

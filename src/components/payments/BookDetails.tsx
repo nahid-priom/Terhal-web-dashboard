@@ -678,6 +678,17 @@ export default function BookDetails({
 
                     {/* RIGHT SIDE ACTIONS */}
                     <div className="flex items-center gap-2">
+                      {/* sent with email / whatsapp */}
+                      {tkt?.isSentWithEmail ?
+                        (<span className="p-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          {tkt?.isSentWithEmail ? 'Sent with email' : ""}
+                        </span>
+                        ) : null}
+                      {tkt?.isSentWithWhatsapp ?
+                        <span className="p-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          {tkt?.isSentWithWhatsapp ? 'Sent with whatsapp' : ""}
+                        </span>
+                        : null}
                       {editingId === tkt.fileId ? (
                         <>
                           <Button
