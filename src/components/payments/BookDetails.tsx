@@ -220,6 +220,7 @@ export default function BookDetails({
       if (newFileId) payload.fileId = newFileId;
 
       await editTicketMutation.mutateAsync({ fileId, payload });
+      setSelectedTickets([])
       toast({ variant: "success", description: t("common.message.item_updated") });
       cancelEdit();
     } catch (e: any) {
@@ -556,6 +557,7 @@ export default function BookDetails({
               <TicketSendMenu
                 invoiceId={bookId}
                 ticketIds={selectedTickets}
+                setSelectedTickets={setSelectedTickets}
               />
             </div>
           )}
@@ -676,6 +678,17 @@ export default function BookDetails({
 
                     {/* RIGHT SIDE ACTIONS */}
                     <div className="flex items-center gap-2">
+                      {/* sent with email / whatsapp */}
+                      {tkt?.isSentWithEmail ?
+                        (<span className="p-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          {tkt?.isSentWithEmail ? 'Sent with email' : ""}
+                        </span>
+                        ) : null}
+                      {tkt?.isSentWithWhatsapp ?
+                        <span className="p-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          {tkt?.isSentWithWhatsapp ? 'Sent with whatsapp' : ""}
+                        </span>
+                        : null}
                       {editingId === tkt.fileId ? (
                         <>
                           <Button
