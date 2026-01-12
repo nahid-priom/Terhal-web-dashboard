@@ -110,6 +110,7 @@ export interface IUserSchema {
   companyAddress:string,
   companyCity?:string,
   companyStreet?:string,
+  extraEmails?:string[],
   companyZIP?:string,
 }
 

@@ -9,9 +9,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 
-import { Eye, LucideEyeOff } from 'lucide-react';
+import { Eye, LucideEyeOff, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../common/button';
 import { Input } from '../common/input';
 import { Label } from '../common/label';
@@ -24,6 +24,38 @@ import AgencyStatus from '../unauth/common/AgencyStatus';
 interface EditProfileFormProps {
     locale: string;
 }
+export type EditProfileFormValues = {
+    firstName: string;
+    lastName: string;
+
+    extraEmails: string[];   // MUST be non-optional
+
+    phone: string;
+    email: string;
+
+    agencyName: string;
+    username: string;
+
+    role: string;
+    status: string;
+
+    avatar: string;
+    banner: string;
+    description: string;
+
+    password: string;
+    confirmPassword: string;
+
+    isOnline: boolean;
+
+    licenseNumber: string;
+    companyAddress: string;
+    companyCity: string;
+    companyStreet: string;
+    companyZIP: string;
+};
+
+
 
 const MAX_FILE_SIZE_MB = 5;
 
@@ -44,6 +76,154 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const t = useTranslations('translations');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const form = useForm<EditProfileFormValues>({
+        resolver: yupResolver(EditAgencySchema(t)) as any,
+        defaultValues: {
+            extraEmails: [''],
+            role: 'agency',
+            status: 'active',
+
+            // add empty defaults for required fields
+            firstName: '',
+            lastName: '',
+            phone: '',
+            email: '',
+            agencyName: '',
+            username: '',
+            avatar: '',
+            banner: '',
+            description: '',
+            password: '',
+            confirmPassword: '',
+            isOnline: false,
+            licenseNumber: '',
+            companyAddress: '',
+            companyCity: '',
+            companyStreet: '',
+            companyZIP: '',
+        },
+    });
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+        setValue,
+        watch,
+        clearErrors,
+        control,
+    } = form;
+
+    const { fields, append, remove } =
+        useFieldArray<EditProfileFormValues>({
+            control,
+            name: "extraEmails" as unknown as never,
+        });
+
+    useEffect(() => {
+        if (userData && !initialLoadRef.current) {
+            initialLoadRef.current = true;
+
+            const formData = {
+                agencyName: userData?.agencyName || '',
+                username: userData?.agencyName || '',
+                avatar: userData?.avatar?.filePath || '',
+                email: userData?.email || '',
+                description: userData?.description || '',
+                banner: userData?.banner?.filePath || '',
+                phone: userData?.phone || '',
+                password: '',
+                confirmPassword: '',
+                isOnline: userData.isOnline,
+                companyAddress: userData?.companyAddress || "",
+                licenseNumber: userData?.licenseNumber || '',
+                status: userData?.status || '',
+                extraEmails: userData?.extraEmails?.length
+                    ? userData.extraEmails
+                    : [''],
+            };
+
+
+            reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
+
+            setImage(userData?.avatar?.filePath || '');
+            setBannerImage(userData?.banner?.filePath || '');
+            setAvatar(userData?.avatar?.id || '');
+            setBanner(userData?.banner?.id || '');
+
+            if (userData?.phone) {
+                setCurrentPhoneValue(userData.phone);
+            }
+
+            setTimeout(() => {
+                clearErrors();
+            }, 200);
+        }
+    }, [userData, reset, clearErrors]);
+
+    const onSubmit = async (data: any) => {
+        try {
+            if (!me?.id) {
+                toast({ variant: 'error', description: 'User not found.' });
+                return;
+            }
+
+            if (data.password && data.password !== data.confirmPassword) {
+                toast({
+                    variant: 'error',
+                    description: t('validationMessages.passwordsDoNotMatch'),
+                });
+                return;
+            }
+
+            const avatarToSend = avatar || (userData?.avatar?.id || null);
+            const bannerToSend = banner || (userData?.banner?.id || null);
+
+            const updateData = {
+                ...data,
+                agencyName: data.agencyName?.trim(),
+                username: data.agencyName?.trim(),
+                avatar: avatarToSend,
+                banner: bannerToSend,
+                firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
+                lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
+                extraEmails: (data.extraEmails || [])
+                    .map((e: any) => e.value)
+                    .filter((v: string) => v),
+            };
+
+            delete updateData.confirmPassword;
+            if (!data.password) delete updateData.password;
+
+            setIsUpdatingProfile(true);
+
+            updateProfileMutation.mutate(
+                { id: me.id, data: updateData },
+                {
+                    onSettled: async (error) => {
+                        if (!error) {
+                            setShowPasswordFields(false);
+                            setAvatar('');
+                            setBanner('');
+                            await Promise.all([refetchMe(), refetchAgency()]);
+                        }
+                        setIsUpdatingProfile(false);
+                    }
+                }
+            );
+        } catch (error: any) {
+            const backendMessage = error?.response?.data?.message || error?.response?.data?.errors;
+            const description = Array.isArray(backendMessage)
+                ? backendMessage.join(', ')
+                : backendMessage || 'Failed to update agency details.';
+            toast({ variant: 'error', description });
+        }
+    };
+
+
+
     const uploadFile = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
@@ -92,18 +272,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         }
     };
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-        setValue,
-        watch,
-        clearErrors,
-    } = useForm({
-        resolver: yupResolver(EditAgencySchema(t)),
-
-    });
 
     useEffect(() => {
         console.log({ userData })
@@ -126,6 +294,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 companyAddress: userData?.companyAddress || "",
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
+                status: userData?.status || '',
             };
 
             // Clear any existing errors before reset
@@ -181,93 +350,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     }, [userData?.phone, currentPhoneValue, setValue]);
 
 
-    const onSubmit = async (data: any) => {
-        try {
-            console.log({ data })
-            if (!me?.id) {
-                toast({
-                    variant: 'error',
-                    description: 'User not found.',
-                });
-                return;
-            }
-
-            // Check if passwords match when password is being changed
-            if (data.password && data.password !== data.confirmPassword) {
-                toast({
-                    variant: 'error',
-                    description: t('validationMessages.passwordsDoNotMatch'),
-                });
-                return;
-            }
-
-            // Determine what values to send for avatar and banner
-            const avatarToSend = avatar || (userData?.avatar?.id || null);
-            const bannerToSend = banner || (userData?.banner?.id || null);
-
-            const updateData = {
-                ...data,
-                agencyName: data.agencyName?.trim(),
-                username: data.agencyName?.trim(),
-                avatar: avatarToSend,
-                banner: bannerToSend,
-                firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
-                lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
-            };
-
-            // Remove confirmPassword from the data sent to API
-            delete updateData.confirmPassword;
-
-            // Only include password if it's being changed
-            if (!data.password) {
-                delete updateData.password;
-            }
-
-            // Set loading state
-            setIsUpdatingProfile(true);
-
-            // Use the mutation to update the profile
-            updateProfileMutation.mutate(
-                { id: me.id, data: updateData },
-                {
-                    onSettled: async (error) => {
-                        if (!error) {
-                            console.log('Profile update successful, refetching data...');
-
-                            // Reset form state after successful update
-                            setShowPasswordFields(false);
-                            setAvatar('');
-                            setBanner('');
-
-                            // Refetch data and wait for it to complete
-                            await Promise.all([
-                                refetchMe(),
-                                refetchAgency()
-                            ]);
-                        }
-
-                        // Clear loading state
-                        setIsUpdatingProfile(false);
-                    }
-                }
-            );
-        } catch (error: any) {
-            const status = error?.response?.status;
-            const backendMessage = error?.response?.data?.message || error?.response?.data?.errors
-            const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
-            console.log({ error })
-            // If duplicate/conflict on agency name, surface error on the field
-            // if (status === 409 || /exist|duplicate/i.test(String(description))) {
-            //     setError('agencyName', { type: 'server', message: description });
-            // }
-
-            toast({
-                variant: 'error',
-                description,
-            });
-        }
-
-    };
 
 
 
@@ -452,6 +534,36 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
                             </svg>
                             {t("components.form.phone_number_format_help")}
+                        </div>
+                    </div>
+                    {/* Extra Emails */}
+                    <div className="my-6">
+                        <Label className="mb-2 block">Extra Emails</Label>
+                        <div className="space-y-2">
+                            {fields.map((field, index) => (
+                                <div key={field.id} className="flex items-center gap-2">
+                                    <Input
+                                        {...register(`extraEmails.${index}`)}
+                                        placeholder="extra@email.com"
+                                        type="email"
+                                        className="flex-1"
+                                    />
+                                    {fields.length > 1 && (
+                                        <button type="button" onClick={() => remove(index)}>
+                                            <Trash2 size={18} />
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => append('')}
+                                className="flex items-center gap-2"
+                            >
+                                <Plus size={16} /> Add Email
+                            </Button>
                         </div>
                     </div>
 
