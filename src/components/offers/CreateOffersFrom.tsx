@@ -1490,7 +1490,7 @@ export default function CreateOfferForm(props: any) {
                 <div
                   className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
                 >
-                  {t('components.table.fields.note')}
+                  {t('components.table.fields.note_ar_placeholder')}
                 </div>
                 <div className="w-full">
                   <div className="flex flex-wrap gap-4">
