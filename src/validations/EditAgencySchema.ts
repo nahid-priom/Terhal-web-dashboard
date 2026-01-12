@@ -59,7 +59,7 @@ const EditAgencySchema = (v: (key: any) => any) =>
   Yup.object().shape({
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
-
+    extraEmails:Yup.array(Yup.string().email(v('validationMessages.invalidEmailFormat'))),
     phone: createPhoneValidationSchema(v, 'IR'), // Using Iran as default country code
 
     email: Yup.string()
