@@ -300,7 +300,11 @@ export default function BaseTable<TData, TValue>({
                   setId(""); // clear ID if it’s not a MongoID
                 }
               }}
-
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                }
+              }}
             />
           </div>)
           }
