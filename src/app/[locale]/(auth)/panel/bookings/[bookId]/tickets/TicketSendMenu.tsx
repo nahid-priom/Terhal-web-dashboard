@@ -1,20 +1,24 @@
 import { useState } from "react";
 import axiosInstance from "@/libs/axiosInstance";
 import { toast } from "@/components/hooks/common/use-toast";
+import { useInvoice } from "@/components/hooks/payments/useInvoice";
 
 type Props = {
     invoiceId: string;
-    ticketIds: string[]; // 🔴 multiple tickets
+    ticketIds: string[]; // multiple tickets
     disabled?: boolean;
+    setSelectedTickets?: React.Dispatch<React.SetStateAction<string[]>>
 };
 
 export default function TicketSendMenu({
     invoiceId,
     ticketIds,
     disabled,
+    setSelectedTickets
 }: Props) {
     const [open, setOpen] = useState(false);
     const hasTickets = ticketIds.length > 0;
+    const { data: invoice, refetch } = useInvoice(invoiceId);
 
     const sendEmail = async () => {
         if (!hasTickets) return;
@@ -25,7 +29,10 @@ export default function TicketSendMenu({
             await axiosInstance.post(url, {
                 fileIds: ticketIds,
             });
-
+            if (setSelectedTickets) {
+                setSelectedTickets([])
+            }
+            refetch()
             toast({
                 description: "Email sent successfully",
                 variant: "success",
@@ -48,7 +55,10 @@ export default function TicketSendMenu({
             await axiosInstance.post(url, {
                 fileIds: ticketIds,
             });
-
+            if (setSelectedTickets) {
+                setSelectedTickets([])
+            }
+            refetch()
             toast({
                 description: "WhatsApp message sent successfully",
                 variant: "success",

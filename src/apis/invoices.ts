@@ -206,6 +206,7 @@ upaymentsPaymentMethod?: string;
   amount: number;
   paymentMethod: number;
   walletRail?: string;
+ 
   currency: string;
   status: string;
   gateway: string;
@@ -349,6 +350,8 @@ export interface IInvoiceTicket {
   file?: IInvoiceTicketFileMeta;
   createdAt?: string;
   updatedAt?: string;
+   isSentWithWhatsapp?:boolean;
+  isSentWithEmail?:boolean;
 }
 
 export type IInvoiceTicketInput = Pick<IInvoiceTicket, 'fileId' | 'description'>;
