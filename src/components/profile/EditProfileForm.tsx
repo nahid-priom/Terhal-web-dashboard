@@ -190,8 +190,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
                 lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
                 extraEmails: (data.extraEmails || [])
-                    .map((e: any) => e.value)
-                    .filter((v: string) => v),
+
             };
 
             delete updateData.confirmPassword;
@@ -337,7 +336,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             setCurrentPhoneValue(phoneFormValue);
         }
     }, [phoneFormValue]);
-    console.log({ isOnline: watch('isOnline') })
 
     // Additional effect to ensure phone value is set when userData loads
     useEffect(() => {
