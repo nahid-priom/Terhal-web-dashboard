@@ -221,7 +221,7 @@ export default function BookDetails({
 
       await editTicketMutation.mutateAsync({ fileId, payload });
       setSelectedTickets([])
-
+      refetch()
       toast({ variant: "success", description: t("common.message.item_updated") });
       cancelEdit();
     } catch (e: any) {
