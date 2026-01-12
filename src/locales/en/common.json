@@ -253,7 +253,9 @@
           "add_description": "Add a short description for this ticket",
           "existing_attachments": "Existing attachments",
           "file_id": "File ID",
-          "add_tickets": "Add attachments"
+          "add_tickets": "Add attachments",
+          "sent_whatsapp":"Sent with whatsapp",
+          "sent_email":"Sent with Email"
         }
       },
       "subscription": {
