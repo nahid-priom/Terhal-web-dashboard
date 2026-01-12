@@ -57,7 +57,7 @@ export default function BookDetails({
 
 
 
-  const { data: invoice } = useInvoice(bookId);
+  const { data: invoice, refetch } = useInvoice(bookId);
 
   const editTicketMutation = useEditInvoiceTicket(bookId);
   const removeTicketMutation = useRemoveInvoiceTicket(bookId);
@@ -221,6 +221,7 @@ export default function BookDetails({
 
       await editTicketMutation.mutateAsync({ fileId, payload });
       setSelectedTickets([])
+
       toast({ variant: "success", description: t("common.message.item_updated") });
       cancelEdit();
     } catch (e: any) {
@@ -604,6 +605,13 @@ export default function BookDetails({
                             variant="outline"
                             onClick={() =>
                               removeTicketMutation.mutate(tkt.fileId, {
+                                onSuccess: (res: any) => {
+                                  toast({
+                                    variant: "success",
+                                    description: res?.data?.message || "Deleted successfully",
+                                  });
+                                  refetch()
+                                },
                                 onError: (e: any) =>
                                   toast({
                                     variant: "error",
