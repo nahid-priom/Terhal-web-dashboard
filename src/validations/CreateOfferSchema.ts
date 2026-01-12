@@ -162,27 +162,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
           }),
 
         roomAvailability: Yup.object()
-          .when('availableRoomTypes', {
-            is: (types: string[]) => Array.isArray(types) && types.length > 0,
-            then: schema =>
-              schema
-                .test(
-                  'valid-room-counts',
-                  v('validationMessages.invalidRoomAvailability'),
-                  function (roomAvailability: Record<string, number>) {
-                    const { availableRoomTypes } = this.parent;
-                    if (!roomAvailability) return false;
-                    return availableRoomTypes.every(
-                      (roomType: string) =>
-                        roomAvailability[roomType] !== undefined &&
-                        typeof roomAvailability[roomType] === 'number' &&
-                        roomAvailability[roomType] >= 0,
-                    );
-                  },
-                )
-                .required(v('validationMessages.roomAvailabilityRequired')),
-            otherwise: schema => schema.optional(),
-          }),
+         .optional()
       }),
 
     }),
