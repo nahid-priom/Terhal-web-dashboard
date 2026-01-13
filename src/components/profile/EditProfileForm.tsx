@@ -9,7 +9,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
-import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 
 import { Eye, LucideEyeOff, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../common/button';
@@ -29,30 +29,17 @@ import SocialMedia from '../agencies/SocialMedia';
 interface EditProfileFormProps {
     locale: string;
 }
-export type ContactItem = {
-    type: string;
-    name: string;
-    email: string;
-};
-
-export type SocialMedia = {
-    instagram: string;
-    meta: string;
-    snapchat: string;
-    tiktok: string;
-};
-
 export type EditProfileFormValues = {
     firstName: string;
     lastName: string;
 
-    extraEmails: string[];
+    extraEmails: string[];   // MUST be non-optional
+
     phone: string;
     email: string;
 
     agencyName: string;
     username: string;
-    ibanNumber: string;
 
     role: string;
     status: string;
@@ -71,11 +58,7 @@ export type EditProfileFormValues = {
     companyCity: string;
     companyStreet: string;
     companyZIP: string;
-
-    contacts: ContactItem[] | null;
-    socialMedia: SocialMedia;
 };
-
 
 
 
@@ -102,17 +85,17 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const form = useForm<EditProfileFormValues>({
         resolver: yupResolver(EditAgencySchema(t)) as any,
         defaultValues: {
-            extraEmails: [] as string[],
+            extraEmails: [''],
             role: 'agency',
             status: 'active',
 
+            // add empty defaults for required fields
             firstName: '',
             lastName: '',
             phone: '',
             email: '',
             agencyName: '',
             username: '',
-            ibanNumber: '',
             avatar: '',
             banner: '',
             description: '',
@@ -124,21 +107,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             companyCity: '',
             companyStreet: '',
             companyZIP: '',
-
-            contacts: [
-                { type: ExtraUsers.MANAGER, name: "", email: "" },
-                { type: ExtraUsers.FINANCE, name: "", email: "" },
-                { type: ExtraUsers.EMERGENCY, name: "", email: "" }
-            ],
-            socialMedia: {
-                instagram: '',
-                meta: '',
-                snapchat: '',
-                tiktok: '',
-            },
         },
     });
-
 
     const {
         register,
@@ -157,32 +127,46 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             name: "extraEmails" as unknown as never,
         });
 
+    useEffect(() => {
+        if (userData && !initialLoadRef.current) {
+            initialLoadRef.current = true;
 
-    /* ---------- INSTANT ONLINE/OFFLINE UPDATE ---------- */
-    const handleOnlineChange = (val: boolean) => {
-        setValue('isOnline', val);
+            const formData = {
+                agencyName: userData?.agencyName || '',
+                username: userData?.agencyName || '',
+                avatar: userData?.avatar?.filePath || '',
+                email: userData?.email || '',
+                description: userData?.description || '',
+                banner: userData?.banner?.filePath || '',
+                phone: userData?.phone || '',
+                password: '',
+                confirmPassword: '',
+                isOnline: userData.isOnline,
+                companyAddress: userData?.companyAddress || "",
+                licenseNumber: userData?.licenseNumber || '',
+                status: userData?.status || '',
+                extraEmails: userData?.extraEmails?.length
+                    ? userData.extraEmails
+                    : [''],
+            };
 
-        if (!me?.id) return;
 
-        updateProfileMutation.mutate(
-            {
-                id: me.id,
-                data: { isOnline: val },
-            },
-            {
-                onError: () => {
-                    toast({
-                        variant: 'error',
-                        description: 'Failed to update online status.',
-                    });
-                },
-                onSuccess: async () => {
-                    await Promise.all([refetchMe(), refetchAgency()]);
-                },
+            reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
+
+            setImage(userData?.avatar?.filePath || '');
+            setBannerImage(userData?.banner?.filePath || '');
+            setAvatar(userData?.avatar?.id || '');
+            setBanner(userData?.banner?.id || '');
+
+            if (userData?.phone) {
+                setCurrentPhoneValue(userData.phone);
             }
-        );
-    };
-    /* -----------------------------------------*/
+
+            setTimeout(() => {
+                clearErrors();
+            }, 200);
+        }
+    }, [userData, reset, clearErrors]);
 
     const onSubmit = async (data: any) => {
         try {
@@ -202,30 +186,16 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             const avatarToSend = avatar || (userData?.avatar?.id || null);
             const bannerToSend = banner || (userData?.banner?.id || null);
 
-            const filteredContacts =
-                (data.contacts || []).filter(
-                    (c: any) =>
-                        c &&
-                        c.name?.trim() &&
-                        c.email?.trim()
-                );
-
             const updateData = {
                 ...data,
-                contacts: filteredContacts,
                 agencyName: data.agencyName?.trim(),
                 username: data.agencyName?.trim(),
                 avatar: avatarToSend,
                 banner: bannerToSend,
                 firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
                 lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
-                extraEmails: data.extraEmails || [],
-                socialMedia: data.socialMedia || {
-                    instagram: '',
-                    meta: '',
-                    snapchat: '',
-                    tiktok: '',
-                },
+                extraEmails: (data.extraEmails || [])
+
             };
 
             delete updateData.confirmPassword;
@@ -332,16 +302,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
                 status: userData?.status || '',
-                contacts:
-                    [{ type: ExtraUsers.MANAGER, name: manager?.name ?? "", email: manager?.email },
-                    { type: ExtraUsers.FINANCE, name: finance?.name ?? "", email: finance?.email ?? "" },
-                    { type: ExtraUsers.EMERGENCY, name: emergency?.name ?? "", email: emergency?.email ?? "" }],
-                socialMedia: {
-                    snapchat: userData?.socialMedia?.snapchat,
-                    meta: userData?.socialMedia?.meta,
-                    instagram: userData?.socialMedia?.instagram,
-                    tiktok: userData?.socialMedia?.tiktok,
-                }
             };
 
             // Clear any existing errors before reset
@@ -410,24 +370,25 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
                 </div>
             )}
-            <FormProvider {...form}>
-                <form
-                    action=""
-                    className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
-                    onSubmit={handleSubmit(onSubmit)}
-                >
+            <form
+                action=""
+                className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
+                onSubmit={handleSubmit(onSubmit)}
+            >
 
-                    <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+                <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
 
-                        <div className="flex gap-3 items-center">
-                            <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
-                            {userData?.isOnline !== undefined && <AgencyStatus
-                                defaultOnline={watch('isOnline')}
-                                onChange={handleOnlineChange}
-                            />}
-
-                        </div>
-                        <div className="flex gap-3">
+                    <div className="flex gap-3 items-center">
+                        <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
+                        {userData?.isOnline !== undefined && <AgencyStatus
+                            defaultOnline={watch('isOnline')}
+                            onChange={(val) => {
+                                // update local state or trigger mutation
+                                setValue('isOnline', val)
+                                console.log({ me })
+                                console.log({ isOnline: watch('isOnline') })
+                            }}
+                        />}
 
                             <Button
                                 type="submit"
@@ -612,11 +573,59 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                         <div className="my-6">
 
-                            {/* contacts */}
-                            <Contacts />
+                    <div className="mb-4">
+                        <Label className="ml-0 text-sm font-medium text-[#344054]">
+                            {t("components.table.fields.phoneNumber")}
+                        </Label>
+                        <PhoneInput
+                            value={currentPhoneValue}
+                            onChange={handlePhoneInputChange}
+                            name="phone"
+                            errorMessage={errors?.phone?.message}
+                            placeholder={t("components.table.fields.phoneNumber")}
+                            required
+                            showAllCountries={true}
+                            className="rtl:font-['GOTHAM']"
+                        />
+                        <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            {t("components.form.phone_number_format_help")}
+                        </div>
+                    </div>
+                    {/* Extra Emails */}
+                    <div className="my-6">
+                        <Label className="mb-2 block">Extra Emails</Label>
+                        <div className="space-y-2">
+                            {fields.map((field, index) => (
+                                <div key={field.id} className="flex items-center gap-2">
+                                    <Input
+                                        {...register(`extraEmails.${index}`)}
+                                        placeholder="extra@email.com"
+                                        type="email"
+                                        className="flex-1"
+                                    />
+                                    {fields.length > 1 && (
+                                        <button type="button" onClick={() => remove(index)}>
+                                            <Trash2 size={18} />
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
 
-                            {/* social media */}
-                            <SocialMedia />
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => append('')}
+                                className="flex items-center gap-2"
+                            >
+                                <Plus size={16} /> Add Email
+                            </Button>
+                        </div>
+                    </div>
 
                         </div>
                         <div className="mb-4">

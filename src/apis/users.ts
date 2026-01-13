@@ -110,27 +110,13 @@ export interface IUserSchema {
   nationality?: INationality;
   gender?: "male" | "female" | null;
   birthdate?: string | null;
-  isOnline?: boolean;
-  licenseNumber: string;
-  companyAddress: string;
-  companyCity?: string;
-  companyStreet?: string;
-  extraEmails?: string[];
-  companyZIP?: string;
-
-  /* NEW */
-  contacts?: {
-    type: ExtraUsers.MANAGER|ExtraUsers.EMERGENCY|ExtraUsers.FINANCE;
-    name: string;
-    email: string;
-  }[];
-
-  socialMedia?: {
-    instagram?: string;
-    meta?: string;
-    snapchat?: string;
-    tiktok?: string;
-  };
+  isOnline?:boolean;
+  licenseNumber:string,
+  companyAddress:string,
+  companyCity?:string,
+  companyStreet?:string,
+  extraEmails?:string[],
+  companyZIP?:string,
 }
 
 export interface IAgencySchema extends IUserSchema {
