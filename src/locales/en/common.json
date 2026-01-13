@@ -438,6 +438,7 @@
           "agency_code_label": "Agency Code",
           "agency_information": "Agency Information",
           "email": "Email",
+          "extra_email": "Extra Email",
           "last_name": "Last name",
           "first_name": "First name",
           "whatsapp_number": "WhatsApp Number",

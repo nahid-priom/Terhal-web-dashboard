@@ -22,21 +22,35 @@ import { Camera } from '../icons';
 import AgencyStatus from '../unauth/common/AgencyStatus';
 import Link from 'next/link';
 import { Checkbox } from '../common/checkbox';
+import { ExtraUsers } from '@/apis/users';
 
 interface EditProfileFormProps {
     locale: string;
 }
+export type ContactItem = {
+    type: string;
+    name: string;
+    email: string;
+};
+
+export type SocialMedia = {
+    instagram: string;
+    meta: string;
+    snapchat: string;
+    tiktok: string;
+};
+
 export type EditProfileFormValues = {
     firstName: string;
     lastName: string;
 
-    extraEmails: string[];   // MUST be non-optional
-
+    extraEmails: string[];
     phone: string;
     email: string;
 
     agencyName: string;
     username: string;
+    ibanNumber: string;
 
     role: string;
     status: string;
@@ -55,7 +69,11 @@ export type EditProfileFormValues = {
     companyCity: string;
     companyStreet: string;
     companyZIP: string;
+
+    contacts: ContactItem[] | null;
+    socialMedia: SocialMedia;
 };
+
 
 
 
@@ -82,17 +100,17 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const form = useForm<EditProfileFormValues>({
         resolver: yupResolver(EditAgencySchema(t)) as any,
         defaultValues: {
-            extraEmails: [''],
+            extraEmails: [] as string[],
             role: 'agency',
             status: 'active',
 
-            // add empty defaults for required fields
             firstName: '',
             lastName: '',
             phone: '',
             email: '',
             agencyName: '',
             username: '',
+            ibanNumber: '',
             avatar: '',
             banner: '',
             description: '',
@@ -104,8 +122,21 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             companyCity: '',
             companyStreet: '',
             companyZIP: '',
+
+            contacts: [
+                { type: ExtraUsers.MANAGER, name: "", email: "" },
+                { type: ExtraUsers.FINANCE, name: "", email: "" },
+                { type: ExtraUsers.EMERGENCY, name: "", email: "" }
+            ],
+            socialMedia: {
+                instagram: '',
+                meta: '',
+                snapchat: '',
+                tiktok: '',
+            },
         },
     });
+
 
     const {
         register,
@@ -123,6 +154,8 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             control,
             name: "extraEmails" as unknown as never,
         });
+
+
     /* ---------- INSTANT ONLINE/OFFLINE UPDATE ---------- */
     const handleOnlineChange = (val: boolean) => {
         setValue('isOnline', val);
@@ -148,46 +181,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         );
     };
     /* -----------------------------------------*/
-    useEffect(() => {
-        if (userData && !initialLoadRef.current) {
-            initialLoadRef.current = true;
-
-            const formData = {
-                agencyName: userData?.agencyName || '',
-                username: userData?.agencyName || '',
-                avatar: userData?.avatar?.filePath || '',
-                email: userData?.email || '',
-                description: userData?.description || '',
-                banner: userData?.banner?.filePath || '',
-                phone: userData?.phone || '',
-                password: '',
-                confirmPassword: '',
-                isOnline: userData.isOnline,
-                companyAddress: userData?.companyAddress || "",
-                licenseNumber: userData?.licenseNumber || '',
-                status: userData?.status || '',
-                extraEmails: userData?.extraEmails?.length
-                    ? userData.extraEmails
-                    : [''],
-            };
-
-
-            reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
-
-            setImage(userData?.avatar?.filePath || '');
-            setBannerImage(userData?.banner?.filePath || '');
-            setAvatar(userData?.avatar?.id || '');
-            setBanner(userData?.banner?.id || '');
-
-            if (userData?.phone) {
-                setCurrentPhoneValue(userData.phone);
-            }
-
-            setTimeout(() => {
-                clearErrors();
-            }, 200);
-        }
-    }, [userData, reset, clearErrors]);
 
     const onSubmit = async (data: any) => {
         try {
@@ -215,8 +208,14 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 banner: bannerToSend,
                 firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
                 lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
-                extraEmails: (data.extraEmails || [])
-
+                extraEmails: data.extraEmails || [],
+                contacts: data.contacts || [],
+                socialMedia: data.socialMedia || {
+                    instagram: '',
+                    meta: '',
+                    snapchat: '',
+                    tiktok: '',
+                },
             };
 
             delete updateData.confirmPassword;
@@ -304,6 +303,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
 
             initialLoadRef.current = true;
+            const manager = userData.contacts?.find(c => c.type == 'manager');
+            const finance = userData.contacts?.find(c => c.type == 'finance');
+            const emergency = userData.contacts?.find(c => c.type == 'emergency');
 
             const formData = {
                 agencyName: userData?.agencyName || '',
@@ -320,6 +322,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
                 status: userData?.status || '',
+                contacts:
+                    [{ type: ExtraUsers.MANAGER, name: manager?.name ?? "", email: manager?.email },
+                    { type: ExtraUsers.FINANCE, name: finance?.name ?? "", email: finance?.email ?? "" },
+                    { type: ExtraUsers.EMERGENCY, name: emergency?.name ?? "", email: emergency?.email ?? "" }]
             };
 
             // Clear any existing errors before reset
@@ -578,14 +584,38 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             <Button
                                 type="button"
                                 variant="outline"
-                                onClick={() => append('')}
+                                onClick={() => append('' as any)}
+
                                 className="flex items-center gap-2"
                             >
                                 <Plus size={16} /> Add Email
                             </Button>
                         </div>
                     </div>
+                    {/* Contacts */}
+                    <div className="my-6">
+                        <Label className="mb-2 block">Contacts</Label>
+                        {watch("contacts")?.map((contact, index) => (
+                            <div key={index} className="flex flex-col justify-start items-start gap-3 w-full">
+                                <label >
+                                    {contact?.type}
+                                </label>
+                                <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 w-full">
+                                    <Input
+                                        {...register(`contacts.${index}.name`)}
+                                        placeholder="Name"
+                                    />
+                                    <Input
+                                        {...register(`contacts.${index}.email`)}
+                                        placeholder="Email"
+                                        type="email"
+                                    />
+                                </div>
+                            </div>
+                        ))}
 
+
+                    </div>
                     <div className="mb-4">
                         <textarea
                             {...register('description')}

@@ -439,6 +439,7 @@
           "agency_code_label": "كود الوكالة",
           "agency_information": "معلومات الوكالة",
           "email": "البريد الإلكتروني",
+          "extra_email": "بريدإلكتروني اضافي",
           "last_name": "اللقب",
           "first_name": "الاسم",
           "whatsapp_number": "رقم الواتساب",

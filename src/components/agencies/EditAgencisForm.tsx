@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { FloatingInput } from '@/components/common/floatingInput';
 import { useAgency, useUpdateAgency } from '@/components/hooks/agencies';
 import { toast } from '@/components/hooks/common/use-toast';
@@ -17,7 +17,9 @@ import PhoneInput from '../common/phoneInput';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { Camera } from '../icons';
 import { Input } from '../common/input';
-import { Eye, LucideEyeOff } from 'lucide-react';
+import { Eye, LucideEyeOff, Plus, Trash2 } from 'lucide-react';
+import { ContactItem } from '../profile/EditProfileForm';
+import { ExtraUsers } from '@/apis/users';
 
 interface UpdateAgenciesFormProps {
   agencyId: string;
@@ -94,26 +96,19 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
     register,
     handleSubmit,
     formState: { errors },
-    reset,
+    reset, watch,
     setValue,
     setError,
-    clearErrors,
+    clearErrors, control
   } = useForm({
     resolver: yupResolver(EditAgencySchema(t)),
-    defaultValues: {
-      agencyName: agency?.agencyName,
-      username: agency?.agencyName,
-      avatar: agency?.avatar?.filePath,
-      email: agency?.email,
-      description: agency?.description,
-      banner: agency?.banner?.filePath,
-      phone: agency?.phone,
-      licenseNumber: agency?.licenseNumber,
-      companyAddress: agency?.companyAddress,
-
-    },
   });
   console.log({ errors })
+  const { fields, append, remove } =
+    useFieldArray({
+      control,
+      name: "extraEmails" as unknown as never,
+    });
   useEffect(() => {
     reset({
       agencyName: agency?.agencyName,
@@ -125,7 +120,14 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       phone: agency?.phone,
       licenseNumber: agency?.licenseNumber,
       companyAddress: agency?.companyAddress,
-
+      extraEmails: agency?.extraEmails?.length
+        ? agency.extraEmails
+        : [],
+      contacts: [
+        { type: ExtraUsers.MANAGER, name: agency?.contacts?.find(c => c.type == 'manager')?.name, email: agency?.contacts?.find(c => c.type == 'manager')?.email },
+        { type: ExtraUsers.FINANCE, name: agency?.contacts?.find(c => c.type == 'finance')?.name, email: agency?.contacts?.find(c => c.type == 'finance')?.email },
+        { type: ExtraUsers.EMERGENCY, name: agency?.contacts?.find(c => c.type == 'emergency')?.name, email: agency?.contacts?.find(c => c.type == 'emergency')?.email }
+      ],
     })
     if (agency && !initialLoadRef.current) {
       initialLoadRef.current = true;
@@ -391,7 +393,60 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
               {t("components.form.phone_number_format_help")}
             </div>
           </div>
+          {/* Extra Emails */}
+          <div className="my-6">
+            <Label className="mb-2 block">Extra Emails</Label>
+            <div className="space-y-2">
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex items-center gap-2">
+                  <Input
+                    {...register(`extraEmails.${index}`)}
+                    placeholder="extra@email.com"
+                    type="email"
+                    className="flex-1"
+                  />
+                  {fields.length > 1 && (
+                    <button type="button" onClick={() => remove(index)}>
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+              ))}
 
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => append('')}
+                className="flex items-center gap-2"
+              >
+                <Plus size={16} /> Add Email
+              </Button>
+            </div>
+          </div>
+          {/* Contacts */}
+          <div className="my-6">
+            <Label className="mb-2 block">Contacts</Label>
+            {watch("contacts")?.map((contact: any, index) => (
+              <div key={index} className="flex flex-col justify-start items-start gap-3 w-full">
+                <label >
+                  {contact?.type}
+                </label>
+                <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 w-full">
+                  <Input
+                    {...register(`contacts.${index}.name`)}
+                    placeholder="Name"
+                  />
+                  <Input
+                    {...register(`contacts.${index}.email`)}
+                    placeholder="Email"
+                    type="email"
+                  />
+                </div>
+              </div>
+            ))}
+
+
+          </div>
           <div className="mb-4">
             <textarea
               {...register('description')}

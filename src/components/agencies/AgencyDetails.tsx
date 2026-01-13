@@ -161,6 +161,13 @@ export default function AgencyDetails({
                 title={t("components.table.fields.email")}
                 message={agency?.email ?? ""}
               />
+              {/* extra emails */}
+              {(agency?.extraEmails?.length || 0) > 0 &&
+                agency?.extraEmails?.map((mail, ind) => <AgencyInfoCard
+                  title={t("components.table.fields.extra_email") + ` ${ind + 1}`}
+                  message={mail ?? ""}
+                />)
+              }
               <AgencyInfoCard
                 title={t("components.table.fields.phoneNumber")}
                 message={agency?.phone ?? ""}

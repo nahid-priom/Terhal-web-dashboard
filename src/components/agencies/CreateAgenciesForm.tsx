@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import React, { useState, useCallback, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 
 import { FloatingInput } from "@/components/common/floatingInput";
 import { useCreateAgency } from "@/components/hooks/agencies";
@@ -16,6 +16,9 @@ import { Button } from "../common/button";
 import { Label } from "../common/label";
 import { Camera, Eye, EyeOff } from "../icons";
 import PhoneInput from "../common/phoneInput";
+import { EditProfileFormValues } from "../profile/EditProfileForm";
+import { Input } from "../common/input";
+import { Plus, Trash2 } from "lucide-react";
 
 interface CreateAgenciesFormProps {
   locale: string;
@@ -74,13 +77,24 @@ export default function CreateAgenciesForm({
     register,
     handleSubmit,
     formState: { errors },
-    setValue,
+    setValue, control,
     watch,
-  } = useForm({
-    resolver: yupResolver(CreateAgencySchema(t)),
+  } = useForm<EditProfileFormValues>({
+    resolver: yupResolver(CreateAgencySchema(t)) as any,
+    defaultValues: {
+      contacts: [
+        { type: "Manager", name: "", email: "" },
+        { type: "Finance", name: "", email: "" },
+        { type: "Emergency", name: "", email: "" }
+      ],
+    },
     mode: "onSubmit", // Only validate on submit
   });
-
+  const { fields, append, remove } =
+    useFieldArray<EditProfileFormValues>({
+      control,
+      name: "extraEmails" as unknown as never,
+    });
   // Track phone validity separately from the form
   const [isPhoneValid, setIsPhoneValid] = useState(false);
   // Use ref to prevent circular updates
@@ -283,6 +297,60 @@ export default function CreateAgenciesForm({
                 setValue("ibanNumber", valueWithoutSpaces, { shouldValidate: true });
               }}
             />
+          </div>
+          {/* Extra Emails */}
+          <div className="my-6">
+            <Label className="mb-2 block">Extra Emails</Label>
+            <div className="space-y-2">
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex items-center gap-2">
+                  <Input
+                    {...register(`extraEmails.${index}`)}
+                    placeholder="extra@email.com"
+                    type="email"
+                    className="flex-1"
+                  />
+                  {fields.length > 1 && (
+                    <button type="button" onClick={() => remove(index)}>
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+              ))}
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => append('' as any)}
+                className="flex items-center gap-2"
+              >
+                <Plus size={16} /> Add Email
+              </Button>
+            </div>
+          </div>
+          {/* Contacts */}
+          <div className="my-6">
+            <Label className="mb-2 block">Contacts</Label>
+            {watch("contacts")?.map((contact, index) => (
+              <div key={index} className="flex flex-col justify-start items-start gap-3 w-full">
+                <label >
+                  {contact?.type}
+                </label>
+                <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 w-full">
+                  <Input
+                    {...register(`contacts.${index}.name`)}
+                    placeholder="Name"
+                  />
+                  <Input
+                    {...register(`contacts.${index}.email`)}
+                    placeholder="Email"
+                    type="email"
+                  />
+                </div>
+              </div>
+            ))}
+
+
           </div>
 
           <div className="mb-4">
