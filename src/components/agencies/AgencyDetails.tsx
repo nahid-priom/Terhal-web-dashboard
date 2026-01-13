@@ -178,20 +178,20 @@ export default function AgencyDetails({
                   <React.Fragment key={index}>
                     {contact?.name && (
                       <AgencyInfoCard
-                        title={`${t("components.table.fields.contact_name")} ${index + 1}`}
+                        title={`${contact?.type}`}
                         message={contact.name}
                       />
                     )}
 
                     {contact?.email && (
                       <AgencyInfoCard
-                        title={`${t("components.table.fields.contact_email")} ${index + 1}`}
+                        title={`${t("components.table.fields.contact_email")}`}
                         message={contact.email}
                       />
                     )}
                     {contact?.phone && (
                       <AgencyInfoCard
-                        title={`${t("components.table.fields.contact_phone")} ${index + 1}`}
+                        title={`${t("components.table.fields.contact_phone")}`}
                         message={contact.phone}
                       />
                     )}
