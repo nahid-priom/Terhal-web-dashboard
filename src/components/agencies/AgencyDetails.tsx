@@ -152,7 +152,7 @@ export default function AgencyDetails({
               {t("components.table.fields.agency_information")}
             </p>
             <hr className="w-full bg-[#F2F4F7]" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <AgencyInfoCard
                 title={t("components.table.fields.agency_name")}
                 message={agency?.agencyName ?? ""}
@@ -172,6 +172,59 @@ export default function AgencyDetails({
                 title={t("components.table.fields.phoneNumber")}
                 message={agency?.phone ?? ""}
               />
+              {/* ===================== */}
+              {/* AGENCY CONTACTS */}
+              {/* ===================== */}
+              {(agency?.contacts?.length || 0) > 0 &&
+                agency?.contacts?.map((contact, index) => (
+                  <React.Fragment key={index}>
+                    {contact?.name && (
+                      <AgencyInfoCard
+                        title={`${t("components.table.fields.contact_name")} ${index + 1}`}
+                        message={contact.name}
+                      />
+                    )}
+
+                    {contact?.email && (
+                      <AgencyInfoCard
+                        title={`${t("components.table.fields.contact_email")} ${index + 1}`}
+                        message={contact.email}
+                      />
+                    )}
+                  </React.Fragment>
+                ))}
+
+              {/* ===================== */}
+              {/* SOCIAL MEDIA */}
+              {/* ===================== */}
+              {agency?.socialMedia?.instagram && (
+                <AgencyInfoCard
+                  title={t("components.table.fields.instagram")}
+                  message={agency.socialMedia.instagram}
+                />
+              )}
+
+              {agency?.socialMedia?.meta && (
+                <AgencyInfoCard
+                  title={t("components.table.fields.meta")}
+                  message={agency.socialMedia.meta}
+                />
+              )}
+
+              {agency?.socialMedia?.snapchat && (
+                <AgencyInfoCard
+                  title={t("components.table.fields.snapchat")}
+                  message={agency.socialMedia.snapchat}
+                />
+              )}
+
+              {agency?.socialMedia?.tiktok && (
+                <AgencyInfoCard
+                  title={t("components.table.fields.tiktok")}
+                  message={agency.socialMedia.tiktok}
+                />
+              )}
+
               <AgencyInfoCard
                 title={t("components.table.fields.description")}
                 message={agency?.description ?? ""}
