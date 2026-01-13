@@ -202,7 +202,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
           c &&
           c.name?.trim() &&
           c.email?.trim() &&
-          (c.phone?.trim()?.length ?? 0) > 3
+          (c.phone?.trim()?.length ?? 0) > 5
       );
 
     const _data = {
