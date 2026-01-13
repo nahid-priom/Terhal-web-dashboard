@@ -201,7 +201,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         (c: any) =>
           c &&
           c.name?.trim() &&
-          c.email?.trim()
+          c.email?.trim() &&
+          (c.phone?.trim()?.length ?? 0) > 3
       );
 
     const _data = {
