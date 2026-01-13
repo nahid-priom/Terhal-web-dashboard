@@ -83,6 +83,11 @@ export interface INationality {
   createdAt: string;
   updatedAt: string;
 }
+export enum ExtraUsers {
+  MANAGER="manager",
+  FINANCE="finance",
+  EMERGENCY="emergency",
+}
 
 export interface IUserSchema {
   id: string;
@@ -96,22 +101,36 @@ export interface IUserSchema {
   status: 'active' | 'deactivated';
   avatar: any;
   banner: any;
-  preferredLang?:string;
+  preferredLang?: string;
   description: string;
   createdAt: string;
   whatsappPhone: string;
   phone: string;
   latestSubscriptionStatus: string;
   nationality?: INationality;
-  gender?:"male"|"female"|null;
+  gender?: "male" | "female" | null;
   birthdate?: string | null;
-  isOnline?:boolean;
-  licenseNumber:string,
-  companyAddress:string,
-  companyCity?:string,
-  companyStreet?:string,
-  extraEmails?:string[],
-  companyZIP?:string,
+  isOnline?: boolean;
+  licenseNumber: string;
+  companyAddress: string;
+  companyCity?: string;
+  companyStreet?: string;
+  extraEmails?: string[];
+  companyZIP?: string;
+
+  /* NEW */
+  contacts?: {
+    type: ExtraUsers.MANAGER|ExtraUsers.EMERGENCY|ExtraUsers.FINANCE;
+    name: string;
+    email: string;
+  }[];
+
+  socialMedia?: {
+    instagram?: string;
+    meta?: string;
+    snapchat?: string;
+    tiktok?: string;
+  };
 }
 
 export interface IAgencySchema extends IUserSchema {

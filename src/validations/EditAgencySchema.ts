@@ -59,8 +59,10 @@ const EditAgencySchema = (v: (key: any) => any) =>
   Yup.object().shape({
     firstName: Yup.string().optional(),
     lastName: Yup.string().optional(),
-    extraEmails:Yup.array(Yup.string().email(v('validationMessages.invalidEmailFormat'))),
-    phone: createPhoneValidationSchema(v, 'IR'), // Using Iran as default country code
+
+    extraEmails: Yup.array(Yup.string().email(v('validationMessages.invalidEmailFormat'))),
+
+    phone: createPhoneValidationSchema(v, 'IR'),
 
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
@@ -82,14 +84,10 @@ const EditAgencySchema = (v: (key: any) => any) =>
 
     password: Yup.string()
       .optional()
-      .test(
-        'password-length',
-        v('validationMessages.passwordIsTooShort'),
-        function (value) {
-          if (!value || value.length === 0) return true; // optional
-          return value.length >= 8; // must be at least 8 chars if provided
-        }
-      ),
+      .test('password-length', v('validationMessages.passwordIsTooShort'), value => {
+        if (!value) return true;
+        return value.length >= 8;
+      }),
 
     confirmPassword: Yup.string()
       .optional()
@@ -97,27 +95,45 @@ const EditAgencySchema = (v: (key: any) => any) =>
 
     isOnline: Yup.boolean().default(false),
 
-    // Newly added fields
-    // verificationStatus: Yup.string()
-    // .default("verified")
-    //   .oneOf(['pending', 'verified', 'rejected'], v('validationMessages.invalidVerificationStatus')),
-    //   // .required(v('validationMessages.verificationStatusIsRequired')),
-
     licenseNumber: Yup.string()
-      .matches(/^[A-Za-z0-9-]{3,30}$/, v('validationMessages.invalidLicenseNumber')).optional(),
+      .matches(/^[A-Za-z0-9-]{3,30}$/, v('validationMessages.invalidLicenseNumber'))
+      .optional(),
 
     companyAddress: Yup.string()
-      .max(200, v('validationMessages.companyAddressTooLong')).optional(),
+      .max(200, v('validationMessages.companyAddressTooLong'))
+      .optional(),
 
     companyCity: Yup.string()
-      .max(100, v('validationMessages.companyCityTooLong')).optional(),
+      .max(100, v('validationMessages.companyCityTooLong'))
+      .optional(),
 
     companyStreet: Yup.string()
-      .max(100, v('validationMessages.companyStreetTooLong')).optional(),
+      .max(100, v('validationMessages.companyStreetTooLong'))
+      .optional(),
 
     companyZIP: Yup.string()
-      .matches(/^\d{4,10}$/, v('validationMessages.invalidZIPCode')).optional(),
+      .matches(/^\d{4,10}$/, v('validationMessages.invalidZIPCode'))
+      .optional(),
 
+   /* NEW */
+    contacts: Yup.array()
+      .of(
+        Yup.object({
+          type: Yup.string().optional(),
+          name: Yup.string().optional(),
+          email: Yup.string().email(v('validationMessages.invalidEmailFormat')).optional(),
+        }).optional()
+      )
+      .optional()
+      .nullable(),
+
+
+    socialMedia: Yup.object({
+      instagram: Yup.string().url(v('validationMessages.invalidUrl')).optional(),
+      meta: Yup.string().url(v('validationMessages.invalidUrl')).optional(),
+      snapchat: Yup.string().optional(),
+      tiktok: Yup.string().optional(),
+    }).optional(),
   });
 
 export default EditAgencySchema;

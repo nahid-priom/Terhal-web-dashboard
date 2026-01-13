@@ -340,6 +340,12 @@
       },
       "table": {
         "fields": {
+          "contact_name": "Contact Name",
+          "contact_email": "Contact Email",
+          "instagram": "Instagram",
+          "meta": "Meta",
+          "snapchat": "Snapchat",
+          "tiktok": "TikTok",
           "expired_date":"Expired Date",
           "companyAddress": "Company Address",
           "companyCity": "Company City",
@@ -438,6 +444,7 @@
           "agency_code_label": "Agency Code",
           "agency_information": "Agency Information",
           "email": "Email",
+          "extra_email": "Extra Email",
           "last_name": "Last name",
           "first_name": "First name",
           "whatsapp_number": "WhatsApp Number",
@@ -827,6 +834,7 @@
       "success":"Password has been reset successfully. You can now log in with your new password."
     },
     "validationMessages": {
+      "invalidUrl":"Invalid URL",
     "iban_required":"IBAN is required",
     "no_spaces_allowed":"No spaces are allowed",
     "invalidVerificationStatus": "Invalid verification status",
