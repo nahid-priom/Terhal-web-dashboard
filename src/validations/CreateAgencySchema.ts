@@ -13,7 +13,7 @@ const CreateAgencySchema = (v: (key: any) => any) =>
   
     agencyName: Yup.string().required(v('validationMessages.agencyNameIsRequired')),
     role: Yup.string().default('agency'),
-    status: Yup.string().default('active'),
+    status: Yup.string().optional(),
     avatar: Yup.string().optional(),
     description: Yup.string().optional(),
     banner: Yup.string().optional(),
