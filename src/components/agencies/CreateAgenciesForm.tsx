@@ -188,7 +188,7 @@ export default function CreateAgenciesForm({
           c &&
           c.name?.trim() &&
           c.email?.trim() &&
-          (c.phone?.trim()?.length ?? 0) > 3
+          (c.phone?.trim()?.length ?? 0) > 5
       );
 
     const dataToSend = {
