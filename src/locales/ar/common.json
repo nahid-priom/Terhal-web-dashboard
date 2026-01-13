@@ -340,6 +340,7 @@
       "table": {
         "fields": {
           "contact_name": "اسم جهة الاتصال",
+          "contact_phone": "رقم الهاتف الخاص بجهة الاتصال",
           "contact_email": "البريد الإلكتروني لجهة الاتصال",
 
           "instagram": "إنستجرام",
