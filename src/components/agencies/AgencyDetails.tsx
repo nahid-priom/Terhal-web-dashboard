@@ -104,7 +104,7 @@ export default function AgencyDetails({
                   </Button>
                 </Link>
 
-                <Button variant="outline">
+                {/* <Button variant="outline">
                   <Switch
                     checked={localAgencyStatus === "active"}
                     onCheckedChange={handleUpdateStatus}
@@ -113,7 +113,7 @@ export default function AgencyDetails({
                   {localAgencyStatus === "active"
                     ? t("common.buttons.active")
                     : t("common.buttons.deactive")}
-                </Button>
+                </Button> */}
               </>
             )}
           </div>

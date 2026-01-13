@@ -121,7 +121,31 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             control,
             name: "extraEmails" as unknown as never,
         });
+    /* ---------- INSTANT ONLINE/OFFLINE UPDATE ---------- */
+    const handleOnlineChange = (val: boolean) => {
+        setValue('isOnline', val);
 
+        if (!me?.id) return;
+
+        updateProfileMutation.mutate(
+            {
+                id: me.id,
+                data: { isOnline: val },
+            },
+            {
+                onError: () => {
+                    toast({
+                        variant: 'error',
+                        description: 'Failed to update online status.',
+                    });
+                },
+                onSuccess: async () => {
+                    await Promise.all([refetchMe(), refetchAgency()]);
+                },
+            }
+        );
+    };
+    /* -----------------------------------------*/
     useEffect(() => {
         if (userData && !initialLoadRef.current) {
             initialLoadRef.current = true;
@@ -374,12 +398,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
                         {userData?.isOnline !== undefined && <AgencyStatus
                             defaultOnline={watch('isOnline')}
-                            onChange={(val) => {
-                                // update local state or trigger mutation
-                                setValue('isOnline', val)
-                                console.log({ me })
-                                console.log({ isOnline: watch('isOnline') })
-                            }}
+                            onChange={handleOnlineChange}
                         />}
 
                     </div>
