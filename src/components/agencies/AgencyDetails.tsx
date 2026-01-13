@@ -172,9 +172,7 @@ export default function AgencyDetails({
                 title={t("components.table.fields.phoneNumber")}
                 message={agency?.phone ?? ""}
               />
-              {/* ===================== */}
               {/* AGENCY CONTACTS */}
-              {/* ===================== */}
               {(agency?.contacts?.length || 0) > 0 &&
                 agency?.contacts?.map((contact, index) => (
                   <React.Fragment key={index}>
@@ -194,9 +192,7 @@ export default function AgencyDetails({
                   </React.Fragment>
                 ))}
 
-              {/* ===================== */}
               {/* SOCIAL MEDIA */}
-              {/* ===================== */}
               {agency?.socialMedia?.instagram && (
                 <AgencyInfoCard
                   title={t("components.table.fields.instagram")}
