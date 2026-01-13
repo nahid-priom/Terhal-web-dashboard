@@ -372,7 +372,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                     <div className="flex gap-3 items-center">
                         <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
-                        <AgencyStatus
+                        {userData?.isOnline !== undefined && <AgencyStatus
                             defaultOnline={watch('isOnline')}
                             onChange={(val) => {
                                 // update local state or trigger mutation
@@ -380,7 +380,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 console.log({ me })
                                 console.log({ isOnline: watch('isOnline') })
                             }}
-                        />
+                        />}
 
                     </div>
                     <div className="flex gap-3">
