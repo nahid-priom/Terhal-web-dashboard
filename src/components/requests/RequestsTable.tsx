@@ -558,7 +558,11 @@ export default function RequestsTable({ locale }: { locale: string }) {
         </div>
         <div className="flex w-full flex-col xl:flex-row items-center gap-2 justify-between">
           {hasInitialData && (
-            <form action="" className="w-full min-w-[200px] lg:w-1/3">
+            <form
+              action=""
+              className="w-full min-w-[200px] lg:w-1/3"
+              onSubmit={(e) => e.preventDefault()}
+            >
               <Input
                 name="search"
                 placeholder={t("common.buttons.search")}
@@ -569,6 +573,7 @@ export default function RequestsTable({ locale }: { locale: string }) {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </form>
+
           )}
 
 
