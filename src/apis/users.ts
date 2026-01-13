@@ -123,6 +123,7 @@ export interface IUserSchema {
     type: ExtraUsers.MANAGER|ExtraUsers.EMERGENCY|ExtraUsers.FINANCE;
     name: string;
     email: string;
+    phone?: string;
   }[];
 
   socialMedia?: {

@@ -341,6 +341,7 @@
       "table": {
         "fields": {
           "contact_name": "Contact Name",
+          "contact_phone": "Contact Phone",
           "contact_email": "Contact Email",
           "instagram": "Instagram",
           "meta": "Meta",

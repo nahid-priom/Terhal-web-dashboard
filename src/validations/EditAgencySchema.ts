@@ -121,7 +121,8 @@ const EditAgencySchema = (v: (key: any) => any) =>
         Yup.object({
           type: Yup.string().optional(),
           name: Yup.string().optional(),
-          email: Yup.string().email(v('validationMessages.invalidEmailFormat')).optional(),
+          email: Yup.string().email(v('validationMessages.invalidEmailFormat')).required(),
+          phone: Yup.string().required() 
         }).optional()
       )
       .optional()

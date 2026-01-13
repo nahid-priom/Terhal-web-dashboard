@@ -41,7 +41,7 @@ export default function CreateAgenciesForm({
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const t = useTranslations("translations");
-  const { uploadSingle } = useFileUpload();
+  const { uploadSingle, uploadAgencyBanner } = useFileUpload();
 
   const MAX_FILE_SIZE_MB = 5;
 
@@ -74,14 +74,66 @@ export default function CreateAgenciesForm({
       }
     }
   };
+  const uploadBanner = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setImageCallback: (imageUrl: string) => void,
+    setPathCallback: (path: string) => void,
+  ) => {
+    if (!e.target.files?.[0]) return;
+
+    const file = e.target.files[0];
+    const fileSizeMB = file.size / (1024 * 1024);
+
+    if (fileSizeMB > MAX_FILE_SIZE_MB) {
+      toast({
+        variant: "error",
+        description: "File size exceeds 5MB. Please upload a smaller file.",
+      });
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Set local preview first
+      const previewUrl = URL.createObjectURL(file);
+      setImageCallback(previewUrl);
+
+      console.log('Uploading agency banner...');
+      const uploadResp = await uploadAgencyBanner(formData); // use the new banner upload function
+      console.log('Upload response:', uploadResp);
+
+      if (uploadResp?.id) {
+        console.log('Setting path callback with ID:', uploadResp.id);
+        setPathCallback(uploadResp.id);
+      } else {
+        console.error('Upload response missing ID');
+        toast({
+          variant: "error",
+          description: "Failed to get uploaded file ID.",
+        });
+      }
+    } catch (error) {
+      console.error('Error uploading banner:', error);
+      toast({
+        variant: "error",
+        description: "Failed to upload banner.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const methods = useForm<EditProfileFormValues>({
     resolver: yupResolver(CreateAgencySchema(t)) as any,
     defaultValues: {
       contacts: [
-        { type: "Manager", name: "", email: "" },
-        { type: "Finance", name: "", email: "" },
-        { type: "Emergency", name: "", email: "" }
+        { type: "Manager", name: "", email: "", phone: '' },
+        { type: "Finance", name: "", email: "", phone: '' },
+        { type: "Emergency", name: "", email: "", phone: '' }
       ],
     },
     mode: "onSubmit", // Only validate on submit
@@ -223,13 +275,13 @@ export default function CreateAgenciesForm({
             </div>
 
             {/* Banner Upload */}
-            <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-200">
+            <div className="relative mb-6 h-[200px] w-[800px] rounded-lg border border-[#E7E7E7] bg-gray-200">
               {bannerImage ? (
                 <Image
                   src={bannerImage}
                   alt="banner upload"
                   layout="fill"
-                  objectFit="cover"
+                  objectFit="fill"
                   className="rounded-lg"
                 />
               ) : (
@@ -238,7 +290,7 @@ export default function CreateAgenciesForm({
                 </div>
               )}
               <input
-                onChange={(e) => uploadFile(e, setBannerImage, setBanner)}
+                onChange={(e) => uploadBanner(e, setBannerImage, setBanner)}
                 type="file"
                 name="file-upload-banner"
                 hidden

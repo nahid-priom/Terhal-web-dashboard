@@ -126,19 +126,19 @@ export default function AgencyDetails({
               alt="Agency Avatar"
               width={100}
               height={100}
-              className="size-full rounded-full object-cover"
+              className="size-full rounded-full object-fill"
               unoptimized
               priority
             />
           </div>
-          <div className="relative  h-[200px] w-full rounded-xl border border-gray-200 bg-gray-200">
+          <div className="relative  h-[200px] w-[800px] rounded-xl border border-gray-200 bg-gray-200">
             {agency?.banner ? (
               <Image
                 src={agency.banner.filePath || "/images/no-image-placeholder.jpg"}
                 alt="Banner upload"
                 layout="fill"
-                objectFit="cover"
-                className="w-full rounded-lg object-cover"
+                objectFit="fill"
+                className="w-full rounded-lg"
                 unoptimized
                 priority
               />
@@ -187,6 +187,12 @@ export default function AgencyDetails({
                       <AgencyInfoCard
                         title={`${t("components.table.fields.contact_email")} ${index + 1}`}
                         message={contact.email}
+                      />
+                    )}
+                    {contact?.phone && (
+                      <AgencyInfoCard
+                        title={`${t("components.table.fields.contact_phone")} ${index + 1}`}
+                        message={contact.phone}
                       />
                     )}
                   </React.Fragment>

@@ -29,7 +29,8 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   placeholder = 'Phone Number',
   defaultCountry = 'KW',
   required = false,
-  showAllCountries = true
+  showAllCountries = true,
+  className
 }) => {
   const [selectedCountry, setSelectedCountry] = useState(defaultCountry);
   const [subscriber, setSubscriber] = useState(''); // everything *after* "+XX "
