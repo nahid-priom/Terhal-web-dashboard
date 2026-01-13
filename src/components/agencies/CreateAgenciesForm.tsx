@@ -83,7 +83,6 @@ export default function CreateAgenciesForm({
 
   // Track phone validity separately from the form
   const [isPhoneValid, setIsPhoneValid] = useState(false);
-  console.log(isPhoneValid)
   // Use ref to prevent circular updates
   const phoneUpdateRef = useRef(false);
   // Get current phone value from form
@@ -108,7 +107,6 @@ export default function CreateAgenciesForm({
 
   const onSubmit = async (formValues: any) => {
     setIsSubmitting(true);
-
     const dataToSend = {
       ...formValues,
       avatar,
