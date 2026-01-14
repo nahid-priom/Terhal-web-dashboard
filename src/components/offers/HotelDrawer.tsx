@@ -562,6 +562,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                                             setSearchModeOpen(prev => !prev)
                                         }}
+                                        onBlur={() => {
+                                            setSearchModeOpen(false)
+                                        }}
                                     >
                                         <span className="text-gray-700 text-sm">
                                             {searchMode === "name"
@@ -570,11 +573,20 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                     ? t("components.table.fields.search_by_rating")
                                                     : t("components.table.fields.search")}
                                         </span>
-                                        <span className="text-gray-500 text-xs">▼</span>
+                                        <span className="text-gray-500 text-xs">
+                                            <ChevronDown />
+                                        </span>
                                     </div>
 
                                     {searchModeOpen && (
-                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-20">
+                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-50"
+                                            onWheel={() => {
+                                                setSearchModeOpen(false)
+                                            }}
+                                            onBlur={() => {
+                                                setSearchModeOpen(false)
+                                            }}
+                                        >
                                             <div
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
@@ -694,7 +706,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>
 
-                                    <div className="relative mt-8">
+                                    <div className="relative mt-1">
                                         <Input
                                             type="text"
                                             containerClassName={'w-[93%]'}
