@@ -259,6 +259,8 @@ export default function AgencyDetails({
           </SectionCard>
         )}
 
+        {/* SUBSCRIPTIONS */}
+        <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
 
 
 
