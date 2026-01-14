@@ -680,63 +680,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             </div>
                         </div>
 
-                        <div className="my-6">
+                        <Contacts />
+                        <SocialMedia />
 
-                            <div className="mb-4">
-                                <Label className="ml-0 text-sm font-medium text-[#344054]">
-                                    {t("components.table.fields.phoneNumber")}
-                                </Label>
-                                <PhoneInput
-                                    value={currentPhoneValue}
-                                    onChange={handlePhoneInputChange}
-                                    name="phone"
-                                    errorMessage={errors?.phone?.message}
-                                    placeholder={t("components.table.fields.phoneNumber")}
-                                    required
-                                    showAllCountries={true}
-                                    className="rtl:font-['GOTHAM']"
-                                />
-                                <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                                    </svg>
-                                    {t("components.form.phone_number_format_help")}
-                                </div>
-                            </div>
-                            {/* Extra Emails */}
-                            <div className="my-6">
-                                <Label className="mb-2 block">Extra Emails</Label>
-                                <div className="space-y-2">
-                                    {fields.map((field, index) => (
-                                        <div key={field.id} className="flex items-center gap-2">
-                                            <Input
-                                                {...register(`extraEmails.${index}`)}
-                                                placeholder="extra@email.com"
-                                                type="email"
-                                                className="flex-1"
-                                            />
-                                            {fields.length > 1 && (
-                                                <button type="button" onClick={() => remove(index)}>
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            )}
-                                        </div>
-                                    ))}
 
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => append('' as any)}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <Plus size={16} /> Add Email
-                                    </Button>
-                                </div>
-                            </div>
-
-                        </div>
                         <div className="mb-4">
                             <textarea
                                 {...register('description')}
