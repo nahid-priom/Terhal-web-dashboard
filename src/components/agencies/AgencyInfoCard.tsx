@@ -27,7 +27,9 @@ export default function AgencyInfoCard({
     <div className="min-w-[100px] 2xl:min-w-[300px] border border-solid border-[#D0D5DD] p-3 flex rounded-[10px] w-full items-center justify-between px-2">
       <div>
         <p className="mb-2 text-[14px] font-[400] text-[#51525C] break-words whitespace-normal capitalize">{title}</p>
-        <p className={`text-[16px] font-medium text-[#667085] break-words whitespace-normal rtl:font-english-medium ${dir} `}>{message}</p>
+        <p className={`text-[16px] font-medium text-[#667085] break-words whitespace-normal rtl:font-english-medium ${dir} `}
+          dir={dir}
+        >{message}</p>
 
       </div>
       <button

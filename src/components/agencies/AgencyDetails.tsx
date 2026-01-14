@@ -166,6 +166,7 @@ export default function AgencyDetails({
             <AgencyInfoCard
               title={t("components.table.fields.phoneNumber")}
               message={agency?.phone ?? ""}
+              dir="ltr"
             />
             <AgencyInfoCard
               title={t("components.table.fields.description")}
