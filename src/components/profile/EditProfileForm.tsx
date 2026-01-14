@@ -229,7 +229,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 (data.contacts || []).filter(
                     (c: any) =>
                         c &&
-                        c.type.trim() &&
                         c.name?.trim() &&
                         c.email?.trim() &&
                         (c.phone?.trim()?.length ?? 0) > 5
