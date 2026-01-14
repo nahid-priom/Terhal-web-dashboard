@@ -47,13 +47,13 @@ export type EditProfileFormValues = {
     firstName: string;
     lastName: string;
 
-    extraEmails: string[];
+    extraEmails: string[];   // MUST be non-optional
+
     phone: string;
     email: string;
 
     agencyName: string;
     username: string;
-    ibanNumber: string;
 
     role: string;
     status: string;
@@ -68,15 +68,19 @@ export type EditProfileFormValues = {
     isOnline: boolean;
 
     licenseNumber: string;
+    ibanNumber: string;
     companyAddress: string;
     companyCity: string;
     companyStreet: string;
     companyZIP: string;
-
-    contacts: ContactItem[] | null;
-    socialMedia: SocialMedia;
+    contacts: { type: string, name: string, email: string, phone: string }[];
+    socialMedia: {
+        instagram: string,
+        meta: string,
+        snapchat: string,
+        tiktok: string,
+    },
 };
-
 
 
 
@@ -103,17 +107,17 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const form = useForm<EditProfileFormValues>({
         resolver: yupResolver(EditAgencySchema(t)) as any,
         defaultValues: {
-            extraEmails: [] as string[],
+            extraEmails: [''],
             role: 'agency',
             status: 'active',
 
+            // add empty defaults for required fields
             firstName: '',
             lastName: '',
             phone: '',
             email: '',
             agencyName: '',
             username: '',
-            ibanNumber: '',
             avatar: '',
             banner: '',
             description: '',
@@ -140,7 +144,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
         },
     });
 
-
     const {
         register,
         handleSubmit,
@@ -158,32 +161,46 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             name: "extraEmails" as unknown as never,
         });
 
+    useEffect(() => {
+        if (userData && !initialLoadRef.current) {
+            initialLoadRef.current = true;
 
-    /* ---------- INSTANT ONLINE/OFFLINE UPDATE ---------- */
-    const handleOnlineChange = (val: boolean) => {
-        setValue('isOnline', val);
+            const formData = {
+                agencyName: userData?.agencyName || '',
+                username: userData?.agencyName || '',
+                avatar: userData?.avatar?.filePath || '',
+                email: userData?.email || '',
+                description: userData?.description || '',
+                banner: userData?.banner?.filePath || '',
+                phone: userData?.phone || '',
+                password: '',
+                confirmPassword: '',
+                isOnline: userData.isOnline,
+                companyAddress: userData?.companyAddress || "",
+                licenseNumber: userData?.licenseNumber || '',
+                status: userData?.status || '',
+                extraEmails: userData?.extraEmails?.length
+                    ? userData.extraEmails
+                    : [''],
+            };
 
-        if (!me?.id) return;
 
-        updateProfileMutation.mutate(
-            {
-                id: me.id,
-                data: { isOnline: val },
-            },
-            {
-                onError: () => {
-                    toast({
-                        variant: 'error',
-                        description: 'Failed to update online status.',
-                    });
-                },
-                onSuccess: async () => {
-                    await Promise.all([refetchMe(), refetchAgency()]);
-                },
+            reset(formData, { keepErrors: false, keepDirty: false, keepTouched: false });
+
+            setImage(userData?.avatar?.filePath || '');
+            setBannerImage(userData?.banner?.filePath || '');
+            setAvatar(userData?.avatar?.id || '');
+            setBanner(userData?.banner?.id || '');
+
+            if (userData?.phone) {
+                setCurrentPhoneValue(userData.phone);
             }
-        );
-    };
-    /* -----------------------------------------*/
+
+            setTimeout(() => {
+                clearErrors();
+            }, 200);
+        }
+    }, [userData, reset, clearErrors]);
 
     const onSubmit = async (data: any) => {
         try {
@@ -214,20 +231,14 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
             const updateData = {
                 ...data,
-                contacts: filteredContacts,
                 agencyName: data.agencyName?.trim(),
                 username: data.agencyName?.trim(),
                 avatar: avatarToSend,
                 banner: bannerToSend,
                 firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
                 lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
-                extraEmails: data.extraEmails || [],
-                socialMedia: data.socialMedia || {
-                    instagram: '',
-                    meta: '',
-                    snapchat: '',
-                    tiktok: '',
-                },
+                extraEmails: (data.extraEmails || [])
+
             };
 
             delete updateData.confirmPassword;
@@ -480,11 +491,13 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
                             {userData?.isOnline !== undefined && <AgencyStatus
                                 defaultOnline={watch('isOnline')}
-                                onChange={handleOnlineChange}
+                                onChange={(val) => {
+                                    // update local state or trigger mutation
+                                    setValue('isOnline', val)
+                                    console.log({ me })
+                                    console.log({ isOnline: watch('isOnline') })
+                                }}
                             />}
-
-                        </div>
-                        <div className="flex gap-3">
 
                             <Button
                                 type="submit"
@@ -667,15 +680,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             </div>
                         </div>
 
-                        <div className="my-6">
+                        <Contacts />
+                        <SocialMedia />
 
-                            {/* contacts */}
-                            <Contacts />
 
-                            {/* social media */}
-                            <SocialMedia />
-
-                        </div>
                         <div className="mb-4">
                             <textarea
                                 {...register('description')}
@@ -741,18 +749,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
 
 
-                    {/* Verification Status */}
-                    {/* <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Verification Status</Label>
-                    <select
-                        {...register("verificationStatus")}
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#7CB500]"
-                    >
-                        <option value="pending">Pending</option>
-                        <option value="verified">Verified</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
-                </div> */}
 
                     {/* Liancense Number */}
                     <div className="flex w-full flex-col items-start gap-[4px]">

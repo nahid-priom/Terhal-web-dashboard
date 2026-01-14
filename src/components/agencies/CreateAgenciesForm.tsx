@@ -21,6 +21,7 @@ import { Input } from "../common/input";
 import { Plus, Trash2 } from "lucide-react";
 import Contacts from "./Contacts";
 import SocialMedia from "./SocialMedia";
+import { ExtraUsers } from "@/apis/users";
 
 interface CreateAgenciesFormProps {
   locale: string;
@@ -131,9 +132,9 @@ export default function CreateAgenciesForm({
     resolver: yupResolver(CreateAgencySchema(t)) as any,
     defaultValues: {
       contacts: [
-        { type: "Manager", name: "", email: "", phone: '' },
-        { type: "Finance", name: "", email: "", phone: '' },
-        { type: "Emergency", name: "", email: "", phone: '' }
+        { type: ExtraUsers.MANAGER, name: "", email: "", phone: '' },
+        { type: ExtraUsers.FINANCE, name: "", email: "", phone: '' },
+        { type: ExtraUsers.EMERGENCY, name: "", email: "", phone: '' }
       ],
     },
     mode: "onSubmit", // Only validate on submit
