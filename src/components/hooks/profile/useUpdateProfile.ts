@@ -51,3 +51,67 @@ export const useUpdateProfile = () => {
     },
   });
 };
+
+export const useUpdateAgencyStatus = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const t = useTranslations('translations');
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      isOnline,
+    }: {
+      id: string;
+      isOnline: boolean;
+    }) => {
+      const response = await usersApi.updateAgencyStatus(id, {
+        isOnline,
+      });
+      return response.data;
+    },
+
+    onSuccess: (updatedData, { id }) => {
+      // Update agency cache
+      queryClient.setQueryData(['agency', id], (oldData: any) => ({
+        ...oldData,
+        ...updatedData,
+      }));
+
+      // Update logged-in user cache if needed
+      queryClient.setQueryData(['me'], (oldData: any) => ({
+        ...oldData,
+        data: {
+          ...oldData?.data,
+          ...updatedData,
+        },
+      }));
+
+      // Ensure consistency
+      queryClient.invalidateQueries({ queryKey: ['agency', id] });
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+
+      toast({
+        variant: 'success',
+        description: t('common.message.item_updated'),
+      });
+    },
+
+    onError: (error: any) => {
+      console.error('Update agency status error:', error);
+
+      const backendMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.errors;
+
+      const description = Array.isArray(backendMessage)
+        ? backendMessage.join(', ')
+        : backendMessage || 'Failed to update agency status.';
+
+      toast({
+        variant: 'error',
+        description,
+      });
+    },
+  });
+};

@@ -184,6 +184,9 @@ export default class Users {
   async updateUser(id: string, payload: Partial<ICreateUser>) {
     return this.axiosInstance.put(`/users/${id}`, payload);
   }
+  async updateAgencyStatus(id: string, payload: {isOnline:boolean}) {
+    return this.axiosInstance.put(`/users/online-status`, payload);
+  }
 
   async getUserById(id: string) {
     return this.axiosInstance.get<IGetUserById>(`/users/${id}`);

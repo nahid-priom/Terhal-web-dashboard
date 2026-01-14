@@ -3,7 +3,7 @@ import { FloatingInput } from '@/components/common/floatingInput';
 import { useAgency } from '@/components/hooks/agencies/useAgency';
 import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
 import { toast } from '@/components/hooks/common/use-toast';
-import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
+import { useUpdateAgencyStatus, useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
 import EditAgencySchema from '@/validations/EditAgencySchema';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
@@ -90,6 +90,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
     const { data: userData, refetch: refetchAgency } = useAgency(me?.id);
     const updateProfileMutation = useUpdateProfile();
+    const updateAgencyStatus = useUpdateAgencyStatus();
+
+
     const { uploadSingle, uploadAgencyBanner } = useFileUpload();
     const [image, setImage] = useState('');
     const [avatar, setAvatar] = useState('');
@@ -495,15 +498,20 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                         <div className="flex gap-3 items-center">
                             <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
-                            {userData?.isOnline !== undefined && <AgencyStatus
-                                defaultOnline={watch('isOnline')}
-                                onChange={(val) => {
-                                    // update local state or trigger mutation
-                                    setValue('isOnline', val)
-                                    console.log({ me })
-                                    console.log({ isOnline: watch('isOnline') })
-                                }}
-                            />}
+                            {userData?.isOnline !== undefined &&
+                                <AgencyStatus
+                                    defaultOnline={watch('isOnline')}
+                                    onChange={(val) => {
+                                        //Update form state immediately (UI stays responsive)
+                                        setValue('isOnline', val, { shouldDirty: true });
+                                        // Call API instantly
+                                        updateAgencyStatus.mutate({
+                                            id: userData.id,
+                                            isOnline: val,
+                                        });
+                                    }}
+                                />
+                            }
 
                             <Button
                                 type="submit"
