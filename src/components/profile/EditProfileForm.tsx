@@ -107,7 +107,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const form = useForm<EditProfileFormValues>({
         resolver: yupResolver(EditAgencySchema(t)) as any,
         defaultValues: {
-            extraEmails: [''],
+            extraEmails: [],
             role: 'agency',
             status: 'active',
 
@@ -181,7 +181,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 status: userData?.status || '',
                 extraEmails: userData?.extraEmails?.length
                     ? userData.extraEmails
-                    : [''],
+                    : [],
             };
 
 
@@ -231,6 +231,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
             const updateData = {
                 ...data,
+                contacts: filteredContacts,
                 agencyName: data.agencyName?.trim(),
                 username: data.agencyName?.trim(),
                 avatar: avatarToSend,
