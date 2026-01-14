@@ -85,7 +85,7 @@ export default function EditSubscriptionForm({
         id: subscriptionId,
         payload: dataToSend,
       });
-      router.push(`/${locale}/panel/subscriptions`);
+      router.back();
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.errors?.[0] ||
