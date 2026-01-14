@@ -182,6 +182,11 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 extraEmails: userData?.extraEmails?.length
                     ? userData.extraEmails
                     : [],
+                contacts: [
+                    { type: ExtraUsers.MANAGER, name: userData?.contacts?.find(c => c.type == 'manager')?.name, email: userData?.contacts?.find(c => c.type == 'manager')?.email, phone: userData?.contacts?.find(c => c.type == 'manager')?.phone },
+                    { type: ExtraUsers.FINANCE, name: userData?.contacts?.find(c => c.type == 'finance')?.name, email: userData?.contacts?.find(c => c.type == 'finance')?.email, phone: userData?.contacts?.find(c => c.type == 'finance')?.phone },
+                    { type: ExtraUsers.EMERGENCY, name: userData?.contacts?.find(c => c.type == 'emergency')?.name, email: userData?.contacts?.find(c => c.type == 'emergency')?.email, phone: userData?.contacts?.find(c => c.type == 'emergency')?.phone }
+                ],
             };
 
 
@@ -224,6 +229,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 (data.contacts || []).filter(
                     (c: any) =>
                         c &&
+                        c.type.trim() &&
                         c.name?.trim() &&
                         c.email?.trim() &&
                         (c.phone?.trim()?.length ?? 0) > 5
