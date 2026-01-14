@@ -39,7 +39,7 @@ function Contacts() {
     };
 
     const renderContact = (index: number, label: string) => (
-        <div className="flex flex-col gap-2 mb-4" key={index}>
+        <div className="flex flex-col gap-2 mb-4 w-full" key={index}>
             <label className="text-sm font-normal">{label}</label>
 
             {/* Name & Email */}

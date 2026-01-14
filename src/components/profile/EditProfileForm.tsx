@@ -181,7 +181,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 status: userData?.status || '',
                 extraEmails: userData?.extraEmails?.length
                     ? userData.extraEmails
-                    : [''],
+                    : [],
             };
 
 
@@ -231,6 +231,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
             const updateData = {
                 ...data,
+                contacts: filteredContacts,
                 agencyName: data.agencyName?.trim(),
                 username: data.agencyName?.trim(),
                 avatar: avatarToSend,
