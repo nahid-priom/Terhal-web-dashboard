@@ -198,8 +198,7 @@ export default function OfferDetails({
             </DialogTrigger>
             }
 
-            {(role === "admin" || permissions?.canEditOffers) ? (
-
+            {(role === "admin") ? (
               <Button asChild variant="outline">
                 <div className="flex justify-start items-center gap-2">
                   {offer?.status === "active"
