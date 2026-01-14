@@ -166,7 +166,7 @@ export default function OfferDetails({
   const showEndDate = offer?.offerType !== 'flightOnly' || isRoundTrip;
 
   return (
-    <Dialog>
+    <>
       <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
         <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
           <div> {locale === 'ar' ? (offer?.nameAr ?? offer?.name ?? "") : (offer?.name ?? "")}</div>
@@ -590,36 +590,39 @@ export default function OfferDetails({
         </div>
       </div>
       {
-        role === 'admin' && <DialogContent className="bg-white">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-[600] rtl:text-right">
-              {t("common.message.delete_title")}
-            </DialogTitle>
-            <DialogDescription className="w-full">
-              <p className="text-[14px] font-[400] rtl:text-right">
-                {t("common.message.delete_des")}
-              </p>
-              <div className="mt-[24px] w-full space-y-3">
-                <DialogClose className="w-full">
-                  <Button
-                    onClick={handleDeleteOffer}
-                    variant="dangerOutline"
-                    className="w-full"
-                    disabled={isDeleting}
-                  >
-                    {isDeleting ? t("common.buttons.deleting") : t("common.buttons.delete")}
-                  </Button>
-                </DialogClose>
-                <DialogClose className="w-full">
-                  <Button variant="outline" className="w-full" type="button">
-                    {t("common.buttons.cancel")}
-                  </Button>
-                </DialogClose>
-              </div>
-            </DialogDescription>
-          </DialogHeader>
-        </DialogContent>
+        role === 'admin' &&
+        <Dialog>
+          <DialogContent className="bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-lg font-[600] rtl:text-right">
+                {t("common.message.delete_title")}
+              </DialogTitle>
+              <DialogDescription className="w-full">
+                <p className="text-[14px] font-[400] rtl:text-right">
+                  {t("common.message.delete_des")}
+                </p>
+                <div className="mt-[24px] w-full space-y-3">
+                  <DialogClose className="w-full">
+                    <Button
+                      onClick={handleDeleteOffer}
+                      variant="dangerOutline"
+                      className="w-full"
+                      disabled={isDeleting}
+                    >
+                      {isDeleting ? t("common.buttons.deleting") : t("common.buttons.delete")}
+                    </Button>
+                  </DialogClose>
+                  <DialogClose className="w-full">
+                    <Button variant="outline" className="w-full" type="button">
+                      {t("common.buttons.cancel")}
+                    </Button>
+                  </DialogClose>
+                </div>
+              </DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog >
       }
-    </Dialog >
+    </>
   );
 }

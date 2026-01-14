@@ -484,6 +484,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             {/* Drawer Content */}
             <div
                 className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
+                onWheel={() => {
+                    setSearchModeOpen(false)
+                }}
             >
                 <div className="flex h-full flex-col justify-start gap-2 overflow-auto pl-5">
                     <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[100vh] 2xl:h-[95vh]"} overflow-scroll p-4`}>
@@ -580,9 +583,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                                     {searchModeOpen && (
                                         <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-50"
-                                            onWheel={() => {
-                                                setSearchModeOpen(false)
-                                            }}
                                             onBlur={() => {
                                                 setSearchModeOpen(false)
                                             }}
@@ -618,7 +618,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* ===================== SEARCH BY RATING ===================== */}
                             {showRatingInput && (
-                                <div className="relative">
+                                <div className="relative mb-2">
 
                                     {/* Close button */}
                                     <button

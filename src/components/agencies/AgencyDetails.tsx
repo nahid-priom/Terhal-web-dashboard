@@ -166,6 +166,7 @@ export default function AgencyDetails({
             <AgencyInfoCard
               title={t("components.table.fields.phoneNumber")}
               message={agency?.phone ?? ""}
+              dir="ltr"
             />
             <AgencyInfoCard
               title={t("components.table.fields.description")}
@@ -260,8 +261,9 @@ export default function AgencyDetails({
         )}
 
         {/* SUBSCRIPTIONS */}
-        <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
-
+        <SectionCard title={t("common.sidebar.subscription_label")}>
+          <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
+        </SectionCard>
 
 
       </div>

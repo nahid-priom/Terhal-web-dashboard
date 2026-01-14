@@ -95,7 +95,6 @@ export const createPhoneValidationSchema = (
   countryCode: string = 'IR' // Default to Iran if not specified
 ) => {
   return Yup.string()
-    .required(t('validationMessages.phoneIsRequired'))
     .test(
       'is-valid-phone',
       t('validationMessages.invalidPhoneNumber'),
