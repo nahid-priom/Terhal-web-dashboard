@@ -260,8 +260,9 @@ export default function AgencyDetails({
         )}
 
         {/* SUBSCRIPTIONS */}
-        <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
-
+        <SectionCard title={t("common.sidebar.subscription_label")}>
+          <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
+        </SectionCard>
 
 
       </div>
