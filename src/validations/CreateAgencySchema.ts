@@ -10,7 +10,7 @@ const CreateAgencySchema = (v: (key: any) => any) =>
 
     email: Yup.string()
       .email(v('validationMessages.invalidEmailFormat'))
-      .optional(),
+      .required(v('validationMessages.emailIsRequired')),
 
     ibanNumber: Yup.string()
       .required(v("validationMessages.iban_required"))
