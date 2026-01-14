@@ -39,11 +39,11 @@ function Contacts() {
     };
 
     const renderContact = (index: number, label: string) => (
-        <div className="flex flex-col gap-2 mb-4" key={index}>
+        <div className="flex flex-col gap-2 mb-4 w-full" key={index}>
             <label className="text-sm font-normal">{label}</label>
 
             {/* Name & Email */}
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-3 pb-2 border-b w-full items-center">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-3 pb-2 border-b w-max items-center">
                 <Input
                     {...register(`contacts.${index}.name`)}
                     placeholder="Name"
