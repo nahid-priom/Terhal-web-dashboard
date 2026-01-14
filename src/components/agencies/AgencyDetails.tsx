@@ -85,7 +85,7 @@ export default function AgencyDetails({
       <div className="space-y-6">
 
         {/* HEADER */}
-        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] p-6">
+        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] p-6 shadow-md">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <p className="text-lg font-semibold">{agency?.agencyName ?? ""}</p>
 
@@ -138,13 +138,13 @@ export default function AgencyDetails({
               />
             </div>
 
-            <div className="relative h-[200px] w-full overflow-hidden rounded-xl border bg-gray-200">
+            <div className="relative h-[200px] w-[800px] overflow-hidden rounded-xl border bg-gray-200">
               {agency?.banner && (
                 <Image
                   src={agency.banner.filePath}
                   alt="Banner"
                   fill
-                  className="object-cover"
+                  className="size-full object-fill"
                   unoptimized
                 />
               )}
@@ -215,6 +215,7 @@ export default function AgencyDetails({
                     <AgencyInfoCard
                       title={t("components.table.fields.contact_phone")}
                       message={contact.phone}
+                      dir="ltr"
                     />
                   )}
                 </div>
@@ -267,7 +268,7 @@ export default function AgencyDetails({
   );
 }
 const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-[#F2F4F7] bg-white p-4 space-y-4">
+  <div className="rounded-2xl border border-[#F2F4F7] bg-white p-4 space-y-4 shadow-md">
     <p className="text-[16px] font-semibold">{title}</p>
     <hr className="bg-[#F2F4F7]" />
     {children}
