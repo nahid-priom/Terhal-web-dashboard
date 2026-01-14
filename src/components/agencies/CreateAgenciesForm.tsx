@@ -241,7 +241,7 @@ export default function CreateAgenciesForm({
               </Button>
             </div>
           </div>
-          <div className="w-full lg:w-1/2">
+          <div className="w-full lg:w-2/3">
             {/* Avatar Upload */}
             <div className="relative mb-6 size-[120px]">
               <Image

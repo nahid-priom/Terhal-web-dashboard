@@ -34,7 +34,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
   const { data: agency, refetch: refetchAgency } = useAgency(agencyId);
   const updateAgency = useUpdateAgency();
   const router = useRouter();
-  const { uploadSingle } = useFileUpload();
+  const { uploadSingle, uploadAgencyBanner } = useFileUpload();
   const [image, setImage] = useState('');
   const [avatar, setAvatar] = useState('');
   const [banner, setBanner] = useState('');
@@ -148,7 +148,58 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       setCurrentPhoneValue(agency?.phone || '');
     }
   }, [agency, reset]);
+  const uploadBanner = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setImageCallback: (imageUrl: string) => void,
+    setPathCallback: (path: string) => void,
+  ) => {
+    if (!e.target.files?.[0]) return;
 
+    const file = e.target.files[0];
+    const fileSizeMB = file.size / (1024 * 1024);
+
+    if (fileSizeMB > MAX_FILE_SIZE_MB) {
+      toast({
+        variant: "error",
+        description: "File size exceeds 5MB. Please upload a smaller file.",
+      });
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Set local preview first
+      const previewUrl = URL.createObjectURL(file);
+      setImageCallback(previewUrl);
+
+      console.log('Uploading agency banner...');
+      const uploadResp = await uploadAgencyBanner(formData); //  Use the new banner upload function
+      console.log('Upload response:', uploadResp);
+
+      if (uploadResp?.id) {
+        console.log('Setting path callback with ID:', uploadResp.id);
+        setPathCallback(uploadResp.id);
+      } else {
+        console.error('Upload response missing ID');
+        toast({
+          variant: "error",
+          description: "Failed to get uploaded file ID.",
+        });
+      }
+    } catch (error) {
+      console.error('Error uploading banner:', error);
+      toast({
+        variant: "error",
+        description: "Failed to upload banner.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
   // Ensure phone field is registered for RHF when using custom component
   useEffect(() => {
     if (currentPhoneValue) {
@@ -275,7 +326,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </div>
           </div>
 
-          <div className="w-full lg:w-1/2">
+          <div className="w-full lg:w-2/3">
             {/* Avatar Upload */}
             <div className="relative mb-6 size-[120px] ">
               {image ? (
@@ -335,7 +386,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 </div>
               )}
               <input
-                onChange={e => uploadFile(e, setBannerImage, setBanner)}
+                onChange={e => uploadBanner(e, setBannerImage, setBanner)}
                 type="file"
                 name="file-upload-banner"
                 hidden
