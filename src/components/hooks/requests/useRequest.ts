@@ -38,7 +38,9 @@ export function useRequest(id: string) {
           description:
             'This request was sent while the agency was offline. The agency cannot see it now.',
         });
-        router.replace('/panel/requests');
+       setTimeout(() =>{
+         router.replace('/panel/requests');
+       },1000)
         return;
       }
 
