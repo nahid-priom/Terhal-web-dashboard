@@ -38,6 +38,7 @@ const CreateAgencySchema = (v: (key: any) => any) =>
           type: Yup.string().optional(),
           name: Yup.string().optional(),
           email: Yup.string().email(v('validationMessages.invalidEmailFormat')).optional(),
+          phone: Yup.string().optional() 
         }).optional()
       )
       .optional()

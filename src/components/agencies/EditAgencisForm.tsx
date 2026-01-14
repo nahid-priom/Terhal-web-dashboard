@@ -126,9 +126,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         ? agency.extraEmails
         : [],
       contacts: [
-        { type: ExtraUsers.MANAGER, name: agency?.contacts?.find(c => c.type == 'manager')?.name, email: agency?.contacts?.find(c => c.type == 'manager')?.email },
-        { type: ExtraUsers.FINANCE, name: agency?.contacts?.find(c => c.type == 'finance')?.name, email: agency?.contacts?.find(c => c.type == 'finance')?.email },
-        { type: ExtraUsers.EMERGENCY, name: agency?.contacts?.find(c => c.type == 'emergency')?.name, email: agency?.contacts?.find(c => c.type == 'emergency')?.email }
+        { type: ExtraUsers.MANAGER, name: agency?.contacts?.find(c => c.type == 'manager')?.name, email: agency?.contacts?.find(c => c.type == 'manager')?.email, phone: agency?.contacts?.find(c => c.type == 'manager')?.phone },
+        { type: ExtraUsers.FINANCE, name: agency?.contacts?.find(c => c.type == 'finance')?.name, email: agency?.contacts?.find(c => c.type == 'finance')?.email, phone: agency?.contacts?.find(c => c.type == 'finance')?.phone },
+        { type: ExtraUsers.EMERGENCY, name: agency?.contacts?.find(c => c.type == 'emergency')?.name, email: agency?.contacts?.find(c => c.type == 'emergency')?.email, phone: agency?.contacts?.find(c => c.type == 'emergency')?.phone }
       ],
       socialMedia: {
         snapchat: agency?.socialMedia?.snapchat,
@@ -201,7 +201,8 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
         (c: any) =>
           c &&
           c.name?.trim() &&
-          c.email?.trim()
+          c.email?.trim() &&
+          (c.phone?.trim()?.length ?? 0) > 5
       );
 
     const _data = {
@@ -319,7 +320,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
 
 
             {/* Banner Upload */}
-            <div className="relative mb-6 h-[200px] max-w-[800px] rounded-lg border border-[#E7E7E7] bg-gray-200">
+            <div className="relative mb-6 h-[200px] w-[800px] rounded-lg border border-[#E7E7E7] bg-gray-200">
               {bannerImage ? (
                 <Image
                   src={bannerImage}

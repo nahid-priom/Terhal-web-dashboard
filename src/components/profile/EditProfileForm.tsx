@@ -9,7 +9,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
 
 import { Eye, LucideEyeOff, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../common/button';
@@ -29,6 +29,20 @@ import SocialMedia from '../agencies/SocialMedia';
 interface EditProfileFormProps {
     locale: string;
 }
+export type ContactItem = {
+    type: string;
+    name: string;
+    email: string;
+    phone?: string;
+};
+
+export type SocialMedia = {
+    instagram: string;
+    meta: string;
+    snapchat: string;
+    tiktok: string;
+};
+
 export type EditProfileFormValues = {
     firstName: string;
     lastName: string;
@@ -54,10 +68,18 @@ export type EditProfileFormValues = {
     isOnline: boolean;
 
     licenseNumber: string;
+    ibanNumber: string;
     companyAddress: string;
     companyCity: string;
     companyStreet: string;
     companyZIP: string;
+    contacts: { type: string, name: string, email: string, phone: string }[];
+    socialMedia: {
+        instagram: string,
+        meta: string,
+        snapchat: string,
+        tiktok: string,
+    },
 };
 
 
@@ -68,7 +90,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
     const { data: userData, refetch: refetchAgency } = useAgency(me?.id);
     const updateProfileMutation = useUpdateProfile();
-    const { uploadSingle } = useFileUpload();
+    const { uploadSingle, uploadAgencyBanner } = useFileUpload();
     const [image, setImage] = useState('');
     const [avatar, setAvatar] = useState('');
     const [banner, setBanner] = useState('');
@@ -107,6 +129,18 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             companyCity: '',
             companyStreet: '',
             companyZIP: '',
+
+            contacts: [
+                { type: ExtraUsers.MANAGER, name: "", email: "", phone: "" },
+                { type: ExtraUsers.FINANCE, name: "", email: "", phone: "" },
+                { type: ExtraUsers.EMERGENCY, name: "", email: "", phone: "" }
+            ],
+            socialMedia: {
+                instagram: '',
+                meta: '',
+                snapchat: '',
+                tiktok: '',
+            },
         },
     });
 
@@ -185,6 +219,15 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
             const avatarToSend = avatar || (userData?.avatar?.id || null);
             const bannerToSend = banner || (userData?.banner?.id || null);
+
+            const filteredContacts =
+                (data.contacts || []).filter(
+                    (c: any) =>
+                        c &&
+                        c.name?.trim() &&
+                        c.email?.trim() &&
+                        (c.phone?.trim()?.length ?? 0) > 5
+                );
 
             const updateData = {
                 ...data,
@@ -275,6 +318,61 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             }
         }
     };
+    const uploadBanner = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+        setImageCallback: (imageUrl: string) => void,
+        setPathCallback: (path: string) => void,
+    ) => {
+        if (!e.target.files?.[0]) return;
+
+        const file = e.target.files[0];
+        const fileSizeMB = file.size / (1024 * 1024);
+
+        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+            toast({
+                variant: "error",
+                description: "File size exceeds 5MB. Please upload a smaller file.",
+            });
+            return;
+        }
+
+        try {
+            setIsUploading(true);
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Set local preview first
+            const previewUrl = URL.createObjectURL(file);
+            setImageCallback(previewUrl);
+
+            console.log('Uploading agency banner...');
+            const uploadResp = await uploadAgencyBanner(formData); //  Use the new banner upload function
+            console.log('Upload response:', uploadResp);
+
+            if (uploadResp?.id) {
+                console.log('Setting path callback with ID:', uploadResp.id);
+                setPathCallback(uploadResp.id);
+            } else {
+                console.error('Upload response missing ID');
+                toast({
+                    variant: "error",
+                    description: "Failed to get uploaded file ID.",
+                });
+            }
+        } catch (error) {
+            console.error('Error uploading banner:', error);
+            toast({
+                variant: "error",
+                description: "Failed to upload banner.",
+            });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+
+
 
 
     useEffect(() => {
@@ -302,6 +400,16 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 // Company / license fields
                 licenseNumber: userData?.licenseNumber || '',
                 status: userData?.status || '',
+                contacts:
+                    [{ type: ExtraUsers.MANAGER, name: manager?.name ?? "", email: manager?.email, phone: manager?.phone },
+                    { type: ExtraUsers.FINANCE, name: finance?.name ?? "", email: finance?.email ?? "", phone: finance?.phone },
+                    { type: ExtraUsers.EMERGENCY, name: emergency?.name ?? "", email: emergency?.email ?? "", phone: emergency?.phone }],
+                socialMedia: {
+                    snapchat: userData?.socialMedia?.snapchat,
+                    meta: userData?.socialMedia?.meta,
+                    instagram: userData?.socialMedia?.instagram,
+                    tiktok: userData?.socialMedia?.tiktok,
+                }
             };
 
             // Clear any existing errors before reset
@@ -370,25 +478,26 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
                 </div>
             )}
-            <form
-                action=""
-                className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
-                onSubmit={handleSubmit(onSubmit)}
-            >
+            <FormProvider {...form}>
+                <form
+                    action=""
+                    className={`w-full space-y-4 ${isUpdatingProfile ? 'pointer-events-none opacity-50' : ''}`}
+                    onSubmit={handleSubmit(onSubmit)}
+                >
 
-                <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+                    <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
 
-                    <div className="flex gap-3 items-center">
-                        <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
-                        {userData?.isOnline !== undefined && <AgencyStatus
-                            defaultOnline={watch('isOnline')}
-                            onChange={(val) => {
-                                // update local state or trigger mutation
-                                setValue('isOnline', val)
-                                console.log({ me })
-                                console.log({ isOnline: watch('isOnline') })
-                            }}
-                        />}
+                        <div className="flex gap-3 items-center">
+                            <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
+                            {userData?.isOnline !== undefined && <AgencyStatus
+                                defaultOnline={watch('isOnline')}
+                                onChange={(val) => {
+                                    // update local state or trigger mutation
+                                    setValue('isOnline', val)
+                                    console.log({ me })
+                                    console.log({ isOnline: watch('isOnline') })
+                                }}
+                            />}
 
                             <Button
                                 type="submit"
@@ -408,7 +517,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         </div>
                     </div>
 
-                    <div className="w-full lg:w-1/2">
+                    <div className="w-full lg:w-2/3">
                         {/* Avatar Upload */}
                         <div className="relative mb-6 size-[120px] ">
                             {image ? (
@@ -452,13 +561,13 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         </div>
 
                         {/* Banner Upload */}
-                        <div className="relative mb-6 h-[200px] w-full rounded-lg border border-[#E7E7E7] bg-gray-100">
+                        <div className="relative mb-6 h-[200px] w-[800px] rounded-lg border border-[#E7E7E7] bg-gray-100">
                             {bannerImage ? (
                                 <Image
                                     src={bannerImage}
                                     alt="banner upload"
                                     layout="fill"
-                                    objectFit="cover"
+                                    objectFit="fill"
                                     className="rounded-lg"
                                 />
                             ) : (
@@ -467,7 +576,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 </div>
                             )}
                             <input
-                                onChange={e => uploadFile(e, setBannerImage, setBanner)}
+                                onChange={e => uploadBanner(e, setBannerImage, setBanner)}
                                 type="file"
                                 name="file-upload-banner"
                                 hidden
@@ -573,59 +682,59 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                         <div className="my-6">
 
-                    <div className="mb-4">
-                        <Label className="ml-0 text-sm font-medium text-[#344054]">
-                            {t("components.table.fields.phoneNumber")}
-                        </Label>
-                        <PhoneInput
-                            value={currentPhoneValue}
-                            onChange={handlePhoneInputChange}
-                            name="phone"
-                            errorMessage={errors?.phone?.message}
-                            placeholder={t("components.table.fields.phoneNumber")}
-                            required
-                            showAllCountries={true}
-                            className="rtl:font-['GOTHAM']"
-                        />
-                        <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                <line x1="12" y1="9" x2="12" y2="13"></line>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                            </svg>
-                            {t("components.form.phone_number_format_help")}
-                        </div>
-                    </div>
-                    {/* Extra Emails */}
-                    <div className="my-6">
-                        <Label className="mb-2 block">Extra Emails</Label>
-                        <div className="space-y-2">
-                            {fields.map((field, index) => (
-                                <div key={field.id} className="flex items-center gap-2">
-                                    <Input
-                                        {...register(`extraEmails.${index}`)}
-                                        placeholder="extra@email.com"
-                                        type="email"
-                                        className="flex-1"
-                                    />
-                                    {fields.length > 1 && (
-                                        <button type="button" onClick={() => remove(index)}>
-                                            <Trash2 size={18} />
-                                        </button>
-                                    )}
+                            <div className="mb-4">
+                                <Label className="ml-0 text-sm font-medium text-[#344054]">
+                                    {t("components.table.fields.phoneNumber")}
+                                </Label>
+                                <PhoneInput
+                                    value={currentPhoneValue}
+                                    onChange={handlePhoneInputChange}
+                                    name="phone"
+                                    errorMessage={errors?.phone?.message}
+                                    placeholder={t("components.table.fields.phoneNumber")}
+                                    required
+                                    showAllCountries={true}
+                                    className="rtl:font-['GOTHAM']"
+                                />
+                                <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg>
+                                    {t("components.form.phone_number_format_help")}
                                 </div>
-                            ))}
+                            </div>
+                            {/* Extra Emails */}
+                            <div className="my-6">
+                                <Label className="mb-2 block">Extra Emails</Label>
+                                <div className="space-y-2">
+                                    {fields.map((field, index) => (
+                                        <div key={field.id} className="flex items-center gap-2">
+                                            <Input
+                                                {...register(`extraEmails.${index}`)}
+                                                placeholder="extra@email.com"
+                                                type="email"
+                                                className="flex-1"
+                                            />
+                                            {fields.length > 1 && (
+                                                <button type="button" onClick={() => remove(index)}>
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
 
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => append('')}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus size={16} /> Add Email
-                            </Button>
-                        </div>
-                    </div>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => append('' as any)}
+                                        className="flex items-center gap-2"
+                                    >
+                                        <Plus size={16} /> Add Email
+                                    </Button>
+                                </div>
+                            </div>
 
                         </div>
                         <div className="mb-4">
@@ -693,18 +802,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
 
 
-                    {/* Verification Status */}
-                    {/* <div className="flex w-full flex-col items-start gap-[4px]">
-                    <Label className="mb-2">Verification Status</Label>
-                    <select
-                        {...register("verificationStatus")}
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#7CB500]"
-                    >
-                        <option value="pending">Pending</option>
-                        <option value="verified">Verified</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
-                </div> */}
 
                     {/* Liancense Number */}
                     <div className="flex w-full flex-col items-start gap-[4px]">
