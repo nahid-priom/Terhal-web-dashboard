@@ -32,13 +32,13 @@ export function useRequest(id: string) {
     if (query.error) {
       const status = query.error.response?.status;
 
-      if (status === 403) {
+      if ((status||400) >= 400) {
         toast({
           variant: 'error',
           description:
             'This request was sent while the agency was offline. The agency cannot see it now.',
         });
-        router.replace('/requests');
+        router.replace(`/en/panel/requests`);
         return;
       }
 
