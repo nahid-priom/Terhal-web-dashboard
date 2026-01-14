@@ -32,7 +32,7 @@ export function useRequest(id: string) {
     if (query.error) {
       const status = query.error.response?.status;
 
-      if (status === 403) {
+      if ((status||400) >= 400) {
         toast({
           variant: 'error',
           description:
