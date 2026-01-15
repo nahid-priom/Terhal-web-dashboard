@@ -510,11 +510,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                       type="email"
                       className="flex-1"
                     />
-                    {fields.length > 1 && (
-                      <button type="button" onClick={() => remove(index)}>
-                        <Trash2 size={18} />
-                      </button>
-                    )}
+                    <button type="button" onClick={() => remove(index)}>
+                      <Trash2 size={18} />
+                    </button>
                   </div>
                 ))}
 
