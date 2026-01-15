@@ -225,17 +225,42 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 return;
             }
 
-            const avatarToSend = avatar || (userData?.avatar?.id || null);
-            const bannerToSend = banner || (userData?.banner?.id || null);
+            // CONTACTS VALIDATION
+            const contacts = data.contacts || [];
 
-            const filteredContacts =
-                (data.contacts || []).filter(
-                    (c: any) =>
-                        c &&
-                        c.name?.trim() &&
-                        c.email?.trim() &&
-                        (c.phone?.trim()?.length ?? 0) > 5
-                );
+            const hasIncompleteContact = contacts.some((c: any) => {
+                if (!c) return true;
+
+                const nameValid = c.name?.trim();
+                const emailValid = c.email?.trim();
+                const phoneValid = (c.phone?.trim()?.length ?? 0) > 5;
+
+                return !nameValid || !emailValid || !phoneValid;
+            });
+
+            if (hasIncompleteContact) {
+                toast({
+                    variant: 'error',
+                    description: 'Please complete all contact fields (name, email, phone).',
+                });
+                return;
+            }
+
+            // Safe to send now
+            const filteredContacts = contacts.filter(
+                (c: any) =>
+                    c &&
+                    c.name?.trim() &&
+                    c.email?.trim() &&
+                    (c.phone?.trim()?.length ?? 0) > 5
+            );
+
+            const avatarToSend = avatar || userData?.avatar?.id || null;
+            const bannerToSend = banner || userData?.banner?.id || null;
+            // EXTRA EMAILS VALIDATION
+            const sanitizedExtraEmails = (data.extraEmails || [])
+                .map((email: string) => email?.trim())
+                .filter(Boolean);
 
             const updateData = {
                 ...data,
@@ -244,10 +269,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 username: data.agencyName?.trim(),
                 avatar: avatarToSend,
                 banner: bannerToSend,
-                firstName: data?.agencyName?.split(" ")[0]?.trim() || "",
-                lastName: data?.agencyName?.split(" ")[1]?.trim() || '',
-                extraEmails: (data.extraEmails || [])
-
+                firstName: data?.agencyName?.split(' ')[0]?.trim() || '',
+                lastName: data?.agencyName?.split(' ')[1]?.trim() || '',
+                extraEmails: sanitizedExtraEmails,
             };
 
             delete updateData.confirmPassword;
@@ -266,14 +290,17 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             await Promise.all([refetchMe(), refetchAgency()]);
                         }
                         setIsUpdatingProfile(false);
-                    }
+                    },
                 }
             );
         } catch (error: any) {
-            const backendMessage = error?.response?.data?.message || error?.response?.data?.errors;
+            const backendMessage =
+                error?.response?.data?.message || error?.response?.data?.errors;
+
             const description = Array.isArray(backendMessage)
                 ? backendMessage.join(', ')
                 : backendMessage || 'Failed to update agency details.';
+
             toast({ variant: 'error', description });
         }
     };
@@ -640,16 +667,36 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         </div>
 
                         <div className="my-6">
+                            <div className="my-6">
+                                <Label className="mb-2 block">Extra Emails</Label>
+                                <div className="space-y-2">
+                                    {fields.map((field, index) => (
+                                        <div key={field.id} className="flex items-center gap-2">
+                                            <Input
+                                                {...register(`extraEmails.${index}`)}
+                                                placeholder="extra@email.com"
+                                                type="email"
+                                                className="flex-1"
+                                            />
+                                            {fields.length > 1 && (
+                                                <button type="button" onClick={() => remove(index)}>
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
 
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => append('' as any)}
 
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => append('' as any)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus size={16} /> Add Email
-                            </Button>
+                                        className="flex items-center gap-2"
+                                    >
+                                        <Plus size={16} /> Add Email
+                                    </Button>
+                                </div>
+                            </div>
 
                         </div>
 
