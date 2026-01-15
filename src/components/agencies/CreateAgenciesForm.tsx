@@ -163,7 +163,6 @@ export default function CreateAgenciesForm({
       clearErrors('phone');
       return;
     } else {
-      setError('phone', { message: t("validationMessages.phoneIsRequired") })
       if (errors?.phone?.message) {
         phoneRef.current.scrollIntoView({
           behavior: "smooth",
@@ -207,7 +206,11 @@ export default function CreateAgenciesForm({
 
   const onSubmit = async (formValues: any) => {
     setIsSubmitting(true);
+    if (!formValues?.phone) {
+      setError('phone', { message: t("validationMessages.phoneIsRequired") })
+      return
 
+    }
     // CONTACTS VALIDATION
     const contacts = formValues.contacts || [];
 
