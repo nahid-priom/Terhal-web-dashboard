@@ -640,16 +640,36 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         </div>
 
                         <div className="my-6">
+                            <div className="my-6">
+                                <Label className="mb-2 block">Extra Emails</Label>
+                                <div className="space-y-2">
+                                    {fields.map((field, index) => (
+                                        <div key={field.id} className="flex items-center gap-2">
+                                            <Input
+                                                {...register(`extraEmails.${index}`)}
+                                                placeholder="extra@email.com"
+                                                type="email"
+                                                className="flex-1"
+                                            />
+                                            {fields.length > 1 && (
+                                                <button type="button" onClick={() => remove(index)}>
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
 
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => append('' as any)}
 
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => append('' as any)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus size={16} /> Add Email
-                            </Button>
+                                        className="flex items-center gap-2"
+                                    >
+                                        <Plus size={16} /> Add Email
+                                    </Button>
+                                </div>
+                            </div>
 
                         </div>
 
