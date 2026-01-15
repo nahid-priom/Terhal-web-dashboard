@@ -255,9 +255,13 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
           c.email?.trim() &&
           (c.phone?.trim()?.length ?? 0) > 5
       );
+    const sanitizedExtraEmails = (data.extraEmails || [])
+      .map((email: string) => email?.trim())
+      .filter(Boolean);
 
     const _data = {
       ...data,
+      extraEmails: sanitizedExtraEmails,
       contacts: filteredContacts,
       agencyName: data.agencyName?.trim(),
       username: data.agencyName?.trim(),
