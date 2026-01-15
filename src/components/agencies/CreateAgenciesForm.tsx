@@ -163,7 +163,6 @@ export default function CreateAgenciesForm({
       clearErrors('phone');
       return;
     } else {
-      setError('phone', { message: t("validationMessages.phoneIsRequired") })
       if (errors?.phone?.message) {
         phoneRef.current.scrollIntoView({
           behavior: "smooth",
@@ -207,7 +206,33 @@ export default function CreateAgenciesForm({
 
   const onSubmit = async (formValues: any) => {
     setIsSubmitting(true);
+    if (!formValues?.phone) {
+      setError('phone', { message: t("validationMessages.phoneIsRequired") })
+      return
 
+    }
+    // CONTACTS VALIDATION
+    const contacts = formValues.contacts || [];
+
+    const hasIncompleteContact = contacts.some((c: any) => {
+      if (!c) return true;
+
+      const nameValid = c.name?.trim();
+      const emailValid = c.email?.trim();
+      const phoneValid = (c.phone?.trim()?.length ?? 0) > 5;
+      if (!nameValid && !emailValid && !phoneValid) {
+        return false;
+      }
+      return !nameValid || !emailValid || !phoneValid;
+    });
+
+    if (hasIncompleteContact) {
+      toast({
+        variant: 'error',
+        description: 'Please complete all contact fields (name, email, phone).',
+      });
+      return;
+    }
     const filteredContacts =
       (formValues.contacts || []).filter(
         (c: any) =>
@@ -216,9 +241,14 @@ export default function CreateAgenciesForm({
           c.email?.trim() &&
           (c.phone?.trim()?.length ?? 0) > 5
       );
+    const sanitizedExtraEmails = (formValues.extraEmails || [])
+      .map((email: string) => email?.trim())
+      .filter(Boolean);
+
 
     const dataToSend = {
       ...formValues,
+      extraEmails: sanitizedExtraEmails,
       contacts: filteredContacts,
       avatar,
       banner,
@@ -424,11 +454,9 @@ export default function CreateAgenciesForm({
                       type="email"
                       className="flex-1"
                     />
-                    {fields.length > 1 && (
-                      <button type="button" onClick={() => remove(index)}>
-                        <Trash2 size={18} />
-                      </button>
-                    )}
+                    <button type="button" onClick={() => remove(index)}>
+                      <Trash2 size={18} />
+                    </button>
                   </div>
                 ))}
 

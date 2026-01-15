@@ -87,6 +87,12 @@ const EditAgencySchema = (v: (key: any) => any) =>
         return value.length >= 8;
       }),
 
+    ibanNumber: Yup.string()
+      .required(v("validationMessages.iban_required"))
+      .test("no-spaces", v("validationMessages.no_spaces_allowed"), value =>
+        value ? !/\s/.test(value) : true
+      ),
+
     confirmPassword: Yup.string()
       .optional()
       .oneOf([Yup.ref('password')], v('validationMessages.passwordsDoNotMatch')),

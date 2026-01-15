@@ -96,6 +96,7 @@ export interface IUserSchema {
   agencyName: string;
   agencyCode?: string;
   firstName?: string;
+  ibanNumber?: string;
   lastName?: string;
   role: string;
   status: 'active' | 'deactivated';

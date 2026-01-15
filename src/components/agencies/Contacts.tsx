@@ -43,7 +43,7 @@ function Contacts() {
             <label className="text-sm font-normal">{label}</label>
 
             {/* Name & Email */}
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-3 pb-2 border-b w-max items-center">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-3 pb-2 border-b w-full items-center">
                 <Input
                     {...register(`contacts.${index}.name`)}
                     placeholder="Name"
