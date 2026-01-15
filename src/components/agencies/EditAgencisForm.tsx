@@ -118,6 +118,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       avatar: agency?.avatar?.filePath,
       email: agency?.email,
       description: agency?.description,
+      ibanNumber: agency?.ibanNumber,
       banner: agency?.banner?.filePath,
       phone: agency?.phone,
       licenseNumber: agency?.licenseNumber,
@@ -247,6 +248,28 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       return;
     }
 
+    // CONTACTS VALIDATION
+    const contacts = data.contacts || [];
+
+    const hasIncompleteContact = contacts.some((c: any) => {
+      if (!c) return true;
+
+      const nameValid = c.name?.trim();
+      const emailValid = c.email?.trim();
+      const phoneValid = (c.phone?.trim()?.length ?? 0) > 5;
+      if (!nameValid && !emailValid && !phoneValid) {
+        return false;
+      }
+      return !nameValid || !emailValid || !phoneValid;
+    });
+
+    if (hasIncompleteContact) {
+      toast({
+        variant: 'error',
+        description: 'Please complete all contact fields (name, email, phone).',
+      });
+      return;
+    }
     const filteredContacts =
       (data.contacts || []).filter(
         (c: any) =>
@@ -439,7 +462,21 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 className="rtl:font-['GOTHAM']"
               />
             </div>
-
+            <div className="mb-4">
+              <FloatingInput
+                label={t("components.table.fields.ibanNumber")}
+                {...register("ibanNumber")}
+                error={errors?.ibanNumber?.message}
+                type="text"
+                locale={locale}
+                className="rtl:font-['GOTHAM']"
+                onInput={(e: any) => {
+                  // Auto-remove spaces as user types
+                  const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
+                  setValue("ibanNumber", valueWithoutSpaces, { shouldValidate: true });
+                }}
+              />
+            </div>
             <div className="mb-4">
               <PhoneInput
                 value={currentPhoneValue}

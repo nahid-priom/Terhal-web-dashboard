@@ -208,6 +208,28 @@ export default function CreateAgenciesForm({
   const onSubmit = async (formValues: any) => {
     setIsSubmitting(true);
 
+    // CONTACTS VALIDATION
+    const contacts = formValues.contacts || [];
+
+    const hasIncompleteContact = contacts.some((c: any) => {
+      if (!c) return true;
+
+      const nameValid = c.name?.trim();
+      const emailValid = c.email?.trim();
+      const phoneValid = (c.phone?.trim()?.length ?? 0) > 5;
+      if (!nameValid && !emailValid && !phoneValid) {
+        return false;
+      }
+      return !nameValid || !emailValid || !phoneValid;
+    });
+
+    if (hasIncompleteContact) {
+      toast({
+        variant: 'error',
+        description: 'Please complete all contact fields (name, email, phone).',
+      });
+      return;
+    }
     const filteredContacts =
       (formValues.contacts || []).filter(
         (c: any) =>
@@ -216,9 +238,14 @@ export default function CreateAgenciesForm({
           c.email?.trim() &&
           (c.phone?.trim()?.length ?? 0) > 5
       );
+    const sanitizedExtraEmails = (formValues.extraEmails || [])
+      .map((email: string) => email?.trim())
+      .filter(Boolean);
+
 
     const dataToSend = {
       ...formValues,
+      extraEmails: sanitizedExtraEmails,
       contacts: filteredContacts,
       avatar,
       banner,

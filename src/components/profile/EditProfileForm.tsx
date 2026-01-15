@@ -128,6 +128,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             confirmPassword: '',
             isOnline: false,
             licenseNumber: '',
+            ibanNumber: '',
             companyAddress: '',
             companyCity: '',
             companyStreet: '',
@@ -175,6 +176,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 email: userData?.email || '',
                 description: userData?.description || '',
                 banner: userData?.banner?.filePath || '',
+
                 phone: userData?.phone || '',
                 password: '',
                 confirmPassword: '',
