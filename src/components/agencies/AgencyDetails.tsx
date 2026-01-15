@@ -168,11 +168,12 @@ export default function AgencyDetails({
               message={agency?.phone ?? ""}
               dir="ltr"
             />
-            <AgencyInfoCard
-              title={t("components.table.fields.description")}
-              message={agency?.description ?? ""}
-            />
+
           </div>
+          <AgencyInfoCard
+            title={t("components.table.fields.description")}
+            message={agency?.description ?? ""}
+          />
         </SectionCard>
 
         {/* EXTRA EMAILS */}

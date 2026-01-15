@@ -328,11 +328,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     form.setValue('to', selectedToCity.id);
     form.setValue('toCode', JEDDAH_CITY.code);
     setToCityLabel(JEDDAH_CITY.label);
-
-    form.setValue('servicesIncluded.flights', []);
-    setSelectedDepartureFlight(null);
-    setSelectedReturnFlight(null);
   }, [isUmrahSelected, cities]);
+
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
@@ -709,6 +706,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.imagesId) setImagesId(offer.imagesId);
     }
   }, [offer, form, locale, getCities]);
+
+
   //check effect of offertype on fromCode value
   useEffect(() => {
     if (form.watch("offerType") && (!form.watch("fromCode") || !form.watch("from"))) {

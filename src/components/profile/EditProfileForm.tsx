@@ -51,6 +51,7 @@ export type EditProfileFormValues = {
 
     phone: string;
     email: string;
+    ibanNumber: string;
 
     agencyName: string;
     username: string;
@@ -68,7 +69,6 @@ export type EditProfileFormValues = {
     isOnline: boolean;
 
     licenseNumber: string;
-    ibanNumber: string;
     companyAddress: string;
     companyCity: string;
     companyStreet: string;
@@ -123,6 +123,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             username: '',
             avatar: '',
             banner: '',
+            ibanNumber: '',
             description: '',
             password: '',
             confirmPassword: '',
@@ -175,6 +176,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 email: userData?.email || '',
                 description: userData?.description || '',
                 banner: userData?.banner?.filePath || '',
+                ibanNumber: userData?.ibanNumber || "",
                 phone: userData?.phone || '',
                 password: '',
                 confirmPassword: '',
@@ -190,6 +192,12 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     { type: ExtraUsers.FINANCE, name: userData?.contacts?.find(c => c.type == 'finance')?.name, email: userData?.contacts?.find(c => c.type == 'finance')?.email, phone: userData?.contacts?.find(c => c.type == 'finance')?.phone },
                     { type: ExtraUsers.EMERGENCY, name: userData?.contacts?.find(c => c.type == 'emergency')?.name, email: userData?.contacts?.find(c => c.type == 'emergency')?.email, phone: userData?.contacts?.find(c => c.type == 'emergency')?.phone }
                 ],
+                socialMedia: {
+                    snapchat: userData?.socialMedia?.snapchat,
+                    meta: userData?.socialMedia?.meta,
+                    instagram: userData?.socialMedia?.instagram,
+                    tiktok: userData?.socialMedia?.tiktok,
+                }
             };
 
 
@@ -667,7 +675,21 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 className="rtl:font-['GOTHAM']"
                             />
                         </div>
-
+                        <div className="mb-4">
+                            <FloatingInput
+                                label={t("components.table.fields.ibanNumber")}
+                                {...register("ibanNumber")}
+                                error={errors?.ibanNumber?.message}
+                                type="text"
+                                locale={locale}
+                                className="rtl:font-['GOTHAM']"
+                                onInput={(e: any) => {
+                                    // Auto-remove spaces as user types
+                                    const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
+                                    setValue("ibanNumber", valueWithoutSpaces, { shouldValidate: true });
+                                }}
+                            />
+                        </div>
                         <div className="my-6">
                             <div className="my-6">
                                 <Label className="mb-2 block">Extra Emails</Label>
@@ -680,11 +702,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                                 type="email"
                                                 className="flex-1"
                                             />
-                                            {fields.length > 1 && (
-                                                <button type="button" onClick={() => remove(index)}>
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            )}
+                                            <button type="button" onClick={() => remove(index)}>
+                                                <Trash2 size={18} />
+                                            </button>
                                         </div>
                                     ))}
 

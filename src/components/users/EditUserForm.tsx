@@ -473,9 +473,7 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
                         {field.value ? (
                           field.value === 'male' ? t('components.table.fields.genders.male') :
                             field.value === 'female' ? t('components.table.fields.genders.female') :
-                              field.value === 'other' ? t('components.table.fields.genders.other') :
-                                field.value === 'prefer_not_to_say' ? t('components.table.fields.genders.prefer_not_to_say') :
-                                  field.value
+                              field.value
                         ) : (
                           'Select gender'
                         )}
@@ -484,8 +482,6 @@ export default function UpdateUserForm({ userId, locale }: UpdateUserFormProps) 
                     <SelectContent>
                       <SelectItem value="male">{t('components.table.fields.genders.male')}</SelectItem>
                       <SelectItem value="female">{t('components.table.fields.genders.female')}</SelectItem>
-                      <SelectItem value="other">{t('components.table.fields.genders.other')}</SelectItem>
-                      <SelectItem value="prefer_not_to_say">{t('components.table.fields.genders.prefer_not_to_say')}</SelectItem>
                     </SelectContent>
                   </Select>
                 );
