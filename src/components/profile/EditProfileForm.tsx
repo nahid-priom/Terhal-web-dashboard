@@ -3,7 +3,7 @@ import { FloatingInput } from '@/components/common/floatingInput';
 import { useAgency } from '@/components/hooks/agencies/useAgency';
 import { useMeSimple } from '@/components/hooks/auth/useMeSimple';
 import { toast } from '@/components/hooks/common/use-toast';
-import { useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
+import { useUpdateAgencyStatus, useUpdateProfile } from '@/components/hooks/profile/useUpdateProfile';
 import EditAgencySchema from '@/validations/EditAgencySchema';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
@@ -90,6 +90,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const { me, loading: userLoading, refetch: refetchMe } = useMeSimple(locale);
     const { data: userData, refetch: refetchAgency } = useAgency(me?.id);
     const updateProfileMutation = useUpdateProfile();
+    const updateAgencyStatus = useUpdateAgencyStatus();
+
+
     const { uploadSingle, uploadAgencyBanner } = useFileUpload();
     const [image, setImage] = useState('');
     const [avatar, setAvatar] = useState('');
@@ -182,6 +185,11 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 extraEmails: userData?.extraEmails?.length
                     ? userData.extraEmails
                     : [],
+                contacts: [
+                    { type: ExtraUsers.MANAGER, name: userData?.contacts?.find(c => c.type == 'manager')?.name, email: userData?.contacts?.find(c => c.type == 'manager')?.email, phone: userData?.contacts?.find(c => c.type == 'manager')?.phone },
+                    { type: ExtraUsers.FINANCE, name: userData?.contacts?.find(c => c.type == 'finance')?.name, email: userData?.contacts?.find(c => c.type == 'finance')?.email, phone: userData?.contacts?.find(c => c.type == 'finance')?.phone },
+                    { type: ExtraUsers.EMERGENCY, name: userData?.contacts?.find(c => c.type == 'emergency')?.name, email: userData?.contacts?.find(c => c.type == 'emergency')?.email, phone: userData?.contacts?.find(c => c.type == 'emergency')?.phone }
+                ],
             };
 
 
@@ -490,15 +498,20 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
                         <div className="flex gap-3 items-center">
                             <div className="text-lg font-semibold min-w-[150px]">{t('pages.agency.agency_profile')}</div>
-                            {userData?.isOnline !== undefined && <AgencyStatus
-                                defaultOnline={watch('isOnline')}
-                                onChange={(val) => {
-                                    // update local state or trigger mutation
-                                    setValue('isOnline', val)
-                                    console.log({ me })
-                                    console.log({ isOnline: watch('isOnline') })
-                                }}
-                            />}
+                            {userData?.isOnline !== undefined &&
+                                <AgencyStatus
+                                    defaultOnline={watch('isOnline')}
+                                    onChange={(val) => {
+                                        //Update form state immediately (UI stays responsive)
+                                        setValue('isOnline', val, { shouldDirty: true });
+                                        // Call API instantly
+                                        updateAgencyStatus.mutate({
+                                            id: userData.id,
+                                            isOnline: val,
+                                        });
+                                    }}
+                                />
+                            }
 
                             <Button
                                 type="submit"
@@ -626,70 +639,28 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             />
                         </div>
 
-                        <div className="mb-4">
-                            <Label className="ml-0 text-sm font-medium text-[#344054]">
-                                {t("components.table.fields.phoneNumber")}
-                            </Label>
-                            <PhoneInput
-                                value={currentPhoneValue}
-                                onChange={handlePhoneInputChange}
-                                name="phone"
-                                errorMessage={errors?.phone?.message}
-                                placeholder={t("components.table.fields.phoneNumber")}
-                                required
-                                showAllCountries={true}
-                                className="rtl:font-['GOTHAM']"
-                            />
-                            <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                                </svg>
-                                {t("components.form.phone_number_format_help")}
-                            </div>
-                        </div>
-                        {/* Extra Emails */}
                         <div className="my-6">
-                            <Label className="mb-2 block">Extra Emails</Label>
-                            <div className="space-y-2">
-                                {fields.map((field, index) => (
-                                    <div key={field.id} className="flex items-center gap-2">
-                                        <Input
-                                            {...register(`extraEmails.${index}`)}
-                                            placeholder="extra@email.com"
-                                            type="email"
-                                            className="flex-1"
-                                        />
-                                        {fields.length > 1 && (
-                                            <button type="button" onClick={() => remove(index)}>
-                                                <Trash2 size={18} />
-                                            </button>
-                                        )}
-                                    </div>
-                                ))}
 
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => append('' as any)}
 
-                                    className="flex items-center gap-2"
-                                >
-                                    <Plus size={16} /> Add Email
-                                </Button>
-                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => append('' as any)}
+                                className="flex items-center gap-2"
+                            >
+                                <Plus size={16} /> Add Email
+                            </Button>
+
                         </div>
 
                         <Contacts />
                         <SocialMedia />
-
-
-                        <div className="mb-4">
-                            <textarea
-                                {...register('description')}
-                                placeholder={t('components.table.fields.description')}
-                                className="w-full
+                    </div>
+                    <div className="mb-4">
+                        <textarea
+                            {...register('description')}
+                            placeholder={t('components.table.fields.description')}
+                            className="w-full
                                          rounded-[10px]
                                          border
                                        border-[#D0D5DD]
@@ -697,56 +668,55 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                          p-3
                                          font-medium
                                        text-[#667085]"
-                                rows={5}
-                            />
+                            rows={5}
+                        />
+                    </div>
+
+                    {/* Password Change Section */}
+                    <div className="mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-medium">{t('components.table.fields.password')}</h3>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowPasswordFields(!showPasswordFields)}
+                            >
+                                {showPasswordFields ? t('common.buttons.cancel') : t('common.buttons.change_password')}
+                            </Button>
                         </div>
 
-                        {/* Password Change Section */}
-                        <div className="mb-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-medium">{t('components.table.fields.password')}</h3>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setShowPasswordFields(!showPasswordFields)}
-                                >
-                                    {showPasswordFields ? t('common.buttons.cancel') : t('common.buttons.change_password')}
-                                </Button>
-                            </div>
+                        {showPasswordFields && (
+                            <div className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                                <div className='flex justify-start items-center gap-3'>
+                                    <FloatingInput
+                                        label={t('components.table.fields.new_password')}
+                                        {...register('password')}
+                                        error={errors?.password?.message}
+                                        type={showPassword ? 'text' : "password"}
+                                        locale={locale}
+                                    />
+                                    <button type='button' onClick={() => setShowPassword(!showPassword)}>
+                                        {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                                    </button>
+                                </div>
 
-                            {showPasswordFields && (
-                                <div className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                                <div>
                                     <div className='flex justify-start items-center gap-3'>
                                         <FloatingInput
-                                            label={t('components.table.fields.new_password')}
-                                            {...register('password')}
-                                            error={errors?.password?.message}
-                                            type={showPassword ? 'text' : "password"}
+                                            label={t('components.table.fields.confirm_password')}
+                                            {...register('confirmPassword')}
+                                            error={errors?.confirmPassword?.message}
+                                            type={showConfirmPassword ? 'text' : "password"}
                                             locale={locale}
                                         />
-                                        <button type='button' onClick={() => setShowPassword(!showPassword)}>
-                                            {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
+                                        <button type='button' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                                            {showConfirmPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
                                         </button>
                                     </div>
 
-                                    <div>
-                                        <div className='flex justify-start items-center gap-3'>
-                                            <FloatingInput
-                                                label={t('components.table.fields.confirm_password')}
-                                                {...register('confirmPassword')}
-                                                error={errors?.confirmPassword?.message}
-                                                type={showConfirmPassword ? 'text' : "password"}
-                                                locale={locale}
-                                            />
-                                            <button type='button' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
-                                                {showConfirmPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
-                                            </button>
-                                        </div>
-
-                                    </div>
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        )}
                     </div>
 
 

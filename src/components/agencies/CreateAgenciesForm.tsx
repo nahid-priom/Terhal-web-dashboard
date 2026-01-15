@@ -3,7 +3,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef, useEffect } from "react";
 import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 
 import { FloatingInput } from "@/components/common/floatingInput";
@@ -43,6 +43,8 @@ export default function CreateAgenciesForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const t = useTranslations("translations");
   const { uploadSingle, uploadAgencyBanner } = useFileUpload();
+  const phoneRef = useRef<any>(null);
+
 
   const MAX_FILE_SIZE_MB = 5;
 
@@ -145,9 +147,33 @@ export default function CreateAgenciesForm({
     register,
     handleSubmit,
     formState: { errors },
-    setValue, control,
-    watch,
+    setValue, control, setError,
+    watch, clearErrors
   } = methods;
+
+  console.log({ errors })
+  // Get current phone value from form
+  const currentPhoneValue = watch('phone');
+  //initiate & should touch phone field
+  useEffect(() => { setValue('phone', '', { shouldDirty: true, shouldTouch: true }) }, [])
+  //scroll to phone number field if it has error
+  useEffect(() => {
+
+    if ((currentPhoneValue?.length || 0) > 5) {
+      clearErrors('phone');
+      return;
+    } else {
+      setError('phone', { message: t("validationMessages.phoneIsRequired") })
+      if (errors?.phone?.message) {
+        phoneRef.current.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }
+    }
+
+  }, [errors, currentPhoneValue])
+    ;
 
 
   const { fields, append, remove } =
@@ -160,8 +186,7 @@ export default function CreateAgenciesForm({
   const [isPhoneValid, setIsPhoneValid] = useState(false);
   // Use ref to prevent circular updates
   const phoneUpdateRef = useRef(false);
-  // Get current phone value from form
-  const currentPhoneValue = watch('phone');
+
 
   // Handle phone changes from the PhoneInput component
   const handlePhoneInputChange = useCallback((value: string, valid: boolean) => {
@@ -241,7 +266,7 @@ export default function CreateAgenciesForm({
               </Button>
             </div>
           </div>
-          <div className="w-full lg:w-1/2">
+          <div className="w-full lg:w-2/3">
             {/* Avatar Upload */}
             <div className="relative mb-6 size-[120px]">
               <Image
@@ -338,6 +363,22 @@ export default function CreateAgenciesForm({
                 locale={locale}
                 className="rtl:font-['GOTHAM']"
               />
+
+            </div>
+            <div className="mb-4" ref={phoneRef}>
+              <PhoneInput
+                value={currentPhoneValue || ''}
+                onChange={handlePhoneInputChange}
+                name="phone"
+                errorMessage={isSubmitting ? errors?.phone?.message : undefined}
+                placeholder={t("components.table.fields.phoneNumber")}
+                defaultCountry="KW"
+                required
+                showAllCountries={true}
+                className="rtl:font-['GOTHAM']"
+              />
+
+              {errors?.phone?.message && <small className="text-red-600 font-normal">{errors?.phone?.message}</small>}
             </div>
 
             <div className="relative mb-4">
@@ -412,27 +453,7 @@ export default function CreateAgenciesForm({
 
             </div>
 
-            <div className="mb-4">
-              <PhoneInput
-                value={currentPhoneValue || ''}
-                onChange={handlePhoneInputChange}
-                name="phone"
-                errorMessage={isSubmitting ? errors?.phone?.message : undefined}
-                placeholder={t("components.table.fields.phoneNumber")}
-                defaultCountry="KW"
-                required
-                showAllCountries={true}
-                className="rtl:font-['GOTHAM']"
-              />
-              <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                  <line x1="12" y1="9" x2="12" y2="13"></line>
-                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-                {t("components.form.phone_number_format_help")}
-              </div>
-            </div>
+
 
             <div className="mb-4">
               <textarea

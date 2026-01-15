@@ -198,8 +198,7 @@ export default function OfferDetails({
             </DialogTrigger>
             }
 
-            {(role === "admin" || permissions?.canEditOffers) ? (
-
+            {(role === "admin") ? (
               <Button asChild variant="outline">
                 <div className="flex justify-start items-center gap-2">
                   {offer?.status === "active"
@@ -590,7 +589,9 @@ export default function OfferDetails({
         </div>
       </div>
       {
-        role === 'admin' && <DialogContent className="bg-white">
+        role === 'admin' &&
+
+        <DialogContent className="bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-[600] rtl:text-right">
               {t("common.message.delete_title")}
@@ -619,6 +620,7 @@ export default function OfferDetails({
             </DialogDescription>
           </DialogHeader>
         </DialogContent>
+
       }
     </Dialog >
   );

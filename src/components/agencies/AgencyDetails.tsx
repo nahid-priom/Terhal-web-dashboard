@@ -71,134 +71,164 @@ export default function AgencyDetails({
     }
   };
 
-
+  const hasSocialMedia =
+    !!agency?.socialMedia &&
+    [
+      agency.socialMedia.instagram,
+      agency.socialMedia.meta,
+      agency.socialMedia.snapchat,
+      agency.socialMedia.tiktok,
+    ].some((value) => value?.trim());
 
   return (
     <>
-      <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
-        <div className="my-2 flex h-fit flex-col items-center justify-between gap-4 px-[24px] lg:flex-row">
-          <p className="flex-[3] text-lg font-semibold">
-            {agency?.agencyName ?? ""}
-          </p>
-          <div className="flex flex-row flex-wrap items-center justify-center gap-3">
-            <Button
-              variant="outline"
-              className="disabled:cursor-not-allowed"
-              disabled={!permissions?.canCreate}
-            >
-              <Link
-                href={`/${locale}/panel/agencies/${agencyId}/subscription`}
-                className="flex items-center gap-2"
-              >
-                <Dollar />
-                {t("pages.subscription.create_subscription")}
-              </Link>
-            </Button>
+      <div className="space-y-6">
 
-            {role === "admin" && (
-              <>
-                <Link href={`/${locale}/panel/agencies/${agencyId}/edit`}>
-                  <Button variant="outline">
-                    <Edit />
-                    {t("common.buttons.edit")}
-                  </Button>
+        {/* HEADER */}
+        <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] p-6 shadow-md">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <p className="text-lg font-semibold">{agency?.agencyName ?? ""}</p>
+
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" disabled={!permissions?.canCreate}>
+                <Link
+                  href={`/${locale}/panel/agencies/${agencyId}/subscription`}
+                  className="flex items-center gap-2"
+                >
+                  <Dollar />
+                  {t("pages.subscription.create_subscription")}
                 </Link>
+              </Button>
 
-                <Button variant="outline">
-                  <Switch
-                    checked={localAgencyStatus === "active"}
-                    onCheckedChange={handleUpdateStatus}
-                    disabled={isUpdatingStatus}
-                  />
-                  {localAgencyStatus === "active"
-                    ? t("common.buttons.active")
-                    : t("common.buttons.deactive")}
-                </Button>
-              </>
-            )}
+              {role === "admin" && (
+                <>
+                  <Link href={`/${locale}/panel/agencies/${agencyId}/edit`}>
+                    <Button variant="outline">
+                      <Edit />
+                      {t("common.buttons.edit")}
+                    </Button>
+                  </Link>
+
+                  <Button variant="outline">
+                    <Switch
+                      checked={localAgencyStatus === "active"}
+                      onCheckedChange={handleUpdateStatus}
+                      disabled={isUpdatingStatus}
+                    />
+                    {localAgencyStatus === "active"
+                      ? t("common.buttons.active")
+                      : t("common.buttons.deactive")}
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-        <hr className="w-full bg-[#F2F4F7]" />
-        <div className="flex flex-col space-y-4 p-4">
-          <div className="relative  size-[120px] rounded-full border border-gray-200">
-            <Image
-              src={agency?.avatar?.filePath || "/images/no-image-placeholder.jpg"}
-              alt="Agency Avatar"
-              width={100}
-              height={100}
-              className="size-full rounded-full object-fill"
-              unoptimized
-              priority
-            />
-          </div>
-          <div className="relative  h-[200px] w-[800px] rounded-xl border border-gray-200 bg-gray-200">
-            {agency?.banner ? (
+
+          {/* Avatar + Banner */}
+          <div className="mt-6 flex flex-col gap-6">
+            <div className="relative  size-[120px] rounded-full border border-gray-200">
               <Image
-                src={agency.banner.filePath || "/images/no-image-placeholder.jpg"}
-                alt="Banner upload"
-                layout="fill"
-                objectFit="fill"
-                className="w-full rounded-lg"
+                src={agency?.avatar?.filePath || "/images/no-image-placeholder.jpg"}
+                alt="Agency Avatar"
+                width={100}
+                height={100}
+                className="size-full rounded-full object-fill"
                 unoptimized
                 priority
               />
-            ) : null}
+            </div>
+
+            <div className="relative h-[200px] w-[800px] overflow-hidden rounded-xl border bg-gray-200">
+              {agency?.banner && (
+                <Image
+                  src={agency.banner.filePath}
+                  alt="Banner"
+                  fill
+                  className="size-full object-fill"
+                  unoptimized
+                />
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="w-full p-[24px]">
-          <div className="w-full space-y-4">
-            <p className="text-[16px] font-medium">
-              {t("components.table.fields.agency_information")}
-            </p>
-            <hr className="w-full bg-[#F2F4F7]" />
+        {/* AGENCY INFO */}
+        <SectionCard title={t("components.table.fields.agency_information")}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <AgencyInfoCard
+              title={t("components.table.fields.agency_name")}
+              message={agency?.agencyName ?? ""}
+            />
+            <AgencyInfoCard
+              title={t("components.table.fields.email")}
+              message={agency?.email ?? ""}
+            />
+            <AgencyInfoCard
+              title={t("components.table.fields.phoneNumber")}
+              message={agency?.phone ?? ""}
+              dir="ltr"
+            />
+            <AgencyInfoCard
+              title={t("components.table.fields.description")}
+              message={agency?.description ?? ""}
+            />
+          </div>
+        </SectionCard>
+
+        {/* EXTRA EMAILS */}
+        {(agency?.extraEmails?.length || 0) > 0 && (
+          <SectionCard title={t("components.table.fields.extra_email")}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <AgencyInfoCard
-                title={t("components.table.fields.agency_name")}
-                message={agency?.agencyName ?? ""}
-              />
-              <AgencyInfoCard
-                title={t("components.table.fields.email")}
-                message={agency?.email ?? ""}
-              />
-              {/* extra emails */}
-              {(agency?.extraEmails?.length || 0) > 0 &&
-                agency?.extraEmails?.map((mail, ind) => <AgencyInfoCard
-                  title={t("components.table.fields.extra_email") + ` ${ind + 1}`}
-                  message={mail ?? ""}
-                />)
-              }
-              <AgencyInfoCard
-                title={t("components.table.fields.phoneNumber")}
-                message={agency?.phone ?? ""}
-              />
-              {/* AGENCY CONTACTS */}
-              {(agency?.contacts?.length || 0) > 0 &&
-                agency?.contacts?.map((contact, index) => (
-                  <React.Fragment key={index}>
-                    {contact?.name && (
-                      <AgencyInfoCard
-                        title={`${contact?.type}`}
-                        message={contact.name}
-                      />
-                    )}
+              {agency?.extraEmails?.map((mail, ind) => (
+                <AgencyInfoCard
+                  key={ind}
+                  title={`${t("components.table.fields.extra_email")} ${ind + 1}`}
+                  message={mail}
+                />
+              ))}
+            </div>
+          </SectionCard>
+        )}
 
-                    {contact?.email && (
-                      <AgencyInfoCard
-                        title={`${t("components.table.fields.contact_email")}`}
-                        message={contact.email}
-                      />
-                    )}
-                    {contact?.phone && (
-                      <AgencyInfoCard
-                        title={`${t("components.table.fields.contact_phone")}`}
-                        message={contact.phone}
-                      />
-                    )}
-                  </React.Fragment>
-                ))}
+        {/* CONTACTS */}
+        {(agency?.contacts?.length || 0) > 0 && (
+          <SectionCard title={t("components.table.fields.contacts")}>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {agency?.contacts?.map((contact, index) => (
+                <div
+                  key={index}
+                  className="rounded-xl border border-[#F2F4F7] bg-[#FCFCFD] p-4 space-y-3"
+                >
+                  <p className="font-medium text-sm text-gray-700 capitalize">
+                    {contact?.type}
+                  </p>
 
-              {/* SOCIAL MEDIA */}
+                  {contact?.name && (
+                    <AgencyInfoCard title={t("components.table.fields.name")} message={contact.name} />
+                  )}
+                  {contact?.email && (
+                    <AgencyInfoCard
+                      title={t("components.table.fields.contact_email")}
+                      message={contact.email}
+                    />
+                  )}
+                  {contact?.phone && (
+                    <AgencyInfoCard
+                      title={t("components.table.fields.contact_phone")}
+                      message={contact.phone}
+                      dir="ltr"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+        )}
+
+        {/* SOCIAL MEDIA */}
+        {hasSocialMedia && (
+          <SectionCard title={t("components.table.fields.social_media")}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {agency?.socialMedia?.instagram && (
                 <AgencyInfoCard
                   title={t("components.table.fields.instagram")}
@@ -226,26 +256,25 @@ export default function AgencyDetails({
                   message={agency.socialMedia.tiktok}
                 />
               )}
-
-              <AgencyInfoCard
-                title={t("components.table.fields.description")}
-                message={agency?.description ?? ""}
-              />
             </div>
-          </div>
+          </SectionCard>
+        )}
 
-          <div className="mt-6 w-full space-y-4">
-            <p className="text-[16px] font-medium">
-              {t("common.sidebar.subscription_label")}
-            </p>
-            <hr className="w-full bg-[#F2F4F7]" />
+        {/* SUBSCRIPTIONS */}
+        <SectionCard title={t("common.sidebar.subscription_label")}>
+          <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
+        </SectionCard>
 
-            <div className="flex flex-col gap-3">
-              <AgencySubscriptionsTable locale={locale} agencyId={agencyId} />
-            </div>
-          </div>
-        </div>
+
       </div>
     </>
+
   );
 }
+const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div className="rounded-2xl border border-[#F2F4F7] bg-white p-4 space-y-4 shadow-md">
+    <p className="text-[16px] font-semibold">{title}</p>
+    <hr className="bg-[#F2F4F7]" />
+    {children}
+  </div>
+);

@@ -566,7 +566,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 <p className="text-md font-semibold text-gray-700 capitalize mb-1">
                   Reason:
                 </p>
-                <p className="text-sm text-gray-500 leading-relaxed">
+                <p className="text-sm text-gray-500 leading-relaxed break-words">
                   {translateNotification(selectedNotif, locale)?.reason}
                 </p>
               </div>
@@ -589,9 +589,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
                     {t("components.table.fields.booking_details")}
                   </Link>
                 </p>
-
-
-
 
               </div>
             )}
