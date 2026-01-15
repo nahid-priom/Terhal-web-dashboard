@@ -234,7 +234,9 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 const nameValid = c.name?.trim();
                 const emailValid = c.email?.trim();
                 const phoneValid = (c.phone?.trim()?.length ?? 0) > 5;
-
+                if (!nameValid && !emailValid && !phoneValid) {
+                    return false;
+                }
                 return !nameValid || !emailValid || !phoneValid;
             });
 
