@@ -24,7 +24,7 @@ type TermsContent = {
 };
 
 type TermsItem = {
-    type: 'terms_and_conditions';
+    type: 'terms_and_conditions' | 'privacy_policy';
     contentEn: TermsContent;
     contentAr: TermsContent;
 };
@@ -34,12 +34,11 @@ type TermsItem = {
 // --------------------
 
 export default function Page() {
-
-
     const { data, isLoading } = useAppContent();
     const { mutateAsync: updateTerms, isPending } = useUpdateTerms();
 
     const [terms, setTerms] = useState<TermsItem | null>(null);
+    const [privacy, setPrivacy] = useState<TermsItem | null>(null);
 
     // modal
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -56,6 +55,9 @@ export default function Page() {
         subIndex?: number;
     } | null>(null);
 
+    // selected tab
+    const [activeTab, setActiveTab] = useState<'terms' | 'privacy'>('terms');
+
     const contentKey = 'contentEn';
 
     // --------------------
@@ -64,14 +66,19 @@ export default function Page() {
 
     useEffect(() => {
         if (!data) return;
-        const item = data.find((d: any) => d.type === 'terms_and_conditions');
-        if (item) setTerms(item as TermsItem);
+
+        const termsItem = data.find((d: any) => d.type === 'terms_and_conditions');
+        const privacyItem = data.find((d: any) => d.type === 'privacy_policy');
+
+        if (termsItem) setTerms(termsItem as TermsItem);
+        if (privacyItem) setPrivacy(privacyItem as TermsItem);
     }, [data]);
 
     const content = useMemo(() => {
-        if (!terms) return null;
-        return terms[contentKey];
-    }, [terms, contentKey]);
+        if (activeTab === 'terms') return terms?.[contentKey] ?? null;
+        if (activeTab === 'privacy') return privacy?.[contentKey] ?? null;
+        return null;
+    }, [activeTab, terms, privacy, contentKey]);
 
     // --------------------
     // Scroll lock for modal
@@ -85,7 +92,7 @@ export default function Page() {
     }, [isModalOpen]);
 
     // --------------------
-    // Update helpers
+    // Update helpers (shared)
     // --------------------
 
     const updateSectionField = (
@@ -93,20 +100,35 @@ export default function Page() {
         field: 'heading' | 'content',
         value: string
     ) => {
-        if (!terms) return;
+        if (activeTab === 'terms' && terms) {
+            const updateLang = (c: TermsContent): TermsContent => ({
+                ...c,
+                sections: c.sections.map((sec, i) =>
+                    i === sectionIndex ? { ...sec, [field]: value } : sec
+                ),
+            });
 
-        const updateLang = (c: TermsContent): TermsContent => ({
-            ...c,
-            sections: c.sections.map((sec, i) =>
-                i === sectionIndex ? { ...sec, [field]: value } : sec
-            ),
-        });
+            setTerms({
+                ...terms,
+                contentEn: updateLang(terms.contentEn),
+                contentAr: updateLang(terms.contentAr),
+            });
+        }
 
-        setTerms({
-            ...terms,
-            contentEn: updateLang(terms.contentEn),
-            contentAr: updateLang(terms.contentAr),
-        });
+        if (activeTab === 'privacy' && privacy) {
+            const updateLang = (c: TermsContent): TermsContent => ({
+                ...c,
+                sections: c.sections.map((sec, i) =>
+                    i === sectionIndex ? { ...sec, [field]: value } : sec
+                ),
+            });
+
+            setPrivacy({
+                ...privacy,
+                contentEn: updateLang(privacy.contentEn),
+                contentAr: updateLang(privacy.contentAr),
+            });
+        }
     };
 
     const updateSubsectionField = (
@@ -115,27 +137,49 @@ export default function Page() {
         field: 'heading' | 'content',
         value: string
     ) => {
-        if (!terms) return;
+        if (activeTab === 'terms' && terms) {
+            const updateLang = (c: TermsContent): TermsContent => ({
+                ...c,
+                sections: c.sections.map((sec, i) =>
+                    i === sectionIndex
+                        ? {
+                            ...sec,
+                            subsections: sec.subsections?.map((sub, si) =>
+                                si === subIndex ? { ...sub, [field]: value } : sub
+                            ),
+                        }
+                        : sec
+                ),
+            });
 
-        const updateLang = (c: TermsContent): TermsContent => ({
-            ...c,
-            sections: c.sections.map((sec, i) =>
-                i === sectionIndex
-                    ? {
-                        ...sec,
-                        subsections: sec.subsections?.map((sub, si) =>
-                            si === subIndex ? { ...sub, [field]: value } : sub
-                        ),
-                    }
-                    : sec
-            ),
-        });
+            setTerms({
+                ...terms,
+                contentEn: updateLang(terms.contentEn),
+                contentAr: updateLang(terms.contentAr),
+            });
+        }
 
-        setTerms({
-            ...terms,
-            contentEn: updateLang(terms.contentEn),
-            contentAr: updateLang(terms.contentAr),
-        });
+        if (activeTab === 'privacy' && privacy) {
+            const updateLang = (c: TermsContent): TermsContent => ({
+                ...c,
+                sections: c.sections.map((sec, i) =>
+                    i === sectionIndex
+                        ? {
+                            ...sec,
+                            subsections: sec.subsections?.map((sub, si) =>
+                                si === subIndex ? { ...sub, [field]: value } : sub
+                            ),
+                        }
+                        : sec
+                ),
+            });
+
+            setPrivacy({
+                ...privacy,
+                contentEn: updateLang(privacy.contentEn),
+                contentAr: updateLang(privacy.contentAr),
+            });
+        }
     };
 
     // --------------------
@@ -153,47 +197,71 @@ export default function Page() {
     };
 
     const deleteSection = async (sectionIndex: number) => {
-        if (!terms || !(await confirmDelete())) return;
+        if (!(await confirmDelete())) return;
 
-        const updated: TermsItem = {
-            ...terms,
-            contentEn: {
-                ...terms.contentEn,
-                sections: terms.contentEn.sections.filter((_, i) => i !== sectionIndex),
-            },
-            contentAr: {
-                ...terms.contentAr,
-                sections: terms.contentAr.sections.filter((_, i) => i !== sectionIndex),
-            },
-        };
+        if (activeTab === 'terms' && terms) {
+            const updated: TermsItem = {
+                ...terms,
+                contentEn: {
+                    ...terms.contentEn,
+                    sections: terms.contentEn.sections.filter((_, i) => i !== sectionIndex),
+                },
+                contentAr: {
+                    ...terms.contentAr,
+                    sections: terms.contentAr.sections.filter((_, i) => i !== sectionIndex),
+                },
+            };
+            setTerms(updated);
+            await updateTerms(updated as any);
+        }
 
-        setTerms(updated);
-        await updateTerms(updated as any);
+        if (activeTab === 'privacy' && privacy) {
+            const updateLang = (c: TermsContent) => ({
+                ...c,
+                sections: c.sections.filter((_, i) => i !== sectionIndex),
+            });
+
+            const updated: TermsItem = {
+                ...privacy,
+                contentEn: updateLang(privacy.contentEn),
+                contentAr: updateLang(privacy.contentAr),
+            };
+            setPrivacy(updated);
+            await updateTerms(updated as any);
+        }
     };
 
     const deleteSubsection = async (sectionIndex: number, subIndex: number) => {
-        if (!terms || !(await confirmDelete())) return;
+        if (!(await confirmDelete())) return;
 
-        const updateLang = (c: TermsContent): TermsContent => ({
+        const updateLang = (c: TermsContent) => ({
             ...c,
             sections: c.sections.map((sec, i) =>
                 i === sectionIndex
-                    ? {
-                        ...sec,
-                        subsections: sec.subsections?.filter((_, si) => si !== subIndex),
-                    }
+                    ? { ...sec, subsections: sec.subsections?.filter((_, si) => si !== subIndex) }
                     : sec
             ),
         });
 
-        const updated: TermsItem = {
-            ...terms,
-            contentEn: updateLang(terms.contentEn),
-            contentAr: updateLang(terms.contentAr),
-        };
+        if (activeTab === 'terms' && terms) {
+            const updated: TermsItem = {
+                ...terms,
+                contentEn: updateLang(terms.contentEn),
+                contentAr: updateLang(terms.contentAr),
+            };
+            setTerms(updated);
+            await updateTerms(updated as any);
+        }
 
-        setTerms(updated);
-        await updateTerms(updated as any);
+        if (activeTab === 'privacy' && privacy) {
+            const updated: TermsItem = {
+                ...privacy,
+                contentEn: updateLang(privacy.contentEn),
+                contentAr: updateLang(privacy.contentAr),
+            };
+            setPrivacy(updated);
+            await updateTerms(updated as any);
+        }
     };
 
     // --------------------
@@ -201,19 +269,28 @@ export default function Page() {
     // --------------------
 
     const addSection = async () => {
-        if (!terms) return;
-
         const en: Section = { heading: newSection.headingEn, content: newSection.contentEn, subsections: [] };
         const ar: Section = { heading: newSection.headingAr, content: newSection.contentAr, subsections: [] };
 
-        const updated: TermsItem = {
-            ...terms,
-            contentEn: { ...terms.contentEn, sections: [...terms.contentEn.sections, en] },
-            contentAr: { ...terms.contentAr, sections: [...terms.contentAr.sections, ar] },
-        };
+        if (activeTab === 'terms' && terms) {
+            const updated: TermsItem = {
+                ...terms,
+                contentEn: { ...terms.contentEn, sections: [...terms.contentEn.sections, en] },
+                contentAr: { ...terms.contentAr, sections: [...terms.contentAr.sections, ar] },
+            };
+            setTerms(updated);
+            await updateTerms(updated as any);
+        }
 
-        setTerms(updated);
-        await updateTerms(updated as any);
+        if (activeTab === 'privacy' && privacy) {
+            const updated: TermsItem = {
+                ...privacy,
+                contentEn: { ...privacy.contentEn, sections: [...privacy.contentEn.sections, en] },
+                contentAr: { ...privacy.contentAr, sections: [...privacy.contentAr.sections, ar] },
+            };
+            setPrivacy(updated);
+            await updateTerms(updated as any);
+        }
 
         setIsModalOpen(false);
         setNewSection({ headingEn: '', contentEn: '', headingAr: '', contentAr: '' });
@@ -226,14 +303,14 @@ export default function Page() {
     const renderTextWithBold = (text = '', boldWords: string[] = []) => {
         if (!boldWords.length) return <p className="break-words">{text}</p>;
 
-        let parts: (string | ReactNode)[] = [text];
+        let parts: ReactNode[] = [text];
 
         boldWords.forEach((word) => {
-            parts = parts.flatMap((part) =>
+            parts = parts.flatMap((part: any) =>
                 typeof part === 'string'
                     ? part.split(new RegExp(`(${word})`, 'gi')).map((p, i) =>
-                        p.toLowerCase() === word.toLowerCase() ? <strong key={i}>{p}</strong> : p
-                    ) as (string | ReactNode)[]
+                        p.toLowerCase() === word.toLowerCase() ? <strong key={`${word}-${i}`}>{p}</strong> : p
+                    )
                     : [part]
             );
         });
@@ -246,10 +323,26 @@ export default function Page() {
     // --------------------
 
     if (isLoading) return <div>Loading...</div>;
-    if (!content) return <div>No terms found</div>;
+    if (!content) return <div>No content found</div>;
 
     return (
         <div className="w-[90%] mx-auto p-6 space-y-6 mb-6">
+            {/* Tab selector */}
+            <div className="flex gap-4 mb-6">
+                <button
+                    className={`px-4 py-2 rounded ${activeTab === 'terms' ? 'bg-primary-400 text-white' : 'bg-gray-200'}`}
+                    onClick={() => setActiveTab('terms')}
+                >
+                    Terms & Conditions
+                </button>
+                <button
+                    className={`px-4 py-2 rounded ${activeTab === 'privacy' ? 'bg-primary-400 text-white' : 'bg-gray-200'}`}
+                    onClick={() => setActiveTab('privacy')}
+                >
+                    Privacy Policy
+                </button>
+            </div>
+
             <div className="flex justify-between items-center">
                 <h1 className="text-2xl font-bold">{content.title}</h1>
                 <button onClick={() => setIsModalOpen(true)} className="px-3 py-1 bg-primary-400 text-white rounded">
@@ -275,7 +368,7 @@ export default function Page() {
                                 className="text-primary-400 text-sm"
                                 onClick={async () => {
                                     setEditing(null);
-                                    await updateTerms(terms as any);
+                                    await updateTerms(activeTab === 'terms' ? terms as any : privacy as any);
                                 }}
                             >
                                 Save
@@ -316,7 +409,7 @@ export default function Page() {
                                         className="text-primary-400 text-xs"
                                         onClick={async () => {
                                             setEditing(null);
-                                            await updateTerms(terms as any);
+                                            await updateTerms(activeTab === 'terms' ? terms as any : privacy as any);
                                         }}
                                     >
                                         Save
