@@ -643,8 +643,8 @@ export default function CreateResponse({
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      arrival_date: new Date(startDate).toISOString().split('T')[0] ?? "",
+      departure_date: new Date(endDate).toISOString().split('T')[0] ?? "",
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
 
