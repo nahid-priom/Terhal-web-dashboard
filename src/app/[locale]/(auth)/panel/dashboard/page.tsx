@@ -32,6 +32,7 @@ import { usePdfExport } from "@/components/hooks/common/usePdfExport";
 import { useToast } from "@/components/hooks/common/use-toast";
 import { captureChartsAsImages, waitForChartsToRender } from "@/utils/chartToImage";
 import { usePdfExportStore } from "@/store/pdfExportStore";
+import { CreateOfferSection } from "./CreateOfferSection";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -406,7 +407,8 @@ export default function DashboardPage(
             <UserLoginTime />
           </div>
         </motion.div>
-
+        {/* count of offer clicks */}
+        <CreateOfferSection />
         {/* Top Searched Cities and Dates */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <motion.div
