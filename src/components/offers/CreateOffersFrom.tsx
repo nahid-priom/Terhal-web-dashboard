@@ -836,8 +836,14 @@ export default function CreateOfferForm(props: any) {
 
     }
   }, []);
+  // record count of clicks on create offer button
+  const handleCreateOfferClick = () => {
+    const count = Number(localStorage.getItem('createOfferClicks') || 0) + 1;
+    localStorage.setItem('createOfferClicks', String(count));
+  };
+
   const onSubmit = useCallback(async (data: any) => {
-    console.log({ data })
+    handleCreateOfferClick()
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
       toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
