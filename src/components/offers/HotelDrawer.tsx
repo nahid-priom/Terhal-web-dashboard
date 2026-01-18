@@ -529,7 +529,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 ? new Date(startDate).toISOString().split('T')[0]
 
                                                 : typeof startDate === 'string'
-                                                    ? format(startDate, '')
+                                                    ? new Date(startDate).toISOString().split('T')[0]
                                                     : 'Select date'
                                         ) : 'Select date'}
                                     </div>
@@ -539,7 +539,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div className="font-normal text-md text-gray-700">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
-                                                ? endDate.toDateString()
+                                                ? new Date(endDate).toISOString().split('T')[0]
                                                 : typeof endDate === 'string'
                                                     ? new Date(endDate).toISOString().split('T')[0]
 
