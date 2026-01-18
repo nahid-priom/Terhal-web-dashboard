@@ -87,7 +87,7 @@
         "expired": "Expired"
       },
       "message": {
-        "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
+        "file_size_exceeds": "The file size exceeds 5 MB. Please upload a smaller file.",
         "formats": "Formats: PNG, JPG, JPEG • Max size: 2MB",
         "delete_title": "Are you sure to delete this item?",
         "delete_des": "If you delete this item, you will not be able to get it back",
