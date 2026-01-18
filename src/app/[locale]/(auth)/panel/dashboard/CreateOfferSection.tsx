@@ -7,7 +7,7 @@ import { useCreateOfferStats } from '@/components/dashboard/useCreateOfferStats'
 
 export function CreateOfferSection() {
     const { data, isLoading, error } = useCreateOfferStats();
-    console.log({ offerData: data })
+
     if (isLoading) {
         return (
             <section className="p-6">

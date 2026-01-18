@@ -26,7 +26,6 @@ export function CreateBookingSection() {
             </section>
         );
     }
-    console.log({ data })
     return (
         <section className="p-3 space-y-6">
             <h2 className="text-lg font-semibold">Create Booking Analytics</h2>
