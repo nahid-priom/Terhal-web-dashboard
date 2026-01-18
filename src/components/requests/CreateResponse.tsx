@@ -830,8 +830,8 @@ export default function CreateResponse({
                         isLoading={isHotelSearchLoading}
                         handleSearch={handleSearchHotels}
                         locale={locale}
-                        startDate={form.watch("startDate") || request?.startDate}
-                        endDate={form.watch("endDate") || request?.endDate}
+                        startDate={request?.startDate || form.watch("startDate")}
+                        endDate={request?.endDate || form.watch("endDate")}
                         fromCity={request?.from?.label || ""}
                         toCity={request?.to?.label || ""}
                       />

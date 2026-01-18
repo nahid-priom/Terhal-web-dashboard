@@ -7,6 +7,7 @@ import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { Input } from '@/components/common/input';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { format } from 'date-fns';
 
 /**
  * HotelDrawer Component
@@ -525,9 +526,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div className="font-normal text-md text-gray-700">
                                         {startDate ? (
                                             startDate instanceof Date && !isNaN(startDate.getTime())
-                                                ? startDate.toLocaleDateString()
+                                                ? new Date(startDate).toISOString().split('T')[0]
+
                                                 : typeof startDate === 'string'
-                                                    ? new Date(startDate).toLocaleDateString()
+                                                    ? format(startDate, '')
                                                     : 'Select date'
                                         ) : 'Select date'}
                                     </div>
@@ -537,9 +539,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div className="font-normal text-md text-gray-700">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
-                                                ? endDate.toLocaleDateString()
+                                                ? endDate.toDateString()
                                                 : typeof endDate === 'string'
-                                                    ? new Date(endDate).toLocaleDateString()
+                                                    ? new Date(endDate).toISOString().split('T')[0]
+
                                                     : 'Select date'
                                         ) : 'Select date'}
                                     </div>

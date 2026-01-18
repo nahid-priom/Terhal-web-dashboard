@@ -94,7 +94,7 @@ export default function ChatPage(props: ChatPageProps) {
         setUploading(true); // Start loading state
 
         for (const file of files) {
-          if (file.size >= 1048576) {
+          if (file.size > 5 * 1024 * 1024) {
             toast({ description: t("common.message.file_size_exceeds") });
             continue;
           }
