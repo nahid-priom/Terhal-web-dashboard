@@ -39,87 +39,75 @@ export default function DestinationSelect({
   onCitySelect,
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
+
   const [searchTerm, setSearchTerm] = useState('');
-  const lastSearchTerm = useRef<string>('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const error = getNestedError(form.formState.errors, name);
-  const initialLoadDone = useRef(false);
-
-
-
-  // 1) Keep your selected city object in state
   const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
 
-  // 2) If form resets/initializes, try to find & restore that object
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const lastSearchTerm = useRef<string>('');
+  const lastFetchedCode = useRef<string>('');
+
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const error = getNestedError(form.formState.errors, name);
+
+  /** ✅ watch ONLY this field */
+  const currentCode = form.watch(name);
+
+  // -----------------------------
+  // Restore selected city
+  // -----------------------------
   useEffect(() => {
-    const code = form.getValues()[name];
-    const savedCityLabel = (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || "").split(' ')[0];
-    if (getCities) {
-      getCities(savedCityLabel?.trim() || code || '');
-    }
-    if (code) {
-      const found = cities.find(c => c.code === code);
-      if (found) {
-        setSelectedCity(found);
-        initialLoadDone.current = true;
-      }
-      else if (!initialLoadDone.current && getCities && code) {
-        // If we haven't found the city yet and we're on the initial load,
-        // try searching for it by code - ONLY ONCE
-        initialLoadDone.current = true; // Mark as done before the API call to prevent additional calls
-        getCities(savedCityLabel?.trim() ?? code);
-      }
-    } else {
-      // Clear selection if form value is empty
+    if (!currentCode) {
       setSelectedCity(null);
+      return;
     }
-  }, [form, name]); // Remove getCities from dependencies to prevent loops
 
-  // Add an effect to initialize on field value change - with a separate useEffect for watching
-  const formValues = form.watch();
-  useEffect(() => {
-    const currentCode = formValues[name];
-    if (currentCode && (!selectedCity || selectedCity.code !== currentCode)) {
-      const found = cities.find(c => c.code === currentCode);
-      if (found) {
-        setSelectedCity(found);
-        const cityLabel = locale === 'ar' ? found.labelAr : found.label;
-        const countryLabel = locale === 'ar' ? found.country.labelAr : found.country.label;
-        sessionStorage.setItem(`${name.split('Code')[0]}_city`, `${found.label} - ${found.country.label}`)
-        onCitySelect && onCitySelect(`${cityLabel} - ${countryLabel}`)
-        initialLoadDone.current = true;
-      } else if (!initialLoadDone.current && getCities && currentCode) {
-        // If watching a change and we don't have the city in our list yet - ONLY ONCE
-        initialLoadDone.current = true; // Mark as done before the API call
-        getCities(currentCode);
-      }
+    const found = cities.find(c => c.code === currentCode);
+    if (found) {
+      setSelectedCity(found);
     }
-  }, [formValues, name, cities, selectedCity]); // Remove getCities from dependencies
+  }, [currentCode, cities]);
 
-  // 3) Fire off your API search whenever the user types
+  // -----------------------------
+  // Restore from session storage
+  // -----------------------------
   useEffect(() => {
-    if (getCities && debouncedSearchTerm !== lastSearchTerm.current) {
-      getCities(debouncedSearchTerm);
-      lastSearchTerm.current = debouncedSearchTerm;
-    }
+    if (!currentCode || !getCities) return;
+
+    if (lastFetchedCode.current === currentCode) return;
+
+    const savedCityLabel =
+      (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || '')?.split(' ')[0]?.trim();
+
+    getCities(savedCityLabel || currentCode);
+    lastFetchedCode.current = currentCode;
+  }, [currentCode, getCities, name]);
+
+  // -----------------------------
+  // Debounced search
+  // -----------------------------
+  useEffect(() => {
+    if (!getCities) return;
+
+    if (debouncedSearchTerm === lastSearchTerm.current) return;
+
+    getCities(debouncedSearchTerm);
+    lastSearchTerm.current = debouncedSearchTerm;
   }, [debouncedSearchTerm, getCities]);
 
-  // 4) Build the list you actually render:
-  //    → always prepend selectedCity if it's not already in your fetched array
+  // -----------------------------
+  // Display cities (unchanged)
+  // -----------------------------
   const displayCities: ICity[] = React.useMemo(() => {
-    // Remove the selected city from the list if it exists to avoid duplicates
     const filteredCities = selectedCity
       ? cities.filter(c => c.id !== selectedCity.id)
       : cities;
 
-    // Place selected city at the top of the list if it exists
     return selectedCity
       ? [selectedCity, ...filteredCities]
       : filteredCities;
   }, [cities, selectedCity]);
 
-  // Helpers for packing/unpacking the Select value
   const makeValue = (c: ICity) => `${c.id}:${c.code}`;
   const pickCode = (v: string) => v.split(':')[1] || '';
 
@@ -135,24 +123,30 @@ export default function DestinationSelect({
             <Label className="ml-0 text-sm font-medium text-[#344054]">
               {label}
             </Label>
+
             <FormControl>
               <Select
                 disabled={disabled}
                 value={ctrlValue}
                 onValueChange={(val) => {
-                  const [id] = val.split(":");
-                  const city = displayCities.find((c) => c.id.toString() === id);
+                  const [id] = val.split(':');
+                  const city = displayCities.find(
+                    c => c.id.toString() === id
+                  );
 
                   if (city) {
                     setSelectedCity(city);
 
                     if (onCitySelect) {
-                      const cityLabel = locale === "ar" ? city.labelAr : city.label;
+                      const cityLabel =
+                        locale === 'ar' ? city.labelAr : city.label;
                       const countryLabel =
-                        locale === "ar" ? city.country.labelAr : city.country.label;
+                        locale === 'ar'
+                          ? city.country.labelAr
+                          : city.country.label;
 
                       sessionStorage.setItem(
-                        `${name.split("Code")[0]}_city`,
+                        `${name.split('Code')[0]}_city`,
                         `${city.label} ${city.country.label}`
                       );
 
@@ -163,25 +157,21 @@ export default function DestinationSelect({
                   const code = pickCode(val);
                   field.onChange(code);
 
-                  if (getHotelsByCity && name === "toCode" && code) {
+                  if (getHotelsByCity && name === 'toCode' && code) {
                     getHotelsByCity(code);
                   }
 
-                  form.setValue(name === "toCode" ? "to" : "from", city?.id ?? "");
+                  form.setValue(
+                    name === 'toCode' ? 'to' : 'from',
+                    city?.id ?? ''
+                  );
 
-                  // RESET DROPDOWN SEARCH STATE
-                  setSearchTerm("");
-                  lastSearchTerm.current = "";
-
-                  // reload full list so dropdown does not show old filtered list
-                  if (getCities) {
-                    getCities(name === "toCode" ? "to" : "from");
-                  }
+                  setSearchTerm('');
+                  lastSearchTerm.current = '';
                 }}
-
                 onOpenChange={(open) => {
                   if (!open && searchInputRef.current) {
-                    setSearchTerm('')
+                    setSearchTerm('');
                   }
                 }}
               >
@@ -191,8 +181,9 @@ export default function DestinationSelect({
                 >
                   <SelectValue placeholder={tCommon('common.buttons.search')} />
                 </SelectTrigger>
-                <SelectContent className="max-h-80 overflow-y-auto">
-                  <div className="p-2">
+
+                <SelectContent className="max-h-80 overflow-y-auto relative">
+                  <div className="p-2 sticky -top-4 z-10">
                     <input
                       ref={searchInputRef}
                       type="text"
@@ -207,10 +198,16 @@ export default function DestinationSelect({
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                     />
                   </div>
-                  {displayCities.map(city => (
-                    <SelectItem key={city.id} value={makeValue(city)} className='capitalize'>
 
-                      {locale === 'ar' ? city.labelAr : capitalizeWord(city.label)}
+                  {displayCities.map(city => (
+                    <SelectItem
+                      key={city.id}
+                      value={makeValue(city)}
+                      className="capitalize"
+                    >
+                      {locale === 'ar'
+                        ? city.labelAr
+                        : capitalizeWord(city.label)}
                       {' – '}
                       {locale === 'ar'
                         ? city.country.labelAr
@@ -220,6 +217,7 @@ export default function DestinationSelect({
                 </SelectContent>
               </Select>
             </FormControl>
+
             {error && (
               <p className="mt-1 text-start text-xs text-red-500">
                 {error.message}

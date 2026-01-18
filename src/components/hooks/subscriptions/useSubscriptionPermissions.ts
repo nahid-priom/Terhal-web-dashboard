@@ -14,6 +14,13 @@ export function useSubscriptionPermissions(userId: string, subscriptionId?: stri
   return useQuery<SubscriptionPermissions>({
     queryKey: ['subscriptionPermissions', subscriptionId],
     queryFn: async () => {
+      if(!userId || !subscriptionId) {
+        console.log('no userid')
+        return {
+          canCreate: false,
+          canEdit: false,
+        };
+      }   
       const resp = await subscriptionService.getCurrentAgencyPermissions(userId, subscriptionId);
       return resp.data.data;
     },

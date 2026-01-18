@@ -112,7 +112,7 @@ export default function EditAirlineLogoPage(props: PageProps) {
                                     src={(data?.avatar as any) || (data?.logo as any)}
                                     alt={data?.name || "airline logo"}
                                     layout="fill"
-                                    objectFit="cover"
+                                    objectFit="contain"
                                     className="rounded-full"
                                 />
                             ) : (

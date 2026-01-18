@@ -34,6 +34,7 @@ import {
 } from "../common/table";
 import { Search } from "../icons";
 import Image from "next/image";
+import { getUserRole } from "@/utils/Helpers";
 
 interface Meta {
   page: number;
@@ -100,6 +101,7 @@ export default function BaseTable<TData, TValue>({
   const pathname = usePathname();
 
   const isDashboardRoute = pathname.includes("/dashboard");
+  const [role, setRole] = useState<string | null>(null)
 
   const [dateRange, setDateRange] = useState<{
     startDate: Date | undefined;
@@ -118,6 +120,14 @@ export default function BaseTable<TData, TValue>({
     setDateRange(range);
     setIsDateRangeSet(true);
   };
+
+  useEffect(() => {
+    const currRole = getUserRole()
+    if (currRole) {
+      setRole(currRole)
+    }
+
+  }, [])
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -237,8 +247,8 @@ export default function BaseTable<TData, TValue>({
   return (
     <div>
       <div className="mb-5 flex w-full flex-col items-center justify-between gap-2 lg:flex-row">
-        <div className={`flex w-full items-center  ${SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' ? 'justify-between' : 'justify-end'}`}>
-          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'bookings' && pageName !== 'offers_table' && (
+        <div className={`flex w-full flex-wrap gap-4 md:flex-nowrap items-center  ${SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' ? 'lg:justify-between' : 'justify-end'}`}>
+          {SearchAction && hasInitialData && !hideSearch && pageName !== 'agencyProfile' && pageName !== 'offers_table' && (
             <div className="flex w-full gap-2 lg:w-1/3">
               <Input
                 name="search"
@@ -266,11 +276,37 @@ export default function BaseTable<TData, TValue>({
 
             </div>
           )}
-          {pageName === 'offers_table' && <Input
-            value={offerId}
-            onChange={(e) => setOfferId(e.target.value)}
-            placeholder={t("common.buttons.search")}
-          />
+          {pageName === 'offers_table' && (<div className="flex justify-start items-center gap-2 w-full">
+
+            <Input
+              name="search"
+              placeholder={t("common.buttons.search")}
+              Icon={Search}
+              IconClassName="ltr:left-4 rtl:right-4 flex items-center justify-center h-full top-0 bottom-0"
+              className="ltr:pl-10 rtl:pr-10"
+              containerClassName='w-2/3'
+              value={searchTerm ?? id}
+              onChange={(e) => {
+                const value = e.target.value.trim();
+                const mongoIdRegex = /^[0-9a-fA-F]{24}$/;
+
+                // Always update visible text
+                setSearchTerm(value);
+
+                if (mongoIdRegex.test(value)) {
+                  // Automatically detect and set as ID
+                  setId(value);
+                } else {
+                  setId(""); // clear ID if it’s not a MongoID
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                }
+              }}
+            />
+          </div>)
           }
           {FiltersComponent && <div className="mt-3">{FiltersComponent}</div>}
 
@@ -278,8 +314,8 @@ export default function BaseTable<TData, TValue>({
             <div
               className={
                 isDashboardRoute
-                  ? "flex w-full justify-end gap-3 lg:w-2/3"
-                  : "flex w-full justify-end gap-3 lg:w-1/3"
+                  ? "flex w-full justify-end gap-3 lg:w-2/3 items-center"
+                  : "flex w-full justify-end gap-3 lg:w-1/3 items-center"
               }
             >
               {isDateRangeSet && (
@@ -393,33 +429,38 @@ export default function BaseTable<TData, TValue>({
           <PaginationContent className="w-full justify-between">
             <PaginationItem>
               <Button
+                type="button"
                 variant="outline"
                 className="rounded-[12px]"
                 onClick={onPreviousPage}
                 disabled={!meta.hasPreviousPage}
               >
-                <PaginationPrevious href="#" />
+                <PaginationPrevious />
               </Button>
             </PaginationItem>
+
             <PaginationItem>
-              <PaginationLink href="#">
+              <span className="px-2">
                 {t("common.pagination.page")} {meta.page}{" "}
                 {t("common.pagination.of")} {meta.pageCount}
-              </PaginationLink>
+              </span>
             </PaginationItem>
+
             <PaginationItem>
               <Button
+                type="button"
                 variant="outline"
                 className="rounded-[12px]"
                 onClick={onNextPage}
                 disabled={!meta.hasNextPage}
               >
-                <PaginationNext href="#" />
+                <PaginationNext />
               </Button>
             </PaginationItem>
           </PaginationContent>
         </Pagination>
       )}
+
     </div>
   );
 }

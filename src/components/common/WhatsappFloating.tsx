@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import WhatsappIcon from "../icons/WhatsappIcon";
+import { useEffect, useState } from "react";
+import { getUserRole } from "@/utils/Helpers";
 
 type WhatsAppFloatingProps = {
     phoneNumber: string; // international format without +
@@ -21,9 +23,16 @@ export default function WhatsAppFloating({
     const t = useTranslations("translations");
 
 
+    const [role, setRole] = useState<string | null>(null);
+
+    useEffect(() => {
+        const storedRole = getUserRole()
+        setRole(storedRole || 'agency');
+    }, []);
+
     return (
         <div className="fixed bottom-14 rounded-full shadow-lg shadow-green-300 ltr:right-6 rtl:left-6 z-50 group">
-            <Link
+            {role == 'agency' ? <Link
                 href={whatsappUrl}
                 className="
                     flex items-center gap-2
@@ -57,7 +66,7 @@ export default function WhatsAppFloating({
                 >
                     {t("components.table.fields.contact_admin_on_whatsapp")}
                 </span>
-            </Link>
+            </Link> : null}
         </div>
     );
 }

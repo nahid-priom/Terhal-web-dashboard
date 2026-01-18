@@ -8,6 +8,7 @@ import Auth from '@/apis/auth';
 import axiosInstance from '@/libs/axiosInstance';
 
 import { useToast } from '../common/use-toast';
+import { setSentryUser } from '@/utils/Helpers';
 
 const extractData = (response: AxiosResponse<any>): any => {
   if (response?.data?.data) {
@@ -62,6 +63,7 @@ export const useAuth = () => {
         });
         return;
       }
+      setSentryUser({id:userData?.id??"no_id",email:userData?.email??"no_email",role:userData?.role??"no_role"})
 
       saveUserSession(userData);
       handleSuccess(locale);

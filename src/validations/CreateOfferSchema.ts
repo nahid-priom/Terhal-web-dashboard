@@ -15,7 +15,9 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
         .transform(value => (Number.isNaN(value) ? undefined : value))
         .required(v('validationMessages.priceForInfantIsRequired')),
     }),
+    notes: Yup.string().optional(),
     note: Yup.string().optional(),
+    notesAr: Yup.string().optional(),
     personsCount: Yup.number().default(1).optional(),
     images: Yup.array().of(Yup.object()).optional(),
     videos: Yup.array().of(Yup.object()).optional(),
@@ -160,27 +162,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
           }),
 
         roomAvailability: Yup.object()
-          .when('availableRoomTypes', {
-            is: (types: string[]) => Array.isArray(types) && types.length > 0,
-            then: schema =>
-              schema
-                .test(
-                  'valid-room-counts',
-                  v('validationMessages.invalidRoomAvailability'),
-                  function (roomAvailability: Record<string, number>) {
-                    const { availableRoomTypes } = this.parent;
-                    if (!roomAvailability) return false;
-                    return availableRoomTypes.every(
-                      (roomType: string) =>
-                        roomAvailability[roomType] !== undefined &&
-                        typeof roomAvailability[roomType] === 'number' &&
-                        roomAvailability[roomType] >= 0,
-                    );
-                  },
-                )
-                .required(v('validationMessages.roomAvailabilityRequired')),
-            otherwise: schema => schema.optional(),
-          }),
+         .optional()
       }),
 
     }),

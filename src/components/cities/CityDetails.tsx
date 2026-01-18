@@ -1,11 +1,11 @@
 "use client";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect } from "react";
 
 
 import { Button } from "@/components/common/button";
-import { useCity, useUpdateCity } from "@/components/hooks/cities";
+import { useCitiesVisibility, useCity, useUpdateCity } from "@/components/hooks/cities";
 import { Switch } from "@/components/common/switch";
 import { Edit } from "../icons";
 import AgencyInfoCard from "../agencies/AgencyInfoCard";
@@ -17,8 +17,8 @@ interface CityDetailsProps {
 
 export default function CityDetails({ locale, cityId }: CityDetailsProps) {
     const t = useTranslations("translations");
-    const { data } = useCity(cityId);
-    const { updateCity } = useUpdateCity();
+    const { data, } = useCity(cityId);
+    const { toggleCity } = useCitiesVisibility();
 
     const city = data?.data;
 
@@ -34,15 +34,16 @@ export default function CityDetails({ locale, cityId }: CityDetailsProps) {
                     </Link>
 
                     <Button variant="outline">
-                        {city?.isActive ? t("common.buttons.active") : t("common.buttons.deactive")}
+                        {city?.isVisible ? t("common.buttons.active") : t("common.buttons.deactive")}
                         <Switch
-                            checked={Boolean(city?.isActive)}
-                            onCheckedChange={async (checked) => {
-                                try {
-                                    await updateCity.mutateAsync({ id: cityId, data: { isActive: checked } });
-                                } catch { }
+                            checked={Boolean(city?.isVisible)}
+                            onCheckedChange={(checked) => {
+                                toggleCity.mutate({
+                                    id: cityId,
+                                    isVisible: checked,
+                                });
                             }}
-                            disabled={updateCity.isPending}
+                            disabled={toggleCity.isPending}
                         />
                     </Button>
                 </div>

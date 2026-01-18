@@ -50,7 +50,7 @@ export default class AirlinesApi {
   }
 
   async update(id: string, payload: Partial<IAirline>) {
-    return this.axiosInstance.put<IAirline>(`/airlines/${id}`, payload);
+    return this.axiosInstance.patch<IAirline>(`/airlines/${id}`, payload);
   }
 
   async updateLogo(id: string, payload: { fileId: string }) {

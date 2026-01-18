@@ -25,13 +25,14 @@ import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import { clearOfferData } from '@/utils/Helpers';
+import { arabicRegex, clearOfferData } from '@/utils/Helpers';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { ICity } from '@/apis/cities';
+import { id } from 'date-fns/locale';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -485,6 +486,7 @@ export default function CreateOfferForm(props: any) {
     // Create new flight object
     const newFlight = {
       amadeusOffer: selectedFlight.amadeusOffer || null,
+      id: selectedFlight?.id,
       flightType,
       flightNumber: selectedFlight?.flightNumber || '',
       segments: mapSegments(processedSegments),
@@ -931,6 +933,7 @@ export default function CreateOfferForm(props: any) {
     if (Array.isArray(data?.servicesIncluded?.flights)) {
       data.servicesIncluded.flights = data.servicesIncluded.flights.map((flight: any) => ({
         ...flight,
+        id: flight?.id,
         pieces: Number(flight.pieces) || 1,
         luggage: Number(flight.luggage) || 0,
       }));
@@ -945,6 +948,7 @@ export default function CreateOfferForm(props: any) {
 
     const payload = {
       ...data,
+      notes: data?.note,
       expiredDate: data.expiredDate
         ? new Date(
           new Date(data.expiredDate).setHours(23, 59, 0, 0)
@@ -954,6 +958,9 @@ export default function CreateOfferForm(props: any) {
       images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
       videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
     };
+
+    delete payload.note;
+
     //console.log(' Final payload being sent:', payload);
     if (payload.status) {
 
@@ -1151,6 +1158,8 @@ export default function CreateOfferForm(props: any) {
                       <div className="w-full lg:w-1/4">
                         <SelectOption
                           form={form}
+                          searchable={true}
+                          searchKey={'agencyName'}
                           name="agency"
                           label={t('components.table.fields.agency')}
                           options={agencies?.data || []}
@@ -1449,7 +1458,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
               </div>
 
-              {/* Note field */}
+              {/* Note En field */}
               <div className='border-b border-[#E4E7EC] pb-4'>
                 <div
                   className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
@@ -1476,7 +1485,41 @@ export default function CreateOfferForm(props: any) {
                   </div>
                 </div>
               </div>
-
+              {/* Note Ar field */}
+              <div className='border-b border-[#E4E7EC] pb-4'>
+                <div
+                  className="my-4  text-base font-medium leading-6 text-[#1A1A1E]"
+                >
+                  {t('components.table.fields.note_ar_placeholder')}
+                </div>
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4">
+                    <div className="w-full lg:w-1/2">
+                      <div className="flex flex-col">
+                        <textarea
+                          {...form.register('notesAr', {
+                            onChange: (e) => {
+                              const arabicOnly = e.target.value.replace(
+                                arabicRegex,
+                                ''
+                              );
+                              e.target.value = arabicOnly;
+                            },
+                          })}
+                          placeholder={t('components.table.fields.note_ar_placeholder')}
+                          rows={4}
+                          className="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none"
+                        />
+                        {form.formState.errors.notesAr && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {form.formState.errors.notesAr.message?.toString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
               {/* images & videos */}
               <div className='border-b border-[#E4E7EC] pb-4'>
                 <div

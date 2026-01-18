@@ -365,6 +365,7 @@ export default function CreateResponse({
     form.setValue(
       `servicesIncluded.flights[${flightType === "departure" ? 0 : 1}]` as any,
       {
+        id: selectedFlight?.id,
         amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
@@ -507,36 +508,48 @@ export default function CreateResponse({
   }, [request]);
 
   useEffect(() => {
-    if (isReady && request) {
-      const today = new Date();
-      const currentYear = today.getFullYear();
+    if (!isReady || !request?.month || !request?.durationInDays) return;
 
-      // افترض السنة الحالية مبدئيًا
-      let year = currentYear;
+    const today = new Date();
+    const todayStart = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
 
-      // تاريخ مبدئي من الشهر فقط
-      let startDate = new Date(year, request.month - 1, 1);
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth() + 1;
 
-      // لو التاريخ ده في الماضي → السنة الجاية
-      if (startDate < today) {
-        year = currentYear + 1;
-        startDate = new Date(year, request.month - 1, 1);
-      }
+    // 1) Determine year safely
+    let year: number;
 
-      // لو نفس الشهر والسنة الحالية، ابدأ من النهارده
-      const initialStartDate =
-        request.month === today.getMonth() + 1 && year === currentYear
-          ? today
-          : startDate;
-
-      const initialEndDate = new Date(initialStartDate);
-      initialEndDate.setDate(
-        initialStartDate.getDate() + request.durationInDays - 1
-      );
-
-      form.setValue("startDate", toUTCDate(initialStartDate));
-      form.setValue("endDate", toUTCDate(initialEndDate));
+    if (typeof request.year === "number") {
+      year = request.year;
+      console.log({ year })
+    } else {
+      // Infer only if year is truly missing
+      const firstOfMonth = new Date(currentYear, request.month - 1, 1);
+      year = firstOfMonth < todayStart ? currentYear + 1 : currentYear;
     }
+
+    // 2) Determine start date
+    let startDate: Date;
+
+    if (request.month === currentMonth && year === currentYear) {
+      // Same month & same year → start from today
+      startDate = todayStart;
+    } else {
+      // Otherwise → first day of that month/year
+      startDate = new Date(year, request.month - 1, 1);
+    }
+
+
+    // 3) End date by duration
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + request.durationInDays - 1);
+
+    form.setValue("startDate", toUTCDate(startDate));
+    form.setValue("endDate", toUTCDate(endDate));
   }, [isReady, request, form]);
 
   const selectedCategories = form.watch('category') || [];
@@ -695,21 +708,7 @@ export default function CreateResponse({
     }
   };
 
-  // const handleHotelSelection = (hotel: any) => {
-  //   if (!hotel) return;
 
-  //   // Store the hotel in component state
-  //   setSelectedHotel(hotel);
-
-  //   // Store the hotel ID in the form
-  //   form.setValue('servicesIncluded.hotel.data', hotel.id);
-
-  //   // Store complete room details if available
-  //   if (hotel.room) {
-  //     // Use type assertion to bypass TypeScript errors
-  //     (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
-  //   }
-  // };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -733,6 +732,7 @@ export default function CreateResponse({
                 <div className="w-1/2">
                   {isReady && request && (
                     <CustomDatePicker
+                      selectedYear={request?.year}
                       selectedMonth={request?.month}
                       duration={request?.durationInDays}
                       onChange={(range) => {

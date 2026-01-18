@@ -151,7 +151,7 @@ function RequestCard({
               </p>
             </div>
 
-            <div className="w-[250px]">
+            <div className="min-w-[250px]">
               <h4 className="text-xs font-medium text-[#344054] mb-1">
                 {t("components.table.fields.destination")}
               </h4>
@@ -556,9 +556,13 @@ export default function RequestsTable({ locale }: { locale: string }) {
             options={statusOptions}
           />
         </div>
-        <div className="flex w-full flex-col lg:flex-row items-center gap-2 justify-between">
+        <div className="flex w-full flex-col xl:flex-row items-center gap-2 justify-between">
           {hasInitialData && (
-            <form action="" className="w-full min-w-[200px] lg:w-1/3">
+            <form
+              action=""
+              className="w-full min-w-[200px] lg:w-1/3"
+              onSubmit={(e) => e.preventDefault()}
+            >
               <Input
                 name="search"
                 placeholder={t("common.buttons.search")}
@@ -569,12 +573,13 @@ export default function RequestsTable({ locale }: { locale: string }) {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </form>
+
           )}
 
 
 
           {hasInitialData && (
-            <div className="flex w-full justify-end gap-3 mt-3 lg:w-1/3">
+            <div className="flex w-full justify-end gap-3 mt-3 lg:w-1/3 items-center">
               {isDateRangeSet && (
                 <Button
                   variant="outline"

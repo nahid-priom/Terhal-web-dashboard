@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-import { Airplane } from '@/components/icons';
+import { Airplane, AirplaneOutline } from '@/components/icons';
+import FlightDuration from '@/components/offers/FlightDuration';
+import { minsToHoursMinutes } from '@/utils/Helpers';
 
 export default function AmadeusAirlineCard({
   data,
@@ -49,10 +51,44 @@ export default function AmadeusAirlineCard({
       airline?.logo ||
       '/images/no-image-placeholder.jpg'
   );
+  const layoverDuration = useMemo(() => {
+    if (!Array.isArray(data?.segments)) return 0;
+
+    let total = 0;
+
+    for (let i = 0; i < data.segments.length - 1; i++) {
+      const currentToDate = data.segments[i]?.to?.date;
+      const nextFromDate = data.segments[i + 1]?.from?.date;
+
+      if (currentToDate && nextFromDate) {
+        const toTime = new Date(currentToDate).getTime();
+        const fromTime = new Date(nextFromDate).getTime();
+
+        if (!isNaN(toTime) && !isNaN(fromTime)) {
+          total += fromTime - toTime;
+        }
+      }
+    }
+
+    return total;
+  }, [data?.segments]);
+
+  const totalFlightDurationMins = useMemo(() => {
+    if (!Array.isArray(data?.segments)) return 0;
+
+    const totalDuration = data.segments.reduce(
+      (total: number, segment: any) => total + (segment?.durationMinutes || 0),
+      0
+    );
+
+    return totalDuration + layoverDuration / 1000 / 60; // convert ms → minutes
+  }, [data?.segments, layoverDuration]);
+
 
   /**
    * Helpers
    */
+
   const getCityName = (cityData: any): string => {
     if (!cityData) return 'Unknown';
 
@@ -134,10 +170,21 @@ export default function AmadeusAirlineCard({
             </div>
           </div>
         </div>
+        {/* ===== Full Flight Duration ===== */}
+        {totalFlightDurationMins > 0 && (
+          <div className="mt-1 flex items-center justify-start gap-1 border-[#E7E7E7] pt-3">
+            <span className="text-xs font-medium text-[#353535]">
+              {t('components.table.fields.total_flight_duration')}:
+            </span>
+            <span className="text-xs font-medium text-[#5D5D5D]">
+              {minsToHoursMinutes(totalFlightDurationMins)} Hrs
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="my-4 h-px w-full bg-[#E7E7E7]" />
 
+      <div className="my-4 h-px w-full bg-[#E7E7E7]" />
       {/* ===== Flight Meta ===== */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         {data?.class && (
@@ -193,48 +240,111 @@ export default function AmadeusAirlineCard({
           const fromCity = getCityName(segment?.from?.city);
           const toCity = getCityName(segment?.to?.city);
 
-          const time = segment?.from?.hour || '';
-          const formattedTime = time
-            ? time.replace(/:\d{2}(\s|$)/, '$1')
+          const fromTime = segment?.from?.hour || '';
+          const toTime = segment?.to?.hour || '';
+          const formattedFromTime = fromTime
+            ? fromTime.replace(/:\d{2}(\s|$)/, '$1')
+            : '';
+          const formattedToTime = toTime
+            ? toTime.replace(/:\d{2}(\s|$)/, '$1')
             : '';
 
+
           return (
-            <div className="flex w-full items-center" key={index}>
-              <div className="w-1/3">
-                <div className="text-xs font-normal text-[#888888]">
-                  {t('components.table.fields.from')}
+            <div>
+              <div className="flex w-full items-center" key={index}>
+                <div className={`w-1/3`}>
+                  <div className="text-xs font-normal text-[#888888]">
+                    {t('components.table.fields.from')}
+                  </div>
+                  <div className="text-sm font-medium text-[#353535] lg:text-base">
+                    {fromCity}
+                  </div>
+                  <div className="text-sm font-normal text-[#888888]">
+                    {formattedFromTime}
+                  </div>
                 </div>
-                <div className="text-sm font-medium text-[#353535] lg:text-base">
-                  {fromCity}
-                </div>
-              </div>
 
-              <div className="relative w-2/3">
-                <div className="relative mx-auto my-2 w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]">
-                  {locale === 'ar' ? (
-                    <div className="rtl:rotate-180">
+                <div className={`relative w-2/3`}>
+                  <div className="relative mx-auto my-2 w-fit before:absolute before:right-[30px] before:top-[11px] before:h-px before:w-[50px] before:border before:border-dashed before:border-[#5F9AA5] before:content-[''] after:absolute after:left-[30px] after:top-[11px] after:h-px after:w-[50px] after:border after:border-dashed after:border-[#5F9AA5] after:content-[''] lg:before:w-[100px] lg:after:w-[100px]">
+                    {locale === 'ar' ? (
+                      <div className="rtl:rotate-180">
+                        <Airplane />
+                      </div>
+                    ) : (
                       <Airplane />
-                    </div>
-                  ) : (
-                    <Airplane />
-                  )}
-                </div>
-                <div className="text-center text-sm font-normal text-[#888888]">
-                  {formattedTime}
-                </div>
-              </div>
+                    )}
+                  </div>
 
-              <div className="w-1/3">
-                <div className="text-xs font-normal text-[#888888]">
-                  {t('components.table.fields.to')}
                 </div>
-                <div className="text-sm font-medium text-[#353535] lg:text-base">
-                  {toCity}
+
+
+                <div className={`w-1/3`}>
+                  <div className="text-xs font-normal text-[#888888]">
+                    {t('components.table.fields.to')}
+                  </div>
+                  <div className="text-sm font-medium text-[#353535] lg:text-base">
+                    {toCity}
+                  </div>
+                  <div className="text-sm font-normal text-[#888888]">
+                    {formattedToTime}
+                  </div>
                 </div>
+
               </div>
+              <div className="text-sm font-normal text-[#888888] flex justify-start items-center">
+                <FlightDuration mins={segment?.durationMinutes || 0} />
+              </div>
+              {layoverDuration > 0 ? <div className="text-sm font-medium text-gray-400">
+                {index !== data?.segments.length - 1 && (
+                  <div className="flex items-start justify-start rounded-full bg-[#FFFFFF] flex-wrap pl-2 py-2">
+                    <div className="flex items-center gap-1">
+                      <div className="rtl:rotate-90">
+                        <AirplaneOutline />
+                      </div>
+                      <div className="text-sm font-normal">
+                        {t("components.table.fields.layover_in")}
+                      </div>
+                      <div className="text-sm font-medium capitalize">
+                        {locale === "ar"
+                          ? data?.segments[index + 1]?.from?.city
+                            ?.labelAr
+                          : data?.segments[index + 1]?.from?.city
+                            ?.label},
+
+                      </div> {" "}
+                      <div className="text-sm font-medium text-gray-400 capitalize">
+                        {locale === "ar"
+                          ? data?.segments[index + 1]?.from?.city.country
+                            ?.labelAr
+                          : data?.segments[index + 1]?.from?.city.country
+                            ?.label}
+
+                      </div>
+
+                    </div>
+                    {data?.segments[index + 1]?.from?.airport ? <div className="text-sm font-medium text-gray-400 py-2">
+                      {locale === "ar"
+                        ? data.segments[index + 1]?.from?.airport
+                          ?.nameAr
+                        : data.segments[index + 1]?.from?.airport
+                          ?.name}{" - "}
+                      {data.segments[index + 1]?.from?.airport
+                        ?.code}
+
+                    </div> : null}
+                    <div className="text-sm font-medium text-gray-400 p-2">
+                      {t('components.table.fields.layover_duration')}    {minsToHoursMinutes((layoverDuration / 1000) / 60)} Hrs
+
+                    </div>
+                  </div>
+                )}
+              </div> : null}
             </div>
           );
         })}
+
+
     </div>
   );
 }

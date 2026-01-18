@@ -70,6 +70,7 @@ export interface IRequestSchema {
   offerType: string;
   dateOption: string;
   month: any;
+  year?: number;
   durationInDays: any;
   startDate: string;
   endDate: string;

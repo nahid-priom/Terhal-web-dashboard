@@ -182,7 +182,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     return Array.from(
       new Map(
         flights.flatMap(f =>
-          f.segments.map((s: any) => [s.airline.iataCode, s.airline])
+          f.segments.map((s: any) => [s?.airline?.iataCode, s?.airline])
         )
       ).values()
     );
@@ -409,7 +409,7 @@ function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredAirlines = airlines.filter(airline =>
-    airline.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    airline?.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
   );
 
   return (
@@ -435,8 +435,8 @@ function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps
             {t('components.table.fields.all')}
           </SelectItem>
           {filteredAirlines.map(airline => (
-            <SelectItem key={airline.id} value={airline.iataCode}>
-              {locale === 'ar' ? airline.nameAr : airline.name}
+            <SelectItem key={airline.id} value={airline?.iataCode}>
+              {locale === 'ar' ? airline?.nameAr : airline?.name}
             </SelectItem>
           ))}
         </SelectContent>

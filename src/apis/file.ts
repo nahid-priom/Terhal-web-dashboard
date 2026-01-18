@@ -63,7 +63,35 @@ export default class File {
     throw error;
     }
   }
+/**  upload agency banner */
+  async uploadAgencyBanner(formData: FormData, options?: { signal: any }): Promise<IFileUploadResp | null> {
+    try {
+      const resp = await this.axiosInstance.post('/files/upload/agency-banner', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60000,
+        ...options,
+      });
 
+      const data =
+        resp?.data?.files?.[0] ||
+        resp?.data?.data?.files?.[0] ||
+        resp?.data?.data ||
+        resp?.data;
+
+      if (resp.status !== 201 && (!data || (!data.id && !data.path && !data.url))) {
+        console.warn('Unexpected upload response for banner:', data);
+        return null;
+      }
+
+      return data as IFileUploadResp;
+    } catch (error: any) {
+      if (error.name === 'AbortError' || error.message === 'canceled') {
+        toast({ variant: 'success', type: 'foreground', description: 'Banner upload cancelled' });
+        return null;
+      }
+      throw error;
+    }
+  }
   async get(id: string): Promise<IGetFileResp | null> {
     try {
       const resp = await this.axiosInstance.get(`/files/${id}`);

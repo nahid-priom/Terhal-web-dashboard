@@ -17,6 +17,10 @@ export interface IGetMeResp {
     avatar: IAvatar;
     createdAt: string;
     isOnline: boolean;
+    description?:string;
+    preferredLang?: string;
+    gender?:"male"|"female"|null;
+    birthdate?: string;
   };
   message: string;
 }
@@ -79,6 +83,11 @@ export interface INationality {
   createdAt: string;
   updatedAt: string;
 }
+export enum ExtraUsers {
+  MANAGER="manager",
+  FINANCE="finance",
+  EMERGENCY="emergency",
+}
 
 export interface IUserSchema {
   id: string;
@@ -87,25 +96,43 @@ export interface IUserSchema {
   agencyName: string;
   agencyCode?: string;
   firstName?: string;
+  ibanNumber?: string;
   lastName?: string;
   role: string;
   status: 'active' | 'deactivated';
   avatar: any;
   banner: any;
+  preferredLang?: string;
   description: string;
   createdAt: string;
   whatsappPhone: string;
   phone: string;
   latestSubscriptionStatus: string;
   nationality?: INationality;
-  gender?: string;
+  gender?: "male" | "female" | null;
   birthdate?: string | null;
-  isOnline?:boolean;
-  licenseNumber:string,
-  companyAddress:string,
-  companyCity:string,
-  companyStreet:string,
-  companyZIP:string,
+  isOnline?: boolean;
+  licenseNumber: string;
+  companyAddress: string;
+  companyCity?: string;
+  companyStreet?: string;
+  extraEmails?: string[];
+  companyZIP?: string;
+
+  /* NEW */
+  contacts?: {
+    type: ExtraUsers.MANAGER|ExtraUsers.EMERGENCY|ExtraUsers.FINANCE;
+    name: string;
+    email: string;
+    phone?: string;
+  }[];
+
+  socialMedia?: {
+    instagram?: string;
+    meta?: string;
+    snapchat?: string;
+    tiktok?: string;
+  };
 }
 
 export interface IAgencySchema extends IUserSchema {
@@ -157,6 +184,9 @@ export default class Users {
 
   async updateUser(id: string, payload: Partial<ICreateUser>) {
     return this.axiosInstance.put(`/users/${id}`, payload);
+  }
+  async updateAgencyStatus(id: string, payload: {isOnline:boolean}) {
+    return this.axiosInstance.put(`/users/online-status`, payload);
   }
 
   async getUserById(id: string) {

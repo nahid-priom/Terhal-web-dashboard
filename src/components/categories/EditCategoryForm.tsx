@@ -35,6 +35,38 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
   const initialLoadRef = useRef(false);
   const t = useTranslations('translations');
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+    watch,
+  } = useForm({
+    resolver: yupResolver(CreateCategorySchema(t)),
+    defaultValues: {
+      nameAr: '',
+      nameEn: '',
+      isVisible: true,
+    },
+  });
+
+  const isVisible = watch('isVisible');
+
+  useEffect(() => {
+    if (category && !initialLoadRef.current) {
+      initialLoadRef.current = true;
+
+      reset({
+        nameAr: category.nameAr || '',
+        nameEn: category.nameEn || '',
+        isVisible: category.isVisible ?? true,
+      });
+
+      setCategoryIcon(category.icon || '');
+      setCategoryIconURL(category.icon || '');
+    }
+  }, [category, reset]);
+
   const uploadFile = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setImageCallback: (imageUrl: string) => void,
@@ -43,84 +75,52 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
     if (e.target.files?.[0]) {
       const file = e.target.files[0];
       const fileSizeMB = file.size / (1024 * 1024);
+
       if (fileSizeMB > MAX_FILE_SIZE_MB) {
         toast({
-          variant: "error",
-          description: "File size exceeds 2MB. Please upload a smaller file."
+          variant: 'error',
+          description: 'File size exceeds 2MB. Please upload a smaller file.',
         });
         return;
       }
+
       try {
         setIsUploading(true);
         const formData = new FormData();
         formData.append('file', file);
 
-        // First set the local preview image
         const previewUrl = URL.createObjectURL(file);
         setImageCallback(previewUrl);
 
-        console.log('Uploading file...');
         const uploadResp = await uploadSingle(formData);
-        console.log('Upload response:', uploadResp);
-
-        if (uploadResp && uploadResp.id) {
-          console.log('Setting path callback with ID:', uploadResp.id);
+        if (uploadResp?.id) {
           setPathCallback(uploadResp.id);
-        } else {
-          console.error('Upload response missing ID');
         }
-      }
-      catch (error) {
-        console.error('Error uploading file:', error);
+      } catch {
         toast({
-          variant: "error",
-          description: "Failed to upload image."
+          variant: 'error',
+          description: 'Failed to upload image.',
         });
-      }
-      finally {
+      } finally {
         setIsUploading(false);
       }
     }
   };
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-  } = useForm({
-    resolver: yupResolver(CreateCategorySchema(t)),
-    defaultValues: {
-      nameAr: category?.nameAr || '',
-      nameEn: category?.nameEn || '',
-    },
-  });
-
-  useEffect(() => {
-    if (category && !initialLoadRef.current) {
-      initialLoadRef.current = true;
-      reset({
-        nameAr: category.nameAr || '',
-        nameEn: category.nameEn || '',
-      });
-      setCategoryIcon(category?.icon || '');
-      setCategoryIconURL(category?.icon || '');
-    }
-  }, [category, reset]);
-
   const onSubmit = async (data: any) => {
-
-    const _data = {
-      ...data,
+    const _data: any = {
+      nameAr: data.nameAr,
+      nameEn: data.nameEn,
+      isVisible: data.isVisible,
     };
 
-    // Only include image field if a new image was uploaded
     if (categoryIconURL !== category?.icon) {
       _data.icon = categoryIconURL;
     }
 
     try {
       setIsSubmitting(true);
+
       await updateCategory.mutateAsync({
         id: categoryId,
         data: _data,
@@ -128,25 +128,19 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
 
       await refetchCategory();
       router.push(`/${locale}/panel/categories/${categoryId}`);
-    }
-    catch (error: any) {
+    } catch (error: any) {
       toast({
         variant: 'error',
         description: error?.message || 'Failed to update category details.',
       });
-    }
-    finally {
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8">
-      <form
-        action=""
-        className="w-full space-y-4"
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
           <div>{t('pages.banner.edit_banner')}</div>
 
@@ -158,65 +152,59 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
             >
               {t('common.buttons.cancel')}
             </Button>
-            <Button
-              type="submit"
-              disabled={isUploading || isSubmitting}
-            >
-              {isSubmitting
-                ? t('common.buttons.saving') || "Saving..."
-                : t('common.buttons.save')
-              }
+            <Button type="submit" disabled={isUploading || isSubmitting}>
+              {isSubmitting ? t('common.buttons.saving') || 'Saving...' : t('common.buttons.save')}
             </Button>
           </div>
         </div>
 
         <div className="w-full lg:w-1/2">
-
-          {/* Category Icon Upload */}
+          {/* Icon Upload */}
           <div className="relative mb-6 h-[150px] w-[150px] rounded-full border border-[#E7E7E7] bg-gray-200">
             {categoryIcon ? (
               <Image
                 src={categoryIcon}
                 alt="category upload"
-                layout="fill"
-                objectFit="cover"
-                className="rounded-full"
+                fill
+                className="rounded-full object-cover"
               />
             ) : (
-              <div className="flex size-full items-center text-sm justify-center text-gray-500">
-
-                {t("common.buttons.click_to_upload_icon")}
-
+              <div className="flex size-full items-center justify-center text-sm text-gray-500">
+                {t('common.buttons.click_to_upload_icon')}
               </div>
             )}
+
             <input
               onChange={e => uploadFile(e, setCategoryIcon, setCategoryIconURL)}
               type="file"
-              name="file-upload-category"
               hidden
               id="category-icon"
-              className="hidden"
-              size={500000}
-              accept="image/png, image/jpeg, image/jpg, image/svg+xml, image/webp, image/gif"
+              accept="image/*"
             />
+
             <Label
-              className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-1 rtl:left-1"
               htmlFor="category-icon"
+              className="absolute bottom-2 cursor-pointer rounded-full bg-7cb-500 p-2 ltr:right-1 rtl:left-1"
             >
               <Camera />
             </Label>
           </div>
 
-          <div className="mb-4 w-fit flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-            {t('validationMessages.formats')}
+          {/* Visibility Toggle */}
+          <div className="mb-6 flex items-center justify-between rounded-lg border border-[#E7E7E7] p-3">
+            <span className="text-sm font-medium">
+              {t('components.table.fields.visibility')}
+            </span>
 
+            <label className="relative inline-flex cursor-pointer items-center">
+              <input
+                type="checkbox"
+                className="sr-only peer"
+                {...register('isVisible')}
+              />
+              <div className="peer h-6 w-11 rounded-full bg-gray-400 peer-checked:bg-primary-400 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full" />
+            </label>
           </div>
-
 
           <div className="mb-4">
             <FloatingInput
@@ -230,8 +218,8 @@ export default function UpdateCategoriesForm({ categoryId, locale }: UpdateCateg
 
           <div className="mb-4">
             <FloatingInput
-              label={t("components.table.fields.name_en")}
-              {...register("nameEn")}
+              label={t('components.table.fields.name_en')}
+              {...register('nameEn')}
               error={errors?.nameEn?.message}
               type="text"
               locale={locale}
