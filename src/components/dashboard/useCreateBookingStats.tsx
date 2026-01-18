@@ -1,3 +1,4 @@
+import axiosInstance from '@/libs/axiosInstance';
 import { useQuery } from '@tanstack/react-query';
 
 
@@ -9,14 +10,14 @@ export type CreateBookingStats = {
         clicks: number;
     }[];
 };
+
 export async function fetchCreateBookingStats() {
-    const res = await fetch('/api/dashboard/create-booking-clicks');
-
-    if (!res.ok) {
-        throw new Error('Failed to fetch stats');
+    try {
+        const res = await axiosInstance.get('/analytics/get-bookings-clicks');
+        return res.data.data;
+    } catch (error) {
+        throw new Error('Failed to fetch booking click stats');
     }
-
-    return res.json();
 }
 
 export function useCreateBookingStats() {
