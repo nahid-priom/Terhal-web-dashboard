@@ -512,6 +512,49 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
 
 
+            // Set loading state
+            setIsUpdatingProfile(true);
+
+            // Use the mutation to update the profile
+            updateProfileMutation.mutate(
+                { id: me.id, data: updateData },
+                {
+                    onSettled: async (error) => {
+                        if (!error) {
+                            console.log('Profile update successful, refetching data...');
+
+                            // Reset form state after successful update
+                            setShowPasswordFields(false);
+                            setAvatar('');
+                            setBanner('');
+
+                            // Refetch data and wait for it to complete
+                            await Promise.all([
+                                refetchMe(),
+                                refetchAgency()
+                            ]);
+                        }
+
+                        // Clear loading state
+                        setIsUpdatingProfile(false);
+                    }
+                }
+            );
+        } catch (error: any) {
+            const status = error?.response?.status;
+            const backendMessage = error?.response?.data?.message || error?.response?.data?.errors
+            const description = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage || 'Failed to update agency details.';
+            console.log({ error })
+            // If duplicate/conflict on agency name, surface error on the field
+            // if (status === 409 || /exist|duplicate/i.test(String(description))) {
+            //     setError('agencyName', { type: 'server', message: description });
+            // }
+
+            toast({
+                variant: 'error',
+                description,
+            });
+        }
 
     return (
         <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8 relative">
