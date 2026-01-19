@@ -85,6 +85,7 @@ export interface ISubscriptionSchema {
   };
   startDate: string;
   endDate: string;
+  agencyName?: string;
   price: number;
   status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED' | 'PAID';
   notes?: string;
