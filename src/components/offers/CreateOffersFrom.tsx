@@ -17,7 +17,7 @@ import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
-import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
+import { useCreateOffer, useTrackCreateOfferClick } from '@/components/hooks/offers/useCreateOffer';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
@@ -837,10 +837,12 @@ export default function CreateOfferForm(props: any) {
     }
   }, []);
   // record count of clicks on create offer button
+  const trackCreateOfferClick = useTrackCreateOfferClick();
+
   const handleCreateOfferClick = () => {
-    const count = Number(localStorage.getItem('createOfferClicks') || 0) + 1;
-    localStorage.setItem('createOfferClicks', String(count));
+    trackCreateOfferClick.mutate();
   };
+
 
   const onSubmit = useCallback(async (data: any) => {
     handleCreateOfferClick()
