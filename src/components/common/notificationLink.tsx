@@ -666,7 +666,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             {selectedNotif?.data?.requestId && notifNotBookingStatusReq && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Request ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.requestId)}</span>
+                  Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
                 </p>
 
                 <Button
