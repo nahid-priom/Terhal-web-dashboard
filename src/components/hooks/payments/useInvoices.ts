@@ -11,6 +11,7 @@ export function useInvoices(params: {
   searchTerm?: string;
   status?: string;
   esimStatus?: string;
+  agencyName?: string;
   agencyId?: string;
   invoiceId?: string;
   sortBy?: string;
@@ -35,8 +36,8 @@ export function useInvoices(params: {
     body.filters.push({ field: 'esimStatus', operation: 'equal', value: params.esimStatus });
   }
 
-  if (params.agencyId) {
-    body.filters.push({ field: 'agency', operation: 'equal', value: params.agencyId });
+  if (params.agencyName) {
+    body.filters.push({ field: 'agencyName', operation: 'contains', value: params.agencyName });
   }
 
   if (params.needsESim) {
