@@ -93,7 +93,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     const updateAgencyStatus = useUpdateAgencyStatus();
 
 
-    const { uploadSingle, uploadAgencyBanner } = useFileUpload();
+    const { uploadAgencyBanner, uploadAgencyAvatar } = useFileUpload();
     const [image, setImage] = useState('');
     const [avatar, setAvatar] = useState('');
     const [banner, setBanner] = useState('');
@@ -219,9 +219,12 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     }, [userData, reset, clearErrors]);
 
     const onSubmit = async (data: any) => {
+        setIsUpdatingProfile(true);
+
         try {
             if (!me?.id) {
                 toast({ variant: 'error', description: 'User not found.' });
+                setIsUpdatingProfile(false);
                 return;
             }
 
@@ -230,6 +233,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     variant: 'error',
                     description: t('validationMessages.passwordsDoNotMatch'),
                 });
+                setIsUpdatingProfile(false);
                 return;
             }
 
@@ -242,6 +246,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 const nameValid = c.name?.trim();
                 const emailValid = c.email?.trim();
                 const phoneValid = (c.phone?.trim()?.length ?? 0) > 5;
+
                 if (!nameValid && !emailValid && !phoneValid) {
                     return false;
                 }
@@ -253,10 +258,10 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     variant: 'error',
                     description: 'Please complete all contact fields (name, email, phone).',
                 });
+                setIsUpdatingProfile(false);
                 return;
             }
 
-            // Safe to send now
             const filteredContacts = contacts.filter(
                 (c: any) =>
                     c &&
@@ -267,7 +272,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
 
             const avatarToSend = avatar || userData?.avatar?.id || null;
             const bannerToSend = banner || userData?.banner?.id || null;
-            // EXTRA EMAILS VALIDATION
+
             const sanitizedExtraEmails = (data.extraEmails || [])
                 .map((email: string) => email?.trim())
                 .filter(Boolean);
@@ -287,8 +292,6 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
             delete updateData.confirmPassword;
             if (!data.password) delete updateData.password;
 
-            setIsUpdatingProfile(true);
-
             updateProfileMutation.mutate(
                 { id: me.id, data: updateData },
                 {
@@ -299,7 +302,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             setBanner('');
                             await Promise.all([refetchMe(), refetchAgency()]);
                         }
-                        setIsUpdatingProfile(false);
+                        setIsUpdatingProfile(false); // ✅ already correct
                     },
                 }
             );
@@ -312,56 +315,63 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                 : backendMessage || 'Failed to update agency details.';
 
             toast({ variant: 'error', description });
+            setIsUpdatingProfile(false);
         }
     };
 
 
 
-    const uploadFile = async (
+
+    const uploadAvatar = async (
         e: React.ChangeEvent<HTMLInputElement>,
         setImageCallback: (imageUrl: string) => void,
         setPathCallback: (path: string) => void,
     ) => {
-        if (e.target.files?.[0]) {
-            const file = e.target.files[0];
-            const fileSizeMB = file.size / (1024 * 1024);
-            if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        if (!e.target.files?.[0]) return;
+
+        const file = e.target.files[0];
+        const fileSizeMB = file.size / (1024 * 1024);
+
+        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+            toast({
+                variant: "error",
+                description: "File size exceeds 5MB. Please upload a smaller file.",
+            });
+            return;
+        }
+
+        try {
+            setIsUploading(true);
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Set local preview first
+            const previewUrl = URL.createObjectURL(file);
+            setImageCallback(previewUrl);
+
+            console.log('Uploading agency avatar...');
+            const uploadResp = await uploadAgencyAvatar(formData); // use the new avatar upload function
+            console.log('Upload response:', uploadResp);
+
+            if (uploadResp?.id) {
+                console.log('Setting path callback with ID:', uploadResp.id);
+                setPathCallback(uploadResp.id);
+            } else {
+                console.error('Upload response missing ID');
                 toast({
                     variant: "error",
-                    description: "File size exceeds 5MB. Please upload a smaller file."
-                });
-                return;
-            }
-            try {
-                setIsUploading(true);
-                const formData = new FormData();
-                formData.append('file', file);
-
-                // First set the local preview image
-                const previewUrl = URL.createObjectURL(file);
-                setImageCallback(previewUrl);
-
-                console.log('Uploading file...');
-                const uploadResp = await uploadSingle(formData);
-                console.log('Upload response:', uploadResp);
-
-                if (uploadResp && uploadResp.id) {
-                    console.log('Setting path callback with ID:', uploadResp.id);
-                    setPathCallback(uploadResp.id);
-                } else {
-                    console.error('Upload response missing ID');
-                }
-            }
-            catch (error) {
-                console.error('Error uploading file:', error);
-                toast({
-                    variant: "error",
-                    description: "Failed to upload image."
+                    description: "Failed to get uploaded file ID.",
                 });
             }
-            finally {
-                setIsUploading(false);
-            }
+        } catch (error) {
+            console.error('Error uploading banner:', error);
+            toast({
+                variant: "error",
+                description: "Failed to upload banner.",
+            });
+        } finally {
+            setIsUploading(false);
         }
     };
     const uploadBanner = async (
@@ -585,7 +595,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 </div>
                             )}
                             <input
-                                onChange={e => uploadFile(e, setImage, setAvatar)}
+                                onChange={e => uploadAvatar(e, setImage, setAvatar)}
                                 type="file"
                                 name="file-upload-avatar"
                                 hidden
