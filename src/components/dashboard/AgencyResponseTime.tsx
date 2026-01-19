@@ -110,14 +110,31 @@ export function AgencyResponseTime() {
     };
 
     // Handle date change for end date
+    const localEndDate = new Date(
+        endDateObj.getFullYear(),
+        endDateObj.getMonth(),
+        endDateObj.getDate()
+    );
     const handleEndDateChange = (name: string, date?: Date) => {
-        console.log(name, date);
-        if (date) {
-            const formattedDate = formatDateToLocalISOString(date);
-            setDateRange(prev => ({ ...prev, endDate: formattedDate }));
-            setEndDateObj(date);
-        }
+        if (!date) return;
+
+        // Create a local-only date without time
+        const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+        // Update state
+        setEndDateObj(localDate);
+
+        // Format as YYYY-MM-DD string (local)
+        setDateRange(prev => ({
+            ...prev,
+            endDate: formatDateToLocalISOString(localDate)
+        }));
     };
+
+
+
+
+
 
     // Handle agency change
     const handleAgencyChange = (value: string) => {
@@ -143,7 +160,7 @@ export function AgencyResponseTime() {
     const getSelectedRequestLabel = () => {
         if (!selectedRequestId) return t('components.table.fields.select_request');
         const request: any = requestsOptions.find((r: any) => String(r.id) === String(selectedRequestId));
-        return request?.id ? `Request #${String(request.id).substring(0, 8)}` : t('components.table.fields.select_request');
+        return request?.requestId;
     };
 
     const chartData = {
@@ -273,7 +290,7 @@ export function AgencyResponseTime() {
                                     options={requestsOptions}
                                     displayValue={(request) => (
                                         <div className="flex flex-col">
-                                            <p className="font-medium">Request #{(request as { id: string }).id.substring(0, 8)}</p>
+                                            <p className="font-medium">Request #{(request as unknown as { requestId: string }).requestId}</p>
                                             <p className="text-sm text-gray-500">
                                                 {(request as any)?.user?.firstName || ''}
                                                 {(request as any)?.user?.lastName || ''}
@@ -300,7 +317,7 @@ export function AgencyResponseTime() {
                                 <label className="text-sm font-medium text-[#344054]">{t('components.table.fields.end_date')}</label>
                                 <FloatingDatePicker
                                     name="endDate"
-                                    date={endDateObj}
+                                    date={localEndDate}
                                     setValue={handleEndDateChange}
                                 />
                             </div>
