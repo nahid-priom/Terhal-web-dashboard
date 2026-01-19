@@ -498,79 +498,13 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 {t("components.form.phone_number_format_help")}
               </div>
             </div>
-            {/* Extra Emails */}
-            <div className="my-6">
-              <Label className="mb-2 block">Extra Emails</Label>
-              <div className="space-y-2">
-                {fields.map((field, index) => (
-                  <div key={field.id} className="flex items-center gap-2">
-                    <Input
-                      {...register(`extraEmails.${index}`)}
-                      placeholder="extra@email.com"
-                      type="email"
-                      className="flex-1"
-                    />
-                    <button type="button" onClick={() => remove(index)}>
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                ))}
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => append('')}
-                  className="flex items-center gap-2"
-                >
-                  <Plus size={16} /> Add Email
-                </Button>
-              </div>
-            </div>
 
           </div>
           <div className="my-6">
 
-            {/* contacts */}
-            <Contacts />
-            {/* social media */}
-            <SocialMedia />
 
 
-            <div className="mb-4">
-              <textarea
-                {...register('description')}
-                placeholder={t('components.table.fields.description')}
-                className="w-full
-                          rounded-[10px]
-                          border
-                        border-[#D0D5DD]
-                          bg-transparent
-                          p-3
-                          font-medium
-                        text-[#667085]"
-                rows={5}
-              />
-            </div>
-            {/* Liancense Number */}
-            <div className="flex w-full flex-col items-start gap-[4px] my-4">
-              <Label >License Number</Label>
-              <Input
-                {...register("licenseNumber")}
-                error={errors.licenseNumber}
-                className="w-full rtl:font-['GOTHAM']"
-                placeholder="Enter business license number"
-              />
-            </div>
-            {/* Company Address */}
-            <div className="flex w-full flex-col items-start gap-[4px] my-4">
-              <Label >{t("components.table.fields.companyAddress")}</Label>
-              <Input
-                {...register("companyAddress")}
-                error={errors.companyAddress}
-                className="w-full rtl:font-['GOTHAM']"
-                placeholder={t("components.table.fields.companyAddressPlaceholder")}
-              />
-            </div>
 
             {/* Password Change Section */}
             <div className="mb-6">
