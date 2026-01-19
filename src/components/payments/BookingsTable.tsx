@@ -19,6 +19,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
     searchTerm: "",
     status: "",
     agencyId: "",
+    agencyName: "",
   });
 
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -34,6 +35,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
     searchTerm: searchParams.searchTerm,
     status: searchParams.status,
     agencyId: searchParams.agencyId,
+    agencyName: searchParams.agencyName,
     sortBy: apiSortBy,
     order: apiSortOrder,
   });
@@ -106,8 +108,8 @@ export default function BookingsTable({ locale }: { locale: string }) {
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
-  const handleAgencyChange = (agencyId: string) => {
-    setSearchParams((prev) => ({ ...prev, agencyId }));
+  const handleAgencyChange = (agencyName: string) => {
+    setSearchParams((prev) => ({ ...prev, agencyName }));
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
   return (
@@ -138,7 +140,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
         }
         loading={isLoading}
         FiltersComponent={
-          invoicesData?.data?.length ? <div className="flex gap-3">
+          <div className="flex gap-3">
             <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
@@ -150,7 +152,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
             >
               {t("common.buttons.export_to_excel")}
             </Button>
-          </div> : ("")
+          </div>
         }
       />
     </div>
