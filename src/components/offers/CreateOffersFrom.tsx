@@ -845,7 +845,6 @@ export default function CreateOfferForm(props: any) {
 
 
   const onSubmit = useCallback(async (data: any) => {
-    handleCreateOfferClick()
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
       toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
