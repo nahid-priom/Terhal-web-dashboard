@@ -643,8 +643,8 @@ export default function CreateResponse({
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      arrival_date: new Date(startDate).toISOString().split('T')[0] ?? "",
+      departure_date: new Date(endDate).toISOString().split('T')[0] ?? "",
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
 
@@ -830,8 +830,8 @@ export default function CreateResponse({
                         isLoading={isHotelSearchLoading}
                         handleSearch={handleSearchHotels}
                         locale={locale}
-                        startDate={form.watch("startDate") || request?.startDate}
-                        endDate={form.watch("endDate") || request?.endDate}
+                        startDate={request?.startDate || form.watch("startDate")}
+                        endDate={request?.endDate || form.watch("endDate")}
                         fromCity={request?.from?.label || ""}
                         toCity={request?.to?.label || ""}
                       />

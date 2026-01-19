@@ -179,6 +179,7 @@ export default function HotelSection({
 
     };
 
+
     /** Handle main drawer close/reset */
     const handleModalClose = (open: boolean) => {
         setIsOpen(open);
