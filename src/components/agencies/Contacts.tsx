@@ -65,7 +65,7 @@ function Contacts() {
                     placeholder="Phone Number"
                     showAllCountries={true}
                     errorMessage={errors.contacts?.[index]?.phone?.message}
-                    className="rtl:font-['GOTHAM'] py-1"
+                    className="rtl:font-english-medium py-1"
                 />
 
             </div>

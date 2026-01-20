@@ -459,7 +459,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 placeholder="exp: company@gmail.com"
                 type="email"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
             </div>
             <div className="mb-4">
@@ -469,7 +469,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 error={errors?.ibanNumber?.message}
                 type="text"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
                 onInput={(e: any) => {
                   // Auto-remove spaces as user types
                   const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
@@ -487,7 +487,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 defaultCountry="IR"
                 required
                 showAllCountries={true}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
               <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
                 <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

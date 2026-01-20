@@ -139,7 +139,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
             <Input
               {...register("identifier")}
               error={errors.identifier}
-              className="w-full rtl:font-['GOTHAM']"
+              className="w-full rtl:font-english-medium"
             />
           </div>
           <div className="relative flex w-full flex-col items-start gap-2 ">
@@ -148,7 +148,7 @@ export default function LoginForm({ params }: { params: { locale: string } }) {
               {...register("password")}
               type={showPassword ? "text" : "password"}
               error={errors.password}
-              className="w-full rtl:font-['GOTHAM']"
+              className="w-full rtl:font-english-medium"
             />
             <span
               onClick={() => setShowPassword(!showPassword)}
