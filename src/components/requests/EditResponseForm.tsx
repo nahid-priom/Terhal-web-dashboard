@@ -606,8 +606,13 @@ export default function EditResponseForm({
     }
 
     // Special case for Kuwait
-    if (finalSearchQuery.toLowerCase().includes('kuwait city - kuwait')) {
-      finalSearchQuery = "kuwait";
+    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+      } else {
+        finalSearchQuery = 'kuwait kuwait'
+      }
     }
 
     console.log({ cityName, countryName, finalSearchQuery });

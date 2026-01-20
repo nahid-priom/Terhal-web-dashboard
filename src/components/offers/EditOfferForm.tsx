@@ -419,10 +419,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      finalSearchQuery = 'kuwait'
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+      } else {
+        finalSearchQuery = 'kuwait kuwait'
+      }
     }
     if ((finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") || finalSearchQuery.includes("Jeddah - Makkah")) && isUmrahSelected)) {
-      finalSearchQuery = "Makkah Saudi Arabia"
+
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - Makkah, Saudi Arabia`
+      } else {
+        finalSearchQuery = "Makkah Saudi Arabia"
+      }
     }
 
     //console.log({ cityName, countryName, finalSearchQuery });
