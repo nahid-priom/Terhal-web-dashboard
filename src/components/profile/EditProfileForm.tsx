@@ -682,7 +682,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 placeholder="exp: company@gmail.com"
                                 type="email"
                                 locale={locale}
-                                className="rtl:font-['GOTHAM']"
+                                className="rtl:font-english-medium"
                             />
                         </div>
                         <div className="mb-4">
@@ -692,7 +692,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                                 error={errors?.ibanNumber?.message}
                                 type="text"
                                 locale={locale}
-                                className="rtl:font-['GOTHAM']"
+                                className="rtl:font-english-medium"
                                 onInput={(e: any) => {
                                     // Auto-remove spaces as user types
                                     const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
@@ -806,7 +806,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         <Input
                             {...register("licenseNumber")}
                             error={errors.licenseNumber}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder="Enter business license number"
                         />
                     </div>
@@ -817,7 +817,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                         <Input
                             {...register("companyAddress")}
                             error={errors.companyAddress}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder={t("components.table.fields.companyAddressPlaceholder")}
                         />
                     </div>

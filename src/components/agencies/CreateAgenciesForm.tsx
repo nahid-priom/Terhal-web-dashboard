@@ -408,7 +408,7 @@ export default function CreateAgenciesForm({
                 {...register("agencyName")}
                 type="text"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
             </div>
 
@@ -421,7 +421,7 @@ export default function CreateAgenciesForm({
                 placeholder="exp: company@gmail.com"
                 type="email"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
 
             </div>
@@ -435,7 +435,7 @@ export default function CreateAgenciesForm({
                 defaultCountry="KW"
                 required
                 showAllCountries={true}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
 
               {errors?.phone?.message && <small className="text-red-600 font-normal">{errors?.phone?.message}</small>}
@@ -448,7 +448,7 @@ export default function CreateAgenciesForm({
                 error={errors?.password?.message}
                 type={showPassword ? "text" : "password"}
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
               <span
                 onClick={() => setShowPassword(!showPassword)}
@@ -464,7 +464,7 @@ export default function CreateAgenciesForm({
                 error={errors?.ibanNumber?.message}
                 type="text"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
                 onInput={(e: any) => {
                   // Auto-remove spaces as user types
                   const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
