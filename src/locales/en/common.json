@@ -787,7 +787,9 @@
           "new_request": "New Request",
           "new_message": "New Message",
           "offer_approved": "Offer Approved",
-          "booking_status_change_approved": "Booking Status Changed"
+          "booking_status_change_approved": "Booking Status Changed",
+          "booking_status_change_request": "Booking Status Change Request",
+          "new_agency_offer":" New Agency Offer"
         }
       },
       "form": {
