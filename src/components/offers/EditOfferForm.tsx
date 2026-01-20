@@ -1414,7 +1414,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   name="price.adult"
                   locale={locale}
-                  className='rtl:font-["GOTHAM"]'
+                  className='rtl:font-english-medium'
                 />
               </div>
               <div className="w-full md:w-1/4">
@@ -1424,7 +1424,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   name="price.children"
                   locale={locale}
-                  className='rtl:font-["GOTHAM"]'
+                  className='rtl:font-english-medium'
                 />
               </div>
               <div className="w-full md:w-1/4">
@@ -1434,7 +1434,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   name="price.infant"
                   locale={locale}
-                  className='rtl:font-["GOTHAM"]'
+                  className='rtl:font-english-medium'
                 />
               </div>
               <div className="w-full md:w-1/4">
@@ -1444,7 +1444,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   form={form}
                   name="quantity"
                   type="number"
-                  className='rtl:font-["GOTHAM"]'
+                  className='rtl:font-english-medium'
                 />
               </div>
             </div>

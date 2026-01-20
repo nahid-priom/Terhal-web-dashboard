@@ -125,7 +125,7 @@
 
 html[dir='rtl'] {
   direction: rtl;
-  font-family: 'Arabic-Medium';
+  font-family: 'English-Medium';
 }
 
 html[dir='ltr'] {

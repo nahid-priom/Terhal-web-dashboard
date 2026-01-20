@@ -528,6 +528,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                       error={errors?.password?.message}
                       type={showPassword ? 'text' : "password"}
                       locale={locale}
+                      className='rtl:font-english-medium'
                     />
                     <button type='button' onClick={() => setShowPassword(!showPassword)}>
                       {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}
