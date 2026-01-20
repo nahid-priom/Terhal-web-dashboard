@@ -386,8 +386,8 @@ export default function CreateResponse({
   const departureAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.startDate || form.getValues("startDate");
-    const endDate = request?.endDate || form.getValues("endDate");
+    const startDate = new Date(request?.startDate || form.getValues("startDate") || new Date()).toISOString().split('T')[0];
+    const endDate = new Date(request?.endDate || form.getValues("endDate") || new Date()).toISOString().split('T')[0];
 
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
@@ -441,7 +441,7 @@ export default function CreateResponse({
   const returnAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.endDate || form.getValues("endDate");
+    const startDate = new Date(request?.endDate || form.getValues("endDate") || new Date()).toISOString().split('T')[0];
     const flight_route_type = sessionStorage.getItem('flight_route_type')
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
