@@ -621,7 +621,7 @@ export default function CreateResponse({
       const trimmed = searchQuery.trim();
 
 
-      finalSearchQuery = `${trimmed} - ${cityName}`;
+      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
 
 
     } else {
@@ -629,7 +629,12 @@ export default function CreateResponse({
       finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      finalSearchQuery = 'kuwait'
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+      } else {
+        finalSearchQuery = 'kuwait kuwait'
+      }
     }
     console.log({ cityName, countryName, finalSearchQuery });
 
