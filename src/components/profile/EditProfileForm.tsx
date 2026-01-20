@@ -302,7 +302,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                             setBanner('');
                             await Promise.all([refetchMe(), refetchAgency()]);
                         }
-                        setIsUpdatingProfile(false); // ✅ already correct
+                        setIsUpdatingProfile(false);
                     },
                 }
             );

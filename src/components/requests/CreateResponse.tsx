@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import type { ICreateOffer } from "@/apis/offers";
@@ -567,26 +567,40 @@ export default function CreateResponse({
   });
 
   const JEDDAH_CITY = {
-    id: "675024a1e9d329e9ee301f27",
-    code: 'JED',
-    label: 'Jeddah',
-    countryCode: 'SA',
+    "id": "675024a1e9d329e9ee301f27",
+    "label": "Jeddah",
+    "labelAr": "جدة",
+    "code": "JED",
+    "isVisible": true,
+    "country": {
+      "id": "67502496e9d329e9ee2f3398",
+      "label": "saudi arabia",
+      "labelAr": "المملكة العربية السعودية",
+      "code": "SA"
+    }
   };
+  const TAIF_CITY = {
+    "id": "67bdf2a2e02fe7e84b3a3283",
+    "label": "Taif",
+    "labelAr": "الطائف",
+    "code": "TIF",
+    "isVisible": true,
+    "country": {
+      "id": "67502496e9d329e9ee2f3398",
+      "label": "saudi arabia",
+      "labelAr": "المملكة العربية السعودية",
+      "code": "SA"
+    }
+  }
 
-  useEffect(() => {
-    if (!isUmrahSelected) return;
-    if (!cities || cities?.to?.length === 0) return;
+  const umrahCities = useMemo(() => {
+    if (!isUmrahSelected) return []
 
-    const selectedToCity =
-      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
-
-    form.setValue('to', selectedToCity.id);
-    form.setValue('toCode', JEDDAH_CITY.code);
-
-    form.setValue('servicesIncluded.flights', []);
-    setSelectedDepartureFlight(null);
-    setSelectedReturnFlight(null);
-  }, [isUmrahSelected, cities]);
+    return [
+      JEDDAH_CITY,
+      TAIF_CITY,
+    ]
+  }, [isUmrahSelected]);
 
 
   const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
@@ -621,7 +635,7 @@ export default function CreateResponse({
       const trimmed = searchQuery.trim();
 
 
-      finalSearchQuery = `${trimmed} - ${cityName}`;
+      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
 
 
     } else {
@@ -629,7 +643,12 @@ export default function CreateResponse({
       finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      finalSearchQuery = 'kuwait'
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+      } else {
+        finalSearchQuery = 'kuwait kuwait'
+      }
     }
     console.log({ cityName, countryName, finalSearchQuery });
 
