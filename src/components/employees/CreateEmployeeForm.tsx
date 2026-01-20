@@ -248,7 +248,7 @@ export default function CreateEmployeeForm({ locale }: CreateEmployeeFormProps) 
                             placeholder={t('components.table.fields.phoneNumber')}
                             defaultCountry="KW"
                             showAllCountries={true}
-                            className="rtl:font-['GOTHAM']"
+                            className="rtl:font-english-medium"
                             errorMessage={fieldErrors.phone}
                         />
 

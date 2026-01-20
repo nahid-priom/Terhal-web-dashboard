@@ -1016,7 +1016,7 @@ export default function EditResponseForm({
               <Input
                 placeholder={t("components.table.fields.enterPrice")}
                 {...form.register("totalPrice")}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
             </div>
           </div>
@@ -1032,7 +1032,7 @@ export default function EditResponseForm({
                       type="number"
                       placeholder={t("components.table.fields.minutes")}
                       value={field.value || ""}
-                      className="rtl:font-['GOTHAM']"
+                      className="rtl:font-english-medium"
                       onChange={(e) => {
                         const value = e.target.value;
                         if (value === "") {

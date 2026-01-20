@@ -140,7 +140,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         <Input
                             {...register("agencyCode")}
                             error={errors.agencyCode}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder={t("auth.signIn.agency_code_label")}
                         />
                     </div>
@@ -151,7 +151,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         <Input
                             {...register("username")}
                             error={errors.username}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder="Enter your username"
                         />
                     </div>
@@ -163,7 +163,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             {...register("password")}
                             type={showPassword ? "text" : "password"}
                             error={errors.password}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder="••••••••"
                         />
                         <span

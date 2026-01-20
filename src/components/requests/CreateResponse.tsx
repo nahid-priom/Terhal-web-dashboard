@@ -1005,7 +1005,7 @@ export default function CreateResponse({
                     placeholder={t("components.table.fields.enterPrice")}
                     {...form.register("totalPrice")}
                     error={errors.totalPrice}
-                    className="rtl:font-['GOTHAM']"
+                    className="rtl:font-english-medium"
                   />
                 </div>
               </div>
@@ -1018,7 +1018,7 @@ export default function CreateResponse({
                     placeholder={t("components.table.fields.minutes")}
                     {...form.register("expireDuration")}
                     error={errors.expireDuration}
-                    className="rtl:font-['GOTHAM']"
+                    className="rtl:font-english-medium"
                     onChange={(e) => {
                       const value = e.target.value;
                       if (value === "") {
