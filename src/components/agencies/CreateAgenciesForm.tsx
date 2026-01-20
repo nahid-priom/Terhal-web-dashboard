@@ -254,14 +254,7 @@ export default function CreateAgenciesForm({
       setIsSubmitting(false);
       return;
     }
-    if (!avatar || !banner) {
-      toast({
-        variant: "error",
-        description: "Avatar and banner are required.",
-      });
-      setIsSubmitting(false);
-      return;
-    }
+
 
     const filteredContacts =
       (formValues.contacts || []).filter(
@@ -288,10 +281,8 @@ export default function CreateAgenciesForm({
     };
 
     try {
-      if (avatar && banner) {
-        await createAgency.mutateAsync(dataToSend);
-        router.push(`/${locale}/panel/agencies`);
-      }
+      await createAgency.mutateAsync(dataToSend);
+      router.push(`/${locale}/panel/agencies`);
     } catch (error: any) {
       console.log(error);
       toast({
@@ -321,7 +312,7 @@ export default function CreateAgenciesForm({
               >
                 {t("common.buttons.cancel")}
               </Button>
-              <Button type="submit" disabled={isUploading || !avatar || !banner || isSubmitting}>
+              <Button type="submit" disabled={isUploading || isSubmitting}>
                 {isUploading ? t("common.buttons.uploading") || "Uploading..." : t("common.buttons.create")}
               </Button>
             </div>
