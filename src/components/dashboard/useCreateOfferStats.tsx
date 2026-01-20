@@ -1,3 +1,4 @@
+import axiosInstance from '@/libs/axiosInstance';
 import { useQuery } from '@tanstack/react-query';
 
 
@@ -10,15 +11,13 @@ export type CreateOfferStats = {
     }[];
 };
 export async function fetchCreateOfferStats() {
-    const res = await fetch('/api/dashboard/create-offer-clicks');
-
-    if (!res.ok) {
-        throw new Error('Failed to fetch stats');
+    try {
+        const res = await axiosInstance.get('/analytics/get-offers-clicks');
+        return res.data.data;
+    } catch (error) {
+        throw new Error('Failed to fetch offer click stats');
     }
-
-    return res.json();
 }
-
 export function useCreateOfferStats() {
     return useQuery<CreateOfferStats>({
         queryKey: ['dashboard', 'create-offer-clicks'],

@@ -229,6 +229,9 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
+
+
+
   const renderMessagePart = (part: string, i: number) => {
     // OFFER detection
     const offerMatch = part.match(/OFFER_CARD:([A-Za-z0-9]+)/);
@@ -254,7 +257,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     }
 
     // BOOKING detection
-    const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    const bookingMatch = part.match(/BOOKING_CARD:([a-fA-F0-9]+)/);
     if (bookingMatch) {
       const id = bookingMatch[1] ?? "";
       return (
@@ -278,10 +281,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
     // INVOICE detection
     const invoiceMatch =
-      part.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]{24})/i) ||
-      part.match(/Invoice\s+id\s+([a-fA-F0-9]{24})/i) ||
-      part.match(/INVOICE_CARD:([a-fA-F0-9]{24})/) ||
-      part.match(/Invoice_Id\s+([a-fA-F0-9]{24})/i);
+      part.match(/Invoice\s+Id\s*:\s*([a-fA-F0-9]+)/i) ||
+      part.match(/Invoice\s+id\s+([a-fA-F0-9]+)/i) ||
+      part.match(/INVOICE_CARD:([a-fA-F0-9]+)/) ||
+      part.match(/Invoice_Id\s+([a-fA-F0-9]+)/i);
 
     if (invoiceMatch) {
       const id = invoiceMatch[1] ?? "";
@@ -305,7 +308,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     }
 
     // Mongo ID detection
-    const mongoMatch = part.match(/\b[a-fA-F0-9]{24}\b/);
+    const mongoMatch = part.match(/\b[a-fA-F0-9]+\b/);
     if (mongoMatch) {
       const id = mongoMatch[0];
       return (
@@ -337,6 +340,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // --- SCROLL HANDLER (infinite scroll) ---
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
   const handleScroll = useCallback(() => {
     const container = scrollContainerRef.current;
     if (!container || !hasNextPage || isFetchingNextPage) return;
@@ -368,6 +372,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
     let title = notif?.title || "";
     let message = notif?.message || "";
+    let type = notif?.type || "";
     let reason: string | undefined;
 
     // ============================================
@@ -375,7 +380,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // ============================================
     if ((notif?.type && notif?.type?.includes('BOOKING_STATUS')) || (notif?.data?.type && notif?.data?.type?.includes('BOOKING_STATUS'))) {
       const reasonMatch = message.match(/Reason\s*:\s*(.+)$/i) ?? "";
-
       if (reasonMatch) {
         reason = reasonMatch[1]?.trim();
         message = message.replace(reasonMatch[0], "").trim();
@@ -396,7 +400,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // ============================================
     // Booking ID
     // ============================================
-    const bookingMatch = message.match(/BOOKING_CARD:([a-fA-F0-9]{24})/);
+    const bookingMatch = message.match(/BOOKING_CARD:([a-fA-F0-9]+)/);
     if (bookingMatch) {
       message = message.replace(
         bookingMatch[0],
@@ -408,8 +412,8 @@ export default function NotificationLink({ locale }: { locale: string }) {
     // Invoice ID
     // ============================================
     const invoiceMatch =
-      message.match(/Invoice\s*Id\s*:\s*([a-fA-F0-9]{24})/i) ||
-      message.match(/INVOICE_CARD:([a-fA-F0-9]{24})/);
+      message.match(/Invoice\s*Id\s*:\s*([a-fA-F0-9]+)/i) ||
+      message.match(/INVOICE_CARD:([a-fA-F0-9]+)/);
 
     if (invoiceMatch) {
       message = `Invoice Id: ${shortenId(invoiceMatch[1] ?? "")}`;
@@ -499,13 +503,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   >
                     <p className="font-medium text-gray-900">{title}</p>
 
-                    {/* HERE: Apply filters on message */}
-                    <p className="text-sm text-gray-600">
-                      {message
-                        ?.replace(/<br\/>/g, "\n")
-                        .split(/(\*\*.*?\*\*)/)
-                        .map((part: string, i: number) => renderMessagePart(part, i))}
-                    </p>
 
                     {notif?.data?.requestId && notifNotBookingStatusReq && (
                       <p className="text-xs text-blue-600 font-medium mt-1 underline">
@@ -547,7 +544,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
           <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70]">
             <div className="flex justify-end">
               <Button
-
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
                 className="text-sm"
@@ -670,7 +666,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             {selectedNotif?.data?.requestId && notifNotBookingStatusReq && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Request ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.requestId)}</span>
+                  Request ID: <span className="text-blue-600">{selectedNotif?.data?.requestId}</span>
                 </p>
 
                 <Button
@@ -688,7 +684,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             {selectedNotif?.data?.type == 'NEW_INVOICE' && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
-                  Invoice ID: <span className="text-blue-600">{shortenId(selectedNotif?.data?.message ?? "") || ""}</span>
+                  Invoice ID: <span className="text-blue-600">{selectedNotif?.data?.message ?? ""}</span>
                 </p>
 
                 <Button

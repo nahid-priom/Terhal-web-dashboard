@@ -122,6 +122,29 @@ export default function useColumnSubscription(locale: string, refetch: () => voi
     () =>
       [
         {
+          accessorKey: "agencyName",
+          header: t("components.table.fields.agency_name"),
+          cell: ({ row }) => (
+            <div>
+              {row?.original?.agencyName ?? "_"}
+            </div>
+          ),
+          enableSorting: true,
+        },
+        {
+          accessorKey: "startDate",
+          header: t("components.table.fields.start_date"),
+          cell: ({ row }) => (
+            <div>
+              {dateWithMonthFormatterLocale(
+                row?.original?.startDate as unknown as Date,
+                locale
+              )}
+            </div>
+          ),
+          enableSorting: true,
+        },
+        {
           accessorKey: "startDate",
           header: t("components.table.fields.start_date"),
           cell: ({ row }) => (

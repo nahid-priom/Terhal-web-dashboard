@@ -30,3 +30,19 @@ export function useCreateOffer(page='new offer' ) {
     },
   });
 }
+export function useTrackCreateOfferClick() {
+  return useMutation<void, Error, void>({
+    mutationFn: async () => {
+      const today = new Date();
+
+      const formattedDate = `${String(today.getDate()).padStart(2, '0')}-${String(
+        today.getMonth() + 1
+      ).padStart(2, '0')}-${today.getFullYear()}`;
+
+      await axiosInstance.post('/analytics/offer-click', {
+        clicked: true,
+        date: formattedDate,
+      });
+    },
+  });
+}

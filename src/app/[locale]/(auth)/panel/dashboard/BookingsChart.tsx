@@ -25,14 +25,10 @@ ChartJS.register(
 
 type ChartItem = {
     day: string;
-    bookings: number;
+    clicks: number;
 };
 
 export function BookingsChart({ data }: { data: ChartItem[] }) {
-    const bookingsData = [{ "day": "2026-01-12", "bookings": 24 },
-    { "day": "2026-01-13", "bookings": 41 }, { "day": "2026-01-14", "bookings": 21 },
-    { "day": "2026-01-15", "bookings": 51 }, { "day": "2026-01-16", "bookings": 11 },
-    { "day": "2026-01-17", "bookings": 67 }]
 
     const options = {
         responsive: true,
@@ -70,11 +66,11 @@ export function BookingsChart({ data }: { data: ChartItem[] }) {
     };
 
     const chartData = {
-        labels: bookingsData.map(item => item.day),
+        labels: data.map(item => item.day),
         datasets: [
             {
                 label: 'Count',
-                data: bookingsData.map(item => item.bookings),
+                data: data.map(item => item.clicks),
                 borderColor: '#0369a1',
                 backgroundColor: '#38bdf8',
                 borderWidth: 2,

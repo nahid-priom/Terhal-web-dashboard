@@ -29,10 +29,7 @@ type ChartItem = {
 };
 
 export function ClicksChart({ data }: { data: ChartItem[] }) {
-    const clicksData = [{ "day": "2026-01-12", "clicks": 24 },
-    { "day": "2026-01-13", "clicks": 41 }, { "day": "2026-01-14", "clicks": 21 },
-    { "day": "2026-01-15", "clicks": 51 }, { "day": "2026-01-16", "clicks": 11 },
-    { "day": "2026-01-17", "clicks": 67 }]
+
 
     const options = {
         responsive: true,
@@ -70,11 +67,11 @@ export function ClicksChart({ data }: { data: ChartItem[] }) {
     };
 
     const chartData = {
-        labels: clicksData.map(item => item.day),
+        labels: data?.map(item => item.day),
         datasets: [
             {
                 label: 'Count',
-                data: clicksData.map(item => item.clicks),
+                data: data?.map(item => item.clicks),
                 borderColor: '#0d9488',
                 backgroundColor: '#2dd4bf',
                 borderWidth: 2,
