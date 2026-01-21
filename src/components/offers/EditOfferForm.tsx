@@ -299,6 +299,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [offer]);
 
   const selectedCategories = form.watch('category') || [];
+
   const isUmrahSelected = selectedCategories.some((cat: any) => {
     // case 1: category is full object
     if (typeof cat === 'object' && cat?.nameEn) {
