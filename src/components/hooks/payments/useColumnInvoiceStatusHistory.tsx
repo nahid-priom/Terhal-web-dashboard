@@ -24,14 +24,29 @@ export default function useColumnInvoiceStatusHistory(
             header: "Change",
             cell: ({ row }) => {
                 const item = row.original;
-                return (
-                    <>
-                        {item.currentStatus} →{" "}
-                        <span className="text-primary-400 font-medium">
-                            {item.requestedStatus}
+
+                // Invoice deleted
+                if (item.invoice?.isDeleted) {
+                    return (
+                        <span className="text-primary-400 font-medium uppercase">
+                            Booking Deleted
                         </span>
-                    </>
-                );
+                    );
+                }
+
+                // Status change
+                if (item.currentStatus && item.requestedStatus) {
+                    return (
+                        <>
+                            {item.currentStatus} →{" "}
+                            <span className="text-primary-400 font-medium">
+                                {item.requestedStatus}
+                            </span>
+                        </>
+                    );
+                }
+
+                return "—";
             },
         },
         {
@@ -49,7 +64,7 @@ export default function useColumnInvoiceStatusHistory(
         {
             accessorKey: "status",
             header: "Status",
-            cell: ({ row }) => <StatusBadge status={row.original.status} />,
+            cell: ({ row }) => <StatusBadge status={row.original.status ?? row.original?.invoice?.status} />,
         },
         {
             id: "reviewedBy",
@@ -60,6 +75,16 @@ export default function useColumnInvoiceStatusHistory(
                     return `${approvedBy.firstName} ${approvedBy.lastName}`;
                 if (rejectedBy)
                     return `${rejectedBy.firstName} ${rejectedBy.lastName}`;
+                return "—";
+            },
+        },
+        {
+            id: "deletedBy",
+            header: "Deleted By",
+            cell: ({ row }) => {
+                const { invoice } = row.original;
+                if (invoice?.isDeleted && invoice?.deletedBy)
+                    return `${invoice?.deletedBy?.firstName} ${invoice?.deletedBy?.lastName}`;
                 return "—";
             },
         },
