@@ -58,7 +58,7 @@ export default function StatusHistoryClient({
             <ReasonModal
                 open={!!selected}
                 onClose={() => setSelected(null)}
-                reason={selected?.invoice?.isDeleted ? `This booking was deleted on ${new Date(selected?.invoice?.deletedAt).toLocaleDateString(locale)} by ${selected?.invoice?.deletedBy ? `${selected?.invoice?.deletedBy.firstName} ${selected?.invoice?.deletedBy.lastName}` : 'an admin'}.` : selected?.reason}
+                reason={selected?.invoice?.isDeleted ? `This booking was deleted on ${new Date(selected?.invoice?.deletedAt ?? selected?.updatedAt).toLocaleDateString(locale)} by ${selected?.invoice?.deletedBy ? `${selected?.invoice?.deletedBy.firstName} ${selected?.invoice?.deletedBy.lastName}` : 'an admin'}.` : selected?.reason}
                 notes={selected?.adminNotes}
                 type={selected?.invoice?.isDeleted ? "deletion" : "status-change"}
             />

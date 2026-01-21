@@ -25,7 +25,7 @@ export const ReasonModal = ({
                         Request Details
                     </h3>
                 )}
-                <p className="text-sm text-gray-700 mb-4 whitespace-pre-line">
+                <p className="text-sm text-gray-700 mb-4 break-words">
                     {reason}
                 </p>
                 {notes && (
