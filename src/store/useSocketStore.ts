@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { AppConfig } from "@/utils/AppConfig";
 
 type VoidHandler = () => void;
+type InvoiceHandler = (notification: any) => void;
 
 interface SocketState {
   socket: Socket | null;
@@ -19,7 +20,7 @@ interface SocketState {
   userStatusChangedHandler: ((status: any) => void) | null;
 
   newRequestHandler: VoidHandler | null;
-  newInvoiceHandler: VoidHandler | null;
+  newInvoiceHandler: InvoiceHandler | null;
 
   bookingStatusChangeRequest: VoidHandler | null;
   bookingStatusChangeRejected: VoidHandler | null;
@@ -41,7 +42,7 @@ interface SocketState {
   setUserStatusChangedHandler: (handler: (status: any) => void) => void;
 
   setNewRequestHandler: (handler: VoidHandler) => void;
-  setNewInvoiceHandler: (handler: VoidHandler) => void;
+  setNewInvoiceHandler: (handler: InvoiceHandler) => void;
 
   setBookingStatusChangeRequest: (handler: VoidHandler) => void;
   setBookingStatusChangeRejected: (handler: VoidHandler) => void;
@@ -136,36 +137,43 @@ const useSocketStore = create<SocketState>((set, get) => ({
         get().newRequestHandler?.();
       });
 
- //  multi
-    newSocket.on("newNotification", (notification) => {
-      console.log("New notification received:", notification);
+      // ---------- multi: notifications ----------
+      newSocket.on("newNotification", (notification) => {
+        console.log("New notification received:", notification);
 
-      // get role safely (client-side only)
-      const role =
-        typeof window !== "undefined"
-          ? localStorage.getItem("role")
-          : null;
+        const role =
+          typeof window !== "undefined"
+            ? localStorage.getItem("role")
+            : null;
 
-      // Admin should NOT receive OFFER_APPROVE notifications
-      if (role === "admin" && notification?.type === "OFFER_APPROVE") {
-        console.info("OFFER_APPROVE ignored for admin");
-        return;
-      }
+        if (role === "admin" && notification?.type === "OFFER_APPROVE") return;
 
-      // Optional logging
-      if (notification?.type === "NEW_AGENCY_OFFER") {
-        console.log("Agency offer data:", notification.data);
-      }
+        let derivedType = notification.type;
 
-      // Dispatch to listeners
-      get().newNotificationHandlers.forEach((h) => h(notification));
-    });
+        if (notification.type === "NEW_INVOICE") {
+          const title = notification.title?.toLowerCase() || "";
+          if (title.includes("request")) {
+            derivedType = "NEW_REQUEST_PAYMENT";
+          } else if (title.includes("offer")) {
+            derivedType = "NEW_OFFER_PAYMENT";
+          }
+        }
+
+        const enrichedNotification = {
+          ...notification,
+          derivedType,
+        };
+
+        get().newNotificationHandlers.forEach((h) =>
+          h(enrichedNotification)
+        );
+      });
 
       newSocket.on("bookingStatusChangeRequest", () => {
         get().bookingStatusChangeRequest?.();
       });
 
-      //  multi
+      // ---------- multi ----------
       newSocket.on("bookingStatusChangeApproved", () => {
         get().bookingStatusChangeApprovedHandlers.forEach((h) => h());
       });
@@ -174,8 +182,27 @@ const useSocketStore = create<SocketState>((set, get) => ({
         get().bookingStatusChangeRejected?.();
       });
 
-      newSocket.on("newInvoice", () => {
-        get().newInvoiceHandler?.();
+      // ---------- newInvoice (both request & offer payments) ----------
+      newSocket.on("newInvoice", (notification) => {
+        console.log("New invoice event:", notification);
+
+        let derivedType = "NEW_INVOICE";
+
+        const title = notification?.title?.toLowerCase() || "";
+        const dataType = notification?.data?.type?.toLowerCase() || "";
+
+        if (title.includes("request") || dataType.includes("request")) {
+          derivedType = "NEW_REQUEST_PAYMENT";
+        } else if (title.includes("offer") || dataType.includes("offer")) {
+          derivedType = "NEW_OFFER_PAYMENT";
+        }
+
+        const enriched = {
+          ...notification,
+          derivedType,
+        };
+
+        get().newInvoiceHandler?.(enriched);
       });
 
       set({ socket: newSocket });
@@ -215,13 +242,19 @@ const useSocketStore = create<SocketState>((set, get) => ({
   addBookingStatusChangeApproved: (handler) =>
     set((state) => {
       state.bookingStatusChangeApprovedHandlers.add(handler);
-      return { bookingStatusChangeApprovedHandlers: state.bookingStatusChangeApprovedHandlers };
+      return {
+        bookingStatusChangeApprovedHandlers:
+          state.bookingStatusChangeApprovedHandlers,
+      };
     }),
 
   removeBookingStatusChangeApproved: (handler) =>
     set((state) => {
       state.bookingStatusChangeApprovedHandlers.delete(handler);
-      return { bookingStatusChangeApprovedHandlers: state.bookingStatusChangeApprovedHandlers };
+      return {
+        bookingStatusChangeApprovedHandlers:
+          state.bookingStatusChangeApprovedHandlers,
+      };
     }),
 
   addNewNotificationHandler: (handler) =>

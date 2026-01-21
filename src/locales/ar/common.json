@@ -112,6 +112,8 @@
         "bookingStatusChangeApproved": "طلب تغيير حالة الحجز معتمد",
         "newNotification": "إشعار جديد",
         "newInvoice": "فاتورة جديدة من عميل",
+        "newOfferPayment": "طلب دفع جديد لعرض",
+        "newRequestPayment": "طلب دفع جديد لطلب",
         "soldOut": "تم البيع"
       },
       "pagination": {
