@@ -29,16 +29,15 @@ import { useAgency } from '../hooks/agencies';
 import Link from 'next/link';
 
 export default function NotificationLink({ locale }: { locale: string }) {
-
   const { notificationsCount, getNotificationsCount } = useNotificationsCount();
   const { toast } = useToast();
-  const t = useTranslations('translations');
+  const t = useTranslations("translations");
   const {
     setNewRequestHandler,
     setNewInvoiceHandler,
     setBookingStatusChangeRequest,
     setBookingStatusChangeRejected,
-    //multi-listeners
+    // multi-listeners
     addNewNotificationHandler,
     removeNewNotificationHandler,
     addBookingStatusChangeApproved,
@@ -50,7 +49,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    setRole(localStorage.getItem('role'));
+    setRole(localStorage.getItem("role"));
   }, []);
 
   // useInfiniteQuery version of notifications hook
@@ -71,116 +70,181 @@ export default function NotificationLink({ locale }: { locale: string }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const [adminNotes, setAdminNotes] = useState("");
-  const { mutateAsync: approveStatus, isPending: approving } = useApproveStatusChange();
-  const { mutateAsync: rejectStatus, isPending: rejecting } = useRejectStatusChange();
+  const { mutateAsync: approveStatus, isPending: approving } =
+    useApproveStatusChange();
+  const { mutateAsync: rejectStatus, isPending: rejecting } =
+    useRejectStatusChange();
 
   const [selectedAgencyId, setSelectedAgencyId] = useState<string | undefined>();
   const { data: agencyData } = useAgency(selectedAgencyId);
-  // ---------- SOCKET HANDLERS ----------
+
+  // ---------- SOCKET HELPERS ----------
   const refreshNotifications = useCallback(() => {
     getNotificationsCount();
     refetch();
   }, [getNotificationsCount, refetch]);
 
   useEffect(() => {
-    if (role === 'agency' || role === 'admin') {
+    if (role === "agency" || role === "admin") {
       getNotificationsCount();
     }
   }, [role, getNotificationsCount]);
 
+  // ---------- HANDLERS ----------
   const handleNewRequest = useCallback(() => {
     refreshNotifications();
-    getNotificationsCount();
-    toast({ variant: 'success', title: t('common.message.newRequest') });
-  }, [refreshNotifications, toast, t]);
-
-  const handleNewNotification = useCallback(() => {
-    refreshNotifications();
-    getNotificationsCount();
-    toast({ variant: 'success', title: t('common.message.newNotification') });
+    toast({ variant: "success", title: t("common.message.newRequest") });
   }, [refreshNotifications, toast, t]);
 
   const handleBookingRequest = useCallback(() => {
     refreshNotifications();
-    getNotificationsCount();
-    toast({ variant: 'success', title: t('common.message.bookingStatusChangeRequest') });
+    toast({
+      variant: "success",
+      title: t("common.message.bookingStatusChangeRequest"),
+    });
   }, [refreshNotifications, toast, t]);
 
   const handleBookingApproved = useCallback(() => {
     refreshNotifications();
-    getNotificationsCount();
-    toast({ variant: 'success', title: t('common.message.bookingStatusChangeApproved') });
+    toast({
+      variant: "success",
+      title: t("common.message.bookingStatusChangeApproved"),
+    });
   }, [refreshNotifications, toast, t]);
 
   const handleBookingRejected = useCallback(() => {
     refreshNotifications();
-    getNotificationsCount();
-    toast({ variant: 'success', title: t('common.message.bookingStatusChangeRejected') });
+    toast({
+      variant: "success",
+      title: t("common.message.bookingStatusChangeRejected"),
+    });
   }, [refreshNotifications, toast, t]);
 
-  const handleNewInvoice = useCallback(() => {
-    getNotificationsCount();
-    toast({ variant: 'success', title: t('common.message.newInvoice') });
-  }, [getNotificationsCount, toast, t]);
+  const handleNewRequestPayment = useCallback(() => {
+    refreshNotifications();
+    toast({
+      variant: "success",
+      title: t("common.message.newRequestPayment"),
+    });
+  }, [refreshNotifications, toast, t]);
+
+  const handleNewOfferPayment = useCallback(() => {
+    refreshNotifications();
+    toast({
+      variant: "success",
+      title: t("common.message.newOfferPayment"),
+    });
+  }, [refreshNotifications, toast, t]);
+
+  const handleNewInvoice = useCallback(
+    (notification: any) => {
+      switch (notification?.derivedType) {
+        case "NEW_REQUEST_PAYMENT":
+          handleNewRequestPayment();
+          break;
+        case "NEW_OFFER_PAYMENT":
+          handleNewOfferPayment();
+          break;
+        default:
+          refreshNotifications();
+          toast({
+            variant: "success",
+            title: t("common.message.newInvoice"),
+          });
+      }
+    },
+    [
+      refreshNotifications,
+      toast,
+      t,
+      handleNewRequestPayment,
+      handleNewOfferPayment,
+    ]
+  );
+
+  const handleNewNotification = useCallback(
+    (notification: any) => {
+      refreshNotifications();
+      getNotificationsCount();
+
+      switch (notification?.derivedType) {
+        case "NEW_REQUEST_PAYMENT":
+          handleNewRequestPayment();
+          break;
+        case "NEW_OFFER_PAYMENT":
+          handleNewOfferPayment();
+          break;
+        default:
+          toast({
+            variant: "success",
+            title: t("common.message.newNotification"),
+          });
+      }
+    },
+    [
+      refreshNotifications,
+      getNotificationsCount,
+      toast,
+      t,
+      handleNewRequestPayment,
+      handleNewOfferPayment,
+    ]
+  );
 
   // ---------- COUNTS ----------
   useEffect(() => {
-    if (role === 'agency' || role === 'admin') {
+    if (role === "agency" || role === "admin") {
       getNotificationsCount();
     }
   }, [getNotificationsCount, role]);
 
   useEffect(() => {
-    if ((role === 'agency' || role === 'admin') && notificationsCount?.data?.count !== undefined) {
+    if (
+      (role === "agency" || role === "admin") &&
+      notificationsCount?.data?.count !== undefined
+    ) {
       setTotalUnSeen(notificationsCount.data.count);
     }
   }, [notificationsCount, role]);
 
   // ---------- SOCKET REGISTRATION ----------
   useEffect(() => {
-    if (role !== 'agency' && role !== 'admin') return;
+    if (role !== "agency" && role !== "admin") return;
 
-    // ---------- single handlers ----------
+    // single
     setNewRequestHandler(handleNewRequest);
     setNewInvoiceHandler(handleNewInvoice);
     setBookingStatusChangeRequest(handleBookingRequest);
     setBookingStatusChangeRejected(handleBookingRejected);
 
-    // ---------- multi listeners ----------
+    // multi
     addNewNotificationHandler(handleNewNotification);
     addBookingStatusChangeApproved(handleBookingApproved);
 
     return () => {
-      // cleanup
       removeNewNotificationHandler(handleNewNotification);
       removeBookingStatusChangeApproved(handleBookingApproved);
     };
   }, [
     role,
-
-    // single
     setNewRequestHandler,
     setNewInvoiceHandler,
     setBookingStatusChangeRequest,
     setBookingStatusChangeRejected,
-
-    // multi
     addNewNotificationHandler,
     removeNewNotificationHandler,
     addBookingStatusChangeApproved,
     removeBookingStatusChangeApproved,
-
-    // handlers
     handleNewRequest,
-    handleNewNotification,
     handleNewInvoice,
     handleBookingRequest,
     handleBookingApproved,
     handleBookingRejected,
+    handleNewNotification,
   ]);
 
-
   // --- CLICK HANDLERS ---
+
 
 
   const handleNotificationClick = async (notif: any) => {

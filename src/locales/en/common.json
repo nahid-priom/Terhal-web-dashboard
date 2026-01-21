@@ -112,6 +112,8 @@
         "bookingStatusChangeRejected": "New booking status change rejected",
         "bookingStatusChangeApproved": "New booking status change approved",
         "newInvoice": "New Offer Payment Received",
+        "newOfferPayment": "New Offer Payment Request",
+        "newRequestPayment": "New Request Payment Request",
         "soldOut": "This offer is sold out"
       },
       "pagination": {
