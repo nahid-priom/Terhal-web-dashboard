@@ -2,32 +2,30 @@
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
 
-import { useInvoice } from "@/components/hooks/payments/useInvoice";
+import { IOfferDetail } from "@/apis/offers";
+import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
+import { Button } from "@/components/common/button";
+import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import { FloatingTextArea } from "@/components/common/floatingTextArea";
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useFileUpload } from "@/components/hooks/files/useUpload";
+import { useDeleteInvoice, useInvoice } from "@/components/hooks/payments/useInvoice";
 import {
   useEditInvoiceTicket,
-  useInvoiceTickets,
-  useRemoveInvoiceTicket,
+  useRemoveInvoiceTicket
 } from "@/components/hooks/payments/useInvoiceTickets";
-import Link from "next/link";
-import { Edit, Delete, Picture } from "@/components/icons";
-import { Button } from "@/components/common/button";
-import { FloatingTextArea } from "@/components/common/floatingTextArea";
-import { useFileUpload } from "@/components/hooks/files/useUpload";
-import { useToast } from "@/components/hooks/common/use-toast";
-import { useQueryClient } from "@tanstack/react-query";
+import { Delete, Edit, Picture } from "@/components/icons";
+import { getUserRole } from "@/utils/Helpers";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
-import { getUserRole, shortenId } from "@/utils/Helpers";
-import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
-import OfferDetails from "../offers/OfferDetails";
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { exportToPDF } from "./exportToPDF";
-import InfoField from "./InfoField";
-import ExportMenu from "./ExportMenu";
+import { CheckCircle, Trash } from "lucide-react";
+import Link from "next/link";
+import Swal from "sweetalert2";
 import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useExportInvoices";
-import { IOfferDetail } from "@/apis/offers";
 import OfferInfoCard from "../offers/OfferInfoCard";
-import { CheckCircle } from "lucide-react";
+import ExportMenu from "./ExportMenu";
+import InfoField from "./InfoField";
 
 
 export default function BookDetails({
@@ -58,6 +56,7 @@ export default function BookDetails({
 
 
   const { data: invoice, refetch } = useInvoice(bookId);
+  const deleteInvoiceMutation = useDeleteInvoice();
 
   const editTicketMutation = useEditInvoiceTicket(bookId);
   const removeTicketMutation = useRemoveInvoiceTicket(bookId);
@@ -81,6 +80,49 @@ export default function BookDetails({
 
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
+
+
+  const handleDeleteInvoice = async () => {
+    if (!invoice?.invoiceId) return;
+
+    const result = await Swal.fire({
+      title: "Delete Invoice?",
+      text:
+        "This action cannot be undone. Are you sure?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: t("common.buttons.delete") || "Delete",
+      cancelButtonText: t("common.buttons.cancel") || "Cancel",
+      reverseButtons: true,
+      focusCancel: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    deleteInvoiceMutation.mutate(invoice.invoiceId, {
+      onSuccess: (res: any) => {
+        Swal.fire({
+          icon: "success",
+          title: "Deleted successfully",
+          text: res?.data?.message || "Invoice deleted successfully",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+
+        // redirect after delete
+        window.location.href = `/${locale}/panel/bookings`;
+      },
+      onError: (e: any) => {
+        Swal.fire({
+          icon: "error",
+          title: e?.response?.data?.message || "Error",
+          html: getErrorNodes(e) as any,
+        });
+      },
+    });
+  };
 
 
   const buildOfferDetailsForExport = () => {
@@ -240,18 +282,28 @@ export default function BookDetails({
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
-        <div>
-          <span>{t("components.table.fields.booking_details")} #</span>
-          <span className="ml-1">{invoice?.invoiceId}</span>
-        </div>
-
+      <div className="flex items-center gap-2 justify-between">
         <ExportMenu
-          onExportPDF={handleExportToPdf}   // your existing PDF export handler
-          onExportExcel={handleExportToExcel} // implement Excel export handler
+          onExportPDF={handleExportToPdf}
+          onExportExcel={handleExportToExcel}
         />
 
+        {userRole === "admin" && (
+          <Button
+            variant="destructive"
+            onClick={handleDeleteInvoice}
+            disabled={deleteInvoiceMutation.isPending}
+          >
+            <Trash color="white" />
+            <span className="ml-2">
+              {deleteInvoiceMutation.isPending
+                ? t("common.buttons.deleting")
+                : t("common.buttons.delete")}
+            </span>
+          </Button>
+        )}
       </div>
+
 
       <div className="px-6 pb-6 pt-8">
         {/* Customer Info */}
