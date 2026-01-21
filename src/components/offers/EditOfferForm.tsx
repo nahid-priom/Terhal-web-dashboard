@@ -303,7 +303,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const isUmrahSelected = useMemo(() => {
     if (!offer) return false;
     const categs = offer?.category || selectedCategories;
-    categs.some((cat: any) => {
+    return categs?.some((cat: any) => {
       // case 1: category is full object
       if (typeof cat === 'object' && cat?.nameEn) {
         return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
@@ -313,7 +313,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       const resolved = categories?.find((c: any) => c.id === cat);
       return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
     });
-    return false;
   }, [offer, categories, selectedCategories]);
 
 
@@ -346,14 +345,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const umrahCities = useMemo(() => {
     if (!isUmrahSelected) return []
-
     return [
       JEDDAH_CITY,
       TAIF_CITY,
     ]
-  }, [isUmrahSelected])
-  console.log({ selectedHotel })
-  console.log({ selectedDepartureFlight })
+  }, [isUmrahSelected, offer])
+
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
