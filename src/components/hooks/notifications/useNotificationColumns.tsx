@@ -1,117 +1,75 @@
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
 
-import { useToast } from "@/components/hooks/common/use-toast";
-import { useNotifications } from "./useNotifications";
 import { useNotificationMarkAsSeen } from "./useNotificationMarkAsSeen";
 import { INotificationSchema } from "@/apis/notifications";
+import { Eye } from "lucide-react";
 
 interface UseNotificationColumnsProps {
   locale: string;
+  onRowClick: (notification: INotificationSchema) => void;
 }
 
-export default function useNotificationColumns({ locale }: UseNotificationColumnsProps) {
+export default function useNotificationColumns({
+  locale,
+  onRowClick,
+}: UseNotificationColumnsProps) {
   const t = useTranslations("translations");
-  const { toast } = useToast();
-  const pathname = usePathname();
   const { markAsSeen } = useNotificationMarkAsSeen();
-  const notificationsQuery = useNotifications();
-
-  // Sorting state for createdAt only
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<INotificationSchema>[]>(() => [
     {
       accessorKey: "title",
       header: t("components.table.fields.title"),
-      enableSorting: false, // non-clickable
-      cell: ({ row }) => <div onClick={(e) => e.stopPropagation()}>{row.original.title}</div>,
     },
     {
       accessorKey: "type",
       header: t("components.table.fields.type"),
-      enableSorting: false, // non-clickable
-      cell: ({ row }) => {
-        const type = row.original.type;
-        return (
-          <div onClick={(e) => e.stopPropagation()}>
-            {t(
-              ("components.table.types." + type.toLowerCase()) as
-              | "components.table.types.new_invoice"
-              | "components.table.types.new_request"
-              | "components.table.types.new_message"
-              | "components.table.types.offer_approved"
-              | "components.table.types.booking_status_change_approved"
-            )}
-          </div>
-        );
-      },
+      cell: ({ row }) =>
+        t(`components.table.types.${row.original.type.toLowerCase()}` as any),
     },
     {
       accessorKey: "message",
       header: t("components.table.fields.message"),
-      enableSorting: false, // non-clickable
-      cell: ({ row }) => <div onClick={(e) => e.stopPropagation()}>{row.original.message}</div>,
     },
     {
       accessorKey: "createdAt",
       header: t("components.table.fields.created_at"),
-      enableSorting: true, // only sortable column
-      cell: ({ row }) => {
-        const createdAt = row.original.createdAt;
-        if (!createdAt) return "-";
-        const date = new Date(createdAt);
-        return date.toLocaleString(locale, {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: true,
-        });
-      },
+      enableSorting: true,
       sortingFn: "datetime",
+      cell: ({ row }) => {
+        if (!row.original.createdAt) return "-";
+        return new Date(row.original.createdAt).toLocaleString(locale);
+      },
     },
     {
       accessorKey: "status",
       header: t("components.table.fields.status"),
-      enableSorting: false, // non-clickable
-      cell: ({ row }) => {
-        const status = row.original.status;
-        return (
-          <div onClick={(e) => e.stopPropagation()}>
-            {t(
-              ("components.table.status." + status.toLowerCase()) as
-              | "components.table.status.seen"
-              | "components.table.status.unseen"
-            )}
-          </div>
-        );
-      },
+      cell: ({ row }) =>
+        t(`components.table.status.${row.original.status.toLowerCase()}` as any),
     },
     {
       id: "actions",
       cell: ({ row }) => {
-        const notification = row.original;
-        if (notification.status === "SEEN") return null;
 
         return (
-          <button
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={(e) => {
-              e.stopPropagation(); // prevent row click
-              markAsSeen.mutate(notification.id);
-            }}
-            disabled={markAsSeen.isPending}
-          >
-            {t("components.table.fields.mark_as_seen")}
-          </button>
+          <div className="flex items-center gap-2 cursor-pointer" >
+            <Eye onClick={() => onRowClick(row.original)} />
+            {row.original.status !== "SEEN" ? <button
+              onClick={(e) => {
+                e.stopPropagation(); // ✅ ONLY here
+                markAsSeen.mutate(row.original.id);
+              }}
+              className="px-3 py-1 text-sm border rounded-md"
+            >
+              {t("components.table.fields.mark_as_seen")}
+            </button> : null}
+          </div>
         );
       },
     },
-  ], [t, locale, notificationsQuery, toast, pathname, markAsSeen]);
+  ], [t, locale, markAsSeen]);
 
-  return { columns, sorting, setSorting };
+  return { columns };
 }
