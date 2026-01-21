@@ -47,7 +47,7 @@ interface EditOfferFormProps {
 const MAX_FILE_SIZE_MB = 5;
 
 export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
-  const { data: offer } = useOffer(offerId);
+  const { data: offer, refetch } = useOffer(offerId);
   const { mutateAsync: updateOffer, isPending: isUpdatingOffer } = useUpdateOffer();
   const router = useRouter();
   const { data: agencies } = useAgencies({ all: true });
@@ -300,16 +300,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const selectedCategories = form.watch('category') || [];
 
-  const isUmrahSelected = selectedCategories.some((cat: any) => {
-    // case 1: category is full object
-    if (typeof cat === 'object' && cat?.nameEn) {
-      return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
-    }
+  const isUmrahSelected = useMemo(() => {
+    if (!offer) return false;
+    const categs = offer?.category || selectedCategories;
+    categs.some((cat: any) => {
+      // case 1: category is full object
+      if (typeof cat === 'object' && cat?.nameEn) {
+        return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
+      }
 
-    // case 2: category is ID → resolve it from categories list
-    const resolved = categories?.find((c: any) => c.id === cat);
-    return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
-  });
+      // case 2: category is ID → resolve it from categories list
+      const resolved = categories?.find((c: any) => c.id === cat);
+      return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
+    });
+    return false;
+  }, [offer, categories, selectedCategories]);
 
 
   const JEDDAH_CITY = {
@@ -347,7 +352,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       TAIF_CITY,
     ]
   }, [isUmrahSelected])
-
+  console.log({ selectedHotel })
+  console.log({ selectedDepartureFlight })
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
@@ -539,15 +545,116 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, []);
 
+  //reset offer values
+  useEffect(() => {
+    if (!offer) return;
+    const flights =
+      Array.isArray(offer?.servicesIncluded?.flights)
+        ? offer.servicesIncluded.flights
+        : [];
+
+    const hasReturnFlight = flights.some(
+      (f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return')
+    );
+
+    //  Reset form with updated offer data
+    form.reset({
+      name: offer?.name || '',
+      nameAr: offer?.nameAr || '',
+      price: {
+        adult: offer?.price?.adult,
+        children: offer?.price?.children,
+        infant: offer?.price?.infant,
+      },
+      quantity: offer?.quantity,
+      status: offer?.status,
+      from: offer?.from?.id,
+      to: offer?.to?.id,
+      fromCode: offer?.from?.code,
+      toCode: offer?.to?.code,
+      images: offer?.images || [],
+      roundTrip:
+        offer?.roundTrip !== undefined
+          ? offer.roundTrip
+          : offer?.offerType === 'hotelOnly'
+            ? false
+            : hasReturnFlight,
+      startDate: offer?.startDate,
+      endDate: offer?.endDate,
+      personsCount: offer?.personsCount,
+      expiredDate: toLocalDatetime(offer?.expiredDate),
+      agency: offer?.agency?.id,
+      category: Array.isArray(offer?.category)
+        ? offer.category.map((c: any) => c.id)
+        : (offer as any)?.category?.id
+          ? [(offer as any).category.id]
+          : [],
+      offerType: offer?.offerType,
+      notes: offer?.notes || '', // include note if exists
+      notesAr: offer?.notesAr || '', // include note if exists
+      servicesIncluded: {
+        flights:
+          offer?.servicesIncluded?.flights?.map((flight: any) => ({
+            id: flight?.id,
+            flightId: flight?.id,
+            class: flight?.class || undefined,
+            carryOnIncluded: flight?.carryOnIncluded,
+            baggageIncluded: flight?.baggageIncluded,
+            nonExchangeable: flight?.nonExchangeable,
+            nonRefundable: flight?.nonRefundable,
+            flightType: flight.flightType || '',
+            luggage: flight?.segments?.[0]?.luggageKG || 0,
+            pieces:
+              typeof flight?.pieces === 'number' && flight.pieces > 0
+                ? flight.pieces
+                : flight?.segments?.[0]?.pieces || 0,
+            segments: flight.segments?.map((segment: {
+              segmentNumber: number;
+              flightNumber: string;
+              airline: { id: string };
+              luggageKG: number;
+              pieces: number;
+              from: any;
+              to: any;
+              durationMinutes: number;
+              class: string;
+            }) => ({
+              segmentNumber: segment.segmentNumber,
+              flightNumber: segment.flightNumber,
+              airline: segment.airline?.id || '',
+              luggageKG: Number(segment.luggageKG) || 0,
+              pieces: segment.pieces || 0,
+              from: {
+                date: segment.from?.date || '',
+                hour: segment.from?.hour || '',
+                city: segment.from?.city?.id || '',
+              },
+              to: {
+                date: segment.to?.date || '',
+                hour: segment.to?.hour || '',
+                city: segment.to?.city?.id || '',
+              },
+              durationMinutes: segment.durationMinutes || undefined,
+              class: segment.class || '',
+            })),
+          })) || [],
+        hotel: {
+          data:
+            offer?.servicesIncluded?.hotel?.data?.id ||
+            (typeof offer?.servicesIncluded?.hotel?.data === 'string'
+              ? offer.servicesIncluded.hotel.data
+              : undefined),
+          room: (offer?.servicesIncluded?.hotel?.room?.length || 0) > 0 ? offer?.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
+          availableRoomTypes: offer?.servicesIncluded.hotel?.availableRoomTypes || [],
+          roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
+        },
+      },
+    });
+  }, [offer]);
 
   useEffect(() => {
     if (offer) {
       const currentFlights = offer?.servicesIncluded?.flights || [];
-      const hasReturnFlight =
-        Array.isArray(currentFlights) &&
-        currentFlights.some(
-          (f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return'),
-        );
 
       //  Set selected hotel (if exists)
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
@@ -590,99 +697,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         })),
       );
 
-      //  Reset form with updated offer data
-      form.reset({
-        name: offer?.name || '',
-        nameAr: offer?.nameAr || '',
-        price: {
-          adult: offer?.price?.adult,
-          children: offer?.price?.children,
-          infant: offer?.price?.infant,
-        },
-        quantity: offer?.quantity,
-        status: offer?.status,
-        from: offer?.from?.id,
-        to: offer?.to?.id,
-        fromCode: offer?.from?.code,
-        toCode: offer?.to?.code,
-        images: offer?.images || [],
-        roundTrip:
-          offer?.roundTrip !== undefined
-            ? offer.roundTrip
-            : offer?.offerType === 'hotelOnly'
-              ? false
-              : hasReturnFlight,
-        startDate: offer?.startDate,
-        endDate: offer?.endDate,
-        personsCount: offer?.personsCount,
-        expiredDate: toLocalDatetime(offer?.expiredDate),
-        agency: offer?.agency?.id,
-        category: Array.isArray(offer?.category)
-          ? offer.category.map((c: any) => c.id)
-          : (offer as any)?.category?.id
-            ? [(offer as any).category.id]
-            : [],
-        offerType: offer?.offerType,
-        notes: offer?.notes || '', // include note if exists
-        notesAr: offer?.notesAr || '', // include note if exists
-        servicesIncluded: {
-          flights:
-            offer?.servicesIncluded?.flights?.map((flight: any) => ({
-              id: flight?.id,
-              flightId: flight?.id,
-              class: flight?.class || undefined,
-              carryOnIncluded: flight?.carryOnIncluded,
-              baggageIncluded: flight?.baggageIncluded,
-              nonExchangeable: flight?.nonExchangeable,
-              nonRefundable: flight?.nonRefundable,
-              flightType: flight.flightType || '',
-              luggage: flight?.segments?.[0]?.luggageKG || 0,
-              pieces:
-                typeof flight?.pieces === 'number' && flight.pieces > 0
-                  ? flight.pieces
-                  : flight?.segments?.[0]?.pieces || 0,
-              segments: flight.segments?.map((segment: {
-                segmentNumber: number;
-                flightNumber: string;
-                airline: { id: string };
-                luggageKG: number;
-                pieces: number;
-                from: any;
-                to: any;
-                durationMinutes: number;
-                class: string;
-              }) => ({
-                segmentNumber: segment.segmentNumber,
-                flightNumber: segment.flightNumber,
-                airline: segment.airline?.id || '',
-                luggageKG: Number(segment.luggageKG) || 0,
-                pieces: segment.pieces || 0,
-                from: {
-                  date: segment.from?.date || '',
-                  hour: segment.from?.hour || '',
-                  city: segment.from?.city?.id || '',
-                },
-                to: {
-                  date: segment.to?.date || '',
-                  hour: segment.to?.hour || '',
-                  city: segment.to?.city?.id || '',
-                },
-                durationMinutes: segment.durationMinutes || undefined,
-                class: segment.class || '',
-              })),
-            })) || [],
-          hotel: {
-            data:
-              offer?.servicesIncluded?.hotel?.data?.id ||
-              (typeof offer?.servicesIncluded?.hotel?.data === 'string'
-                ? offer.servicesIncluded.hotel.data
-                : undefined),
-            room: (offer?.servicesIncluded?.hotel?.room?.length || 0) > 0 ? offer?.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
-            availableRoomTypes: offer?.servicesIncluded.hotel?.availableRoomTypes || [],
-            roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
-          },
-        },
-      });
+
       setImages(offer?.images || [])
       //  Keep previous values for change tracking
       previousHotelValuesRef.current = {
@@ -734,7 +749,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (offer?.videos) setVideos(offer.videos);
       if (offer?.imagesId) setImagesId(offer.imagesId);
     }
-  }, [offer, form, locale, getCities]);
+  }, [offer, offer?.servicesIncluded?.flights?.length, form, locale, getCities]);
 
 
   //check effect of offertype on fromCode value
@@ -1775,7 +1790,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
             </div>
           </div>
-
+          {/* media files */}
           <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.images')}
@@ -1799,7 +1814,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           </div>
 
 
-
+          {/* hotel section */}
           {((form.watch('offerType') === 'hotelOnly' && (form.watch('toCode') || selectedHotel)) || (form.watch('offerType') === 'fullPackage' && form.watch('fromCode') && form.watch('toCode'))) && (
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
