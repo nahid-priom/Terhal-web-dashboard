@@ -31,6 +31,7 @@ import { TrashIcon } from "../icons/Icons";
 import FlightDuration from "../offers/FlightDuration";
 import FlightDetails from "../unauth/common/FlightDetails";
 import { useScrollToHash } from "../hooks/useScroll";
+import { useRouter } from "next/navigation";
 
 // Live countdown component
 function LiveCountdown({
@@ -97,7 +98,7 @@ export default function RequestDetails({
 }) {
   const t = useTranslations("translations");
   const { toast } = useToast();
-
+  const router = useRouter()
   const { data: request, isLoading: isRequestLoading } = useRequest(requestId);
   const { data: responses, refetch, isLoading: isResponsesLoading } = useResponse(requestId);
   const [role, setRole] = useState<string | null>(null);
@@ -173,6 +174,7 @@ export default function RequestDetails({
       });
       return;
     }
+    router.push(`/${locale}/panel/requests/${requestId}/response/new`);
   };
 
   const handleEditResponseClick = (e: React.MouseEvent) => {
@@ -517,14 +519,13 @@ export default function RequestDetails({
                     {responses && responses.length ? 'You can add up to three responses. Feel free to add another if needed.' : t("common.message.unansweredRequest")}
                   </div>
 
-                  <Link
-                    href={`/${locale}/panel/requests/${requestId}/response/new`}
+                  <button
                     onClick={handleResponseClick}
                   >
                     <Button className="bg-[#497D83]" size="xl">
                       {responses && responses.length ? 'Add another response' : t("common.buttons.respondToIt")}
                     </Button>
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
