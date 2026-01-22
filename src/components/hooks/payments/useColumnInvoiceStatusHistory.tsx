@@ -18,7 +18,7 @@ export default function useColumnInvoiceStatusHistory(
         {
             accessorKey: "agency.agencyName",
             header: "Agency",
-            cell: ({ row }) => row.original.agency.agencyName,
+            cell: ({ row }) => row.original?.agency?.agencyName ?? "_",
         },
         {
             id: "change",
@@ -36,12 +36,12 @@ export default function useColumnInvoiceStatusHistory(
                 }
 
                 // Status change
-                if (item.currentStatus && item.requestedStatus) {
+                if (item?.currentStatus && item?.requestedStatus) {
                     return (
                         <>
-                            {item.currentStatus} →{" "}
+                            {item?.currentStatus} →{" "}
                             <span className="text-primary-400 font-medium">
-                                {item.requestedStatus}
+                                {item?.requestedStatus}
                             </span>
                         </>
                     );
@@ -73,9 +73,9 @@ export default function useColumnInvoiceStatusHistory(
             cell: ({ row }) => {
                 const { approvedBy, rejectedBy } = row.original;
                 if (approvedBy)
-                    return `${approvedBy.firstName} ${approvedBy.lastName}`;
+                    return `${approvedBy?.firstName} ${approvedBy?.lastName}`;
                 if (rejectedBy)
-                    return `${rejectedBy.firstName} ${rejectedBy.lastName}`;
+                    return `${rejectedBy?.firstName} ${rejectedBy?.lastName}`;
                 return "—";
             },
         },
