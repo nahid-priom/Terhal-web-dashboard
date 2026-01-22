@@ -287,9 +287,9 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
       extraEmails: sanitizedExtraEmails,
       contacts: filteredContacts,
       agencyName: data.agencyName?.trim(),
+      banner: bannerToSend,
       username: data.agencyName?.trim(),
       avatar: avatarToSend,
-      banner: bannerToSend,
       firstName: '',
       lastName: '',
     };
@@ -351,7 +351,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 {updateAgency.isPending ? t('common.buttons.saving') : isUploading ? t('common.buttons.uploading') : t('common.buttons.save')}
               </Button>
             </div>
-          </div>
+          </div >
 
           <div className="w-full lg:w-2/3">
             {/* Avatar Upload */}
@@ -555,7 +555,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
             </div>
           </div >
         </form >
-      </FormProvider>
+      </FormProvider >
     </div >
   );
 }
