@@ -300,6 +300,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const selectedCategories = form.watch('category') || [];
 
+  const offerType = form.watch('offerType');
+  const fromCode = form.watch('fromCode');
+  const toCode = form.watch('toCode');
+  const roundTrip = form.watch('roundTrip');
+
+  const canShowHotel =
+    offerType === 'hotelOnly' ||
+    offerType === 'fullPackage';
+
+  const canShowFlights =
+    offerType === 'flightOnly' ||
+    offerType === 'fullPackage';
+
+  const hasRoute = Boolean(fromCode && toCode);
+
   const isUmrahSelected = useMemo(() => {
     if (!offer) return false;
     const categs = offer?.category || selectedCategories;
@@ -755,8 +770,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       form.setValue('fromCode', offer?.from?.code)
       form.setValue('from', offer?.from?.id)
     }
+    if (form.watch("offerType") && (!form.watch("toCode") || !form.watch("to"))) {
+      form.setValue('toCode', offer?.to?.code ?? "")
+      form.setValue('to', offer?.to?.id)
+    }
 
-  }, [form.watch("offerType")]);
+  }, [form]);
 
 
   const handleEditFlight = async (index: number) => {
@@ -1689,14 +1708,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   />
                 </div>
               )}
-              <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
+              <div className={`w-full lg:w-1/4`}>
                 <DestinationSelect
                   form={form}
                   name="toCode"
                   cities={
                     isUmrahSelected
                       ? umrahCities
-                      : cities?.to?.filter(city => city.code !== form.watch('toCode')) || []
+                      : cities?.to?.filter(city => city.code !== form.watch('fromCode')) || []
                   }
                   locale={locale}
                   getCities={
@@ -1812,7 +1831,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
 
           {/* hotel section */}
-          {((form.watch('offerType') === 'hotelOnly' && (form.watch('toCode') || selectedHotel)) || (form.watch('offerType') === 'fullPackage' && form.watch('fromCode') && form.watch('toCode'))) && (
+          {canShowHotel && (
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
                 {t('components.table.fields.hotel')}
@@ -1831,14 +1850,23 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   locale={locale}
                   startDate={form.watch('startDate')}
                   endDate={form.watch('endDate')}
-                  fromCity={fromCityLabel || cities?.from?.find(c => c.code === form.watch('fromCode'))?.label || offer?.from?.label}
-                  toCity={toCityLabel || cities?.to?.find(c => c.code === form.watch('toCode'))?.label || offer?.to?.label}
+                  fromCity={
+                    cities?.from?.find(c => c.code === fromCode)?.label ??
+                    offer?.from?.label ??
+                    ''
+                  }
+                  toCity={
+                    cities?.to?.find(c => c.code === toCode)?.label ??
+                    offer?.to?.label ??
+                    ''
+                  }
+
                 />
               </div>
             </div>
           )}
 
-          {(form.watch('offerType') === 'flightOnly' || form.watch('offerType') === 'fullPackage') && form.watch('fromCode') && form.watch('toCode') && (
+          {canShowFlights && (
             <div>
               <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
                 {t('components.table.fields.flight')}
