@@ -42,41 +42,13 @@ export default function CreateAgenciesForm({
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const t = useTranslations("translations");
-  const { uploadSingle, uploadAgencyBanner } = useFileUpload();
+  const { uploadSingle, uploadAgencyBanner, uploadAgencyAvatar } = useFileUpload();
   const phoneRef = useRef<any>(null);
 
 
   const MAX_FILE_SIZE_MB = 5;
 
-  const uploadFile = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    setImageCallback: (imageUrl: string) => void,
-    setPathCallback: (path: string) => void
-  ) => {
-    if (e.target.files?.[0]) {
-      const file = e.target.files[0];
-      const fileSizeMB = file.size / (1024 * 1024);
-      if (fileSizeMB > MAX_FILE_SIZE_MB) {
-        toast({
-          variant: "error",
-          description: "File size exceeds 5MB. Please upload a smaller file."
-        });
-        return;
-      }
-      try {
-        setIsUploading(true);
-        const formData = new FormData();
-        formData.append("file", file);
-        setImageCallback(URL.createObjectURL(file));
-        const uploadResp = await uploadSingle(formData);
-        setPathCallback(uploadResp!.id);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setIsUploading(false);
-      }
-    }
-  };
+
   const uploadBanner = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setImageCallback: (imageUrl: string) => void,
@@ -107,6 +79,58 @@ export default function CreateAgenciesForm({
 
       console.log('Uploading agency banner...');
       const uploadResp = await uploadAgencyBanner(formData); // use the new banner upload function
+      console.log('Upload response:', uploadResp);
+
+      if (uploadResp?.id) {
+        console.log('Setting path callback with ID:', uploadResp.id);
+        setPathCallback(uploadResp.id);
+      } else {
+        console.error('Upload response missing ID');
+        toast({
+          variant: "error",
+          description: "Failed to get uploaded file ID.",
+        });
+      }
+    } catch (error) {
+      console.error('Error uploading banner:', error);
+      toast({
+        variant: "error",
+        description: "Failed to upload banner.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+  const uploadAvatar = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setImageCallback: (imageUrl: string) => void,
+    setPathCallback: (path: string) => void,
+  ) => {
+    if (!e.target.files?.[0]) return;
+
+    const file = e.target.files[0];
+    const fileSizeMB = file.size / (1024 * 1024);
+
+    if (fileSizeMB > MAX_FILE_SIZE_MB) {
+      toast({
+        variant: "error",
+        description: "File size exceeds 5MB. Please upload a smaller file.",
+      });
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Set local preview first
+      const previewUrl = URL.createObjectURL(file);
+      setImageCallback(previewUrl);
+
+      console.log('Uploading agency avatar...');
+      const uploadResp = await uploadAgencyAvatar(formData); // use the new avatar upload function
       console.log('Upload response:', uploadResp);
 
       if (uploadResp?.id) {
@@ -175,11 +199,6 @@ export default function CreateAgenciesForm({
     ;
 
 
-  const { fields, append, remove } =
-    useFieldArray<EditProfileFormValues>({
-      control,
-      name: "extraEmails" as unknown as never,
-    });
 
   // Track phone validity separately from the form
   const [isPhoneValid, setIsPhoneValid] = useState(false);
@@ -193,7 +212,7 @@ export default function CreateAgenciesForm({
     if (!phoneUpdateRef.current) {
       try {
         phoneUpdateRef.current = true;
-        setValue('phone', value, { shouldValidate: isSubmitting });
+        setValue('phone', value, { shouldValidate: true });
         setIsPhoneValid(valid);
       } finally {
         // Reset flag after a tick to ensure React has processed the state update
@@ -207,7 +226,8 @@ export default function CreateAgenciesForm({
   const onSubmit = async (formValues: any) => {
     setIsSubmitting(true);
     if (!formValues?.phone) {
-      setError('phone', { message: t("validationMessages.phoneIsRequired") })
+      setError('phone', { message: t("validationMessages.phoneIsRequired") });
+      setIsSubmitting(false);
       return
 
     }
@@ -231,8 +251,11 @@ export default function CreateAgenciesForm({
         variant: 'error',
         description: 'Please complete all contact fields (name, email, phone).',
       });
+      setIsSubmitting(false);
       return;
     }
+
+
     const filteredContacts =
       (formValues.contacts || []).filter(
         (c: any) =>
@@ -258,10 +281,8 @@ export default function CreateAgenciesForm({
     };
 
     try {
-      if (avatar && banner) {
-        await createAgency.mutateAsync(dataToSend);
-        router.push(`/${locale}/panel/agencies`);
-      }
+      await createAgency.mutateAsync(dataToSend);
+      router.push(`/${locale}/panel/agencies`);
     } catch (error: any) {
       console.log(error);
       toast({
@@ -291,7 +312,7 @@ export default function CreateAgenciesForm({
               >
                 {t("common.buttons.cancel")}
               </Button>
-              <Button type="submit" disabled={isUploading || !avatar || !banner || isSubmitting}>
+              <Button type="submit" disabled={isUploading || isSubmitting}>
                 {isUploading ? t("common.buttons.uploading") || "Uploading..." : t("common.buttons.create")}
               </Button>
             </div>
@@ -307,7 +328,7 @@ export default function CreateAgenciesForm({
                 className="size-full rounded-full border border-[#E7E7E7] object-cover"
               />
               <input
-                onChange={(e) => uploadFile(e, setImage, setAvatar)}
+                onChange={(e) => uploadAvatar(e, setImage, setAvatar)}
                 type="file"
                 name="file-upload-avatar"
                 hidden
@@ -378,7 +399,7 @@ export default function CreateAgenciesForm({
                 {...register("agencyName")}
                 type="text"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
             </div>
 
@@ -391,7 +412,7 @@ export default function CreateAgenciesForm({
                 placeholder="exp: company@gmail.com"
                 type="email"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
 
             </div>
@@ -405,7 +426,7 @@ export default function CreateAgenciesForm({
                 defaultCountry="KW"
                 required
                 showAllCountries={true}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
 
               {errors?.phone?.message && <small className="text-red-600 font-normal">{errors?.phone?.message}</small>}
@@ -418,7 +439,7 @@ export default function CreateAgenciesForm({
                 error={errors?.password?.message}
                 type={showPassword ? "text" : "password"}
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
               <span
                 onClick={() => setShowPassword(!showPassword)}
@@ -434,61 +455,12 @@ export default function CreateAgenciesForm({
                 error={errors?.ibanNumber?.message}
                 type="text"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
                 onInput={(e: any) => {
                   // Auto-remove spaces as user types
                   const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
                   setValue("ibanNumber", valueWithoutSpaces, { shouldValidate: true });
                 }}
-              />
-            </div>
-            {/* Extra Emails */}
-            <div className="my-6">
-              <Label className="mb-2 block">Extra Emails</Label>
-              <div className="space-y-2">
-                {fields.map((field, index) => (
-                  <div key={field.id} className="flex items-center gap-2">
-                    <Input
-                      {...register(`extraEmails.${index}`)}
-                      placeholder="extra@email.com"
-                      type="email"
-                      className="flex-1"
-                    />
-                    <button type="button" onClick={() => remove(index)}>
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                ))}
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => append('' as any)}
-                  className="flex items-center gap-2"
-                >
-                  <Plus size={16} /> Add Email
-                </Button>
-              </div>
-            </div>
-
-            <div className="my-6">
-
-              {/* contacts */}
-              <Contacts />
-
-              {/* social media */}
-              <SocialMedia />
-
-            </div>
-
-
-
-            <div className="mb-4">
-              <textarea
-                {...register("description")}
-                placeholder={t("components.table.fields.description")}
-                className="w-full rounded-[10px] border border-[#D0D5DD] bg-transparent p-3 font-medium text-[#667085]"
-                rows={5}
               />
             </div>
           </div>

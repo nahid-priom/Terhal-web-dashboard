@@ -319,7 +319,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       const value = parseInt(e.target.value);
                       setLuggageCount(value > 0 ? value : null);
                     }}
-                    className="h-14 rtl:font-['GOTHAM']"
+                    className="h-14 rtl:font-english-medium"
                   />
                 </div>
                 <div>
@@ -334,7 +334,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       const value = parseInt(e.target.value);
                       setPieces(isNaN(value) ? 0 : value);
                     }}
-                    className="h-14 rtl:font-['GOTHAM']"
+                    className="h-14 rtl:font-english-medium"
                   />
                 </div>
                 <div>
@@ -349,7 +349,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       const value = parseInt(e.target.value);
                       setCarryOnPieces(isNaN(value) ? 0 : value);
                     }}
-                    className="h-14 rtl:font-['GOTHAM']"
+                    className="h-14 rtl:font-english-medium"
                   />
                 </div>
               </div>

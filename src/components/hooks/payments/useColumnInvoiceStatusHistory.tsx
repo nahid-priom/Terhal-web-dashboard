@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { HistoryItem } from "./useInvoiceStatusHistory";
 import { StatusBadge } from "@/app/[locale]/(auth)/panel/status-history/StatusBadge";
+import { format } from "date-fns";
 
 
 export default function useColumnInvoiceStatusHistory(
@@ -24,14 +25,29 @@ export default function useColumnInvoiceStatusHistory(
             header: "Change",
             cell: ({ row }) => {
                 const item = row.original;
-                return (
-                    <>
-                        {item.currentStatus} →{" "}
-                        <span className="text-primary-400 font-medium">
-                            {item.requestedStatus}
+
+                // Invoice deleted
+                if (item.invoice?.isDeleted) {
+                    return (
+                        <span className="text-primary-400 font-medium uppercase">
+                            Booking Deleted
                         </span>
-                    </>
-                );
+                    );
+                }
+
+                // Status change
+                if (item.currentStatus && item.requestedStatus) {
+                    return (
+                        <>
+                            {item.currentStatus} →{" "}
+                            <span className="text-primary-400 font-medium">
+                                {item.requestedStatus}
+                            </span>
+                        </>
+                    );
+                }
+
+                return "—";
             },
         },
         {
@@ -49,7 +65,7 @@ export default function useColumnInvoiceStatusHistory(
         {
             accessorKey: "status",
             header: "Status",
-            cell: ({ row }) => <StatusBadge status={row.original.status} />,
+            cell: ({ row }) => <StatusBadge status={row.original.status ?? row.original?.invoice?.status} />,
         },
         {
             id: "reviewedBy",
@@ -64,10 +80,20 @@ export default function useColumnInvoiceStatusHistory(
             },
         },
         {
+            id: "deletedBy",
+            header: "Deleted By",
+            cell: ({ row }) => {
+                const { invoice } = row.original;
+                if (invoice?.isDeleted && invoice?.deletedBy)
+                    return `${invoice?.deletedBy?.firstName} ${invoice?.deletedBy?.lastName}`;
+                return "—";
+            },
+        },
+        {
             accessorKey: "createdAt",
             header: "Date",
             cell: ({ row }) =>
-                new Date(row.original.createdAt).toLocaleString(),
+                format(new Date(row.original.createdAt), "dd/MM/yyyy hh:mm a"),
         },
     ];
 }

@@ -459,7 +459,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 placeholder="exp: company@gmail.com"
                 type="email"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
             </div>
             <div className="mb-4">
@@ -469,7 +469,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 error={errors?.ibanNumber?.message}
                 type="text"
                 locale={locale}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
                 onInput={(e: any) => {
                   // Auto-remove spaces as user types
                   const valueWithoutSpaces = e.target.value.replace(/\s+/g, "");
@@ -487,7 +487,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 defaultCountry="IR"
                 required
                 showAllCountries={true}
-                className="rtl:font-['GOTHAM']"
+                className="rtl:font-english-medium"
               />
               <div className="mt-1 flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
                 <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -498,79 +498,13 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                 {t("components.form.phone_number_format_help")}
               </div>
             </div>
-            {/* Extra Emails */}
-            <div className="my-6">
-              <Label className="mb-2 block">Extra Emails</Label>
-              <div className="space-y-2">
-                {fields.map((field, index) => (
-                  <div key={field.id} className="flex items-center gap-2">
-                    <Input
-                      {...register(`extraEmails.${index}`)}
-                      placeholder="extra@email.com"
-                      type="email"
-                      className="flex-1"
-                    />
-                    <button type="button" onClick={() => remove(index)}>
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                ))}
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => append('')}
-                  className="flex items-center gap-2"
-                >
-                  <Plus size={16} /> Add Email
-                </Button>
-              </div>
-            </div>
 
           </div>
           <div className="my-6">
 
-            {/* contacts */}
-            <Contacts />
-            {/* social media */}
-            <SocialMedia />
 
 
-            <div className="mb-4">
-              <textarea
-                {...register('description')}
-                placeholder={t('components.table.fields.description')}
-                className="w-full
-                          rounded-[10px]
-                          border
-                        border-[#D0D5DD]
-                          bg-transparent
-                          p-3
-                          font-medium
-                        text-[#667085]"
-                rows={5}
-              />
-            </div>
-            {/* Liancense Number */}
-            <div className="flex w-full flex-col items-start gap-[4px] my-4">
-              <Label >License Number</Label>
-              <Input
-                {...register("licenseNumber")}
-                error={errors.licenseNumber}
-                className="w-full rtl:font-['GOTHAM']"
-                placeholder="Enter business license number"
-              />
-            </div>
-            {/* Company Address */}
-            <div className="flex w-full flex-col items-start gap-[4px] my-4">
-              <Label >{t("components.table.fields.companyAddress")}</Label>
-              <Input
-                {...register("companyAddress")}
-                error={errors.companyAddress}
-                className="w-full rtl:font-['GOTHAM']"
-                placeholder={t("components.table.fields.companyAddressPlaceholder")}
-              />
-            </div>
 
             {/* Password Change Section */}
             <div className="mb-6">
@@ -594,6 +528,7 @@ export default function UpdateAgenciesForm({ agencyId, locale }: UpdateAgenciesF
                       error={errors?.password?.message}
                       type={showPassword ? 'text' : "password"}
                       locale={locale}
+                      className='rtl:font-english-medium'
                     />
                     <button type='button' onClick={() => setShowPassword(!showPassword)}>
                       {showPassword ? <LucideEyeOff color='gray' /> : <Eye color='gray' />}

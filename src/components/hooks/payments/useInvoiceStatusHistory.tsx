@@ -19,6 +19,13 @@ export interface HistoryItem {
     invoice: {
         invoiceId: string;
         status: string;
+        isDeleted?: boolean;
+        deletedAt?: string;
+        deletedBy?: {
+            id?: string,
+            firstName: string;
+            lastName: string;
+        };
     };
     agency: {
         agencyName: string;
@@ -93,7 +100,7 @@ export const useInvoiceStatusHistory = (
 
         },
 
-        // ✅ React Query v5 replacement
+        // React Query v5 replacement
         placeholderData: (previousData) => previousData,
     });
 };

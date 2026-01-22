@@ -178,7 +178,7 @@ export default function CreateBannersForm({
               label={t("components.table.fields.name_en")}
               error={errors?.nameEn?.message}
               {...register("nameEn")}
-              className="rtl:font-['GOTHAM']"
+              className="rtl:font-english-medium"
             />
           </div>
 
@@ -187,7 +187,7 @@ export default function CreateBannersForm({
               label={t("components.table.fields.url")}
               error={errors?.url?.message}
               {...register("url")}
-              className="rtl:font-['GOTHAM']"
+              className="rtl:font-english-medium"
             />
           </div>
 

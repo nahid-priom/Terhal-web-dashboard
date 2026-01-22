@@ -17,7 +17,7 @@ import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
-import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
+import { useCreateOffer, useTrackCreateOfferClick } from '@/components/hooks/offers/useCreateOffer';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import HotelSection from '@/components/offers/HotelSection';
@@ -243,6 +243,8 @@ export default function CreateOfferForm(props: any) {
     setSelectedReturnFlight,
     setSearchedHotels
   });
+
+
   const uploadFile = useCallback(
     async (files: FileList | null) => {
       if (!files?.length) return;
@@ -384,11 +386,6 @@ export default function CreateOfferForm(props: any) {
     };
     sessionStorage.setItem('createOfferExtras', JSON.stringify(stateToSave));
   }, [uploadedMedia, selectedHotel, selectedDepartureFlight, selectedReturnFlight]);
-
-
-
-
-
 
   const handleContainerClick = useCallback(() => {
     if (fileInputRef.current) {
@@ -537,30 +534,40 @@ export default function CreateOfferForm(props: any) {
   });
 
   const JEDDAH_CITY = {
-    id: "675024a1e9d329e9ee301f27",
-    code: 'JED',
-    label: 'Jeddah',
-    countryCode: 'SA',
+    "id": "675024a1e9d329e9ee301f27",
+    "label": "Jeddah",
+    "labelAr": "جدة",
+    "code": "JED",
+    "isVisible": true,
+    "country": {
+      "id": "67502496e9d329e9ee2f3398",
+      "label": "saudi arabia",
+      "labelAr": "المملكة العربية السعودية",
+      "code": "SA"
+    }
   };
+  const TAIF_CITY = {
+    "id": "67bdf2a2e02fe7e84b3a3283",
+    "label": "Taif",
+    "labelAr": "الطائف",
+    "code": "TIF",
+    "isVisible": true,
+    "country": {
+      "id": "67502496e9d329e9ee2f3398",
+      "label": "saudi arabia",
+      "labelAr": "المملكة العربية السعودية",
+      "code": "SA"
+    }
+  }
 
-  useEffect(() => {
-    if (!isUmrahSelected) return;
-    if (!cities || cities?.to?.length === 0) return;
+  const umrahCities = useMemo(() => {
+    if (!isUmrahSelected) return []
 
-    const selectedToCity =
-      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
-
-    form.setValue('to', selectedToCity.id);
-    form.setValue('toCode', JEDDAH_CITY.code);
-    setToCityLabel(JEDDAH_CITY.label);
-
-    form.setValue('servicesIncluded.flights', []);
-    setSelectedDepartureFlight(null);
-    setSelectedReturnFlight(null);
-    setSelectedFlight(null);
-  }, [isUmrahSelected, cities]);
-
-
+    return [
+      JEDDAH_CITY,
+      TAIF_CITY,
+    ]
+  }, [isUmrahSelected])
 
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
@@ -639,17 +646,28 @@ export default function CreateOfferForm(props: any) {
     }
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
-      finalSearchQuery = `${trimmed} - ${cityName}`;
+      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
 
     } else {
       // No searchQuery → default format
       finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      finalSearchQuery = 'kuwait'
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+      } else {
+        finalSearchQuery = 'kuwait kuwait'
+      }
     }
     if ((finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") || finalSearchQuery.includes("Jeddah - Makkah")) && isUmrahSelected)) {
-      finalSearchQuery = "Makkah Saudi Arabia"
+
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - Makkah, Saudi Arabia`
+      } else {
+        finalSearchQuery = "Makkah Saudi Arabia"
+      }
     }
 
     //console.log({ cityName, countryName, finalSearchQuery });
@@ -723,9 +741,7 @@ export default function CreateOfferForm(props: any) {
   const departureAmadeusSearch = useCallback(async () => {
     const from = form.getValues('fromCode');
 
-    const to = isUmrahSelected
-      ? JEDDAH_CITY.code
-      : form.getValues('toCode');
+    const to = form.getValues('toCode');
 
 
     const startDate = form.getValues('startDate');
@@ -836,14 +852,9 @@ export default function CreateOfferForm(props: any) {
 
     }
   }, []);
-  // record count of clicks on create offer button
-  const handleCreateOfferClick = () => {
-    const count = Number(localStorage.getItem('createOfferClicks') || 0) + 1;
-    localStorage.setItem('createOfferClicks', String(count));
-  };
+
 
   const onSubmit = useCallback(async (data: any) => {
-    handleCreateOfferClick()
     if (data.offerType !== 'hotelOnly' && data.fromCode === data.toCode) {
       toast({ variant: 'error', description: 'Destination cannot be same as origin' });
       return;
@@ -1027,6 +1038,7 @@ export default function CreateOfferForm(props: any) {
       returnAmadeusSearch();
     }
   }, [isReturnModalOpen]);
+
   useEffect(() => {
     if (isHotelModalOpen || isDepartureModalOpen || isReturnModalOpen) {
       // Disable body scroll
@@ -1234,15 +1246,27 @@ export default function CreateOfferForm(props: any) {
                       )}
                       <div className={`w-full ${form.watch('offerType') === 'hotelOnly' ? 'lg:w-1/4' : 'lg:w-1/4'}`}>
                         <DestinationSelect
-                          disabled={isUmrahSelected}
                           form={form}
                           name="toCode"
-                          cities={cities?.to?.filter(city => city.id !== form.watch('fromCode')) || []}
+                          cities={
+                            isUmrahSelected
+                              ? umrahCities
+                              : cities?.to?.filter(city => city.code !== form.watch('toCode')) || []
+                          }
                           locale={locale}
-                          getCities={(search: string) => getCities('to', search)}
-                          label={form.watch('offerType') === 'hotelOnly' ? t('components.table.fields.destination') : t('components.table.fields.to_where')}
+                          getCities={
+                            isUmrahSelected
+                              ? undefined
+                              : (search: string) => getCities('to', search)
+                          }
+                          label={
+                            form.watch('offerType') === 'hotelOnly'
+                              ? t('components.table.fields.destination')
+                              : t('components.table.fields.to_where')
+                          }
                           onCitySelect={(label: string) => setToCityLabel(label)}
                         />
+
                       </div>
 
                     </div>
@@ -1394,7 +1418,7 @@ export default function CreateOfferForm(props: any) {
                         name="price.adult"
                         type='number'
                         locale={locale}
-                        className='rtl:font-["GOTHAM"]'
+                        className='rtl:font-english-medium'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -1405,7 +1429,7 @@ export default function CreateOfferForm(props: any) {
                         type='number'
                         name="price.children"
                         locale={locale}
-                        className='rtl:font-["GOTHAM"]'
+                        className='rtl:font-english-medium'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -1416,7 +1440,7 @@ export default function CreateOfferForm(props: any) {
                         type='number'
                         name="price.infant"
                         locale={locale}
-                        className='rtl:font-["GOTHAM"]'
+                        className='rtl:font-english-medium'
                       />
                     </div>
                     <div className="w-full md:w-1/4">
@@ -1427,7 +1451,7 @@ export default function CreateOfferForm(props: any) {
                         name="quantity"
                         locale={locale}
                         type="number"
-                        className='rtl:font-["GOTHAM"]'
+                        className='rtl:font-english-medium'
                       />
                     </div>
                   </div>
@@ -1571,7 +1595,7 @@ export default function CreateOfferForm(props: any) {
                       startDate={form.watch('startDate')}
                       endDate={form.watch('endDate')}
                       fromCity={fromCityLabel}
-                      toCity={toCityLabel}
+                      toCity={isUmrahSelected ? 'Makkah Saudi Arabia' : toCityLabel}
                     />
                   </div>
                 </div>

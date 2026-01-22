@@ -60,6 +60,23 @@ export const useFileUpload = () => {
       setLoading(false);
     }
   };
+  // --- Agency avatar upload ---
+  const uploadAgencyAvatar = async (formData: FormData, options?: { signal: any }): Promise<IUploadResp | null> => {
+    try {
+      setLoading(true);
+      const resp = await file.uploadAgencyAvatar(formData, options);
+      if (resp?.id) {
+        toast({ variant: 'success', description: a('common.message.file_uploaded') });
+      }
+      return resp;
+    } catch (error: any) {
+      console.error(error);
+      toast({ variant: 'error', type: 'foreground', description: error.message });
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getFile = async (id: string): Promise<IGetFileResp | null> => {
     try {
@@ -90,5 +107,5 @@ export const useFileUpload = () => {
     }
   };
 
-  return { loading, uploadSingle, getFile ,deleteFile,uploadAgencyBanner};
+  return { loading, uploadSingle, getFile , deleteFile, uploadAgencyBanner, uploadAgencyAvatar};
 };

@@ -15,7 +15,7 @@ const transformToAgency = (agency: IAgencySchema) => ({
   avatar: agency.avatar?.filePath || ''
 });
 
-function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
+function AgencyFilters({ onChange }: { onChange: (agencyName: string) => void }) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const { data: agencies } = useAgencies({ all: true });
 
@@ -23,7 +23,7 @@ function AgencyFilters({ onChange }: { onChange: (agencyId: string) => void }) {
   const t = useTranslations('translations');
 
   const handleApply = () => {
-    onChange(selectedAgency?.id || '');
+    onChange(selectedAgency?.agencyName || '');
     setIsPopoverOpen(false);
   };
 

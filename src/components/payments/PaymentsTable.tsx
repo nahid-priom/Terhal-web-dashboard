@@ -89,8 +89,8 @@ export default function PaymentsTable({ locale }: { locale: string }) {
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
 
-  const handleAgencyChange = (agencyId: string) => {
-    setSearchParams((prev) => ({ ...prev, agencyId }));
+  const handleAgencyChange = (agencyName: string) => {
+    setSearchParams((prev) => ({ ...prev, agencyName }));
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
   return (
@@ -120,7 +120,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
           })
         }
         FiltersComponent={
-          invoicesData?.data?.length ? <div className="flex gap-3">
+          <div className="flex gap-3">
             <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
@@ -132,7 +132,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
             >
               {t("common.buttons.export_to_excel")}
             </Button>
-          </div> : ("")
+          </div>
         }
       />
     </div>

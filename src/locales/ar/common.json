@@ -112,6 +112,8 @@
         "bookingStatusChangeApproved": "طلب تغيير حالة الحجز معتمد",
         "newNotification": "إشعار جديد",
         "newInvoice": "فاتورة جديدة من عميل",
+        "newOfferPayment": "طلب دفع جديد لعرض",
+        "newRequestPayment": "طلب دفع جديد لطلب",
         "soldOut": "تم البيع"
       },
       "pagination": {
@@ -787,7 +789,9 @@
           "new_request": "طلب جديد",
           "new_message": "رسالة جديدة",
             "offer_approved": "تمت الموافقة على العرض",
-          "booking_status_change_approved": "تم تغيير حالة الحجز"
+          "booking_status_change_approved": "تم تغيير حالة الحجز",
+          "booking_status_change_request": "طلب تغيير حالة الحجز",
+          "new_agency_offer":" عرض وكالة جديد"
         }
       },
       "form": {
