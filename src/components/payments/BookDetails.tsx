@@ -26,6 +26,7 @@ import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useE
 import OfferInfoCard from "../offers/OfferInfoCard";
 import ExportMenu from "./ExportMenu";
 import InfoField from "./InfoField";
+import { useRouter } from "next/navigation";
 
 
 export default function BookDetails({
@@ -41,6 +42,7 @@ export default function BookDetails({
   const [editingSubmitting, setEditingSubmitting] = useState(false);
   const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
   const t = useTranslations("translations");
+  const router = useRouter()
 
   const [userRole, setUserRole] = useState<string>('');
 
@@ -103,69 +105,23 @@ export default function BookDetails({
 
     deleteInvoiceMutation.mutate(invoice.invoiceId, {
       onSuccess: (res: any) => {
-        Swal.fire({
-          icon: "success",
-          title: "Deleted successfully",
-          text: res?.data?.message || "Invoice deleted successfully",
-          timer: 1500,
-          showConfirmButton: false,
-        });
-
+        toast({
+          variant: "success",
+          description: res?.data?.message || "Deleted successfully",
+        })
         // redirect after delete
         window.location.href = `/${locale}/panel/bookings`;
       },
       onError: (e: any) => {
-        Swal.fire({
-          icon: "error",
-          title: e?.response?.data?.message || "Error",
-          html: getErrorNodes(e) as any,
-        });
+        toast({
+          variant: "error",
+          description: e?.response?.data?.message || "Something went wrong",
+        })
       },
     });
   };
 
 
-  const buildOfferDetailsForExport = () => {
-    if (!invoice?.offer) {
-      return {
-        offer_name: "-",
-      };
-    }
-
-    const offer: IOfferDetail = invoice.offer as unknown as IOfferDetail;
-
-    return {
-
-      offer_name: offer.name ?? "-",
-      offer_name_ar: decodeURI(offer.nameAr ?? "-"),
-      offer_type: offer.offerType ?? "-",
-      offer_round_trip: offer.roundTrip ? "Yes" : "No",
-
-      /* Locations */
-      offer_from: `${offer.from?.label ?? "-"} (${offer.from?.code ?? "-"}) - ${offer.from?.country?.label ?? "-"}`,
-
-      offer_to: `${offer.to?.label ?? "-"} (${offer.to?.code ?? "-"}) - ${offer.to?.country?.label ?? "-"}  `,
-
-
-      /* Dates */
-      offer_start_date: offer.startDate
-        ? format(new Date(offer.startDate), "yyyy-MM-dd")
-        : "-",
-      offer_end_date: offer.endDate
-        ? format(new Date(offer.endDate), "yyyy-MM-dd")
-        : "-",
-      offer_expired_date: offer.expiredDate
-        ? format(new Date(offer.expiredDate), "yyyy-MM-dd")
-        : "-",
-
-
-      /* Pricing */
-      offer_adult_price: offer.price?.adult ?? "-",
-      offer_children_price: offer.price?.children ?? "-",
-      offer_infant_price: offer.price?.infant ?? "-",
-
-    };
-  };
   const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
   const toggleTicket = (id: string) =>
     setSelectedTickets((prev) =>
@@ -214,7 +170,7 @@ export default function BookDetails({
     return (
       <ul className="list-disc pl-5">
         {list.map((msg, idx) => (
-          <li key={idx} className="text-xs">{String(msg)}</li>
+          <li key={idx} className="text-xs text-primary-400">{String(msg)}</li>
         ))}
       </ul>
     );

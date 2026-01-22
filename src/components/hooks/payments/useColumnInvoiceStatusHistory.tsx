@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { HistoryItem } from "./useInvoiceStatusHistory";
 import { StatusBadge } from "@/app/[locale]/(auth)/panel/status-history/StatusBadge";
+import { format } from "date-fns";
 
 
 export default function useColumnInvoiceStatusHistory(
@@ -92,7 +93,7 @@ export default function useColumnInvoiceStatusHistory(
             accessorKey: "createdAt",
             header: "Date",
             cell: ({ row }) =>
-                new Date(row.original.createdAt).toLocaleString(),
+                format(new Date(row.original.createdAt), "dd/MM/yyyy hh:mm a"),
         },
     ];
 }
