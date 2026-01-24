@@ -128,7 +128,11 @@ export default function useColumnPayment(locale: string) {
         {
           accessorKey: 'offer',
           header: t('pages.offer.title'),
-          cell: ({ row }) => <>{row?.original?.offer?.name}</>,
+          cell: ({ row }) =>
+            <Link href={row?.original?.offer?.request ? `/${locale}/panel/requests/${row?.original?.offer?.request}` : `/${locale}/panel/offers/${row?.original?.offer?.id}`} className='flex flex-wrap justify-start items-center gap-2 hover:underline'>
+              {row?.original?.offer?.name} -
+              {row?.original?.offer?.offerId}
+            </Link>,
           enableSorting: false,
         },
         {
