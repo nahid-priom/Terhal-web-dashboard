@@ -436,6 +436,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         finalSearchQuery = 'kuwait kuwait'
       }
     }
+    if (finalSearchQuery.includes('Taif - Makkah') || finalSearchQuery.includes('Taif') && isUmrahSelected) {
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - Makkah, Saudi Arabia`
+      } else {
+        finalSearchQuery = 'Makkah Saudi Arabia'
+      }
+    }
     if ((finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") || finalSearchQuery.includes("Jeddah - Makkah")) && isUmrahSelected)) {
 
       if (searchQuery && searchQuery.trim().length > 0) {
