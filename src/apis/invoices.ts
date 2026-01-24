@@ -212,6 +212,7 @@ upaymentsPaymentMethod?: string;
   currency: string;
   status: string;
   gateway: string;
+  gatewayInvoiceId?: string;
   discountAmount?: number;
   finalAmount?: number;
   travelers: {
