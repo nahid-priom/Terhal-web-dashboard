@@ -122,7 +122,11 @@ export default function PaymentsTable({ locale }: { locale: string }) {
         }
         FiltersComponent={
           <div className="flex gap-3">
-            <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
+            <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} onDeletedClick={function (): void {
+              return;
+            }} onBackToActive={function (): void {
+              return;
+            }} isDeletedView={false} />
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
             )}
