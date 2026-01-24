@@ -110,6 +110,8 @@ export interface IInvoice {
       };
     };
     offerType: string;
+    offerId?: string;
+    request?: string;
     status: string;
     isDeleted: boolean;
     createdAt: string;
