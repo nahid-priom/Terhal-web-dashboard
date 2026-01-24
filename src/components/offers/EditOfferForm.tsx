@@ -269,8 +269,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const offerType = form.watch('offerType');
   const fromCode = form.watch('fromCode');
-  const toCode = form.watch('toCode');
-  const roundTrip = form.watch('roundTrip');
+  const toCode = form.watch('toCode')?.length > 0 ? form.watch('toCode') : offer?.to?.code;
+
 
   const canShowHotel =
     offerType === 'hotelOnly' ||
@@ -286,9 +286,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   useEffect(() => {
     if (!offer?.to?.code) return;
     if (!toCode) {
-      form.setValue('toCode', offer?.to?.code, { shouldDirty: false });
+      form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
+      form.setValue('to', offer?.to?.id, { shouldDirty: true });
+      setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
+
     }
-  }, [offer?.to?.code, form]);
+  }, [offer?.to?.code]);
 
 
   const isUmrahSelected = useMemo(() => {
