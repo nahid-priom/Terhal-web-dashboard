@@ -1,4 +1,5 @@
 'use client';
+
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -6,8 +7,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/common/button';
+import { Checkbox } from '@/components/common/checkbox';
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
+import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/common/form';
 import ImageUploadSection from '@/components/common/imageUploadSection';
 import MultiCheckboxGroup from '@/components/common/MultiCheckboxGroup';
 import SelectOption from '@/components/common/selectOption';
@@ -15,25 +18,21 @@ import { useAgencies } from '@/components/hooks/agencies';
 import { useCities } from '@/components/hooks/cities/useCities';
 import { toast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
-import { useOffer } from '@/components/hooks/offers/useOffer';
-import { useUpdateOffer } from '@/components/hooks/offers/useUpdateOffer';
+import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
+import { useOffer, useUpdateOffer } from '@/components/hooks/offers';
+import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
+import { useCategories } from '@/components/hooks/categories/useCategories';
+import { useFileUpload } from '@/components/hooks/files/useUpload';
+import { Departure, Edit, Return } from '@/components/icons';
 import AmadeusFlightDrawer from '@/components/offers/AmadeusFlightDrawer';
 import DestinationSelect from '@/components/offers/DestinationSelect';
 import FlightSection from '@/components/offers/FlightSection';
-import { formatDateToLocalISOString } from '@/utils/dateUtils';
-import CreateOfferSchema from '@/validations/CreateOfferSchema';
-
-import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
-import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import HotelSection from '@/components/offers/HotelSection';
+import FlightDetails from '@/components/unauth/common/FlightDetails';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
+import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import { arabicRegex, isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
-import { Checkbox } from '../common/checkbox';
-import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
-import { useCategories } from '../hooks/categories/useCategories';
-import { useFileUpload } from '../hooks/files/useUpload';
-import { Departure, Edit, Return } from '../icons';
-import FlightDetails from '../unauth/common/FlightDetails';
+import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 
 
@@ -107,37 +106,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const form = useForm({
     resolver: yupResolver(CreateOfferSchema(t, role)),
-    defaultValues: {
-      name: "",
-      nameAr: "",
-      price: {
-        adult: undefined,
-        children: undefined,
-        infant: undefined,
-      },
-      quantity: undefined,
-      status: undefined,
-      from: undefined,
-      to: undefined,
-      fromCode: '',
-      toCode: '',
-      roundTrip: false,
-      startDate: undefined,
-      endDate: undefined,
-      notes: "",
-      notesAr: "",
-      agency: undefined,
-      category: [],
-      images: [],
-      offerType: undefined,
-      servicesIncluded: {
-        flights: [],
-        hotel: {
-          data: undefined,
-          room: undefined
-        },
-      },
-    },
   });
 
 
@@ -208,7 +176,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           const respFile = await uploadSingle(formData);
 
 
-          //console.log({ respFile })
           if (respFile?.id) {
             uploadedFiles.push({
               filePath: localUrl,
@@ -277,6 +244,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         status: offer.status,
         from: offer.from?.id,
         to: offer.to?.id,
+        fromCode: offer.from?.code,
+        toCode: offer.to?.code,
         startDate: offer.startDate,
         endDate: offer.endDate,
         expiredDate: offer.expiredDate,
@@ -286,7 +255,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           ? offer.category.map((c: any) => c.id)
           : [],
         servicesIncluded: {
-          flights: (offer.servicesIncluded?.flights || []).map((f: any) => f.id),
+          flights: (offer.servicesIncluded?.flights || []).map((f: any) => f?.id),
           hotel: {
             data: offer.servicesIncluded?.hotel?.data?.id,
             room: offer.servicesIncluded?.hotel?.room || [],
@@ -300,7 +269,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const offerType = form.watch('offerType');
   const fromCode = form.watch('fromCode');
-  const toCode = offer?.to?.code || form.watch('toCode');
+  const toCode = form.watch('toCode');
   const roundTrip = form.watch('roundTrip');
 
   const canShowHotel =
@@ -312,6 +281,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     offerType === 'fullPackage';
 
   const hasRoute = Boolean(fromCode && toCode);
+
+
+  useEffect(() => {
+    if (!toCode) {
+      form.setValue('toCode', offer?.to?.code || '');
+    }
+  }, [toCode, offer?.to?.code, form, offer])
+
 
   const isUmrahSelected = useMemo(() => {
     if (!offer) return false;
@@ -386,9 +363,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return null;
     }
 
-    // Find the selected city from cities data to get country information
-    const selectedCity = cities?.to?.find(city => city.id === toCode) ||
-      cities?.from?.find(city => city.id === toCode);
+    // Find the selected city from cities data to get country information (toCode is the city code)
+    const selectedCity = cities?.to?.find(city => city.code === toCode) ||
+      cities?.from?.find(city => city.code === toCode);
 
     // Get city and country information
     const cityLabel = selectedCity?.label || toCode;
@@ -399,9 +376,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (selectedCity) {
       cityName = selectedCity.label || "";
       countryName = selectedCity.country?.label || "";
+    } else if (offer?.to) {
+      // Use offer's destination when cities list isn't loaded yet (e.g. on edit, before getCities completes)
+      cityName = (locale === 'ar' ? offer.to.labelAr : offer.to.label) || '';
+      countryName = (locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label) || '';
     } else {
       const parts = cityLabel.split(" ");
-      //console.log({ parts })
       if (parts.length > 1) {
         const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
         const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
@@ -436,10 +416,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       }
     }
 
-    // ---- FIXED FINAL SEARCH QUERY ----
     let finalSearchQuery = "";
-    //console.log({ isUmrahSelected })
-    //  FORCE MAKKAH FOR UMRAH
     if (isUmrahSelected) {
       cityName = 'Makkah';
       countryName = 'Saudi Arabia';
@@ -449,7 +426,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       finalSearchQuery = `${trimmed} - ${cityName}`;
 
     } else {
-      // No searchQuery → default format
       finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
@@ -469,8 +445,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         finalSearchQuery = "Makkah Saudi Arabia"
       }
     }
-
-    //console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
       1: 'ONE',
@@ -520,8 +494,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       return null;
     }
 
-  }, [form, searchHotels, toast, t, cities, isUmrahSelected]);
-
+  }, [form, searchHotels, toast, t, cities, isUmrahSelected, offer, locale]);
 
   const handleContainerClick = () => {
     fileInputRef.current?.click();
@@ -548,14 +521,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
 
     if (image.id) {
-      deleteFile(image?.id || '').then(res => {
-        //console.log({ res })
-      })
-      toast({ variant: 'success', description: "File deleted successfully" })
+      deleteFile(image?.id || '').then(() => { });
+      toast({ variant: 'success', description: "File deleted successfully" });
     }
   }, []);
 
-  //reset offer values
+  // Reset form and state from offer details
   useEffect(() => {
     if (!offer) return;
     const flights =
@@ -567,7 +538,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       (f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return')
     );
 
-    //  Reset form with updated offer data
     form.reset({
       name: offer?.name || '',
       nameAr: offer?.nameAr || '',
@@ -583,6 +553,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       fromCode: offer?.from?.code,
       toCode: offer?.to?.code,
       images: offer?.images || [],
+      videos: offer?.videos || [],
       roundTrip:
         offer?.roundTrip !== undefined
           ? offer.roundTrip
@@ -659,7 +630,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
         },
       },
-    });
+    }, { keepDefaultValues: false, });
+
   }, [offer]);
 
 
@@ -709,21 +681,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       );
 
 
-      setImages(offer?.images || [])
-      //  Keep previous values for change tracking
-      previousHotelValuesRef.current = {
-        toCode: offer?.to?.code || '',
-        startDate: offer?.startDate || null,
-        endDate: offer?.endDate || null,
-      };
+      setImages(offer?.images || []);
 
-      previousValuesRef.current = {
-        toCode: offer?.to?.code,
-        originalToCode: offer?.to?.code,
-        offerType: offer?.offerType,
-      };
-
-      //  Update city labels
+      // Update city labels
       if (offer.from) {
         didSearchRef.current.from = true;
         getCities('from', '', {
@@ -755,23 +715,22 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         sessionStorage.setItem('to_city', `${toCityLabel} ${toCountryLabel}`)
       }
 
-      //  Load images
-      if (offer?.images) setImages(offer.images);
-      if (offer?.videos) setVideos(offer.videos);
-      if (offer?.imagesId) setImagesId(offer.imagesId);
+      // Ensure fromCode/toCode are set from offer; form.reset can leave toCode undefined when offer.to.code is missing from the API
+      if (offer?.from?.code) form.setValue('fromCode', offer.from.code);
+      if (offer?.to?.code) form.setValue('toCode', offer.to.code);
+
+      setVideos(offer?.videos || []);
+      setImagesId(offer?.imagesId || []);
     }
   }, [offer, offer?.servicesIncluded?.flights?.length, form, locale, getCities]);
 
-
-  //check effect of offertype on fromCode value
+  // When offer.to.code is missing from the API, recover toCode from cities.to (populated by getCities('to','',offer.to))
   useEffect(() => {
-    if (form.watch("offerType") && (!form.watch("fromCode") || !form.watch("from"))) {
-      form.setValue('fromCode', offer?.from?.code)
-      form.setValue('from', offer?.from?.id)
-    }
-
-  }, [form]);
-
+    if (!offer?.to?.id || form.getValues('toCode')) return;
+    const list = cities?.to || [];
+    const match = list.find((c: { id?: string }) => c?.id === offer.to?.id || String(c?.id) === String(offer.to?.id));
+    if (match?.code) form.setValue('toCode', match.code);
+  }, [offer?.to?.id, cities?.to, form]);
 
   const handleEditFlight = async (index: number) => {
     setEditingFlightIndex(index);
@@ -853,9 +812,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         ...(flight_route_type && { flightTransit: flight_route_type })
       };
     }
-    //console.log('Calling Amadeus API with params:', params);
     try {
-
       if (flightType === 'departure') {
         await getFlights(new URLSearchParams(params).toString());
       } else {
@@ -1038,18 +995,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     await amadeusSearch("inbound");
   };
 
-
-  const previousHotelValuesRef = useRef({
-    toCode: offer?.to?.code || '',
-    startDate: offer?.startDate || null,
-    endDate: offer?.endDate || null
-  });
-
-  const previousValuesRef = useRef({
-    toCode: offer?.to?.code,
-    originalToCode: offer?.to?.code,
-    offerType: offer?.offerType,
-  });
 
   const [hotelSelectionReset, setHotelSelectionReset] = useState(false);
 
@@ -1299,8 +1244,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       data.videos = offer?.videos.map((item: any) => item.id) ?? []
     }
 
-    //console.log({ uploadedMedia })
-    //console.log('data===>', data);
     const { ...rest } = {
       ...data,
       personsCount: +data?.personsCount || 0,
@@ -1388,8 +1331,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             await onSubmit(data);
           }, (errors) => {
             if (errors) {
-              //console.log('errors', errors);
-              // Function to recursively extract error messages from nested objects
               const extractErrorMessages = (obj: any, prefix = ''): string[] => {
                 return Object.entries(obj).flatMap(([key, value]: [string, any]) => {
                   if (value.message) {
@@ -1850,9 +1791,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     ''
                   }
                   toCity={
-                    cities?.to?.find(c => c.code === toCode)?.label ??
-                    offer?.to?.label ??
-                    ''
+                    (cities?.to?.find(c => c.code === toCode)?.label ??
+                      offer?.to?.label ??
+                      toCityLabel) || ''
                   }
 
                 />
@@ -1973,7 +1914,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </Button>
             <Button type="submit" disabled={isFormSubmitting} onClick={() => {
               if (Object.keys(form.formState.errors).length > 0) {
-                //console.log('Form has validation errors!', form);
                 const errorMessages = Object.entries(form.formState.errors)
                   .map(([key, value]) => {
                     const errorObj = value as { message?: string };
