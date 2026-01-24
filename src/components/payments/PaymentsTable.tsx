@@ -27,7 +27,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
   const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
 
-  const { data: invoicesData } = useInvoices({
+  const { data: invoicesData, isLoading } = useInvoices({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -104,6 +104,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
         sorting={sorting}
         onSortingChange={handleSortingChange}
         locale={locale}
+        loading={isLoading}
         meta={
           invoicesData?.meta || {
             page: 1,
