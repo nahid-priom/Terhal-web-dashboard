@@ -278,6 +278,8 @@ upaymentsPaymentMethod?: string;
       flights: any[];
       activities: any[];
       hotel: {
+        room?: unknown;
+        rooms?: unknown;
         data: IImage;
         roomType: string;
       };
