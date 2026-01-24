@@ -439,7 +439,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (finalSearchQuery.includes('Taif - Makkah') || finalSearchQuery.includes('Taif') && isUmrahSelected) {
       if (searchQuery && searchQuery.trim().length > 0) {
         const trimmed = searchQuery.trim();
-        finalSearchQuery = `${trimmed} - Makkah, Saudi Arabia`
+        finalSearchQuery = `Makkah, Saudi Arabia`
       } else {
         finalSearchQuery = 'Makkah Saudi Arabia'
       }
