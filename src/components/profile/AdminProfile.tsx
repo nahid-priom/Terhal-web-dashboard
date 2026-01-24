@@ -221,38 +221,22 @@ export default function EditAdminProfileForm({ locale }: Props) {
                 onSubmit={handleSubmit(onSubmit)}
             >
 
-                <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-4">
+                <div className="flex gap-3 justify-end items-center">
 
-                    <div className="flex gap-3 items-center">
-                        <div className="text-lg font-semibold min-w-[150px]">{t('common.sidebar.admin_profile')}</div>
-                        <AgencyStatus
-                            defaultOnline={me?.isOnline}
-                            onChange={(val) => {
-                                // update local state or trigger mutation
-                                setValue('isOnline', val ?? false)
+                    <Button
+                        type="submit"
+                        disabled={isUploading || updateProfileMutation.isPending}
+                    >
+                        {updateProfileMutation.isPending ? (
+                            <div className="flex items-center gap-2">
+                                <Spinner />
+                                {t('common.buttons.saving')}
+                            </div>
+                        ) : (
+                            t('common.buttons.save')
+                        )}
+                    </Button>
 
-                            }}
-                        />
-
-                    </div>
-                    <div className="flex gap-3">
-
-                        <Button
-                            type="submit"
-                            disabled={isUploading || updateProfileMutation.isPending}
-                        >
-                            {updateProfileMutation.isPending ? (
-                                <div className="flex items-center gap-2">
-                                    <Spinner />
-                                    {t('common.buttons.saving')}
-                                </div>
-                            ) : (
-                                t('common.buttons.save')
-                            )}
-                        </Button>
-                        {/* Online/Offline switch */}
-
-                    </div>
                 </div>
 
                 <div className="w-full lg:w-1/2">
