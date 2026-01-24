@@ -288,7 +288,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     if (!toCode) {
       form.setValue('toCode', offer?.to?.code, { shouldDirty: false });
     }
-  }, [offer?.to?.code]);
+  }, [offer?.to?.code, form]);
 
 
   const isUmrahSelected = useMemo(() => {
