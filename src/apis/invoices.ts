@@ -111,7 +111,7 @@ export interface IInvoice {
     };
     offerType: string;
     offerId?: string;
-    request?: string;
+    request?: any;
     status: string;
     isDeleted: boolean;
     createdAt: string;
