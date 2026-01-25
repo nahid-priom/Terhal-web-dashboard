@@ -202,8 +202,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
 
-
-
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
         if (hotels?.length === 0) {
@@ -395,9 +393,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     //when clear search term reset hotels results
     useEffect(() => {
-        if (!searchQuery) {
-
-
+        if (!searchQuery || !ratingOpen) {
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -613,7 +609,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setHasSearched(false);
                                             setSearchMode(null);
                                             setAllHotels([]);
-                                            handleSearch && handleSearch("", 1, undefined);
                                         }}
                                         className="absolute top-8 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
@@ -684,7 +679,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setHasSearched(false);
                                             setAllHotels([]);
                                             setSearchMode(null);
-                                            handleSearch && handleSearch("", 1, undefined);
                                         }}
                                         className="absolute top-2 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >

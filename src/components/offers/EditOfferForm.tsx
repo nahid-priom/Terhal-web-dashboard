@@ -395,13 +395,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       let finalSearchQuery = '';
 
       if (trimmedSearch) {
-        // If Umrah → NEVER allow mixed city strings
-        finalSearchQuery = isUmrahSelected
-          ? `${trimmedSearch} - Makkah, Saudi Arabia`
-          : `${trimmedSearch} - ${cityName}`;
+        if (trimmedSearch.toLowerCase().includes('taif') || trimmedSearch.toLowerCase().includes('jeddah')) {
+          finalSearchQuery = 'Makkah - Saudi Arabia'
+        } else {
+          finalSearchQuery = isUmrahSelected
+            ? `${trimmedSearch} - Makkah - Saudi Arabia`
+            : `${trimmedSearch} - ${cityName} - ${countryName}`;
+        }
       } else {
         finalSearchQuery = isUmrahSelected
-          ? 'Makkah Saudi Arabia'
+          ? 'Makkah - Saudi Arabia'
           : `${cityName} ${countryName}`;
       }
 
@@ -524,9 +527,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       quantity: offer?.quantity,
       status: offer?.status,
       from: offer?.from?.id,
-      to: offer?.to?.id,
+      to: offer?.to?.id ?? '',
       fromCode: offer?.from?.code,
-      toCode: offer?.to?.code,
+      toCode: offer?.to?.code ?? '',
       images: offer?.images || [],
       videos: offer?.videos || [],
       roundTrip:
@@ -606,6 +609,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         },
       },
     }, { keepDefaultValues: false, });
+
+    // Explicitly reset destination fields to avoid stale values when codes are missing.
+    form.setValue('to', offer?.to?.id ?? '');
+    form.setValue('toCode', offer?.to?.code ?? '');
 
   }, [offer]);
 
