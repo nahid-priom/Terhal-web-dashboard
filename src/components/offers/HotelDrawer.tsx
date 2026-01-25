@@ -85,6 +85,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [ratingOpen, setRatingOpen] = useState(false);
 
     const dropdownOptions = [5, 4, 3, 2, 1];
+    const lastSearchCallRef = useRef<string>('');
+
+    const safeHandleSearch = (query?: string, page?: number, rating?: number) => {
+        if (!handleSearch) return;
+
+        const key = JSON.stringify({
+            q: query ?? '',
+            p: page ?? 1,
+            r: rating ?? null,
+        });
+
+        // Prevent calling the same search twice in a row
+        if (lastSearchCallRef.current === key) return;
+
+        lastSearchCallRef.current = key;
+        handleSearch(query, page, rating);
+    };
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
@@ -94,7 +111,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setPage(1);
         if (handleSearch) {
 
-            handleSearch(searchQuery.trim(), 1, rating || undefined);
+            safeHandleSearch(searchQuery.trim(), 1, rating || undefined);
         }
 
     };
@@ -202,8 +219,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
 
-
-
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
         if (hotels?.length === 0) {
@@ -283,7 +298,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
             // Explicitly set hasSearched when user clicks Search
             setHasSearched(true);
-            handleSearch(finalSearchQuery, 1, selectedStarRating);
+            safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
         }
     };
 
@@ -314,7 +329,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
             // Explicitly set hasSearched when user clicks Show Hotels
             setHasSearched(true);
-            handleSearch(finalSearchQuery, 1);
+            safeHandleSearch(finalSearchQuery, 1)
         } else {
             // Just mark as searched without making API call
             setHasSearched(true);
@@ -349,7 +364,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             };
 
             // Call handleSearch and restore scroll position after new hotels are loaded
-            handleSearch(finalSearchQuery, nextPage, selectedStarRating);
+            safeHandleSearch(finalSearchQuery, nextPage, selectedStarRating);
 
             // Since handleSearch is void, we'll use a small delay to ensure DOM has updated
             setTimeout(restoreScroll, 100);
@@ -396,8 +411,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     //when clear search term reset hotels results
     useEffect(() => {
         if (!searchQuery) {
-
-
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -410,7 +423,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             hasInitialDataRef.current = false;
             didInitialRender.current = false;
             lastPageBeforeRoomListRef.current = 1;
-            handleSearch && handleSearch("", 1, selectedStarRating)
+            safeHandleSearch("", 1, selectedStarRating);
         }
     }, [searchQuery])
 
@@ -588,9 +601,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
                                                     setSearchMode("rating");
-                                                    setSearchModeOpen(false);
-
-
+                                                    setSearchModeOpen(false)
                                                     setShowRatingInput(true);
                                                 }}
                                             >
@@ -613,7 +624,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setHasSearched(false);
                                             setSearchMode(null);
                                             setAllHotels([]);
-                                            handleSearch && handleSearch("", 1, undefined);
+                                            safeHandleSearch("", 1, selectedStarRating);
                                         }}
                                         className="absolute top-8 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
@@ -684,7 +695,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setHasSearched(false);
                                             setAllHotels([]);
                                             setSearchMode(null);
-                                            handleSearch && handleSearch("", 1, undefined);
+                                            safeHandleSearch("", 1, selectedStarRating);
                                         }}
                                         className="absolute top-2 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
