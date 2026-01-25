@@ -14,12 +14,14 @@ type StatusFiltersProps = {
   onDeletedClick: () => void;   // enter deleted view
   onBackToActive: () => void;   // exit deleted view
   isDeletedView: boolean;
+  role?: string
 };
 
 function StatusFilters({
   onChange,
   selectedStatus = '',
   onDeletedClick,
+  role,
   onBackToActive,
   isDeletedView,
 }: StatusFiltersProps) {
@@ -70,7 +72,7 @@ function StatusFilters({
   return (
     <div className="flex items-center gap-2">
       {/* Deleted / Back to Active toggle */}
-      <Button
+      {role === 'admin' ? <Button
         variant={isDeletedView ? 'default' : 'outline'}
         onClick={isDeletedView ? onBackToActive : onDeletedClick}
         className="flex items-center gap-2"
@@ -79,7 +81,7 @@ function StatusFilters({
         {isDeletedView
           ? 'Back to active bookings'
           : 'Deleted bookings'}
-      </Button>
+      </Button> : null}
 
       {/* Status popover (disabled in deleted view) */}
       <Popover.Root open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
