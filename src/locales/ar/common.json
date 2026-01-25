@@ -163,6 +163,7 @@
         "refunded": "مسترد",
         "expired": "منتهي الصلاحية",
         "active": "نشط",
+        "deleted": "محذوف",
         "inactive": "غير نشط"
       },
       "paymentMethods": {

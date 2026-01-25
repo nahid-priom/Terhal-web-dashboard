@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import useColumnPayment from "@/components/hooks/payments/useColumnPayment";
-import { useInvoices } from "@/components/hooks/payments/useInvoices";
+import { useDeletedInvoices, useInvoices } from "@/components/hooks/payments/useInvoices";
 import { useExportInvoices } from "@/components/hooks/payments/useExportInvoices";
 import AgencyFilters from "@/components/payments/agencyFilter";
 import StatusFilters from "@/components/payments/statusFilter";
@@ -12,31 +12,42 @@ import { Button } from "@/components/common/button";
 
 import BaseTable from "../panel/BaseTable";
 
+type ViewMode = "active" | "deleted";
+
 export default function PaymentsTable({ locale }: { locale: string }) {
   const t = useTranslations("translations");
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [viewMode, setViewMode] = useState<ViewMode>("active");
+
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
     status: "",
     agencyId: "",
+    agencyName: "",
   });
 
-  const [sorting, setSorting] = useState<SortingState>([]);
+  // sorting → API format
+  const apiSortBy = sorting?.[0]?.id;
+  const apiSortOrder = (sorting?.[0]?.desc ? "DESC" : "ASC") as "DESC" | "ASC";
 
-  // Convert sorting to API format (asc/desc → ASC/DESC)
-  const apiSortBy = (sorting as SortingState)?.[0]?.id;
-  const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
-
-  const { data: invoicesData, isLoading } = useInvoices({
+  const queryParams = {
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
     status: searchParams.status,
     agencyId: searchParams.agencyId,
+    agencyName: searchParams.agencyName,
     sortBy: apiSortBy,
     order: apiSortOrder,
-  });
+  };
 
+  const invoicesQuery =
+    viewMode === "deleted"
+      ? useDeletedInvoices(queryParams)
+      : useInvoices(queryParams);
+
+  const { data: invoicesData, refetch, isLoading } = invoicesQuery;
   const exportMutation = useExportInvoices();
 
   const handleExport = () => {
@@ -93,6 +104,27 @@ export default function PaymentsTable({ locale }: { locale: string }) {
     setSearchParams((prev) => ({ ...prev, agencyName }));
     setPagination((prev) => ({ ...prev, page: 1 }));
   };
+
+  const resetFilters = () => {
+    setSearchParams({
+      searchTerm: "",
+      status: "",
+      agencyId: "",
+      agencyName: "",
+    });
+    setPagination({ page: 1, take: 10 });
+  };
+
+  const switchToDeleted = () => {
+    setViewMode("deleted");
+    resetFilters();
+  };
+
+  const switchToActive = () => {
+    setViewMode("active");
+    resetFilters();
+  };
+
   return (
     <div className="px-6 py-9">
 
@@ -122,11 +154,16 @@ export default function PaymentsTable({ locale }: { locale: string }) {
         }
         FiltersComponent={
           <div className="flex gap-3">
-            <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} onDeletedClick={function (): void {
-              return;
-            }} onBackToActive={function (): void {
-              return;
-            }} isDeletedView={false} />
+            <StatusFilters
+              selectedStatus={searchParams.status}
+              onChange={(status) => {
+                setViewMode("active");
+                handleStatusChange(status);
+              }}
+              onDeletedClick={switchToDeleted}
+              onBackToActive={switchToActive}
+              isDeletedView={viewMode === "deleted"}
+            />
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
             )}

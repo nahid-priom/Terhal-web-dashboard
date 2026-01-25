@@ -82,6 +82,7 @@
         "success": "Success",
         "pending": "Pending",
         "paid": "Paid",
+        "deleted": "Deleted",
         "cancelled": "Cancelled",
         "refunded": "Refunded",
         "expired": "Expired"
@@ -163,6 +164,7 @@
         "refunded": "Refunded",
         "expired": "Expired",
         "active": "Active",
+        "deleted": "Deleted",
         "inactive": "Inactive"
       },
       "paymentMethods": {
