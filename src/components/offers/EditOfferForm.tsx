@@ -395,13 +395,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       let finalSearchQuery = '';
 
       if (trimmedSearch) {
-        // If Umrah → NEVER allow mixed city strings
-        finalSearchQuery = isUmrahSelected
-          ? `${trimmedSearch} - Makkah, Saudi Arabia`
-          : `${trimmedSearch} - ${cityName}`;
+        if (trimmedSearch.toLowerCase().includes('taif') || trimmedSearch.toLowerCase().includes('jeddah')) {
+          finalSearchQuery = 'Makkah - Saudi Arabia'
+        } else {
+          finalSearchQuery = isUmrahSelected
+            ? `${trimmedSearch} - Makkah - Saudi Arabia`
+            : `${trimmedSearch} - ${cityName} - ${countryName}`;
+        }
       } else {
         finalSearchQuery = isUmrahSelected
-          ? 'Makkah Saudi Arabia'
+          ? 'Makkah - Saudi Arabia'
           : `${cityName} ${countryName}`;
       }
 
@@ -524,9 +527,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       quantity: offer?.quantity,
       status: offer?.status,
       from: offer?.from?.id,
-      to: offer?.to?.id,
+      to: offer?.to?.id ?? '',
       fromCode: offer?.from?.code,
-      toCode: offer?.to?.code,
+      toCode: offer?.to?.code ?? '',
       images: offer?.images || [],
       videos: offer?.videos || [],
       roundTrip:
@@ -606,6 +609,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         },
       },
     }, { keepDefaultValues: false, });
+
+    // Explicitly reset destination fields to avoid stale values when codes are missing.
+    form.setValue('to', offer?.to?.id ?? '');
+    form.setValue('toCode', offer?.to?.code ?? '');
 
   }, [offer]);
 
@@ -969,7 +976,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [hotelSelectionReset, setHotelSelectionReset] = useState(false);
 
   useEffect(() => {
-    if (isHotelModalOpen && hotelSelectionReset) {
+    if (
+      hotelSelectionReset) {
       setHotelSelectionReset(false);
 
       const toCity = toCityLabel;
@@ -977,7 +985,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         handleSearchHotels(toCity);
       }
     }
-  }, [isHotelModalOpen, hotelSelectionReset]);
+  }, [
+    hotelSelectionReset]);
 
   const searchIdRef = useRef<string | null>(null);
 
@@ -1002,7 +1011,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [form]);
 
   useEffect(() => {
-    if (isHotelModalOpen && (hotelSelectionReset || searchedHotels.length === 0)) {
+    if (hotelSelectionReset || searchedHotels.length === 0) {
       const start = form.watch('startDate');
       const end = form.watch('endDate');
       if (!start || !end) return;
@@ -1025,7 +1034,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
 
     return () => { };
-  }, [isHotelModalOpen, hotelSelectionReset, searchedHotels.length, form, handleSearchHotels]);
+  }, [hotelSelectionReset, searchedHotels.length, form, handleSearchHotels]);
 
   // Use the form conditions hook
   const { validateBeforeSubmit } = useOfferFormConditions({

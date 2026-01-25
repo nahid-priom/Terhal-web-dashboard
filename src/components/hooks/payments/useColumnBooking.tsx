@@ -7,11 +7,12 @@ import type { IInvoice } from '@/apis/invoices';
 import { Eye, Ticket } from '@/components/icons';
 import { dateWithMonthFormatterLocale } from '@/utils/locale-date';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
-import { ArrowDownNarrowWide, ChevronDown, MoreVertical } from 'lucide-react';
+import { ArrowDownNarrowWide, ChevronDown, MoreVertical, RotateCcw } from 'lucide-react';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/common/dialog';
 import axiosInstance from '@/libs/axiosInstance';
 import { toast } from '../common/use-toast';
 import { shortenId } from '@/utils/Helpers';
+import { useRestoreInvoice } from './useInvoices';
 
 // Define Payment Status Enum
 enum PaymentStatus {
@@ -57,6 +58,7 @@ const getStatusStyles = (status: PaymentStatus) => {
   }
 };
 
+
 export default function useColumnBooking(locale: string) {
   const getInitialRole = () => {
     if (typeof window !== 'undefined') {
@@ -64,6 +66,7 @@ export default function useColumnBooking(locale: string) {
     }
     return 'agency';
   };
+  const restoreMutation = useRestoreInvoice();
 
   const [role, setRole] = useState<string>(getInitialRole());
 
@@ -162,7 +165,11 @@ export default function useColumnBooking(locale: string) {
         {
           accessorKey: 'offer',
           header: t('pages.offer.title'),
-          cell: ({ row }) => <>{row?.original?.offer?.name}</>,
+          cell: ({ row }) =>
+            <Link href={row?.original?.request?.id ? `/${locale}/panel/requests/${row?.original?.request?.id}` : `/${locale}/panel/offers/${row?.original?.offer?.id}`} className='flex flex-wrap justify-start items-center gap-2 hover:underline'>
+              {row?.original?.request?.id ? 'Request' : row?.original?.offer?.name} {" - "}
+              {row?.original?.offer?.offerId}
+            </Link>,
           enableSorting: false,
         },
         {
@@ -310,6 +317,10 @@ export default function useColumnBooking(locale: string) {
           accessorKey: 'actions',
           header: '',
           cell: ({ row }) => {
+            const isDeleted = row?.original?.isDeleted ?? false;
+            if (isDeleted) {
+              return null;
+            }
             return (
               <div className="flex items-center gap-3">
                 {(row.original.status === PaymentStatus.PAID || row.original.status === PaymentStatus.REFUNDED) && (
@@ -328,6 +339,28 @@ export default function useColumnBooking(locale: string) {
           },
           enableSorting: false,
         },
+        {
+          accessorKey: 'restore',
+          header: '',
+          cell: ({ row }) => {
+            const isDeleted = row.original.isDeleted;
+
+            if (!isDeleted) return null;
+
+            return (
+              <button
+                onClick={() => restoreMutation.mutate(row.original.id)}
+                disabled={restoreMutation.isPending}
+                className="text-primary-400 hover:text-primary-300 disabled:opacity-50"
+                title="Restore booking"
+              >
+                <RotateCcw size={18} />
+              </button>
+            );
+          },
+          enableSorting: false,
+        },
+
       ] as ColumnDef<IInvoice>[],
     [locale],
   );
