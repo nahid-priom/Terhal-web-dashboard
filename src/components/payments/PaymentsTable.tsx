@@ -160,6 +160,7 @@ export default function PaymentsTable({ locale }: { locale: string }) {
                 setViewMode("active");
                 handleStatusChange(status);
               }}
+              role={role ?? undefined}
               onDeletedClick={switchToDeleted}
               onBackToActive={switchToActive}
               isDeletedView={viewMode === "deleted"}

@@ -605,7 +605,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
       <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed z-[60] inset-0 bg-black/30 backdrop-blur-sm" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70]">
+          <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70] max-h-[90%]">
             <div className="flex justify-end">
               <Button
                 variant="outline"
@@ -622,11 +622,11 @@ export default function NotificationLink({ locale }: { locale: string }) {
               {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
             {translateNotification(selectedNotif, locale)?.reason && (
-              <div className="flex justify-start items-center gap-2">
+              <div className="flex justify-start gap-2 flex-col items-start my-3">
                 <p className="text-md font-semibold text-gray-700 capitalize mb-1">
                   Reason:
                 </p>
-                <p className="text-sm text-gray-500 leading-relaxed break-words">
+                <p className="text-sm text-gray-500 max-h-[200px] overflow-y-auto leading-relaxed break-words border rounded-md p-3">
                   {translateNotification(selectedNotif, locale)?.reason}
                 </p>
               </div>
