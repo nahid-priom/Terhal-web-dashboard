@@ -341,13 +341,13 @@ export default function BaseTable<TData, TValue>({
 
       {loading && <Spinner />}
 
-      {!loading && data.length === 0 && (
+      {!loading && data?.length === 0 && (
         <div className="flex  w-full flex-col items-center justify-center">
           <p className="text-gray-500 text-2xl">{t("components.table.emptyMessage")}</p>
           <Image src={'/images/no-data.svg'} alt="no-data" className="fill-[#6ad3d4] text-primary-300" width={400} height={400} />
         </div>
       )}
-      {!loading && data.length > 0 && (
+      {!loading && data?.length > 0 && (
         <div className="w-full overflow-x-auto rounded-2xl border border-[#E4E7EC]">
           <Table className="w-full">
             <TableHeader className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
