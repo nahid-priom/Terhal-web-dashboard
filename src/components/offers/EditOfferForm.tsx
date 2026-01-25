@@ -976,7 +976,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [hotelSelectionReset, setHotelSelectionReset] = useState(false);
 
   useEffect(() => {
-    if (isHotelModalOpen && hotelSelectionReset) {
+    if (
+      hotelSelectionReset) {
       setHotelSelectionReset(false);
 
       const toCity = toCityLabel;
@@ -984,7 +985,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         handleSearchHotels(toCity);
       }
     }
-  }, [isHotelModalOpen, hotelSelectionReset]);
+  }, [
+    hotelSelectionReset]);
 
   const searchIdRef = useRef<string | null>(null);
 
@@ -1009,7 +1011,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [form]);
 
   useEffect(() => {
-    if (isHotelModalOpen && (hotelSelectionReset || searchedHotels.length === 0)) {
+    if (hotelSelectionReset || searchedHotels.length === 0) {
       const start = form.watch('startDate');
       const end = form.watch('endDate');
       if (!start || !end) return;
@@ -1032,7 +1034,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
 
     return () => { };
-  }, [isHotelModalOpen, hotelSelectionReset, searchedHotels.length, form, handleSearchHotels]);
+  }, [hotelSelectionReset, searchedHotels.length, form, handleSearchHotels]);
 
   // Use the form conditions hook
   const { validateBeforeSubmit } = useOfferFormConditions({
