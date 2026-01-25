@@ -50,7 +50,7 @@ export default function DestinationSelect({
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const error = getNestedError(form.formState.errors, name);
 
-  /** ✅ watch ONLY this field */
+  /**  watch ONLY this field */
   const currentCode = form.watch(name);
 
   // -----------------------------
@@ -58,11 +58,13 @@ export default function DestinationSelect({
   // -----------------------------
   useEffect(() => {
     if (!currentCode) {
-      setSelectedCity(null);
       return;
     }
 
+    if (!cities.length) return;
+
     const found = cities.find(c => c.code === currentCode);
+
     if (found) {
       setSelectedCity(found);
     }
@@ -79,7 +81,8 @@ export default function DestinationSelect({
     const savedCityLabel =
       (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || '')?.split(' ')[0]?.trim();
 
-    getCities(savedCityLabel || currentCode);
+    getCities(currentCode);
+
     lastFetchedCode.current = currentCode;
   }, [currentCode, getCities, name]);
 
@@ -116,7 +119,13 @@ export default function DestinationSelect({
       name={name}
       control={form.control}
       render={({ field }) => {
-        const ctrlValue = selectedCity ? makeValue(selectedCity) : '';
+        const ctrlValue =
+          selectedCity
+            ? makeValue(selectedCity)
+            : currentCode
+              ? `:${currentCode}`
+              : '';
+
 
         return (
           <FormItem>

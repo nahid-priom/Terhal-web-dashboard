@@ -98,6 +98,8 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
   const appFee = (invoice?.finalAmount || 0) - (invoice?.amount || 0);
 
+  const { bg, text, border } = getStatusStyles(invoice?.status);
+
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
@@ -287,7 +289,7 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
           <hr className="bg-[#F2F4F7]" />
 
           <div className="w-full lg:w-1/2">
-            {transactions && transactions.length > 0 ? (
+            {invoice?.gatewayInvoiceId ? (
               <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
                 <table className="w-full border-collapse text-left rtl:text-right">
                   <thead>
@@ -301,40 +303,43 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
                       <th className="border-b px-4 py-3">
                         {t("components.table.fields.status")}
                       </th>
+                      <th className="border-b px-4 py-3">
+
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {transactions.map((item) => {
-                      const { bg, text, border } = getStatusStyles(item?.status);
-                      return (
-                        <tr
-                          key={item?.id}
-                          className="border-b last:border-none hover:bg-gray-50"
-                        >
-                          <td className="px-4 py-3">
-                            {item?.gatewayTransactionId}
-                          </td>
-                          <td className="px-4 py-3">
-                            {item?.invoice?.finalAmount}
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}
-                            >
-                              {item?.status &&
-                                t(
-                                  `common.statuses.${item.status.toLowerCase() as
-                                  | "pending"
-                                  | "paid"
-                                  | "cancelled"
-                                  | "refunded"
-                                  | "expired"}`
-                                )}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                    {invoice?.status && (
+                      <tr
+
+                        className="border-b last:border-none hover:bg-gray-50"
+                      >
+                        <td className="px-4 py-3">
+                          {invoice?.gatewayInvoiceId ?? "_"}
+                        </td>
+                        <td className="px-4 py-3">
+                          {invoice?.finalAmount}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}
+                          >
+                            {invoice?.status &&
+                              t(
+                                `common.statuses.${invoice.status.toLowerCase() as
+                                | "pending"
+                                | "paid"
+                                | "cancelled"
+                                | "refunded"
+                                | "expired"}`
+                              )}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-primary-400" role="button" onClick={handleExportToPdf}>
+                          Invoice-{invoice?.invoiceId}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

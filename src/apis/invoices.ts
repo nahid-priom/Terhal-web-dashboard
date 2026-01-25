@@ -110,6 +110,8 @@ export interface IInvoice {
       };
     };
     offerType: string;
+    offerId?: string;
+    request?: string;
     status: string;
     isDeleted: boolean;
     createdAt: string;
@@ -210,6 +212,7 @@ upaymentsPaymentMethod?: string;
   currency: string;
   status: string;
   gateway: string;
+  gatewayInvoiceId?: string;
   discountAmount?: number;
   finalAmount?: number;
   travelers: {
@@ -278,6 +281,8 @@ upaymentsPaymentMethod?: string;
       flights: any[];
       activities: any[];
       hotel: {
+        room?: unknown;
+        rooms?: unknown;
         data: IImage;
         roomType: string;
       };
