@@ -177,6 +177,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
                 setViewMode("active");
                 handleStatusChange(status);
               }}
+              role={role ?? undefined}
               onDeletedClick={switchToDeleted}
               onBackToActive={switchToActive}
               isDeletedView={viewMode === "deleted"}
