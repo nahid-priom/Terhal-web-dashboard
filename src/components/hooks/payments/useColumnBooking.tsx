@@ -168,7 +168,7 @@ export default function useColumnBooking(locale: string) {
           cell: ({ row }) =>
             <Link href={row?.original?.request?.id ? `/${locale}/panel/requests/${row?.original?.request?.id}` : `/${locale}/panel/offers/${row?.original?.offer?.id}`} className='flex flex-wrap justify-start items-center gap-2 hover:underline'>
               {row?.original?.request?.id ? 'Request' : row?.original?.offer?.name} {" - "}
-              {row?.original?.offer?.offerId}
+              {row?.original?.request?.id ? row?.original?.request?.requestId ?? row?.original?.request?.id.splice(8) : row?.original?.offer?.offerId}
             </Link>,
           enableSorting: false,
         },
