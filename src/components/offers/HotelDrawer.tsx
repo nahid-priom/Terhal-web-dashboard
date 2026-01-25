@@ -201,27 +201,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         // Update the ref to track drawer state changes
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
-    //when clear search term reset hotels results
-    useEffect(() => {
-        if (!searchQuery) {
 
 
-            setPage(1);
-            setHighestLoadedPage(1);
-            setAllHotels([]);
-            setHasSearched(false);
-            setSearchQuery('');
-            setExpandedFacilities({});
 
-            // Reset all refs
-            currentSearchQueryRef.current = '';
-            isBackNavigationRef.current = false;
-            hasInitialDataRef.current = false;
-            didInitialRender.current = false;
-            lastPageBeforeRoomListRef.current = 1;
-            handleSearch && handleSearch("", 1, selectedStarRating)
-        }
-    }, [searchQuery])
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
         if (hotels?.length === 0) {
