@@ -126,7 +126,6 @@ export default function DestinationSelect({
               ? `:${currentCode}`
               : '';
 
-
         return (
           <FormItem>
             <Label className="ml-0 text-sm font-medium text-[#344054]">
@@ -170,10 +169,13 @@ export default function DestinationSelect({
                     getHotelsByCity(code);
                   }
 
-                  form.setValue(
-                    name === 'toCode' ? 'to' : 'from',
-                    city?.id ?? ''
-                  );
+                  // FIX: don't ever set to/from to empty string when city is not found
+                  if (city?.id) {
+                    form.setValue(
+                      name === 'toCode' ? 'to' : 'from',
+                      city.id
+                    );
+                  }
 
                   setSearchTerm('');
                   lastSearchTerm.current = '';

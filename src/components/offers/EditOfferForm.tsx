@@ -269,7 +269,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const offerType = form.watch('offerType');
   const fromCode = form.watch('fromCode');
-  const toCode = form.watch('toCode')?.length > 0 ? form.watch('toCode') : offer?.to?.code;
+  const toCode = form.getValues('toCode')
 
 
   const canShowHotel =
@@ -291,7 +291,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
 
     }
-  }, [offer?.to?.code]);
+  }, [toCode]);
 
 
   const isUmrahSelected = useMemo(() => {
@@ -1627,7 +1627,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   cities={
                     isUmrahSelected
                       ? umrahCities
-                      : cities?.to?.filter(city => city.code !== form.watch('fromCode')) || []
+                      : cities?.to || []
                   }
                   locale={locale}
                   getCities={
