@@ -440,6 +440,28 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         FIVE: 5,
     };
 
+
+    const matchesFilters = (hotel: any) => {
+        if (!hotel) return false;
+
+        // name filter (only active when search input is used)
+        if (showSearchInput && searchQuery.trim()) {
+            const q = searchQuery.trim().toLowerCase();
+            if (!(hotel.name || '').toLowerCase().includes(q)) return false;
+        }
+
+        // rating filter
+        if (selectedStarRating != null) {
+            const selected = Number(selectedStarRating);
+            const rating =
+                STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
+
+            if (rating !== selected) return false;
+        }
+
+        return true;
+    };
+
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
         let list =
@@ -462,7 +484,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             });
         }
 
-        // ✅ NEW: merge selectedHotel into list "as if it was fetched"
+        // NEW: merge selectedHotel into list "as if it was fetched"
         if (selectedHotel?.id) {
             const existsInList = list.some(h => h.id === selectedHotel.id);
 
@@ -487,26 +509,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         showRatingInput,
     ]);
 
-    const matchesFilters = (hotel: any) => {
-        if (!hotel) return false;
 
-        // name filter (only active when search input is used)
-        if (showSearchInput && searchQuery.trim()) {
-            const q = searchQuery.trim().toLowerCase();
-            if (!(hotel.name || '').toLowerCase().includes(q)) return false;
-        }
 
-        // rating filter
-        if (selectedStarRating != null) {
-            const selected = Number(selectedStarRating);
-            const rating =
-                STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
-
-            if (rating !== selected) return false;
-        }
-
-        return true;
-    };
     useEffect(() => {
         if (!selectedHotel) return;
 
@@ -939,7 +943,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         </div>
                     </div>
 
-                    {selectedHotel && (
+                    {selectedHotel && !isLoading && (
                         <div className="h-fit bg-white p-3">
                             <Button
                                 type="button"
