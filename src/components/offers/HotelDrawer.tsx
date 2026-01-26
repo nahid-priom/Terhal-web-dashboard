@@ -233,14 +233,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
 
         if (page === 1) {
-            // For a fresh search, replace all hotels
             setAllHotels(hotels);
             setHighestLoadedPage(1);
             hasInitialDataRef.current = true;
         } else if (hotels.length > 0) {
-            // Append new hotels to existing ones for pagination
             setAllHotels(prevHotels => {
-                // Check if the new hotels are different to avoid duplicates
                 const existingIds = new Set(prevHotels.map(h => h.id));
                 const newHotels = hotels.filter(h => !existingIds.has(h.id));
                 if (page > highestLoadedPage) {
@@ -250,7 +247,14 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 return [...prevHotels, ...newHotels];
             });
         }
+
+        // NEW: if selectedHotel exists in fetched results, replace it with the fetched object (keeps it “as if fetched”)
+        if (selectedHotel?.id) {
+            const found = hotels.find(h => h.id === selectedHotel.id);
+            if (found) setSelectedHotel(found);
+        }
     }, [hotels, page, highestLoadedPage, allHotels?.length]);
+
 
     const toggleFacilities = (index: number, event: React.MouseEvent) => {
         event.stopPropagation();
@@ -436,6 +440,28 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         FIVE: 5,
     };
 
+
+    const matchesFilters = (hotel: any) => {
+        if (!hotel) return false;
+
+        // name filter (only active when search input is used)
+        if (showSearchInput && searchQuery.trim()) {
+            const q = searchQuery.trim().toLowerCase();
+            if (!(hotel.name || '').toLowerCase().includes(q)) return false;
+        }
+
+        // rating filter
+        if (selectedStarRating != null) {
+            const selected = Number(selectedStarRating);
+            const rating =
+                STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
+
+            if (rating !== selected) return false;
+        }
+
+        return true;
+    };
+
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
         let list =
@@ -443,29 +469,61 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 ? allHotels
                 : hotels;
 
+        // local name filter ONLY when no API search
         if (!handleSearch && searchQuery.trim()) {
             const query = searchQuery.toLowerCase();
-            list = list.filter((hotel) =>
-                hotel.name?.toLowerCase().includes(query)
-            );
+            list = list.filter((hotel) => hotel.name?.toLowerCase().includes(query));
         }
 
+        // rating filter (applies always)
         if (selectedStarRating != null) {
             const selected = Number(selectedStarRating);
-
             list = list.filter((hotel) => {
-                const rating =
-                    STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
-
+                const rating = STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
                 return rating === selected;
             });
         }
 
+        // NEW: merge selectedHotel into list "as if it was fetched"
+        if (selectedHotel?.id) {
+            const existsInList = list.some(h => h.id === selectedHotel.id);
 
-
+            // If selected hotel doesn't match filters -> remove selection
+            if (!matchesFilters(selectedHotel)) {
+                // we can’t setState in useMemo; we’ll clear it in a separate effect below
+            } else if (!existsInList) {
+                // prepend only if not returned by API but still valid for current filters
+                list = [selectedHotel, ...list];
+            }
+        }
 
         return list;
-    }, [hotels, allHotels, searchQuery, handleSearch, selectedStarRating]);
+    }, [
+        hotels,
+        allHotels,
+        searchQuery,
+        handleSearch,
+        selectedStarRating,
+        selectedHotel,
+        showSearchInput,
+        showRatingInput,
+    ]);
+
+
+
+    useEffect(() => {
+        if (!selectedHotel) return;
+
+        // if filters are active and selected hotel doesn't match -> remove it
+        const filtersActive =
+            (showSearchInput && searchQuery.trim()) ||
+            selectedStarRating != null;
+
+        if (filtersActive && !matchesFilters(selectedHotel)) {
+            setSelectedHotel(null);
+        }
+    }, [showSearchInput, searchQuery, selectedStarRating, selectedHotel]);
+
 
     if (!isOpen) {
         return null;
@@ -758,7 +816,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
                             {/* Hotels List */}
-                            {isLoading && (!filteredHotels?.length || hasSearched) ? (
+                            {isLoading && (!filteredHotels?.length || filteredHotels?.length <= 1 || hasSearched) ? (
                                 <div className="flex h-[55vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-full overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
@@ -885,7 +943,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         </div>
                     </div>
 
-                    {selectedHotel && (
+                    {selectedHotel && !isLoading && (
                         <div className="h-fit bg-white p-3">
                             <Button
                                 type="button"

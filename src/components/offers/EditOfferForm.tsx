@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/common/button';
 import { Checkbox } from '@/components/common/checkbox';
@@ -265,11 +265,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [offer]);
 
-  const selectedCategories = form.watch('category') || [];
+  const offerType = useWatch({ control: form.control, name: 'offerType' });
+  const fromCode = useWatch({ control: form.control, name: 'fromCode' });
+  const toCode = useWatch({ control: form.control, name: 'toCode' });
+  const startDateWatch = useWatch({ control: form.control, name: 'startDate' });
+  const endDateWatch = useWatch({ control: form.control, name: 'endDate' });
 
-  const offerType = form.watch('offerType');
-  const fromCode = form.watch('fromCode');
-  const toCode = form.watch('toCode')?.length > 0 ? form.watch('toCode') : offer?.to?.code;
+  const selectedCategories = useWatch({ control: form.control, name: 'category' }) || [];
 
 
   const canShowHotel =
@@ -282,6 +284,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const hasRoute = Boolean(fromCode && toCode);
 
+  const [refresh, setRefresh] = useState(false);
+
 
   useEffect(() => {
     if (!offer?.to?.code) return;
@@ -289,9 +293,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
       form.setValue('to', offer?.to?.id, { shouldDirty: true });
       setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
-
     }
-  }, [offer?.to?.code]);
+  }, [toCode]);
 
 
   const isUmrahSelected = useMemo(() => {
@@ -348,10 +351,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const handleSearchHotels = useCallback(
     async (searchQuery?: string, page: number = 1, rating?: number) => {
-      const startDate = form.watch('startDate');
-      const endDate = form.watch('endDate');
+      const startDate = form.getValues('startDate');
+      const endDate = form.getValues('endDate');
+      const currentToCode = form.getValues('toCode');
 
-      if (!toCode || !startDate || !endDate) {
+
+      if (!currentToCode || !startDate || !endDate) {
         toast({
           variant: 'error',
           description: t('validationMessages.please_fill_all_fields'),
@@ -371,8 +376,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         countryName = 'Saudi Arabia';
       } else {
         const selectedCity =
-          cities?.to?.find(city => city.code === toCode) ||
-          cities?.from?.find(city => city.code === toCode);
+          cities?.to?.find(city => city.code === currentToCode) ||
+          cities?.from?.find(city => city.code === currentToCode);
 
         if (selectedCity) {
           cityName = selectedCity.label || '';
@@ -426,9 +431,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         page,
         ...(rating && { star_ratings: [ratings[rating]] }),
         ...(!isUmrahSelected &&
-          cities?.to?.some(city => city.code === toCode) && {
+          cities?.to?.some(city => city.code === currentToCode) && {
           dest_id:
-            cities.to.find(city => city.code === toCode)?.id,
+            cities.to.find(city => city.code === currentToCode)?.id,
         }),
       };
 
@@ -609,11 +614,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         },
       },
     }, { keepDefaultValues: false, });
-
-    // Explicitly reset destination fields to avoid stale values when codes are missing.
-    form.setValue('to', offer?.to?.id ?? '');
-    form.setValue('toCode', offer?.to?.code ?? '');
-
   }, [offer]);
 
 
@@ -1060,6 +1060,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       status: data.status,
       from: data.from,
       to: data.to,
+      notes: data.notes ?? "",
+      notesAr: data.notesAr ?? "",
       startDate: dateFormatter(data.startDate),
       endDate: data.endDate ? dateFormatter(data.endDate) : null,
       expiredDate: data.expiredDate,
@@ -1539,7 +1541,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             </div>
           </div>
           {/* persons count */}
-          {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') ? <div className='border-b border-[#E4E7EC] pb-4'>
+          {(offerType === 'hotelOnly' || offerType === 'fullPackage') ? <div className='border-b border-[#E4E7EC] pb-4'>
             <div className="my-4 text-base font-medium leading-6 text-[#1A1A1E]">
               Number of persons in the offer
             </div>
@@ -1607,7 +1609,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               {t('components.table.fields.travel_destination')}
             </div>
             <div className="flex flex-wrap gap-4">
-              {form.watch('offerType') && form.watch('offerType') !== 'hotelOnly' && (
+              {offerType && offerType !== 'hotelOnly' && (
                 <div className="w-full lg:w-1/4">
                   <DestinationSelect
                     form={form}
@@ -1627,7 +1629,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   cities={
                     isUmrahSelected
                       ? umrahCities
-                      : cities?.to?.filter(city => city.code !== form.watch('fromCode')) || []
+                      : cities?.to || []
                   }
                   locale={locale}
                   getCities={
@@ -1760,8 +1762,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   isLoading={isHotelSearchLoading}
                   handleSearch={handleSearchHotels}
                   locale={locale}
-                  startDate={form.watch('startDate')}
-                  endDate={form.watch('endDate')}
+                  startDate={startDateWatch}
+                  endDate={endDateWatch}
                   fromCity={
                     cities?.from?.find(c => c.code === fromCode)?.label ??
                     offer?.from?.label ??

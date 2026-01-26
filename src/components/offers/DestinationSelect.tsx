@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 
 import type { ICity } from '@/apis/cities';
 import { FormControl, FormField, FormItem } from '@/components/common/form';
@@ -45,46 +46,54 @@ export default function DestinationSelect({
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastSearchTerm = useRef<string>('');
-  const lastFetchedCode = useRef<string>('');
+  const didRestoreForCode = useRef<string>(''); // prevents repeated restore fetch
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const error = getNestedError(form.formState.errors, name);
 
-  /**  watch ONLY this field */
-  const currentCode = form.watch(name);
+  /**  Watch ONLY this field (no global watch) */
+  const currentCode: string = useWatch({ control: form.control, name }) || '';
+
+  const makeValue = (c: ICity) => `${c.id}:${c.code}`;
+  const pickCode = (v: string) => v.split(':')[1] || '';
 
   // -----------------------------
-  // Restore selected city
+  // Keep selectedCity in sync
   // -----------------------------
   useEffect(() => {
+    // If form value cleared, clear selectedCity too (prevents stale controlled value)
     if (!currentCode) {
+      if (selectedCity) setSelectedCity(null);
       return;
     }
 
-    if (!cities.length) return;
-
-    const found = cities.find(c => c.code === currentCode);
-
+    // If cities list has the current code, select it
+    const found = cities.find((c) => c.code === currentCode);
     if (found) {
-      setSelectedCity(found);
+      // Only update if different to avoid extra renders
+      if (!selectedCity || selectedCity.code !== found.code) {
+        setSelectedCity(found);
+      }
     }
-  }, [currentCode, cities]);
+  }, [currentCode, cities, selectedCity]);
 
   // -----------------------------
-  // Restore from session storage
+  // Restore: if currentCode exists but not in cities yet, fetch once
+  // IMPORTANT: don't call getCities(currentCode) unless your API expects code search
   // -----------------------------
   useEffect(() => {
-    if (!currentCode || !getCities) return;
+    if (!getCities) return;
+    if (!currentCode) return;
 
-    if (lastFetchedCode.current === currentCode) return;
+    const exists = cities.some((c) => c.code === currentCode);
+    if (exists) return;
 
-    const savedCityLabel =
-      (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || '')?.split(' ')[0]?.trim();
+    if (didRestoreForCode.current === currentCode) return;
+    didRestoreForCode.current = currentCode;
 
-    getCities(currentCode);
-
-    lastFetchedCode.current = currentCode;
-  }, [currentCode, getCities, name]);
+    // Fetch a default list that should contain the code (or broaden results)
+    getCities('');
+  }, [currentCode, cities, getCities]);
 
   // -----------------------------
   // Debounced search
@@ -99,33 +108,51 @@ export default function DestinationSelect({
   }, [debouncedSearchTerm, getCities]);
 
   // -----------------------------
-  // Display cities (unchanged)
+  // Display cities: selectedCity first (unchanged)
   // -----------------------------
-  const displayCities: ICity[] = React.useMemo(() => {
+  const displayCities: ICity[] = useMemo(() => {
     const filteredCities = selectedCity
-      ? cities.filter(c => c.id !== selectedCity.id)
+      ? cities.filter((c) => c.id !== selectedCity.id)
       : cities;
 
-    return selectedCity
-      ? [selectedCity, ...filteredCities]
-      : filteredCities;
+    return selectedCity ? [selectedCity, ...filteredCities] : filteredCities;
   }, [cities, selectedCity]);
 
-  const makeValue = (c: ICity) => `${c.id}:${c.code}`;
-  const pickCode = (v: string) => v.split(':')[1] || '';
+  // -----------------------------
+  // Fallback option if currentCode exists but not in cities yet
+  // This prevents Select from "not having" the value and glitching.
+  // -----------------------------
+  const fallbackValue = useMemo(() => {
+    if (!currentCode) return null;
+
+    const found = cities.find((c) => c.code === currentCode);
+    if (found) return null;
+
+    // Try session storage label if available (so UI doesn't look broken)
+    const saved = sessionStorage.getItem(`${name.split('Code')[0]}_city`);
+    const labelText = saved?.trim() || currentCode;
+
+    return {
+      id: `__fallback__${currentCode}`,
+      code: currentCode,
+      label: labelText,
+      labelAr: labelText,
+      country: { label: '', labelAr: '' } as any,
+    } as any as ICity;
+  }, [currentCode, cities, name]);
 
   return (
     <FormField
       name={name}
       control={form.control}
       render={({ field }) => {
+        // Prefer selectedCity for value, otherwise use a stable id-less value
         const ctrlValue =
           selectedCity
             ? makeValue(selectedCity)
             : currentCode
               ? `:${currentCode}`
               : '';
-
 
         return (
           <FormItem>
@@ -139,49 +166,49 @@ export default function DestinationSelect({
                 value={ctrlValue}
                 onValueChange={(val) => {
                   const [id] = val.split(':');
-                  const city = displayCities.find(
-                    c => c.id.toString() === id
-                  );
+                  const city =
+                    displayCities.find((c) => c.id.toString() === id) ||
+                    (fallbackValue && id === fallbackValue.id ? fallbackValue : null);
+
+                  const code = pickCode(val);
+
+                  //  Always set the code in the form (never force empty)
+                  field.onChange(code);
 
                   if (city) {
                     setSelectedCity(city);
 
                     if (onCitySelect) {
-                      const cityLabel =
-                        locale === 'ar' ? city.labelAr : city.label;
+                      const cityLabel = locale === 'ar' ? city.labelAr : city.label;
                       const countryLabel =
                         locale === 'ar'
-                          ? city.country.labelAr
-                          : city.country.label;
+                          ? city.country?.labelAr
+                          : city.country?.label;
 
+                      // store EN labels (your original behavior)
                       sessionStorage.setItem(
                         `${name.split('Code')[0]}_city`,
-                        `${city.label} ${city.country.label}`
+                        `${city.label} ${city.country?.label || ''}`.trim()
                       );
 
-                      onCitySelect(`${cityLabel} ${countryLabel}`);
+                      onCitySelect(`${cityLabel} ${countryLabel || ''}`.trim());
+                    }
+
+                    //  only set to/from when we have an id
+                    if (city.id) {
+                      form.setValue(name === 'toCode' ? 'to' : 'from', city.id);
                     }
                   }
-
-                  const code = pickCode(val);
-                  field.onChange(code);
 
                   if (getHotelsByCity && name === 'toCode' && code) {
                     getHotelsByCity(code);
                   }
 
-                  form.setValue(
-                    name === 'toCode' ? 'to' : 'from',
-                    city?.id ?? ''
-                  );
-
                   setSearchTerm('');
                   lastSearchTerm.current = '';
                 }}
                 onOpenChange={(open) => {
-                  if (!open && searchInputRef.current) {
-                    setSearchTerm('');
-                  }
+                  if (!open) setSearchTerm('');
                 }}
               >
                 <SelectTrigger
@@ -198,17 +225,24 @@ export default function DestinationSelect({
                       type="text"
                       placeholder={tCommon('common.buttons.search')}
                       value={searchTerm}
-                      onChange={e => {
+                      onChange={(e) => {
                         setSearchTerm(e.target.value);
                         e.stopPropagation();
                       }}
-                      onClick={e => e.stopPropagation()}
-                      onKeyDown={e => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                     />
                   </div>
 
-                  {displayCities.map(city => (
+                  {/*  Hidden fallback option (so Select always has a matching value) */}
+                  {fallbackValue && (
+                    <SelectItem value={makeValue(fallbackValue)} className="hidden">
+                      {fallbackValue.label}
+                    </SelectItem>
+                  )}
+
+                  {displayCities.map((city) => (
                     <SelectItem
                       key={city.id}
                       value={makeValue(city)}

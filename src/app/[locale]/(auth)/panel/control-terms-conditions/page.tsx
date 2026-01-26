@@ -5,6 +5,8 @@ import Swal from 'sweetalert2';
 
 import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 import { Edit, Trash } from 'lucide-react';
+import { useLocale } from 'next-intl';
+import { Spinner } from '@/components/common/loading';
 
 // --------------------
 // Types
@@ -58,7 +60,8 @@ export default function Page() {
     // selected tab
     const [activeTab, setActiveTab] = useState<'terms' | 'privacy'>('terms');
 
-    const contentKey = 'contentEn';
+    const locale = useLocale();
+    const contentKey: 'contentEn' | 'contentAr' = locale === 'ar' ? 'contentAr' : 'contentEn';
 
     // --------------------
     // Init
@@ -94,90 +97,66 @@ export default function Page() {
     // --------------------
     // Update helpers (shared)
     // --------------------
-
+    // ✅ FIX: update ONLY the currently selected language (contentKey)
     const updateSectionField = (
         sectionIndex: number,
         field: 'heading' | 'content',
         value: string
     ) => {
-        if (activeTab === 'terms' && terms) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex ? { ...sec, [field]: value } : sec
-                ),
-            });
+        const updateLang = (c: TermsContent): TermsContent => ({
+            ...c,
+            sections: c.sections.map((sec, i) =>
+                i === sectionIndex ? { ...sec, [field]: value } : sec
+            ),
+        });
 
+        if (activeTab === 'terms' && terms) {
             setTerms({
                 ...terms,
-                contentEn: updateLang(terms.contentEn),
-                contentAr: updateLang(terms.contentAr),
+                [contentKey]: updateLang(terms[contentKey]),
             });
         }
 
         if (activeTab === 'privacy' && privacy) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex ? { ...sec, [field]: value } : sec
-                ),
-            });
-
             setPrivacy({
                 ...privacy,
-                contentEn: updateLang(privacy.contentEn),
-                contentAr: updateLang(privacy.contentAr),
+                [contentKey]: updateLang(privacy[contentKey]),
             });
         }
     };
 
+    // ✅ FIX: update ONLY the currently selected language (contentKey)
     const updateSubsectionField = (
         sectionIndex: number,
         subIndex: number,
         field: 'heading' | 'content',
         value: string
     ) => {
-        if (activeTab === 'terms' && terms) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex
-                        ? {
-                            ...sec,
-                            subsections: sec.subsections?.map((sub, si) =>
-                                si === subIndex ? { ...sub, [field]: value } : sub
-                            ),
-                        }
-                        : sec
-                ),
-            });
+        const updateLang = (c: TermsContent): TermsContent => ({
+            ...c,
+            sections: c.sections.map((sec, i) =>
+                i === sectionIndex
+                    ? {
+                        ...sec,
+                        subsections: sec.subsections?.map((sub, si) =>
+                            si === subIndex ? { ...sub, [field]: value } : sub
+                        ),
+                    }
+                    : sec
+            ),
+        });
 
+        if (activeTab === 'terms' && terms) {
             setTerms({
                 ...terms,
-                contentEn: updateLang(terms.contentEn),
-                contentAr: updateLang(terms.contentAr),
+                [contentKey]: updateLang(terms[contentKey]),
             });
         }
 
         if (activeTab === 'privacy' && privacy) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex
-                        ? {
-                            ...sec,
-                            subsections: sec.subsections?.map((sub, si) =>
-                                si === subIndex ? { ...sub, [field]: value } : sub
-                            ),
-                        }
-                        : sec
-                ),
-            });
-
             setPrivacy({
                 ...privacy,
-                contentEn: updateLang(privacy.contentEn),
-                contentAr: updateLang(privacy.contentAr),
+                [contentKey]: updateLang(privacy[contentKey]),
             });
         }
     };
@@ -322,21 +301,23 @@ export default function Page() {
     // Render
     // --------------------
 
-    if (isLoading) return <div>Loading...</div>;
-    if (!content) return <div>No content found</div>;
+    if (isLoading) return <div className='w-full h-full flex items-center justify-center'><Spinner /></div>;
+    if (!content) return <div className='w-full h-full flex items-center justify-center'>No content found</div>;
 
     return (
-        <div className="w-[90%] mx-auto p-6 space-y-6 mb-6">
+        <div className="w-[90%] mx-auto p-6 space-y-6 mb-6" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
             {/* Tab selector */}
             <div className="flex gap-4 mb-6">
                 <button
-                    className={`px-4 py-2 rounded ${activeTab === 'terms' ? 'bg-primary-400 text-white' : 'bg-gray-200'}`}
+                    className={`px-4 py-2 rounded ${activeTab === 'terms' ? 'bg-primary-400 text-white' : 'bg-gray-200'
+                        }`}
                     onClick={() => setActiveTab('terms')}
                 >
                     Terms & Conditions
                 </button>
                 <button
-                    className={`px-4 py-2 rounded ${activeTab === 'privacy' ? 'bg-primary-400 text-white' : 'bg-gray-200'}`}
+                    className={`px-4 py-2 rounded ${activeTab === 'privacy' ? 'bg-primary-400 text-white' : 'bg-gray-200'
+                        }`}
                     onClick={() => setActiveTab('privacy')}
                 >
                     Privacy Policy
@@ -368,7 +349,7 @@ export default function Page() {
                                 className="text-primary-400 text-sm"
                                 onClick={async () => {
                                     setEditing(null);
-                                    await updateTerms(activeTab === 'terms' ? terms as any : privacy as any);
+                                    await updateTerms(activeTab === 'terms' ? (terms as any) : (privacy as any));
                                 }}
                             >
                                 Save
@@ -409,7 +390,7 @@ export default function Page() {
                                         className="text-primary-400 text-xs"
                                         onClick={async () => {
                                             setEditing(null);
-                                            await updateTerms(activeTab === 'terms' ? terms as any : privacy as any);
+                                            await updateTerms(activeTab === 'terms' ? (terms as any) : (privacy as any));
                                         }}
                                     >
                                         Save
@@ -445,19 +426,39 @@ export default function Page() {
                     <div className="bg-white rounded-lg p-6 w-full max-w-md space-y-3">
                         <h2 className="font-semibold">Add new section</h2>
 
-                        <input className="border p-2 w-full" placeholder="Heading EN" value={newSection.headingEn}
-                            onChange={(e) => setNewSection({ ...newSection, headingEn: e.target.value })} />
-                        <textarea className="border p-2 w-full" placeholder="Content EN" value={newSection.contentEn}
-                            onChange={(e) => setNewSection({ ...newSection, contentEn: e.target.value })} />
+                        <input
+                            className="border p-2 w-full"
+                            placeholder="Heading EN"
+                            value={newSection.headingEn}
+                            onChange={(e) => setNewSection({ ...newSection, headingEn: e.target.value })}
+                        />
+                        <textarea
+                            className="border p-2 w-full"
+                            placeholder="Content EN"
+                            value={newSection.contentEn}
+                            onChange={(e) => setNewSection({ ...newSection, contentEn: e.target.value })}
+                        />
 
-                        <input className="border p-2 w-full" placeholder="Heading AR" value={newSection.headingAr}
-                            onChange={(e) => setNewSection({ ...newSection, headingAr: e.target.value })} />
-                        <textarea className="border p-2 w-full" placeholder="Content AR" value={newSection.contentAr}
-                            onChange={(e) => setNewSection({ ...newSection, contentAr: e.target.value })} />
+                        <input
+                            className="border p-2 w-full"
+                            placeholder="Heading AR"
+                            value={newSection.headingAr}
+                            onChange={(e) => setNewSection({ ...newSection, headingAr: e.target.value })}
+                        />
+                        <textarea
+                            className="border p-2 w-full"
+                            placeholder="Content AR"
+                            value={newSection.contentAr}
+                            onChange={(e) => setNewSection({ ...newSection, contentAr: e.target.value })}
+                        />
 
                         <div className="flex justify-end gap-2">
-                            <button className="border px-3 py-1" onClick={() => setIsModalOpen(false)}>Cancel</button>
-                            <button className="bg-primary-400 text-white px-3 py-1" onClick={addSection}>Add</button>
+                            <button className="border px-3 py-1" onClick={() => setIsModalOpen(false)}>
+                                Cancel
+                            </button>
+                            <button className="bg-primary-400 text-white px-3 py-1" onClick={addSection}>
+                                Add
+                            </button>
                         </div>
                     </div>
                 </div>

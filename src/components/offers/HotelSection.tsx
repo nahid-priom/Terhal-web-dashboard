@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
@@ -45,7 +45,8 @@ export default function HotelSection({
     isLoading,
     handleSearch,
     locale,
-    startDate, showLoadMore,
+    startDate,
+    showLoadMore,
     endDate,
     fromCity,
     toCity,
@@ -56,26 +57,17 @@ export default function HotelSection({
 
     const accumulatedHotels = useRef<any[]>([]);
     const currentPage = useRef<number>(1);
-    const lastSearchParamsRef = useRef<{ query?: string; page?: number, rating?: number } | null>(null);
+    const lastSearchParamsRef = useRef<{ query?: string; page?: number; rating?: number } | null>(null);
     const isEditModeRef = useRef<boolean>(false);
 
     const t = useTranslations('translations');
 
+    const moveSelectedHotelToTop = (hotelsList: any[], selected: any | null) => {
+        if (!selected || !selected.id) return hotelsList;
 
-    const moveSelectedHotelToTop = (
-        hotels: any[],
-        selectedHotel: any | null
-    ) => {
-        if (!selectedHotel || !selectedHotel.id) return hotels;
-
-        const filtered = hotels.filter(
-            (hotel) => hotel.id !== selectedHotel.id
-        );
-
-        return [selectedHotel, ...filtered];
+        const filtered = hotelsList.filter((hotel) => hotel.id !== selected.id);
+        return [selected, ...filtered];
     };
-
-
 
     /** Custom handleSearch that accumulates results */
     const handleSearchWithAccumulation = async (
@@ -107,13 +99,10 @@ export default function HotelSection({
         const result = await handleSearch(query, page, rating);
 
         if (result && Array.isArray(result) && result.length > 0) {
-            const existingIds = new Set(accumulatedHotels.current.map(h => h.id));
-            const newHotels = result.filter(h => !existingIds.has(h.id));
+            const existingIds = new Set(accumulatedHotels.current.map((h) => h.id));
+            const newHotels = result.filter((h) => !existingIds.has(h.id));
 
-            const merged =
-                page === 1
-                    ? [...result]
-                    : [...accumulatedHotels.current, ...newHotels];
+            const merged = page === 1 ? [...result] : [...accumulatedHotels.current, ...newHotels];
 
             const reordered = moveSelectedHotelToTop(merged, selectedHotel);
 
@@ -122,9 +111,8 @@ export default function HotelSection({
             if (!skipStateUpdate) {
                 setLocalHotels(reordered);
             }
-
         }
-        // setLocalHotels(result)
+
         return result;
     };
 
@@ -136,15 +124,45 @@ export default function HotelSection({
         }
     }, [selectedHotel]);
 
+    // ------------------------------------------------------------------
+    // ✅ FIX: Prevent infinite loop (Maximum update depth exceeded)
+    // Use stable primitive keys instead of Date objects in deps.
+    // ------------------------------------------------------------------
+    const startKey = useMemo(() => {
+        if (!startDate) return '';
+        try {
+            return new Date(startDate).toISOString().slice(0, 10);
+        } catch {
+            return '';
+        }
+    }, [startDate]);
+
+    const endKey = useMemo(() => {
+        if (!endDate) return '';
+        try {
+            return new Date(endDate).toISOString().slice(0, 10);
+        } catch {
+            return '';
+        }
+    }, [endDate]);
+
+    const prevResetKeyRef = useRef<string>('');
+
     /** Reset when city/date changes */
     useEffect(() => {
+        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${startKey}|${endKey}`;
+
+        // If nothing meaningful changed, do nothing (prevents repeated resets)
+        if (prevResetKeyRef.current === nextKey) return;
+        prevResetKeyRef.current = nextKey;
+
         accumulatedHotels.current = [];
         setLocalHotels([]);
         currentPage.current = 1;
         lastSearchParamsRef.current = null;
 
         if (selectedHotel) onHotelSelect(null);
-    }, [fromCity, toCity, startDate, endDate]);
+    }, [fromCity, toCity, startKey, endKey, selectedHotel, onHotelSelect]);
 
     /** Track edit mode */
     useEffect(() => {
@@ -172,13 +190,10 @@ export default function HotelSection({
                 rooms,
             };
 
-
             onHotelSelect(updatedHotel);
-            setIsOpen(false)
+            setIsOpen(false);
         }
-
     };
-
 
     /** Handle main drawer close/reset */
     const handleModalClose = (open: boolean) => {
@@ -192,8 +207,10 @@ export default function HotelSection({
             isEditModeRef.current = false;
         }
     };
+
     const start_date = startDate ? new Date(startDate).getTime() : null;
     const end_date = endDate ? new Date(endDate).getTime() : null;
+
     /** Initialize hotels when prop changes */
     useEffect(() => {
         if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
@@ -203,19 +220,14 @@ export default function HotelSection({
             setLocalHotels(updatedList);
         }
     }, [hotels, selectedHotel]);
+
     useEffect(() => {
         if (!selectedHotel) return;
 
-        setLocalHotels((prev) =>
-            moveSelectedHotelToTop(prev, selectedHotel)
-        );
+        setLocalHotels((prev) => moveSelectedHotelToTop(prev, selectedHotel));
 
-        accumulatedHotels.current = moveSelectedHotelToTop(
-            accumulatedHotels.current,
-            selectedHotel
-        );
+        accumulatedHotels.current = moveSelectedHotelToTop(accumulatedHotels.current, selectedHotel);
     }, [selectedHotel]);
-
 
     return (
         <div>
@@ -226,35 +238,48 @@ export default function HotelSection({
                 </div>
 
                 {!selectedHotel || !selectedHotel.rooms?.length ? (
-                    <Button type="button" onClick={() => {
-                        if (start_date && end_date && end_date < start_date) {
-                            toast({ variant: 'error', description: "Start date must be before end date" });
-                            return;
-                        }
-                        setIsOpen(true)
-                    }}>
+                    <Button
+                        type="button"
+                        onClick={() => {
+                            if (start_date && end_date && end_date < start_date) {
+                                toast({ variant: 'error', description: 'Start date must be before end date' });
+                                return;
+                            }
+                            setIsOpen(true);
+                        }}
+                    >
                         <Plus />
                         {t('common.buttons.addHotel')}
                     </Button>
                 ) : (
-                    <Button type='button' onClick={() => {
-                        if (end_date && start_date && end_date < start_date) {
-                            toast({ variant: 'error', description: "Start date must be before end date" });
-                            return;
-                        }
-                        setIsOpen(true);
-                        setIsRoomModalOpen(true);
-                    }} className='bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white'>
+                    <Button
+                        type="button"
+                        onClick={() => {
+                            if (end_date && start_date && end_date < start_date) {
+                                toast({ variant: 'error', description: 'Start date must be before end date' });
+                                return;
+                            }
+                            setIsOpen(true);
+                            setIsRoomModalOpen(true);
+                        }}
+                        className="bg-white text-gray-500 hover:bg-[#5b8185] border hover:!text-white"
+                    >
                         <Edit />
                     </Button>
                 )}
             </div>
 
-            {selectedHotel && ((selectedHotel.rooms && selectedHotel.rooms.length > 0 ? selectedHotel.rooms : selectedHotel.room)) && (
-                <div className="relative">
-                    <HotelCard data={{ data: selectedHotel, rooms: (selectedHotel.rooms && selectedHotel.rooms.length > 0 ? selectedHotel.rooms : selectedHotel.room) }} />
-                </div>
-            )}
+            {selectedHotel &&
+                ((selectedHotel.rooms && selectedHotel.rooms.length > 0 ? selectedHotel.rooms : selectedHotel.room)) && (
+                    <div className="relative">
+                        <HotelCard
+                            data={{
+                                data: selectedHotel,
+                                rooms: selectedHotel.rooms && selectedHotel.rooms.length > 0 ? selectedHotel.rooms : selectedHotel.room,
+                            }}
+                        />
+                    </div>
+                )}
 
             {/* Hotel drawer */}
             {isOpen && (
@@ -263,23 +288,15 @@ export default function HotelSection({
                     onClose={handleModalClose}
                     hotels={localHotels}
                     isLoading={isLoading}
-                    handleSearch={handleSearchWithAccumulation}
+                    handleSearch={handleSearchWithAccumulation as any}
                     onHotelSelect={handleHotelSelection}
                     locale={locale}
                     showLoadMore={showLoadMore}
                     startDate={
-                        startDate instanceof Date
-                            ? startDate
-                            : startDate
-                                ? new Date(startDate)
-                                : undefined
+                        startDate instanceof Date ? startDate : startDate ? new Date(startDate) : undefined
                     }
                     endDate={
-                        endDate instanceof Date
-                            ? endDate
-                            : endDate
-                                ? new Date(endDate)
-                                : undefined
+                        endDate instanceof Date ? endDate : endDate ? new Date(endDate) : undefined
                     }
                     fromCity={fromCity}
                     toCity={toCity}
