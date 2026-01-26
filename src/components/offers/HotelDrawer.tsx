@@ -272,25 +272,30 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = (reset = false) => {
-
         if (handleSearch) {
-
-            // Use ONLY the search query (ignore city name completely)
             const finalSearchQuery = searchQuery?.trim() || '';
 
-            // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
                 setPage(1);
                 setHighestLoadedPage(1);
                 currentSearchQueryRef.current = finalSearchQuery;
-                isBackNavigationRef.current = false; // This is a new search, not back navigation
+                isBackNavigationRef.current = false;
             }
 
-            // Explicitly set hasSearched when user clicks Search
+            // ✅ NEW: if selectedHotel doesn't match the typed query, clear it immediately
+            if (showSearchInput && finalSearchQuery) {
+                const q = finalSearchQuery.toLowerCase();
+                const name = (selectedHotel?.name || '').toLowerCase();
+                if (selectedHotel?.id && !name.includes(q)) {
+                    setSelectedHotel(null);
+                }
+            }
+
             setHasSearched(true);
             safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
         }
     };
+
 
 
 
@@ -413,11 +418,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             hasInitialDataRef.current = false;
             didInitialRender.current = false;
             lastPageBeforeRoomListRef.current = 1;
-            if (showSearchInput) {
-                safeHandleSearch("", 1, selectedStarRating);
-            }
+            safeHandleSearch("", 1, selectedStarRating);
         }
-    }, [searchQuery, showSearchInput])
+    }, [searchQuery])
+
+
 
 
     const STAR_RATING_MAP: Record<string, number> = {
@@ -455,7 +460,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         let list =
             handleSearch && allHotels.length > 0
                 ? allHotels
-                : [];
+                : hotels;
 
         // local name filter ONLY when no API search
         if (!handleSearch && searchQuery.trim()) {
@@ -935,7 +940,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         <div className="h-fit bg-white p-3">
                             <Button
                                 type="button"
-                                className="w-full relative z-50"
+                                className="w-full relative z-60"
                                 size="xl"
                                 onClick={handleSave}
                             >

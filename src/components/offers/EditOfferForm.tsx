@@ -275,7 +275,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const isUmrahSelected = useMemo(() => {
     if (!offer) return false;
-    const categs = offer?.category || selectedCategories;
+    const categs = selectedCategories;
     return categs?.some((cat: any) => {
       // case 1: category is full object
       if (typeof cat === 'object' && cat?.nameEn) {
@@ -375,7 +375,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       let countryName = '';
 
       if (isUmrahSelected) {
-        // 🔒 HARD RULE: Umrah is ALWAYS Makkah, Saudi Arabia
+        //  HARD RULE: Umrah is ALWAYS Makkah, Saudi Arabia
         cityName = 'Makkah';
         countryName = 'Saudi Arabia';
       } else {
@@ -404,8 +404,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       let finalSearchQuery = '';
 
       if (trimmedSearch) {
-        if (trimmedSearch.toLowerCase().includes('taif') || trimmedSearch.toLowerCase().includes('jeddah')) {
-          finalSearchQuery = 'Makkah - Saudi Arabia'
+        if (
+          isUmrahSelected &&
+          (trimmedSearch.toLowerCase().includes('taif') ||
+            trimmedSearch.toLowerCase().includes('jeddah'))
+        ) {
+          finalSearchQuery = 'Makkah - Saudi Arabia';
         } else {
           finalSearchQuery = isUmrahSelected
             ? `${trimmedSearch} - Makkah - Saudi Arabia`
@@ -416,6 +420,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           ? 'Makkah - Saudi Arabia'
           : `${cityName} ${countryName}`;
       }
+
 
       // -----------------------------
       // Rating mapping
