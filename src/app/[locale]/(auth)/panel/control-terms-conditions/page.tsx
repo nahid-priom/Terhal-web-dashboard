@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 import { Edit, Trash } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { Spinner } from '@/components/common/loading';
 
 // --------------------
 // Types
@@ -300,8 +301,8 @@ export default function Page() {
     // Render
     // --------------------
 
-    if (isLoading) return <div>Loading...</div>;
-    if (!content) return <div>No content found</div>;
+    if (isLoading) return <div className='w-full h-full flex items-center justify-center'><Spinner /></div>;
+    if (!content) return <div className='w-full h-full flex items-center justify-center'>No content found</div>;
 
     return (
         <div className="w-[90%] mx-auto p-6 space-y-6 mb-6" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
