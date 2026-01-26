@@ -27,6 +27,8 @@ import OfferInfoCard from "../offers/OfferInfoCard";
 import ExportMenu from "./ExportMenu";
 import InfoField from "./InfoField";
 import { useRouter } from "next/navigation";
+import FlightDetails from "../unauth/common/FlightDetails";
+import HotelCard from "../unauth/common/HotelCard";
 
 
 export default function BookDetails({
@@ -421,6 +423,42 @@ export default function BookDetails({
                 message={invoice?.offer?.nameAr ?? ""}
               />
             </div>
+            {/* hotel selected */}
+            {(invoice?.offer?.offerType === "hotelOnly" ||
+              invoice?.offer?.offerType === "fullPackage") && (
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t("components.table.fields.hotel")}
+                  </div>
+
+                  <div className="w-full lg:w-1/2">
+                    <HotelCard
+                      data={{
+                        data: invoice?.offer?.servicesIncluded?.hotel?.data,
+                        rooms: (invoice?.offer?.servicesIncluded?.hotel?.room as unknown as any) || (invoice?.offer?.servicesIncluded?.hotel?.rooms as unknown as any)
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+            {(invoice?.offer?.offerType === "flightOnly" ||
+              invoice?.offer?.offerType === "fullPackage") && (
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t("components.table.fields.flight")}
+                  </div>
+
+                  <div className="w-full lg:w-1/2">
+                    {invoice?.offer?.servicesIncluded?.flights
+                      ?.map((flight: any) => (
+                        <FlightDetails key={flight.id} flight={flight} locale={locale} t={t} />
+                      ))}
+                  </div>
+                </div>
+              )}
+
+
           </div>
           {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
             {t("components.table.fields.offer_detail")}

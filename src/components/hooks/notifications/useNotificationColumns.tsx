@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { useNotificationMarkAsSeen } from "./useNotificationMarkAsSeen";
 import { INotificationSchema } from "@/apis/notifications";
-import { Eye } from "lucide-react";
+import { CheckSquare, Eye } from "lucide-react";
 
 interface UseNotificationColumnsProps {
   locale: string;
@@ -54,17 +54,21 @@ export default function useNotificationColumns({
       cell: ({ row }) => {
 
         return (
-          <div className="flex items-center gap-2 cursor-pointer" >
-            <Eye onClick={() => onRowClick(row.original)} />
-            {row.original.status !== "SEEN" ? <button
-              onClick={(e) => {
-                e.stopPropagation(); // ✅ ONLY here
-                markAsSeen.mutate(row.original.id);
-              }}
-              className="px-3 py-1 text-sm border rounded-md"
-            >
-              {t("components.table.fields.mark_as_seen")}
-            </button> : null}
+          <div className="flex items-center gap-2 cursor-pointer justify-start" >
+            <div className="flex-1">
+              <Eye onClick={() => onRowClick(row.original)} size={18} />
+            </div>
+            {row.original.status !== "SEEN" ?
+              <button
+                onClick={(e) => {
+                  e.stopPropagation(); //  ONLY here
+                  markAsSeen.mutate(row.original.id);
+                }}
+                className="px-3 py-1 text-sm"
+                title={t("components.table.fields.mark_as_seen")}
+              >
+                <CheckSquare />
+              </button> : null}
           </div>
         );
       },

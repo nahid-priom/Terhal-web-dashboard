@@ -374,7 +374,13 @@ export default function NotificationsTable({ locale }: NotificationsTableProps) 
                 )}
                 {selectedNotif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST" && (
                   <div className="mt-4">
-
+                    {/* reason */}
+                    {translatedNotif?.reason && (
+                      <div className="text-sm text-gray-500">
+                        <span className="font-medium">Reason:</span>{" "}
+                        <p className="my-3 p-3 max-h-[200px] break-words overflow-y-auto">{translatedNotif.reason}</p>
+                      </div>
+                    )}
                     {/* Admin Notes Textarea */}
                     <label className="text-sm font-medium text-gray-700">
                       Admin Notes
@@ -493,12 +499,7 @@ export default function NotificationsTable({ locale }: NotificationsTableProps) 
                     </Link>
                   </div>
                 )}
-                {translatedNotif?.reason && (
-                  <div className="text-sm text-gray-500">
-                    <span className="font-medium">Reason:</span>{" "}
-                    {translatedNotif.reason}
-                  </div>
-                )}
+
 
 
               </div>
