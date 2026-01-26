@@ -699,12 +699,14 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           labelFr: offer.to.label,
           isActive: offer.to?.isActive ?? true,
         });
-        const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
-        const toCountryLabel =
+        let toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
+        let toCountryLabel =
           locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
         if (!isUmrahSelected) {
           setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
         } else {
+          toCityLabel = locale === 'ar' ? 'مكة المكرمة' : 'Makkah';
+          toCountryLabel = locale === 'ar' ? 'المملكة العربية السعودية' : 'Saudi Arabia';
           setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
         }
         sessionStorage.setItem('to_city', `${toCityLabel} ${toCountryLabel}`)
