@@ -809,7 +809,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
                             {/* Hotels List */}
-                            {isLoading && (!filteredHotels?.length || filteredHotels?.length <= 1 || hasSearched) ? (
+                            {isLoading && (!filteredHotels?.length || hasSearched) ? (
                                 <div className="flex h-[55vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-full overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
