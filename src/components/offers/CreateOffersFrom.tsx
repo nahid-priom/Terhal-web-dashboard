@@ -195,6 +195,7 @@ export default function CreateOfferForm(props: any) {
           ...parsedData,
           toCode: parsedData.toCode,
           from: parsedData.from,
+          fromCode: parsedData.fromCode,
           to: parsedData.to
         });
 

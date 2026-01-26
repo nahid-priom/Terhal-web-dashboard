@@ -61,21 +61,27 @@ export default function DestinationSelect({
   // Keep selectedCity in sync
   // -----------------------------
   useEffect(() => {
-    // If form value cleared, clear selectedCity too (prevents stale controlled value)
     if (!currentCode) {
       if (selectedCity) setSelectedCity(null);
       return;
     }
 
-    // If cities list has the current code, select it
     const found = cities.find((c) => c.code === currentCode);
+
     if (found) {
-      // Only update if different to avoid extra renders
       if (!selectedCity || selectedCity.code !== found.code) {
         setSelectedCity(found);
       }
+      return;
+    }
+
+    //  IMPORTANT: if currentCode isn't in the provided cities list,
+    // clear selectedCity so Select doesn't stay stuck on an old city (Umrah switch case)
+    if (selectedCity && selectedCity.code !== currentCode) {
+      setSelectedCity(null);
     }
   }, [currentCode, cities, selectedCity]);
+
 
   // -----------------------------
   // Restore: if currentCode exists but not in cities yet, fetch once
@@ -85,6 +91,9 @@ export default function DestinationSelect({
     if (!getCities) return;
     if (!currentCode) return;
 
+    //  NEW: do NOT restore while searching (prevents getCities('') after search results arrive)
+    if (debouncedSearchTerm?.trim()) return;
+
     const exists = cities.some((c) => c.code === currentCode);
     if (exists) return;
 
@@ -93,7 +102,7 @@ export default function DestinationSelect({
 
     // Fetch a default list that should contain the code (or broaden results)
     getCities('');
-  }, [currentCode, cities, getCities]);
+  }, [currentCode, cities, getCities, debouncedSearchTerm]);
 
   // -----------------------------
   // Debounced search
@@ -130,7 +139,9 @@ export default function DestinationSelect({
 
     // Try session storage label if available (so UI doesn't look broken)
     const saved = sessionStorage.getItem(`${name.split('Code')[0]}_city`);
-    const labelText = saved?.trim() || currentCode;
+    const labelText =
+      saved?.includes(currentCode) ? saved.trim() : currentCode;
+
 
     return {
       id: `__fallback__${currentCode}`,

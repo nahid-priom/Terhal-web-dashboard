@@ -273,33 +273,9 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const selectedCategories = useWatch({ control: form.control, name: 'category' }) || [];
 
-
-  const canShowHotel =
-    offerType === 'hotelOnly' ||
-    offerType === 'fullPackage';
-
-  const canShowFlights =
-    offerType === 'flightOnly' ||
-    offerType === 'fullPackage';
-
-  const hasRoute = Boolean(fromCode && toCode);
-
-  const [refresh, setRefresh] = useState(false);
-
-
-  useEffect(() => {
-    if (!offer?.to?.code) return;
-    if (!toCode) {
-      form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
-      form.setValue('to', offer?.to?.id, { shouldDirty: true });
-      setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
-    }
-  }, [toCode]);
-
-
   const isUmrahSelected = useMemo(() => {
     if (!offer) return false;
-    const categs = offer?.category || selectedCategories;
+    const categs = selectedCategories;
     return categs?.some((cat: any) => {
       // case 1: category is full object
       if (typeof cat === 'object' && cat?.nameEn) {
@@ -349,6 +325,34 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [isUmrahSelected, offer])
 
 
+  const canShowHotel =
+    offerType === 'hotelOnly' ||
+    offerType === 'fullPackage';
+
+  const canShowFlights =
+    offerType === 'flightOnly' ||
+    offerType === 'fullPackage';
+
+  const hasRoute = Boolean(fromCode && toCode);
+
+  const [refresh, setRefresh] = useState(false);
+
+
+  useEffect(() => {
+    if (!offer?.to?.code) return;
+    if (!toCode) {
+      form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
+      form.setValue('to', offer?.to?.id, { shouldDirty: true });
+      if (!isUmrahSelected) {
+        setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
+      } else {
+        setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
+      }
+    }
+  }, [toCode, isUmrahSelected]);
+
+
+
   const handleSearchHotels = useCallback(
     async (searchQuery?: string, page: number = 1, rating?: number) => {
       const startDate = form.getValues('startDate');
@@ -371,7 +375,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       let countryName = '';
 
       if (isUmrahSelected) {
-        // 🔒 HARD RULE: Umrah is ALWAYS Makkah, Saudi Arabia
+        //  HARD RULE: Umrah is ALWAYS Makkah, Saudi Arabia
         cityName = 'Makkah';
         countryName = 'Saudi Arabia';
       } else {
@@ -382,14 +386,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         if (selectedCity) {
           cityName = selectedCity.label || '';
           countryName = selectedCity.country?.label || '';
-        } else if (offer?.to) {
-          cityName =
-            locale === 'ar' ? offer.to.labelAr : offer.to.label || '';
-          countryName =
-            locale === 'ar'
-              ? offer.to.country?.labelAr
-              : offer.to.country?.label || '';
+        } else {
+          const saved = sessionStorage.getItem('to_city')?.trim();
+          cityName = saved ? saved : currentToCode;
+          countryName = '';
         }
+
       }
 
       // -----------------------------
@@ -400,8 +402,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       let finalSearchQuery = '';
 
       if (trimmedSearch) {
-        if (trimmedSearch.toLowerCase().includes('taif') || trimmedSearch.toLowerCase().includes('jeddah')) {
-          finalSearchQuery = 'Makkah - Saudi Arabia'
+        if (
+          isUmrahSelected &&
+          (trimmedSearch.toLowerCase().includes('taif') ||
+            trimmedSearch.toLowerCase().includes('jeddah'))
+        ) {
+          finalSearchQuery = 'Makkah - Saudi Arabia';
         } else {
           finalSearchQuery = isUmrahSelected
             ? `${trimmedSearch} - Makkah - Saudi Arabia`
@@ -412,6 +418,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           ? 'Makkah - Saudi Arabia'
           : `${cityName} ${countryName}`;
       }
+
 
       // -----------------------------
       // Rating mapping
@@ -690,10 +697,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           labelFr: offer.to.label,
           isActive: offer.to?.isActive ?? true,
         });
-        const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
-        const toCountryLabel =
+        let toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label;
+        let toCountryLabel =
           locale === 'ar' ? offer.to.country?.labelAr : offer.to.country?.label;
-        setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
+        if (!isUmrahSelected) {
+          setToCityLabel(`${toCityLabel} ${toCountryLabel}`);
+        } else {
+          toCityLabel = locale === 'ar' ? 'مكة المكرمة' : 'Makkah';
+          toCountryLabel = locale === 'ar' ? 'المملكة العربية السعودية' : 'Saudi Arabia';
+          setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
+        }
         sessionStorage.setItem('to_city', `${toCityLabel} ${toCountryLabel}`)
       }
 
@@ -704,7 +717,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       setVideos(offer?.videos || []);
       setImagesId(offer?.imagesId || []);
     }
-  }, [offer, offer?.servicesIncluded?.flights?.length, form, locale, getCities]);
+  }, [offer, offer?.servicesIncluded?.flights?.length, form, locale, getCities, isUmrahSelected]);
 
   // When offer.to.code is missing from the API, recover toCode from cities.to (populated by getCities('to','',offer.to))
   //
@@ -976,17 +989,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [hotelSelectionReset, setHotelSelectionReset] = useState(false);
 
   useEffect(() => {
-    if (
-      hotelSelectionReset) {
+    if (hotelSelectionReset) {
       setHotelSelectionReset(false);
-
-      const toCity = toCityLabel;
-      if (toCity) {
-        handleSearchHotels(toCity);
-      }
     }
-  }, [
-    hotelSelectionReset]);
+  }, [hotelSelectionReset]);
+
 
   const searchIdRef = useRef<string | null>(null);
 
@@ -1731,7 +1738,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
               </svg>
-              Formats: PNG, JPG, JPEG • Max size: 2MB
+              Formats: PNG, JPG, JPEG • Max size: 5MB
             </div>
             <ImageUploadSection
               images={[...images, ...videos]}
@@ -1770,9 +1777,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     ''
                   }
                   toCity={
-                    (cities?.to?.find(c => c.code === toCode)?.label ??
-                      offer?.to?.label ??
-                      toCityLabel) || ''
+                    (toCityLabel || (cities?.to?.find(c => c.code === toCode)?.label ??
+                      offer?.to?.label)) || ''
                   }
 
                 />
