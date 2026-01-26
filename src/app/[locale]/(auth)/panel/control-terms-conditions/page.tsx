@@ -96,90 +96,66 @@ export default function Page() {
     // --------------------
     // Update helpers (shared)
     // --------------------
-
+    // ✅ FIX: update ONLY the currently selected language (contentKey)
     const updateSectionField = (
         sectionIndex: number,
         field: 'heading' | 'content',
         value: string
     ) => {
-        if (activeTab === 'terms' && terms) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex ? { ...sec, [field]: value } : sec
-                ),
-            });
+        const updateLang = (c: TermsContent): TermsContent => ({
+            ...c,
+            sections: c.sections.map((sec, i) =>
+                i === sectionIndex ? { ...sec, [field]: value } : sec
+            ),
+        });
 
+        if (activeTab === 'terms' && terms) {
             setTerms({
                 ...terms,
-                contentEn: updateLang(terms.contentEn),
-                contentAr: updateLang(terms.contentAr),
+                [contentKey]: updateLang(terms[contentKey]),
             });
         }
 
         if (activeTab === 'privacy' && privacy) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex ? { ...sec, [field]: value } : sec
-                ),
-            });
-
             setPrivacy({
                 ...privacy,
-                contentEn: updateLang(privacy.contentEn),
-                contentAr: updateLang(privacy.contentAr),
+                [contentKey]: updateLang(privacy[contentKey]),
             });
         }
     };
 
+    // ✅ FIX: update ONLY the currently selected language (contentKey)
     const updateSubsectionField = (
         sectionIndex: number,
         subIndex: number,
         field: 'heading' | 'content',
         value: string
     ) => {
-        if (activeTab === 'terms' && terms) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex
-                        ? {
-                            ...sec,
-                            subsections: sec.subsections?.map((sub, si) =>
-                                si === subIndex ? { ...sub, [field]: value } : sub
-                            ),
-                        }
-                        : sec
-                ),
-            });
+        const updateLang = (c: TermsContent): TermsContent => ({
+            ...c,
+            sections: c.sections.map((sec, i) =>
+                i === sectionIndex
+                    ? {
+                        ...sec,
+                        subsections: sec.subsections?.map((sub, si) =>
+                            si === subIndex ? { ...sub, [field]: value } : sub
+                        ),
+                    }
+                    : sec
+            ),
+        });
 
+        if (activeTab === 'terms' && terms) {
             setTerms({
                 ...terms,
-                contentEn: updateLang(terms.contentEn),
-                contentAr: updateLang(terms.contentAr),
+                [contentKey]: updateLang(terms[contentKey]),
             });
         }
 
         if (activeTab === 'privacy' && privacy) {
-            const updateLang = (c: TermsContent): TermsContent => ({
-                ...c,
-                sections: c.sections.map((sec, i) =>
-                    i === sectionIndex
-                        ? {
-                            ...sec,
-                            subsections: sec.subsections?.map((sub, si) =>
-                                si === subIndex ? { ...sub, [field]: value } : sub
-                            ),
-                        }
-                        : sec
-                ),
-            });
-
             setPrivacy({
                 ...privacy,
-                contentEn: updateLang(privacy.contentEn),
-                contentAr: updateLang(privacy.contentAr),
+                [contentKey]: updateLang(privacy[contentKey]),
             });
         }
     };
@@ -328,20 +304,19 @@ export default function Page() {
     if (!content) return <div>No content found</div>;
 
     return (
-        <div
-            className="w-[90%] mx-auto p-6 space-y-6 mb-6"
-            dir={locale === 'ar' ? 'rtl' : 'ltr'}
-        >
+        <div className="w-[90%] mx-auto p-6 space-y-6 mb-6" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
             {/* Tab selector */}
             <div className="flex gap-4 mb-6">
                 <button
-                    className={`px-4 py-2 rounded ${activeTab === 'terms' ? 'bg-primary-400 text-white' : 'bg-gray-200'}`}
+                    className={`px-4 py-2 rounded ${activeTab === 'terms' ? 'bg-primary-400 text-white' : 'bg-gray-200'
+                        }`}
                     onClick={() => setActiveTab('terms')}
                 >
                     Terms & Conditions
                 </button>
                 <button
-                    className={`px-4 py-2 rounded ${activeTab === 'privacy' ? 'bg-primary-400 text-white' : 'bg-gray-200'}`}
+                    className={`px-4 py-2 rounded ${activeTab === 'privacy' ? 'bg-primary-400 text-white' : 'bg-gray-200'
+                        }`}
                     onClick={() => setActiveTab('privacy')}
                 >
                     Privacy Policy
