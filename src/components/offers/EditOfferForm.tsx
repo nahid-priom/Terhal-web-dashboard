@@ -270,16 +270,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const toCode = useWatch({ control: form.control, name: 'toCode' });
   const startDateWatch = useWatch({ control: form.control, name: 'startDate' });
   const endDateWatch = useWatch({ control: form.control, name: 'endDate' });
-  const buildCityLabel = useCallback(
-    (city: any) => {
-      if (!city) return '';
-      const cityLabel = locale === 'ar' ? city.labelAr : city.label;
-      const countryLabel =
-        locale === 'ar' ? city.country?.labelAr : city.country?.label;
-      return `${cityLabel || ''} ${countryLabel || ''}`.trim();
-    },
-    [locale]
-  );
+
   const selectedCategories = useWatch({ control: form.control, name: 'category' }) || [];
 
   const isUmrahSelected = useMemo(() => {
@@ -345,116 +336,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const hasRoute = Boolean(fromCode && toCode);
 
   const [refresh, setRefresh] = useState(false);
-  const resolveSelectedToCity = useCallback(() => {
-    const currentToCode = form.getValues('toCode');
-    if (!currentToCode) return null;
 
-    return (
-      cities?.to?.find((c: any) => c.code === currentToCode) ||
-      cities?.from?.find((c: any) => c.code === currentToCode) ||
-      null
-    );
-  }, [cities, form]);
-
-  const clearSelectedHotelAndFlights = useCallback(() => {
-    // clear UI state
-    setSelectedHotel(null);
-    setSearchedHotels([]);
-    setSelectedDepartureFlight(null);
-    setSelectedReturnFlight(null);
-
-    // clear form values (keep schema/other logic intact)
-    form.setValue('servicesIncluded.hotel', {
-      data: undefined,
-      room: [],
-      roomAvailability: {},
-    });
-
-    form.setValue('servicesIncluded.flights', []);
-
-    // prevent auto-search using stale id
-    searchIdRef.current = null;
-    setHotelSelectionReset(false);
-  }, [form]);
-  const prevIsUmrahSelectedRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    const prev = prevIsUmrahSelectedRef.current;
-
-    // When Umrah is removed: force label to current selected "to" city
-    if (prev === true && isUmrahSelected === false) {
-      const selectedCity = resolveSelectedToCity();
-
-      if (selectedCity) {
-        setToCityLabel(buildCityLabel(selectedCity));
-      } else if (offer?.to) {
-        setToCityLabel(buildCityLabel(offer.to));
-      } else {
-        setToCityLabel(''); // fallback if nothing available
-      }
-    }
-
-    // When Umrah is selected: label becomes Makkah
-    if (prev === false && isUmrahSelected === true) {
-      setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
-    }
-
-    prevIsUmrahSelectedRef.current = isUmrahSelected;
-  }, [isUmrahSelected, resolveSelectedToCity, buildCityLabel, offer, locale]);
-
-  // ---------------------------------------------------------------------
-  // 3) Clear hotel & flights when from/to city changes (ADD this effect)
-  // ---------------------------------------------------------------------
-  const prevRouteRef = useRef<{ fromCode?: string; toCode?: string }>({
-    fromCode: undefined,
-    toCode: undefined,
-  });
-
-  useEffect(() => {
-    const prev = prevRouteRef.current;
-
-    // Skip first run (initialization)
-    if (prev.fromCode === undefined && prev.toCode === undefined) {
-      prevRouteRef.current = { fromCode, toCode };
-      return;
-    }
-
-    const fromChanged = prev.fromCode !== fromCode;
-    const toChanged = prev.toCode !== toCode;
-
-    if (fromChanged || toChanged) {
-      clearSelectedHotelAndFlights();
-    }
-
-    prevRouteRef.current = { fromCode, toCode };
-  }, [fromCode, toCode, clearSelectedHotelAndFlights]);
 
   useEffect(() => {
     if (!offer?.to?.code) return;
-
-    // If toCode is missing, restore from offer
     if (!toCode) {
       form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
       form.setValue('to', offer?.to?.id, { shouldDirty: true });
-
       if (!isUmrahSelected) {
-        setToCityLabel(buildCityLabel(offer.to));
+        setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
       } else {
         setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
       }
-      return;
     }
+  }, [toCode, isUmrahSelected]);
 
-    // If toCode exists:
-    // - Umrah selected => always show Makkah
-    // - Umrah not selected => show real selected city label
-    if (isUmrahSelected) {
-      setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
-    } else {
-      const selectedCity = resolveSelectedToCity();
-      if (selectedCity) setToCityLabel(buildCityLabel(selectedCity));
-    }
-  }, [toCode, isUmrahSelected, form, offer, locale, buildCityLabel, resolveSelectedToCity]);
 
 
   const handleSearchHotels = useCallback(
