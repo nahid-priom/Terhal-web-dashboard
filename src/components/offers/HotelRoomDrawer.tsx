@@ -264,7 +264,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     {
 
                                                                         (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "") !== room.roomName
-                                                                            ? <Check />
+                                                                            ? <div className="border rounded-md flex"><Check /></div>
                                                                             : <Edit />
                                                                     }
                                                                 </button>
@@ -338,7 +338,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     >
                                                                         {(selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? "") !==
                                                                             (defRoomSize ?? "") ? (
-                                                                            <Check />
+                                                                            <div className="border rounded-md flex"><Check /></div>
                                                                         ) : (
                                                                             <Edit />
                                                                         )}

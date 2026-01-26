@@ -85,32 +85,18 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [ratingOpen, setRatingOpen] = useState(false);
 
     const dropdownOptions = [5, 4, 3, 2, 1];
-    const lastSearchCallRef = useRef<string>('');
+
 
     const safeHandleSearch = (query?: string, page?: number, rating?: number) => {
         if (!handleSearch) return;
-
-        const key = JSON.stringify({
-            q: query ?? '',
-            p: page ?? 1,
-            r: rating ?? null,
-        });
-
-        // Prevent calling the same search twice in a row
-        if (lastSearchCallRef.current === key) return;
-
-        lastSearchCallRef.current = key;
         handleSearch(query, page, rating);
     };
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
-
-
         setHasSearched(true)
         setPage(1);
         if (handleSearch) {
-
             safeHandleSearch(searchQuery.trim(), 1, rating || undefined);
         }
 
@@ -427,9 +413,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             hasInitialDataRef.current = false;
             didInitialRender.current = false;
             lastPageBeforeRoomListRef.current = 1;
-            safeHandleSearch("", 1, selectedStarRating);
+            if (showSearchInput) {
+                safeHandleSearch("", 1, selectedStarRating);
+            }
         }
-    }, [searchQuery])
+    }, [searchQuery, showSearchInput])
 
 
     const STAR_RATING_MAP: Record<string, number> = {
@@ -467,7 +455,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         let list =
             handleSearch && allHotels.length > 0
                 ? allHotels
-                : hotels;
+                : [];
 
         // local name filter ONLY when no API search
         if (!handleSearch && searchQuery.trim()) {
