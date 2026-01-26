@@ -405,7 +405,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     //when clear search term reset hotels results
     useEffect(() => {
-        if (!searchQuery) {
+        if (!searchQuery && (hotels?.length || 0) == 0) {
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -818,7 +818,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={` ${selectedHotel ? "h-[41vh] 2xl:h-[65vh] [@media(min-width:2000px)]:h-[75vh]" : "h-[56vh] [@media(min-width:2000px)]:h-[75vh]"} ${filteredHotels?.length > 0 ? "overflow-y-scroll" : ""}`}>
+                                <div ref={scrollContainerRef} className={` ${selectedHotel ? "max-h-[41vh] 2xl:h-[65vh] " : "max-h-[56vh] "} ${filteredHotels?.length > 0 ? "overflow-y-scroll" : ""} [@media(min-width:2000px)]:h-[75vh]`}>
                                     {(filteredHotels?.length > 0) ? (
                                         <>
                                             <div className="space-y-1">

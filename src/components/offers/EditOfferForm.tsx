@@ -386,14 +386,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         if (selectedCity) {
           cityName = selectedCity.label || '';
           countryName = selectedCity.country?.label || '';
-        } else if (offer?.to) {
-          cityName =
-            locale === 'ar' ? offer.to.labelAr : offer.to.label || '';
-          countryName =
-            locale === 'ar'
-              ? offer.to.country?.labelAr
-              : offer.to.country?.label || '';
+        } else {
+          const saved = sessionStorage.getItem('to_city')?.trim();
+          cityName = saved ? saved : currentToCode;
+          countryName = '';
         }
+
       }
 
       // -----------------------------
@@ -991,17 +989,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const [hotelSelectionReset, setHotelSelectionReset] = useState(false);
 
   useEffect(() => {
-    if (
-      hotelSelectionReset) {
+    if (hotelSelectionReset) {
       setHotelSelectionReset(false);
-
-      const toCity = toCityLabel;
-      if (toCity) {
-        handleSearchHotels(toCity);
-      }
     }
-  }, [
-    hotelSelectionReset]);
+  }, [hotelSelectionReset]);
+
 
   const searchIdRef = useRef<string | null>(null);
 
