@@ -818,7 +818,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={` ${selectedHotel ? "max-h-[41vh] 2xl:h-[65vh] " : "max-h-[56vh] "} ${filteredHotels?.length > 0 ? "overflow-y-scroll" : ""} [@media(min-width:2000px)]:h-[75vh]`}>
+                                <div ref={scrollContainerRef} className={` ${selectedHotel ? "h-[41vh] 2xl:h-[65vh] " : "h-[56vh] "} ${filteredHotels?.length > 0 ? "overflow-y-auto" : ""} [@media(min-width:2000px)]:h-[75vh]`}>
                                     {(filteredHotels?.length > 0) ? (
                                         <>
                                             <div className="space-y-1">
@@ -843,7 +843,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">
                                                                 <div className="flex flex-col justify-start items-start gap-2 p-3">
-                                                                    <h4 className="text-lg font-medium text-[#1A1A1E]">
+                                                                    <h4 className="text-sm font-medium text-[#1A1A1E]">
                                                                         {hotel.name}
                                                                     </h4>
 
@@ -862,12 +862,12 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                             color2="#F3B81F"
                                                                             edit={false}
                                                                         />
+                                                                        <div className="text-sm text-gray-600">
+                                                                            {hotel.reviewScore ? `${hotel.reviewScore}/10` : ''}
+                                                                            {hotel.reviewCount ? ` (${hotel.reviewCount})` : ''}
+                                                                        </div>
                                                                     </div>
 
-                                                                    <div className="text-sm text-gray-600">
-                                                                        {hotel.reviewScore ? `${hotel.reviewScore}/10` : ''}
-                                                                        {hotel.reviewCount ? ` (${hotel.reviewCount})` : ''}
-                                                                    </div>
 
                                                                     {((hotel.facilities && hotel.facilities.length > 0) || (hotel.amenities && hotel.amenities.length > 0)) && (
                                                                         <div className="">
@@ -937,7 +937,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && !isLoading && (
-                        <div className="h-fit bg-white p-3">
+                        <div className="h-[200px] bg-white p-3">
                             <Button
                                 type="button"
                                 className="w-full relative z-60"

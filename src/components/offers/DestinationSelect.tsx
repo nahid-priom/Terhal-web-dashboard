@@ -91,6 +91,9 @@ export default function DestinationSelect({
     if (!getCities) return;
     if (!currentCode) return;
 
+    //  NEW: do NOT restore while searching (prevents getCities('') after search results arrive)
+    if (debouncedSearchTerm?.trim()) return;
+
     const exists = cities.some((c) => c.code === currentCode);
     if (exists) return;
 
@@ -99,7 +102,7 @@ export default function DestinationSelect({
 
     // Fetch a default list that should contain the code (or broaden results)
     getCities('');
-  }, [currentCode, cities, getCities]);
+  }, [currentCode, cities, getCities, debouncedSearchTerm]);
 
   // -----------------------------
   // Debounced search
