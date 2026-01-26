@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 
 import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 import { Edit, Trash } from 'lucide-react';
+import { useLocale } from 'next-intl';
 
 // --------------------
 // Types
@@ -58,7 +59,8 @@ export default function Page() {
     // selected tab
     const [activeTab, setActiveTab] = useState<'terms' | 'privacy'>('terms');
 
-    const contentKey = 'contentEn';
+    const locale = useLocale();
+    const contentKey: 'contentEn' | 'contentAr' = locale === 'ar' ? 'contentAr' : 'contentEn';
 
     // --------------------
     // Init
@@ -326,7 +328,10 @@ export default function Page() {
     if (!content) return <div>No content found</div>;
 
     return (
-        <div className="w-[90%] mx-auto p-6 space-y-6 mb-6">
+        <div
+            className="w-[90%] mx-auto p-6 space-y-6 mb-6"
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        >
             {/* Tab selector */}
             <div className="flex gap-4 mb-6">
                 <button
@@ -368,7 +373,7 @@ export default function Page() {
                                 className="text-primary-400 text-sm"
                                 onClick={async () => {
                                     setEditing(null);
-                                    await updateTerms(activeTab === 'terms' ? terms as any : privacy as any);
+                                    await updateTerms(activeTab === 'terms' ? (terms as any) : (privacy as any));
                                 }}
                             >
                                 Save
@@ -409,7 +414,7 @@ export default function Page() {
                                         className="text-primary-400 text-xs"
                                         onClick={async () => {
                                             setEditing(null);
-                                            await updateTerms(activeTab === 'terms' ? terms as any : privacy as any);
+                                            await updateTerms(activeTab === 'terms' ? (terms as any) : (privacy as any));
                                         }}
                                     >
                                         Save
@@ -445,19 +450,39 @@ export default function Page() {
                     <div className="bg-white rounded-lg p-6 w-full max-w-md space-y-3">
                         <h2 className="font-semibold">Add new section</h2>
 
-                        <input className="border p-2 w-full" placeholder="Heading EN" value={newSection.headingEn}
-                            onChange={(e) => setNewSection({ ...newSection, headingEn: e.target.value })} />
-                        <textarea className="border p-2 w-full" placeholder="Content EN" value={newSection.contentEn}
-                            onChange={(e) => setNewSection({ ...newSection, contentEn: e.target.value })} />
+                        <input
+                            className="border p-2 w-full"
+                            placeholder="Heading EN"
+                            value={newSection.headingEn}
+                            onChange={(e) => setNewSection({ ...newSection, headingEn: e.target.value })}
+                        />
+                        <textarea
+                            className="border p-2 w-full"
+                            placeholder="Content EN"
+                            value={newSection.contentEn}
+                            onChange={(e) => setNewSection({ ...newSection, contentEn: e.target.value })}
+                        />
 
-                        <input className="border p-2 w-full" placeholder="Heading AR" value={newSection.headingAr}
-                            onChange={(e) => setNewSection({ ...newSection, headingAr: e.target.value })} />
-                        <textarea className="border p-2 w-full" placeholder="Content AR" value={newSection.contentAr}
-                            onChange={(e) => setNewSection({ ...newSection, contentAr: e.target.value })} />
+                        <input
+                            className="border p-2 w-full"
+                            placeholder="Heading AR"
+                            value={newSection.headingAr}
+                            onChange={(e) => setNewSection({ ...newSection, headingAr: e.target.value })}
+                        />
+                        <textarea
+                            className="border p-2 w-full"
+                            placeholder="Content AR"
+                            value={newSection.contentAr}
+                            onChange={(e) => setNewSection({ ...newSection, contentAr: e.target.value })}
+                        />
 
                         <div className="flex justify-end gap-2">
-                            <button className="border px-3 py-1" onClick={() => setIsModalOpen(false)}>Cancel</button>
-                            <button className="bg-primary-400 text-white px-3 py-1" onClick={addSection}>Add</button>
+                            <button className="border px-3 py-1" onClick={() => setIsModalOpen(false)}>
+                                Cancel
+                            </button>
+                            <button className="bg-primary-400 text-white px-3 py-1" onClick={addSection}>
+                                Add
+                            </button>
                         </div>
                     </div>
                 </div>

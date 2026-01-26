@@ -566,6 +566,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                     )}
                   >
                     <p className="font-medium text-gray-900">{title}</p>
+                    <p className="font-normal text-sm text-gray-900">{message}</p>
 
 
                     {notif?.data?.requestId && notifNotBookingStatusReq && (
