@@ -284,6 +284,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   const hasRoute = Boolean(fromCode && toCode);
 
+  const [refresh, setRefresh] = useState(false);
+
 
   useEffect(() => {
     if (!offer?.to?.code) return;
@@ -291,9 +293,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
       form.setValue('to', offer?.to?.id, { shouldDirty: true });
       setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
-
     }
-  }, [offer?.to?.code]);
+  }, [toCode]);
 
 
   const isUmrahSelected = useMemo(() => {
@@ -352,7 +353,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     async (searchQuery?: string, page: number = 1, rating?: number) => {
       const startDate = form.getValues('startDate');
       const endDate = form.getValues('endDate');
-      const currentToCode = form.getValues('toCode'); // don't rely on outer toCode
+      const currentToCode = form.getValues('toCode');
 
 
       if (!currentToCode || !startDate || !endDate) {
@@ -613,11 +614,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         },
       },
     }, { keepDefaultValues: false, });
-
-    // Explicitly reset destination fields to avoid stale values when codes are missing.
-    form.setValue('to', offer?.to?.id ?? '');
-    form.setValue('toCode', offer?.to?.code ?? '');
-
   }, [offer]);
 
 
