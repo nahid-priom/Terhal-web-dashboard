@@ -9,7 +9,7 @@ interface UseAgencyResponseTimeParams {
   startDate?: string;
   endDate?: string;
   agencyId?: string;
-  requestId?: string;
+  request?: string;
 }
 
 const getCurrentMonthDates = () => {
@@ -27,7 +27,7 @@ export function useAgencyResponseTime({
   startDate, 
   endDate, 
   agencyId, 
-  requestId 
+  request 
 }: UseAgencyResponseTimeParams = {}) {
   const defaultDates = getCurrentMonthDates();
   const finalStartDate = startDate || defaultDates.startDate;
@@ -40,9 +40,9 @@ export function useAgencyResponseTime({
     error,
     refetch: getResponseTimeData,
   } = useQuery({
-    queryKey: ['agencyResponseTime', finalStartDate, finalEndDate, agencyId, requestId],
+    queryKey: ['agencyResponseTime', finalStartDate, finalEndDate, agencyId, request],
     queryFn: async () => {
-      const response = await statistics.getAgencyResponseTime(finalStartDate, finalEndDate, agencyId, requestId);
+      const response = await statistics.getAgencyResponseTime(finalStartDate, finalEndDate, agencyId, request);
       return response.data;
     },
     staleTime: 1000 * 60 * 5,

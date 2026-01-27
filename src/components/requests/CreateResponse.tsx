@@ -2,7 +2,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import type { ICreateOffer } from "@/apis/offers";
@@ -365,6 +365,7 @@ export default function CreateResponse({
     form.setValue(
       `servicesIncluded.flights[${flightType === "departure" ? 0 : 1}]` as any,
       {
+        id: selectedFlight?.id,
         amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
@@ -385,8 +386,8 @@ export default function CreateResponse({
   const departureAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.startDate || form.getValues("startDate");
-    const endDate = request?.endDate || form.getValues("endDate");
+    const startDate = new Date(request?.startDate || form.getValues("startDate") || new Date()).toISOString().split('T')[0];
+    const endDate = new Date(request?.endDate || form.getValues("endDate") || new Date()).toISOString().split('T')[0];
 
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
@@ -440,7 +441,7 @@ export default function CreateResponse({
   const returnAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = request?.endDate || form.getValues("endDate");
+    const startDate = new Date(request?.endDate || form.getValues("endDate") || new Date()).toISOString().split('T')[0];
     const flight_route_type = sessionStorage.getItem('flight_route_type')
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
@@ -507,36 +508,48 @@ export default function CreateResponse({
   }, [request]);
 
   useEffect(() => {
-    if (isReady && request) {
-      const today = new Date();
-      const currentYear = today.getFullYear();
+    if (!isReady || !request?.month || !request?.durationInDays) return;
 
-      // افترض السنة الحالية مبدئيًا
-      let year = currentYear;
+    const today = new Date();
+    const todayStart = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
 
-      // تاريخ مبدئي من الشهر فقط
-      let startDate = new Date(year, request.month - 1, 1);
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth() + 1;
 
-      // لو التاريخ ده في الماضي → السنة الجاية
-      if (startDate < today) {
-        year = currentYear + 1;
-        startDate = new Date(year, request.month - 1, 1);
-      }
+    // 1) Determine year safely
+    let year: number;
 
-      // لو نفس الشهر والسنة الحالية، ابدأ من النهارده
-      const initialStartDate =
-        request.month === today.getMonth() + 1 && year === currentYear
-          ? today
-          : startDate;
-
-      const initialEndDate = new Date(initialStartDate);
-      initialEndDate.setDate(
-        initialStartDate.getDate() + request.durationInDays - 1
-      );
-
-      form.setValue("startDate", toUTCDate(initialStartDate));
-      form.setValue("endDate", toUTCDate(initialEndDate));
+    if (typeof request.year === "number") {
+      year = request.year;
+      console.log({ year })
+    } else {
+      // Infer only if year is truly missing
+      const firstOfMonth = new Date(currentYear, request.month - 1, 1);
+      year = firstOfMonth < todayStart ? currentYear + 1 : currentYear;
     }
+
+    // 2) Determine start date
+    let startDate: Date;
+
+    if (request.month === currentMonth && year === currentYear) {
+      // Same month & same year → start from today
+      startDate = todayStart;
+    } else {
+      // Otherwise → first day of that month/year
+      startDate = new Date(year, request.month - 1, 1);
+    }
+
+
+    // 3) End date by duration
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + request.durationInDays - 1);
+
+    form.setValue("startDate", toUTCDate(startDate));
+    form.setValue("endDate", toUTCDate(endDate));
   }, [isReady, request, form]);
 
   const selectedCategories = form.watch('category') || [];
@@ -554,26 +567,40 @@ export default function CreateResponse({
   });
 
   const JEDDAH_CITY = {
-    id: "675024a1e9d329e9ee301f27",
-    code: 'JED',
-    label: 'Jeddah',
-    countryCode: 'SA',
+    "id": "675024a1e9d329e9ee301f27",
+    "label": "Jeddah",
+    "labelAr": "جدة",
+    "code": "JED",
+    "isVisible": true,
+    "country": {
+      "id": "67502496e9d329e9ee2f3398",
+      "label": "saudi arabia",
+      "labelAr": "المملكة العربية السعودية",
+      "code": "SA"
+    }
   };
+  const TAIF_CITY = {
+    "id": "67bdf2a2e02fe7e84b3a3283",
+    "label": "Taif",
+    "labelAr": "الطائف",
+    "code": "TIF",
+    "isVisible": true,
+    "country": {
+      "id": "67502496e9d329e9ee2f3398",
+      "label": "saudi arabia",
+      "labelAr": "المملكة العربية السعودية",
+      "code": "SA"
+    }
+  }
 
-  useEffect(() => {
-    if (!isUmrahSelected) return;
-    if (!cities || cities?.to?.length === 0) return;
+  const umrahCities = useMemo(() => {
+    if (!isUmrahSelected) return []
 
-    const selectedToCity =
-      cities?.to?.find((c: ICity) => c.code === JEDDAH_CITY.code) ?? JEDDAH_CITY;
-
-    form.setValue('to', selectedToCity.id);
-    form.setValue('toCode', JEDDAH_CITY.code);
-
-    form.setValue('servicesIncluded.flights', []);
-    setSelectedDepartureFlight(null);
-    setSelectedReturnFlight(null);
-  }, [isUmrahSelected, cities]);
+    return [
+      JEDDAH_CITY,
+      TAIF_CITY,
+    ]
+  }, [isUmrahSelected]);
 
 
   const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
@@ -608,7 +635,7 @@ export default function CreateResponse({
       const trimmed = searchQuery.trim();
 
 
-      finalSearchQuery = `${trimmed} - ${cityName}`;
+      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
 
 
     } else {
@@ -616,7 +643,12 @@ export default function CreateResponse({
       finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      finalSearchQuery = 'kuwait'
+      if (searchQuery && searchQuery.trim().length > 0) {
+        const trimmed = searchQuery.trim();
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+      } else {
+        finalSearchQuery = 'kuwait kuwait'
+      }
     }
     console.log({ cityName, countryName, finalSearchQuery });
 
@@ -630,8 +662,8 @@ export default function CreateResponse({
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: formatDateToLocalISOString(new Date(startDate)),
-      departure_date: formatDateToLocalISOString(new Date(endDate)),
+      arrival_date: new Date(startDate).toISOString().split('T')[0] ?? "",
+      departure_date: new Date(endDate).toISOString().split('T')[0] ?? "",
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
 
@@ -695,21 +727,7 @@ export default function CreateResponse({
     }
   };
 
-  // const handleHotelSelection = (hotel: any) => {
-  //   if (!hotel) return;
 
-  //   // Store the hotel in component state
-  //   setSelectedHotel(hotel);
-
-  //   // Store the hotel ID in the form
-  //   form.setValue('servicesIncluded.hotel.data', hotel.id);
-
-  //   // Store complete room details if available
-  //   if (hotel.room) {
-  //     // Use type assertion to bypass TypeScript errors
-  //     (form.setValue as any)('servicesIncluded.hotel.room', hotel.room);
-  //   }
-  // };
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -733,6 +751,7 @@ export default function CreateResponse({
                 <div className="w-1/2">
                   {isReady && request && (
                     <CustomDatePicker
+                      selectedYear={request?.year}
                       selectedMonth={request?.month}
                       duration={request?.durationInDays}
                       onChange={(range) => {
@@ -830,8 +849,8 @@ export default function CreateResponse({
                         isLoading={isHotelSearchLoading}
                         handleSearch={handleSearchHotels}
                         locale={locale}
-                        startDate={form.watch("startDate") || request?.startDate}
-                        endDate={form.watch("endDate") || request?.endDate}
+                        startDate={request?.startDate || form.watch("startDate")}
+                        endDate={request?.endDate || form.watch("endDate")}
                         fromCity={request?.from?.label || ""}
                         toCity={request?.to?.label || ""}
                       />
@@ -1005,7 +1024,7 @@ export default function CreateResponse({
                     placeholder={t("components.table.fields.enterPrice")}
                     {...form.register("totalPrice")}
                     error={errors.totalPrice}
-                    className="rtl:font-['GOTHAM']"
+                    className="rtl:font-english-medium"
                   />
                 </div>
               </div>
@@ -1018,7 +1037,7 @@ export default function CreateResponse({
                     placeholder={t("components.table.fields.minutes")}
                     {...form.register("expireDuration")}
                     error={errors.expireDuration}
-                    className="rtl:font-['GOTHAM']"
+                    className="rtl:font-english-medium"
                     onChange={(e) => {
                       const value = e.target.value;
                       if (value === "") {

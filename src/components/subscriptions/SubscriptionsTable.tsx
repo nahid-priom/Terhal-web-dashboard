@@ -18,7 +18,7 @@ export default function SubscriptionsTable({ locale }: { locale: string }) {
   const apiSortBy = (sorting as SortingState)?.[0]?.id;
   const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
 
-  const { data: subscriptionData } = useSubscriptions({
+  const { data: subscriptionData, refetch } = useSubscriptions({
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -38,7 +38,7 @@ export default function SubscriptionsTable({ locale }: { locale: string }) {
     }
   };
 
-  const columns = useColumnSubscription(locale);
+  const columns = useColumnSubscription(locale, refetch);
 
   const handleSearch = ({ search }: { search: string }) => {
     setSearchParams((prev) => ({ ...prev, searchTerm: search }));

@@ -1,8 +1,10 @@
 "use client";
+
 import type { SortingState } from "@tanstack/react-table";
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useInvoices } from "@/components/hooks/payments/useInvoices";
+
+import { useDeletedInvoices, useInvoices } from "@/components/hooks/payments/useInvoices";
 import { useExportInvoices } from "@/components/hooks/payments/useExportInvoices";
 import AgencyFilters from "@/components/payments/agencyFilter";
 import StatusFilters from "@/components/payments/statusFilter";
@@ -12,33 +14,112 @@ import BaseTable from "../panel/BaseTable";
 import useColumnBooking from "../hooks/payments/useColumnBooking";
 import useSocketStore from "@/store/useSocketStore";
 
+type ViewMode = "active" | "deleted";
+
 export default function BookingsTable({ locale }: { locale: string }) {
   const t = useTranslations("translations");
+
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [viewMode, setViewMode] = useState<ViewMode>("active");
+  const [role, setRole] = useState<string>("agency");
+
   const [searchParams, setSearchParams] = useState({
     searchTerm: "",
     status: "",
     agencyId: "",
+    agencyName: "",
   });
 
-  const [sorting, setSorting] = useState<SortingState>([]);
+  // sorting → API format
+  const apiSortBy = sorting?.[0]?.id;
+  const apiSortOrder = (sorting?.[0]?.desc ? "DESC" : "ASC") as "DESC" | "ASC";
 
-
-  // Convert sorting to API format (asc/desc → ASC/DESC)
-  const apiSortBy = (sorting as SortingState)?.[0]?.id;
-  const apiSortOrder = (sorting as SortingState)?.[0]?.desc ? "DESC" : "ASC";
-
-  const { data: invoicesData, refetch } = useInvoices({
+  const queryParams = {
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
     status: searchParams.status,
     agencyId: searchParams.agencyId,
+    agencyName: searchParams.agencyName,
     sortBy: apiSortBy,
     order: apiSortOrder,
-  });
+  };
+
+  const invoicesQuery =
+    viewMode === "deleted"
+      ? useDeletedInvoices(queryParams)
+      : useInvoices(queryParams);
+
+  const { data: invoicesData, refetch, isLoading } = invoicesQuery;
 
   const exportMutation = useExportInvoices();
+  const columns = useColumnBooking(locale);
+
+  const {
+    addBookingStatusChangeApproved,
+    removeBookingStatusChangeApproved,
+  } = useSocketStore();
+
+  // socket refetch
+  useEffect(() => {
+    addBookingStatusChangeApproved(refetch);
+    return () => removeBookingStatusChangeApproved(refetch);
+  }, [refetch, addBookingStatusChangeApproved, removeBookingStatusChangeApproved]);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("role");
+    setRole(storedRole || "agency");
+  }, []);
+
+  /* =========================
+     Handlers
+  ========================= */
+
+  const resetFilters = () => {
+    setSearchParams({
+      searchTerm: "",
+      status: "",
+      agencyId: "",
+      agencyName: "",
+    });
+    setPagination({ page: 1, take: 10 });
+  };
+
+  const switchToDeleted = () => {
+    setViewMode("deleted");
+    resetFilters();
+  };
+
+  const switchToActive = () => {
+    setViewMode("active");
+    resetFilters();
+  };
+
+  const handleStatusChange = (status: string) => {
+    if (viewMode === "deleted") return;
+    setSearchParams((prev) => ({ ...prev, status }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleAgencyChange = (agencyName: string) => {
+    setSearchParams((prev) => ({ ...prev, agencyName }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleSearch = ({ search }: { search: string }) => {
+    setSearchParams((prev) => ({ ...prev, searchTerm: search }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleSortingChange = (
+    updater: SortingState | ((old: SortingState) => SortingState)
+  ) => {
+    setSorting((prev) =>
+      typeof updater === "function" ? updater(prev) : updater
+    );
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
 
   const handleExport = () => {
     exportMutation.mutate({
@@ -49,22 +130,6 @@ export default function BookingsTable({ locale }: { locale: string }) {
       order: apiSortOrder,
     });
   };
-  const {
-    addBookingStatusChangeApproved,
-    removeBookingStatusChangeApproved,
-  } = useSocketStore();
-
-
-  // refetch all bookings after booking approval
-  useEffect(() => {
-    addBookingStatusChangeApproved(refetch);
-
-    return () => {
-      removeBookingStatusChangeApproved(refetch);
-    };
-  }, [refetch, addBookingStatusChangeApproved, removeBookingStatusChangeApproved]);
-
-
 
   const handleNextPage = () => {
     if (invoicesData?.meta?.hasNextPage) {
@@ -78,41 +143,12 @@ export default function BookingsTable({ locale }: { locale: string }) {
     }
   };
 
-  const columns = useColumnBooking(locale);
-  const [role, setRole] = useState<string | null>(null);
+  /* =========================
+     Render
+  ========================= */
 
-  useEffect(() => {
-    const storedRole = localStorage.getItem("role");
-    setRole(storedRole || "agency");
-  }, []);
-
-  const handleSearch = ({ search }: { search: string }) => {
-    setSearchParams((prev) => ({ ...prev, searchTerm: search }));
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
-  const handleSortingChange = (
-    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
-  ) => {
-    setSorting((prevSorting) =>
-      typeof updaterOrValue === "function"
-        ? updaterOrValue(prevSorting)
-        : updaterOrValue
-    );
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
-
-  const handleStatusChange = (status: string) => {
-    setSearchParams((prev) => ({ ...prev, status }));
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
-
-  const handleAgencyChange = (agencyId: string) => {
-    setSearchParams((prev) => ({ ...prev, agencyId }));
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
   return (
     <div className="px-6 py-9">
-
       <BaseTable
         columns={columns}
         pageName="bookings"
@@ -131,17 +167,26 @@ export default function BookingsTable({ locale }: { locale: string }) {
         }
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        SearchAction={({ search }) =>
-          handleSearch({
-            search,
-          })
-        }
+        SearchAction={({ search }) => handleSearch({ search })}
+        loading={isLoading}
         FiltersComponent={
-          invoicesData?.data?.length ? <div className="flex gap-3">
-            <StatusFilters onChange={handleStatusChange} selectedStatus={searchParams.status} />
+          <div className="flex gap-3">
+            <StatusFilters
+              selectedStatus={searchParams.status}
+              onChange={(status) => {
+                setViewMode("active");
+                handleStatusChange(status);
+              }}
+              role={role ?? undefined}
+              onDeletedClick={switchToDeleted}
+              onBackToActive={switchToActive}
+              isDeletedView={viewMode === "deleted"}
+            />
+
             {(role === "admin" || role === "accountant") && (
               <AgencyFilters onChange={handleAgencyChange} />
             )}
+
             <Button
               onClick={handleExport}
               disabled={exportMutation.isPending}
@@ -149,7 +194,7 @@ export default function BookingsTable({ locale }: { locale: string }) {
             >
               {t("common.buttons.export_to_excel")}
             </Button>
-          </div> : ("")
+          </div>
         }
       />
     </div>

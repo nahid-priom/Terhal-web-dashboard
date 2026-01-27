@@ -306,7 +306,7 @@ export default function EditEmployeeForm({ employeeId, locale }: EditEmployeeFor
                             placeholder={t('components.table.fields.phoneNumber')}
                             defaultCountry="KW"
                             showAllCountries={true}
-                            className="rtl:font-['GOTHAM']"
+                            className="rtl:font-english-medium"
                             errorMessage={fieldErrors.phone}
                         />
                         {/* {!isPhoneValid && (

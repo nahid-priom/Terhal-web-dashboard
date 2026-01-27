@@ -1,6 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useInvoice } from "@/components/hooks/payments/useInvoice";
 import { useTransactions } from "@/components/hooks/payments/useTransactions";
 import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
@@ -13,6 +13,7 @@ import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useE
 import ExportMenu from "./ExportMenu";
 import OfferInfoCard from "../offers/OfferInfoCard";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
+import { getUserRole } from "@/utils/Helpers";
 
 enum PaymentStatus {
   PENDING = "PENDING",
@@ -80,6 +81,12 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
       .replace(/^_+|_+$/g, "")
       .toUpperCase();
   };
+  const [userRole, setUserRole] = useState<string>('');
+
+  useEffect(() => {
+    const role = getUserRole();
+    setUserRole(role ?? 'agency')
+  }, [])
 
   const paymentMethodKey =
     invoice?.upaymentsPaymentMethod != null
@@ -90,6 +97,8 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
   const isCreditCardRail = walletRailKey === "CREDIT_CARD";
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
   const appFee = (invoice?.finalAmount || 0) - (invoice?.amount || 0);
+
+  const { bg, text, border } = getStatusStyles(invoice?.status);
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
@@ -233,7 +242,19 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
             /> : null}
           </div>
         </section>
-
+        {/* agency info */}
+        {
+          (invoice?.agency && userRole == 'admin') ? (
+            <div className="my-3">
+              <>
+                <InfoField
+                  label={t("components.table.fields.agency")}
+                  value={invoice?.agency?.agencyName}
+                />
+              </>
+            </div>
+          ) : null
+        }
         {/* Offer Info */}
         <section className="mb-6 space-y-4">
           <p className="text-base font-medium">
@@ -255,9 +276,6 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
               />
             </div>
           </div>
-          {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
-                   {t("components.table.fields.offer_detail")}
-                 </button> */}
         </section>
 
         {/* Transactions */}
@@ -268,7 +286,7 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
           <hr className="bg-[#F2F4F7]" />
 
           <div className="w-full lg:w-1/2">
-            {transactions && transactions.length > 0 ? (
+            {invoice?.gatewayInvoiceId ? (
               <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
                 <table className="w-full border-collapse text-left rtl:text-right">
                   <thead>
@@ -282,40 +300,43 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
                       <th className="border-b px-4 py-3">
                         {t("components.table.fields.status")}
                       </th>
+                      <th className="border-b px-4 py-3">
+
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {transactions.map((item) => {
-                      const { bg, text, border } = getStatusStyles(item?.status);
-                      return (
-                        <tr
-                          key={item?.id}
-                          className="border-b last:border-none hover:bg-gray-50"
-                        >
-                          <td className="px-4 py-3">
-                            {item?.gatewayTransactionId}
-                          </td>
-                          <td className="px-4 py-3">
-                            {item?.invoice?.finalAmount}
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}
-                            >
-                              {item?.status &&
-                                t(
-                                  `common.statuses.${item.status.toLowerCase() as
-                                  | "pending"
-                                  | "paid"
-                                  | "cancelled"
-                                  | "refunded"
-                                  | "expired"}`
-                                )}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                    {invoice?.status && (
+                      <tr
+
+                        className="border-b last:border-none hover:bg-gray-50"
+                      >
+                        <td className="px-4 py-3">
+                          {invoice?.gatewayInvoiceId ?? "_"}
+                        </td>
+                        <td className="px-4 py-3">
+                          {invoice?.finalAmount}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block rounded-lg border px-3 py-1 text-sm font-medium ${bg} ${text} ${border}`}
+                          >
+                            {invoice?.status &&
+                              t(
+                                `common.statuses.${invoice.status.toLowerCase() as
+                                | "pending"
+                                | "paid"
+                                | "cancelled"
+                                | "refunded"
+                                | "expired"}`
+                              )}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-primary-400" role="button" onClick={handleExportToPdf}>
+                          Invoice-{invoice?.invoiceId}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

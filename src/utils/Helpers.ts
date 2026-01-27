@@ -1,6 +1,7 @@
 import useAuthStore from '@/store/authStore';
 import { AppConfig } from './AppConfig';
 import { dateFormatter } from './date';
+import * as Sentry from "@sentry/nextjs";
 
 export const getBaseUrl = () => {
   if (process.env.NEXT_PUBLIC_APP_URL) {
@@ -69,7 +70,8 @@ export function toLocalDatetime(value?: string | Date | null) {
 export function shortenId(id: string, startingIndex: number = 19) {
   return id.slice(startingIndex).toUpperCase()
 }
-
+// arabic regex
+export const arabicRegex = new RegExp(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\s]/g)
 export function minsToHoursMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -198,3 +200,28 @@ export const normalizeRequestOfferForCompare = (data: any) => ({
     },
   },
 });
+
+
+export function setSentryUser(user: {
+  id: string;
+  email?: string;
+  role?: string;
+}) {
+  Sentry.setUser({
+    id: user.id,
+    email: user.email,
+  });
+
+  Sentry.setContext("user_data", {
+    role: user.role,
+  });
+}
+export const getUserRole = () =>{
+  const role = localStorage.getItem('role');
+  return role;
+}
+
+export function extractNumber(value: string) {
+  const match = value.match(/\d+/);
+  return match ? Number(match[0]) : "";
+}

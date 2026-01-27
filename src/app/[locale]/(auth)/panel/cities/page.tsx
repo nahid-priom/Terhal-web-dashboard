@@ -5,6 +5,7 @@ import React, { use } from "react";
 import CitiesTable from "@/components/cities/CitiesTable";
 import { Header } from "@/components/common/header";
 import { Plus } from "@/components/icons";
+import ToggleCitiesVisibility from "@/components/settings/ToggleCitiesVisiblity";
 
 interface CitiesListPageProps {
     params: Promise<{ locale: string }>;
@@ -26,6 +27,7 @@ export default function CitiesListPage(props: CitiesListPageProps) {
             />
 
             <div className="w-full">
+                {/* <ToggleCitiesVisibility locale={locale} /> */}
                 <CitiesTable locale={locale} />
             </div>
         </>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface AgencyStatusProps {
     defaultOnline?: boolean;
@@ -7,18 +7,25 @@ interface AgencyStatusProps {
 }
 
 export default function AgencyStatus({
-    defaultOnline = true,
+    defaultOnline,
     onChange,
     className = "",
 }: AgencyStatusProps) {
     const [isOnline, setIsOnline] = useState(defaultOnline);
+
+
+    //  Sync internal state when prop changes
+    useEffect(() => {
+        if (typeof defaultOnline === "boolean") {
+            setIsOnline(defaultOnline);
+        }
+    }, [defaultOnline]);
 
     const toggleStatus = () => {
         const newStatus = !isOnline;
         setIsOnline(newStatus);
         onChange?.(newStatus);
     };
-
     return (
         <div className={`my-2 flex items-center justify-between w-full max-w-[150px] gap-2 ${className}`}>
             <span

@@ -110,6 +110,8 @@ export interface IOfferDetail {
     infant: number;
   };
   note?:string,
+  notes?:string,
+  notesAr?:string,
   from: {
     id: string;
     label: string;
@@ -222,6 +224,9 @@ export default class Offers {
 
   async update(id: string, payload: Partial<ICreateOffer>) {
     return this.axiosInstance.put<ICreateOfferResp>(`/offers/${id}`, payload);
+  }
+  async updateStatus(id: string, payload: Partial<ICreateOffer>) {
+    return this.axiosInstance.patch<ICreateOfferResp>(`/offers/${id}/status`, payload);
   }
 
   async updateFlag(id: string, payload: any) {

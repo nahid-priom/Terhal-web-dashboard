@@ -29,7 +29,9 @@
         "select_date": "اختر التاريخ",
         "search": "بحث",
         "search_with_name_id": "ابحث بالمعرّف أو بالاسم",
-       
+        "search_with_id":"ابحث بالمعرّف",
+        "search_with_name_agency": "ابحث باسم العرض او الوكالة",
+        "search_with_offer_name": "ابحث باسم العرض",
         "kd": "دينار كويتي",
         "active": "نشط",
         "deactive": "غير نشط",
@@ -85,7 +87,7 @@
         "expired": "منتهي الصلاحية"
       },
       "message": {
-        "file_size_exceeds": "حجم الملف يتجاوز 1 ميجابايت. يرجى تحميل ملف أصغر.",
+        "file_size_exceeds": "حجم الملف يتجاوز 5 ميجابايت. يرجى تحميل ملف أصغر.",
         "formats": "الأشكال: PNG, JPG, JPEG • الحد الأقصى للحجم: 2MB",
         "delete_title": "هل أنت متأكد من حذف هذا العنصر؟",
         "delete_des": "إذا قمت بحذف هذا العنصر، فلن تتمكن من استعادته.",
@@ -94,6 +96,7 @@
         "offer_created": "تم إنشاء العرض, و بانتظار المدير ليتم تأكيده",
         "item_created": "تم إنشاء العنصر",
         "item_updated": "تم تحديث العنصر.",
+        "update_failed": "فشل التحديث",
         "item_removed": "تمت إزالة العنصر.",
         "file_uploaded": "تم رفع الملف.",
         "no_requests_yet": "لا توجد طلبات حتى الآن.",
@@ -109,6 +112,8 @@
         "bookingStatusChangeApproved": "طلب تغيير حالة الحجز معتمد",
         "newNotification": "إشعار جديد",
         "newInvoice": "فاتورة جديدة من عميل",
+        "newOfferPayment": "طلب دفع جديد لعرض",
+        "newRequestPayment": "طلب دفع جديد لطلب",
         "soldOut": "تم البيع"
       },
       "pagination": {
@@ -125,6 +130,8 @@
         "employee_label": "الموظف",
         "request_label": "الطلبات",
         "settings_label": "الإعدادات",
+        "profile_label": "الحساب التعريفي",
+        "admin_profile": "حساب المدير",
         "invoice_label": "فاتورة",
         "subscription_label": "الاشتراكات",
         "chats_label": "المحادثات",
@@ -156,6 +163,7 @@
         "refunded": "مسترد",
         "expired": "منتهي الصلاحية",
         "active": "نشط",
+        "deleted": "محذوف",
         "inactive": "غير نشط"
       },
       "paymentMethods": {
@@ -248,7 +256,9 @@
           "add_description": "أضف وصفًا قصيرًا لهذه التذكرة",
           "existing_attachments": "المرفقات الموجودة",
           "file_id": "رقم الملف",
-          "add_tickets": "إضافة التذاكر"
+          "add_tickets": "إضافة المرفقات",
+          "sent_whatsapp":"تم الارسال عن طريق الواتساب",
+          "sent_email":"تم الارسال عن طريق الايميل"
         }
       },
       "subscription": {
@@ -332,10 +342,19 @@
       },
       "table": {
         "fields": {
+          "contact_name": "اسم جهة الاتصال",
+          "contact_phone": "رقم الهاتف الخاص بجهة الاتصال",
+          "contact_email": "البريد الإلكتروني لجهة الاتصال",
+          "social_media":"وسائل التواصل الاجتماعي",
+           "contacts":"جهات الاتصال",
+          "instagram": "إنستجرام",
+          "meta": "ميتا",
+          "snapchat": "سناب شات",
+          "tiktok": "تيك توك",
           "expired_date": "تاريخ الانتهاء",
           "iban_required": "مطلوب إدخال رقم الآيبان",
           "no_spaces_allowed": "غير مسموح بوجود مسافات",
-        "appFee": "رسوم التطبيق",
+          "appFee": "رسوم التطبيق",
            "companyAddress": "عنوان الشركة",
           "companyCity": "مدينة الشركة",
           "companyStreet": "شارع الشركة",
@@ -432,6 +451,9 @@
           "agency_code_label": "كود الوكالة",
           "agency_information": "معلومات الوكالة",
           "email": "البريد الإلكتروني",
+          "extra_email": "بريدإلكتروني اضافي",
+          "last_name": "اللقب",
+          "first_name": "الاسم",
           "whatsapp_number": "رقم الواتساب",
           "description": "الوصف",
           "password_label": "كلمة المرور",
@@ -612,6 +634,7 @@
           "show_all": "عرض جميع",
           "try_again": "حاول مرة أخرى",
           "note_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض",
+          "note_ar_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض بالغة العربية",
           "loading": "جارٍ التحميل",
           "error_loading_rooms": "خطأ في تحميل الغرف",
           "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",
@@ -639,7 +662,10 @@
           "sleep_quality": "النوم",
           "service": "الخدمة",
           "name_ar": "الاسم باللغة العربية",
+          "country_ar": "اسم الدولة باللغة العربية",
           "name_en": "الاسم باللغة الانجليزية",
+          "invisible": "غير مرئي",
+          "visible": "مرئي",
           "banners": "البانرات",
           "no_content": "لا يوجد محتوي",
           "url": "الرابط",
@@ -731,6 +757,7 @@
           "flight_number": "رقم الرحلة",
           "flight_class": "درجة الرحلة",
           "flight_duration": "مدة الرحلة",
+          "total_flight_duration":  "مدة الرحلة كاملة",
           "departure_city": "مدينة المغادرة",
           "arrival_city": "مدينة الوصول",
           "departure_time": "وقت المغادرة",
@@ -763,7 +790,9 @@
           "new_request": "طلب جديد",
           "new_message": "رسالة جديدة",
             "offer_approved": "تمت الموافقة على العرض",
-          "booking_status_change_approved": "تم تغيير حالة الحجز"
+          "booking_status_change_approved": "تم تغيير حالة الحجز",
+          "booking_status_change_request": "طلب تغيير حالة الحجز",
+          "new_agency_offer":" عرض وكالة جديد"
         }
       },
       "form": {
@@ -813,6 +842,7 @@
       "success":"تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة."
     },
     "validationMessages": {
+      "invalidUrl":"الرابط غير صحيح",
     "iban_required":"مطلوب إدخال رقم الآيبان",
     "no_spaces_allowed":"لا يُسمح بوجود مسافات",
     "invalidVerificationStatus": "حالة التحقق غير صالحة",
@@ -980,6 +1010,7 @@
       "joinAsAgency": "انضم إلى ترحال كوكالة",
       "privacyPolicy": "سياسة الخصوصية",
       "termsOfUse": "الشروط والأحكام",
+      "iAgrreeToThe": "أوافق على",
       "languages": "اللغات",
       "appStore": "متجر التطبيقات",
       "googlePlay": "متجر جوجل بلاي",

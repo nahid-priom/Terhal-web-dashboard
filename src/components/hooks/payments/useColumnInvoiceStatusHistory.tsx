@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { HistoryItem } from "./useInvoiceStatusHistory";
 import { StatusBadge } from "@/app/[locale]/(auth)/panel/status-history/StatusBadge";
+import { format } from "date-fns";
 
 
 export default function useColumnInvoiceStatusHistory(
@@ -17,21 +18,36 @@ export default function useColumnInvoiceStatusHistory(
         {
             accessorKey: "agency.agencyName",
             header: "Agency",
-            cell: ({ row }) => row.original.agency.agencyName,
+            cell: ({ row }) => row.original?.agency?.agencyName ?? "_",
         },
         {
             id: "change",
             header: "Change",
             cell: ({ row }) => {
                 const item = row.original;
-                return (
-                    <>
-                        {item.currentStatus} →{" "}
-                        <span className="text-primary-400 font-medium">
-                            {item.requestedStatus}
+
+                // Invoice deleted
+                if (item.invoice?.isDeleted) {
+                    return (
+                        <span className="text-primary-400 font-medium uppercase">
+                            Booking Deleted
                         </span>
-                    </>
-                );
+                    );
+                }
+
+                // Status change
+                if (item?.currentStatus && item?.requestedStatus) {
+                    return (
+                        <>
+                            {item?.currentStatus} →{" "}
+                            <span className="text-primary-400 font-medium">
+                                {item?.requestedStatus}
+                            </span>
+                        </>
+                    );
+                }
+
+                return "—";
             },
         },
         {
@@ -49,7 +65,7 @@ export default function useColumnInvoiceStatusHistory(
         {
             accessorKey: "status",
             header: "Status",
-            cell: ({ row }) => <StatusBadge status={row.original.status} />,
+            cell: ({ row }) => <StatusBadge status={row.original.status ?? row.original?.invoice?.status} />,
         },
         {
             id: "reviewedBy",
@@ -57,9 +73,19 @@ export default function useColumnInvoiceStatusHistory(
             cell: ({ row }) => {
                 const { approvedBy, rejectedBy } = row.original;
                 if (approvedBy)
-                    return `${approvedBy.firstName} ${approvedBy.lastName}`;
+                    return `${approvedBy?.firstName} ${approvedBy?.lastName}`;
                 if (rejectedBy)
-                    return `${rejectedBy.firstName} ${rejectedBy.lastName}`;
+                    return `${rejectedBy?.firstName} ${rejectedBy?.lastName}`;
+                return "—";
+            },
+        },
+        {
+            id: "deletedBy",
+            header: "Deleted By",
+            cell: ({ row }) => {
+                const { invoice } = row.original;
+                if (invoice?.isDeleted && invoice?.deletedBy)
+                    return `${invoice?.deletedBy?.firstName} ${invoice?.deletedBy?.lastName}`;
                 return "—";
             },
         },
@@ -67,7 +93,7 @@ export default function useColumnInvoiceStatusHistory(
             accessorKey: "createdAt",
             header: "Date",
             cell: ({ row }) =>
-                new Date(row.original.createdAt).toLocaleString(),
+                format(new Date(row.original.createdAt), "dd/MM/yyyy hh:mm a"),
         },
     ];
 }

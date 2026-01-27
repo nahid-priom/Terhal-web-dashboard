@@ -43,7 +43,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                 toast({ variant: 'error', description: t('auth.signIn.email_required') });
                 return
             };
-            forgotPasswordSubmit(forgotEmail);
+            forgotPasswordSubmit(forgotEmail.trim());
             if (!errorForgot && !forgotLoading) {
                 setOpenForgotDialog(false);
                 setOpenResetDialog(true);
@@ -60,9 +60,9 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                 return
             };
             resetPasswordSubmit({
-                email: forgotEmail,
-                otp,
-                newPassword,
+                email: forgotEmail.trim(),
+                otp: otp.trim(),
+                newPassword: newPassword.trim(),
             });
             if (!errorReset) {
                 setOpenResetDialog(false);
@@ -83,8 +83,8 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
         useAuthStore.getState().setPhoneNumber("");
     }, [])
     const onSubmit = async (data: any) => {
-        const agencyCode = `AGN-${data.agencyCode}`;
-        await agencyLoginSubmit(data, params.locale);
+        const payload = { agencyCode: data?.agencyCode.trim(), username: data?.username?.trim(), password: data?.password?.trim() }
+        await agencyLoginSubmit(payload, params.locale);
     };
     const pathname = usePathname();
     const getLocaleHref = (targetLocale: string) => {
@@ -140,7 +140,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         <Input
                             {...register("agencyCode")}
                             error={errors.agencyCode}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder={t("auth.signIn.agency_code_label")}
                         />
                     </div>
@@ -151,7 +151,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                         <Input
                             {...register("username")}
                             error={errors.username}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder="Enter your username"
                         />
                     </div>
@@ -163,7 +163,7 @@ export default function AgencyLoginForm({ params }: { params: { locale: string }
                             {...register("password")}
                             type={showPassword ? "text" : "password"}
                             error={errors.password}
-                            className="w-full rtl:font-['GOTHAM']"
+                            className="w-full rtl:font-english-medium"
                             placeholder="••••••••"
                         />
                         <span

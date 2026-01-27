@@ -50,7 +50,7 @@ export default function RangeDatePicker({
   return (
     <div className="relative w-full  lg:w-fit">
       <button
-        className="h-14 w-full rounded-xl border p-3 text-left"
+        className="h-14 w-full rounded-xl border p-3 text-left text-sm"
         onClick={() => setOpen(!open)}
       >
         {isDateRangeSet && range.startDate && range.endDate

@@ -1,12 +1,13 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import ReactStars from 'react-stars';
-import { Hotel, Search, Star, X } from 'lucide-react';
+import { ChevronDown, Hotel, Search, Star, X } from 'lucide-react';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { Input } from '@/components/common/input';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { format } from 'date-fns';
 
 /**
  * HotelDrawer Component
@@ -84,6 +85,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [ratingOpen, setRatingOpen] = useState(false);
 
     const dropdownOptions = [5, 4, 3, 2, 1];
+    const lastSearchCallRef = useRef<string>('');
+
+    const safeHandleSearch = (query?: string, page?: number, rating?: number) => {
+        if (!handleSearch) return;
+
+        const key = JSON.stringify({
+            q: query ?? '',
+            p: page ?? 1,
+            r: rating ?? null,
+        });
+
+        // Prevent calling the same search twice in a row
+        if (lastSearchCallRef.current === key) return;
+
+        lastSearchCallRef.current = key;
+        handleSearch(query, page, rating);
+    };
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
@@ -93,7 +111,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setPage(1);
         if (handleSearch) {
 
-            handleSearch(searchQuery.trim(), 1, rating || undefined);
+            safeHandleSearch(searchQuery.trim(), 1, rating || undefined);
         }
 
     };
@@ -200,27 +218,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         // Update the ref to track drawer state changes
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
-    //when clear search term reset hotels results
-    useEffect(() => {
-        if (!searchQuery) {
 
-
-            setPage(1);
-            setHighestLoadedPage(1);
-            setAllHotels([]);
-            setHasSearched(false);
-            setSearchQuery('');
-            setExpandedFacilities({});
-
-            // Reset all refs
-            currentSearchQueryRef.current = '';
-            isBackNavigationRef.current = false;
-            hasInitialDataRef.current = false;
-            didInitialRender.current = false;
-            lastPageBeforeRoomListRef.current = 1;
-            handleSearch && handleSearch("", 1, selectedStarRating)
-        }
-    }, [searchQuery])
     // Update allHotels when new hotels are received after search or load more
     useEffect(() => {
         if (hotels?.length === 0) {
@@ -300,7 +298,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
             // Explicitly set hasSearched when user clicks Search
             setHasSearched(true);
-            handleSearch(finalSearchQuery, 1, selectedStarRating);
+            safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
         }
     };
 
@@ -331,7 +329,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
             // Explicitly set hasSearched when user clicks Show Hotels
             setHasSearched(true);
-            handleSearch(finalSearchQuery, 1);
+            safeHandleSearch(finalSearchQuery, 1)
         } else {
             // Just mark as searched without making API call
             setHasSearched(true);
@@ -366,7 +364,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             };
 
             // Call handleSearch and restore scroll position after new hotels are loaded
-            handleSearch(finalSearchQuery, nextPage, selectedStarRating);
+            safeHandleSearch(finalSearchQuery, nextPage, selectedStarRating);
 
             // Since handleSearch is void, we'll use a small delay to ensure DOM has updated
             setTimeout(restoreScroll, 100);
@@ -413,8 +411,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     //when clear search term reset hotels results
     useEffect(() => {
         if (!searchQuery) {
-
-
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -427,7 +423,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             hasInitialDataRef.current = false;
             didInitialRender.current = false;
             lastPageBeforeRoomListRef.current = 1;
-            handleSearch && handleSearch("", 1, selectedStarRating)
+            safeHandleSearch("", 1, selectedStarRating);
         }
     }, [searchQuery])
 
@@ -484,6 +480,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             {/* Drawer Content */}
             <div
                 className={`fixed top-4 rounded-lg ${position === 'left' ? 'left-2' : 'right-2'} w-[97%] overflow-auto bg-white shadow-lg lg:h-[95%] lg:w-[50%] xl:w-2/5`}
+                onWheel={() => {
+                    setSearchModeOpen(false)
+                }}
             >
                 <div className="flex h-full flex-col justify-start gap-2 overflow-auto pl-5">
                     <div className={`${showSearchInput ? 'h-[90vh]' : "h-[75vh] lg:h-[100vh] 2xl:h-[95vh]"} overflow-scroll p-4`}>
@@ -522,9 +521,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div className="font-normal text-md text-gray-700">
                                         {startDate ? (
                                             startDate instanceof Date && !isNaN(startDate.getTime())
-                                                ? startDate.toLocaleDateString()
+                                                ? new Date(startDate).toISOString().split('T')[0]
+
                                                 : typeof startDate === 'string'
-                                                    ? new Date(startDate).toLocaleDateString()
+                                                    ? new Date(startDate).toISOString().split('T')[0]
                                                     : 'Select date'
                                         ) : 'Select date'}
                                     </div>
@@ -534,9 +534,10 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     <div className="font-normal text-md text-gray-700">
                                         {endDate ? (
                                             endDate instanceof Date && !isNaN(endDate.getTime())
-                                                ? endDate.toLocaleDateString()
+                                                ? new Date(endDate).toISOString().split('T')[0]
                                                 : typeof endDate === 'string'
-                                                    ? new Date(endDate).toLocaleDateString()
+                                                    ? new Date(endDate).toISOString().split('T')[0]
+
                                                     : 'Select date'
                                         ) : 'Select date'}
                                     </div>
@@ -562,6 +563,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                                             setSearchModeOpen(prev => !prev)
                                         }}
+                                        onBlur={() => {
+                                            setSearchModeOpen(false)
+                                        }}
                                     >
                                         <span className="text-gray-700 text-sm">
                                             {searchMode === "name"
@@ -570,11 +574,17 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                     ? t("components.table.fields.search_by_rating")
                                                     : t("components.table.fields.search")}
                                         </span>
-                                        <span className="text-gray-500 text-xs">▼</span>
+                                        <span className="text-gray-500 text-xs">
+                                            <ChevronDown />
+                                        </span>
                                     </div>
 
                                     {searchModeOpen && (
-                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-20">
+                                        <div className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-50"
+                                            onBlur={() => {
+                                                setSearchModeOpen(false)
+                                            }}
+                                        >
                                             <div
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
@@ -591,9 +601,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
                                                     setSearchMode("rating");
-                                                    setSearchModeOpen(false);
-
-
+                                                    setSearchModeOpen(false)
                                                     setShowRatingInput(true);
                                                 }}
                                             >
@@ -606,7 +614,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                             {/* ===================== SEARCH BY RATING ===================== */}
                             {showRatingInput && (
-                                <div className="mb-3 relative">
+                                <div className="relative mb-2">
 
                                     {/* Close button */}
                                     <button
@@ -616,9 +624,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setHasSearched(false);
                                             setSearchMode(null);
                                             setAllHotels([]);
-                                            handleSearch && handleSearch("", 1, undefined);
+                                            safeHandleSearch("", 1, selectedStarRating);
                                         }}
-                                        className="absolute -top-1 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                                        className="absolute top-8 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>
@@ -628,13 +636,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </label>
 
                                     <div
-                                        className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between"
+                                        className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between w-[93%]"
                                         onClick={() => setRatingOpen(prev => !prev)}
                                     >
                                         <span className="text-gray-700 text-sm">
                                             {selectedStarRating ? `${selectedStarRating} ${t("components.table.fields.stars")}` : t("components.table.fields.star_rating")}
                                         </span>
-                                        <span className="text-gray-500 text-xs">▼</span>
+                                        <span className="text-gray-500 text-xs">
+                                            <ChevronDown />
+                                        </span>
                                     </div>
 
                                     {ratingOpen && (
@@ -685,16 +695,17 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             setHasSearched(false);
                                             setAllHotels([]);
                                             setSearchMode(null);
-                                            handleSearch && handleSearch("", 1, undefined);
+                                            safeHandleSearch("", 1, selectedStarRating);
                                         }}
-                                        className="absolute -top-7 rtl:left-2 ltr:-right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                                        className="absolute top-2 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color='white' fill='#5F9AA5' />
                                     </button>
 
-                                    <div className="relative mt-8">
+                                    <div className="relative mt-1">
                                         <Input
                                             type="text"
+                                            containerClassName={'w-[93%]'}
                                             placeholder={t("components.table.fields.search_hotels")}
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -708,7 +719,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         />
                                         <button
                                             type="button"
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                            className="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                                             onClick={() => handleSearchSubmit()}
                                         >
                                             <Search size={18} />

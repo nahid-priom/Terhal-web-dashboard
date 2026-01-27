@@ -96,7 +96,7 @@ export default function Page() {
     // --------------------
     // Update helpers (shared)
     // --------------------
-    // ✅ FIX: update ONLY the currently selected language (contentKey)
+    //  FIX: update ONLY the currently selected language (contentKey)
     const updateSectionField = (
         sectionIndex: number,
         field: 'heading' | 'content',
@@ -124,7 +124,7 @@ export default function Page() {
         }
     };
 
-    // ✅ FIX: update ONLY the currently selected language (contentKey)
+    //  FIX: update ONLY the currently selected language (contentKey)
     const updateSubsectionField = (
         sectionIndex: number,
         subIndex: number,

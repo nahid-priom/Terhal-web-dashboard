@@ -8,6 +8,7 @@ export type InputProps = {
   IconClassName?: string;
   error?: any;
   locale?: string;
+  containerClassName?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -19,7 +20,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       IconClick,
       IconClassName = 'flex items-center justify-center h-full top-0 bottom-0',
       error,
-      locale,
+      locale, containerClassName,
       ...props
     },
     ref,
@@ -28,7 +29,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <>
         <div
           className={cn(
-            'rounded-[12px] group h-10 border border-input bg-transparent text-sm ring-offset-background relative w-full',
+            'rounded-[12px] group h-10 border border-input bg-transparent text-sm ring-offset-background relative w-full', containerClassName,
             error && 'border border-red-500',
           )}
         >
@@ -48,10 +49,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           >
             {Icon && <Icon />}
           </div>
-        </div>
+        </div >
         {error && (
           <p className="text-start text-xs text-red-500">{error.message}</p>
-        )}
+        )
+        }
       </>
     );
   },

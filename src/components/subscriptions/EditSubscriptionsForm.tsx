@@ -14,11 +14,16 @@ import CreateSubscriptionSchema from "@/validations/CreateSubscriptionSchema";
 import { Button } from "../common/button";
 import { useUpdateCurrentSubscription } from "../hooks/subscriptions/useUpdateCurrentSubscription";
 import { useSubscription } from "../hooks/subscriptions/useSubscription";
+import { getStatusStyles, PaymentStatus } from "../hooks/subscriptions/useColumnAgencySubscription";
+import { ChevronDown } from "lucide-react";
+import { capitalizeWord } from "@/utils/Helpers";
 
 interface EditSubscriptionsFormProps {
   subscriptionId: string;
   locale: string;
 }
+
+type SubscriptionStatus = "PENDING" | "ACTIVE" | "CANCELLED" | "EXPIRED";
 
 export default function EditSubscriptionForm({
   subscriptionId,
@@ -28,7 +33,6 @@ export default function EditSubscriptionForm({
   const { data: subscription, isLoading } = useSubscription(subscriptionId);
   const router = useRouter();
   const { toast } = useToast();
-
   const t = useTranslations("translations");
 
   const form = useForm({
@@ -38,11 +42,12 @@ export default function EditSubscriptionForm({
       startDate: undefined,
       endDate: undefined,
       notes: "",
+      status: "PENDING" as SubscriptionStatus, //  added
     },
     mode: "onChange",
   });
 
-  // Update form values when subscription data is loaded
+  //  Load subscription data
   React.useEffect(() => {
     if (subscription) {
       form.reset({
@@ -54,6 +59,7 @@ export default function EditSubscriptionForm({
           ? new Date(subscription.endDate)
           : undefined,
         notes: subscription.notes || "",
+        status: subscription.status, //  added
       });
     }
   }, [subscription, form]);
@@ -71,13 +77,15 @@ export default function EditSubscriptionForm({
       ...formValues,
       startDate: formatDate(formValues.startDate),
       endDate: formatDate(formValues.endDate),
+      status: formValues.status, //  included
     };
+
     try {
       await updateSubscription.mutateAsync({
         id: subscriptionId,
         payload: dataToSend,
       });
-      router.push(`/${locale}/panel/subscriptions`);
+      router.back();
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.errors?.[0] ||
@@ -100,14 +108,20 @@ export default function EditSubscriptionForm({
         description: errorMessages[0],
       });
     }
-    console.log("Form Validation Errors:", errors);
   };
+  const status = form.watch("status") as PaymentStatus;
+  const [open, setOpen] = React.useState(false);
+
+  const statuses: PaymentStatus[] = [
+    PaymentStatus.PENDING,
+    PaymentStatus.ACTIVE,
+    PaymentStatus.EXPIRED,
+  ];
 
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] pb-6">
       <Form {...form}>
         <form
-          action=""
           className="w-full space-y-4 p-6"
           onSubmit={form.handleSubmit(onSubmit, onError)}
         >
@@ -127,17 +141,18 @@ export default function EditSubscriptionForm({
               >
                 {isLoading || updateSubscription.isPending
                   ? t("common.buttons.saving") || "Saving..."
-                  : t("common.buttons.save")
-                }
+                  : t("common.buttons.save")}
               </Button>
             </div>
           </div>
+
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
           ) : (
             <div className="w-full lg:w-1/2">
+              {/* Start Date */}
               <div className="mb-4">
                 <DatePickerField
                   label={t("components.table.fields.start_date")}
@@ -145,13 +160,10 @@ export default function EditSubscriptionForm({
                   form={form}
                   locale={locale}
                   minDate={new Date()}
-                  onChange={() => {
-                    form.trigger("startDate");
-                    form.trigger("endDate");
-                  }}
                 />
               </div>
 
+              {/* End Date */}
               <div className="mb-4">
                 <DatePickerField
                   label={t("components.table.fields.end_date")}
@@ -159,12 +171,10 @@ export default function EditSubscriptionForm({
                   form={form}
                   locale={locale}
                   minDate={form.watch("startDate") || new Date()}
-                  onChange={() => {
-                    form.trigger("endDate");
-                  }}
                 />
               </div>
 
+              {/* Price */}
               <div className="mb-4">
                 <FloatingInputField
                   label={t("components.table.fields.amount")}
@@ -173,10 +183,60 @@ export default function EditSubscriptionForm({
                   name="price"
                   locale={locale}
                   type="number"
-                  className='rtl:font-["GOTHAM"]'
                 />
               </div>
 
+              {/* Status */}
+              <div className="mb-4 relative">
+                <label className="mb-1 block text-sm font-medium text-[#344054]">
+                  {t("components.table.fields.status")}
+                </label>
+
+                {/* Selected badge */}
+                <button
+                  type="button"
+                  onClick={() => setOpen((prev) => !prev)}
+                  className={`
+      w-full flex items-center justify-between rounded-[10px] border border-[#D0D5DD] p-3
+      ${getStatusStyles(status).bg} ${getStatusStyles(status).text}
+    `}
+                >
+                  <span className="font-medium">{capitalizeWord(status)}</span>
+                  <span className="text-sm">
+                    <ChevronDown />
+                  </span>
+                </button>
+
+                {/* Dropdown */}
+                {open && (
+                  <div className="absolute z-10 mt-2 w-full rounded-[10px] border border-[#E4E7EC] bg-white shadow-md">
+                    {statuses.map((s) => {
+                      const styles = getStatusStyles(s);
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => {
+                            form.setValue("status", s, { shouldDirty: true });
+                            setOpen(false);
+                          }}
+                          className={`
+              flex w-full items-center px-4 py-2 text-left hover:opacity-80 `}
+                        >
+                          <span className={`rounded-full px-3 py-1 text-sm font-medium ${styles.bg} ${styles.text}`}>
+                            {capitalizeWord(s)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* RHF hidden input */}
+                <input type="hidden" {...form.register("status")} />
+              </div>
+
+              {/* Notes */}
               <div className="mb-4">
                 <textarea
                   {...form.register("notes")}

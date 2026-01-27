@@ -7,7 +7,7 @@ export const StatusBadge = ({ status }: { status: string }) => {
     };
     return (
         <span className={`${base} ${variants[status] || "bg-gray-100"}`}>
-            {status.toUpperCase()}
+            {(status || "")?.toUpperCase()}
         </span>
     );
 };

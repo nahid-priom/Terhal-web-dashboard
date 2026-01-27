@@ -28,7 +28,10 @@
         "apply": "Apply",
         "select_date": "Select Date",
         "search": "Search",
-         "search_with_name_id": "Search with ID or name",
+        "search_with_name_id": "Search with ID or name",
+        "search_with_id": "Search with ID",
+        "search_with_name_agency": "Search with offer name or agency name",
+        "search_with_offer_name": "Search with offer name",
         "kd": "KD",
         "active": "Active",
         "deactive": "Deactivate",
@@ -79,12 +82,13 @@
         "success": "Success",
         "pending": "Pending",
         "paid": "Paid",
+        "deleted": "Deleted",
         "cancelled": "Cancelled",
         "refunded": "Refunded",
         "expired": "Expired"
       },
       "message": {
-        "file_size_exceeds": "The file size exceeds 1 MB. Please upload a smaller file.",
+        "file_size_exceeds": "The file size exceeds 5 MB. Please upload a smaller file.",
         "formats": "Formats: PNG, JPG, JPEG • Max size: 2MB",
         "delete_title": "Are you sure to delete this item?",
         "delete_des": "If you delete this item, you will not be able to get it back",
@@ -93,6 +97,7 @@
         "item_created": "Item created successfully.",
         "offer_created": "Offer created successfully, and is waiting for admin to confirm it.",
         "item_updated": "Item updated.",
+        "update_failed": "Update failed.",
         "item_removed": "Item removed.",
         "file_uploaded": "File has been uploaded",
         "no_requests_yet": "No requests yet",
@@ -108,6 +113,8 @@
         "bookingStatusChangeRejected": "New booking status change rejected",
         "bookingStatusChangeApproved": "New booking status change approved",
         "newInvoice": "New Offer Payment Received",
+        "newOfferPayment": "New Offer Payment Request",
+        "newRequestPayment": "New Request Payment Request",
         "soldOut": "This offer is sold out"
       },
       "pagination": {
@@ -118,12 +125,14 @@
       },
       "sidebar": {
         "home_label": "Home",
-            "history_logs": "History logs",
+        "history_logs": "History logs",
         "offers_label": "Offers",
         "agencies_label": "Agencies",
         "employee_label": "Employees",
         "request_label": "Requests",
         "settings_label": "Settings",
+        "profile_label": "Profile",
+        "admin_profile": "Admin Profile",
         "invoice_label": "Invoices",
         "subscription_label": "Subscriptions",
         "chats_label": "Chats",
@@ -155,6 +164,7 @@
         "refunded": "Refunded",
         "expired": "Expired",
         "active": "Active",
+        "deleted": "Deleted",
         "inactive": "Inactive"
       },
       "paymentMethods": {
@@ -247,7 +257,9 @@
           "add_description": "Add a short description for this ticket",
           "existing_attachments": "Existing attachments",
           "file_id": "File ID",
-          "add_tickets": "Add tickets"
+          "add_tickets": "Add attachments",
+          "sent_whatsapp":"Sent with whatsapp",
+          "sent_email":"Sent with Email"
         }
       },
       "subscription": {
@@ -332,6 +344,15 @@
       },
       "table": {
         "fields": {
+          "contact_name": "Contact Name",
+          "contact_phone": "Contact Phone",
+          "contact_email": "Contact Email",
+          "social_media":"Social Media",
+          "contacts":"Contacts",
+          "instagram": "Instagram",
+          "meta": "Meta",
+          "snapchat": "Snapchat",
+          "tiktok": "TikTok",
           "expired_date":"Expired Date",
           "companyAddress": "Company Address",
           "companyCity": "Company City",
@@ -368,6 +389,8 @@
           "created_at": "Created At",
           "price": "Price",
           "visibility": "Visibility",
+          "invisible": "Invisible",
+          "visible": "Visible",
           "full_package": "Flight + Hotel",
           "fullPackage": "Flight + Hotel",
           "only_flight": "Flight Only",
@@ -428,6 +451,9 @@
           "agency_code_label": "Agency Code",
           "agency_information": "Agency Information",
           "email": "Email",
+          "extra_email": "Extra Email",
+          "last_name": "Last name",
+          "first_name": "First name",
           "whatsapp_number": "WhatsApp Number",
           "description": "Description",
           "password_label": "Password",
@@ -633,6 +659,7 @@
           "sleep_quality": "Sleep Quality",
           "service": "Service",
           "name_ar": "Name Ar",
+          "country_ar": "Country Ar",
           "name_en": "Name En",
           "banners": "Banners",
           "url": "URL",
@@ -648,6 +675,7 @@
           "role": "Role",
           "gender": "Gender",
           "note_placeholder":"Note",
+          "note_ar_placeholder":"Note Ar",
           "loading": "Loading...",
           "nationality": "Nationality",
           "categories": "Categories",
@@ -727,6 +755,7 @@
           "flight_number": "Flight Number",
           "flight_class": "Flight Class",
           "flight_duration": "Flight Duration",
+          "total_flight_duration": "Total Flight Duration",
           "departure_city": "Departure City",
           "arrival_city": "Arrival City",
           "departure_time": "Departure Time",
@@ -762,7 +791,9 @@
           "new_request": "New Request",
           "new_message": "New Message",
           "offer_approved": "Offer Approved",
-          "booking_status_change_approved": "Booking Status Changed"
+          "booking_status_change_approved": "Booking Status Changed",
+          "booking_status_change_request": "Booking Status Change Request",
+          "new_agency_offer":" New Agency Offer"
         }
       },
       "form": {
@@ -812,6 +843,7 @@
       "success":"Password has been reset successfully. You can now log in with your new password."
     },
     "validationMessages": {
+      "invalidUrl":"Invalid URL",
     "iban_required":"IBAN is required",
     "no_spaces_allowed":"No spaces are allowed",
     "invalidVerificationStatus": "Invalid verification status",
@@ -972,6 +1004,7 @@
       "joinAsAgency": "Join as Agency",
       "privacyPolicy": "Privacy Policy",
       "termsOfUse": "Terms of Use",
+      "iAgrreeToThe": "I agree to the",
       "languages": "Languages",
       "appStore": "App Store",
       "googlePlay": "Google Play",

@@ -7,7 +7,7 @@ import { useToast } from "@/components/hooks/common/use-toast";
 
 import { useOffer } from "@/components/hooks/offers/useOffer";
 import { useRemoveOffer } from "@/components/hooks/offers/useRemoveOffer";
-import { useUpdateOffer } from "@/components/hooks/offers/useUpdateOffer";
+import { useUpdateOffer, useUpdateOfferStatus } from "@/components/hooks/offers/useUpdateOffer";
 import {
   dateFormatterWithMonthLocale,
   dateWithMonthFormatterLocale,
@@ -48,7 +48,7 @@ export default function OfferDetails({
   page?: string;
 }) {
   const { data: offer, isLoading: offerLoading, refetch } = useOffer(offerId);
-  const { mutateAsync: updateOffer } = useUpdateOffer();
+  const { mutateAsync: updateOffer } = useUpdateOfferStatus();
   const { mutate: removeOffer, isPending: isDeleting } = useRemoveOffer();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
@@ -95,14 +95,9 @@ export default function OfferDetails({
 
     setIsUpdatingStatus(true);
     try {
-      if (offer.status !== "active") {
-        await confirmOffer.mutateAsync(
-          offer?.id || offerId
-        );
-      }
       await updateOffer({
         id: offerId,
-        data: { status: offer.status === "active" ? "pending" : "active" },
+        data: { status: offer.status === "active" ? "deactive" : "active" },
       });
       refetch();
     } catch (error) {
@@ -204,7 +199,6 @@ export default function OfferDetails({
             }
 
             {(role === "admin" || permissions?.canEditOffers) ? (
-
               <Button asChild variant="outline">
                 <div className="flex justify-start items-center gap-2">
                   {offer?.status === "active"
@@ -466,6 +460,7 @@ export default function OfferDetails({
               </div>
             )}
           </div>
+
           {/* destination */}
           <div className="mt-2 w-full space-y-4">
             <p className="text-[16px] font-medium">
@@ -575,10 +570,28 @@ export default function OfferDetails({
                 </div>
               </div>
             )}
+          {/* notes */}
+          <div className="w-full lg:w-1/2 my-4">
+            {offer?.notes ?
+              <OfferInfoCard
+                title={t("components.table.fields.note")}
+                message={offer?.notes ?? offer?.description}
+              /> : null}
+          </div>
+          {/* notes ar */}
+          <div className="w-full lg:w-1/2 my-4">
+            {offer?.notesAr ?
+              <OfferInfoCard
+                title={t("components.table.fields.note_ar_placeholder")}
+                message={offer?.notesAr ?? offer?.description}
+              /> : null}
+          </div>
         </div>
       </div>
       {
-        role === 'admin' && <DialogContent className="bg-white">
+        role === 'admin' &&
+
+        <DialogContent className="bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-[600] rtl:text-right">
               {t("common.message.delete_title")}
@@ -607,6 +620,7 @@ export default function OfferDetails({
             </DialogDescription>
           </DialogHeader>
         </DialogContent>
+
       }
     </Dialog >
   );

@@ -1,5 +1,5 @@
 // src/components/hooks/cities/useCity.ts
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import Cities, { type ICreateCityPayload, type ICityResp, type IGetCityListResp } from '@/apis/cities';
@@ -16,6 +16,71 @@ interface UseCitiesOptions {
   sortBy?: string;
   order?: 'ASC' | 'DESC';
 }
+export interface ICity {
+  id: string;
+  label: string;
+  labelAr: string;
+  code: string;
+  isVisible: boolean;
+}
+
+export interface ICountry {
+  id: string;
+  label: string;
+  labelAr: string;
+  code: string;
+  isVisible: boolean;
+  cities: ICity[];
+}
+
+interface VisibilityResponse {
+  countries: any[];
+  meta: {
+    page: number;
+    take: number;
+    hasNextPage: boolean;
+  };
+}
+
+const fetchVisibility = async ({
+  pageParam = 1,
+}: {
+  pageParam?: number;
+}): Promise<VisibilityResponse> => {
+  const res = await axiosInstance.get(
+    `/admin/location/visibility?page=${pageParam}&take=10`
+  );
+
+  const countries: ICountry[] =
+    res.data?.data?.map((item: any) => {
+      const countryData =
+        item.cities?.length > 0 ? item.cities[0].country : item;
+
+      return {
+        id: countryData.id,
+        label: countryData.label,
+        labelAr: countryData.labelAr,
+        isVisible: item.isVisible,
+        cities: (item.cities || []).map((city: any) => ({
+          id: city.id,
+          label: city.label,
+          labelAr: city.labelAr,
+          code: city.code,
+          isVisible: city.isVisible,
+        })),
+      };
+    }) || [];
+
+  return {
+    countries,
+    meta: {
+      page: pageParam,
+      take: 10,
+      hasNextPage: countries.length === 10, // safe pagination fallback
+    },
+  };
+};
+
 
 export function useCitiesList({
   page = 1,
@@ -38,9 +103,6 @@ export function useCitiesList({
         filters: [],
         sort: sortBy ? { sortBy, order } : undefined,
       };
-
-      // Always fetch only active cities
-      body.filters.push({ field: 'isActive', operation: 'equal', value: true });
 
       if (searchTerm) {
         body.searchTerm = searchTerm;
@@ -101,4 +163,132 @@ export function useUpdateCity() {
   });
 
   return { updateCity };
+}
+
+export function useCitiesVisibility() {
+
+  const queryClient = useQueryClient();
+
+  /* =========================
+     QUERY (INFINITE)
+  ========================= */
+
+const visibilityQuery = useInfiniteQuery<VisibilityResponse, Error>({
+  queryKey: ['cities-visibility'],
+  queryFn: ({ pageParam = 1 }) =>
+    fetchVisibility({ pageParam: pageParam as number }),
+  initialPageParam: 1, //  REQUIRED in v5
+  getNextPageParam: (lastPage) =>
+    lastPage.meta.hasNextPage
+      ? lastPage.meta.page + 1
+      : undefined,
+  staleTime: 1000 * 60 * 5,
+});
+
+  /* =========================
+     FLATTEN COUNTRIES
+  ========================= */
+
+  const countries =
+    visibilityQuery.data?.pages
+      .flatMap(page => page.countries)
+      .filter(country => country.cities.length > 0) ?? [];
+
+  /* =========================
+     TOGGLE COUNTRY
+  ========================= */
+
+  const toggleCountry = useMutation({
+    mutationFn: async ({ id, isVisible }: { id: string; isVisible: boolean }) =>
+      axiosInstance.put(`/admin/location/countries/${id}/visibility`, {
+        isVisible,
+      }),
+
+    onMutate: async ({ id }) => {
+      await queryClient.cancelQueries({ queryKey: ['cities-visibility'] });
+
+      queryClient.setQueryData<any>(['cities-visibility'], (old:any) => {
+        if (!old) return old;
+
+        return {
+          ...old,
+          pages: old.pages.map((page: any) => ({
+            ...page,
+            countries: page.countries.map((country: any) =>
+              country.id === id
+                ? { ...country, isVisible: !country.isVisible }
+                : country
+            ),
+          })),
+        };
+      });
+    },
+  });
+
+  /* =========================
+     TOGGLE CITY
+  ========================= */
+
+const toggleCity = useMutation({
+  mutationFn: async ({ id, isVisible }: { id: string; isVisible: boolean }) => {
+    const res = await axiosInstance.put(
+      `/admin/location/cities/${id}/visibility`,
+      { isVisible }
+    );
+
+    return res.data; // ✅ IMPORTANT
+  },
+
+  onSuccess: (data, variables) => {
+    const updatedCity = data.data; //  depends on your API shape
+
+    //  Update city details cache using returned city
+    queryClient.setQueryData(["city", variables.id], (old: any) => {
+      if (!old) return old;
+
+      return {
+        ...old,
+        data: updatedCity,
+      };
+    });
+
+    // (optional) also refresh cities list if needed
+    queryClient.invalidateQueries({ queryKey: ["cities"] });
+  },
+
+  onMutate: async ({ id }) => {
+    await queryClient.cancelQueries({ queryKey: ["cities-visibility"] });
+
+    queryClient.setQueryData<any>(["cities-visibility"], (old: any) => {
+      if (!old) return old;
+
+      return {
+        ...old,
+        pages: old.pages.map((page: any) => ({
+          ...page,
+          countries: page.countries.map((country: any) => ({
+            ...country,
+            cities: country.cities.map((city: any) =>
+              city.id === id
+                ? { ...city, isVisible: !city.isVisible }
+                : city
+            ),
+          })),
+        })),
+      };
+    });
+  },
+});
+
+
+  return {
+    countries,
+    toggleCountry,
+    toggleCity,
+    isLoading: visibilityQuery.isLoading,
+    fetchNextPage: visibilityQuery.fetchNextPage,
+    refetch: visibilityQuery.refetch,
+    hasNextPage: visibilityQuery.hasNextPage,
+    isFetchingNextPage: visibilityQuery.isFetchingNextPage,
+  };
 }

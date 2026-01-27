@@ -110,6 +110,8 @@ export interface IInvoice {
       };
     };
     offerType: string;
+    offerId?: string;
+    request?: any;
     status: string;
     isDeleted: boolean;
     createdAt: string;
@@ -206,9 +208,11 @@ upaymentsPaymentMethod?: string;
   amount: number;
   paymentMethod: number;
   walletRail?: string;
+ 
   currency: string;
   status: string;
   gateway: string;
+  gatewayInvoiceId?: string;
   discountAmount?: number;
   finalAmount?: number;
   travelers: {
@@ -277,6 +281,8 @@ upaymentsPaymentMethod?: string;
       flights: any[];
       activities: any[];
       hotel: {
+        room?: unknown;
+        rooms?: unknown;
         data: IImage;
         roomType: string;
       };
@@ -292,6 +298,7 @@ upaymentsPaymentMethod?: string;
   createdAt: string;
   updatedAt: string;
   agency: IAgency;
+  tickets:IInvoiceTicket
 }
 
 export interface ITransaction {
@@ -349,6 +356,8 @@ export interface IInvoiceTicket {
   file?: IInvoiceTicketFileMeta;
   createdAt?: string;
   updatedAt?: string;
+   isSentWithWhatsapp?:boolean;
+  isSentWithEmail?:boolean;
 }
 
 export type IInvoiceTicketInput = Pick<IInvoiceTicket, 'fileId' | 'description'>;
@@ -390,6 +399,16 @@ export default class Invoices {
       payload,
     );
   }
+  async getDeletedList(payload: IInvoiceListPayload) {
+    return this.axiosInstance.post<{
+      length: number;
+      data: IInvoice[];
+      meta: any;
+    }>(
+      '/invoices/deleted/list',
+      payload,
+    );
+  }
 
   async getStatusList(payload: IInvoiceStatus) {
     return this.axiosInstance.post(
@@ -400,6 +419,9 @@ export default class Invoices {
 
   async remove(id: string) {
     return this.axiosInstance.delete(`/invoices/${id}`);
+  }
+  async restoreDeleted(id: string) {
+    return this.axiosInstance.patch(`/invoices/${id}/restore`);
   }
 
   async exportExcel(payload: IInvoiceListPayload) {

@@ -1,32 +1,34 @@
 "use client";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
-import { useInvoice } from "@/components/hooks/payments/useInvoice";
+import { IOfferDetail } from "@/apis/offers";
+import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
+import { Button } from "@/components/common/button";
+import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
+import { FloatingTextArea } from "@/components/common/floatingTextArea";
+import { useToast } from "@/components/hooks/common/use-toast";
+import { useFileUpload } from "@/components/hooks/files/useUpload";
+import { useDeleteInvoice, useInvoice } from "@/components/hooks/payments/useInvoice";
 import {
   useEditInvoiceTicket,
-  useInvoiceTickets,
-  useRemoveInvoiceTicket,
+  useRemoveInvoiceTicket
 } from "@/components/hooks/payments/useInvoiceTickets";
-import Link from "next/link";
-import { Edit, Delete, Picture } from "@/components/icons";
-import { Button } from "@/components/common/button";
-import { FloatingTextArea } from "@/components/common/floatingTextArea";
-import { useFileUpload } from "@/components/hooks/files/useUpload";
-import { useToast } from "@/components/hooks/common/use-toast";
-import { useQueryClient } from "@tanstack/react-query";
+import { Delete, Edit, Picture } from "@/components/icons";
+import { getUserRole } from "@/utils/Helpers";
 import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
-import { Dialog, DialogContent, DialogPortal } from "@/components/common/dialog";
-import { shortenId } from "@/utils/Helpers";
-import TicketSendMenu from "@/app/[locale]/(auth)/panel/bookings/[bookId]/tickets/TicketSendMenu";
-import OfferDetails from "../offers/OfferDetails";
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { exportToPDF } from "./exportToPDF";
-import InfoField from "./InfoField";
-import ExportMenu from "./ExportMenu";
+import { CheckCircle, Trash } from "lucide-react";
+import Link from "next/link";
+import Swal from "sweetalert2";
 import { useDownloadInvoicePdf, useExportInvoices } from "../hooks/payments/useExportInvoices";
-import { IOfferDetail } from "@/apis/offers";
 import OfferInfoCard from "../offers/OfferInfoCard";
+import ExportMenu from "./ExportMenu";
+import InfoField from "./InfoField";
+import { useRouter } from "next/navigation";
+import FlightDetails from "../unauth/common/FlightDetails";
+import HotelCard from "../unauth/common/HotelCard";
 
 
 export default function BookDetails({
@@ -42,12 +44,23 @@ export default function BookDetails({
   const [editingSubmitting, setEditingSubmitting] = useState(false);
   const [editingPreviewUrl, setEditingPreviewUrl] = useState<string | null>(null);
   const t = useTranslations("translations");
+  const router = useRouter()
+
+  const [userRole, setUserRole] = useState<string>('');
+
+  useEffect(() => {
+    const role = getUserRole();
+    setUserRole(role ?? 'agency')
+  }, [])
+
   const isAccountant =
     typeof window !== "undefined" &&
-    localStorage.getItem("role") === "accountant";
+    userRole === "accountant";
 
-  const { data: invoice } = useInvoice(bookId);
-  const { data: tickets } = useInvoiceTickets(bookId);
+
+
+  const { data: invoice, refetch } = useInvoice(bookId);
+  const deleteInvoiceMutation = useDeleteInvoice();
 
   const editTicketMutation = useEditInvoiceTicket(bookId);
   const removeTicketMutation = useRemoveInvoiceTicket(bookId);
@@ -73,47 +86,44 @@ export default function BookDetails({
   const isCreditCardMethod = paymentMethodKey === "CREDIT_CARD";
 
 
-  const buildOfferDetailsForExport = () => {
-    if (!invoice?.offer) {
-      return {
-        offer_name: "-",
-      };
-    }
+  const handleDeleteInvoice = async () => {
+    if (!invoice?.invoiceId) return;
 
-    const offer: IOfferDetail = invoice.offer as unknown as IOfferDetail;
+    const result = await Swal.fire({
+      title: "Delete Invoice?",
+      text:
+        "This action cannot be undone. Are you sure?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: t("common.buttons.delete") || "Delete",
+      cancelButtonText: t("common.buttons.cancel") || "Cancel",
+      reverseButtons: true,
+      focusCancel: true,
+    });
 
-    return {
+    if (!result.isConfirmed) return;
 
-      offer_name: offer.name ?? "-",
-      offer_name_ar: decodeURI(offer.nameAr ?? "-"),
-      offer_type: offer.offerType ?? "-",
-      offer_round_trip: offer.roundTrip ? "Yes" : "No",
-
-      /* Locations */
-      offer_from: `${offer.from?.label ?? "-"} (${offer.from?.code ?? "-"}) - ${offer.from?.country?.label ?? "-"}`,
-
-      offer_to: `${offer.to?.label ?? "-"} (${offer.to?.code ?? "-"}) - ${offer.to?.country?.label ?? "-"}  `,
-
-
-      /* Dates */
-      offer_start_date: offer.startDate
-        ? format(new Date(offer.startDate), "yyyy-MM-dd")
-        : "-",
-      offer_end_date: offer.endDate
-        ? format(new Date(offer.endDate), "yyyy-MM-dd")
-        : "-",
-      offer_expired_date: offer.expiredDate
-        ? format(new Date(offer.expiredDate), "yyyy-MM-dd")
-        : "-",
-
-
-      /* Pricing */
-      offer_adult_price: offer.price?.adult ?? "-",
-      offer_children_price: offer.price?.children ?? "-",
-      offer_infant_price: offer.price?.infant ?? "-",
-
-    };
+    deleteInvoiceMutation.mutate(invoice.invoiceId, {
+      onSuccess: (res: any) => {
+        toast({
+          variant: "success",
+          description: res?.data?.message || "Deleted successfully",
+        })
+        // redirect after delete
+        window.location.href = `/${locale}/panel/bookings`;
+      },
+      onError: (e: any) => {
+        toast({
+          variant: "error",
+          description: e?.response?.data?.message || "Something went wrong",
+        })
+      },
+    });
   };
+
+
   const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
   const toggleTicket = (id: string) =>
     setSelectedTickets((prev) =>
@@ -162,7 +172,7 @@ export default function BookDetails({
     return (
       <ul className="list-disc pl-5">
         {list.map((msg, idx) => (
-          <li key={idx} className="text-xs">{String(msg)}</li>
+          <li key={idx} className="text-xs text-primary-400">{String(msg)}</li>
         ))}
       </ul>
     );
@@ -210,6 +220,8 @@ export default function BookDetails({
       if (newFileId) payload.fileId = newFileId;
 
       await editTicketMutation.mutateAsync({ fileId, payload });
+      setSelectedTickets([])
+      refetch()
       toast({ variant: "success", description: t("common.message.item_updated") });
       cancelEdit();
     } catch (e: any) {
@@ -228,18 +240,28 @@ export default function BookDetails({
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6 py-3">
-        <div>
-          <span>{t("components.table.fields.booking_details")} #</span>
-          <span className="ml-1">{invoice?.invoiceId}</span>
-        </div>
-
+      <div className="flex items-center gap-2 justify-between">
         <ExportMenu
-          onExportPDF={handleExportToPdf}   // your existing PDF export handler
-          onExportExcel={handleExportToExcel} // implement Excel export handler
+          onExportPDF={handleExportToPdf}
+          onExportExcel={handleExportToExcel}
         />
 
+        {userRole === "admin" && (
+          <Button
+            variant="destructive"
+            onClick={handleDeleteInvoice}
+            disabled={deleteInvoiceMutation.isPending}
+          >
+            <Trash color="white" />
+            <span className="ml-2">
+              {deleteInvoiceMutation.isPending
+                ? t("common.buttons.deleting")
+                : t("common.buttons.delete")}
+            </span>
+          </Button>
+        )}
       </div>
+
 
       <div className="px-6 pb-6 pt-8">
         {/* Customer Info */}
@@ -368,7 +390,19 @@ export default function BookDetails({
             /> : null}
           </div>
         </section>
-
+        {/* agency info */}
+        {
+          (invoice?.agency && userRole == 'admin') ? (
+            <div className="my-3">
+              <>
+                <InfoField
+                  label={t("components.table.fields.agency")}
+                  value={invoice?.agency?.agencyName}
+                />
+              </>
+            </div>
+          ) : null
+        }
         {/* Offer Info */}
         <section className="mb-6 space-y-4">
           <p className="text-base font-medium">
@@ -389,141 +423,48 @@ export default function BookDetails({
                 message={invoice?.offer?.nameAr ?? ""}
               />
             </div>
+            {/* hotel selected */}
+            {(invoice?.offer?.offerType === "hotelOnly" ||
+              invoice?.offer?.offerType === "fullPackage") && (
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t("components.table.fields.hotel")}
+                  </div>
+
+                  <div className="w-full lg:w-1/2">
+                    <HotelCard
+                      data={{
+                        data: invoice?.offer?.servicesIncluded?.hotel?.data,
+                        rooms: (invoice?.offer?.servicesIncluded?.hotel?.room as unknown as any) || (invoice?.offer?.servicesIncluded?.hotel?.rooms as unknown as any)
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+            {(invoice?.offer?.offerType === "flightOnly" ||
+              invoice?.offer?.offerType === "fullPackage") && (
+                <div>
+                  <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
+                    {t("components.table.fields.flight")}
+                  </div>
+
+                  <div className="w-full lg:w-1/2">
+                    {invoice?.offer?.servicesIncluded?.flights
+                      ?.map((flight: any) => (
+                        <FlightDetails key={flight.id} flight={flight} locale={locale} t={t} />
+                      ))}
+                  </div>
+                </div>
+              )}
+
+
           </div>
           {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
             {t("components.table.fields.offer_detail")}
           </button> */}
         </section>
-
-        {/* {Array.isArray(tickets) && tickets.length > 0 && (
-          <div className="mb-4 w-full space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-base font-medium text-[#1A1A1E]">
-                {t("pages.invoice.tickets.existing_attachments")}
-              </p>
-              {!isAccountant && (
-                <Link
-                  href={`/${locale}/panel/bookings/${bookId}/tickets`}
-                  className="text-sm font-medium text-primary-600 "
-                >
-                  {t("pages.invoice.tickets.add_tickets")}
-                </Link>
-              )}
-            </div>
-            <hr className="w-full bg-[#F2F4F7]" />
-            <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {tickets.map((tkt, idx) => (
-                <li key={`${tkt.fileId}-${idx}`} className="rounded-lg border border-gray-200 p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex items-center gap-3">
-                      <div className="flex-shrink-0">
-                        {((tkt.file?.mimeType && tkt.file.mimeType.startsWith("image/")) ||
-                          /\.(png|jpe?g|gif|webp|svg)$/i.test(tkt.file?.filePath || "")) ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={tkt.file?.filePath || ""}
-                            alt={tkt.file?.originalName || "ticket"}
-                            className="h-12 w-12 cursor-zoom-in rounded object-cover"
-                            onClick={() => setViewer({ src: tkt.file?.filePath || "", mime: tkt.file?.mimeType })}
-                          />
-                        ) : (
-                          <Picture className="h-8 w-8 text-gray-400" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        {editingId === tkt.fileId ? (
-                          <div className="space-y-2">
-                            <FloatingTextArea
-                              rows={3}
-                              label={t("pages.invoice.tickets.description")}
-                              placeholder={t("pages.invoice.tickets.add_description")}
-                              value={editingDescription}
-                              onChange={(e) => setEditingDescription(e.target.value)}
-                            />
-                            <div className="flex items-center gap-2">
-                              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                                {t("pages.invoice.tickets.choose_files")}
-                                <input type="file" accept="image/*,application/pdf" onChange={onEditFileSelected} className="hidden" />
-                              </label>
-                              {editingPreviewUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={editingPreviewUrl}
-                                  alt="preview"
-                                  className="h-10 w-10 cursor-zoom-in rounded object-cover"
-                                  onClick={() => setViewer({ src: editingPreviewUrl })}
-                                />
-                              ) : null}
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            {tkt.description ? (
-                              <p className="text-xs text-gray-600">{tkt.description}</p>
-                            ) : null}
-                          </>
-                        )}
-                      </div>
-                    </div>
-                    {!isAccountant && (
-                      <div className="flex items-center gap-2">
-                        {editingId === tkt.fileId ? (
-                          <>
-                            <Button variant="ghost" onClick={cancelEdit} disabled={editingSubmitting}>
-                              {t("common.buttons.cancel")}
-                            </Button>
-                            <Button onClick={() => saveEdit(tkt.fileId)} disabled={editingSubmitting}>
-                              {editingSubmitting ? t("common.buttons.saving") : t("common.buttons.save")}
-                            </Button>
-                          </>
-                        ) : (
-                          <>
-
-                            {((tkt.file?.mimeType && (tkt.file.mimeType.startsWith('image/') || tkt.file.mimeType.includes('pdf'))) || /(png|jpe?g|gif|webp|svg|pdf)$/i.test(tkt.file?.filePath || '')) ? (
-                              <Button
-                                variant="outline"
-                                onClick={() => setViewer({ src: tkt.file?.filePath || '', mime: tkt.file?.mimeType })}
-                                aria-label="Preview"
-                                title={t("common.buttons.preview")}
-                              >
-                                {t("common.buttons.preview")}
-                              </Button>
-                            ) : null}
-                            <TicketSendMenu invoiceId={bookId} ticketIds={selectedTickets} />
-                            <Button variant="outline" onClick={() => beginEdit(tkt.fileId, tkt.description)}>
-                              <Edit />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              type="button"
-                              onClick={() =>
-                                removeTicketMutation.mutate(tkt.fileId, {
-                                  onSuccess: async () => {
-                                    toast({ variant: "success", description: t("common.message.item_removed") });
-                                    await queryClient.invalidateQueries({ queryKey: ["invoice", bookId] });
-                                  },
-                                  onError: (e: any) => {
-                                    toast({ variant: "error", description: getErrorNodes(e) });
-                                  },
-                                })
-                              }
-                              disabled={removeTicketMutation.isPending}
-                            >
-                              <Delete />
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )} */}
-
         <>
-
           {selectedTickets.length > 0 && (
             <div className="mb-4 flex items-center justify-between rounded-lg border bg-gray-50 p-3">
               <span className="text-sm text-gray-700">
@@ -534,13 +475,13 @@ export default function BookDetails({
               <TicketSendMenu
                 invoiceId={bookId}
                 ticketIds={selectedTickets}
+                setSelectedTickets={setSelectedTickets}
               />
             </div>
           )}
           <ul className="space-y-3">
-            {tickets && Array.isArray(tickets) && tickets?.map((tkt, i) => {
+            {invoice?.tickets && Array.isArray(invoice?.tickets) && invoice?.tickets?.map((tkt, i) => {
               const checked = selectedTickets.includes(tkt.fileId);
-
               return (
                 <li
                   key={`${tkt.fileId}-${i}`}
@@ -654,6 +595,17 @@ export default function BookDetails({
 
                     {/* RIGHT SIDE ACTIONS */}
                     <div className="flex items-center gap-2">
+                      {/* sent with email / whatsapp */}
+                      {tkt?.isSentWithEmail ?
+                        (<div className="p-2 flex justify-start items-center gap-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          <CheckCircle size={16} />  {tkt?.isSentWithEmail ? t('pages.invoice.tickets.sent_email') : ""}
+                        </div>
+                        ) : null}
+                      {tkt?.isSentWithWhatsapp ?
+                        <div className="p-2 flex justify-start items-center gap-2 rounded-xl bg-primary-200/50 text-primary-400 font-normal text-sm">
+                          <CheckCircle size={16} /> {tkt?.isSentWithWhatsapp ? t('pages.invoice.tickets.sent_whatsapp') : ""}
+                        </div>
+                        : null}
                       {editingId === tkt.fileId ? (
                         <>
                           <Button
@@ -699,6 +651,13 @@ export default function BookDetails({
                             variant="outline"
                             onClick={() =>
                               removeTicketMutation.mutate(tkt.fileId, {
+                                onSuccess: (res: any) => {
+                                  toast({
+                                    variant: "success",
+                                    description: res?.data?.message || "Deleted successfully",
+                                  });
+                                  refetch()
+                                },
                                 onError: (e: any) =>
                                   toast({
                                     variant: "error",

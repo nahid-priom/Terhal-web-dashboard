@@ -8,23 +8,35 @@ import BaseTable from '../panel/BaseTable';
 import { clearOfferData } from '@/utils/Helpers';
 import useSocketStore from '@/store/useSocketStore';
 
-export default function OffersTable({ locale }: { locale: string }) {
+export default function OffersTable({
+  locale,
+  agencyId,
+}: {
+  locale: string;
+  agencyId?: string;
+}) {
   const [pagination, setPagination] = useState({ page: 1, take: 10 });
+
   const [searchParams, setSearchParams] = useState<{
     searchTerm: string;
     fromDate: Date | null;
     toDate: Date | null;
     id: string;
-    offerId: string
+    offerId: string;
   }>({
-    searchTerm: '',
+    searchTerm: "",
     fromDate: null,
     toDate: null,
-    id: '',
-    offerId: ""
+    id: "",
+    offerId: "",
   });
 
-  const { data: offersData, isLoading, refetch } = useOffers({
+  const {
+    data: offersData,
+    isLoading,
+    refetch,
+  } = useOffers({
+    agencyId, //   NEW
     page: pagination.page,
     take: pagination.take,
     searchTerm: searchParams.searchTerm,
@@ -33,6 +45,10 @@ export default function OffersTable({ locale }: { locale: string }) {
     id: searchParams.id,
     offerId: searchParams.offerId,
   });
+
+
+
+
   const {
     addNewNotificationHandler,
     removeNewNotificationHandler,

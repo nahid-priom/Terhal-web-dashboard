@@ -11,6 +11,8 @@ import { dateWithMonthFormatterLocale } from "@/utils/locale-date";
 
 import { Button } from "./button";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { format } from "date-fns";
+import { enUS } from "date-fns/locale";
 
 const DEFAULT_DATE = undefined;
 
@@ -77,7 +79,7 @@ export default function FloatingDatePicker({
         >
           <CalendarIcon />
           {displayDate ? (
-            dateWithMonthFormatterLocale(displayDate, locale ?? 'en')
+            format(displayDate, 'dd MMMM, yyyy', { locale: enUS })
           ) : (
             <span>{t("common.buttons.select_date")}</span>
           )}
