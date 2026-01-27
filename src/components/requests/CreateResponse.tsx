@@ -2,8 +2,8 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
 import type { ICreateOffer } from "@/apis/offers";
 import { Checkbox } from "@/components/common/checkbox";
@@ -32,6 +32,7 @@ import { dateFormatterUTC, toUTCDate } from "@/utils/date";
 import { useCities } from "../hooks/cities/useCities";
 import { ICity } from "@/apis/cities";
 import FlightDetails from "../unauth/common/FlightDetails";
+import { Edit, Edit2 } from "lucide-react";
 
 export default function CreateResponse({
   requestId,
@@ -40,7 +41,7 @@ export default function CreateResponse({
   requestId: string;
   locale: string;
 }) {
-  const createOffer = useCreateOffer('new response');
+  const createOffer = useCreateOffer("new response");
   const {
     loading: flightLoading,
     flights: amadeusFlights,
@@ -65,11 +66,12 @@ export default function CreateResponse({
   const [isHotelModalOpen, setIsHotelModalOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
-  const [showLoadMore, setShowLoadMore] = useState(true)
+  const [showLoadMore, setShowLoadMore] = useState(true);
   // const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
   const hotelSearch = useHotelSearchBooking();
   const { cities, getCities } = useCities();
-  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
+  const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } =
+    useHotelSearchBooking();
 
   // Pass request info to validation schema context when creating the form
   const form = useForm({
@@ -79,10 +81,10 @@ export default function CreateResponse({
     context: {
       $requestInfo: {
         offerType: request?.offerType,
-        roundTrip: request?.roundTrip
+        roundTrip: request?.roundTrip,
       },
-      $offerType: request?.offerType
-    }
+      $offerType: request?.offerType,
+    },
   });
 
   const {
@@ -106,26 +108,104 @@ export default function CreateResponse({
     }
   }, [request, form]);
 
+  // ----------------------------
+  // ✅ NEW: Reset selected flights when dates change
+  // ----------------------------
+  const watchedStartDate = useWatch({ control: form.control, name: "startDate" });
+  const watchedEndDate = useWatch({ control: form.control, name: "endDate" });
+
+  const lastDatesRef = useRef<{ startKey: string; endKey: string } | null>(null);
+
+  const toDateKey = (val: any) => {
+    if (!val) return "";
+    const d = val instanceof Date ? val : new Date(val);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toISOString().split("T")[0]; // yyyy-mm-dd
+  };
+
+  useEffect(() => {
+    // Effective dates used by flight search / offer payload
+    const effectiveStart =
+      request?.dateOption === "MONTH_DURATION"
+        ? watchedStartDate
+        : request?.startDate || watchedStartDate;
+
+    const effectiveEnd =
+      request?.dateOption === "MONTH_DURATION"
+        ? watchedEndDate
+        : request?.endDate || watchedEndDate;
+
+    const startKey = toDateKey(effectiveStart) ?? "";
+    const endKey = toDateKey(effectiveEnd) ?? "";
+
+    // If we don't have any meaningful dates yet, don't do anything.
+    if (!startKey && !endKey) return;
+
+    // Initialize baseline once (no toast, no reset on first set)
+    if (!lastDatesRef.current) {
+      lastDatesRef.current = { startKey, endKey };
+      return;
+    }
+
+    const prev = lastDatesRef.current;
+    const changed = prev.startKey !== startKey || prev.endKey !== endKey;
+
+    if (!changed) return;
+
+    lastDatesRef.current = { startKey, endKey };
+
+    const currentFlights = form.getValues("servicesIncluded.flights") || [];
+    const hasSelectedFlights =
+      !!selectedDepartureFlight || !!selectedReturnFlight || currentFlights.length > 0;
+
+    if (!hasSelectedFlights) return;
+
+    // Clear selected flights in UI + form
+    setSelectedDepartureFlight(null);
+    setSelectedReturnFlight(null);
+    form.setValue("servicesIncluded.flights", [], {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+
+    toast({
+      variant: "error",
+      description: "Dates changed. Please choose another flight.",
+    });
+  }, [
+    request?.dateOption,
+    request?.startDate,
+    request?.endDate,
+    watchedStartDate,
+    watchedEndDate,
+    selectedDepartureFlight,
+    selectedReturnFlight,
+    form,
+    toast,
+  ]);
+
   // Add validation before submission
   const validateBeforeSubmit = () => {
     const { offerType, roundTrip } = request || {};
-    const servicesIncluded = form.getValues('servicesIncluded') || {};
+    const servicesIncluded = form.getValues("servicesIncluded") || {};
     const hotel = servicesIncluded.hotel?.data;
     const hotelRooms = servicesIncluded.hotel?.rooms || [];
     const flights = servicesIncluded.flights || [];
-    const expireDuration = form.getValues('expireDuration');
+    const expireDuration = form.getValues("expireDuration");
 
     // Validate expireDuration
     if (!expireDuration || expireDuration < 10 || expireDuration > 1440) {
       toast({
         variant: "error",
-        description: "Expiration time is required and must be between 10 and 1440 minutes",
+        description:
+          "Expiration time is required and must be between 10 and 1440 minutes",
       });
       return false;
     }
 
     // Hotel validation for hotel-only
-    if (offerType === 'hotelOnly') {
+    if (offerType === "hotelOnly") {
       if (!hotel) {
         toast({
           variant: "error",
@@ -133,8 +213,6 @@ export default function CreateResponse({
         });
         return false;
       }
-
-
 
       // Hotel-only offers should not have flight data
       if (flights && flights.length > 0) {
@@ -147,7 +225,7 @@ export default function CreateResponse({
     }
 
     // Flight validation for flight-only
-    if (offerType === 'flightOnly') {
+    if (offerType === "flightOnly") {
       // Validate at least one flight exists
       if (!flights.length || !flights[0]) {
         toast({
@@ -177,13 +255,14 @@ export default function CreateResponse({
     }
 
     // Full package validation
-    if (offerType === 'fullPackage') {
+    if (offerType === "fullPackage") {
       // Validate at least one flight exists
-      if (!hotel && !flights.length || !flights[0]) {
+      if ((!hotel && !flights.length) || !flights[0]) {
         setTimeout(() => {
           toast({
             variant: "error",
-            description: "Hotel And At least one flight is required for full package offers",
+            description:
+              "Hotel And At least one flight is required for full package offers",
           });
         }, 3000); // Show this message after 3 seconds
         return false;
@@ -210,8 +289,6 @@ export default function CreateResponse({
         return false;
       }
 
-
-
       // Validate return flight for round trips in full packages only
       if (roundTrip && !flights[1]) {
         toast({
@@ -225,7 +302,6 @@ export default function CreateResponse({
     return true;
   };
 
-
   const onSubmit = async (data: any) => {
     if (!validateBeforeSubmit()) return;
 
@@ -235,10 +311,14 @@ export default function CreateResponse({
     const hasHotel = servicesIncluded?.hotel?.data;
     const selectedRooms = servicesIncluded?.hotel?.rooms || [];
 
-    if ((offerType === 'hotelOnly' || offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
+    if (
+      (offerType === "hotelOnly" || offerType === "fullPackage") &&
+      hasHotel &&
+      selectedRooms.length === 0
+    ) {
       toast({
-        variant: 'error',
-        description: 'Please select at least one hotel room before proceeding.',
+        variant: "error",
+        description: "Please select at least one hotel room before proceeding.",
       });
       setSelectedHotel(null);
       return;
@@ -246,11 +326,16 @@ export default function CreateResponse({
 
     // Handle available room types and counts
     if (selectedRooms.length > 0) {
-      const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
-      const roomAvailability = selectedRooms.reduce((acc: Record<string, number>, room: any) => {
-        acc[room.type || room.roomName] = room.count || 1;
-        return acc;
-      }, {});
+      const availableRoomTypes = selectedRooms.map(
+        (room: any) => room.type || room.roomName || "Unknown"
+      );
+      const roomAvailability = selectedRooms.reduce(
+        (acc: Record<string, number>, room: any) => {
+          acc[room.type || room.roomName] = room.count || 1;
+          return acc;
+        },
+        {}
+      );
 
       servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
       servicesIncluded.hotel.roomAvailability = roomAvailability;
@@ -283,23 +368,27 @@ export default function CreateResponse({
       offerType,
       servicesIncluded: {
         ...servicesIncluded,
-        hotel: servicesIncluded.hotel ? {
-          data: servicesIncluded.hotel.data,
-          room: selectedRooms,
-          availableRoomTypes: servicesIncluded.hotel.availableRoomTypes,
-          roomAvailability: servicesIncluded.hotel.roomAvailability
-        } : undefined,
+        hotel: servicesIncluded.hotel
+          ? {
+            data: servicesIncluded.hotel.data,
+            room: selectedRooms,
+            availableRoomTypes: servicesIncluded.hotel.availableRoomTypes,
+            roomAvailability: servicesIncluded.hotel.roomAvailability,
+          }
+          : undefined,
         flights: servicesIncluded.flights || [],
       },
       images: [],
       status: "active",
       request: requestId,
-      isRefundable: data.isRefundable || false
+      isRefundable: data.isRefundable || false,
     };
     //  تجهيز الفئات والصور
     if (Array.isArray(data.category)) {
       payload.category = data.category
-        .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
+        .map((c: any) =>
+          typeof c === "object" && c !== null ? String(c.id ?? "") : String(c)
+        )
         .filter(Boolean);
     }
 
@@ -330,7 +419,11 @@ export default function CreateResponse({
     }
   };
 
-  const handleFlightSelection = (selectedFlight: any, flightType: string, pieces?: number) => {
+  const handleFlightSelection = (
+    selectedFlight: any,
+    flightType: string,
+    pieces?: number
+  ) => {
     if (!selectedFlight) {
       return;
     }
@@ -342,9 +435,10 @@ export default function CreateResponse({
         flightNumber: segment.flightNumber || "",
         airline: segment?.airline?.id || "",
         luggageKG: selectedFlight.luggage || 0,
-        pieces: (typeof pieces === 'number' && pieces > 0)
-          ? pieces
-          : (segment?.pieces || 0),
+        pieces:
+          typeof pieces === "number" && pieces > 0
+            ? pieces
+            : segment?.pieces || 0,
         from: {
           airport: segment?.from?.airport?.id || null,
           city: segment?.from?.city?.id || "",
@@ -358,19 +452,24 @@ export default function CreateResponse({
           hour: segment?.to?.hour || "",
         },
         durationMinutes: segment.durationMinutes || 0,
-        class: typeof segment?.class === 'string' ? segment.class.toLowerCase() : "",
+        class:
+          typeof segment?.class === "string" ? segment.class.toLowerCase() : "",
       }));
 
     // Update only the departure flight
     form.setValue(
-      `servicesIncluded.flights[${flightType === "departure" ? 0 : 1}]` as any,
+      `servicesIncluded.flights[${flightType === "departure" ? 0 : 1
+      }]` as any,
       {
         id: selectedFlight?.id,
         amadeusOffer: selectedFlight?.amadeusOffer || null,
         flightType,
         flightNumber: selectedFlight?.flightNumber || "",
         segments: mapSegments(selectedFlight?.segments || []),
-        class: typeof selectedFlight?.class === 'string' ? selectedFlight.class.toLowerCase() : "economy",
+        class:
+          typeof selectedFlight?.class === "string"
+            ? selectedFlight.class.toLowerCase()
+            : "economy",
         luggage: selectedFlight?.luggage || 0,
         pieces: selectedFlight?.pieces || 0,
         carryOnPieces: selectedFlight?.carryOnPieces || 0,
@@ -386,8 +485,16 @@ export default function CreateResponse({
   const departureAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = new Date(request?.startDate || form.getValues("startDate") || new Date()).toISOString().split('T')[0];
-    const endDate = new Date(request?.endDate || form.getValues("endDate") || new Date()).toISOString().split('T')[0];
+    const startDate = new Date(
+      request?.startDate || form.getValues("startDate") || new Date()
+    )
+      .toISOString()
+      .split("T")[0];
+    const endDate = new Date(
+      request?.endDate || form.getValues("endDate") || new Date()
+    )
+      .toISOString()
+      .split("T")[0];
 
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
@@ -403,7 +510,7 @@ export default function CreateResponse({
       });
       return;
     }
-    const flight_route_type = sessionStorage.getItem('flight_route_type')
+    const flight_route_type = sessionStorage.getItem("flight_route_type");
     if (endDate && new Date(startDate) > new Date(endDate)) {
       toast({
         variant: "error",
@@ -417,20 +524,20 @@ export default function CreateResponse({
       destinationLocationCode: to,
       departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
-      ...(flight_route_type && { flightTransit: flight_route_type })
+      ...(flight_route_type && { flightTransit: flight_route_type }),
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to few seconds.',
+        description: "Searching flights... This may take up to few seconds.",
       });
       await getFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
       console.error("Error fetching flights:", error);
-      const errorMessage = error?.message?.includes('timeout')
-        ? 'Flight search is taking longer than expected. Please try again.'
-        : 'error fetching data';
+      const errorMessage = error?.message?.includes("timeout")
+        ? "Flight search is taking longer than expected. Please try again."
+        : "error fetching data";
       toast({
         variant: "error",
         description: errorMessage,
@@ -441,8 +548,12 @@ export default function CreateResponse({
   const returnAmadeusSearch = async () => {
     const from = request?.from.code;
     const to = request?.to.code;
-    const startDate = new Date(request?.endDate || form.getValues("endDate") || new Date()).toISOString().split('T')[0];
-    const flight_route_type = sessionStorage.getItem('flight_route_type')
+    const startDate = new Date(
+      request?.endDate || form.getValues("endDate") || new Date()
+    )
+      .toISOString()
+      .split("T")[0];
+    const flight_route_type = sessionStorage.getItem("flight_route_type");
     // Sum all traveler types for total passengers
     const adults = request?.travelers?.adult || 0;
     const children = request?.travelers?.children || 0;
@@ -462,20 +573,20 @@ export default function CreateResponse({
       destinationLocationCode: from,
       departureDate: formatDateToLocalISOString(new Date(startDate)),
       adults: totalPassengers, // Use the total passengers count
-      ...(flight_route_type && { flightTransit: flight_route_type })
+      ...(flight_route_type && { flightTransit: flight_route_type }),
     };
 
     let waitingToast: { dismiss: () => void } | null = null;
     try {
       waitingToast = toast({
-        description: 'Searching flights... This may take up to few seconds',
+        description: "Searching flights... This may take up to few seconds",
       });
       await getReturnFlights(new URLSearchParams(params).toString());
     } catch (error: any) {
       console.error("Error fetching flights:", error);
-      const errorMessage = error?.message?.includes('timeout')
-        ? 'Flight search is taking longer than expected. Please try again.'
-        : 'error fetching data';
+      const errorMessage = error?.message?.includes("timeout")
+        ? "Flight search is taking longer than expected. Please try again."
+        : "error fetching data";
       toast({
         variant: "error",
         description: errorMessage,
@@ -525,7 +636,7 @@ export default function CreateResponse({
 
     if (typeof request.year === "number") {
       year = request.year;
-      console.log({ year })
+      console.log({ year });
     } else {
       // Infer only if year is truly missing
       const firstOfMonth = new Date(currentYear, request.month - 1, 1);
@@ -543,7 +654,6 @@ export default function CreateResponse({
       startDate = new Date(year, request.month - 1, 1);
     }
 
-
     // 3) End date by duration
     const endDate = new Date(startDate);
     endDate.setDate(startDate.getDate() + request.durationInDays - 1);
@@ -552,58 +662,63 @@ export default function CreateResponse({
     form.setValue("endDate", toUTCDate(endDate));
   }, [isReady, request, form]);
 
-  const selectedCategories = form.watch('category') || [];
-
+  const selectedCategories = form.watch("category") || [];
 
   const isUmrahSelected = selectedCategories.some((cat: any) => {
     // case 1: category is full object
-    if (typeof cat === 'object' && cat?.nameEn) {
-      return cat.nameEn.toLowerCase() === 'umrah' || cat.nameEn.toLowerCase() === 'omrah';
+    if (typeof cat === "object" && cat?.nameEn) {
+      return (
+        cat.nameEn.toLowerCase() === "umrah" ||
+        cat.nameEn.toLowerCase() === "omrah"
+      );
     }
 
     // case 2: category is ID → resolve it from categories list
     const resolved = categories?.find((c: any) => c.id === cat);
-    return resolved?.nameEn?.toLowerCase() === 'umrah' || resolved?.nameEn?.toLowerCase() === 'omrah';
+    return (
+      resolved?.nameEn?.toLowerCase() === "umrah" ||
+      resolved?.nameEn?.toLowerCase() === "omrah"
+    );
   });
 
   const JEDDAH_CITY = {
-    "id": "675024a1e9d329e9ee301f27",
-    "label": "Jeddah",
-    "labelAr": "جدة",
-    "code": "JED",
-    "isVisible": true,
-    "country": {
-      "id": "67502496e9d329e9ee2f3398",
-      "label": "saudi arabia",
-      "labelAr": "المملكة العربية السعودية",
-      "code": "SA"
-    }
+    id: "675024a1e9d329e9ee301f27",
+    label: "Jeddah",
+    labelAr: "جدة",
+    code: "JED",
+    isVisible: true,
+    country: {
+      id: "67502496e9d329e9ee2f3398",
+      label: "saudi arabia",
+      labelAr: "المملكة العربية السعودية",
+      code: "SA",
+    },
   };
   const TAIF_CITY = {
-    "id": "67bdf2a2e02fe7e84b3a3283",
-    "label": "Taif",
-    "labelAr": "الطائف",
-    "code": "TIF",
-    "isVisible": true,
-    "country": {
-      "id": "67502496e9d329e9ee2f3398",
-      "label": "saudi arabia",
-      "labelAr": "المملكة العربية السعودية",
-      "code": "SA"
-    }
-  }
+    id: "67bdf2a2e02fe7e84b3a3283",
+    label: "Taif",
+    labelAr: "الطائف",
+    code: "TIF",
+    isVisible: true,
+    country: {
+      id: "67502496e9d329e9ee2f3398",
+      label: "saudi arabia",
+      labelAr: "المملكة العربية السعودية",
+      code: "SA",
+    },
+  };
 
   const umrahCities = useMemo(() => {
-    if (!isUmrahSelected) return []
+    if (!isUmrahSelected) return [];
 
-    return [
-      JEDDAH_CITY,
-      TAIF_CITY,
-    ]
+    return [JEDDAH_CITY, TAIF_CITY];
   }, [isUmrahSelected]);
 
-
-  const handleSearchHotels = async (searchQuery?: string, page: number = 1, rating?: number) => {
+  const handleSearchHotels = async (
+    searchQuery?: string,
+    page: number = 1,
+    rating?: number
+  ) => {
     const startDate = request?.startDate || form.getValues("startDate");
     const endDate = request?.endDate || form.getValues("endDate");
 
@@ -623,55 +738,51 @@ export default function CreateResponse({
       return [];
     }
 
-
-
     // Get city and country information from request data
-    const cityName = request?.to?.label || '';
-    const countryName = request?.to?.country?.label || '';
+    const cityName = request?.to?.label || "";
+    const countryName = request?.to?.country?.label || "";
     // ---- FIXED FINAL SEARCH QUERY ----
     let finalSearchQuery = "";
 
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
 
-
       finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
-
-
     } else {
       // No searchQuery → default format
       finalSearchQuery = `${cityName} ${countryName}`;
     }
-    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
+    if (
+      finalSearchQuery.includes("kuwait city kuwait") ||
+      finalSearchQuery.includes("kuwait city - kuwait")
+    ) {
       if (searchQuery && searchQuery.trim().length > 0) {
         const trimmed = searchQuery.trim();
-        finalSearchQuery = `${trimmed} - kuwait, kuwait`
+        finalSearchQuery = `${trimmed} - kuwait, kuwait`;
       } else {
-        finalSearchQuery = 'kuwait kuwait'
+        finalSearchQuery = "kuwait kuwait";
       }
     }
     console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
-      1: 'ONE',
+      1: "ONE",
       2: "TWO",
       3: "THREE",
       4: "FOUR",
-      5: "FIVE"
+      5: "FIVE",
     };
 
     const payload = {
       searchQuery: finalSearchQuery,
-      arrival_date: new Date(startDate).toISOString().split('T')[0] ?? "",
-      departure_date: new Date(endDate).toISOString().split('T')[0] ?? "",
+      arrival_date: new Date(startDate).toISOString().split("T")[0] ?? "",
+      departure_date: new Date(endDate).toISOString().split("T")[0] ?? "",
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
-
     };
 
-
     try {
-      const response = await searchHotels(payload) as any[];
+      const response = (await searchHotels(payload)) as any[];
 
       setSearchedHotels(response);
 
@@ -682,9 +793,9 @@ export default function CreateResponse({
       }
       // Process and store the response
       let hotelsData = [];
-      if (response && typeof response === 'object') {
-        if ('data' in response && Array.isArray(response.data)) {
-          hotelsData = response.data;
+      if (response && typeof response === "object") {
+        if ("data" in response && Array.isArray((response as any).data)) {
+          hotelsData = (response as any).data;
         } else if (!Array.isArray(response)) {
           // Single hotel object case
           hotelsData = [response];
@@ -697,7 +808,7 @@ export default function CreateResponse({
 
       return hotelsData;
     } catch (error: any) {
-      console.error('Error searching hotels:', error);
+      console.error("Error searching hotels:", error);
 
       // Don't show toast if it's a 404 error
       if (error?.response?.status !== 404) {
@@ -727,8 +838,6 @@ export default function CreateResponse({
     }
   };
 
-
-
   return (
     <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]">
       <div className=" pb-6">
@@ -740,7 +849,9 @@ export default function CreateResponse({
             <div className="flex items-center justify-between border-b border-[#F2F4F7] px-6  py-3">
               <div>Create Response</div>
               <Button type="submit" disabled={createOffer.isPending}>
-                {createOffer.isPending ? t("common.buttons.creating") : t("common.buttons.create")}
+                {createOffer.isPending
+                  ? t("common.buttons.creating")
+                  : t("common.buttons.create")}
               </Button>
             </div>
 
@@ -790,53 +901,36 @@ export default function CreateResponse({
                   </>
                 )}
               </div>
-              {/* category selection */}
-              {/* <div className='my-4  pb-4 '>
-                <div
-                  className="text-base font-medium leading-6 text-[#1A1A1E]"
-                >
-                  {t('components.table.fields.category')}
-                </div>
-                <div className="w-full border-b border-[#E4E7EC]">
-                  <div className="flex flex-wrap gap-4">
-                    <div className="w-full lg:w-1/2">
-                      <MultiCheckboxGroup
-                        form={form}
-                        name="category"
-                        // label={t('components.table.fields.category')}
-                        options={categories || []}
-                        displayValue={(category: any) => (locale === 'ar' ? category.nameAr : category.nameEn)}
-                        valueKey="id"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div> */}
+
               {/* status of the offer refundable or non-refundable */}
               <div className="flex items-center gap-2 my-3 border-b border-[#E4E7EC] py-3">
                 <div>
                   <Checkbox
-                    id='isRefund'
-                    checked={!!Boolean(form.watch('isRefundable'))}
+                    id="isRefund"
+                    checked={!!Boolean(form.watch("isRefundable"))}
                     onCheckedChange={(checked) => {
-                      form.setValue('isRefundable', Boolean(checked), {
+                      form.setValue("isRefundable", Boolean(checked), {
                         shouldValidate: true,
                         shouldDirty: true,
                         shouldTouch: true,
-                      })
+                      });
                     }}
                   />
                 </div>
-                <label htmlFor='isRefund' className="!m-0">{t('components.table.fields.is_refundable')}</label>
+                <label htmlFor="isRefund" className="!m-0">
+                  {t("components.table.fields.is_refundable")}
+                </label>
               </div>
+
               {(request?.offerType === "fullPackage" ||
                 request?.offerType === "hotelOnly") && (
                   <div>
                     <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
                       {t("components.table.fields.hotel")}
-                      {(request?.offerType === "hotelOnly" || request?.offerType === "fullPackage") && (
-                        <span className="ml-1 text-red-500">*</span>
-                      )}
+                      {(request?.offerType === "hotelOnly" ||
+                        request?.offerType === "fullPackage") && (
+                          <span className="ml-1 text-red-500">*</span>
+                        )}
                     </div>
                     <div className="w-full lg:w-1/2">
                       <HotelSection
@@ -868,9 +962,10 @@ export default function CreateResponse({
                   <div className="">
                     <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium leading-6 text-[#1A1A1E]">
                       {t("components.table.fields.flight")}
-                      {(request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
-                        <span className="ml-1 text-red-500">*</span>
-                      )}
+                      {(request?.offerType === "flightOnly" ||
+                        request?.offerType === "fullPackage") && (
+                          <span className="ml-1 text-red-500">*</span>
+                        )}
                     </div>
 
                     <div className="mb-5 hidden  w-full items-center  rounded-md border border-[#DEEBED] bg-[#F9FAFB] p-3 text-sm font-normal lg:w-1/2">
@@ -888,9 +983,10 @@ export default function CreateResponse({
                             <Departure />
                             <div className="text-2xl font-semibold text-[#497D83]">
                               {t("components.table.fields.departure")}
-                              {(request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
-                                <span className="ml-1 text-red-500">*</span>
-                              )}
+                              {(request?.offerType === "flightOnly" ||
+                                request?.offerType === "fullPackage") && (
+                                  <span className="ml-1 text-red-500">*</span>
+                                )}
                             </div>
                           </div>
                           <Button
@@ -906,9 +1002,7 @@ export default function CreateResponse({
                                   });
                                   return;
                                 }
-                              } else if (
-                                request?.dateOption === "MONTH_DURATION"
-                              ) {
+                              } else if (request?.dateOption === "MONTH_DURATION") {
                                 if (
                                   !form.getValues("startDate") ||
                                   !form.getValues("endDate")
@@ -925,8 +1019,14 @@ export default function CreateResponse({
                               setIsDepartureModalOpen(true);
                             }}
                           >
-                            <Plus />
-                            {t("common.buttons.addFlight")}
+                            {selectedDepartureFlight ?
+                              <>
+                                <Edit />
+                              </> :
+                              <>
+                                <Plus />
+                                {t("common.buttons.addFlight")}
+                              </>}
                           </Button>
                         </div>
                         {selectedDepartureFlight && (
@@ -937,12 +1037,13 @@ export default function CreateResponse({
                             t={t}
                           />
                         )}
-                        {!selectedDepartureFlight && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
-                          <p className="mb-3 text-xs text-red-500">
-                            Departure flight is required
-
-                          </p>
-                        )}
+                        {!selectedDepartureFlight &&
+                          (request?.offerType === "flightOnly" ||
+                            request?.offerType === "fullPackage") && (
+                            <p className="mb-3 text-xs text-red-500">
+                              Departure flight is required
+                            </p>
+                          )}
 
                         <AmadeusFlightDrawer
                           isOpen={isDepartureModalOpen}
@@ -954,7 +1055,15 @@ export default function CreateResponse({
                           flightLoading={flightLoading}
                           handleSearch={departureAmadeusSearch}
                           onSaveFlight={(flight, classType, luggageCount, pieces) =>
-                            handleFlightSelection({ ...flight, class: classType, luggage: luggageCount, pieces }, "departure")
+                            handleFlightSelection(
+                              {
+                                ...flight,
+                                class: classType,
+                                luggage: luggageCount,
+                                pieces,
+                              },
+                              "departure"
+                            )
                           }
                         />
                       </div>
@@ -970,9 +1079,11 @@ export default function CreateResponse({
                               <Return />
                               <div className="text-2xl font-semibold text-[#497D83]">
                                 {t("components.table.fields.return")}
-                                {request?.roundTrip && (request?.offerType === "flightOnly" || request?.offerType === "fullPackage") && (
-                                  <span className="ml-1 text-red-500">*</span>
-                                )}
+                                {request?.roundTrip &&
+                                  (request?.offerType === "flightOnly" ||
+                                    request?.offerType === "fullPackage") && (
+                                    <span className="ml-1 text-red-500">*</span>
+                                  )}
                               </div>
                             </div>
 
@@ -981,8 +1092,15 @@ export default function CreateResponse({
                               onClick={() => setIsReturnModalOpen(true)}
                               disabled={!selectedDepartureFlight}
                             >
-                              <Plus />
-                              {t("common.buttons.addFlight")}
+                              {selectedReturnFlight ?
+                                <>
+                                  <Edit />
+                                </> :
+                                <>
+                                  <Plus />
+                                  {t("common.buttons.addFlight")}
+                                </>
+                              }
                             </Button>
                           </div>
                           {selectedReturnFlight && (
@@ -993,11 +1111,14 @@ export default function CreateResponse({
                               t={t}
                             />
                           )}
-                          {!selectedReturnFlight && selectedDepartureFlight && request?.roundTrip && request?.offerType === 'fullPackage' && (
-                            <p className="mb-3 text-xs text-red-500">
-                              Return flight is required
-                            </p>
-                          )}
+                          {!selectedReturnFlight &&
+                            selectedDepartureFlight &&
+                            request?.roundTrip &&
+                            request?.offerType === "fullPackage" && (
+                              <p className="mb-3 text-xs text-red-500">
+                                Return flight is required
+                              </p>
+                            )}
                           <AmadeusFlightDrawer
                             isOpen={isReturnModalOpen}
                             onClose={setIsReturnModalOpen}
@@ -1008,7 +1129,10 @@ export default function CreateResponse({
                             flightLoading={returnFlightLoading}
                             handleSearch={returnAmadeusSearch}
                             onSaveFlight={(flight, classType, luggageCount) =>
-                              handleFlightSelection({ ...flight, class: classType, luggage: luggageCount }, "inbound")
+                              handleFlightSelection(
+                                { ...flight, class: classType, luggage: luggageCount },
+                                "inbound"
+                              )
                             }
                           />
                         </div>
