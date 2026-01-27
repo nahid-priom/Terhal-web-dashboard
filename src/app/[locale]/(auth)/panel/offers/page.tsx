@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import React, { useState, useEffect, use } from 'react';
-
 import { Header } from '@/components/common/header';
 import { Plus } from '@/components/icons';
 import OffersTable from '@/components/offers/OffersTable';
@@ -43,7 +42,9 @@ export default function OffersListPage(props: OffersListPageProps) {
     if (!canCreateOffers) {
       toast({
         variant: "error",
-        description: t("validationMessages.un_subscribed_msg"),
+        description:
+          permissions?.reason ||
+          t("validationMessages.un_subscribed_msg"),
       });
     }
   };
