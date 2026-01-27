@@ -264,8 +264,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     {
 
                                                                         (selectedRooms.find(r => r.roomId === room.roomId)?.roomName ?? "") !== room.roomName
-                                                                            ? <div className="border rounded-md flex"><Check /></div>
-                                                                            : <Edit />
+                                                                            ? <div className="rounded-md flex border-2 border-gray-300"><Check /></div>
+                                                                            : <Edit size={28} />
                                                                     }
                                                                 </button>
                                                             </div>
@@ -338,9 +338,9 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                     >
                                                                         {(selectedRooms.find(r => r.roomId === room.roomId)?.roomSize ?? "") !==
                                                                             (defRoomSize ?? "") ? (
-                                                                            <div className="border rounded-md flex"><Check /></div>
+                                                                            <div className="rounded-md flex border-2 border-gray-300"><Check /></div>
                                                                         ) : (
-                                                                            <Edit />
+                                                                            <Edit size={28} />
                                                                         )}
                                                                     </button>
                                                                 </div>

@@ -187,7 +187,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       ).values()
     );
   }, [flights]);
-
+  console.log({ uniqueAirlines })
   const flightHours = useMemo(() => {
     return Array.from(
       new Set(
@@ -421,7 +421,7 @@ function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps
         <SelectTrigger className="h-14">
           <SelectValue placeholder={t('common.buttons.search')} />
         </SelectTrigger>
-        <SelectContent className="bg-white">
+        <SelectContent className="bg-white max-h-[300px] overflow-auto">
           <div className="p-2">
             <input
               type="text"
