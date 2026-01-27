@@ -635,7 +635,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           rooms: offer.servicesIncluded.hotel.room?.length ? offer.servicesIncluded.hotel.room : offer.servicesIncluded.hotel.rooms,
         });
       }
-
       //  Set selected flights (departure & return)
       if (offer?.servicesIncluded?.flights && !selectedDepartureFlight) {
         const depIdx = currentFlights.findIndex(
@@ -644,7 +643,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         if (depIdx !== -1)
           setSelectedDepartureFlight(offer.servicesIncluded.flights[depIdx]);
       }
-
       if (offer?.servicesIncluded?.flights && !selectedReturnFlight) {
         const retIdx = currentFlights.findIndex(
           (flight: any) =>
@@ -668,8 +666,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           count: roomAvailability[type] ?? 0,
         })),
       );
-
-
       setImages(offer?.images || []);
 
       // Update city labels
