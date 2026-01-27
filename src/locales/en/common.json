@@ -15,6 +15,7 @@
     },
     "common": {
       "buttons": {
+        "crop_banner": "Crop Banner",
         "save": "Save",
         "cancel": "Cancel",
         "confirm_offer":"Confirm Offer",
