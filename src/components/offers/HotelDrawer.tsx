@@ -937,7 +937,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     </div>
 
                     {selectedHotel && !isLoading && (
-                        <div className="h-[200px] bg-white p-3">
+                        <div className="h-fit bg-white p-3">
                             <Button
                                 type="button"
                                 className="w-full relative z-60"
