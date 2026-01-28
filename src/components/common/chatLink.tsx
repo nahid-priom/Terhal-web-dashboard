@@ -8,6 +8,7 @@ import useSocketStore from '@/store/useSocketStore';
 import Swal from 'sweetalert2';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { toast } from '../hooks/common/use-toast';
 
 export default function ChatLink({ locale }: { locale: string }) {
   const role = typeof window !== 'undefined' ? localStorage.getItem('role') : null;
@@ -29,6 +30,10 @@ export default function ChatLink({ locale }: { locale: string }) {
         setTotalUnreadMessages(0);
         return;
       }
+      toast({
+        variant: "success",
+        title: t("components.table.types.new_message")
+      })
       setTotalUnreadMessages(newStats.totalUnreadMessage);
     },
     [pathname]
