@@ -150,14 +150,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
         let derivedType = notification.type;
 
-        if (notification.type === "NEW_INVOICE") {
-          const title = notification.title?.toLowerCase() || "";
-          if (title.includes("request")) {
-            derivedType = "NEW_REQUEST_PAYMENT";
-          } else if (title.includes("offer")) {
-            derivedType = "NEW_OFFER_PAYMENT";
-          }
-        }
+        if (notification.type === "NEW_INVOICE") return;
 
         const enrichedNotification = {
           ...notification,
@@ -191,9 +184,9 @@ const useSocketStore = create<SocketState>((set, get) => ({
         const title = notification?.title?.toLowerCase() || "";
         const dataType = notification?.data?.type?.toLowerCase() || "";
 
-        if (title.includes("request") || dataType.includes("request")) {
+        if (title.includes("request") && dataType.includes("NEW_INVOICE")) {
           derivedType = "NEW_REQUEST_PAYMENT";
-        } else if (title.includes("offer") || dataType.includes("offer")) {
+        } else if (title.includes("offer") && dataType.includes("NEW_INVOICE")) {
           derivedType = "NEW_OFFER_PAYMENT";
         }
 

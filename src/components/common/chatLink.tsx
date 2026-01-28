@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMessagesStats } from '@/components/hooks/message/useMessagesStats';
 import { Chat } from '@/components/icons';
@@ -20,20 +20,26 @@ export default function ChatLink({ locale }: { locale: string }) {
   const router = useRouter()
   // State to hold unread messages count
   const [totalUnreadMessages, setTotalUnreadMessages] = useState(0);
-
+  // keep last unread count to avoid spam toasts
+  const lastUnreadRef = useRef(0);
   // Handle real-time updates from WebSocket
   const handleMessageStats = useCallback(
     (newStats: any) => {
       if (!newStats) return;
+      const nextUnread = Number(newStats?.totalUnreadMessage ?? 0);
       //don't update counter in case user is already inside the chat page
       if (pathname.includes('/panel/chat')) {
         setTotalUnreadMessages(0);
         return;
       }
-      toast({
-        variant: "success",
-        title: t("components.table.types.new_message")
-      })
+      const prevUnread = lastUnreadRef.current;
+      //  only toast if unread increased
+      if (nextUnread > prevUnread) {
+        toast({
+          variant: 'success',
+          title: t('components.table.types.new_message'),
+        });
+      }
       setTotalUnreadMessages(newStats.totalUnreadMessage);
     },
     [pathname]
