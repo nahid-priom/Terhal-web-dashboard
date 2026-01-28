@@ -352,6 +352,23 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [toCode, isUmrahSelected]);
 
 
+  useEffect(() => {
+    if (isUmrahSelected && toCode && toCode !== 'MKK') {
+      setToCityLabel("");
+      form.setValue('toCode', '', { shouldDirty: true, shouldTouch: true });
+      form.setValue('to', '', { shouldDirty: true, shouldTouch: true });
+      setSelectedHotel(null)
+      setSelectedDepartureFlight(null)
+      setSelectedReturnFlight(null)
+      sessionStorage.removeItem('to_city');
+    } else if (!isUmrahSelected && offer?.to?.code) {
+      const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label || '';
+      setToCityLabel(toCityLabel);
+      form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
+      form.setValue('to', offer?.to?.id, { shouldDirty: true });
+    }
+  }, [isUmrahSelected])
+
 
   const handleSearchHotels = useCallback(
     async (searchQuery?: string, page: number = 1, rating?: number) => {
