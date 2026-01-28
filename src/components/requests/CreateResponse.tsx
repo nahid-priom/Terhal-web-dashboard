@@ -184,6 +184,76 @@ export default function CreateResponse({
     form,
     toast,
   ]);
+  // ----------------------------
+  // NEW: Reset selected hotel when dates change
+  // ----------------------------
+  const hotelLastDatesRef = useRef<{ startKey: string; endKey: string } | null>(null);
+
+  useEffect(() => {
+    // Effective dates used by hotel search / offer payload
+    const effectiveStart =
+      request?.dateOption === "MONTH_DURATION"
+        ? watchedStartDate
+        : request?.startDate || watchedStartDate;
+
+    const effectiveEnd =
+      request?.dateOption === "MONTH_DURATION"
+        ? watchedEndDate
+        : request?.endDate || watchedEndDate;
+
+    const startKey = toDateKey(effectiveStart) ?? "";
+    const endKey = toDateKey(effectiveEnd) ?? "";
+
+    if (!startKey && !endKey) return;
+
+    // Initialize baseline once (don’t clear on first set)
+    if (!hotelLastDatesRef.current) {
+      hotelLastDatesRef.current = { startKey, endKey };
+      return;
+    }
+
+    const prev = hotelLastDatesRef.current;
+    const changed = prev.startKey !== startKey || prev.endKey !== endKey;
+    if (!changed) return;
+
+    hotelLastDatesRef.current = { startKey, endKey };
+
+    // If no hotel selected, nothing to clear
+    const hasSelectedHotel =
+      !!selectedHotel ||
+      !!form.getValues("servicesIncluded.hotel.data") ||
+      (form.getValues("servicesIncluded.hotel.rooms") || []).length > 0;
+
+    if (!hasSelectedHotel) return;
+
+    // Clear hotel in UI + form
+    setSelectedHotel(null);
+    setSelectedRooms([]);
+
+    form.setValue(
+      "servicesIncluded.hotel",
+      { data: undefined, rooms: [] },
+      { shouldDirty: true, shouldTouch: true, shouldValidate: true }
+    );
+
+    // Optional: also clear searched results so drawer starts fresh
+    setSearchedHotels([]);
+    setShowLoadMore(true);
+
+    toast({
+      variant: "error",
+      description: "Dates changed. Please choose another hotel.",
+    });
+  }, [
+    request?.dateOption,
+    request?.startDate,
+    request?.endDate,
+    watchedStartDate,
+    watchedEndDate,
+    selectedHotel,
+    form,
+    toast,
+  ]);
 
   // Add validation before submission
   const validateBeforeSubmit = () => {
