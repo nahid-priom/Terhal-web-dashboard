@@ -117,6 +117,35 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     }, [isOpen, dontAutoSearch]);
 
 
+    const resetFiltersAndFetchAll = () => {
+        // close UI
+        setShowSearchInput(false);
+        setShowRatingInput(false);
+        setSearchMode(null);
+        setRatingOpen(false);
+
+        // reset filters
+        setSearchQuery("");
+        setSelectedStarRating(undefined);
+
+        // reset pagination/results so UI doesn’t show stale list
+        setPage(1);
+        setHighestLoadedPage(1);
+        setAllHotels([]);
+        setExpandedFacilities({});
+
+        // make UI show loading/“searched” state (optional but recommended)
+        setHasSearched(true);
+
+        // reset refs so next results are treated as “fresh”
+        currentSearchQueryRef.current = "";
+        isBackNavigationRef.current = false;
+        hasInitialDataRef.current = false;
+        lastPageBeforeRoomListRef.current = 1;
+
+        //  fetch unfiltered hotels explicitly
+        safeHandleSearch("", 1, undefined);
+    };
 
     // Store previous values to detect real changes
     const prevFromCityValueRef = useRef(fromCity);
@@ -233,7 +262,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 return [...prevHotels, ...newHotels];
             });
         }
-
         // NEW: if selectedHotel exists in fetched results, replace it with the fetched object (keeps it “as if fetched”)
         if (selectedHotel?.id) {
             const found = hotels.find(h => h.id === selectedHotel.id);
@@ -282,7 +310,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 isBackNavigationRef.current = false;
             }
 
-            // ✅ NEW: if selectedHotel doesn't match the typed query, clear it immediately
+            //  NEW: if selectedHotel doesn't match the typed query, clear it immediately
             if (showSearchInput && finalSearchQuery) {
                 const q = finalSearchQuery.toLowerCase();
                 const name = (selectedHotel?.name || '').toLowerCase();
@@ -656,12 +684,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     {/* Close button */}
                                     <button
                                         onClick={() => {
-                                            setShowRatingInput(false);
-                                            setSelectedStarRating(undefined);
-                                            setHasSearched(false);
-                                            setSearchMode(null);
-                                            setAllHotels([]);
-                                            safeHandleSearch("", 1, selectedStarRating);
+                                            resetFiltersAndFetchAll()
                                         }}
                                         className="absolute top-8 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
@@ -727,12 +750,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     {/* Close button */}
                                     <button
                                         onClick={() => {
-                                            setShowSearchInput(false);
-                                            setSearchQuery("");
-                                            setHasSearched(false);
-                                            setAllHotels([]);
-                                            setSearchMode(null);
-                                            safeHandleSearch("", 1, selectedStarRating);
+                                            resetFiltersAndFetchAll()
                                         }}
                                         className="absolute top-2 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
@@ -804,7 +822,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div ref={scrollContainerRef} className={` ${selectedHotel ? "h-[41vh] 2xl:h-[65vh] " : "h-[56vh] "} ${filteredHotels?.length > 0 ? "overflow-y-auto" : ""} [@media(min-width:2000px)]:h-[75vh]`}>
+                                <div ref={scrollContainerRef} className={` ${selectedHotel ? "h-[47vh] 2xl:h-[65vh] " : "h-[56vh] "} ${filteredHotels?.length > 0 ? "overflow-y-auto" : ""} [@media(min-width:2000px)]:h-[75vh]`}>
                                     {(filteredHotels?.length > 0) ? (
                                         <>
                                             <div className="space-y-1">
