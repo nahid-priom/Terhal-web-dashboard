@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import DatePickerField from '@/components/common/datePickerField';
 import FloatingInputField from '@/components/common/floatingInputField';
@@ -568,6 +568,19 @@ export default function CreateOfferForm(props: any) {
       JEDDAH_CITY,
       TAIF_CITY,
     ]
+  }, [isUmrahSelected])
+
+  const toCode = useWatch({ control: form.control, name: 'toCode' });
+  useEffect(() => {
+    if (isUmrahSelected && toCode && toCode !== 'MKK') {
+      setToCityLabel("");
+      form.setValue('toCode', '', { shouldDirty: true, shouldTouch: true });
+      form.setValue('to', '', { shouldDirty: true, shouldTouch: true });
+      setSelectedHotel(null)
+      setSelectedDepartureFlight(null)
+      setSelectedReturnFlight(null)
+      sessionStorage.removeItem('to_city');
+    }
   }, [isUmrahSelected])
 
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
