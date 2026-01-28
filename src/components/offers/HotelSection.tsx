@@ -115,6 +115,20 @@ export default function HotelSection({
 
         return result;
     };
+    const didAutoSearchRef = useRef(false);
+
+    useEffect(() => {
+        if (!isOpen) {
+            didAutoSearchRef.current = false;
+            return;
+        }
+
+        if (didAutoSearchRef.current) return;
+        didAutoSearchRef.current = true;
+
+        // fetch first page with no filters
+        handleSearchWithAccumulation("", 1, undefined);
+    }, [isOpen]);
 
     useEffect(() => {
         if (selectedHotel && selectedHotel.rooms) {
@@ -152,7 +166,6 @@ export default function HotelSection({
     useEffect(() => {
         const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${startKey}|${endKey}`;
 
-        // If nothing meaningful changed, do nothing (prevents repeated resets)
         if (prevResetKeyRef.current === nextKey) return;
         prevResetKeyRef.current = nextKey;
 
@@ -161,8 +174,10 @@ export default function HotelSection({
         currentPage.current = 1;
         lastSearchParamsRef.current = null;
 
-        if (selectedHotel) onHotelSelect(null);
-    }, [fromCity, toCity, startKey, endKey, selectedHotel, onHotelSelect]);
+        // clear selection ONLY because location/dates changed
+        onHotelSelect(null);
+    }, [fromCity, toCity, startKey, endKey, onHotelSelect]);
+
 
     /** Track edit mode */
     useEffect(() => {

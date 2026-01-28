@@ -405,7 +405,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     //when clear search term reset hotels results
     useEffect(() => {
-        if (!searchQuery && (hotels?.length || 0) == 0) {
+        if (!searchQuery && showRatingInput) {
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
@@ -420,7 +420,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             lastPageBeforeRoomListRef.current = 1;
             safeHandleSearch("", 1, selectedStarRating);
         }
-    }, [searchQuery])
+    }, [searchQuery, showRatingInput])
 
 
 
@@ -476,20 +476,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 return rating === selected;
             });
         }
-
-        // NEW: merge selectedHotel into list "as if it was fetched"
-        if (selectedHotel?.id) {
-            const existsInList = list.some(h => h.id === selectedHotel.id);
-
-            // If selected hotel doesn't match filters -> remove selection
-            if (!matchesFilters(selectedHotel)) {
-                // we can’t setState in useMemo; we’ll clear it in a separate effect below
-            } else if (!existsInList) {
-                // prepend only if not returned by API but still valid for current filters
-                list = [selectedHotel, ...list];
-            }
-        }
-
         return list;
     }, [
         hotels,

@@ -1013,31 +1013,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [form]);
 
-  useEffect(() => {
-    if (hotelSelectionReset || searchedHotels.length === 0) {
-      const start = form.watch('startDate');
-      const end = form.watch('endDate');
-      if (!start || !end) return;
-      const searchId = `${toCityLabel}_${formatDateToLocalISOString(start instanceof Date ? start : new Date(start))}_${formatDateToLocalISOString(end instanceof Date ? end : new Date(end))}`;
-
-      if (searchIdRef.current !== searchId) {
-        searchIdRef.current = searchId;
-
-
-        const timer = setTimeout(() => {
-          const toCity = toCityLabel;
-          if (toCity) {
-            handleSearchHotels(toCity);
-            setHotelSelectionReset(false);
-          }
-        }, 300);
-
-        return () => clearTimeout(timer);
-      }
-    }
-
-    return () => { };
-  }, [hotelSelectionReset, searchedHotels.length, form, handleSearchHotels]);
 
   // Use the form conditions hook
   const { validateBeforeSubmit } = useOfferFormConditions({
