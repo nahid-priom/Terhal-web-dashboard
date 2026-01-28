@@ -635,7 +635,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           rooms: offer.servicesIncluded.hotel.room?.length ? offer.servicesIncluded.hotel.room : offer.servicesIncluded.hotel.rooms,
         });
       }
-
       //  Set selected flights (departure & return)
       if (offer?.servicesIncluded?.flights && !selectedDepartureFlight) {
         const depIdx = currentFlights.findIndex(
@@ -644,7 +643,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         if (depIdx !== -1)
           setSelectedDepartureFlight(offer.servicesIncluded.flights[depIdx]);
       }
-
       if (offer?.servicesIncluded?.flights && !selectedReturnFlight) {
         const retIdx = currentFlights.findIndex(
           (flight: any) =>
@@ -668,8 +666,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           count: roomAvailability[type] ?? 0,
         })),
       );
-
-
       setImages(offer?.images || []);
 
       // Update city labels
@@ -1017,31 +1013,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [form]);
 
-  useEffect(() => {
-    if (hotelSelectionReset || searchedHotels.length === 0) {
-      const start = form.watch('startDate');
-      const end = form.watch('endDate');
-      if (!start || !end) return;
-      const searchId = `${toCityLabel}_${formatDateToLocalISOString(start instanceof Date ? start : new Date(start))}_${formatDateToLocalISOString(end instanceof Date ? end : new Date(end))}`;
-
-      if (searchIdRef.current !== searchId) {
-        searchIdRef.current = searchId;
-
-
-        const timer = setTimeout(() => {
-          const toCity = toCityLabel;
-          if (toCity) {
-            handleSearchHotels(toCity);
-            setHotelSelectionReset(false);
-          }
-        }, 300);
-
-        return () => clearTimeout(timer);
-      }
-    }
-
-    return () => { };
-  }, [hotelSelectionReset, searchedHotels.length, form, handleSearchHotels]);
 
   // Use the form conditions hook
   const { validateBeforeSubmit } = useOfferFormConditions({

@@ -236,12 +236,12 @@ function RequestCard({
                 <h4 className="text-xs font-medium text-[#344054] mb-1">
                   {t("components.table.fields.expireOn")}
                 </h4>
-                <p className="text-sm text-[#667085]">
+                <div className="text-sm text-[#667085]">
                   <LiveCountdown
                     minutesStr={request.latestResponseExpireDuration || ""}
                     updatedAtStr={request.latestResponseUpdatedAt || ""}
                   />
-                </p>
+                </div>
               </div>
             </div>
 

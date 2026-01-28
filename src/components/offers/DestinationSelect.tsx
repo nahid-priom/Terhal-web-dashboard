@@ -80,7 +80,7 @@ export default function DestinationSelect({
     if (selectedCity && selectedCity.code !== currentCode) {
       setSelectedCity(null);
     }
-  }, [currentCode, cities, selectedCity]);
+  }, [currentCode, cities]);
 
 
   // -----------------------------
@@ -158,12 +158,18 @@ export default function DestinationSelect({
       control={form.control}
       render={({ field }) => {
         // Prefer selectedCity for value, otherwise use a stable id-less value
-        const ctrlValue =
-          selectedCity
-            ? makeValue(selectedCity)
+        //  Make sure Select.value ALWAYS matches a SelectItem.value
+        const ctrlValue = selectedCity
+          ? makeValue(selectedCity)
+          : fallbackValue
+            ? makeValue(fallbackValue)
             : currentCode
-              ? `:${currentCode}`
+              ? makeValue({
+                id: `__fallback__${currentCode}`,
+                code: currentCode,
+              } as any)
               : '';
+
 
         return (
           <FormItem>
@@ -247,11 +253,24 @@ export default function DestinationSelect({
                   </div>
 
                   {/*  Hidden fallback option (so Select always has a matching value) */}
-                  {fallbackValue && (
-                    <SelectItem value={makeValue(fallbackValue)} className="hidden">
-                      {fallbackValue.label}
+                  {/*  Always provide a matching item when currentCode exists but not in list */}
+                  {(fallbackValue || currentCode) && (
+                    <SelectItem
+                      value={makeValue(
+                        fallbackValue ||
+                        ({
+                          id: `__fallback__${currentCode}`,
+                          code: currentCode,
+                          label: currentCode,
+                          labelAr: currentCode,
+                        } as any)
+                      )}
+                      className="hidden"
+                    >
+                      {(fallbackValue?.label || currentCode) ?? ''}
                     </SelectItem>
                   )}
+
 
                   {displayCities.map((city) => (
                     <SelectItem
