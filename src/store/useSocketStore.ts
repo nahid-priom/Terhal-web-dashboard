@@ -141,32 +141,18 @@ const useSocketStore = create<SocketState>((set, get) => ({
       newSocket.on("newNotification", (notification) => {
         console.log("New notification received:", notification);
 
+        // ✅ المطلوب: يشتغل فقط مع Offer Approval
+        if (notification?.type !== "OFFER_APPROVE") return;
+
+        // ✅ Offer approve خاص بالوكالة فقط (الـ admin لا يستقبل)
         const role =
           typeof window !== "undefined"
             ? localStorage.getItem("role")
             : null;
 
-        if (role === "admin" && notification?.type === "OFFER_APPROVE") return;
+        if (role !== "agency") return;
 
-        let derivedType = notification.type;
-
-        if (notification.type === "NEW_INVOICE") {
-          const title = notification.title?.toLowerCase() || "";
-          if (title.includes("request")) {
-            derivedType = "NEW_REQUEST_PAYMENT";
-          } else if (title.includes("offer")) {
-            derivedType = "NEW_OFFER_PAYMENT";
-          }
-        }
-
-        const enrichedNotification = {
-          ...notification,
-          derivedType,
-        };
-
-        get().newNotificationHandlers.forEach((h) =>
-          h(enrichedNotification)
-        );
+        get().newNotificationHandlers.forEach((h) => h(notification));
       });
 
       newSocket.on("bookingStatusChangeRequest", () => {
@@ -186,14 +172,13 @@ const useSocketStore = create<SocketState>((set, get) => ({
       newSocket.on("newInvoice", (notification) => {
         console.log("New invoice event:", notification);
 
+        // ✅ اشتقاق النوع من الـ title فقط (حسب المطلوب)
         let derivedType = "NEW_INVOICE";
-
         const title = notification?.title?.toLowerCase() || "";
-        const dataType = notification?.data?.type?.toLowerCase() || "";
 
-        if (title.includes("request") || dataType.includes("request")) {
+        if (title.includes("request")) {
           derivedType = "NEW_REQUEST_PAYMENT";
-        } else if (title.includes("offer") || dataType.includes("offer")) {
+        } else if (title.includes("offer")) {
           derivedType = "NEW_OFFER_PAYMENT";
         }
 
