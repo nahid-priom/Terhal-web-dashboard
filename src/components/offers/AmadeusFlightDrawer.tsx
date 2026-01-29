@@ -109,6 +109,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   =============================== */
   useEffect(() => {
     if (!isOpen) {
+      // reset filters
+      setAirlineCode('ALL');
+      setHour('ALL');
+      setFlightTransit('ALL');
+
+      // reset selected / editable data
       setSelectedFlight(null);
       setLuggageCount(null);
       setPieces(0);
@@ -116,6 +122,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       setSegmentTerminals({});
     }
   }, [isOpen]);
+
 
   /* ===============================
      Save
