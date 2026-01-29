@@ -370,7 +370,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
     };
 
     // =========================================================
-    // ✅ Banner upload (file-based) for cropped 800x200 from UI
+    // Banner upload (file-based) for cropped 800x200 from UI
     // =========================================================
     const uploadBannerFile = async (
         file: File,
@@ -542,7 +542,7 @@ export default function EditProfileForm({ locale }: EditProfileFormProps) {
                     </div>
 
                     <div className="w-full lg:w-2/3">
-                        {/* ✅ ONLY avatar/banner replaced with reusable + crop flow */}
+                        {/* ONLY avatar/banner replaced with reusable + crop flow */}
                         <AgencyImages
                             t={t}
                             avatarId={avatar}

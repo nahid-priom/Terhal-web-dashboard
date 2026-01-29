@@ -138,7 +138,7 @@ export default function AgencyDetails({
               />
             </div>
 
-            <div className="relative h-[200px] w-[800px] overflow-hidden rounded-xl border bg-gray-200">
+            <div className="relative h-[400px] w-[800px] overflow-hidden rounded-xl border bg-gray-200">
               {agency?.banner && (
                 <Image
                   src={agency.banner.filePath}
