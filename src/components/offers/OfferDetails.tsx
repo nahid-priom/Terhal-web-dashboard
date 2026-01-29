@@ -145,7 +145,7 @@ export default function OfferDetails({
   const handleNoPermissionAction = () => {
     toast({
       variant: "error",
-      description: permissions?.reason || 'You are not allowed to deactivate this offer',
+      description: permissions?.reason || "You can’t activate this offer while it’s still pending.",
     });
   };
 
@@ -198,7 +198,7 @@ export default function OfferDetails({
             </DialogTrigger>
             }
 
-            {(role === "admin" || permissions?.canEditOffers) ? (
+            {(role === "admin" || permissions?.canEditOffers) && offer?.status !== "pending" ? (
               <Button asChild variant="outline">
                 <div className="flex justify-start items-center gap-2">
                   {offer?.status === "active"
