@@ -145,7 +145,7 @@ export default function OfferDetails({
   const handleNoPermissionAction = () => {
     toast({
       variant: "error",
-      description: permissions?.reason || 'You are not allowed to update status of this offer',
+      description: permissions?.reason || "You can’t activate this offer while it’s still pending.",
     });
   };
 
