@@ -194,7 +194,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       ).values()
     );
   }, [flights]);
-  console.log({ uniqueAirlines })
+
   const flightHours = useMemo(() => {
     return Array.from(
       new Set(

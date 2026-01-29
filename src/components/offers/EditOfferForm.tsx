@@ -352,22 +352,54 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [toCode, isUmrahSelected]);
 
 
+  const offerCategs = JSON.stringify(offer?.category?.map((c: any) => c?.id ?? "") || []);
+  const currCategs = JSON.stringify(selectedCategories || []);
+
+  const didInitFromOfferRef = useRef(false);
+  const prevCurrCategsRef = useRef<string | null>(null)
+
+  const prevIsUmrahRef = useRef<boolean | null>(null);
+
   useEffect(() => {
-    if (isUmrahSelected && toCode && toCode !== 'MKK') {
-      setToCityLabel("");
-      form.setValue('toCode', '', { shouldDirty: true, shouldTouch: true });
-      form.setValue('to', '', { shouldDirty: true, shouldTouch: true });
-      setSelectedHotel(null)
-      setSelectedDepartureFlight(null)
-      setSelectedReturnFlight(null)
-      sessionStorage.removeItem('to_city');
-    } else if (!isUmrahSelected && offer?.to?.code) {
-      const toCityLabel = locale === 'ar' ? offer.to.labelAr : offer.to.label || '';
-      setToCityLabel(toCityLabel);
-      form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
-      form.setValue('to', offer?.to?.id, { shouldDirty: true });
+    // wait until offer is loaded
+    if (!offer?.id) return;
+
+    // first run AFTER offer exists: set baselines and skip side-effects
+    if (!didInitFromOfferRef.current) {
+      didInitFromOfferRef.current = true;
+      prevCurrCategsRef.current = currCategs;
+      prevIsUmrahRef.current = isUmrahSelected;
+      return;
     }
-  }, [isUmrahSelected])
+
+    const categsChanged = prevCurrCategsRef.current !== currCategs;
+    const umrahToggled = prevIsUmrahRef.current !== isUmrahSelected;
+
+    // update refs
+    prevCurrCategsRef.current = currCategs;
+    prevIsUmrahRef.current = isUmrahSelected;
+
+    // run ONLY when user changes categories OR toggles Umrah
+    if (!categsChanged && !umrahToggled) return;
+
+    // ---- your existing logic (unchanged) ----
+    if (isUmrahSelected && toCode && offerCategs !== currCategs) {
+      setToCityLabel("");
+      form.setValue("toCode", "", { shouldDirty: true, shouldTouch: true });
+      form.setValue("toCode", "", { shouldDirty: true, shouldTouch: true });
+      form.setValue("to", "", { shouldDirty: true, shouldTouch: true });
+      setSelectedHotel(null);
+      setSelectedDepartureFlight(null);
+      setSelectedReturnFlight(null);
+      sessionStorage.removeItem("to_city");
+    } else if (!isUmrahSelected && offer?.to?.code) {
+      const toCityLabel =
+        locale === "ar" ? offer.to.labelAr : offer.to.label || "";
+      setToCityLabel(toCityLabel);
+      form.setValue("toCode", offer?.to?.code, { shouldDirty: true });
+      form.setValue("to", offer?.to?.id, { shouldDirty: true });
+    }
+  }, [offer?.id, isUmrahSelected, toCode, offerCategs, currCategs, locale, form]);
 
 
   const handleSearchHotels = useCallback(

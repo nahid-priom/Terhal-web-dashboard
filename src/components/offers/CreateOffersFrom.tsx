@@ -33,6 +33,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/for
 import { useFileUpload } from '../hooks/files/useUpload';
 import { ICity } from '@/apis/cities';
 import { id } from 'date-fns/locale';
+import { useCreateOfferSubmitDisabled } from '../hooks/offers/useCreateOfferChecks';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -129,6 +130,9 @@ export default function CreateOfferForm(props: any) {
 
     return [state, setState] as const;
   }
+
+
+
   const [uploadedMedia, setUploadedMedia] = useSessionState<{
     filePath: string;
     id?: string;
@@ -572,7 +576,7 @@ export default function CreateOfferForm(props: any) {
 
   const toCode = useWatch({ control: form.control, name: 'toCode' });
   useEffect(() => {
-    if (isUmrahSelected && toCode && toCode !== 'MKK') {
+    if (isUmrahSelected && toCode) {
       setToCityLabel("");
       form.setValue('toCode', '', { shouldDirty: true, shouldTouch: true });
       form.setValue('to', '', { shouldDirty: true, shouldTouch: true });
@@ -581,8 +585,19 @@ export default function CreateOfferForm(props: any) {
       setSelectedReturnFlight(null)
       sessionStorage.removeItem('to_city');
     }
+    toast({
+      variant: 'default',
+      title: "The destination has been reset. Please select a destination.",
+    })
   }, [isUmrahSelected])
-
+  const { isSubmitDisabledByMissingFields } = useCreateOfferSubmitDisabled({
+    form,
+    role,
+    selectedHotel,
+    selectedDepartureFlight,
+    selectedReturnFlight,
+    selectedCategories,
+  });
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
 
     const startDate = form.watch('startDate');
@@ -1660,13 +1675,14 @@ export default function CreateOfferForm(props: any) {
             <div className="flex items-center justify-end border-b border-[#F2F4F7] px-6  py-3">
               <Button
                 type="submit"
-                disabled={disableCreateBtn}
+                disabled={disableCreateBtn || isSubmitDisabledByMissingFields}
                 variant="default"
                 size="default"
-                className='cursor-pointer!'
+                className="cursor-pointer!"
               >
-                {t('common.buttons.create')}
+                {t("common.buttons.create")}
               </Button>
+
             </div>
           </form>
         </Form>
