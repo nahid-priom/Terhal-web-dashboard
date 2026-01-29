@@ -166,10 +166,20 @@ export default function NotificationLink({ locale }: { locale: string }) {
     (notification: any) => {
       refreshNotifications();
       getNotificationsCount();
-      toast({
-        variant: "success",
-        title: t("common.message.newNotification"),
-      })
+
+      switch (notification?.derivedType) {
+        case "NEW_REQUEST_PAYMENT":
+          handleNewRequestPayment();
+          break;
+        case "NEW_OFFER_PAYMENT":
+          handleNewOfferPayment();
+          break;
+        default:
+          toast({
+            variant: "success",
+            title: t("common.message.newNotification"),
+          });
+      }
     },
     [
       refreshNotifications,
@@ -235,6 +245,8 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
   // --- CLICK HANDLERS ---
 
+
+
   const handleNotificationClick = async (notif: any) => {
     if (!notif) return;
 
@@ -242,6 +254,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     if (!notif.status || notif.status !== 'SEEN') {
       await markAsSeen.mutateAsync(notif.id);
     }
+
 
     // ---------- REQUEST ----------
     if (notif.requestId) {
@@ -255,7 +268,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
     setIsDialogOpen(true);
     refetch();
   };
-
   const renderOfferAction = (notif: any) => {
     if (notif?.data?.type !== 'NEW_AGENCY_OFFER') return null;
 
@@ -272,12 +284,17 @@ export default function NotificationLink({ locale }: { locale: string }) {
     );
   };
 
+
   const handleMarkAllAsSeen = () => {
     markAllAsSeen.mutate();
   };
 
+  // if ((role !== 'agency' && role !== 'admin')) return null;
+
   // flatten all pages into one array
   const notifications = data?.pages.flatMap((page) => (page as any)?.data) || [];
+
+
 
   const renderMessagePart = (part: string, i: number) => {
     // OFFER detection
@@ -407,6 +424,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
     return () => container.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
+
   function translateNotification(
     notif: NotificationListDataSchema,
     locale: string
@@ -473,7 +491,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
   }
 
   const notifNotBookingStatusReq = (selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REQUEST" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_REJECTED" && selectedNotif?.data?.type !== "BOOKING_STATUS_CHANGE_APPROVED")
-
   return (
     <>
       {/* Dropdown Menu */}
@@ -499,6 +516,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
             </span>
             {notifications?.length > 0 && (
               <Button
+
                 onClick={handleMarkAllAsSeen}
                 disabled={markAllAsSeen.isPending}
                 variant="outline"
@@ -522,6 +540,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
           ) : (
             <>
               {(notifications?.length || 0) > 0 && notifications?.map((notif) => {
+
                 if (!notif?.createdAt) return null;
                 const date = new Date(notif?.createdAt);
                 const formattedDate = date?.toLocaleString(locale, {
@@ -547,7 +566,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                     )}
                   >
                     <p className="font-medium text-gray-900">{title}</p>
-                    <p className="font-normal text-sm text-gray-900">{message}</p>
+
 
                     {notif?.data?.requestId && notifNotBookingStatusReq && (
                       <p className="text-xs text-blue-600 font-medium mt-1 underline">
@@ -559,6 +578,8 @@ export default function NotificationLink({ locale }: { locale: string }) {
                   </div>
                 );
               })}
+
+
 
               {hasNextPage && (
                 <div className="flex justify-center mt-2">
@@ -577,13 +598,14 @@ export default function NotificationLink({ locale }: { locale: string }) {
             </>
           )}
         </DropdownMenuContent>
+
       </DropdownMenu>
 
       {/* Notification Details Dialog */}
       <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed z-[60] inset-0 bg-black/30 backdrop-blur-sm" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70] max-h-[90%]">
+          <Dialog.Content className="fixed left-1/2 top-1/2 w-[90%] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none z-[70]">
             <div className="flex justify-end">
               <Button
                 variant="outline"
@@ -600,11 +622,11 @@ export default function NotificationLink({ locale }: { locale: string }) {
               {translateNotification(selectedNotif, locale)?.message || t('components.table.fields.no_content')}
             </Dialog.Description>
             {translateNotification(selectedNotif, locale)?.reason && (
-              <div className="flex justify-start gap-2 flex-col items-start my-3">
+              <div className="flex justify-start items-center gap-2">
                 <p className="text-md font-semibold text-gray-700 capitalize mb-1">
                   Reason:
                 </p>
-                <p className="text-sm text-gray-500 max-h-[200px] overflow-y-auto leading-relaxed break-words border rounded-md p-3">
+                <p className="text-sm text-gray-500 leading-relaxed break-words">
                   {translateNotification(selectedNotif, locale)?.reason}
                 </p>
               </div>
@@ -612,6 +634,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
 
             {selectedNotif?.data?.type === 'BOOKING_STATUS_CHANGE_REQUEST' && (
               <div className="space-y-2 mb-2">
+
                 <p className="text-md text-gray-700">
                   <span className="font-medium">Agency:</span>{' '}
                   {agencyData?.agencyName || '—'}
@@ -620,11 +643,13 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 <p className="text-md text-gray-700 bg-blue-200/60 p-2 rounded-lg w-fit">
                   <Link
                     href={`/${locale}/panel/bookings/${selectedNotif?.data?.invoiceId ?? ""}`}
+
                     className="text-blue-600"
                   >
                     {t("components.table.fields.booking_details")}
                   </Link>
                 </p>
+
               </div>
             )}
 
@@ -634,9 +659,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 {new Date(selectedNotif.createdAt).toLocaleString()}
               </p>
             )}
-
             {selectedNotif?.data?.type === "BOOKING_STATUS_CHANGE_REQUEST" && (
               <div className="mt-4">
+
+                {/* Admin Notes Textarea */}
                 <label className="text-sm font-medium text-gray-700">
                   Admin Notes
                 </label>
@@ -697,6 +723,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                     {rejecting ? "Rejecting..." : "Reject"}
                   </Button>
                 </div>
+
               </div>
             )}
 
@@ -718,7 +745,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 </Button>
               </div>
             )}
-
             {selectedNotif?.data?.type == 'NEW_INVOICE' && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
@@ -737,7 +763,6 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 </Button>
               </div>
             )}
-
             {selectedNotif?.data?.type == 'NEW_AGENCY_OFFER' && (
               <div className="mt-3 flex flex-col gap-2">
                 <p className="text-sm font-medium text-gray-700">
@@ -755,6 +780,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                 </Link>
               </div>
             )}
+
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
