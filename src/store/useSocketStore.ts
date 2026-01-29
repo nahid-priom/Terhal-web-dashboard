@@ -139,35 +139,20 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
       // ---------- multi: notifications ----------
       newSocket.on("newNotification", (notification) => {
-        console.log("New notification received:", notification);
+      console.log("New notification received:", notification);
 
-        const role =
-          typeof window !== "undefined"
-            ? localStorage.getItem("role")
-            : null;
+      const role =
+        typeof window !== "undefined"
+          ? localStorage.getItem("role")
+          : null;
 
-        if (role === "admin" && notification?.type === "OFFER_APPROVE") return;
+      // Only forward OFFER_APPROVE notifications, and only for agency
+      if (role !== "agency") return;
+      if (notification?.type !== "OFFER_APPROVE") return;
 
-        let derivedType = notification.type;
+      get().newNotificationHandlers.forEach((h) => h(notification));
+    });
 
-        if (notification.type === "NEW_INVOICE") {
-          const title = notification.title?.toLowerCase() || "";
-          if (title.includes("request")) {
-            derivedType = "NEW_REQUEST_PAYMENT";
-          } else if (title.includes("offer")) {
-            derivedType = "NEW_OFFER_PAYMENT";
-          }
-        }
-
-        const enrichedNotification = {
-          ...notification,
-          derivedType,
-        };
-
-        get().newNotificationHandlers.forEach((h) =>
-          h(enrichedNotification)
-        );
-      });
 
       newSocket.on("bookingStatusChangeRequest", () => {
         get().bookingStatusChangeRequest?.();
