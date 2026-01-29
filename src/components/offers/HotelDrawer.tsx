@@ -306,6 +306,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             if (finalSearchQuery !== currentSearchQueryRef.current) {
                 setPage(1);
                 setHighestLoadedPage(1);
+
+                // clear current list immediately so preselected hotel doesn't appear alone while loading
+                setAllHotels([]);
                 currentSearchQueryRef.current = finalSearchQuery;
                 isBackNavigationRef.current = false;
             }
@@ -346,6 +349,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             if (finalSearchQuery !== currentSearchQueryRef.current) {
                 setPage(1);
                 setHighestLoadedPage(1);
+
+                // clear current list immediately so preselected hotel doesn't appear alone while loading
+                setAllHotels([]);
                 currentSearchQueryRef.current = finalSearchQuery;
                 isBackNavigationRef.current = false;
             }
