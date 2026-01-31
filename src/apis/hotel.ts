@@ -44,7 +44,7 @@ export default class Hotels {
   }
 
   async getRoomList(id: string, checkInDate: string, checkOutDate: string) {
-    let url = `/hotels/room-list/${id}`;
+    let url = `/v2/hotels/room-list/${id}`;
     
     if (checkInDate && checkOutDate) {
       url += `?checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`;

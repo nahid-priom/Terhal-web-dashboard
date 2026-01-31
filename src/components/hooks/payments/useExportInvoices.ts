@@ -82,7 +82,7 @@ export function useDownloadInvoicePdf() {
   return useMutation({
     mutationFn: async ({ invoiceId }: DownloadInvoicePdfParams) => {
       const response = await axiosInstance.get(
-        `/invoices/${invoiceId}/receipt/pdf`,
+        `/v2/invoices/${invoiceId}/receipt/pdf`,
         {
           responseType: 'blob',
         }
