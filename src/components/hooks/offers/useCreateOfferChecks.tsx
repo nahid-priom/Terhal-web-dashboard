@@ -45,8 +45,6 @@ export function useCreateOfferSubmitDisabled({
         const baseRequired =
             !isEmpty(nameVal) &&
             !isEmpty(nameArVal) &&
-            !isEmpty(noteVal) &&
-            !isEmpty(notesArVal) &&
             !isEmpty(startDateVal) &&
             !isEmpty(expiredDateVal) &&
             !isEmpty(quantityVal) &&
