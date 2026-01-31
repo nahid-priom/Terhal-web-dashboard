@@ -154,7 +154,12 @@ export default function DestinationSelect({
       control={form.control}
       render={({ field }) => {
         // ✅ value is ONLY the code (stable)
-        const value = currentCode || '';
+        const value = currentCode || undefined;
+
+        // ✅ CRITICAL FIX:
+        // Force remount when switching between static/dynamic mode
+        // OR when value is cleared. This prevents Radix from keeping old trigger text.
+        const selectKey = `${name}-${isStaticList ? 'static' : 'dynamic'}-${value || 'empty'}`;
 
         return (
           <FormItem>
@@ -164,6 +169,7 @@ export default function DestinationSelect({
 
             <FormControl>
               <Select
+                key={selectKey}
                 disabled={disabled}
                 value={value}
                 onValueChange={(code) => {
@@ -231,8 +237,8 @@ export default function DestinationSelect({
                     />
                   </div>
 
-                  {/* ✅ Hidden fallback option for dynamic mode only */}
-                  {!isStaticList && currentCode && !selectedCity && (
+                  {/* Hidden fallback option for dynamic mode only */}
+                  {!isStaticList && currentCode && !selectedCity && !error?.message && (
                     <SelectItem value={currentCode} className="hidden">
                       {fallbackLabel}
                     </SelectItem>
