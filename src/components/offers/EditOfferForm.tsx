@@ -333,74 +333,63 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     offerType === 'flightOnly' ||
     offerType === 'fullPackage';
 
-  const hasRoute = Boolean(fromCode && toCode);
+  const offerCategs = JSON.stringify(offer?.category?.map((c: any) => c?.nameEn?.toLowerCase() ?? "") || []);
+  const offerCategsIds = JSON.stringify(offer?.category?.map((c: any) => c?.id ?? "") || []);
+  const currcatgs = JSON.stringify(selectedCategories || []);
 
-  const [refresh, setRefresh] = useState(false);
+  useEffect(() => {
+    if ((toCode && !offerCategs.includes('umrah') && isUmrahSelected) || (toCode && offerCategs.includes('umrah') && !isUmrahSelected)) {
+      sessionStorage.removeItem('to_city');
+      setToCityLabel("");
+      form.setValue('toCode', '', { shouldDirty: true, shouldTouch: true });
+      form.setValue('to', '', { shouldDirty: true, shouldTouch: true });
+      setSelectedHotel(null)
+      setSelectedDepartureFlight(null)
+      setSelectedReturnFlight(null)
+      toast({
+        variant: 'default',
+        title: "The destination has been reset. Please select a destination.",
+      })
+    }
+  }, [isUmrahSelected])
 
 
   useEffect(() => {
     if (!offer?.to?.code) return;
-    if (!toCode) {
-      form.setValue('toCode', offer?.to?.code, { shouldDirty: true });
-      form.setValue('to', offer?.to?.id, { shouldDirty: true });
+    if (!toCode && currcatgs === offerCategsIds) {
+      form.setValue('toCode', offer?.to?.code, { shouldTouch: true });
+      form.setValue('to', offer?.to?.id, { shouldTouch: true });
       if (!isUmrahSelected) {
         setToCityLabel(locale === 'ar' ? offer.to.labelAr : offer.to.label || '');
       } else {
         setToCityLabel(locale === 'ar' ? 'مكة المكرمة' : 'Makkah');
       }
     }
+    console.log({ form: form.watch() })
   }, [toCode, isUmrahSelected]);
 
-
-  const offerCategs = JSON.stringify(offer?.category?.map((c: any) => c?.id ?? "") || []);
-  const currCategs = JSON.stringify(selectedCategories || []);
-
-  const didInitFromOfferRef = useRef(false);
-  const prevCurrCategsRef = useRef<string | null>(null)
-
-  const prevIsUmrahRef = useRef<boolean | null>(null);
-
+  // Keep `to` (city id) in sync with `toCode` (city code)
   useEffect(() => {
-    // wait until offer is loaded
-    if (!offer?.id) return;
+    if (!toCode) return;
 
-    // first run AFTER offer exists: set baselines and skip side-effects
-    if (!didInitFromOfferRef.current) {
-      didInitFromOfferRef.current = true;
-      prevCurrCategsRef.current = currCategs;
-      prevIsUmrahRef.current = isUmrahSelected;
-      return;
+    const list = isUmrahSelected ? umrahCities : (cities?.to || []);
+    const matched = list.find((c: any) => c?.code === toCode);
+
+    // Prefer resolved id from cities list, fallback to offer.to.id if code matches
+    const nextTo =
+      matched?.id ||
+      (offer?.to?.code === toCode ? offer?.to?.id : '');
+
+    if (!nextTo) return;
+
+    const currentTo = form.getValues('to');
+    if (currentTo !== nextTo) {
+      form.setValue('to', nextTo, {
+        shouldDirty: true,
+        shouldTouch: true,
+      });
     }
-
-    const categsChanged = prevCurrCategsRef.current !== currCategs;
-    const umrahToggled = prevIsUmrahRef.current !== isUmrahSelected;
-
-    // update refs
-    prevCurrCategsRef.current = currCategs;
-    prevIsUmrahRef.current = isUmrahSelected;
-
-    // run ONLY when user changes categories OR toggles Umrah
-    if (!categsChanged && !umrahToggled) return;
-
-    // ---- your existing logic (unchanged) ----
-    if (isUmrahSelected && toCode && offerCategs !== currCategs) {
-      setToCityLabel("");
-      form.setValue("toCode", "", { shouldDirty: true, shouldTouch: true });
-      form.setValue("toCode", "", { shouldDirty: true, shouldTouch: true });
-      form.setValue("to", "", { shouldDirty: true, shouldTouch: true });
-      setSelectedHotel(null);
-      setSelectedDepartureFlight(null);
-      setSelectedReturnFlight(null);
-      sessionStorage.removeItem("to_city");
-    } else if (!isUmrahSelected && offer?.to?.code) {
-      const toCityLabel =
-        locale === "ar" ? offer.to.labelAr : offer.to.label || "";
-      setToCityLabel(toCityLabel);
-      form.setValue("toCode", offer?.to?.code, { shouldDirty: true });
-      form.setValue("to", offer?.to?.id, { shouldDirty: true });
-    }
-  }, [offer?.id, isUmrahSelected, toCode, offerCategs, currCategs, locale, form]);
-
+  }, [toCode, isUmrahSelected, umrahCities, cities?.to, offer?.to?.id, offer?.to?.code, form]);
 
   const handleSearchHotels = useCallback(
     async (searchQuery?: string, page: number = 1, rating?: number) => {
@@ -565,8 +554,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, []);
 
-  // Reset form and state from offer details
-  useEffect(() => {
+  const resetOfferDetails = () => {
     if (!offer) return;
     const flights =
       Array.isArray(offer?.servicesIncluded?.flights)
@@ -576,7 +564,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const hasReturnFlight = flights.some(
       (f: any) => f && (f.flightType === 'inbound' || f.flightType === 'return')
     );
-
     form.reset({
       name: offer?.name || '',
       nameAr: offer?.nameAr || '',
@@ -670,6 +657,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         },
       },
     }, { keepDefaultValues: false, });
+
+  }
+  // Reset form and state from offer details
+  useEffect(() => {
+
+    resetOfferDetails()
   }, [offer]);
 
 
@@ -1826,7 +1819,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                       className="hover:cursor-pointer"
                       onClick={() => handleEditFlight(0)}
                     >
-                      <Edit borderColor="#F04438" />
+                      <Edit className="text-[#F04438]" />
                     </div>
                   </div>
 
