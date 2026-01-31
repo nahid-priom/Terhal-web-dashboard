@@ -374,7 +374,7 @@ export default class Invoices {
   }
 
   async getDetail(id: string) {
-    return this.axiosInstance.get<IInvoiceDetail>(`/invoices/${id}`);
+    return this.axiosInstance.get<IInvoiceDetail>(`/invoices/v2/${id}`);
   }
 
   async getTransactions(id: string) {
@@ -418,7 +418,7 @@ export default class Invoices {
   }
 
   async remove(id: string) {
-    return this.axiosInstance.delete(`/invoices/v2/${id}`);
+    return this.axiosInstance.delete(`/invoices/${id}`);
   }
   async restoreDeleted(id: string) {
     return this.axiosInstance.patch(`/invoices/${id}/restore`);
