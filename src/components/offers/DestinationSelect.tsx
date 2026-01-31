@@ -238,7 +238,7 @@ export default function DestinationSelect({
                   </div>
 
                   {/* Hidden fallback option for dynamic mode only */}
-                  {!isStaticList && currentCode && !selectedCity && (
+                  {!isStaticList && currentCode && !selectedCity && !error?.message && (
                     <SelectItem value={currentCode} className="hidden">
                       {fallbackLabel}
                     </SelectItem>
