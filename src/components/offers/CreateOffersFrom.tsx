@@ -576,7 +576,7 @@ export default function CreateOfferForm(props: any) {
 
   const toCode = useWatch({ control: form.control, name: 'toCode' });
   useEffect(() => {
-    if (isUmrahSelected && toCode) {
+    if (toCode) {
       setToCityLabel("");
       form.setValue('toCode', '', { shouldDirty: true, shouldTouch: true });
       form.setValue('to', '', { shouldDirty: true, shouldTouch: true });
@@ -584,12 +584,14 @@ export default function CreateOfferForm(props: any) {
       setSelectedDepartureFlight(null)
       setSelectedReturnFlight(null)
       sessionStorage.removeItem('to_city');
+      toast({
+        variant: 'default',
+        title: "The destination has been reset. Please select a destination.",
+      })
     }
-    toast({
-      variant: 'default',
-      title: "The destination has been reset. Please select a destination.",
-    })
   }, [isUmrahSelected])
+
+
   const { isSubmitDisabledByMissingFields } = useCreateOfferSubmitDisabled({
     form,
     role,
