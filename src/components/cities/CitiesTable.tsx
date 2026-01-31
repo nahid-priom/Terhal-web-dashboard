@@ -93,9 +93,12 @@ export default function CitiesTable({ locale }: CitiesTableProps) {
             header: () => <div className="text-left" />,
             cell: ({ row }) => (
                 <div className="flex items-center gap-3">
-                    <Link href={`/${locale}/panel/cities/${row.original.id}`}>
+                    <Link
+                        href={`/${locale}/panel/cities/${row.original.id}?isVisible=${row.original.isVisible ? "1" : "0"}`}
+                    >
                         <Eye />
                     </Link>
+
                 </div>
             ),
             enableSorting: false,
