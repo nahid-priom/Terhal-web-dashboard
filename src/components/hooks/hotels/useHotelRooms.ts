@@ -36,6 +36,7 @@ export interface IPrice {
 export interface IHotelRoom {
   index: number;
   roomId: string;
+  id?: string;
   roomName: string;
   description: string;
   maxOccupancy: number;

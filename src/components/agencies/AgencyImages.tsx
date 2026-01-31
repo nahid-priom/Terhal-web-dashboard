@@ -35,7 +35,7 @@ type AgencyImagesProps = {
 
     uploadAvatar: UploadFn;
 
-    // ✅ required for banner cropping flow (cropped file)
+    // required for banner cropping flow (cropped file)
     uploadBannerFile: UploadFileFn;
 
     maxSizeMB?: number;
@@ -43,7 +43,7 @@ type AgencyImagesProps = {
 };
 
 const OUT_W = 800;
-const OUT_H = 200;
+const OUT_H = 400;
 const ASPECT = OUT_W / OUT_H; // 4
 
 function createImage(src: string) {
@@ -65,9 +65,9 @@ async function getCroppedBlob(imageSrc: string, cropPixels: Area): Promise<Blob>
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas not supported');
 
-    // ✅ IMPORTANT:
+    // IMPORTANT:
     // react-easy-crop gives cropPixels in NATURAL image pixel units already.
-    // So we draw directly from natural pixels -> 800x200 output.
+    // So we draw directly from natural pixels -> 800x400 output.
     ctx.drawImage(
         image,
         cropPixels.x,
@@ -103,7 +103,7 @@ export default function AgencyImages({
     uploadBannerFile,
 
     maxSizeMB = 5,
-    bannerClassName = 'h-[200px] w-full max-w-[800px]',
+    bannerClassName = 'h-[400px] w-full max-w-[800px]',
 }: AgencyImagesProps) {
     const avatarInputId = useId();
     const bannerInputId = useId();
@@ -205,7 +205,7 @@ export default function AgencyImages({
 
         try {
             const blob = await getCroppedBlob(bannerSrc, croppedAreaPixels);
-            const croppedFile = new File([blob], `banner-800x200-${Date.now()}.jpg`, {
+            const croppedFile = new File([blob], `banner-800x400-${Date.now()}.jpg`, {
                 type: 'image/jpeg',
             });
 
@@ -256,7 +256,7 @@ export default function AgencyImages({
             {/* Banner */}
             <div className={`relative mb-6 rounded-lg border border-[#E7E7E7] bg-gray-200 ${bannerClassName}`}>
                 {effectiveBannerPreview ? (
-                    <Image src={effectiveBannerPreview} alt="banner upload" fill className="rounded-lg object-cover" />
+                    <Image src={effectiveBannerPreview} alt="banner upload" fill className="rounded-lg object-fill" />
                 ) : (
                     <div className="flex size-full items-center justify-center text-gray-500">
                         {t('common.buttons.click_to_upload_banner')}
@@ -293,7 +293,7 @@ export default function AgencyImages({
                             </button>
                         </div>
 
-                        <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: '4 / 1' }}>
+                        <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: '4 / 2' }}>
                             <Cropper
                                 image={bannerSrc}
                                 crop={crop}
