@@ -149,7 +149,6 @@ export default function AgencyImages({
     const openBannerCropper = async (file: File) => {
         const fileSizeMB = file.size / (1024 * 1024);
         if (fileSizeMB > maxSizeMB) {
-            alert(`File size exceeds ${maxSizeMB}MB.`);
             return;
         }
 
@@ -159,13 +158,11 @@ export default function AgencyImages({
         try {
             const img = await createImage(tempUrl);
             if (img.naturalWidth < OUT_W || img.naturalHeight < OUT_H) {
-                alert(`Image is too small. Minimum size is ${OUT_W}×${OUT_H}.`);
                 URL.revokeObjectURL(tempUrl);
                 return;
             }
         } catch {
             URL.revokeObjectURL(tempUrl);
-            alert('Failed to read image.');
             return;
         }
 
