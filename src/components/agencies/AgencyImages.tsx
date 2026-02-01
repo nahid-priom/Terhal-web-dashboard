@@ -65,7 +65,6 @@ async function getCroppedBlob(imageSrc: string, cropPixels: Area): Promise<Blob>
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas not supported');
 
-    // react-easy-crop gives cropPixels in NATURAL image pixel units already.
     ctx.drawImage(
         image,
         cropPixels.x,
@@ -101,7 +100,8 @@ export default function AgencyImages({
     uploadBannerFile,
 
     maxSizeMB = 5,
-    bannerClassName = 'h-[400px] w-full max-w-[800px]',
+    //  CHANGED: max height 200px, accept any width (no max-w restriction)
+    bannerClassName = 'h-[200px] w-full',
 }: AgencyImagesProps) {
     const avatarInputId = useId();
     const bannerInputId = useId();
@@ -121,7 +121,7 @@ export default function AgencyImages({
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
-    // ✅ NEW (minimal): dynamic aspect so ANY banner size (including panoramic) is accepted
+    // keeps cropper stable for very wide images
     const [bannerAspect, setBannerAspect] = useState<number>(2); // fallback
 
     // Keep ref updated so we can cleanup reliably
@@ -155,14 +155,11 @@ export default function AgencyImages({
 
         const tempUrl = URL.createObjectURL(file);
 
-        // ✅ NEW (minimal): set crop aspect to the image's natural ratio
-        // so wide/short banners (like yours) are accepted and cropper behaves correctly.
+        //  keep cropper behaving nicely for very wide images
         try {
             const img = await createImage(tempUrl);
             const ratio = img.naturalWidth / img.naturalHeight;
-            if (Number.isFinite(ratio) && ratio > 0) {
-                setBannerAspect(ratio);
-            }
+            if (Number.isFinite(ratio) && ratio > 0) setBannerAspect(ratio);
         } catch {
             URL.revokeObjectURL(tempUrl);
             return;
@@ -290,11 +287,12 @@ export default function AgencyImages({
                             </button>
                         </div>
 
-                        <div
-                            className="relative w-full overflow-hidden rounded-xl bg-black"
-                            // ✅ NEW (minimal): match viewport to the image ratio so panoramic banners render correctly
-                            style={{ aspectRatio: `${bannerAspect} / 1` }}
-                        >
+                        {/*  CHANGED: cropper viewport fixed height 200px (no tall look), any width */}
+                        <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{
+                            height: 200,
+                            minWidth: 800,
+                            maxWidth: '100%',
+                        }}>
                             <Cropper
                                 image={bannerSrc}
                                 crop={crop}
@@ -304,8 +302,10 @@ export default function AgencyImages({
                                 onCropChange={setCrop}
                                 onZoomChange={setZoom}
                                 onCropComplete={onCropComplete}
+                                cropSize={{ width: 800, height: 200 }}
                                 objectFit="horizontal-cover"
                             />
+
                         </div>
 
                         <div className="mt-4 flex items-center gap-3">
