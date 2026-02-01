@@ -54,11 +54,7 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
 
     return (
         <div className="py-2" key={flight.id}>
-            <div className="mb-3 text-lg font-medium text-[#3D3D3D]">
-                {flight.flightType === "departure"
-                    ? t("components.table.fields.departure_flight")
-                    : t("components.table.fields.inbound_flight")}
-            </div>
+
 
             <div className="mb-3 rounded-2xl border border-[#E7E7E7] p-1 shadow-[-3px_6px_12px_0px_rgba(0,0,0,0.05)]">
                 <div className="mb-2 rounded-2xl border border-[#E7E7E7] bg-[#F6F6F6] p-4">
