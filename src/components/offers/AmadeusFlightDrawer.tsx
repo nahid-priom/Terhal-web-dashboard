@@ -109,6 +109,12 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   =============================== */
   useEffect(() => {
     if (!isOpen) {
+      // reset filters
+      setAirlineCode('ALL');
+      setHour('ALL');
+      setFlightTransit('ALL');
+
+      // reset selected / editable data
       setSelectedFlight(null);
       setLuggageCount(null);
       setPieces(0);
@@ -116,6 +122,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       setSegmentTerminals({});
     }
   }, [isOpen]);
+
 
   /* ===============================
      Save
@@ -421,7 +428,7 @@ function AirlineSelect({ airlines, locale, value, onChange }: AirlineSelectProps
         <SelectTrigger className="h-14">
           <SelectValue placeholder={t('common.buttons.search')} />
         </SelectTrigger>
-        <SelectContent className="bg-white">
+        <SelectContent className="bg-white max-h-[300px] overflow-auto">
           <div className="p-2">
             <input
               type="text"

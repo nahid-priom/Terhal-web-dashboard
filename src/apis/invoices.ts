@@ -374,7 +374,7 @@ export default class Invoices {
   }
 
   async getDetail(id: string) {
-    return this.axiosInstance.get<IInvoiceDetail>(`/invoices/${id}`);
+    return this.axiosInstance.get<IInvoiceDetail>(`/invoices/v2/${id}`);
   }
 
   async getTransactions(id: string) {

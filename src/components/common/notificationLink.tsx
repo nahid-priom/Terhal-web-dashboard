@@ -166,20 +166,10 @@ export default function NotificationLink({ locale }: { locale: string }) {
     (notification: any) => {
       refreshNotifications();
       getNotificationsCount();
-
-      switch (notification?.derivedType) {
-        case "NEW_REQUEST_PAYMENT":
-          handleNewRequestPayment();
-          break;
-        case "NEW_OFFER_PAYMENT":
-          handleNewOfferPayment();
-          break;
-        default:
-          toast({
-            variant: "success",
-            title: t("common.message.newNotification"),
-          });
-      }
+      toast({
+        variant: "success",
+        title: t("common.message.newNotification"),
+      })
     },
     [
       refreshNotifications,
@@ -566,6 +556,7 @@ export default function NotificationLink({ locale }: { locale: string }) {
                     )}
                   >
                     <p className="font-medium text-gray-900">{title}</p>
+                    <p className="font-normal text-sm text-gray-900">{message}</p>
 
 
                     {notif?.data?.requestId && notifNotBookingStatusReq && (

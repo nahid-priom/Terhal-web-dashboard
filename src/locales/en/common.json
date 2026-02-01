@@ -15,6 +15,7 @@
     },
     "common": {
       "buttons": {
+        "crop_banner": "Crop Banner",
         "save": "Save",
         "cancel": "Cancel",
         "confirm_offer":"Confirm Offer",
@@ -113,8 +114,8 @@
         "bookingStatusChangeRejected": "New booking status change rejected",
         "bookingStatusChangeApproved": "New booking status change approved",
         "newInvoice": "New Offer Payment Received",
-        "newOfferPayment": "New Offer Payment Request",
-        "newRequestPayment": "New Request Payment Request",
+        "newOfferPayment": "New Offer Payment Received",
+        "newRequestPayment": "New Request Payment Received",
         "soldOut": "This offer is sold out"
       },
       "pagination": {

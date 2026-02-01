@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 
 import type { ICity } from '@/apis/cities';
 import { FormControl, FormField, FormItem } from '@/components/common/form';
@@ -18,7 +19,7 @@ import { capitalizeWord } from '@/utils/Helpers';
 interface DestinationSelectProps {
   form: any;
   cities?: ICity[];
-  name: string;
+  name: string; // 'toCode' | 'fromCode' ...
   locale?: string;
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
@@ -41,57 +42,89 @@ export default function DestinationSelect({
   const tCommon = useTranslations('translations');
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCity, setSelectedCity] = useState<ICity | null>(null);
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastSearchTerm = useRef<string>('');
-  const lastFetchedCode = useRef<string>('');
+  const didRestoreForCode = useRef<string>(''); // prevents repeated restore fetch
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const error = getNestedError(form.formState.errors, name);
 
-  /**  watch ONLY this field */
-  const currentCode = form.watch(name);
+  /** Watch ONLY this field */
+  const currentCode: string = useWatch({ control: form.control, name }) || '';
+
+  const isStaticList = !getCities; // Umrah mode (static list)
+
+  // currently selected city (derived, no local state -> no stuck label)
+  const selectedCity = useMemo(() => {
+    if (!currentCode) return null;
+    return cities.find((c) => c.code === currentCode) || null;
+  }, [cities, currentCode]);
+
+  // show selected city first (optional)
+  const displayCities: ICity[] = useMemo(() => {
+    if (!selectedCity) return cities;
+    const rest = cities.filter((c) => c.id !== selectedCity.id);
+    return [selectedCity, ...rest];
+  }, [cities, selectedCity]);
 
   // -----------------------------
-  // Restore selected city
+  // HARD CLEAR in static list
+  // if currentCode not found => clear field + id fields (kills old label)
   // -----------------------------
   useEffect(() => {
-    if (!currentCode) {
-      return;
-    }
-
+    if (!isStaticList) return;
+    if (!currentCode) return;
     if (!cities.length) return;
 
-    const found = cities.find(c => c.code === currentCode);
+    const exists = cities.some((c) => c.code === currentCode);
+    if (exists) return;
 
-    if (found) {
-      setSelectedCity(found);
-    }
-  }, [currentCode, cities]);
+    // clear code + id
+    form.setValue(name, '', {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+
+    form.setValue(name === 'toCode' ? 'to' : 'from', '', {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+
+    // optional: clear cached label
+    try {
+      sessionStorage.removeItem(`${name.split('Code')[0]}_city`);
+    } catch { }
+  }, [isStaticList, currentCode, cities, form, name]);
 
   // -----------------------------
-  // Restore from session storage
-  // -----------------------------
-  useEffect(() => {
-    if (!currentCode || !getCities) return;
-
-    if (lastFetchedCode.current === currentCode) return;
-
-    const savedCityLabel =
-      (sessionStorage.getItem(`${name.split('Code')[0]}_city`) || '')?.split(' ')[0]?.trim();
-
-    getCities(currentCode);
-
-    lastFetchedCode.current = currentCode;
-  }, [currentCode, getCities, name]);
-
-  // -----------------------------
-  // Debounced search
+  // Restore for dynamic lists only
+  // If currentCode exists but not in cities yet, fetch once
   // -----------------------------
   useEffect(() => {
     if (!getCities) return;
+    if (!currentCode) return;
 
+    // don't restore while searching
+    if (debouncedSearchTerm?.trim()) return;
+
+    const exists = cities.some((c) => c.code === currentCode);
+    if (exists) return;
+
+    if (didRestoreForCode.current === currentCode) return;
+    didRestoreForCode.current = currentCode;
+
+    // bring a default set that likely includes currentCode
+    getCities('');
+  }, [currentCode, cities, getCities, debouncedSearchTerm]);
+
+  // -----------------------------
+  // Debounced search (dynamic only)
+  // -----------------------------
+  useEffect(() => {
+    if (!getCities) return;
     if (debouncedSearchTerm === lastSearchTerm.current) return;
 
     getCities(debouncedSearchTerm);
@@ -99,33 +132,34 @@ export default function DestinationSelect({
   }, [debouncedSearchTerm, getCities]);
 
   // -----------------------------
-  // Display cities (unchanged)
+  // Fallback label (dynamic only) for when currentCode not in list yet
+  // This keeps Radix Select from showing old/stuck label.
   // -----------------------------
-  const displayCities: ICity[] = React.useMemo(() => {
-    const filteredCities = selectedCity
-      ? cities.filter(c => c.id !== selectedCity.id)
-      : cities;
+  const fallbackLabel = useMemo(() => {
+    if (!currentCode) return '';
+    if (isStaticList) return '';
+    if (selectedCity) return '';
 
-    return selectedCity
-      ? [selectedCity, ...filteredCities]
-      : filteredCities;
-  }, [cities, selectedCity]);
-
-  const makeValue = (c: ICity) => `${c.id}:${c.code}`;
-  const pickCode = (v: string) => v.split(':')[1] || '';
+    try {
+      const saved = sessionStorage.getItem(`${name.split('Code')[0]}_city`);
+      return saved?.trim() || currentCode;
+    } catch {
+      return currentCode;
+    }
+  }, [currentCode, isStaticList, selectedCity, name]);
 
   return (
     <FormField
       name={name}
       control={form.control}
       render={({ field }) => {
-        const ctrlValue =
-          selectedCity
-            ? makeValue(selectedCity)
-            : currentCode
-              ? `:${currentCode}`
-              : '';
+        // ✅ value is ONLY the code (stable)
+        const value = currentCode || undefined;
 
+        // ✅ CRITICAL FIX:
+        // Force remount when switching between static/dynamic mode
+        // OR when value is cleared. This prevents Radix from keeping old trigger text.
+        const selectKey = `${name}-${isStaticList ? 'static' : 'dynamic'}-${value || 'empty'}`;
 
         return (
           <FormItem>
@@ -135,53 +169,48 @@ export default function DestinationSelect({
 
             <FormControl>
               <Select
+                key={selectKey}
                 disabled={disabled}
-                value={ctrlValue}
-                onValueChange={(val) => {
-                  const [id] = val.split(':');
-                  const city = displayCities.find(
-                    c => c.id.toString() === id
-                  );
+                value={value}
+                onValueChange={(code) => {
+                  // set code
+                  field.onChange(code);
 
-                  if (city) {
-                    setSelectedCity(city);
+                  // find city by code
+                  const city = cities.find((c) => c.code === code) || null;
 
-                    if (onCitySelect) {
-                      const cityLabel =
-                        locale === 'ar' ? city.labelAr : city.label;
-                      const countryLabel =
-                        locale === 'ar'
-                          ? city.country.labelAr
-                          : city.country.label;
+                  // set id in sync
+                  form.setValue(name === 'toCode' ? 'to' : 'from', city?.id ?? '', {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                    shouldValidate: true,
+                  });
 
+                  if (city && onCitySelect) {
+                    const cityLabel = locale === 'ar' ? city.labelAr : city.label;
+                    const countryLabel =
+                      locale === 'ar' ? city.country?.labelAr : city.country?.label;
+
+                    // keep your original behavior: store EN labels
+                    try {
                       sessionStorage.setItem(
                         `${name.split('Code')[0]}_city`,
-                        `${city.label} ${city.country.label}`
+                        `${city.label} ${city.country?.label || ''}`.trim()
                       );
+                    } catch { }
 
-                      onCitySelect(`${cityLabel} ${countryLabel}`);
-                    }
+                    onCitySelect(`${cityLabel} ${countryLabel || ''}`.trim());
                   }
-
-                  const code = pickCode(val);
-                  field.onChange(code);
 
                   if (getHotelsByCity && name === 'toCode' && code) {
                     getHotelsByCity(code);
                   }
 
-                  form.setValue(
-                    name === 'toCode' ? 'to' : 'from',
-                    city?.id ?? ''
-                  );
-
                   setSearchTerm('');
                   lastSearchTerm.current = '';
                 }}
                 onOpenChange={(open) => {
-                  if (!open && searchInputRef.current) {
-                    setSearchTerm('');
-                  }
+                  if (!open) setSearchTerm('');
                 }}
               >
                 <SelectTrigger
@@ -198,25 +227,26 @@ export default function DestinationSelect({
                       type="text"
                       placeholder={tCommon('common.buttons.search')}
                       value={searchTerm}
-                      onChange={e => {
+                      onChange={(e) => {
                         setSearchTerm(e.target.value);
                         e.stopPropagation();
                       }}
-                      onClick={e => e.stopPropagation()}
-                      onKeyDown={e => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
                       className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                     />
                   </div>
 
-                  {displayCities.map(city => (
-                    <SelectItem
-                      key={city.id}
-                      value={makeValue(city)}
-                      className="capitalize"
-                    >
-                      {locale === 'ar'
-                        ? city.labelAr
-                        : capitalizeWord(city.label)}
+                  {/* Hidden fallback option for dynamic mode only */}
+                  {!isStaticList && currentCode && !selectedCity && !error?.message && (
+                    <SelectItem value={currentCode} className="hidden">
+                      {fallbackLabel}
+                    </SelectItem>
+                  )}
+
+                  {displayCities.map((city) => (
+                    <SelectItem key={city.id} value={city.code} className="capitalize">
+                      {locale === 'ar' ? city.labelAr : capitalizeWord(city.label)}
                       {' – '}
                       {locale === 'ar'
                         ? city.country.labelAr

@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import { Edit, Trash } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { Spinner } from '@/components/common/loading';
-import { useAppContent, useUpdateTerms } from '@/components/hooks/useUpdateTerms';
+import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 
 // --------------------
 // Types

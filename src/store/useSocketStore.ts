@@ -11,6 +11,12 @@ interface SocketState {
   socket: Socket | null;
   isConnected: boolean;
 
+  // ✅ prevent multiple parallel connections
+  isConnecting: boolean;
+
+  // ✅ dedupe invoice events (optional safety net)
+  lastInvoiceId: string | null;
+
   // ---------- single handlers ----------
   messageHandler: ((message: any) => void) | null;
   groupHandler: ((group: any) => void) | null;
@@ -59,6 +65,10 @@ const useSocketStore = create<SocketState>((set, get) => ({
   socket: null,
   isConnected: false,
 
+  // ✅ new
+  isConnecting: false,
+  lastInvoiceId: null,
+
   // ---------- single handlers ----------
   messageHandler: null,
   groupHandler: null,
@@ -79,7 +89,11 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
   // ---------- socket ----------
   connectSocket: ({ userId }) => {
-    if (get().socket || !userId) return;
+    if (!userId) return;
+
+    // ✅ prevent multiple sockets / race conditions
+    if (get().socket || get().isConnecting) return;
+    set({ isConnecting: true });
 
     try {
       const accessToken =
@@ -89,6 +103,7 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
       if (!accessToken) {
         console.warn("Socket skipped: no access token");
+        set({ isConnecting: false });
         return;
       }
 
@@ -99,9 +114,12 @@ const useSocketStore = create<SocketState>((set, get) => ({
         withCredentials: true,
       });
 
+      // ✅ set immediately so any subsequent connectSocket calls bail out
+      set({ socket: newSocket });
+
       newSocket.on("connect", () => {
         console.info("Socket connected:", newSocket.id);
-        set({ isConnected: true });
+        set({ isConnected: true, isConnecting: false });
       });
 
       newSocket.on("disconnect", () => {
@@ -146,27 +164,11 @@ const useSocketStore = create<SocketState>((set, get) => ({
             ? localStorage.getItem("role")
             : null;
 
-        if (role === "admin" && notification?.type === "OFFER_APPROVE") return;
+        // Only forward OFFER_APPROVE notifications, and only for agency
+        if (role !== "agency") return;
+        if (notification?.type !== "OFFER_APPROVE") return;
 
-        let derivedType = notification.type;
-
-        if (notification.type === "NEW_INVOICE") {
-          const title = notification.title?.toLowerCase() || "";
-          if (title.includes("request")) {
-            derivedType = "NEW_REQUEST_PAYMENT";
-          } else if (title.includes("offer")) {
-            derivedType = "NEW_OFFER_PAYMENT";
-          }
-        }
-
-        const enrichedNotification = {
-          ...notification,
-          derivedType,
-        };
-
-        get().newNotificationHandlers.forEach((h) =>
-          h(enrichedNotification)
-        );
+        get().newNotificationHandlers.forEach((h) => h(notification));
       });
 
       newSocket.on("bookingStatusChangeRequest", () => {
@@ -184,16 +186,20 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
       // ---------- newInvoice (both request & offer payments) ----------
       newSocket.on("newInvoice", (notification) => {
+        const id = notification?.id;
+
+        // ✅ dedupe (covers backend duplicates too)
+        if (id && id === get().lastInvoiceId) return;
+        if (id) set({ lastInvoiceId: id });
+
         console.log("New invoice event:", notification);
 
         let derivedType = "NEW_INVOICE";
+        const title = notification?.notificationTitle?.toLowerCase() || "";
 
-        const title = notification?.title?.toLowerCase() || "";
-        const dataType = notification?.data?.type?.toLowerCase() || "";
-
-        if (title.includes("request") || dataType.includes("request")) {
+        if (title.includes("request")) {
           derivedType = "NEW_REQUEST_PAYMENT";
-        } else if (title.includes("offer") || dataType.includes("offer")) {
+        } else if (title.includes("offer")) {
           derivedType = "NEW_OFFER_PAYMENT";
         }
 
@@ -204,11 +210,9 @@ const useSocketStore = create<SocketState>((set, get) => ({
 
         get().newInvoiceHandler?.(enriched);
       });
-
-      set({ socket: newSocket });
     } catch (err) {
       console.error("Socket creation failed:", err);
-      set({ socket: null, isConnected: false });
+      set({ socket: null, isConnected: false, isConnecting: false });
     }
   },
 
@@ -216,7 +220,12 @@ const useSocketStore = create<SocketState>((set, get) => ({
     try {
       get().socket?.disconnect();
     } finally {
-      set({ socket: null, isConnected: false });
+      set({
+        socket: null,
+        isConnected: false,
+        isConnecting: false,
+        lastInvoiceId: null,
+      });
     }
   },
 
