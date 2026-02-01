@@ -42,10 +42,6 @@ type AgencyImagesProps = {
     bannerClassName?: string;
 };
 
-const OUT_W = 800;
-const OUT_H = 400;
-const ASPECT = OUT_W / OUT_H; // 4
-
 function createImage(src: string) {
     return new Promise<HTMLImageElement>((resolve, reject) => {
         const img = new window.Image();
@@ -58,16 +54,18 @@ function createImage(src: string) {
 async function getCroppedBlob(imageSrc: string, cropPixels: Area): Promise<Blob> {
     const image = await createImage(imageSrc);
 
+    // Export at the cropped size (no forced 800x400)
+    const outW = Math.max(1, Math.round(cropPixels.width));
+    const outH = Math.max(1, Math.round(cropPixels.height));
+
     const canvas = document.createElement('canvas');
-    canvas.width = OUT_W;
-    canvas.height = OUT_H;
+    canvas.width = outW;
+    canvas.height = outH;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas not supported');
 
-    // IMPORTANT:
     // react-easy-crop gives cropPixels in NATURAL image pixel units already.
-    // So we draw directly from natural pixels -> 800x400 output.
     ctx.drawImage(
         image,
         cropPixels.x,
@@ -76,8 +74,8 @@ async function getCroppedBlob(imageSrc: string, cropPixels: Area): Promise<Blob>
         cropPixels.height,
         0,
         0,
-        OUT_W,
-        OUT_H
+        outW,
+        outH
     );
 
     return await new Promise<Blob>((resolve, reject) => {
@@ -123,6 +121,9 @@ export default function AgencyImages({
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
+    // ✅ NEW (minimal): dynamic aspect so ANY banner size (including panoramic) is accepted
+    const [bannerAspect, setBannerAspect] = useState<number>(2); // fallback
+
     // Keep ref updated so we can cleanup reliably
     useEffect(() => {
         bannerSrcRef.current = bannerSrc;
@@ -152,14 +153,15 @@ export default function AgencyImages({
             return;
         }
 
-        // Optional: reject too-small images to avoid blurry upscale
-        // (remove if you want to allow upscaling)
         const tempUrl = URL.createObjectURL(file);
+
+        // ✅ NEW (minimal): set crop aspect to the image's natural ratio
+        // so wide/short banners (like yours) are accepted and cropper behaves correctly.
         try {
             const img = await createImage(tempUrl);
-            if (img.naturalWidth < OUT_W || img.naturalHeight < OUT_H) {
-                URL.revokeObjectURL(tempUrl);
-                return;
+            const ratio = img.naturalWidth / img.naturalHeight;
+            if (Number.isFinite(ratio) && ratio > 0) {
+                setBannerAspect(ratio);
             }
         } catch {
             URL.revokeObjectURL(tempUrl);
@@ -202,7 +204,7 @@ export default function AgencyImages({
 
         try {
             const blob = await getCroppedBlob(bannerSrc, croppedAreaPixels);
-            const croppedFile = new File([blob], `banner-800x400-${Date.now()}.jpg`, {
+            const croppedFile = new File([blob], `banner-cropped-${Date.now()}.jpg`, {
                 type: 'image/jpeg',
             });
 
@@ -281,21 +283,23 @@ export default function AgencyImages({
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4">
                     <div className="w-full max-w-4xl rounded-2xl bg-white p-4">
                         <div className="mb-3 flex items-center justify-between">
-                            <div className="text-sm font-medium">
-                                {t?.('common.buttons.crop_banner') ?? 'Crop banner'}
-                            </div>
+                            <div className="text-sm font-medium">{t?.('common.buttons.crop_banner') ?? 'Crop banner'}</div>
 
                             <button type="button" onClick={closeCrop} className="rounded-md p-2 hover:bg-gray-100">
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
 
-                        <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: '4 / 2' }}>
+                        <div
+                            className="relative w-full overflow-hidden rounded-xl bg-black"
+                            // ✅ NEW (minimal): match viewport to the image ratio so panoramic banners render correctly
+                            style={{ aspectRatio: `${bannerAspect} / 1` }}
+                        >
                             <Cropper
                                 image={bannerSrc}
                                 crop={crop}
                                 zoom={zoom}
-                                aspect={ASPECT}
+                                aspect={bannerAspect}
                                 showGrid
                                 onCropChange={setCrop}
                                 onZoomChange={setZoom}
@@ -322,7 +326,11 @@ export default function AgencyImages({
                             <button type="button" onClick={closeCrop} className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50">
                                 {t?.('common.buttons.cancel') ?? 'Cancel'}
                             </button>
-                            <button type="button" onClick={saveCroppedBanner} className="rounded-lg bg-7cb-500 px-4 py-2 text-sm text-white hover:opacity-90">
+                            <button
+                                type="button"
+                                onClick={saveCroppedBanner}
+                                className="rounded-lg bg-7cb-500 px-4 py-2 text-sm text-white hover:opacity-90"
+                            >
                                 {t?.('common.buttons.save') ?? 'Save'}
                             </button>
                         </div>
