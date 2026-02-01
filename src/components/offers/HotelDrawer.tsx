@@ -265,8 +265,14 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         // NEW: if selectedHotel exists in fetched results, replace it with the fetched object (keeps it “as if fetched”)
         if (selectedHotel?.id) {
             const found = hotels.find(h => h.id === selectedHotel.id);
-            if (found) setSelectedHotel(found);
+            if (found) {
+                setSelectedHotel((prev: any) => ({
+                    ...found,
+                    ...prev,
+                }));
+            }
         }
+
     }, [hotels, page, highestLoadedPage, allHotels?.length]);
 
 
