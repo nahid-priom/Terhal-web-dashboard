@@ -100,8 +100,8 @@ export default function AgencyImages({
     uploadBannerFile,
 
     maxSizeMB = 5,
-    //  CHANGED: max height 200px, accept any width (no max-w restriction)
-    bannerClassName = 'h-[200px] w-full',
+    //  CHANGED: max height 400px, accept any width (no max-w restriction)
+    bannerClassName = 'h-[400px] w-full',
 }: AgencyImagesProps) {
     const avatarInputId = useId();
     const bannerInputId = useId();
@@ -289,7 +289,7 @@ export default function AgencyImages({
 
                         {/*  CHANGED: cropper viewport fixed height 200px (no tall look), any width */}
                         <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{
-                            height: 200,
+                            height: 400,
                             minWidth: 800,
                             maxWidth: '100%',
                         }}>
@@ -302,7 +302,7 @@ export default function AgencyImages({
                                 onCropChange={setCrop}
                                 onZoomChange={setZoom}
                                 onCropComplete={onCropComplete}
-                                cropSize={{ width: 800, height: 200 }}
+                                cropSize={{ width: 800, height: 400 }}
                                 objectFit="horizontal-cover"
                             />
 
