@@ -60,10 +60,9 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
         setExpandedFacilities({});
 
-        setSelectedRooms((prev) => {
-            if (prev.length > 0) return prev;
-            return initialSelectedRooms || [];
-        });
+        // When opening (or switching hotel), hydrate selectedRooms from initialSelectedRooms
+        // so restored room sizes appear in the inputs.
+        setSelectedRooms(initialSelectedRooms || []);
     }, [isOpen, hotelId, initialSelectedRooms]);
 
     /**  Toggle selection for a single room */
@@ -72,6 +71,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const handleRoomNameChange = (id: string, newName: string) => {
         setSelectedRooms((prev) => prev.map((r) => (r.id === id ? { ...r, roomName: newName } : r)));
     };
+
     const handleRoomSizeChange = (id: string, value: string) => {
         setSelectedRooms((prev) =>
             prev.map((room) => (room.id === id ? { ...room, roomSize: value } : room))
@@ -83,7 +83,15 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         if (exists) {
             setSelectedRooms(selectedRooms.filter((r) => r.id !== clickedRoom.id));
         } else {
-            setSelectedRooms([...selectedRooms, clickedRoom]);
+            // If the API room has roomSize but selection doesn't, keep it as initial value so it is editable & saved.
+            const apiSize = extractNumber(clickedRoom.roomSize ?? '');
+            const normalizedRoomSize = typeof apiSize === 'number' ? String(apiSize) : apiSize;
+            const nextRoom: IHotelRoom =
+                clickedRoom.roomSize == null || clickedRoom.roomSize === ''
+                    ? clickedRoom
+                    : { ...clickedRoom, roomSize: normalizedRoomSize || clickedRoom.roomSize };
+
+            setSelectedRooms([...selectedRooms, nextRoom]);
         }
     };
 
@@ -178,9 +186,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                         const isSelected = selectedRooms.some((r) => r?.id === room?.id);
 
                                         const selectedRoom = selectedRooms.find((r) => r.id === room.id);
-                                        const defRoomSize = extractNumber(room.roomSize);
+                                        const defRoomSize = extractNumber(room.roomSize ?? '');
                                         const selectedRoomSize = extractNumber(selectedRoom?.roomSize ?? '');
-                                        ;
                                         const roomSizeValue = selectedRoomSize || defRoomSize || '';
 
                                         return (
@@ -228,15 +235,12 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         const currentValue = selectedRooms.find((r) => r.id === room.id)?.roomName ?? '';
                                                                         const originalValue = room.roomName;
 
-                                                                        // لو كان في وضع التعديل ودوّس تاني → خروج من التعديل
                                                                         if (isEditing === room.id) {
                                                                             setIsEditing(null);
                                                                         } else {
-                                                                            // يدخل في وضع التعديل
                                                                             setIsEditing(room.id);
                                                                         }
 
-                                                                        // لو الاسم فضي → رجّع القديم
                                                                         if (currentValue.trim() === '') {
                                                                             handleRoomNameChange(room.id ?? '', originalValue);
                                                                         }
@@ -280,7 +284,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                             type="number"
                                                                             value={roomSizeValue}
                                                                             onChange={(e) => {
-                                                                                // يمنع الأرقام السالبة + يمنع الحروف
                                                                                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, '');
                                                                                 handleRoomSizeChange(room.id ?? '', onlyNumbers);
                                                                             }}
@@ -290,7 +293,6 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                             placeholder="Size"
                                                                         />
 
-                                                                        {/* رمز متر مربع */}
                                                                         <span className="text-gray-600 text-sm whitespace-nowrap">m2</span>
                                                                     </div>
 
@@ -338,10 +340,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                         {room.bedTypes?.length > 0 && (
                                                             <div className="mb-2 flex flex-wrap gap-1">
                                                                 {room.bedTypes.map((bed, i) => (
-                                                                    <span
-                                                                        key={i}
-                                                                        className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
-                                                                    >
+                                                                    <span key={i} className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
                                                                         {bed.count} × {bed.name}
                                                                     </span>
                                                                 ))}
@@ -353,10 +352,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 <div className="flex flex-wrap gap-1">
                                                                     {(expandedFacilities[index] ? room.facilities : room.facilities.slice(0, 3)).map(
                                                                         (f, i) => (
-                                                                            <span
-                                                                                key={i}
-                                                                                className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600"
-                                                                            >
+                                                                            <span key={i} className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
                                                                                 {f.name}
                                                                             </span>
                                                                         )
