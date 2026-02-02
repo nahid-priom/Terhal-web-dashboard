@@ -55,14 +55,28 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         isOpen
     );
 
+    // ✅ helper: normalize any roomSize into numeric string (so it’s editable & saved consistently)
+    const normalizeRoomSize = (roomSize?: string | null) => {
+        if (roomSize == null) return '';
+        const extracted = extractNumber(roomSize);
+        if (typeof extracted === 'number') return String(extracted);
+        // fallback: keep only digits if extractNumber returned non-number
+        return String(roomSize).replace(/[^0-9]/g, '');
+    };
+
     useEffect(() => {
         if (!isOpen) return;
 
         setExpandedFacilities({});
 
-        // When opening (or switching hotel), hydrate selectedRooms from initialSelectedRooms
-        // so restored room sizes appear in the inputs.
-        setSelectedRooms(initialSelectedRooms || []);
+        // ✅ IMPORTANT FIX:
+        // Normalize restored selected rooms so existing roomSize is editable and persists.
+        const normalizedInitial = (initialSelectedRooms || []).map((r) => {
+            const normalized = normalizeRoomSize(r.roomSize ?? '');
+            return normalized !== '' ? { ...r, roomSize: normalized } : r;
+        });
+
+        setSelectedRooms(normalizedInitial);
     }, [isOpen, hotelId, initialSelectedRooms]);
 
     /**  Toggle selection for a single room */
@@ -83,11 +97,10 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
         if (exists) {
             setSelectedRooms(selectedRooms.filter((r) => r.id !== clickedRoom.id));
         } else {
-            // If the API room has roomSize but selection doesn't, keep it as initial value so it is editable & saved.
-            const apiSize = extractNumber(clickedRoom.roomSize ?? '');
-            const normalizedRoomSize = typeof apiSize === 'number' ? String(apiSize) : apiSize;
+            // If the API room has roomSize, keep it as initial value so it is editable & saved.
+            const normalizedRoomSize = normalizeRoomSize(clickedRoom.roomSize ?? '');
             const nextRoom: IHotelRoom =
-                clickedRoom.roomSize == null || clickedRoom.roomSize === ''
+                !clickedRoom.roomSize
                     ? clickedRoom
                     : { ...clickedRoom, roomSize: normalizedRoomSize || clickedRoom.roomSize };
 
@@ -186,9 +199,14 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                         const isSelected = selectedRooms.some((r) => r?.id === room?.id);
 
                                         const selectedRoom = selectedRooms.find((r) => r.id === room.id);
-                                        const defRoomSize = extractNumber(room.roomSize ?? '');
-                                        const selectedRoomSize = extractNumber(selectedRoom?.roomSize ?? '');
-                                        const roomSizeValue = selectedRoomSize || defRoomSize || '';
+
+                                        // normalize both
+                                        const apiRoomSizeValue = normalizeRoomSize(room.roomSize ?? '');
+                                        const selectedRoomSizeValue = normalizeRoomSize(selectedRoom?.roomSize ?? '');
+
+                                        // IMPORTANT: if selected, always use selectedRooms value (even if empty)
+                                        const roomSizeValue = isSelected ? selectedRoomSizeValue : apiRoomSizeValue;
+
 
                                         return (
                                             <div
@@ -288,10 +306,11 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                                 handleRoomSizeChange(room.id ?? '', onlyNumbers);
                                                                             }}
                                                                             className={`rounded-lg px-2 py-1 text-sm bg-transparent
-        ${!room.roomSize ? 'border border-gray-400' : 'border border-transparent'}
-        focus:outline-none focus:border-none w-[70px]`}
+    ${!room.roomSize ? 'border border-gray-400' : 'border border-transparent'}
+    focus:outline-none focus:border-none w-[70px]`}
                                                                             placeholder="Size"
                                                                         />
+
 
                                                                         <span className="text-gray-600 text-sm whitespace-nowrap">m2</span>
                                                                     </div>
@@ -318,8 +337,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         }}
                                                                         className="text-gray-400 hover:text-gray-600 text-lg"
                                                                     >
-                                                                        {(extractNumber(selectedRooms.find((r) => r.id === room.id)?.roomSize ?? '') ?? '') !==
-                                                                            (defRoomSize ?? '') ? (
+                                                                        {normalizeRoomSize(selectedRooms.find((r) => r.id === room.id)?.roomSize ?? '') !==
+                                                                            normalizeRoomSize(room.roomSize ?? '') ? (
                                                                             <div className="rounded-md flex border-2 border-gray-300">
                                                                                 <Check />
                                                                             </div>
