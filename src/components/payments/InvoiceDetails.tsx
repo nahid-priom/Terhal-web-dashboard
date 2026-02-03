@@ -276,9 +276,6 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
               />
             </div>}
           </div>
-          {/* <button className="text-sm font-medium text-white p-3 rounded-md bg-primary-300 hover:bg-primary-200 mt-4 ml-4">
-                   {t("components.table.fields.offer_detail")}
-                 </button> */}
         </section>
 
         {/* Transactions */}

@@ -2,11 +2,10 @@
 
 import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 import Swal from 'sweetalert2';
-
-import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 import { Edit, Trash } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { Spinner } from '@/components/common/loading';
+import { useAppContent, useUpdateTerms } from '@/hooks/useUpdateTerms';
 
 // --------------------
 // Types
@@ -97,7 +96,7 @@ export default function Page() {
     // --------------------
     // Update helpers (shared)
     // --------------------
-    // ✅ FIX: update ONLY the currently selected language (contentKey)
+    //  FIX: update ONLY the currently selected language (contentKey)
     const updateSectionField = (
         sectionIndex: number,
         field: 'heading' | 'content',
@@ -125,7 +124,7 @@ export default function Page() {
         }
     };
 
-    // ✅ FIX: update ONLY the currently selected language (contentKey)
+    //  FIX: update ONLY the currently selected language (contentKey)
     const updateSubsectionField = (
         sectionIndex: number,
         subIndex: number,
