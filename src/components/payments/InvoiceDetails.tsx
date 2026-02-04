@@ -265,16 +265,16 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.offer_name")}
-                message={invoice?.offer?.name ?? ""}
+                message={invoice?.request?.id ? 'Request' : invoice?.offer?.name ?? ""}
               />
             </div>
 
-            <div className="w-full min-w-[100px] lg:w-1/4">
+            {!invoice?.request?.id && <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.offer_name_ar")}
                 message={invoice?.offer?.nameAr ?? ""}
               />
-            </div>
+            </div>}
           </div>
         </section>
 
@@ -285,7 +285,7 @@ export default function InvoiceDetails({ invoiceId, locale }: { invoiceId: strin
           </p>
           <hr className="bg-[#F2F4F7]" />
 
-          <div className="w-full lg:w-1/2">
+          <div className="w-full lg:w-2/3">
             {invoice?.gatewayInvoiceId ? (
               <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
                 <table className="w-full border-collapse text-left rtl:text-right">
