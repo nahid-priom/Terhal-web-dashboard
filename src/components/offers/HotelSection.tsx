@@ -59,6 +59,7 @@ export default function HotelSection({
     const currentPage = useRef<number>(1);
     const lastSearchParamsRef = useRef<{ query?: string; page?: number; rating?: number } | null>(null);
     const isEditModeRef = useRef<boolean>(false);
+    const requestIdRef = useRef<number>(0);
 
     const t = useTranslations('translations');
 
@@ -93,12 +94,20 @@ export default function HotelSection({
 
         if (page === 1) {
             accumulatedHotels.current = [];
+            if (!skipStateUpdate) {
+                setLocalHotels([]);
+            }
         }
 
         currentPage.current = page;
+        const thisRequestId = ++requestIdRef.current;
         const result = await handleSearch(query, page, rating);
 
-        if (result && Array.isArray(result) && result.length > 0) {
+        if (thisRequestId !== requestIdRef.current) {
+            return result;
+        }
+
+        if (result && Array.isArray(result)) {
             const existingIds = new Set(accumulatedHotels.current.map((h) => h.id));
             const newHotels = result.filter((h) => !existingIds.has(h.id));
 

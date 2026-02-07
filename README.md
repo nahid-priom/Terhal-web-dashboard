@@ -1,119 +1,206 @@
-# Next 14 Folder Structure
-
-This document describes the folder structure and organization of the **TERHAL-WEBSITE** project. The structure is designed to keep the project modular, scalable, and maintainable while ensuring ease of collaboration and development.
-
----
-
-## Folder Structure Overview
-
-```plaintext
-.
-├── /.github/workflows            # GitHub Actions workflows
-│   └── main.yml                  # CI/CD pipeline configuration
-├── /.husky                       # Git hooks setup (e.g., pre-commit, pre-push)
-│   └── commit-msg                # Hook for enforcing commit message rules
-├── /.storybook                   # Storybook configuration for component documentation
-│   └── main.ts                   # Storybook's main configuration file
-├── /.vscode                      # Visual Studio Code workspace settings
-├── /node_modules                 # Dependencies installed via npm/yarn
-├── /public                       # Publicly accessible assets
-│   ├── favicon.ico               # Favicon for the website
-│   └── images                    # Static images used on the site
-│       └── better-stack-dark.png
-├── /src                          # Main source code directory
-│   ├── /app                      # Next.js pages and layout files
-│   │   ├── layout.tsx            # Layout component for the website
-│   │   └── page.tsx              # Main page of the app
-│   ├── /components               # Reusable UI components
-│   │   ├── /common               # Common reusable components
-│   │   ├── /home                 # Components specific to the Home page
-│   │   └── /offer                # Components specific to the Offer page
-│   ├── /contexts                 # Global state management with React Context or Redux
-│   │   └── store.ts              # Main store for global state
-│   ├── /fonts                    # Font files for the project
-│   ├── /lib                      # Utility libraries and helpers
-│   │   ├── /auth                 # Authentication-related utilities
-│   │   └── /db                   # Database connection or queries
-│   ├── /locales                  # Localization files for i18n (internationalization)
-│   ├── /services                 # API calls and business logic
-│   ├── /styles                   # Global and component-specific styles (CSS/SCSS)
-│   ├── /templates                # Page or component templates
-│   │   └── BaseTemplate.tsx          # Base template component
-│   ├── /types                    # TypeScript types and interfaces
-│   ├── /utils                    # Utility functions used across the project
-│   └── /validations              # Validation logic (e.g., form validations with Yup/Joi)
-
-├── .env                          # Environment variables for production
-├── .env.development              # Environment variables for development
-├── .env.local                    # Local environment variables
-├── .env.production               # Environment variables for production environments
-
-├── .eslint.json                  # ESLint configuration for linting the project
-├── .gitignore                    # Files and directories to be ignored by git
-├── bestOfBothStructure.md        # Documentation for the project's folder structure
-├── eslint.config.mjs             # ESLint configuration file (module format)
-├── next-env.d.ts                 # Next.js environment type declaration
-├── next.config.mjs               # Next.js configuration file (module format)
-├── package.json                  # Project dependencies and scripts
-├── package-lock.json             # Locked versions of the dependencies
-├── postcss.config.mjs            # PostCSS configuration file
-├── README.md                     # Project README file (this file)
-├── tailwind.config.ts            # TailwindCSS configuration file
-└── tsconfig.json                 # TypeScript configuration file
-```
-
----
-
-## Folder Descriptions
-
-### `/src`
-- **Purpose**: The main source code directory where the app logic resides.
-- **Subdirectories**:
-  - `/app`: Contains Next.js page components, including `layout.tsx` for the global layout and `page.tsx` for the main landing page.
-  - `/components`: Houses reusable components organized by feature or page (e.g., `common`, `home`, `offer`).
-  - `/contexts`: Contains the global state management logic (e.g., React Context or Redux).
-  - `/fonts`: Stores custom font files used throughout the app.
-  - `/lib`: Includes utility functions, authentication, and database logic.
-  - `/locales`: Contains translation files for i18n, useful for multilingual support.
-  - `/services`: API calls and business logic are stored here.
-  - `/styles`: Global styles and CSS/SCSS files to maintain the styling of the application.
-  - `/templates`: Page or component templates.
-  - `/types`: TypeScript types and interfaces are defined here to ensure strong typing.
-  - `/utils`: Helper functions and general utility methods used throughout the project.
-  - `/validations`: Form or data validation logic using libraries such as Yup or Joi.
-
-
-
-### Root Config Files:
-- `.env`, `.env.local`, `.env.development`, `.env.production`, `.env.test`: Different environment variable files for production, development, and testing.
-- `.eslint.json` and `eslint.config.mjs`: ESLint configuration for enforcing coding standards and catching errors during development.
-- `.gitignore`: Specifies files and folders that should be ignored by Git.
-- `bestOfBothStructure.md`: Documentation related to the project folder structure.
-- `next.config.mjs`: Next.js configuration file for setting custom settings like redirects, rewrites, etc.
-- `package.json`: Project metadata and script definitions.
-- `tailwind.config.ts`: TailwindCSS configuration file for defining custom design system or themes.
-- `tsconfig.json`: TypeScript configuration file to set compiler options and project structure for type checking.
-
----
-
-## How to Get Started
-
-1. **Install Dependencies**:
-   Run `npm install` or `yarn` to install all necessary packages.
-
-2. **Run the App**:
-   Use `npm run dev` or `yarn dev` to start the development server locally.
-
-
-
----
-
-## Environment Variables
-
-Different environment files are provided to handle specific configurations for:
-- `.env.local`: Used for local development.
-- `.env.development`: For development environments.
-- `.env.production`: For production environments.
-
-
----
+{
+  "type": "object",
+  "required": ["name", "price", "to", "startDate", "images", "servicesIncluded", "isRefundable"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name of the offer",
+      "example": "Summer Deal"
+    },
+    "price": {
+      "type": "object",
+      "required": ["adult", "children", "infant"],
+      "description": "The price details of the offer",
+      "properties": {
+        "adult": { "type": "number" },
+        "children": { "type": "number" },
+        "infant": { "type": "number" }
+      }
+    },
+    "from": {
+      "type": "string",
+      "format": "ObjectId",
+      "description": "The departure location (ObjectId or name)",
+      "example": "507f1f77bcf86cd799439011"
+    },
+    "to": {
+      "type": "string",
+      "format": "ObjectId",
+      "description": "The destination location (ObjectId or name)",
+      "example": "507f1f77bcf86cd799439012"
+    },
+    "startDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The start date of the offer",
+      "example": "2024-06-15T00:00:00.000Z"
+    },
+    "endDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The end date of the offer (optional for one-way trips)",
+      "example": "2024-06-20T00:00:00.000Z"
+    },
+    "images": {
+      "type": "array",
+      "description": "List of image ObjectIds associated with the offer. Can be array of strings, ObjectIds, or objects with 'id' property.",
+      "items": {
+        "oneOf": [
+          { "type": "string", "format": "ObjectId" },
+          { "type": "object", "properties": { "id": { "type": "string", "format": "ObjectId" } }, "required": ["id"] }
+        ]
+      },
+      "minItems": 1,
+      "example": ["6984b9f55f338d10c7e030c0", "6984ba025f338d10c7e030e3"]
+    },
+    "videos": {
+      "type": "array",
+      "description": "List of video ObjectIds associated with the offer (max 3 videos, 50MB each)",
+      "items": { "type": "string", "format": "ObjectId" },
+      "maxItems": 3,
+      "example": ["6984b9f55f338d10c7e030c0"]
+    },
+    "agency": {
+      "type": "string",
+      "format": "ObjectId",
+      "description": "Agency responsible for the offer (optional)",
+      "example": "507f1f77bcf86cd799439013"
+    },
+    "offerType": {
+      "type": "string",
+      "enum": ["flightOnly", "hotelOnly", "fullPackage"],
+      "description": "Type of the offer (optional)",
+      "example": "fullPackage"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "active", "deactive", "completed", "expired"],
+      "description": "Status of the offer (optional)",
+      "example": "active"
+    },
+    "category": {
+      "type": "array",
+      "description": "Categories of the offer (optional, array of ObjectIds)",
+      "items": { "type": "string", "format": "ObjectId" },
+      "example": ["507f1f77bcf86cd799439014"]
+    },
+    "request": {
+      "type": "string",
+      "description": "Request ID (optional) - can be ObjectId or short requestId (e.g., 'RBVNY')",
+      "example": "RBVNY"
+    },
+    "servicesIncluded": {
+      "type": "object",
+      "description": "Details of services included in the offer",
+      "properties": {
+        "flights": {
+          "type": "array",
+          "description": "List of flight details or their ObjectIds (can be empty)",
+          "items": {
+            "oneOf": [
+              { "type": "string", "format": "ObjectId" },
+              { "$ref": "#/definitions/CreateFlightDto" }
+            ]
+          }
+        },
+        "hotel": {
+          "type": "object",
+          "description": "Hotel details included in the offer",
+          "properties": {
+            "data": { "type": "string", "format": "ObjectId" },
+            "roomType": { "type": "string" },
+            "roomAvailability": { "type": "object", "additionalProperties": { "type": "number" } },
+            "room": { "$ref": "#/definitions/HotelRoomDto" },
+            "rooms": { "type": "array", "items": { "$ref": "#/definitions/HotelRoomDto" } }
+          }
+        },
+        "activities": {
+          "type": "array",
+          "description": "Optional list of activities included in the offer",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "returnHour": {
+      "type": "string",
+      "description": "Return hour (optional, passthrough field used by FE)",
+      "example": "14:30"
+    },
+    "hour": {
+      "type": "string",
+      "description": "Hour (optional, passthrough field used by FE)",
+      "example": "10:00"
+    },
+    "toLabel": {
+      "type": "string",
+      "description": "To label (optional, passthrough field used by FE)",
+      "example": "Kuwait City"
+    },
+    "toCityCode": {
+      "type": "string",
+      "description": "To city code (optional, passthrough field used by FE)",
+      "example": "KWI"
+    },
+    "roundTrip": {
+      "type": "boolean",
+      "description": "Whether this offer is a round trip",
+      "example": false
+    },
+    "expiredDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The expiration date of the offer (optional)",
+      "example": "2024-07-01T00:00:00.000Z"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of the offer (optional)",
+      "example": "Amazing summer vacation package"
+    },
+    "expiredHours": {
+      "type": "number",
+      "description": "Expiration time in hours (optional)",
+      "example": 48
+    },
+    "expireDuration": {
+      "type": "number",
+      "description": "Expiration duration in minutes from the request (optional, manually entered by frontend)",
+      "example": 1420
+    },
+    "totalPrice": {
+      "type": "number",
+      "description": "Total price (optional)",
+      "example": 440
+    },
+    "quantity": {
+      "type": "number",
+      "description": "Available quantity for the offer (optional)",
+      "example": 10
+    },
+    "personsCount": {
+      "type": "number",
+      "description": "Minimum number of persons required to book the offer (optional)",
+      "example": 2
+    },
+    "isRefundable": {
+      "type": "boolean",
+      "description": "Whether the offer is refundable",
+      "example": true
+    },
+    "terminal": {
+      "type": "string",
+      "description": "Terminal information for the offer",
+      "example": "Terminal 1"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes for the offer (English)",
+      "example": "Special instructions or notes about this offer"
+    },
+    "notesAr": {
+      "type": "string",
+      "description": "Notes for the offer (Arabic)",
+      "example": "ملاحظات خاصة أو تعليمات حول هذا العرض"
+    }
+  }
+}

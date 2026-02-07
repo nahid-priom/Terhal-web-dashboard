@@ -411,18 +411,17 @@ export default function CreateResponse({
       servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
 
+    const rawStart = request?.dateOption === "MONTH_DURATION" ? form.getValues("startDate") : startDate;
+    const rawEnd = request?.dateOption === "MONTH_DURATION" ? form.getValues("endDate") : endDate;
+    const startDateStr = rawStart != null ? (rawStart instanceof Date ? rawStart.toISOString() : String(rawStart)) : "";
+    const endDateStr = rawEnd != null && rawEnd !== "" ? (rawEnd instanceof Date ? rawEnd.toISOString() : String(rawEnd)) : undefined;
+
     const payload: ICreateOffer = {
       name: "offer",
       from: from?.id ?? "",
       to: to?.id ?? "",
-      startDate:
-        request?.dateOption === "MONTH_DURATION"
-          ? form.getValues("startDate")
-          : startDate,
-      endDate:
-        request?.dateOption === "MONTH_DURATION"
-          ? form.getValues("endDate")
-          : endDate,
+      startDate: startDateStr,
+      endDate: endDateStr,
       expireDuration: Number(expireDuration) ?? {},
       totalPrice: Number(totalPrice) ?? {},
       description: description ?? "",
