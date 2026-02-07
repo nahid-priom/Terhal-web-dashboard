@@ -34,10 +34,6 @@
     "noEmit": true,
     "isolatedModules": true,
     "incremental": true,
-    // Load types
-    "types": [
-      "jest"
-    ],
     // Path aliases
     "baseUrl": ".",
     "paths": {
@@ -57,7 +53,11 @@
   },
   "exclude": [
     "./out/**/*",
-    "./node_modules/**/*"
+    "./node_modules/**/*",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
   ],
   "include": [
     "**/*.mts",
