@@ -33,14 +33,14 @@ export const chartToImage = async (
     await new Promise(resolve => setTimeout(resolve, 500));
 
     const canvas = await html2canvas(element, {
-      scale: options.scale || 2,
+      scale: options.scale ?? 2,
       backgroundColor: options.backgroundColor || '#ffffff',
       useCORS: true,
       allowTaint: true,
       logging: false,
       width: options.width || element.offsetWidth,
       height: options.height || element.offsetHeight,
-    });
+    } as Parameters<typeof html2canvas>[1] & { scale?: number });
 
     const dataUrl = canvas.toDataURL('image/png', 1.0);
     
