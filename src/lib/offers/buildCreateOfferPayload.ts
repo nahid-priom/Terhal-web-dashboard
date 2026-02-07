@@ -187,7 +187,7 @@ export function buildCreateOfferPayload(
 
   if (endDate) payload.endDate = endDate;
   if (formState.from ?? formState.fromCode) payload.from = formState.from ?? formState.fromCode;
-  if (videoIds.length > 0) (payload as Record<string, unknown>).videos = videoIds;
+  if (videoIds.length > 0) (payload as unknown as Record<string, unknown>).videos = videoIds;
   if (formState.returnHour != null) payload.returnHour = formState.returnHour;
   if (formState.hour != null) payload.hour = formState.hour;
   if (formState.toLabel != null) payload.toLabel = formState.toLabel;
