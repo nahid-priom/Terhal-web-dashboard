@@ -11,19 +11,20 @@ export interface ICreateOffer {
   quantity?: number;
   from?: string;
   to: string;
-  startDate: string;
-  endDate?: string;
+  startDate: any;
+  endDate: any;
   expireDuration: number;
   totalPrice: number;
-  description?: any;
-  offerType?: any;
+  description: any;
+  offerType: any;
   agency?: string;
   isRefundable?: boolean;
   category?: string[];
   images: string[];
-  status: 'pending' | 'active' | 'deactive' | 'completed' | 'expired';
+  status: 'active' | 'deactive' | 'soldOut';
   servicesIncluded: any;
-  request?: any;
+  request: any;
+
 }
 
 export interface ICreateOfferResp {
@@ -46,7 +47,7 @@ export interface ICreateOfferResp {
     agency?: string;
     categories?: string[];
     images: string[];
-    status: 'pending' | 'active' | 'deactive' | 'completed' | 'expired';
+    status: 'active' | 'deactive' | 'soldOut';
     servicesIncluded: any;
     request: any;
 
@@ -74,7 +75,7 @@ export interface IOfferSchema {
   endDate: string;
   images: string[];
   imagesId: string[];
-  status: 'pending' | 'active' | 'deactive' | 'completed' | 'expired';
+  status: 'active' | 'deactive' | 'soldOut';
   createdAt: string;
 
   /**  New optional keys */
@@ -142,7 +143,7 @@ export interface IOfferDetail {
   images: string[];
   videos: string[];
   imagesId: string[];
-  status: 'pending' | 'active' | 'deactive' | 'completed' | 'expired' | 'soldOut';
+  status: 'active' | 'deactive' | 'soldOut'|'pending'|'expired';
   createdAt: string;
   offerType: string;
   agency: {

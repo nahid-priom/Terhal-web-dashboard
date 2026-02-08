@@ -667,18 +667,21 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
-    // ---- FIXED FINAL SEARCH QUERY (single-source: name + destination) ----
+    // ---- FIXED FINAL SEARCH QUERY ----
+    let finalSearchQuery = "";
+    //console.log({ isUmrahSelected })
+    //  FORCE MAKKAH FOR UMRAH
     if (isUmrahSelected) {
       cityName = 'Makkah';
       countryName = 'Saudi Arabia';
     }
-    const destination = [cityName, countryName].filter(Boolean).join(' ').trim() || (toCityName || toCity || '').trim();
-    let finalSearchQuery: string;
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
-      finalSearchQuery = destination ? `${trimmed} - ${destination}` : trimmed;
+      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
+
     } else {
-      finalSearchQuery = destination || '';
+      // No searchQuery → default format
+      finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
       if (searchQuery && searchQuery.trim().length > 0) {
