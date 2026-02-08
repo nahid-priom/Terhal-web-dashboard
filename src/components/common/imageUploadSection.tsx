@@ -12,8 +12,6 @@ interface ImageUploadSectionProps {
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   loading: boolean;
   onDelete: (image: any) => void;
-  /** Restrict file picker (e.g. Create Offer: images + videos only, no PDF). */
-  accept?: string;
 }
 
 const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
@@ -23,7 +21,6 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   fileInputRef,
   loading,
   onDelete,
-  accept = 'image/png, image/jpeg, image/webp, video/mp4, video/webm, video/ogg',
 }) => {
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<'image' | 'video' | null>(null);
@@ -107,7 +104,7 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
               type="file"
               hidden
               multiple
-              accept={accept}
+              accept="image/png, image/jpeg, image/webp, video/mp4, video/webm, video/ogg"
             />
             <PlusOutline />
 

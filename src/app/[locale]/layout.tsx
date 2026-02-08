@@ -23,17 +23,31 @@ export default async function LocaleLayout(props: RootLayoutProps) {
   unstable_setRequestLocale(locale);
   const messages = await getMessages();
 
-  return (
-    <NextIntlClientProvider locale={locale} messages={messages}>
-        {/* <NextTopLoader color="#00817C" /> */}
-        <TopLoaderProvider />
-        {children}
+  const isRTL = locale === 'ar';
 
-        <WhatsAppFloating
-          phoneNumber="+96522282580"
-          message="Hello, I need support"
-        />
-        <Toaster />
-    </NextIntlClientProvider>
+  return (
+    <html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
+      <head>
+        <link rel="preload" href="/fonts/en/GOTHAM-LIGHT.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/en/GOTHAM-MEDIUM.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/en/GOTHAM-BOLD.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ar/GE_SS_Two_Light.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ar/GE_SS_Two_Medium.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ar/GE_SS_Two_Bold.woff" as="font" type="font/woff" crossOrigin="anonymous" />
+      </head>
+      <body>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {/* <NextTopLoader color="#00817C" /> */}
+          <TopLoaderProvider />
+          {children}
+
+          <WhatsAppFloating
+            phoneNumber="+96522282580"
+            message="Hello, I need support"
+          />
+          <Toaster />
+        </NextIntlClientProvider>
+      </body>
+    </html>
   );
 }
