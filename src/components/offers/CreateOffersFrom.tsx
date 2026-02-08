@@ -25,16 +25,6 @@ import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import {
-  CREATE_OFFER_IMAGE_MAX_MB,
-  CREATE_OFFER_UPLOAD_ACCEPT,
-  CREATE_OFFER_VIDEO_MAX_MB,
-  getCreateOfferMaxSizeMB,
-  isCreateOfferImageMime,
-  isCreateOfferVideoMime,
-} from '@/lib/offers/createOffer.constants';
-import { buildCreateOfferPayload } from '@/lib/offers/buildCreateOfferPayload';
-import { validateCreateOfferPayload } from '@/lib/offers/createOffer.schema';
 import { arabicRegex, clearOfferData } from '@/utils/Helpers';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
@@ -88,6 +78,7 @@ export default function CreateOfferForm(props: any) {
   const categorySectionRef = useRef<HTMLDivElement>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const MAX_FILE_SIZE_MB = 5;
   const packageOptions = useMemo(
     () => [
       { value: PackageOptions.FULL_PACKAGE, label: t('components.table.fields.full_package') },
@@ -259,21 +250,18 @@ export default function CreateOfferForm(props: any) {
   });
 
 
-  const MAX_VIDEOS = 3;
-
   const uploadFile = useCallback(
     async (files: FileList | null) => {
       if (!files?.length) return;
 
-      const currentVideoCount = uploadedMedia.filter((m) => m.type === 'video').length;
-      const newVideos = Array.from(files).filter((f) => isCreateOfferVideoMime(f.type));
-      if (currentVideoCount + newVideos.length > MAX_VIDEOS) {
-        toast({
-          variant: 'error',
-          description: `Maximum ${MAX_VIDEOS} videos allowed.`,
-        });
-        return;
-      }
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/webm',
+        'video/ogg',
+      ];
 
       const uploadedFiles: {
         filePath: string;
@@ -285,22 +273,21 @@ export default function CreateOfferForm(props: any) {
 
       for (const file of Array.from(files)) {
         const fileSizeMB = file.size / (1024 * 1024);
-        const isImage = isCreateOfferImageMime(file.type);
-        const isVideo = isCreateOfferVideoMime(file.type);
 
-        if (!isImage && !isVideo) {
+        // Validate file size
+        if (fileSizeMB > MAX_FILE_SIZE_MB) {
           toast({
             variant: 'error',
-            description: `"${file.name}": Only PNG, JPG, JPEG images and MP4/WebM/OGG videos are allowed. PDF is not supported for offers.`,
+            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
           });
           continue;
         }
 
-        const maxMB = getCreateOfferMaxSizeMB(file.type);
-        if (fileSizeMB > maxMB) {
+        // Validate file type
+        if (!allowedTypes.includes(file.type)) {
           toast({
             variant: 'error',
-            description: `"${file.name}": Images max ${CREATE_OFFER_IMAGE_MAX_MB}MB, videos max ${CREATE_OFFER_VIDEO_MAX_MB}MB.`,
+            description: `File "${file.name}" has unsupported type.`,
           });
           continue;
         }
@@ -392,7 +379,7 @@ export default function CreateOfferForm(props: any) {
         );
       }
     },
-    [toast, uploadSingle, setImages, setUploadedMedia, setAvatars, uploadedMedia]
+    [toast, uploadSingle, setImages, setUploadedMedia, setAvatars]
   );
 
   useEffect(() => {
@@ -680,18 +667,21 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
-    // ---- FIXED FINAL SEARCH QUERY (single-source: name + destination) ----
+    // ---- FIXED FINAL SEARCH QUERY ----
+    let finalSearchQuery = "";
+    //console.log({ isUmrahSelected })
+    //  FORCE MAKKAH FOR UMRAH
     if (isUmrahSelected) {
       cityName = 'Makkah';
       countryName = 'Saudi Arabia';
     }
-    const destination = [cityName, countryName].filter(Boolean).join(' ').trim() || (toCityName || toCity || '').trim();
-    let finalSearchQuery: string;
     if (searchQuery && searchQuery.trim().length > 0) {
       const trimmed = searchQuery.trim();
-      finalSearchQuery = destination ? `${trimmed} - ${destination}` : trimmed;
+      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
+
     } else {
-      finalSearchQuery = destination || '';
+      // No searchQuery → default format
+      finalSearchQuery = `${cityName} ${countryName}`;
     }
     if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
       if (searchQuery && searchQuery.trim().length > 0) {
@@ -973,6 +963,17 @@ export default function CreateOfferForm(props: any) {
       data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
 
+    const fromLabel = fromCityLabel || data.fromCode;
+    const toLabel = toCityLabel || data.toCode;
+
+    data.fromLabel = fromLabel;
+    data.toLabel = toLabel;
+    data.fromCityCode = data.fromCode;
+    data.toCityCode = data.toCode;
+
+    delete data.fromCode;
+    delete data.toCode;
+
     if (!data?.servicesIncluded?.hotel?.data) {
       delete data?.servicesIncluded.hotel;
     }
@@ -986,48 +987,52 @@ export default function CreateOfferForm(props: any) {
       }));
     }
 
-    const formStateForPayload = {
-      ...data,
-      toCode: data.toCode,
-      fromCode: data.fromCode,
-      toLabel: toCityLabel || data.toCode,
-      toCityCode: data.toCode,
-    };
-    const payload = buildCreateOfferPayload(formStateForPayload, uploadedMedia);
-
-    const validation = validateCreateOfferPayload(payload);
-    if (!validation.success) {
-      const msg = validation.errors.map((e) => `${e.field}: ${e.message}`).join('; ');
-      toast({ variant: 'error', description: msg });
-      return;
+    if (Array.isArray(data.category)) {
+      data.category = data.category
+        .map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c)))
+        .filter(Boolean);
     }
 
+
+    const payload = {
+      ...data,
+      notes: data?.note,
+      expiredDate: data.expiredDate
+        ? new Date(
+          new Date(data.expiredDate).setHours(23, 59, 0, 0)
+        ).toISOString()
+        : null,
+      personsCount: data.personsCount,
+      images: uploadedMedia.filter(item => item.type === 'image').map(i => i.id),
+      videos: uploadedMedia.filter(item => item.type === 'video').map(i => i.id),
+    };
+
+    delete payload.note;
+
+    //console.log(' Final payload being sent:', payload);
+    if (payload.status) {
+
+      delete payload.status;
+    }
     try {
-      setDisableCreateBtn(true);
+      setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
-      sessionStorage.removeItem('createOfferExtras');
-      sessionStorage.removeItem('createOfferForm');
-      sessionStorage.removeItem('uploadedMedia');
-      sessionStorage.removeItem('cityLabels');
-      sessionStorage.removeItem('from_city');
-      sessionStorage.removeItem('to_city');
+      sessionStorage.removeItem('createOfferExtras')
+      sessionStorage.removeItem('createOfferForm')
+      sessionStorage.removeItem('uploadedMedia')
+      sessionStorage.removeItem('cityLabels')
+      sessionStorage.removeItem('from_city')
+      sessionStorage.removeItem('to_city')
       router.push(`/${locale}/panel/offers`);
     } catch (error: any) {
       console.error(' Error creating offer:', error);
-      setDisableCreateBtn(false);
-      const errData = error?.response?.data;
-      const errors = errData?.errors;
-      if (Array.isArray(errors) && errors.length > 0) {
-        const msg = errors.map((e: { field?: string; message?: string }) => `${e.field ?? ''}: ${e.message ?? ''}`).join('; ');
-        toast({ variant: 'error', description: msg });
-      } else {
-        toast({
-          variant: 'error',
-          description: errData?.message ?? error?.message ?? 'Something went wrong while creating the offer.',
-        });
-      }
+      setDisableCreateBtn(false)
+      toast({
+        variant: 'error',
+        description: error?.message || 'Something went wrong while creating the offer.',
+      });
     }
-  }, [createOffer, locale, router, toast, uploadedMedia]);
+  }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel, uploadedMedia]);
 
   useEffect(() => {
     const subscription = form.watch((values) => {
@@ -1585,7 +1590,7 @@ export default function CreateOfferForm(props: any) {
                 </div>
                 <div className="mb-4 flex gap-2 w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
                   <TriangleAlert size={16} />
-                  Formats: PNG, JPG, JPEG (max 10MB) • Videos: MP4, WebM, OGG (max 50MB, up to 3)
+                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 5MB
                 </div>
                 <ImageUploadSection
                   images={images}
@@ -1594,7 +1599,6 @@ export default function CreateOfferForm(props: any) {
                   fileInputRef={fileInputRef}
                   loading={uploadLoading}
                   onDelete={handleDelete}
-                  accept={CREATE_OFFER_UPLOAD_ACCEPT}
                 />
               </div>
 
