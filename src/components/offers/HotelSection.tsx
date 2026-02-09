@@ -33,6 +33,8 @@ interface HotelSectionProps {
     endDate?: any;
     fromCity?: string;
     toCity?: string;
+    /** Hotel city (from RHF); shown in drawer header and used for search location */
+    hotelCity?: string;
 }
 
 export default function HotelSection({
@@ -50,6 +52,7 @@ export default function HotelSection({
     endDate,
     fromCity,
     toCity,
+    hotelCity,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -315,6 +318,7 @@ export default function HotelSection({
                     }
                     fromCity={fromCity}
                     toCity={toCity}
+                    hotelCity={hotelCity}
                     hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
                     dontAutoSearch={false}

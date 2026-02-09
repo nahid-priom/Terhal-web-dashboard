@@ -25,6 +25,7 @@ import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
+import axios from 'axios';
 import { arabicRegex, clearOfferData, getDestinationPrimary } from '@/utils/Helpers';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
@@ -100,6 +101,7 @@ export default function CreateOfferForm(props: any) {
       quantity: undefined,
       toCode: '',
       fromCode: '',
+      hotelCity: '',
       price: {
         adult: undefined,
         children: undefined,
@@ -248,6 +250,24 @@ export default function CreateOfferForm(props: any) {
     setSelectedReturnFlight,
     setSearchedHotels
   });
+
+  // Prefill hotelCity from destination when first switching to hotel-based offer
+  const offerTypeWatch = form.watch('offerType');
+  const lastOfferTypeRef = useRef<string>('');
+  useEffect(() => {
+    const offerType = offerTypeWatch;
+    const isHotelBased = offerType === 'hotelOnly' || offerType === 'fullPackage';
+    const wasHotelBased = lastOfferTypeRef.current === 'hotelOnly' || lastOfferTypeRef.current === 'fullPackage';
+    lastOfferTypeRef.current = offerType || '';
+    if (!isHotelBased) return;
+    if (wasHotelBased) return;
+    const currentHotelCity = form.getValues('hotelCity');
+    if (currentHotelCity?.trim()) return;
+    const destinationLabel = toCityLabel || sessionStorage.getItem('to_city') || '';
+    if (destinationLabel?.trim()) {
+      form.setValue('hotelCity', destinationLabel.trim(), { shouldDirty: true });
+    }
+  }, [offerTypeWatch, toCityLabel, form]);
 
 
   const uploadFile = useCallback(
@@ -605,6 +625,8 @@ export default function CreateOfferForm(props: any) {
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
     const toCity = form.watch('to');
+    const offerType = form.watch('offerType');
+    const hotelCity = form.watch('hotelCity');
 
     if (!startDate || !endDate || !toCity) {
       toast({
@@ -675,9 +697,14 @@ export default function CreateOfferForm(props: any) {
     if (isUmrahSelected && (drawerToLabel.toLowerCase().includes('jeddah') || drawerToLabel.toLowerCase().includes('taif'))) {
       drawerToLabel = 'Makkah Saudi Arabia';
     }
-    const destinationPrimary = getDestinationPrimary(drawerToLabel);
+    const existingDestinationLocation = getDestinationPrimary(drawerToLabel);
+    const shouldUseHotelCity = offerType === 'hotelOnly' || offerType === 'fullPackage';
+    const locationForHotelSearch =
+      shouldUseHotelCity && hotelCity?.trim()
+        ? hotelCity.trim()
+        : existingDestinationLocation;
     const trimmed = searchQuery?.trim() ?? '';
-    const finalSearchQuery = trimmed ? `${trimmed} - ${destinationPrimary}` : destinationPrimary;
+    const finalSearchQuery = trimmed ? `${trimmed} - ${locationForHotelSearch}` : locationForHotelSearch;
 
     const ratings: Record<number, string> = {
       1: 'ONE',
@@ -991,6 +1018,11 @@ export default function CreateOfferForm(props: any) {
       delete payload.status;
     }
     try {
+      if (process.env.NODE_ENV === 'development') {
+        console.group('[CreateOffer] Payload');
+        console.log(JSON.stringify(payload, null, 2));
+        console.groupEnd();
+      }
       setDisableCreateBtn(true)
       await createOffer.mutateAsync(payload);
       sessionStorage.removeItem('createOfferExtras')
@@ -1000,12 +1032,23 @@ export default function CreateOfferForm(props: any) {
       sessionStorage.removeItem('from_city')
       sessionStorage.removeItem('to_city')
       router.push(`/${locale}/panel/offers`);
-    } catch (error: any) {
-      console.error(' Error creating offer:', error);
-      setDisableCreateBtn(false)
+    } catch (error: unknown) {
+      setDisableCreateBtn(false);
+      if (axios.isAxiosError(error)) {
+        console.error('[CreateOffer] API Error:', {
+          status: error.response?.status,
+          data: error.response?.data,
+          payload,
+        });
+      } else {
+        console.error('[CreateOffer] Unknown Error:', error);
+      }
+      const message = axios.isAxiosError(error)
+        ? (error.response?.data as { message?: string } | undefined)?.message ?? error.message
+        : error instanceof Error ? error.message : 'Something went wrong while creating the offer.';
       toast({
         variant: 'error',
-        description: error?.message || 'Something went wrong while creating the offer.',
+        description: message || 'Something went wrong while creating the offer.',
       });
     }
   }, [avatars, createOffer, locale, router, toast, fromCityLabel, toCityLabel, uploadedMedia]);
@@ -1237,7 +1280,7 @@ export default function CreateOfferForm(props: any) {
                     {t('components.table.fields.travel_destination')}
                   </div>
                   <div className="w-full">
-                    <div className="flex flex-wrap gap-4">
+                    <div className="flex flex-wrap gap-4 justify-start items-end">
                       {form.watch('offerType') !== 'hotelOnly' && (
                         <div className="w-full lg:w-1/4">
                           <DestinationSelect
@@ -1275,6 +1318,17 @@ export default function CreateOfferForm(props: any) {
                         />
 
                       </div>
+                      {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (
+                        <div className="w-full lg:w-1/4">
+                          <FloatingInputField
+                            label={t('components.table.fields.hotelCity') || 'Hotel city'}
+                            placeholder=" "
+                            form={form}
+                            name="hotelCity"
+                            locale={locale}
+                          />
+                        </div>
+                      )}
 
                     </div>
                   </div>
@@ -1603,6 +1657,7 @@ export default function CreateOfferForm(props: any) {
                       endDate={form.watch('endDate')}
                       fromCity={fromCityLabel}
                       toCity={isUmrahSelected ? 'Makkah Saudi Arabia' : toCityLabel}
+                      hotelCity={form.watch('hotelCity')}
                     />
                   </div>
                 </div>

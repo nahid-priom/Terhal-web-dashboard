@@ -38,6 +38,8 @@ interface HotelDrawerProps {
     endDate?: Date;
     fromCity?: string;
     toCity?: string;
+    /** Hotel city for search location and header display (RHF single source from Create Offer) */
+    hotelCity?: string;
     initialShowHotelsMode?: boolean;
     dontAutoSearch?: boolean;
 }
@@ -57,6 +59,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     endDate,
     fromCity,
     toCity,
+    hotelCity,
     // initialShowHotelsMode,
     dontAutoSearch,
 }) => {
@@ -578,19 +581,25 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         {/* Trip info summary */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             {/* Console log moved outside of JSX */}
-                            <div className="mb-2 flex justify-between">
+                            <div className="mb-2 flex flex-wrap justify-between items-center gap-4">
                                 {fromCity && (
                                     <div>
-                                        <div className="text-lg">{t('components.table.fields.from')}</div>
+                                        <div className="text-lg text-gray-600">{t('components.table.fields.from')}</div>
                                         <div className="font-normal capitalize text-md text-primary-400">{fromCity}</div>
                                     </div>
                                 )}
                                 {toCity && (
                                     <div>
-                                        <div className="text-lg">{t('components.table.fields.to')}</div>
+                                        <div className="text-lg text-gray-600">{t('components.table.fields.to')}</div>
                                         <div className="font-normal capitalize text-md text-primary-400">{toCity}</div>
                                     </div>
                                 )}
+                                <div>
+                                    <div className="text-lg text-gray-600">{t('components.table.fields.hotelCity') || 'Hotel city'}</div>
+                                    <div className="font-normal capitalize text-md text-primary-400 truncate max-w-full text-end" title={hotelCity?.trim() || undefined}>
+                                        {hotelCity?.trim() ? hotelCity.trim() : '—'}
+                                    </div>
+                                </div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
@@ -868,6 +877,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                     }
                                                                     alt={hotel.name}
                                                                     className="h-full w-full object-cover rounded-lg"
+                                                                    onError={(e) => {
+                                                                        e.currentTarget.src = '/images/placeholder-hotel.jpg';
+                                                                    }}
                                                                 />
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">
