@@ -105,7 +105,6 @@ This document describes the folder structure and organization of the **TERHAL-WE
    Use `npm run dev` or `yarn dev` to start the development server locally.
 
 
-
 ---
 
 ## Environment Variables
