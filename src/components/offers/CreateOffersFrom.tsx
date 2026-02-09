@@ -78,7 +78,8 @@ export default function CreateOfferForm(props: any) {
   const categorySectionRef = useRef<HTMLDivElement>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const MAX_FILE_SIZE_MB = 5;
+  const MAX_IMAGE_SIZE_MB = 10;
+  const MAX_VIDEO_SIZE_MB = 50;
   const packageOptions = useMemo(
     () => [
       { value: PackageOptions.FULL_PACKAGE, label: t('components.table.fields.full_package') },
@@ -273,12 +274,14 @@ export default function CreateOfferForm(props: any) {
 
       for (const file of Array.from(files)) {
         const fileSizeMB = file.size / (1024 * 1024);
+        const isVideo = file.type.startsWith('video');
+        const maxMB = isVideo ? MAX_VIDEO_SIZE_MB : MAX_IMAGE_SIZE_MB;
 
-        // Validate file size
-        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        // Validate file size (images: 10 MB, videos: 50 MB)
+        if (fileSizeMB > maxMB) {
           toast({
             variant: 'error',
-            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
+            description: `File "${file.name}" exceeds ${maxMB}MB. ${isVideo ? 'Videos' : 'Images'} allowed up to ${maxMB}MB.`,
           });
           continue;
         }
@@ -1033,6 +1036,19 @@ export default function CreateOfferForm(props: any) {
   }, []);
 
   useEffect(() => {
+    form.setValue(
+      'images',
+      uploadedMedia.filter((item) => item.type === 'image').map((i) => i.id),
+      { shouldValidate: true },
+    );
+    form.setValue(
+      'videos',
+      uploadedMedia.filter((item) => item.type === 'video').map((i) => i.id),
+      { shouldValidate: true },
+    );
+  }, [uploadedMedia, form]);
+
+  useEffect(() => {
     if (isDepartureModalOpen) {
       departureAmadeusSearch();
     } else {
@@ -1564,10 +1580,16 @@ export default function CreateOfferForm(props: any) {
                 >
                   {t('components.table.fields.images')}
                 </div>
-                <div className="mb-4 flex gap-2 w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                  <TriangleAlert size={16} />
-                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 5MB
-                </div>
+                {form.formState.errors.images && (
+                  <p className="text-red-500 text-xs mt-1 mb-2">
+                    {form.formState.errors.images.message?.toString()}
+                  </p>
+                )}
+                {form.formState.errors.videos && (
+                  <p className="text-red-500 text-xs mt-1 mb-2">
+                    {form.formState.errors.videos.message?.toString()}
+                  </p>
+                )}
                 <ImageUploadSection
                   images={images}
                   onUpload={uploadFile}
