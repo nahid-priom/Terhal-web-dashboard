@@ -25,7 +25,7 @@ import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
-import { arabicRegex, clearOfferData } from '@/utils/Helpers';
+import { arabicRegex, clearOfferData, getDestinationPrimary } from '@/utils/Helpers';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
@@ -667,41 +667,17 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
-    // ---- FIXED FINAL SEARCH QUERY ----
-    let finalSearchQuery = "";
-    //console.log({ isUmrahSelected })
-    //  FORCE MAKKAH FOR UMRAH
-    if (isUmrahSelected) {
-      cityName = 'Makkah';
-      countryName = 'Saudi Arabia';
+    // Drawer "To" label (same as shown in HotelDrawer header)
+    let drawerToLabel = isUmrahSelected ? 'Makkah Saudi Arabia' : (sessionStorage.getItem('to_city') || toCityLabel || '');
+    if (drawerToLabel.includes('kuwait city kuwait') || drawerToLabel.includes('kuwait city - kuwait')) {
+      drawerToLabel = 'kuwait kuwait';
     }
-    if (searchQuery && searchQuery.trim().length > 0) {
-      const trimmed = searchQuery.trim();
-      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
-
-    } else {
-      // No searchQuery → default format
-      finalSearchQuery = `${cityName} ${countryName}`;
+    if (isUmrahSelected && (drawerToLabel.toLowerCase().includes('jeddah') || drawerToLabel.toLowerCase().includes('taif'))) {
+      drawerToLabel = 'Makkah Saudi Arabia';
     }
-    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      if (searchQuery && searchQuery.trim().length > 0) {
-        const trimmed = searchQuery.trim();
-        finalSearchQuery = `${trimmed} - kuwait, kuwait`
-      } else {
-        finalSearchQuery = 'kuwait kuwait'
-      }
-    }
-    if ((finalSearchQuery.includes("jeddah saudi arabia - Makkah") || (finalSearchQuery.includes("jeddah saudi arabia") || finalSearchQuery.includes("Jeddah - Makkah")) && isUmrahSelected)) {
-
-      if (searchQuery && searchQuery.trim().length > 0) {
-        const trimmed = searchQuery.trim();
-        finalSearchQuery = `${trimmed} - Makkah, Saudi Arabia`
-      } else {
-        finalSearchQuery = "Makkah Saudi Arabia"
-      }
-    }
-
-    //console.log({ cityName, countryName, finalSearchQuery });
+    const destinationPrimary = getDestinationPrimary(drawerToLabel);
+    const trimmed = searchQuery?.trim() ?? '';
+    const finalSearchQuery = trimmed ? `${trimmed} - ${destinationPrimary}` : destinationPrimary;
 
     const ratings: Record<number, string> = {
       1: 'ONE',

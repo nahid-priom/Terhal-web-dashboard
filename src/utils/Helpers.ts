@@ -49,6 +49,28 @@ export const capitalizeWord=(word:string)=>{
 
 }
 
+/**
+ * Derive a single destination primary string from the drawer "To" label
+ * (e.g. "Bahrain Bahrain" -> "Bahrain", "Makkah Saudi Arabia" -> "Makkah Saudi Arabia").
+ * Used for hotel-search searchQuery payload.
+ */
+export function getDestinationPrimary(toLabel: string): string {
+  if (!toLabel || typeof toLabel !== 'string') return '';
+  const trimmed = toLabel.trim().replace(/\s+/g, ' ');
+  if (!trimmed) return '';
+  const tokens = trimmed.split(' ');
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const t of tokens) {
+    const lower = t.toLowerCase();
+    if (!seen.has(lower)) {
+      seen.add(lower);
+      unique.push(t);
+    }
+  }
+  return unique.join(' ').trim();
+}
+
 export const clearOfferData =()=>{
     sessionStorage.removeItem('createOfferExtras')
       sessionStorage.removeItem('createOfferForm')

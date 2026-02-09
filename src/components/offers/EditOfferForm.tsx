@@ -31,7 +31,7 @@ import HotelSection from '@/components/offers/HotelSection';
 import FlightDetails from '@/components/unauth/common/FlightDetails';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
-import { arabicRegex, isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
+import { arabicRegex, getDestinationPrimary, isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 
@@ -523,30 +523,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       }
 
-      // -----------------------------
-      // Build safe search query
-      // -----------------------------
-      const trimmedSearch = searchQuery?.trim();
-
-      let finalSearchQuery = '';
-
-      if (trimmedSearch) {
-        if (
-          isUmrahSelected &&
-          (trimmedSearch.toLowerCase().includes('taif') ||
-            trimmedSearch.toLowerCase().includes('jeddah'))
-        ) {
-          finalSearchQuery = 'Makkah - Saudi Arabia';
-        } else {
-          finalSearchQuery = isUmrahSelected
-            ? `${trimmedSearch} - Makkah - Saudi Arabia`
-            : `${trimmedSearch} - ${cityName} - ${countryName}`;
-        }
-      } else {
-        finalSearchQuery = isUmrahSelected
-          ? 'Makkah - Saudi Arabia'
-          : `${cityName} ${countryName}`;
-      }
+      // Drawer "To" label (same as shown in HotelDrawer header)
+      const drawerToLabel = [cityName, countryName].filter(Boolean).join(' ').trim() || '';
+      const destinationPrimary = getDestinationPrimary(drawerToLabel);
+      const trimmedSearch = searchQuery?.trim() ?? '';
+      const finalSearchQuery = trimmedSearch ? `${trimmedSearch} - ${destinationPrimary}` : destinationPrimary;
 
 
       // -----------------------------

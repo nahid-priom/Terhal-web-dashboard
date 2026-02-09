@@ -303,31 +303,31 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     // This function is ONLY called when the search button is clicked
     const handleSearchSubmit = (reset = false) => {
-        if (handleSearch) {
-            const finalSearchQuery = searchQuery?.trim() || '';
-
-            if (finalSearchQuery !== currentSearchQueryRef.current) {
-                setPage(1);
-                setHighestLoadedPage(1);
-
-                // clear current list immediately so preselected hotel doesn't appear alone while loading
-                setAllHotels([]);
-                currentSearchQueryRef.current = finalSearchQuery;
-                isBackNavigationRef.current = false;
-            }
-
-            //  NEW: if selectedHotel doesn't match the typed query, clear it immediately
-            if (showSearchInput && finalSearchQuery) {
-                const q = finalSearchQuery.toLowerCase();
-                const name = (selectedHotel?.name || '').toLowerCase();
-                if (selectedHotel?.id && !name.includes(q)) {
-                    setSelectedHotel(null);
-                }
-            }
-
-            setHasSearched(true);
-            safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
+        if (!handleSearch) return;
+        // When "Search by name" is active and input is empty, do not call API
+        if (showSearchInput && !searchQuery?.trim()) {
+            return;
         }
+        const finalSearchQuery = searchQuery?.trim() || '';
+
+        if (finalSearchQuery !== currentSearchQueryRef.current) {
+            setPage(1);
+            setHighestLoadedPage(1);
+            setAllHotels([]);
+            currentSearchQueryRef.current = finalSearchQuery;
+            isBackNavigationRef.current = false;
+        }
+
+        if (showSearchInput && finalSearchQuery) {
+            const q = finalSearchQuery.toLowerCase();
+            const name = (selectedHotel?.name || '').toLowerCase();
+            if (selectedHotel?.id && !name.includes(q)) {
+                setSelectedHotel(null);
+            }
+        }
+
+        setHasSearched(true);
+        safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
     };
 
     // Function to show hotels without dates
@@ -491,9 +491,21 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         return true;
     };
 
+    // Deduplicate drawer results: id → code → name-city-country (first occurrence wins)
+    const dedupeHotelsForDrawer = (hotelList: typeof hotels): typeof hotels => {
+        const seen = new Set<string>();
+        return hotelList.filter((h) => {
+            const key = (h?.id ?? h?.hotelId ?? '') || (h?.code ?? '') || `${(h?.name ?? '').trim()}-${(h?.city ?? h?.address?.city ?? '').trim()}-${(h?.country ?? h?.address?.country ?? '').trim()}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    };
+
     // Filtered hotels based on search query only
     const filteredHotels = useMemo(() => {
         let list = handleSearch && allHotels.length > 0 ? allHotels : hotels;
+        list = dedupeHotelsForDrawer(list);
 
         // local name filter ONLY when no API search
         if (!handleSearch && searchQuery.trim()) {

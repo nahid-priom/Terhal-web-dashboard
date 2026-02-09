@@ -104,7 +104,13 @@ This document describes the folder structure and organization of the **TERHAL-WE
 2. **Run the App**:
    Use `npm run dev` or `yarn dev` to start the development server locally.
 
-
+3. **Production build** (optional):
+   - `npm run build` then `npm run start`
+   - On Windows (PowerShell), if the build script fails, run:
+     ```powershell
+     $env:NODE_OPTIONS="--max-old-space-size=8192"
+     npm run build
+     ```
 
 ---
 
