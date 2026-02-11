@@ -18,7 +18,7 @@ export default function PaymentLayout({ locale }: { locale: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const invoiceId = searchParams.get('invoiceId');
+  const invoiceId = searchParams?.get('invoiceId');
 
   const { mutate: createInvoice } = useCreateInvoice();
 

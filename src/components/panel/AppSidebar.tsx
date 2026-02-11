@@ -181,7 +181,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
 
 
   const checkDataRemoval = (target: string) => {
-    if (pathname.includes('/offers/new')) {
+    if (pathname?.includes('/offers/new')) {
       Swal.fire({
         text: t("validationMessages.changes_not_saved"),
         showCancelButton: true,
@@ -225,7 +225,7 @@ export function AppSidebar(props: { params: { locale: string } }) {
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton
                         asChild
-                        className={`h-fit ${pathname.startsWith(item.url) ? "bg-7cb-50" : ""}`}
+                        className={`h-fit ${pathname?.startsWith(item.url) ? "bg-7cb-50" : ""}`}
                       >
                         <Link
                           href={item.url}

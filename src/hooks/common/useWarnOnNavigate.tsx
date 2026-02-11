@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 export function useWarnUnsavedChanges(isDirty: boolean) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const prevUrl = useRef(pathname + "?" + searchParams.toString());
+    const prevUrl = useRef((pathname ?? '') + "?" + (searchParams?.toString() ?? ''));
 
     // Handle browser refresh / close
     useEffect(() => {
@@ -27,11 +27,11 @@ export function useWarnUnsavedChanges(isDirty: boolean) {
     // Handle internal Next.js navigation
     useEffect(() => {
         if (!isDirty) {
-            prevUrl.current = pathname + "?" + searchParams.toString();
+            prevUrl.current = (pathname ?? '') + "?" + (searchParams?.toString() ?? '');
             return;
         }
 
-        const currentUrl = pathname + "?" + searchParams.toString();
+        const currentUrl = (pathname ?? '') + "?" + (searchParams?.toString() ?? '');
 
         if (currentUrl !== prevUrl.current) {
             const confirmLeave = window.confirm(

@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
 
 
   const checkDataRemoval = (target: string) => {
-    if (pathname.includes('/offers/new')) {
+    if (pathname?.includes('/offers/new')) {
       Swal.fire({
         text: t("validationMessages.changes_not_saved"),
         showCancelButton: true,

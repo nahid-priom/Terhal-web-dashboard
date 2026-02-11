@@ -44,6 +44,11 @@ interface EditOfferFormProps {
 const MAX_IMAGE_SIZE_MB = 10;
 const MAX_VIDEO_SIZE_MB = 50;
 
+/** Normalize media to sorted ID array for comparison (objects with id or string IDs). */
+function normalizeMedia(media: any[]): string[] {
+  return (media?.map((m: any) => (typeof m === 'string' ? m : m?.id)).filter(Boolean) ?? []).sort();
+}
+
 export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { data: offer, refetch } = useOffer(offerId);
   const { mutateAsync: updateOffer, isPending: isUpdatingOffer } = useUpdateOffer();
@@ -178,7 +183,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         uploading: false,
       }));
 
-      setUploadedMedia((prev) => [...prev, ...newItems]);
+      setUploadedMedia((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const toAdd = newItems.filter((item) => item.id && !existingIds.has(item.id));
+        if (toAdd.length === 0) return prev;
+        return [...prev, ...toAdd];
+      });
       setAvatars((prev) => [...prev, ...results.map((r) => r.id)]);
 
       setImages((prev) =>
@@ -220,6 +230,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         category: Array.isArray(offer.category)
           ? offer.category.map((c: any) => c.id)
           : [],
+        images: offer?.images ?? [],
+        videos: offer?.videos ?? [],
         servicesIncluded: {
           flights: (offer.servicesIncluded?.flights || []).map((f: any) => f?.id),
           hotel: {
@@ -563,29 +575,31 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
 
   const handleDelete = useCallback((image: string | any) => {
-    // Handle both string images and image objects with filePath
-    const imageToRemove = typeof image === 'string' ? image : image?.filePath;
-    setImages(prevImages => prevImages.filter(img => {
-      const imgSrc = typeof img === 'string' ? img : img?.filePath;
-      return imgSrc !== imageToRemove;
-    }));
-    setVideos(prevVideos => prevVideos.filter(vid => {
-      const vidSrc = typeof vid === 'string' ? vid : vid?.filePath;
-      return vidSrc !== imageToRemove;
-    }));
+    const id = typeof image === 'string' ? image : image?.id;
+    const filePath = typeof image === 'string' ? undefined : image?.filePath;
 
-    // Also remove from avatars if needed
-    if (typeof image !== 'string' && image?.id) {
-      setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
-      setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
+    const matchId = (item: any) => (typeof item === 'string' ? item : item?.id) === id;
+    const matchFilePath = (item: any) => typeof item === 'object' && item?.filePath === filePath;
+
+    setImages(prev => prev.filter(img => id ? !matchId(img) : !matchFilePath(img)));
+    setVideos(prev => prev.filter(vid => id ? !matchId(vid) : !matchFilePath(vid)));
+    setAvatars(prev => (id ? prev.filter(x => x !== id) : prev));
+    setUploadedMedia(prev => prev.filter(item => item.id !== id));
+
+    const currentImages = (form.getValues('images') || []).filter(
+      (img: any) => (typeof img === 'string' ? img : img?.id) !== id
+    );
+    const currentVideos = (form.getValues('videos') || []).filter(
+      (v: any) => (typeof v === 'string' ? v : v?.id) !== id
+    );
+    form.setValue('images', currentImages, { shouldDirty: true, shouldValidate: true });
+    form.setValue('videos', currentVideos.slice(0, 3), { shouldDirty: true, shouldValidate: true });
+
+    if (id) {
+      deleteFile(id).then(() => { });
+      toast({ variant: 'success', description: 'File deleted successfully' });
     }
-
-
-    if (image.id) {
-      deleteFile(image?.id || '').then(() => { });
-      toast({ variant: 'success', description: "File deleted successfully" });
-    }
-  }, []);
+  }, [form]);
 
   const resetOfferDetails = () => {
     if (!offer) return;
@@ -714,15 +728,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     resetOfferDetails()
   }, [offer]);
 
-  // Keep form images/videos in sync for validation (existing + new uploads); mark dirty when uploads change
+  // Merge new upload IDs into form only (form is source of truth; never re-inject offer.images so deletes stick)
   useEffect(() => {
-    const existingImageIds = (offer?.images || []).map((img: any) => img?.id ?? img).filter(Boolean);
-    const existingVideoIds = (offer?.videos || []).map((vid: any) => vid?.id ?? vid).filter(Boolean);
+    const currentImages = (form.getValues('images') || []) as any[];
+    const currentVideos = (form.getValues('videos') || []) as any[];
     const newImageIds = uploadedMedia.filter(item => item.type === 'image').map(i => i.id).filter(Boolean) as string[];
     const newVideoIds = uploadedMedia.filter(item => item.type === 'video').map(i => i.id).filter(Boolean) as string[];
-    form.setValue('images', [...existingImageIds, ...newImageIds], { shouldValidate: true, shouldDirty: true });
-    form.setValue('videos', [...existingVideoIds, ...newVideoIds], { shouldValidate: true, shouldDirty: true });
-  }, [uploadedMedia, offer?.images, offer?.videos, form]);
+    const toId = (m: any) => (typeof m === 'string' ? m : m?.id) as string;
+    const mergedImages = [...new Set([...currentImages.map(toId).filter(Boolean), ...newImageIds])];
+    const mergedVideos = [...new Set([...currentVideos.map(toId).filter(Boolean), ...newVideoIds])].slice(0, 3);
+    form.setValue('images', mergedImages, { shouldValidate: true, shouldDirty: true });
+    form.setValue('videos', mergedVideos, { shouldValidate: true, shouldDirty: true });
+  }, [uploadedMedia, form]);
 
   useEffect(() => {
     if (offer) {
@@ -891,14 +908,26 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
 
     if (flightType === "inbound") {
+      if (!endDate) {
+        toast({ variant: 'error', description: 'End date is required for return flights.' });
+        setLastAmadeusData('');
+        return;
+      }
       params = {
         originLocationCode: toCode,
         destinationLocationCode: from,
-        departureDate: formatDateToLocalISOString(endDate instanceof Date ? endDate : new Date(endDate || '')),
+        departureDate: formatDateToLocalISOString(endDate instanceof Date ? endDate : new Date(endDate)),
         adults: adults?.toString(),
         ...(flight_route_type && { flightTransit: flight_route_type })
       };
     }
+
+    if (params.originLocationCode === params.destinationLocationCode) {
+      toast({ variant: 'error', description: 'Origin and destination cannot be the same.' });
+      setLastAmadeusData('');
+      return;
+    }
+
     try {
       if (flightType === 'departure') {
         await getFlights(new URLSearchParams(params).toString());
@@ -1174,13 +1203,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const hotelChanged = !isEqual(currentHotel, originalHotel);
 
-    // Normalize images/videos to sorted id arrays for comparison (order-insensitive)
-    const toIdList = (arr: any[]) =>
-      (arr || []).map((x: any) => (typeof x === 'object' && x != null && 'id' in x ? x.id : x)).filter(Boolean).sort();
-    const originalImageIds = toIdList(originalOfferRef.current?.images || []);
-    const originalVideoIds = toIdList(originalOfferRef.current?.videos || []);
-    const currentImageIds = toIdList(Array.isArray(data.images) ? data.images : []);
-    const currentVideoIds = toIdList(Array.isArray(data.videos) ? data.videos : []).slice(0, 3);
+    // Normalize images/videos to sorted id arrays for comparison (order-insensitive, no raw objects)
+    const originalImageIds = normalizeMedia(originalOfferRef.current?.images ?? []);
+    const originalVideoIds = normalizeMedia(originalOfferRef.current?.videos ?? []);
+    const currentImageIds = normalizeMedia(Array.isArray(data.images) ? data.images : []);
+    const currentVideoIds = normalizeMedia(Array.isArray(data.videos) ? data.videos : []).slice(0, 3);
     const imagesChanged = !isEqual(originalImageIds, currentImageIds);
     const videosChanged = !isEqual(originalVideoIds, currentVideoIds);
     const mediaChanged = imagesChanged || videosChanged;
@@ -1322,60 +1349,46 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       delete (updatedServicesIncluded as any).hotel;
     }
 
-    // Images/videos: array of ObjectId strings only (like Create)
-    let imageIds: string[] = [];
-    if (uploadedMedia?.filter(Item => Item.type == 'image').length > 0) {
-      imageIds = [
-        ...(Array.isArray(data?.images) ? data.images.map((item: any) => (typeof item === 'object' && item?.id ? item.id : item)).filter(Boolean) : []),
-        ...uploadedMedia.filter(Item => Item.type == 'image').map(item => item.id).filter(Boolean),
-      ];
-    } else {
-      imageIds = (offer?.images || []).map((item: any) => (typeof item === 'object' && item?.id ? item.id : item)).filter(Boolean) ?? [];
-    }
-    let videoIds: string[] = [];
-    if (uploadedMedia?.filter(Item => Item.type == 'video').length > 0) {
-      videoIds = [
-        ...(Array.isArray(data?.videos) ? data.videos.map((item: any) => (typeof item === 'object' && item?.id ? item.id : item)).filter(Boolean) : []),
-        ...uploadedMedia.filter(Item => Item.type == 'video').map(item => item.id).filter(Boolean),
-      ].slice(0, 3);
-    } else {
-      videoIds = (offer?.videos || []).map((item: any) => (typeof item === 'object' && item?.id ? item.id : item)).filter(Boolean) ?? [];
-      videoIds = videoIds.slice(0, 3);
-    }
+    // Images/videos: form is source of truth; only ObjectId strings, no duplicates, no deleted IDs
+    const toId = (m: any) => (typeof m === 'string' ? m : m?.id) as string;
+    const imageIds = [...new Set((data?.images ?? []).map(toId).filter(Boolean))];
+    const videoIds = [...new Set((data?.videos ?? []).map(toId).filter(Boolean))].slice(0, 3);
 
-    // Category: same as Create (array of string IDs, key is `category`)
+    // Category: same as Create (array of string IDs)
     const categoryIds = Array.isArray(data.category)
       ? data.category.map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c))).filter(Boolean)
       : [];
 
     // fromLabel/toLabel/fromCityCode/toCityCode like Create (backend expects these)
-    const fromLabel = fromCityLabel || data.fromCode || '';
-    const toLabel = toCityLabel || data.toCode || '';
+    const fromLabel = fromCityLabel || (data.fromCode ?? '');
+    const toLabel = toCityLabel || (data.toCode ?? '');
 
+    // Payload 100% Create-compatible: only these fields, no extra frontend-only fields, no filePath
     const payload: Record<string, unknown> = {
       name: data.name,
-      nameAr: data.nameAr,
+      nameAr: data.nameAr ?? '',
       price: data.price,
-      quantity: data.quantity,
-      personsCount: +data?.personsCount || 0,
+      quantity: Number(data.quantity),
+      personsCount: Number(data?.personsCount) || 0,
       notes: data?.notes ?? data?.note ?? '',
+      notesAr: data?.notesAr ?? '',
       startDate: dateFormatter(data.startDate instanceof Date ? data.startDate : new Date(data.startDate)),
       endDate: data.endDate ? dateFormatter(data.endDate instanceof Date ? data.endDate : new Date(data.endDate)) : null,
       expiredDate: data.expiredDate
         ? new Date(new Date(data.expiredDate).setHours(23, 59, 0, 0)).toISOString()
         : null,
       offerType: data.offerType,
-      roundTrip: data.roundTrip,
+      roundTrip: Boolean(data.roundTrip),
       category: categoryIds,
       fromLabel,
       toLabel,
-      fromCityCode: data.fromCode,
-      toCityCode: data.toCode,
+      fromCityCode: data.fromCode ?? '',
+      toCityCode: data.toCode ?? '',
       images: imageIds,
       videos: videoIds,
       servicesIncluded: updatedServicesIncluded,
       agency: data.agency,
-      isRefundable: data.isRefundable,
+      isRefundable: Boolean(data.isRefundable),
     };
 
     try {

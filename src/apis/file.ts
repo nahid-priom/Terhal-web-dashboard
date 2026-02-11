@@ -137,6 +137,10 @@ export default class File {
       await this.axiosInstance.delete(`/files/${id}`);
       return true;
     } catch (error: any) {
+      if (error?.response?.status === 404) {
+        // File already deleted or not found; treat as success so UI can remove the reference
+        return true;
+      }
       console.error(`File.remove(${id}) failed:`, error);
       throw error;
     }
