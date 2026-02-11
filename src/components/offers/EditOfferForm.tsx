@@ -1353,7 +1353,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     const toLabel = toCityLabel || data.toCode || '';
 
     const payload: Record<string, unknown> = {
-      ...data,
       name: data.name,
       nameAr: data.nameAr,
       price: data.price,
@@ -1378,14 +1377,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       agency: data.agency,
       isRefundable: data.isRefundable,
     };
-
-    delete payload.note;
-    delete payload.status;
-    delete payload.fromCode;
-    delete payload.toCode;
-    delete payload.from;
-    delete payload.to;
-    delete payload.categories;
 
     try {
       await updateOffer({ id: offer?.id, data: payload });
