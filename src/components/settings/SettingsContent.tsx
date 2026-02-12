@@ -93,13 +93,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         []
     );
 
-    const paymentMethodOptions =
-        paymentMethodOptionsData && paymentMethodOptionsData.length > 0
-            ? paymentMethodOptionsData
-            : [
-                { value: 'cc', label: 'Credit Card' },
-                { value: 'applepay', label: 'Apple Pay' },
-            ];
+    const paymentMethodOptions = paymentMethodOptionsData ?? [];
 
     /* =======================
        SAVE

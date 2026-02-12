@@ -51,23 +51,40 @@ export function useSettings() {
    PAYMENT METHOD OPTIONS (DROPDOWN)
 ======================= */
 
+/** API base URL (env with fallback, no trailing slash) */
+function getApiBaseUrl(): string {
+    return (process.env.NEXT_PUBLIC_API_URL ?? 'https://develop-api.terhal.app').replace(/\/+$/, '');
+}
+
+/** Build full URL for payment methods endpoint */
+function getPaymentMethodsEndpointUrl(): string {
+    return `${getApiBaseUrl()}/invoices/admin/fees/upayments/cc`;
+}
+
+/** Build full URL for payment fees GET/PUT (v2) */
+function getPaymentFeesEndpointUrl(method: PaymentMethod): string {
+    return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${method}`;
+}
+
 function mapPaymentMethodOption(item: PaymentMethodOptionApi): PaymentMethodOption {
     const value = item.value ?? item.id ?? '';
     const label = item.label ?? item.name ?? value;
     return { value, label };
 }
 
+/** Fetches payment method options from API. No fallback; returns only what API returns. */
+export async function getPaymentMethods(): Promise<PaymentMethodOption[]> {
+    const url = getPaymentMethodsEndpointUrl();
+    const resp = await axiosInstance.get<PaymentMethodOptionApi[] | { methods?: PaymentMethodOptionApi[]; data?: PaymentMethodOptionApi[] }>(url);
+    const raw = resp.data;
+    const list = Array.isArray(raw) ? raw : raw?.methods ?? raw?.data ?? [];
+    return (Array.isArray(list) ? list : []).map(mapPaymentMethodOption).filter((o) => o.value);
+}
+
 export function usePaymentMethodOptions() {
     return useQuery<PaymentMethodOption[], Error>({
         queryKey: ['paymentMethodOptions'],
-        queryFn: async () => {
-            const resp = await axiosInstance.get<PaymentMethodOptionApi[] | { methods?: PaymentMethodOptionApi[]; data?: PaymentMethodOptionApi[] }>(
-                '/invoices/admin/fees/upayments/cc'
-            );
-            const raw = resp.data;
-            const list = Array.isArray(raw) ? raw : raw?.methods ?? raw?.data ?? [];
-            return (Array.isArray(list) ? list : []).map(mapPaymentMethodOption).filter((o) => o.value);
-        },
+        queryFn: getPaymentMethods,
     });
 }
 
@@ -79,9 +96,8 @@ export function usePaymentFees(method: PaymentMethod) {
     return useQuery<PaymentFeePayload, Error>({
         queryKey: ['paymentFees', method],
         queryFn: async () => {
-            const resp = await axiosInstance.get<PaymentFeePayload>(
-                `/v2/invoices/admin/fees/upayments/${method}`
-            );
+            const url = getPaymentFeesEndpointUrl(method);
+            const resp = await axiosInstance.get<PaymentFeePayload>(url);
             return resp.data;
         },
         enabled: !!method,
@@ -95,10 +111,8 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
 
     return useMutation<PaymentFeePayload, Error, PaymentFeePayload>({
         mutationFn: async (payload) => {
-            const resp = await axiosInstance.put(
-                `/v2/invoices/admin/fees/upayments/${method}`,
-                payload
-            );
+            const url = getPaymentFeesEndpointUrl(method);
+            const resp = await axiosInstance.put(url, payload);
             return resp.data;
         },
         onSuccess: () => {
