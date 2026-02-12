@@ -50,6 +50,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
+    const [isActive, setIsActive] = useState<boolean>(true);
 
     /* =======================
        EFFECTS
@@ -60,6 +61,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
         setFeeType(paymentFees.feeType);
         setFeeValue(Number(paymentFees.feeValue));
+        setIsActive(paymentFees.isActive ?? true);
     }, [paymentFees]);
 
     useEffect(() => {
@@ -123,7 +125,8 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
             promises.push(
                 updatePaymentFees.mutateAsync({
                     feeType,
-                    feeValue,
+                    feeValue: Number(feeValue),
+                    isActive,
                 })
             );
 
@@ -199,6 +202,25 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             setFeeValue(Number(e.target.value))
                         }
                     />
+                </div>
+
+                <div className="flex flex-col">
+                    <span className="text-sm font-medium text-gray-500 mb-2">
+                        Status (for selected payment method)
+                    </span>
+                    <div className="flex items-center gap-2 mt-2">
+                        <input
+                            type="checkbox"
+                            id="isActive"
+                            disabled={updateSettings.isPending || isPaymentFeesLoading}
+                            checked={isActive}
+                            onChange={(e) => setIsActive(e.target.checked)}
+                            className="h-4 w-4 rounded border-gray-300"
+                        />
+                        <label htmlFor="isActive" className="text-sm font-medium text-gray-700 select-none">
+                            Active / Inactive
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>

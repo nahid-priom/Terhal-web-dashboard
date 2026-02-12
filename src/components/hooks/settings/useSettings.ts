@@ -13,9 +13,11 @@ const settingsApi = new SettingsApi(axiosInstance);
 
 export type PaymentMethod = 'cc' | 'knet' | 'applepay';
 
-interface PaymentFeePayload {
+/** GET/PUT payload shape for payment fees API */
+export interface PaymentFeePayload {
     feeType: 'percentage' | 'fixed';
     feeValue: number;
+    isActive: boolean;
 }
 
 /** API response for GET /invoices/admin/fees/upayments/cc (payment method options) */
@@ -74,10 +76,10 @@ export function usePaymentMethodOptions() {
 ======================= */
 
 export function usePaymentFees(method: PaymentMethod) {
-    return useQuery<any, Error>({
+    return useQuery<PaymentFeePayload, Error>({
         queryKey: ['paymentFees', method],
         queryFn: async () => {
-            const resp = await axiosInstance.get(
+            const resp = await axiosInstance.get<PaymentFeePayload>(
                 `/v2/invoices/admin/fees/upayments/${method}`
             );
             return resp.data;
@@ -91,7 +93,7 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
     const t = useTranslations('translations');
     const queryClient = useQueryClient();
 
-    return useMutation<any, Error, PaymentFeePayload>({
+    return useMutation<PaymentFeePayload, Error, PaymentFeePayload>({
         mutationFn: async (payload) => {
             const resp = await axiosInstance.put(
                 `/v2/invoices/admin/fees/upayments/${method}`,
