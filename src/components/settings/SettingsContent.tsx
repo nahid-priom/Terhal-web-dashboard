@@ -8,6 +8,7 @@ import { Button } from '@/components/common/button';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import {
     usePaymentFees,
+    usePaymentMethodOptions,
     useSettings,
     useUpdatePaymentFees,
     useUpdateSettings,
@@ -31,6 +32,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [paymentMethod, setPaymentMethod] =
         useState<PaymentMethod>('cc');
 
+    const { data: paymentMethodOptionsData, isLoading: isPaymentMethodOptionsLoading } = usePaymentMethodOptions();
     const { data: paymentFees, isLoading: isPaymentFeesLoading } = usePaymentFees(paymentMethod);
     const updatePaymentFees = useUpdatePaymentFees(paymentMethod);
 
@@ -89,11 +91,13 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         []
     );
 
-    const paymentMethodOptions = [
-        { value: 'cc', label: 'Credit Card' },
-        // { value: 'knet', label: 'KNET' },
-        { value: 'applepay', label: 'Apple Pay' },
-    ];
+    const paymentMethodOptions =
+        paymentMethodOptionsData && paymentMethodOptionsData.length > 0
+            ? paymentMethodOptionsData
+            : [
+                { value: 'cc', label: 'Credit Card' },
+                { value: 'applepay', label: 'Apple Pay' },
+            ];
 
     /* =======================
        SAVE
@@ -160,7 +164,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <SimpleSelectOption
-                    disabled={updateSettings.isPending || isPaymentFeesLoading}
+                    disabled={updateSettings.isPending || isPaymentFeesLoading || isPaymentMethodOptionsLoading}
                     label="Payment Method"
                     options={paymentMethodOptions}
                     displayValue={(o) => o.label}

@@ -18,6 +18,19 @@ interface PaymentFeePayload {
     feeValue: number;
 }
 
+/** API response for GET /invoices/admin/fees/upayments/cc (payment method options) */
+export interface PaymentMethodOptionApi {
+    id?: string;
+    value?: string;
+    name?: string;
+    label?: string;
+}
+
+export interface PaymentMethodOption {
+    value: string;
+    label: string;
+}
+
 /* =======================
    SETTINGS
 ======================= */
@@ -28,6 +41,30 @@ export function useSettings() {
         queryFn: async () => {
             const resp = await settingsApi.getAllSettings();
             return resp.data;
+        },
+    });
+}
+
+/* =======================
+   PAYMENT METHOD OPTIONS (DROPDOWN)
+======================= */
+
+function mapPaymentMethodOption(item: PaymentMethodOptionApi): PaymentMethodOption {
+    const value = item.value ?? item.id ?? '';
+    const label = item.label ?? item.name ?? value;
+    return { value, label };
+}
+
+export function usePaymentMethodOptions() {
+    return useQuery<PaymentMethodOption[], Error>({
+        queryKey: ['paymentMethodOptions'],
+        queryFn: async () => {
+            const resp = await axiosInstance.get<PaymentMethodOptionApi[] | { methods?: PaymentMethodOptionApi[]; data?: PaymentMethodOptionApi[] }>(
+                '/invoices/admin/fees/upayments/cc'
+            );
+            const raw = resp.data;
+            const list = Array.isArray(raw) ? raw : raw?.methods ?? raw?.data ?? [];
+            return (Array.isArray(list) ? list : []).map(mapPaymentMethodOption).filter((o) => o.value);
         },
     });
 }
