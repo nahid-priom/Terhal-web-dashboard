@@ -11,7 +11,7 @@ const settingsApi = new SettingsApi(axiosInstance);
    TYPES
 ======================= */
 
-export type PaymentMethod = 'cc' | 'knet' | 'applepay';
+export type PaymentMethod = 'cc' | 'applepay' | 'applepay-knet';
 
 /** GET/PUT payload shape for payment fees API */
 export interface PaymentFeePayload {
@@ -61,8 +61,19 @@ function getPaymentMethodsEndpointUrl(): string {
     return `${getApiBaseUrl()}/invoices/admin/fees/upayments/cc`;
 }
 
-/** Build full URL for payment fees GET/PUT (v2) */
-function getPaymentFeesEndpointUrl(method: PaymentMethod): string {
+/** GET: method -> path segment (Apple Pay Knet uses same GET as Apple Pay) */
+function getPaymentFeesGetPathSegment(method: PaymentMethod): string {
+    return method === 'applepay-knet' ? 'applepay' : method;
+}
+
+/** Full URL for payment fees GET (non-v2). */
+function getPaymentFeesGetUrl(method: PaymentMethod): string {
+    const segment = getPaymentFeesGetPathSegment(method);
+    return `${getApiBaseUrl()}/invoices/admin/fees/upayments/${segment}`;
+}
+
+/** Full URL for payment fees PUT (v2). Apple Pay Knet uses .../applepay-knet. */
+function getPaymentFeesPutUrl(method: PaymentMethod): string {
     return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${method}`;
 }
 
@@ -96,7 +107,7 @@ export function usePaymentFees(method: PaymentMethod) {
     return useQuery<PaymentFeePayload, Error>({
         queryKey: ['paymentFees', method],
         queryFn: async () => {
-            const url = getPaymentFeesEndpointUrl(method);
+            const url = getPaymentFeesGetUrl(method);
             const resp = await axiosInstance.get<PaymentFeePayload>(url);
             return resp.data;
         },
@@ -111,7 +122,7 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
 
     return useMutation<PaymentFeePayload, Error, PaymentFeePayload>({
         mutationFn: async (payload) => {
-            const url = getPaymentFeesEndpointUrl(method);
+            const url = getPaymentFeesPutUrl(method);
             const resp = await axiosInstance.put(url, payload);
             return resp.data;
         },
