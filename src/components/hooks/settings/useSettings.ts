@@ -41,7 +41,7 @@ export function usePaymentFees(method: PaymentMethod) {
         queryKey: ['paymentFees', method],
         queryFn: async () => {
             const resp = await axiosInstance.get(
-                `/invoices/admin/fees/upayments/${method}`
+                `/v2/invoices/admin/fees/upayments/${method}`
             );
             return resp.data;
         },
@@ -57,7 +57,7 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
     return useMutation<any, Error, PaymentFeePayload>({
         mutationFn: async (payload) => {
             const resp = await axiosInstance.put(
-                `/invoices/admin/fees/upayments/${method}`,
+                `/v2/invoices/admin/fees/upayments/${method}`,
                 payload
             );
             return resp.data;
