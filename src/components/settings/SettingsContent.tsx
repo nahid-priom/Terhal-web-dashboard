@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -21,6 +22,7 @@ interface SettingsContentProps {
 
 export default function SettingsContent({ locale }: SettingsContentProps) {
     const t = useTranslations('translations');
+    const queryClient = useQueryClient();
 
     const { data: allSettings } = useSettings();
 
@@ -103,11 +105,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const handleSaveAll = async () => {
         try {
-            const promises: Promise<any>[] = [];
-
-            if (hotelProvider || flightProvider) {
-                promises.push(
-                    updateSettings.mutateAsync({
+            const settingsPromise =
+                hotelProvider || flightProvider
+                    ? updateSettings.mutateAsync({
                         ...(hotelProvider && {
                             default_hotel_provider: hotelProvider,
                         }),
@@ -115,18 +115,24 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             default_flight_provider: flightProvider,
                         }),
                     })
-                );
+                    : Promise.resolve();
+
+            const feesResult = await updatePaymentFees.mutateAsync({
+                feeType,
+                feeValue: Number(feeValue),
+                isActive,
+            });
+
+            await settingsPromise;
+
+            const updated = feesResult as { feeType?: string; feeValue?: number; isActive?: boolean } | null | undefined;
+            if (updated && typeof updated === 'object' && 'feeType' in updated) {
+                setFeeType(updated.feeType === 'fixed' ? 'fixed' : 'percentage');
+                setFeeValue(Number(updated.feeValue));
+                setIsActive(Boolean(updated.isActive));
+            } else {
+                await queryClient.refetchQueries({ queryKey: ['paymentFees', paymentMethod] });
             }
-
-            promises.push(
-                updatePaymentFees.mutateAsync({
-                    feeType,
-                    feeValue: Number(feeValue),
-                    isActive,
-                })
-            );
-
-            await Promise.all(promises);
 
             toast({
                 variant: 'success',
