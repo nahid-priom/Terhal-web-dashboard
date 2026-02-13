@@ -94,9 +94,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     );
 
     const paymentMethodOptions: { value: PaymentMethod; label: string }[] = [
-        { value: 'cc', label: 'Credit Card' },
+        { value: 'knet', label: 'KNET' },
         { value: 'applepay', label: 'Apple Pay' },
-        { value: 'applepay-knet', label: 'Apple Pay Knet' },
+        { value: 'cc', label: 'Credit Card' },
     ];
 
     /* =======================

@@ -11,7 +11,7 @@ const settingsApi = new SettingsApi(axiosInstance);
    TYPES
 ======================= */
 
-export type PaymentMethod = 'cc' | 'applepay' | 'applepay-knet';
+export type PaymentMethod = 'cc' | 'applepay' | 'knet';
 
 /** GET/PUT payload shape for payment fees API */
 export interface PaymentFeePayload {
@@ -61,26 +61,14 @@ function getPaymentMethodsEndpointUrl(): string {
     return `${getApiBaseUrl()}/invoices/admin/fees/upayments/cc`;
 }
 
-/** GET: method -> path segment. Apple Pay Knet uses .../knet. */
-function getPaymentFeesGetPathSegment(method: PaymentMethod): string {
-    return method === 'applepay-knet' ? 'knet' : method;
-}
-
-/** Full URL for payment fees GET (non-v2). */
+/** Full URL for payment fees GET (non-v2). KNET → .../knet. */
 function getPaymentFeesGetUrl(method: PaymentMethod): string {
-    const segment = getPaymentFeesGetPathSegment(method);
-    return `${getApiBaseUrl()}/invoices/admin/fees/upayments/${segment}`;
+    return `${getApiBaseUrl()}/invoices/admin/fees/upayments/${method}`;
 }
 
-/** PUT: method -> path segment. Apple Pay Knet uses .../knet. */
-function getPaymentFeesPutPathSegment(method: PaymentMethod): string {
-    return method === 'applepay-knet' ? 'knet' : method;
-}
-
-/** Full URL for payment fees PUT (v2). */
+/** Full URL for payment fees PUT (v2). KNET → .../knet. */
 function getPaymentFeesPutUrl(method: PaymentMethod): string {
-    const segment = getPaymentFeesPutPathSegment(method);
-    return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${segment}`;
+    return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${method}`;
 }
 
 function mapPaymentMethodOption(item: PaymentMethodOptionApi): PaymentMethodOption {
