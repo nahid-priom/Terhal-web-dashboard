@@ -61,9 +61,9 @@ function getPaymentMethodsEndpointUrl(): string {
     return `${getApiBaseUrl()}/invoices/admin/fees/upayments/cc`;
 }
 
-/** GET: method -> path segment (Apple Pay Knet uses same GET as Apple Pay) */
+/** GET: method -> path segment. Apple Pay Knet uses .../knet. */
 function getPaymentFeesGetPathSegment(method: PaymentMethod): string {
-    return method === 'applepay-knet' ? 'applepay' : method;
+    return method === 'applepay-knet' ? 'knet' : method;
 }
 
 /** Full URL for payment fees GET (non-v2). */
@@ -72,9 +72,15 @@ function getPaymentFeesGetUrl(method: PaymentMethod): string {
     return `${getApiBaseUrl()}/invoices/admin/fees/upayments/${segment}`;
 }
 
-/** Full URL for payment fees PUT (v2). Apple Pay Knet uses .../applepay-knet. */
+/** PUT: method -> path segment. Apple Pay Knet uses .../knet. */
+function getPaymentFeesPutPathSegment(method: PaymentMethod): string {
+    return method === 'applepay-knet' ? 'knet' : method;
+}
+
+/** Full URL for payment fees PUT (v2). */
 function getPaymentFeesPutUrl(method: PaymentMethod): string {
-    return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${method}`;
+    const segment = getPaymentFeesPutPathSegment(method);
+    return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${segment}`;
 }
 
 function mapPaymentMethodOption(item: PaymentMethodOptionApi): PaymentMethodOption {
