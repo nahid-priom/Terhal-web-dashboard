@@ -57,13 +57,23 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
        EFFECTS
     ======================= */
 
+    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
+
     useEffect(() => {
         if (!paymentFees) return;
 
         setFeeType(paymentFees.feeType);
-        setFeeValue(Number(paymentFees.feeValue));
+        const raw = Number(paymentFees.feeValue);
+        // Display normalization: for KNET-like + percentage, show 0 in input when backend has 0 or 0.0001
+        const displayValue =
+            (paymentMethod === 'knet' || paymentMethod === 'applepay-knet') &&
+                paymentFees.feeType === 'percentage' &&
+                (raw === 0 || Math.abs(raw - 0.0001) < 1e-9)
+                ? 0
+                : raw;
+        setFeeValue(displayValue);
         setIsActive(paymentFees.isActive ?? true);
-    }, [paymentFees]);
+    }, [paymentFees, paymentMethod]);
 
     useEffect(() => {
         if (allSettings?.data?.default_hotel_provider) {
@@ -134,7 +144,14 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
             const updated = feesResult as { feeType?: string; feeValue?: number; isActive?: boolean } | null | undefined;
             if (updated && typeof updated === 'object' && 'feeType' in updated) {
                 setFeeType(updated.feeType === 'fixed' ? 'fixed' : 'percentage');
-                setFeeValue(Number(updated.feeValue));
+                const raw = Number(updated.feeValue);
+                const displayValue =
+                    isKnetLike &&
+                        updated.feeType === 'percentage' &&
+                        (raw === 0 || Math.abs(raw - 0.0001) < 1e-9)
+                        ? 0
+                        : raw;
+                setFeeValue(displayValue);
                 setIsActive(Boolean(updated.isActive));
             } else {
                 await queryClient.refetchQueries({ queryKey: ['paymentFees', paymentMethod] });
@@ -228,6 +245,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             setFeeValue(Number(e.target.value))
                         }
                     />
+                    {isKnetLike && feeType === 'percentage' && feeValue === 0 && (
+                        <p className="mt-1.5 text-sm text-gray-500">
+                            App fees: 0.0001%
+                        </p>
+                    )}
                 </div>
 
                 <div className="flex flex-col">
