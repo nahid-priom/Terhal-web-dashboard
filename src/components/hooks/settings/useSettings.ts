@@ -11,7 +11,7 @@ const settingsApi = new SettingsApi(axiosInstance);
    TYPES
 ======================= */
 
-export type PaymentMethod = 'cc' | 'applepay' | 'knet';
+export type PaymentMethod = 'cc' | 'applepay' | 'knet' | 'applepay-knet';
 
 /** GET/PUT payload shape for payment fees API */
 export interface PaymentFeePayload {
@@ -61,12 +61,16 @@ function getPaymentMethodsEndpointUrl(): string {
     return `${getApiBaseUrl()}/invoices/admin/fees/upayments/cc`;
 }
 
-/** Full URL for payment fees GET (non-v2). KNET → .../knet. */
+/** Full URL for payment fees GET. Legacy methods use non-v2; Apple Pay KNET uses v2. */
 function getPaymentFeesGetUrl(method: PaymentMethod): string {
-    return `${getApiBaseUrl()}/invoices/admin/fees/upayments/${method}`;
+    const base = getApiBaseUrl();
+    if (method === 'applepay-knet') {
+        return `${base}/v2/invoices/admin/fees/upayments/applepay-knet`;
+    }
+    return `${base}/invoices/admin/fees/upayments/${method}`;
 }
 
-/** Full URL for payment fees PUT (v2). KNET → .../knet. */
+/** Full URL for payment fees PUT (v2). KNET → .../knet, Apple Pay KNET → .../applepay-knet. */
 function getPaymentFeesPutUrl(method: PaymentMethod): string {
     return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${method}`;
 }

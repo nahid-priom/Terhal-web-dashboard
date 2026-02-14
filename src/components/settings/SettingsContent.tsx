@@ -97,6 +97,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         { value: 'knet', label: 'KNET' },
         { value: 'applepay', label: 'Apple Pay' },
         { value: 'cc', label: 'Credit Card' },
+        { value: 'applepay-knet', label: 'Apple Pay KNET' },
     ];
 
     /* =======================
