@@ -46,6 +46,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         useState<HotelProvider | ''>('');
     const [flightProvider, setFlightProvider] =
         useState<FlightProvider | ''>('');
+    const [appFeePercentage, setAppFeePercentage] = useState<number>(0);
 
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
@@ -56,13 +57,23 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
        EFFECTS
     ======================= */
 
+    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
+
     useEffect(() => {
         if (!paymentFees) return;
 
         setFeeType(paymentFees.feeType);
-        setFeeValue(Number(paymentFees.feeValue));
+        const raw = Number(paymentFees.feeValue);
+        // Display normalization: for KNET-like + percentage, show 0 in input when backend has 0 or 0.0001
+        const displayValue =
+            (paymentMethod === 'knet' || paymentMethod === 'applepay-knet') &&
+                paymentFees.feeType === 'percentage' &&
+                (raw === 0 || Math.abs(raw - 0.0001) < 1e-9)
+                ? 0
+                : raw;
+        setFeeValue(displayValue);
         setIsActive(paymentFees.isActive ?? true);
-    }, [paymentFees]);
+    }, [paymentFees, paymentMethod]);
 
     useEffect(() => {
         if (allSettings?.data?.default_hotel_provider) {
@@ -70,6 +81,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         }
         if (allSettings?.data?.default_flight_provider) {
             setFlightProvider(allSettings.data.default_flight_provider);
+        }
+        if (allSettings?.data?.app_fee_percentage != null) {
+            setAppFeePercentage(Number(allSettings.data.app_fee_percentage));
         }
     }, [allSettings]);
 
@@ -107,7 +121,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const handleSaveAll = async () => {
         try {
             const settingsPromise =
-                hotelProvider || flightProvider
+                hotelProvider || flightProvider || appFeePercentage !== undefined
                     ? updateSettings.mutateAsync({
                         ...(hotelProvider && {
                             default_hotel_provider: hotelProvider,
@@ -115,6 +129,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         ...(flightProvider && {
                             default_flight_provider: flightProvider,
                         }),
+                        app_fee_percentage: Number(appFeePercentage),
                     })
                     : Promise.resolve();
 
@@ -129,7 +144,14 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
             const updated = feesResult as { feeType?: string; feeValue?: number; isActive?: boolean } | null | undefined;
             if (updated && typeof updated === 'object' && 'feeType' in updated) {
                 setFeeType(updated.feeType === 'fixed' ? 'fixed' : 'percentage');
-                setFeeValue(Number(updated.feeValue));
+                const raw = Number(updated.feeValue);
+                const displayValue =
+                    isKnetLike &&
+                        updated.feeType === 'percentage' &&
+                        (raw === 0 || Math.abs(raw - 0.0001) < 1e-9)
+                        ? 0
+                        : raw;
+                setFeeValue(displayValue);
                 setIsActive(Boolean(updated.isActive));
             } else {
                 await queryClient.refetchQueries({ queryKey: ['paymentFees', paymentMethod] });
@@ -169,6 +191,24 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div>
+                    <label className="text-sm font-medium text-gray-500">
+                        {t('components.table.fields.appFee')} (%)
+                    </label>
+                    <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.01}
+                        disabled={updateSettings.isPending}
+                        className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
+                        value={appFeePercentage}
+                        onChange={(e) =>
+                            setAppFeePercentage(Number(e.target.value))
+                        }
+                    />
+                </div>
+
                 <SimpleSelectOption
                     disabled={updateSettings.isPending || isPaymentFeesLoading}
                     label="Payment Method"
@@ -205,6 +245,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             setFeeValue(Number(e.target.value))
                         }
                     />
+                    {isKnetLike && feeType === 'percentage' && feeValue === 0 && (
+                        <p className="mt-1.5 text-sm text-gray-500">
+                            App fees: 0.0001%
+                        </p>
+                    )}
                 </div>
 
                 <div className="flex flex-col">
