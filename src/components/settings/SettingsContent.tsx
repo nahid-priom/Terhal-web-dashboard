@@ -46,6 +46,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         useState<HotelProvider | ''>('');
     const [flightProvider, setFlightProvider] =
         useState<FlightProvider | ''>('');
+    const [appFeePercentage, setAppFeePercentage] = useState<number>(0);
 
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
@@ -70,6 +71,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         }
         if (allSettings?.data?.default_flight_provider) {
             setFlightProvider(allSettings.data.default_flight_provider);
+        }
+        if (allSettings?.data?.app_fee_percentage != null) {
+            setAppFeePercentage(Number(allSettings.data.app_fee_percentage));
         }
     }, [allSettings]);
 
@@ -107,7 +111,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const handleSaveAll = async () => {
         try {
             const settingsPromise =
-                hotelProvider || flightProvider
+                hotelProvider || flightProvider || appFeePercentage !== undefined
                     ? updateSettings.mutateAsync({
                         ...(hotelProvider && {
                             default_hotel_provider: hotelProvider,
@@ -115,6 +119,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         ...(flightProvider && {
                             default_flight_provider: flightProvider,
                         }),
+                        app_fee_percentage: Number(appFeePercentage),
                     })
                     : Promise.resolve();
 
@@ -169,6 +174,24 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div>
+                    <label className="text-sm font-medium text-gray-500">
+                        {t('components.table.fields.appFee')} (%)
+                    </label>
+                    <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.01}
+                        disabled={updateSettings.isPending}
+                        className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
+                        value={appFeePercentage}
+                        onChange={(e) =>
+                            setAppFeePercentage(Number(e.target.value))
+                        }
+                    />
+                </div>
+
                 <SimpleSelectOption
                     disabled={updateSettings.isPending || isPaymentFeesLoading}
                     label="Payment Method"

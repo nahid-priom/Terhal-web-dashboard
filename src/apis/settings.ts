@@ -6,6 +6,8 @@ export type FlightProvider = 'AMADEUS' | 'AVIATION';
 export interface ISettingsData {
   default_hotel_provider: HotelProvider;
   default_flight_provider: FlightProvider;
+  /** Terhal app fee as percentage (0–100). Editable from dashboard. */
+  app_fee_percentage?: number;
 }
 
 export interface ISettingsResponse {
