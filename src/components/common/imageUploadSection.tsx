@@ -143,6 +143,11 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
       <p className="mt-2 text-left text-xs text-gray-500">
         Upload images or videos (multiple files allowed)
       </p>
+      <p className="mt-1 text-left text-xs text-gray-500">
+        Images: PNG, JPG, JPEG (up to 10 MB).
+        <br />
+        Videos: up to 50 MB each, max 3.
+      </p>
     </div>
   );
 };

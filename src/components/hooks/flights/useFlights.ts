@@ -20,11 +20,16 @@ export function useFlights() {
       const extractedFlights = extractData<IFlight[]>(response);
       setFlights(extractedFlights);
     }
-    catch (error) {
+    catch (error: any) {
       console.error(`Failed to fetch flights:`, error);
+      const message =
+        error?.response?.data?.message
+        ?? (Array.isArray(error?.response?.data?.errors) ? error.response.data.errors.join(', ') : error?.response?.data?.errors)
+        ?? (error?.response?.status === 400 ? 'Invalid search parameters. Check origin, destination and date.' : null)
+        ?? 'Failed to fetch flights. Please try again later.';
       toast({
         variant: "error",
-        description: "Failed to fetch flights.Please try again later",
+        description: message,
       });
       setFlights([]);
     }
@@ -73,8 +78,18 @@ export function useFlights() {
       console.log({extractedFlights})
       setReturnFlights(extractedFlights);
     }
-    catch (error) {
+    catch (error: any) {
       console.error(`Failed to fetch return flights:`, error);
+      const message =
+        error?.response?.data?.message
+        ?? (Array.isArray(error?.response?.data?.errors) ? error.response.data.errors.join(', ') : error?.response?.data?.errors)
+        ?? (error?.response?.status === 400 ? 'Invalid search parameters for return flights.' : null)
+        ?? 'Failed to fetch return flights. Please try again.';
+      toast({
+        variant: "error",
+        description: message,
+      });
+      setReturnFlights([]);
     }
     finally {
       setLoading(false);

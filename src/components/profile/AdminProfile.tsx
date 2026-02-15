@@ -25,7 +25,7 @@ interface Props {
     locale: string;
 }
 
-const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_MB = 10;
 
 export default function EditAdminProfileForm({ locale }: Props) {
     const t = useTranslations("translations");
@@ -142,13 +142,14 @@ export default function EditAdminProfileForm({ locale }: Props) {
         if (file.size / (1024 * 1024) > MAX_FILE_SIZE_MB) {
             toast({
                 variant: "error",
+                description: "File size exceeds 10MB",
             });
             return;
         }
 
         const previewUrl = URL.createObjectURL(file);
         setPreview(previewUrl);
-        setImage(previewUrl)
+        setImage(previewUrl);
 
         try {
             setIsUploading(true);
@@ -157,10 +158,12 @@ export default function EditAdminProfileForm({ locale }: Props) {
             formData.append("file", file);
 
             const uploaded = await uploadSingle(formData);
-            setImage(uploaded?.filePath)
-            setFileId(uploaded.id);
+            if (uploaded?.id && uploaded?.filePath) {
+                setImage(uploaded.filePath);
+                setFileId(uploaded.id);
+            }
         } catch {
-            toast({ variant: "error", description: "File size exceeds 5MB", });
+            toast({ variant: "error", description: "File size exceeds 10MB" });
             setPreview("");
             setFileId(null);
         } finally {

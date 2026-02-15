@@ -22,7 +22,7 @@ export default function AgencyDetail({ agencyId, locale, offerId }: AgencyDetail
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname ?? ''}${searchParams?.toString() ? `?${searchParams.toString()}` : ''}`;
 
   console.log('agency', agency);
   return (
