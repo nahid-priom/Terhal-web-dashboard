@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -22,7 +21,6 @@ interface SettingsContentProps {
 
 export default function SettingsContent({ locale }: SettingsContentProps) {
     const t = useTranslations('translations');
-    const queryClient = useQueryClient();
 
     const { data: allSettings } = useSettings();
 
@@ -50,47 +48,34 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
-    const [isActive, setIsActive] = useState<boolean>(true);
+
+    const isKnetLike = paymentMethod === 'knet';
+
+    // Fee Value display: for Percentage always show the stored % value. For KNET Fixed, show 0 when backend uses 0.001 (app fee); never merge percentage with 0.001.
+    const inputDisplayValue = useMemo(() => {
+        if (feeType === 'percentage') return feeValue;
+        if (!isKnetLike) return feeValue;
+        if (feeValue === 0 || Math.abs(feeValue - 0.001) < 1e-9) return 0;
+        return feeValue;
+    }, [isKnetLike, feeType, feeValue]);
+
+    // App fees 0.001: only for Fixed, never for Percentage.
+    const showAppFeesHelper =
+        isKnetLike &&
+        feeType === 'fixed' &&
+        (feeValue === 0 || Math.abs(Number(feeValue) - 0.001) < 1e-9);
 
     /* =======================
        EFFECTS
     ======================= */
 
-    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
-
-    // Fee Value input display: for KNET fixed, never show app fee (0.001) in the input — show 0 instead.
-    // For KNET percentage, show the actual feeValue so the user can set a percentage. For non-KNET, show feeValue as-is.
-    const inputDisplayValue = useMemo(() => {
-        if (!isKnetLike) return feeValue;
-        if (feeType === 'percentage') return feeValue;
-        // fixed: show 0 when effective value is 0 or app fee 0.001
-        if (feeValue === 0 || Math.abs(feeValue - 0.001) < 1e-9) return 0;
-        return feeValue;
-    }, [isKnetLike, feeType, feeValue]);
-
-    // App fees helper text: show only for KNET Fixed when value is 0 or 0.001. Do not show for Percentage.
-    const showAppFeesHelper =
-        isKnetLike &&
-        feeType === 'fixed' &&
-        (feeValue === 0 || Math.abs(Number(feeValue) - 0.001) < 1e-9);
-    const appFeesDisplayValue = 0.001;
-
     useEffect(() => {
         if (!paymentFees) return;
 
         setFeeType(paymentFees.feeType);
-        const raw = Number(paymentFees.feeValue);
-        // Store raw backend value; display is handled by inputDisplayValue (KNET fixed 0.001 → show 0 in UI).
-        // For percentage, normalize stored value to 0 when backend sends 0 or 0.001 so save sends 0.
-        const storedValue =
-            isKnetLike &&
-                paymentFees.feeType === 'percentage' &&
-                (raw === 0 || Math.abs(raw - 0.001) < 1e-9)
-                ? 0
-                : raw;
-        setFeeValue(storedValue);
-        setIsActive(paymentFees.isActive ?? true);
-    }, [paymentFees, paymentMethod, isKnetLike]);
+        // Store as-is: percentage = % value only; fixed may be 0.001 from backend. Never merge.
+        setFeeValue(Number(paymentFees.feeValue));
+    }, [paymentFees]);
 
     useEffect(() => {
         if (allSettings?.data?.default_hotel_provider) {
@@ -121,11 +106,10 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         []
     );
 
-    const paymentMethodOptions: { value: PaymentMethod; label: string }[] = [
-        { value: 'knet', label: 'KNET' },
-        { value: 'applepay', label: 'Apple Pay Credit Card' },
+    const paymentMethodOptions = [
         { value: 'cc', label: 'Credit Card' },
-        { value: 'applepay-knet', label: 'Apple Pay KNET' },
+        { value: 'knet', label: 'KNET' },
+        { value: 'applepay', label: 'Apple Pay' },
     ];
 
     /* =======================
@@ -134,9 +118,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const handleSaveAll = async () => {
         try {
-            const settingsPromise =
-                hotelProvider || flightProvider
-                    ? updateSettings.mutateAsync({
+            const promises: Promise<any>[] = [];
+
+            if (hotelProvider || flightProvider) {
+                promises.push(
+                    updateSettings.mutateAsync({
                         ...(hotelProvider && {
                             default_hotel_provider: hotelProvider,
                         }),
@@ -144,31 +130,17 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             default_flight_provider: flightProvider,
                         }),
                     })
-                    : Promise.resolve();
-
-            const feesResult = await updatePaymentFees.mutateAsync({
-                feeType,
-                feeValue: Number(feeValue),
-                isActive,
-            });
-
-            await settingsPromise;
-
-            const updated = feesResult as { feeType?: string; feeValue?: number; isActive?: boolean } | null | undefined;
-            if (updated && typeof updated === 'object' && 'feeType' in updated) {
-                setFeeType(updated.feeType === 'fixed' ? 'fixed' : 'percentage');
-                const raw = Number(updated.feeValue);
-                const displayValue =
-                    isKnetLike &&
-                        updated.feeType === 'percentage' &&
-                        (raw === 0 || Math.abs(raw - 0.001) < 1e-9)
-                        ? 0
-                        : raw;
-                setFeeValue(displayValue);
-                setIsActive(Boolean(updated.isActive));
-            } else {
-                await queryClient.refetchQueries({ queryKey: ['paymentFees', paymentMethod] });
+                );
             }
+
+            promises.push(
+                updatePaymentFees.mutateAsync({
+                    feeType,
+                    feeValue,
+                })
+            );
+
+            await Promise.all(promises);
 
             toast({
                 variant: 'success',
@@ -243,28 +215,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                     />
                     {showAppFeesHelper && (
                         <p className="mt-1.5 text-sm text-gray-500">
-                            App fees: {appFeesDisplayValue}
+                            App fees: 0.001
                         </p>
                     )}
-                </div>
-
-                <div className="flex flex-col">
-                    <span className="text-sm font-medium text-gray-500 mb-2">
-                        Status (for selected payment method)
-                    </span>
-                    <div className="flex items-center gap-2 mt-2">
-                        <input
-                            type="checkbox"
-                            id="isActive"
-                            disabled={updateSettings.isPending || isPaymentFeesLoading}
-                            checked={isActive}
-                            onChange={(e) => setIsActive(e.target.checked)}
-                            className="h-4 w-4 rounded border-gray-300"
-                        />
-                        <label htmlFor="isActive" className="text-sm font-medium text-gray-700 select-none">
-                            Active / Inactive
-                        </label>
-                    </div>
                 </div>
             </div>
         </div>
