@@ -165,9 +165,9 @@ export default function HotelSection({
 
     const prevResetKeyRef = useRef<string>('');
 
-    /** Reset when city/date changes */
+    /** Reset when city / hotel city / date changes */
     useEffect(() => {
-        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${startKey}|${endKey}`;
+        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${hotelCity ?? ''}|${startKey}|${endKey}`;
 
         if (prevResetKeyRef.current === nextKey) return;
         prevResetKeyRef.current = nextKey;
@@ -179,7 +179,7 @@ export default function HotelSection({
 
         // clear selection ONLY because location/dates changed
         onHotelSelect(null);
-    }, [fromCity, toCity, startKey, endKey, onHotelSelect]);
+    }, [fromCity, toCity, hotelCity, startKey, endKey, onHotelSelect]);
 
 
     /** Track edit mode */
