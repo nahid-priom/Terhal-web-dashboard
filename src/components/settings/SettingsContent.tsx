@@ -58,11 +58,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
 
-    // Fee Value input display: never show app fee (0.001) in the input for KNET.
-    // Percentage → always show 0. Fixed → show 0 when backend/app fee is 0 or 0.001; else user value.
+    // Fee Value input display: for KNET fixed, never show app fee (0.001) in the input — show 0 instead.
+    // For KNET percentage, show the actual feeValue so the user can set a percentage. For non-KNET, show feeValue as-is.
     const inputDisplayValue = useMemo(() => {
         if (!isKnetLike) return feeValue;
-        if (feeType === 'percentage') return 0;
+        if (feeType === 'percentage') return feeValue;
         // fixed: show 0 when effective value is 0 or app fee 0.001
         if (feeValue === 0 || Math.abs(feeValue - 0.001) < 1e-9) return 0;
         return feeValue;
