@@ -1,12 +1,6 @@
 import type { LocalePrefix } from 'next-intl/routing';
 
-// ============================================================================
-// TYPES
-// ============================================================================
 
-/**
- * Application configuration interface
- */
 interface AppConfigType {
   name: string;
   locales: readonly string[];

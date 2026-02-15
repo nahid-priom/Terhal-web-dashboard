@@ -15,17 +15,25 @@ import {
 import { useDebounce } from '@/components/hooks/common/use-debounce';
 import getNestedError from '@/utils/getNestedError';
 import { capitalizeWord } from '@/utils/Helpers';
+import { Loader2 } from 'lucide-react';
 
 interface DestinationSelectProps {
   form: any;
   cities?: ICity[];
-  name: string; // 'toCode' | 'fromCode' ...
+  name: string; // 'toCode' | 'fromCode' | 'hotelCityCode'
   locale?: string;
   getCities?: (search: string) => Promise<void>;
   getHotelsByCity?: (cityCode: string) => Promise<void>;
   label: string;
   disabled?: boolean;
-  onCitySelect?: (cityLabel: string) => void;
+  /** When provided, form field for city id (e.g. 'hotelCity'). Else derived from name (to/from). */
+  idFieldName?: string;
+  loading?: boolean;
+  onCitySelect?: (cityLabel: string, countryLabel?: string, cityCode?: string) => void;
+}
+
+function getIdField(name: string, idFieldName?: string): string {
+  return idFieldName ?? (name === 'toCode' ? 'to' : 'from');
 }
 
 export default function DestinationSelect({
@@ -37,9 +45,12 @@ export default function DestinationSelect({
   getHotelsByCity,
   label,
   disabled = false,
+  idFieldName,
+  loading = false,
   onCitySelect,
 }: DestinationSelectProps) {
   const tCommon = useTranslations('translations');
+  const idField = getIdField(name, idFieldName);
 
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
@@ -87,7 +98,7 @@ export default function DestinationSelect({
       shouldValidate: true,
     });
 
-    form.setValue(name === 'toCode' ? 'to' : 'from', '', {
+    form.setValue(idField, '', {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
@@ -97,7 +108,7 @@ export default function DestinationSelect({
     try {
       sessionStorage.removeItem(`${name.split('Code')[0]}_city`);
     } catch { }
-  }, [isStaticList, currentCode, cities, form, name]);
+  }, [isStaticList, currentCode, cities, form, name, idField]);
 
   // -----------------------------
   // Restore for dynamic lists only
@@ -180,7 +191,7 @@ export default function DestinationSelect({
                   const city = cities.find((c) => c.code === code) || null;
 
                   // set id in sync
-                  form.setValue(name === 'toCode' ? 'to' : 'from', city?.id ?? '', {
+                  form.setValue(idField, city?.id ?? '', {
                     shouldDirty: true,
                     shouldTouch: true,
                     shouldValidate: true,
@@ -191,7 +202,6 @@ export default function DestinationSelect({
                     const countryLabel =
                       locale === 'ar' ? city.country?.labelAr : city.country?.label;
 
-                    // keep your original behavior: store EN labels
                     try {
                       sessionStorage.setItem(
                         `${name.split('Code')[0]}_city`,
@@ -199,7 +209,7 @@ export default function DestinationSelect({
                       );
                     } catch { }
 
-                    onCitySelect(`${cityLabel} ${countryLabel || ''}`.trim());
+                    onCitySelect(`${cityLabel} ${countryLabel || ''}`.trim(), city.country?.label ?? undefined, code);
                   }
 
                   if (getHotelsByCity && name === 'toCode' && code) {
@@ -214,10 +224,14 @@ export default function DestinationSelect({
                 }}
               >
                 <SelectTrigger
-                  className={`h-14 capitalize ${error ? 'border-red-500 focus:ring-red-500' : ''
-                    }`}
+                  className={`relative h-14 capitalize ${error ? 'border-red-500 focus:ring-red-500' : ''}`}
                 >
                   <SelectValue placeholder={tCommon('common.buttons.search')} />
+                  {loading && (
+                    <span className="pointer-events-none absolute right-3 flex items-center">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    </span>
+                  )}
                 </SelectTrigger>
 
                 <SelectContent className="max-h-80 overflow-y-auto relative">
