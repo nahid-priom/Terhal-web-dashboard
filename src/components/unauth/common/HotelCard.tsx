@@ -172,7 +172,14 @@ export default function HotelCard({
           </div>
 
           {data?.rooms?.map((room: IHotelRoom, roomIndex: number) => {
-            return <HotelRoomCard room={room} roomIndex={roomIndex} handleCardClick={handleCardClick} />
+            return (
+              <HotelRoomCard
+                key={room.id ?? `room-${roomIndex}`}
+                room={room}
+                roomIndex={roomIndex}
+                handleCardClick={handleCardClick}
+              />
+            );
           })}
           <ImagePreview selectedMedia={selectedMedia} closeModal={closeModal} />
         </div>

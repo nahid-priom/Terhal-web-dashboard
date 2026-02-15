@@ -33,6 +33,8 @@ interface HotelSectionProps {
     endDate?: any;
     fromCity?: string;
     toCity?: string;
+    /** Hotel city (from RHF); shown in drawer header and used for search location */
+    hotelCity?: string;
 }
 
 export default function HotelSection({
@@ -50,6 +52,7 @@ export default function HotelSection({
     endDate,
     fromCity,
     toCity,
+    hotelCity,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -162,9 +165,9 @@ export default function HotelSection({
 
     const prevResetKeyRef = useRef<string>('');
 
-    /** Reset when city/date changes */
+    /** Reset when city / hotel city / date changes */
     useEffect(() => {
-        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${startKey}|${endKey}`;
+        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${hotelCity ?? ''}|${startKey}|${endKey}`;
 
         if (prevResetKeyRef.current === nextKey) return;
         prevResetKeyRef.current = nextKey;
@@ -176,7 +179,7 @@ export default function HotelSection({
 
         // clear selection ONLY because location/dates changed
         onHotelSelect(null);
-    }, [fromCity, toCity, startKey, endKey, onHotelSelect]);
+    }, [fromCity, toCity, hotelCity, startKey, endKey, onHotelSelect]);
 
 
     /** Track edit mode */
@@ -315,6 +318,7 @@ export default function HotelSection({
                     }
                     fromCity={fromCity}
                     toCity={toCity}
+                    hotelCity={hotelCity}
                     hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
                     dontAutoSearch={false}

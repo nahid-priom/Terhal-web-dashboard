@@ -15,7 +15,16 @@ export function useCreateOffer(page='new offer' ) {
 
   return useMutation<ICreateOfferResp, Error, ICreateOffer>({
     mutationFn: async (data: ICreateOffer): Promise<ICreateOfferResp> => {
-      const response = await offersService.create(data);
+      const isHotelBased =
+        data.offerType === 'hotelOnly' || data.offerType === 'fullPackage';
+      if (isHotelBased) {
+        const hotelCity = data.hotelCity?.trim() || undefined;
+        const v2Payload = { ...data, hotelCity };
+        const response = await offersService.createV2(v2Payload);
+        return response.data;
+      }
+      const { hotelCity: _omit, ...legacyPayload } = data;
+      const response = await offersService.create(legacyPayload);
       return response.data;
     },
     onSuccess: () => {
