@@ -20,15 +20,18 @@ import { capitalizeWord } from '@/utils/Helpers';
 interface HotelCitySelectProps {
   form: any;
   cities: ICity[];
-  getCities: (key: string, search?: string) => Promise<void>;
+  /** Fetches options for the dropdown; key is already bound by parent (e.g. hotelCity). */
+  getCities: (search?: string) => void;
   locale: string;
   disabled?: boolean;
+  /** When true, show "Loading…" in placeholder (dropdown disabled while fetching). */
+  isLoading?: boolean;
   label: string;
 }
 
 /**
- * Searchable Hotel city dropdown. Single source of truth: form.hotelCityCode (code) + form.hotelCity (label for API/display).
- * Uses same Cities dataset as destination; options from cities.to.
+ * Searchable Hotel city dropdown. Single source of truth: form.hotelCityCode (code) + form.hotelCity (id for API).
+ * Options come from parent (e.g. cities.hotelCity), driven by Destination (hotel-only) or To (full package).
  */
 export default function HotelCitySelect({
   form,
@@ -36,6 +39,7 @@ export default function HotelCitySelect({
   getCities,
   locale,
   disabled = false,
+  isLoading = false,
   label,
 }: HotelCitySelectProps) {
   const t = useTranslations('translations');
@@ -57,7 +61,7 @@ export default function HotelCitySelect({
   }, [cities, selectedCity]);
 
   useEffect(() => {
-    getCities('to', debouncedSearch || '');
+    getCities(debouncedSearch || '');
   }, [debouncedSearch, getCities]);
 
   const displayLabel = (city: ICity) =>
@@ -82,19 +86,23 @@ export default function HotelCitySelect({
                 setSearchTerm('');
               }}
               onOpenChange={(open) => {
-                if (open && cities.length === 0) getCities('to', '');
+                if (open && cities.length === 0 && !isLoading) getCities('');
                 if (!open) setSearchTerm('');
               }}
             >
               <SelectTrigger className="h-14 capitalize">
-                <SelectValue placeholder={t('common.buttons.search')} />
+                <SelectValue
+                  placeholder={
+                    isLoading ? t('common.buttons.loading') : (t('common.buttons.search') || 'Search')
+                  }
+                />
               </SelectTrigger>
               <SelectContent className="max-h-80 overflow-y-auto relative">
                 <div className="p-2 sticky top-0 z-10 bg-white border-b">
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder={t('common.buttons.search')}
+                    placeholder={t('common.buttons.search') || 'Search'}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     onClick={(e) => e.stopPropagation()}
@@ -102,15 +110,25 @@ export default function HotelCitySelect({
                     className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none rtl:text-right"
                   />
                 </div>
-                {displayCities.map((city) => (
-                  <SelectItem
-                    key={city.id}
-                    value={city.code}
-                    className="capitalize"
-                  >
-                    {displayLabel(city)}
-                  </SelectItem>
-                ))}
+                {isLoading && displayCities.length === 0 ? (
+                  <div className="py-4 text-center text-sm text-muted-foreground">
+                    {t('common.buttons.loading')}
+                  </div>
+                ) : displayCities.length === 0 ? (
+                  <div className="py-4 text-center text-sm text-muted-foreground">
+                    No cities found
+                  </div>
+                ) : (
+                  displayCities.map((city) => (
+                    <SelectItem
+                      key={city.id}
+                      value={city.code}
+                      className="capitalize"
+                    >
+                      {displayLabel(city)}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
           </FormControl>

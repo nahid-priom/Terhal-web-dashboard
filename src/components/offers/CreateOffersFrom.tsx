@@ -55,7 +55,7 @@ export default function CreateOfferForm(props: any) {
   const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
-  const { cities, getCities } = useCities();
+  const { cities, getCities, clearCities, loading: citiesLoading } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
@@ -279,18 +279,38 @@ export default function CreateOfferForm(props: any) {
     }
   }, [offerTypeWatch, form]);
 
-  // When To (destination) changes: clear hotel city and reset to "follow To" so sync can run again
+  // Single source of truth for what drives Hotel city: hotel-only = Destination (toCode), full package = To (toCode). From never controls it.
   const toCodeWatch = form.watch('toCode');
   const prevToCodeRef = useRef<string>('');
+  const hotelCityRequestIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     const prev = prevToCodeRef.current;
-    prevToCodeRef.current = toCodeWatch || '';
-    if (prev !== '' && prev !== toCodeWatch) {
+    const curr = toCodeWatch || '';
+    prevToCodeRef.current = curr;
+
+    // When Destination/To changes: clear hotel city selection + options, then refetch (ignore stale responses).
+    if (prev !== curr) {
       form.setValue('hotelCityCode', '', { shouldDirty: true });
       form.setValue('hotelCity', '', { shouldDirty: true });
       form.setValue('hotelCityAuto', true, { shouldDirty: false });
+      clearCities('hotelCity');
+      if (curr) {
+        hotelCityRequestIdRef.current = curr;
+        getCities('hotelCity', '', undefined, {
+          requestId: curr,
+          getCurrentDestination: () => hotelCityRequestIdRef.current ?? '',
+        });
+      } else {
+        hotelCityRequestIdRef.current = null;
+      }
     }
-  }, [toCodeWatch, form]);
+  }, [toCodeWatch, form, clearCities, getCities]);
+
+  // Hotel city depends ONLY on To (full package) or Destination (hotel-only); both are toCode. Disable only when no parent or loading.
+  const hotelCityParent = toCodeWatch || '';
+  const isHotelCityLoading = !!citiesLoading?.hotelCity;
+  const isHotelCityDisabled = !hotelCityParent || isHotelCityLoading;
 
 
   const uploadFile = useCallback(
@@ -621,15 +641,15 @@ export default function CreateOfferForm(props: any) {
   const hotelCityId = useWatch({ control: form.control, name: 'hotelCity' });
   const hotelCityCodeWatch = useWatch({ control: form.control, name: 'hotelCityCode' });
   const hotelCityLabel = useMemo(() => {
-    if (!cities?.to?.length) return '';
+    const list = [...(cities?.hotelCity ?? []), ...(cities?.to ?? [])];
     const city = hotelCityCodeWatch
-      ? cities.to.find((c) => c.code === hotelCityCodeWatch)
+      ? list.find((c) => c.code === hotelCityCodeWatch)
       : hotelCityId
-        ? cities.to.find((c) => c.id === hotelCityId)
+        ? list.find((c) => c.id === hotelCityId)
         : null;
     if (!city) return '';
     return `${city.label || ''} ${city.country?.label || ''}`.trim();
-  }, [cities?.to, hotelCityId, hotelCityCodeWatch]);
+  }, [cities?.hotelCity, cities?.to, hotelCityId, hotelCityCodeWatch]);
 
   useEffect(() => {
     if (toCode) {
@@ -736,9 +756,13 @@ export default function CreateOfferForm(props: any) {
     }
     const existingDestinationLocation = getDestinationPrimary(drawerToLabel);
     const shouldUseHotelCity = offerType === 'hotelOnly' || offerType === 'fullPackage';
+    const cityListForHotel = [...(cities?.hotelCity ?? []), ...(cities?.to ?? [])];
     const hotelCityEntity =
-      cities?.to &&
-      (hotelCityCode ? cities.to.find((c) => c.code === hotelCityCode) : hotelCity ? cities.to.find((c) => c.id === hotelCity) : null);
+      hotelCityCode
+        ? cityListForHotel.find((c) => c.code === hotelCityCode) ?? null
+        : hotelCity
+          ? cityListForHotel.find((c) => c.id === hotelCity) ?? null
+          : null;
     const locationForHotelSearch =
       shouldUseHotelCity && hotelCityEntity
         ? `${hotelCityEntity.label} ${hotelCityEntity.country?.label || ''}`.trim()
@@ -1005,7 +1029,7 @@ export default function CreateOfferForm(props: any) {
       fromCityLabel,
       toCityLabel,
       uploadedMedia,
-      cities: cities ? { from: cities.from, to: cities.to } : undefined,
+      cities: cities ? { from: cities.from, to: cities.to, hotelCity: cities.hotelCity } : undefined,
     });
 
     if (!buildResult.ok) {
@@ -1320,10 +1344,11 @@ export default function CreateOfferForm(props: any) {
                         <div className="w-full lg:w-1/4">
                           <HotelCitySelect
                             form={form}
-                            cities={cities?.to || []}
-                            getCities={getCities}
+                            cities={cities?.hotelCity ?? []}
+                            getCities={(search?: string) => getCities('hotelCity', search ?? '')}
                             locale={locale}
-                            disabled={!form.watch('toCode')}
+                            disabled={isHotelCityDisabled}
+                            isLoading={isHotelCityLoading}
                             label={t('components.table.fields.hotelCity') || 'Hotel city'}
                           />
                         </div>
