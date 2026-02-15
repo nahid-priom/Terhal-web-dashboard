@@ -279,39 +279,50 @@ export default function CreateOfferForm(props: any) {
     }
   }, [offerTypeWatch, form]);
 
-  // Single source of truth for what drives Hotel city: hotel-only = Destination (toCode), full package = To (toCode). From never controls it.
   const toCodeWatch = form.watch('toCode');
   const prevToCodeRef = useRef<string>('');
-  const hotelCityRequestIdRef = useRef<string | null>(null);
+
+  // Hotel City: full country name from To (full package) or Destination (hotel-only); both use toCode. No trim/parse.
+  const hotelCityCountrySource = useMemo(() => {
+    const code = toCodeWatch || '';
+    if (!code) return null;
+    return cities?.to?.find((c) => c.code === code) ?? null;
+  }, [toCodeWatch, cities?.to]);
+
+  const hotelCityCountryName = hotelCityCountrySource?.country?.label ?? undefined;
 
   useEffect(() => {
     const prev = prevToCodeRef.current;
     const curr = toCodeWatch || '';
-    prevToCodeRef.current = curr;
-
-    // When Destination/To changes: clear hotel city selection + options, then refetch (ignore stale responses).
     if (prev !== curr) {
+      prevToCodeRef.current = curr;
       form.setValue('hotelCityCode', '', { shouldDirty: true });
       form.setValue('hotelCity', '', { shouldDirty: true });
       form.setValue('hotelCityAuto', true, { shouldDirty: false });
       clearCities('hotelCity');
-      if (curr) {
-        hotelCityRequestIdRef.current = curr;
-        getCities('hotelCity', '', undefined, {
-          requestId: curr,
-          getCurrentDestination: () => hotelCityRequestIdRef.current ?? '',
-        });
-      } else {
-        hotelCityRequestIdRef.current = null;
+    }
+    if (curr && hotelCityCountryName) {
+      if (typeof console !== 'undefined' && console.log) {
+        console.log('[HotelCity] selected To/Destination', { toCode: curr, source: hotelCityCountrySource, countryName: hotelCityCountryName });
+      }
+      getCities('hotelCity', hotelCityCountryName);
+    } else if (curr && !hotelCityCountryName) {
+      if (typeof console !== 'undefined' && console.warn) {
+        console.warn('[HotelCity] missing country.label on selected option — Hotel City disabled', { toCode: curr, source: hotelCityCountrySource });
       }
     }
-  }, [toCodeWatch, form, clearCities, getCities]);
+  }, [toCodeWatch, form, clearCities, getCities, hotelCityCountryName, hotelCityCountrySource]);
 
-  // Hotel city depends ONLY on To (full package) or Destination (hotel-only); both are toCode. Disable only when no parent or loading.
-  const hotelCityParent = toCodeWatch || '';
   const isHotelCityLoading = !!citiesLoading?.hotelCity;
-  const isHotelCityDisabled = !hotelCityParent || isHotelCityLoading;
+  const isHotelCityDisabled = !hotelCityCountryName || isHotelCityLoading;
 
+  // Always send full country name to API (ignore child search arg); child filters list client-side.
+  const hotelCityGetCities = useCallback(
+    (_search?: string) => {
+      if (hotelCityCountryName) getCities('hotelCity', hotelCityCountryName);
+    },
+    [getCities, hotelCityCountryName]
+  );
 
   const uploadFile = useCallback(
     async (files: FileList | null) => {
@@ -1345,7 +1356,7 @@ export default function CreateOfferForm(props: any) {
                           <HotelCitySelect
                             form={form}
                             cities={cities?.hotelCity ?? []}
-                            getCities={(search?: string) => getCities('hotelCity', search ?? '')}
+                            getCities={hotelCityGetCities}
                             locale={locale}
                             disabled={isHotelCityDisabled}
                             isLoading={isHotelCityLoading}

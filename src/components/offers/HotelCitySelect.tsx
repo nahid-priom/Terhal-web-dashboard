@@ -16,6 +16,7 @@ import {
 } from '@/components/common/select';
 import { useDebounce } from '@/components/hooks/common/use-debounce';
 import { capitalizeWord } from '@/utils/Helpers';
+import { Loader2 } from 'lucide-react';
 
 interface HotelCitySelectProps {
   form: any;
@@ -24,7 +25,7 @@ interface HotelCitySelectProps {
   getCities: (search?: string) => void;
   locale: string;
   disabled?: boolean;
-  /** When true, show "Loading…" in placeholder (dropdown disabled while fetching). */
+  /** When true, field is disabled and a spinner is shown; placeholder is never "Loading…". */
   isLoading?: boolean;
   label: string;
 }
@@ -55,14 +56,24 @@ export default function HotelCitySelect({
   }, [cities, hotelCityCode]);
 
   const displayCities: ICity[] = useMemo(() => {
-    if (!selectedCity) return cities;
-    const rest = cities.filter((c) => c.code !== selectedCity.code);
-    return [selectedCity, ...rest];
-  }, [cities, selectedCity]);
+    let list = cities;
+    if (selectedCity) {
+      const rest = cities.filter((c) => c.code !== selectedCity.code);
+      list = [selectedCity, ...rest];
+    }
+    if (!searchTerm) return list;
+    const term = searchTerm.toLowerCase();
+    return list.filter(
+      (c) =>
+        (c.label || '').toLowerCase().includes(term) ||
+        (c.labelAr || '').toLowerCase().includes(term)
+    );
+  }, [cities, selectedCity, searchTerm]);
 
   useEffect(() => {
+    if (disabled) return;
     getCities(debouncedSearch || '');
-  }, [debouncedSearch, getCities]);
+  }, [disabled, debouncedSearch, getCities]);
 
   const displayLabel = (city: ICity) =>
     locale === 'ar' ? (city.labelAr || city.label) : capitalizeWord(city.label || '');
@@ -90,12 +101,13 @@ export default function HotelCitySelect({
                 if (!open) setSearchTerm('');
               }}
             >
-              <SelectTrigger className="h-14 capitalize">
-                <SelectValue
-                  placeholder={
-                    isLoading ? t('common.buttons.loading') : (t('common.buttons.search') || 'Search')
-                  }
-                />
+              <SelectTrigger className="relative h-14 capitalize">
+                <SelectValue placeholder={t('common.buttons.search') || 'Search'} />
+                {isLoading && (
+                  <span className="pointer-events-none absolute right-3 flex items-center">
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  </span>
+                )}
               </SelectTrigger>
               <SelectContent className="max-h-80 overflow-y-auto relative">
                 <div className="p-2 sticky top-0 z-10 bg-white border-b">
@@ -111,8 +123,8 @@ export default function HotelCitySelect({
                   />
                 </div>
                 {isLoading && displayCities.length === 0 ? (
-                  <div className="py-4 text-center text-sm text-muted-foreground">
-                    {t('common.buttons.loading')}
+                  <div className="py-4 flex justify-center">
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                   </div>
                 ) : displayCities.length === 0 ? (
                   <div className="py-4 text-center text-sm text-muted-foreground">

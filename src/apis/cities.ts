@@ -64,10 +64,27 @@ export default class Cities {
     this.axiosInstance = axiosInstance;
   }
 
+  /** From/To/Hotel City: single source — GET public cities (optional search). Use full country name as-is; do not trim. */
   async getCityList(search?: string) {
-    const oldUrl = search ? `/location/cities?search=${encodeURIComponent(search)}` : '/location/cities';
-    const url = search ? `/location/public/cities?search=${encodeURIComponent(search)}` : '/location/public/cities';
-    return this.axiosInstance.get<ICity[]>(url);
+    const url = search
+      ? `/location/public/cities?search=${encodeURIComponent(search)}`
+      : '/location/public/cities';
+    if (search != null && search !== '') {
+      console.log('[HotelCity] GET /location/public/cities', { countryName: search, url });
+    }
+    try {
+      const response = await this.axiosInstance.get<ICity[]>(url);
+      if (search != null && search !== '') {
+        const r = response as { data?: ICity[] | { data?: ICity[] } };
+        const arr = Array.isArray(r?.data) ? r.data : r?.data?.data;
+        const count = Array.isArray(arr) ? arr.length : 0;
+        console.log('[HotelCity] response', { count, sample: Array.isArray(arr) ? arr.slice(0, 3) : undefined });
+      }
+      return response;
+    } catch (error) {
+      if (search != null && search !== '') console.error('[HotelCity] error', error);
+      throw error;
+    }
   }
 
   async getCitiesList(payload: IGetCityListPayload) {

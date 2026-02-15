@@ -6,7 +6,7 @@ import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
 
 export interface GetCitiesOptions {
-  /** For hotelCity: only apply result if current destination still matches (avoids stale response) */
+  /** Optional: for future use (e.g. requestId for stale guard). Not used for Hotel City anymore. */
   requestId?: string;
   getCurrentDestination?: () => string;
 }
@@ -22,7 +22,7 @@ export function useCities() {
     to: false,
     hotelCity: false,
   });
-  const [activeRequests] = useState(new Set<string>()); // Track active requests to avoid duplicates
+  const [activeRequests] = useState(new Set<string>());
   const city = new Cities(axiosInstance);
 
   const clearCities = useCallback((key: string) => {
@@ -34,37 +34,36 @@ export function useCities() {
       key: string,
       search?: string,
       keepCity?: ICity,
-      options?: GetCitiesOptions
+      _options?: GetCitiesOptions
     ) => {
       const requestKey = `${key}:${search || ''}`;
+      if (activeRequests.has(requestKey)) return;
 
-      if (activeRequests.has(requestKey)) {
-        return;
+      if (key === 'hotelCity' && search) {
+        console.log('[HotelCity] fetch triggered', { countryName: search, url: `/location/public/cities?search=${encodeURIComponent(search)}` });
       }
-
-      const requestId = options?.requestId;
-      const getCurrentDestination = options?.getCurrentDestination;
 
       try {
         activeRequests.add(requestKey);
         setLoading((prev) => ({ ...prev, [key]: true }));
 
         const response = await city.getCityList(search || undefined);
-        let extractedCities = extractData<ICity[]>(response);
+
+        let extractedCities: ICity[];
+        try {
+          extractedCities = extractData<ICity[]>(response);
+        } catch {
+          extractedCities = Array.isArray((response as { data?: ICity[] })?.data)
+            ? (response as { data: ICity[] }).data
+            : [];
+        }
+        if (key === 'hotelCity' && search) {
+          console.log('[HotelCity] rendered', { count: extractedCities.length, sample: extractedCities.slice(0, 3) });
+        }
 
         if (keepCity) {
           extractedCities = extractedCities.filter((c) => c.id !== keepCity.id);
           extractedCities = [keepCity, ...extractedCities];
-        }
-
-        // For hotelCity: avoid applying stale response when destination changed during request
-        if (
-          key === 'hotelCity' &&
-          requestId != null &&
-          getCurrentDestination &&
-          getCurrentDestination() !== requestId
-        ) {
-          return;
         }
 
         if (key === 'both') {
@@ -79,6 +78,8 @@ export function useCities() {
             [key]: extractedCities,
           }));
         }
+      } catch (err) {
+        // loading cleared in finally
       } finally {
         activeRequests.delete(requestKey);
         setLoading((prev) => ({ ...prev, [key]: false }));
