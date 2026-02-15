@@ -68,11 +68,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         return feeValue;
     }, [isKnetLike, feeType, feeValue]);
 
-    // App fees helper text: show computed app fee (0.001) when applicable; independent of input value.
-    const showAppFeesHelper = isKnetLike && (
-        (feeType === 'percentage' && feeValue === 0) ||
-        (feeType === 'fixed' && (feeValue === 0 || Math.abs(Number(feeValue) - 0.001) < 1e-9))
-    );
+    // App fees helper text: show only for KNET Fixed when value is 0 or 0.001. Do not show for Percentage.
+    const showAppFeesHelper =
+        isKnetLike &&
+        feeType === 'fixed' &&
+        (feeValue === 0 || Math.abs(Number(feeValue) - 0.001) < 1e-9);
     const appFeesDisplayValue = 0.001;
 
     useEffect(() => {
