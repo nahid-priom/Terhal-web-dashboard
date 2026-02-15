@@ -21,7 +21,6 @@ import { useCreateOffer, useTrackCreateOfferClick } from '@/components/hooks/off
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import { useSyncHotelCityToToCity } from '@/components/hooks/offers/useSyncHotelCityToToCity';
 import DestinationSelect from '@/components/offers/DestinationSelect';
-import HotelCitySelect from '@/components/offers/HotelCitySelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { buildOfferPayload } from '@/utils/buildOfferPayload';
@@ -55,7 +54,7 @@ export default function CreateOfferForm(props: any) {
   const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
-  const { cities, getCities } = useCities();
+  const { cities, getCities, clearCities, loading: citiesLoading } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
@@ -279,19 +278,13 @@ export default function CreateOfferForm(props: any) {
     }
   }, [offerTypeWatch, form]);
 
-  // When To (destination) changes: clear hotel city and reset to "follow To" so sync can run again
-  const toCodeWatch = form.watch('toCode');
-  const prevToCodeRef = useRef<string>('');
-  useEffect(() => {
-    const prev = prevToCodeRef.current;
-    prevToCodeRef.current = toCodeWatch || '';
-    if (prev !== '' && prev !== toCodeWatch) {
-      form.setValue('hotelCityCode', '', { shouldDirty: true });
-      form.setValue('hotelCity', '', { shouldDirty: true });
-      form.setValue('hotelCityAuto', true, { shouldDirty: false });
-    }
-  }, [toCodeWatch, form]);
+  const isHotelCityLoading = !!citiesLoading?.hotelCity;
 
+  // Hotel City uses same legacy API as From/To: GET /location/public/cities?search=
+  const hotelCityGetCities = useCallback(
+    (search: string) => getCities('hotelCity', search),
+    [getCities]
+  );
 
   const uploadFile = useCallback(
     async (files: FileList | null) => {
@@ -621,15 +614,15 @@ export default function CreateOfferForm(props: any) {
   const hotelCityId = useWatch({ control: form.control, name: 'hotelCity' });
   const hotelCityCodeWatch = useWatch({ control: form.control, name: 'hotelCityCode' });
   const hotelCityLabel = useMemo(() => {
-    if (!cities?.to?.length) return '';
+    const list = [...(cities?.hotelCity ?? []), ...(cities?.to ?? [])];
     const city = hotelCityCodeWatch
-      ? cities.to.find((c) => c.code === hotelCityCodeWatch)
+      ? list.find((c) => c.code === hotelCityCodeWatch)
       : hotelCityId
-        ? cities.to.find((c) => c.id === hotelCityId)
+        ? list.find((c) => c.id === hotelCityId)
         : null;
     if (!city) return '';
     return `${city.label || ''} ${city.country?.label || ''}`.trim();
-  }, [cities?.to, hotelCityId, hotelCityCodeWatch]);
+  }, [cities?.hotelCity, cities?.to, hotelCityId, hotelCityCodeWatch]);
 
   useEffect(() => {
     if (toCode) {
@@ -736,9 +729,13 @@ export default function CreateOfferForm(props: any) {
     }
     const existingDestinationLocation = getDestinationPrimary(drawerToLabel);
     const shouldUseHotelCity = offerType === 'hotelOnly' || offerType === 'fullPackage';
+    const cityListForHotel = [...(cities?.hotelCity ?? []), ...(cities?.to ?? [])];
     const hotelCityEntity =
-      cities?.to &&
-      (hotelCityCode ? cities.to.find((c) => c.code === hotelCityCode) : hotelCity ? cities.to.find((c) => c.id === hotelCity) : null);
+      hotelCityCode
+        ? cityListForHotel.find((c) => c.code === hotelCityCode) ?? null
+        : hotelCity
+          ? cityListForHotel.find((c) => c.id === hotelCity) ?? null
+          : null;
     const locationForHotelSearch =
       shouldUseHotelCity && hotelCityEntity
         ? `${hotelCityEntity.label} ${hotelCityEntity.country?.label || ''}`.trim()
@@ -1005,7 +1002,7 @@ export default function CreateOfferForm(props: any) {
       fromCityLabel,
       toCityLabel,
       uploadedMedia,
-      cities: cities ? { from: cities.from, to: cities.to } : undefined,
+      cities: cities ? { from: cities.from, to: cities.to, hotelCity: cities.hotelCity } : undefined,
     });
 
     if (!buildResult.ok) {
@@ -1312,19 +1309,25 @@ export default function CreateOfferForm(props: any) {
                               ? t('components.table.fields.destination')
                               : t('components.table.fields.to_where')
                           }
-                          onCitySelect={(label: string) => setToCityLabel(label)}
+                          onCitySelect={(label: string) => {
+                            setToCityLabel(label);
+                          }}
                         />
 
                       </div>
                       {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (
                         <div className="w-full lg:w-1/4">
-                          <HotelCitySelect
+                          <DestinationSelect
                             form={form}
-                            cities={cities?.to || []}
-                            getCities={getCities}
+                            name="hotelCityCode"
+                            idFieldName="hotelCity"
+                            cities={cities?.hotelCity ?? []}
+                            getCities={hotelCityGetCities}
                             locale={locale}
-                            disabled={!form.watch('toCode')}
+                            disabled={false}
+                            loading={isHotelCityLoading}
                             label={t('components.table.fields.hotelCity') || 'Hotel city'}
+                            onCitySelect={() => form.setValue('hotelCityAuto', false, { shouldDirty: true })}
                           />
                         </div>
                       )}

@@ -99,7 +99,11 @@ export type BuildOfferPayloadInput = {
   fromCityLabel?: string;
   toCityLabel?: string;
   uploadedMedia?: Array<{ id?: string; type: 'image' | 'video' }>;
-  cities?: { from?: Array<{ id: string; code: string }>; to?: Array<{ id: string; code: string }> };
+  cities?: {
+    from?: Array<{ id: string; code: string }>;
+    to?: Array<{ id: string; code: string }>;
+    hotelCity?: Array<{ id: string; code: string }>;
+  };
 };
 
 export type BuildOfferPayloadResult =

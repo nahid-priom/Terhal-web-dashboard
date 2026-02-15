@@ -64,12 +64,16 @@ export default class Cities {
     this.axiosInstance = axiosInstance;
   }
 
+
+  /** GET public cities (From/To dropdowns). */
   async getCityList(search?: string) {
-    const oldUrl = search ? `/location/cities?search=${encodeURIComponent(search)}` : '/location/cities';
-    const url = search ? `/location/public/cities?search=${encodeURIComponent(search)}` : '/location/public/cities';
-    return this.axiosInstance.get<ICity[]>(url);
+    const url = search
+      ? `/location/public/cities?search=${encodeURIComponent(search)}`
+      : '/location/public/cities';
+    return this.axiosInstance.get<{ data: ICity[] }>(url);
   }
 
+  /** POST cities list with search (admin cities table). */
   async getCitiesList(payload: IGetCityListPayload) {
     return this.axiosInstance.post<IGetCityListResp>('/location/cities/list', payload);
   }

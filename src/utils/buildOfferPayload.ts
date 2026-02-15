@@ -257,13 +257,15 @@ export function buildOfferPayload(input: BuildOfferPayloadInput): BuildOfferPayl
     typeof form.to === 'string' ? form.to.trim() : typeof form.toCode === 'string' && cities?.to
       ? cities.to.find((c) => c.code === form.toCode)?.id ?? ''
       : '';
+  const hotelCityCodeForm = (form as Record<string, unknown>).hotelCityCode as string | undefined;
+  const hotelCityList = [...(cities?.hotelCity ?? []), ...(cities?.to ?? [])];
   let hotelCityId =
     typeof form.hotelCity === 'string'
       ? form.hotelCity.trim()
-      : typeof (form as Record<string, unknown>).hotelCityCode === 'string' &&
-          (form as Record<string, unknown>).hotelCityCode &&
-          cities?.to
-        ? cities.to.find((c) => c.code === (form as Record<string, unknown>).hotelCityCode)?.id ?? ''
+      : typeof hotelCityCodeForm === 'string' &&
+          hotelCityCodeForm &&
+          hotelCityList.length > 0
+        ? hotelCityList.find((c) => c.code === hotelCityCodeForm)?.id ?? ''
         : '';
   if (offerType === 'fullPackage' && !hotelCityId && toId) hotelCityId = toId;
 
