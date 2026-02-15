@@ -6,7 +6,6 @@ import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
 
 export interface GetCitiesOptions {
-  /** Optional: for future use (e.g. requestId for stale guard). Not used for Hotel City anymore. */
   requestId?: string;
   getCurrentDestination?: () => string;
 }
@@ -39,10 +38,6 @@ export function useCities() {
       const requestKey = `${key}:${search || ''}`;
       if (activeRequests.has(requestKey)) return;
 
-      if (key === 'hotelCity' && search) {
-        console.log('[HotelCity] fetch triggered', { countryName: search, url: `/location/public/cities?search=${encodeURIComponent(search)}` });
-      }
-
       try {
         activeRequests.add(requestKey);
         setLoading((prev) => ({ ...prev, [key]: true }));
@@ -53,12 +48,8 @@ export function useCities() {
         try {
           extractedCities = extractData<ICity[]>(response);
         } catch {
-          extractedCities = Array.isArray((response as { data?: ICity[] })?.data)
-            ? (response as { data: ICity[] }).data
-            : [];
-        }
-        if (key === 'hotelCity' && search) {
-          console.log('[HotelCity] rendered', { count: extractedCities.length, sample: extractedCities.slice(0, 3) });
+          const raw = response as unknown as { data?: ICity[] };
+          extractedCities = Array.isArray(raw?.data) ? raw.data : [];
         }
 
         if (keepCity) {

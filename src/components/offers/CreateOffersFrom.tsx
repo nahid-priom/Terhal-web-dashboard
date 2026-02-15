@@ -21,7 +21,6 @@ import { useCreateOffer, useTrackCreateOfferClick } from '@/components/hooks/off
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import { useSyncHotelCityToToCity } from '@/components/hooks/offers/useSyncHotelCityToToCity';
 import DestinationSelect from '@/components/offers/DestinationSelect';
-import HotelCitySelect from '@/components/offers/HotelCitySelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { buildOfferPayload } from '@/utils/buildOfferPayload';
@@ -279,49 +278,12 @@ export default function CreateOfferForm(props: any) {
     }
   }, [offerTypeWatch, form]);
 
-  const toCodeWatch = form.watch('toCode');
-  const prevToCodeRef = useRef<string>('');
-
-  // Hotel City: full country name from To (full package) or Destination (hotel-only); both use toCode. No trim/parse.
-  const hotelCityCountrySource = useMemo(() => {
-    const code = toCodeWatch || '';
-    if (!code) return null;
-    return cities?.to?.find((c) => c.code === code) ?? null;
-  }, [toCodeWatch, cities?.to]);
-
-  const hotelCityCountryName = hotelCityCountrySource?.country?.label ?? undefined;
-
-  useEffect(() => {
-    const prev = prevToCodeRef.current;
-    const curr = toCodeWatch || '';
-    if (prev !== curr) {
-      prevToCodeRef.current = curr;
-      form.setValue('hotelCityCode', '', { shouldDirty: true });
-      form.setValue('hotelCity', '', { shouldDirty: true });
-      form.setValue('hotelCityAuto', true, { shouldDirty: false });
-      clearCities('hotelCity');
-    }
-    if (curr && hotelCityCountryName) {
-      if (typeof console !== 'undefined' && console.log) {
-        console.log('[HotelCity] selected To/Destination', { toCode: curr, source: hotelCityCountrySource, countryName: hotelCityCountryName });
-      }
-      getCities('hotelCity', hotelCityCountryName);
-    } else if (curr && !hotelCityCountryName) {
-      if (typeof console !== 'undefined' && console.warn) {
-        console.warn('[HotelCity] missing country.label on selected option — Hotel City disabled', { toCode: curr, source: hotelCityCountrySource });
-      }
-    }
-  }, [toCodeWatch, form, clearCities, getCities, hotelCityCountryName, hotelCityCountrySource]);
-
   const isHotelCityLoading = !!citiesLoading?.hotelCity;
-  const isHotelCityDisabled = !hotelCityCountryName || isHotelCityLoading;
 
-  // Always send full country name to API (ignore child search arg); child filters list client-side.
+  // Hotel City uses same legacy API as From/To: GET /location/public/cities?search=
   const hotelCityGetCities = useCallback(
-    (_search?: string) => {
-      if (hotelCityCountryName) getCities('hotelCity', hotelCityCountryName);
-    },
-    [getCities, hotelCityCountryName]
+    (search: string) => getCities('hotelCity', search),
+    [getCities]
   );
 
   const uploadFile = useCallback(
@@ -1347,20 +1309,25 @@ export default function CreateOfferForm(props: any) {
                               ? t('components.table.fields.destination')
                               : t('components.table.fields.to_where')
                           }
-                          onCitySelect={(label: string) => setToCityLabel(label)}
+                          onCitySelect={(label: string) => {
+                            setToCityLabel(label);
+                          }}
                         />
 
                       </div>
                       {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (
                         <div className="w-full lg:w-1/4">
-                          <HotelCitySelect
+                          <DestinationSelect
                             form={form}
+                            name="hotelCityCode"
+                            idFieldName="hotelCity"
                             cities={cities?.hotelCity ?? []}
                             getCities={hotelCityGetCities}
                             locale={locale}
-                            disabled={isHotelCityDisabled}
-                            isLoading={isHotelCityLoading}
+                            disabled={false}
+                            loading={isHotelCityLoading}
                             label={t('components.table.fields.hotelCity') || 'Hotel city'}
+                            onCitySelect={() => form.setValue('hotelCityAuto', false, { shouldDirty: true })}
                           />
                         </div>
                       )}
