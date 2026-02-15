@@ -58,21 +58,39 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
 
+    // Fee Value input display: never show app fee (0.001) in the input for KNET.
+    // Percentage → always show 0. Fixed → show 0 when backend/app fee is 0 or 0.001; else user value.
+    const inputDisplayValue = useMemo(() => {
+        if (!isKnetLike) return feeValue;
+        if (feeType === 'percentage') return 0;
+        // fixed: show 0 when effective value is 0 or app fee 0.001
+        if (feeValue === 0 || Math.abs(feeValue - 0.001) < 1e-9) return 0;
+        return feeValue;
+    }, [isKnetLike, feeType, feeValue]);
+
+    // App fees helper text: show computed app fee (0.001) when applicable; independent of input value.
+    const showAppFeesHelper = isKnetLike && (
+        (feeType === 'percentage' && feeValue === 0) ||
+        (feeType === 'fixed' && (feeValue === 0 || Math.abs(Number(feeValue) - 0.001) < 1e-9))
+    );
+    const appFeesDisplayValue = 0.001;
+
     useEffect(() => {
         if (!paymentFees) return;
 
         setFeeType(paymentFees.feeType);
         const raw = Number(paymentFees.feeValue);
-        // Display normalization: for KNET-like + percentage, show 0 in input when backend has 0 or 0.001
-        const displayValue =
-            (paymentMethod === 'knet' || paymentMethod === 'applepay-knet') &&
+        // Store raw backend value; display is handled by inputDisplayValue (KNET fixed 0.001 → show 0 in UI).
+        // For percentage, normalize stored value to 0 when backend sends 0 or 0.001 so save sends 0.
+        const storedValue =
+            isKnetLike &&
                 paymentFees.feeType === 'percentage' &&
                 (raw === 0 || Math.abs(raw - 0.001) < 1e-9)
                 ? 0
                 : raw;
-        setFeeValue(displayValue);
+        setFeeValue(storedValue);
         setIsActive(paymentFees.isActive ?? true);
-    }, [paymentFees, paymentMethod]);
+    }, [paymentFees, paymentMethod, isKnetLike]);
 
     useEffect(() => {
         if (allSettings?.data?.default_hotel_provider) {
@@ -217,14 +235,15 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         type="number"
                         disabled={updateSettings.isPending || isPaymentFeesLoading}
                         className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
-                        value={feeValue}
-                        onChange={(e) =>
-                            setFeeValue(Number(e.target.value))
-                        }
+                        value={inputDisplayValue}
+                        onChange={(e) => {
+                            const next = e.target.value === '' ? 0 : Number(e.target.value);
+                            setFeeValue(Number.isNaN(next) ? 0 : next);
+                        }}
                     />
-                    {isKnetLike && ((feeType === 'percentage' && feeValue === 0) || (feeType === 'fixed' && Math.abs(Number(feeValue) - 0.001) < 1e-9)) && (
+                    {showAppFeesHelper && (
                         <p className="mt-1.5 text-sm text-gray-500">
-                            App fees: 0.001
+                            App fees: {appFeesDisplayValue}
                         </p>
                     )}
                 </div>
