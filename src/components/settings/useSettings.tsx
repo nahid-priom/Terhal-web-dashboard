@@ -11,7 +11,7 @@ const settingsApi = new SettingsApi(axiosInstance);
    TYPES
 ======================= */
 
-export type PaymentMethod = 'cc' | 'knet' | 'applepay';
+export type PaymentMethod = 'cc' | 'applepay' | 'knet';
 
 interface PaymentFeePayload {
     feeType: 'percentage' | 'fixed';

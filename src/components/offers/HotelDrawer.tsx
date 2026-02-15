@@ -38,6 +38,8 @@ interface HotelDrawerProps {
     endDate?: Date;
     fromCity?: string;
     toCity?: string;
+    /** Hotel city for search location and header display (RHF single source from Create Offer) */
+    hotelCity?: string;
     initialShowHotelsMode?: boolean;
     dontAutoSearch?: boolean;
 }
@@ -57,6 +59,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     endDate,
     fromCity,
     toCity,
+    hotelCity,
     // initialShowHotelsMode,
     dontAutoSearch,
 }) => {
@@ -192,15 +195,17 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     // Store previous values to detect real changes
     const prevFromCityValueRef = useRef(fromCity);
     const prevToCityValueRef = useRef(toCity);
+    const prevHotelCityValueRef = useRef(hotelCity);
     const prevStartDateValueRef = useRef(startDate);
     const prevEndDateValueRef = useRef(endDate);
 
     // Update the useEffect to only reset on actual changes
     useEffect(() => {
         if (isOpen && prevIsOpenRef.current) {
-            // Only reset if there are actual changes to destination or dates
+            // Only reset if there are actual changes to destination, hotel city, or dates
             const fromCityChanged = fromCity !== prevFromCityValueRef.current;
             const toCityChanged = toCity !== prevToCityValueRef.current;
+            const hotelCityChanged = hotelCity !== prevHotelCityValueRef.current;
 
             // Convert dates to timestamps for comparison to handle different date objects with same value
             const startDateChanged =
@@ -212,7 +217,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 prevEndDateValueRef.current &&
                 new Date(endDate).getTime() !== new Date(prevEndDateValueRef.current).getTime();
 
-            if (fromCityChanged || toCityChanged || startDateChanged || endDateChanged) {
+                if (fromCityChanged || toCityChanged || hotelCityChanged || startDateChanged || endDateChanged) {
+                // Reset ALL state when destination, hotel city, or dates change
+
                 setPage(1);
                 setHighestLoadedPage(1);
                 setAllHotels([]);
@@ -232,10 +239,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             // Update refs with current values
             prevFromCityValueRef.current = fromCity;
             prevToCityValueRef.current = toCity;
+            prevHotelCityValueRef.current = hotelCity;
             prevStartDateValueRef.current = startDate;
             prevEndDateValueRef.current = endDate;
         }
-    }, [isOpen, fromCity, toCity, startDate, endDate]);
+    }, [isOpen, fromCity, toCity, hotelCity, startDate, endDate]);
 
     // Reset state ONLY when drawer closes completely and opens again
     // This ensures we keep state during back navigation from room selection
@@ -381,7 +389,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
         // Otherwise make an API call if handleSearch is available
         if (handleSearch) {
-            let finalSearchQuery = toCity || '';
+            let finalSearchQuery = (hotelCity && hotelCity.trim()) ? hotelCity.trim() : (toCity || '');
 
             // Only reset pagination if the search query has changed
             if (finalSearchQuery !== currentSearchQueryRef.current) {
@@ -592,19 +600,25 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                         {/* Trip info summary */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
                             {/* Console log moved outside of JSX */}
-                            <div className="mb-2 flex justify-between">
+                            <div className="mb-2 flex flex-wrap justify-between items-center gap-4">
                                 {fromCity && (
                                     <div>
-                                        <div className="text-lg">{t('components.table.fields.from')}</div>
+                                        <div className="text-lg text-gray-600">{t('components.table.fields.from')}</div>
                                         <div className="font-normal capitalize text-md text-primary-400">{fromCity}</div>
                                     </div>
                                 )}
                                 {toCity && (
                                     <div>
-                                        <div className="text-lg">{t('components.table.fields.to')}</div>
+                                        <div className="text-lg text-gray-600">{t('components.table.fields.to')}</div>
                                         <div className="font-normal capitalize text-md text-primary-400">{toCity}</div>
                                     </div>
                                 )}
+                                <div>
+                                    <div className="text-lg text-gray-600">{t('components.table.fields.hotelCity') || 'Hotel city'}</div>
+                                    <div className="font-normal capitalize text-md text-primary-400 truncate max-w-full text-end" title={hotelCity?.trim() || undefined}>
+                                        {hotelCity?.trim() ? hotelCity.trim() : '—'}
+                                    </div>
+                                </div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
@@ -898,6 +912,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                     }
                                                                     alt={hotel.name}
                                                                     className="h-full w-full object-cover rounded-lg"
+                                                                    onError={(e) => {
+                                                                        e.currentTarget.src = '/images/placeholder-hotel.jpg';
+                                                                    }}
                                                                 />
                                                             </div>
                                                             <div className="flex-1 p-3 sm:p-0">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -21,6 +22,7 @@ interface SettingsContentProps {
 
 export default function SettingsContent({ locale }: SettingsContentProps) {
     const t = useTranslations('translations');
+    const queryClient = useQueryClient();
 
     const { data: allSettings } = useSettings();
 
@@ -48,17 +50,29 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
+    const [isActive, setIsActive] = useState<boolean>(true);
 
     /* =======================
        EFFECTS
     ======================= */
 
+    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
+
     useEffect(() => {
         if (!paymentFees) return;
 
         setFeeType(paymentFees.feeType);
-        setFeeValue(Number(paymentFees.feeValue));
-    }, [paymentFees]);
+        const raw = Number(paymentFees.feeValue);
+        // Display normalization: for KNET-like + percentage, show 0 in input when backend has 0 or 0.001
+        const displayValue =
+            (paymentMethod === 'knet' || paymentMethod === 'applepay-knet') &&
+                paymentFees.feeType === 'percentage' &&
+                (raw === 0 || Math.abs(raw - 0.001) < 1e-9)
+                ? 0
+                : raw;
+        setFeeValue(displayValue);
+        setIsActive(paymentFees.isActive ?? true);
+    }, [paymentFees, paymentMethod]);
 
     useEffect(() => {
         if (allSettings?.data?.default_hotel_provider) {
@@ -89,10 +103,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         []
     );
 
-    const paymentMethodOptions = [
+    const paymentMethodOptions: { value: PaymentMethod; label: string }[] = [
+        { value: 'knet', label: 'KNET' },
+        { value: 'applepay', label: 'Apple Pay Credit Card' },
         { value: 'cc', label: 'Credit Card' },
-        // { value: 'knet', label: 'KNET' },
-        { value: 'applepay', label: 'Apple Pay' },
+        { value: 'applepay-knet', label: 'Apple Pay KNET' },
     ];
 
     /* =======================
@@ -101,11 +116,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const handleSaveAll = async () => {
         try {
-            const promises: Promise<any>[] = [];
-
-            if (hotelProvider || flightProvider) {
-                promises.push(
-                    updateSettings.mutateAsync({
+            const settingsPromise =
+                hotelProvider || flightProvider
+                    ? updateSettings.mutateAsync({
                         ...(hotelProvider && {
                             default_hotel_provider: hotelProvider,
                         }),
@@ -113,17 +126,31 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             default_flight_provider: flightProvider,
                         }),
                     })
-                );
+                    : Promise.resolve();
+
+            const feesResult = await updatePaymentFees.mutateAsync({
+                feeType,
+                feeValue: Number(feeValue),
+                isActive,
+            });
+
+            await settingsPromise;
+
+            const updated = feesResult as { feeType?: string; feeValue?: number; isActive?: boolean } | null | undefined;
+            if (updated && typeof updated === 'object' && 'feeType' in updated) {
+                setFeeType(updated.feeType === 'fixed' ? 'fixed' : 'percentage');
+                const raw = Number(updated.feeValue);
+                const displayValue =
+                    isKnetLike &&
+                        updated.feeType === 'percentage' &&
+                        (raw === 0 || Math.abs(raw - 0.001) < 1e-9)
+                        ? 0
+                        : raw;
+                setFeeValue(displayValue);
+                setIsActive(Boolean(updated.isActive));
+            } else {
+                await queryClient.refetchQueries({ queryKey: ['paymentFees', paymentMethod] });
             }
-
-            promises.push(
-                updatePaymentFees.mutateAsync({
-                    feeType,
-                    feeValue,
-                })
-            );
-
-            await Promise.all(promises);
 
             toast({
                 variant: 'success',
@@ -195,6 +222,30 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             setFeeValue(Number(e.target.value))
                         }
                     />
+                    {isKnetLike && ((feeType === 'percentage' && feeValue === 0) || (feeType === 'fixed' && Math.abs(Number(feeValue) - 0.001) < 1e-9)) && (
+                        <p className="mt-1.5 text-sm text-gray-500">
+                            App fees: 0.001
+                        </p>
+                    )}
+                </div>
+
+                <div className="flex flex-col">
+                    <span className="text-sm font-medium text-gray-500 mb-2">
+                        Status (for selected payment method)
+                    </span>
+                    <div className="flex items-center gap-2 mt-2">
+                        <input
+                            type="checkbox"
+                            id="isActive"
+                            disabled={updateSettings.isPending || isPaymentFeesLoading}
+                            checked={isActive}
+                            onChange={(e) => setIsActive(e.target.checked)}
+                            className="h-4 w-4 rounded border-gray-300"
+                        />
+                        <label htmlFor="isActive" className="text-sm font-medium text-gray-700 select-none">
+                            Active / Inactive
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
