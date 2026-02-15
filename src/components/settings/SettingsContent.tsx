@@ -49,21 +49,12 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
 
-    const isKnetLike = paymentMethod === 'knet';
-
-    // Fee Value display: for Percentage always show the stored % value. For KNET Fixed, show 0 when backend uses 0.001 (app fee); never merge percentage with 0.001.
-    const inputDisplayValue = useMemo(() => {
-        if (feeType === 'percentage') return feeValue;
-        if (!isKnetLike) return feeValue;
-        if (feeValue === 0 || Math.abs(feeValue - 0.001) < 1e-9) return 0;
-        return feeValue;
-    }, [isKnetLike, feeType, feeValue]);
-
-    // App fees 0.001: only for Fixed, never for Percentage.
-    const showAppFeesHelper =
-        isKnetLike &&
-        feeType === 'fixed' &&
-        (feeValue === 0 || Math.abs(Number(feeValue) - 0.001) < 1e-9);
+    /* KNET fee display rule: For Percentage (%), the Fee Value input must always show 0 in the UI
+       even if the backend returns e.g. 0.001. We do NOT mutate stored state (feeValue) when
+       switching to percentage — only the displayed value is overridden. Save payload is unchanged. */
+    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
+    const displayFeeValue =
+        feeType === 'percentage' && isKnetLike ? 0 : feeValue;
 
     /* =======================
        EFFECTS
@@ -73,7 +64,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         if (!paymentFees) return;
 
         setFeeType(paymentFees.feeType);
-        // Store as-is: percentage = % value only; fixed may be 0.001 from backend. Never merge.
         setFeeValue(Number(paymentFees.feeValue));
     }, [paymentFees]);
 
@@ -108,7 +98,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const paymentMethodOptions = [
         { value: 'cc', label: 'Credit Card' },
-        { value: 'knet', label: 'KNET' },
+        // { value: 'knet', label: 'KNET' },
         { value: 'applepay', label: 'Apple Pay' },
     ];
 
@@ -137,6 +127,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 updatePaymentFees.mutateAsync({
                     feeType,
                     feeValue,
+                    isActive: paymentFees?.isActive ?? true,
                 })
             );
 
@@ -206,16 +197,19 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                     <input
                         type="number"
                         disabled={updateSettings.isPending || isPaymentFeesLoading}
+                        readOnly={feeType === 'percentage' && isKnetLike}
                         className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
-                        value={inputDisplayValue}
+                        value={displayFeeValue}
                         onChange={(e) => {
-                            const next = e.target.value === '' ? 0 : Number(e.target.value);
-                            setFeeValue(Number.isNaN(next) ? 0 : next);
+                            // Do not overwrite stored feeValue when KNET Percentage (display-only 0)
+                            if (feeType === 'percentage' && isKnetLike) return;
+                            setFeeValue(Number(e.target.value));
                         }}
                     />
-                    {showAppFeesHelper && (
-                        <p className="mt-1.5 text-sm text-gray-500">
-                            App fees: 0.001
+                    {/* App fees helper: only for Fixed Amount; never show for Percentage (intentional rule) */}
+                    {feeType === 'fixed' && (
+                        <p className="mt-1 text-xs text-gray-500">
+                            App fees: applied per transaction
                         </p>
                     )}
                 </div>
