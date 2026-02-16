@@ -22,7 +22,7 @@ export function TabSection({
   const [activeTab, setActiveTab] = useState("offers");
   const t = useTranslations("translations");
   const params = useParams();
-  const locale = params.locale as string;
+  const locale = (params?.locale ?? 'en') as string;
   const { isPdfExportMode } = usePdfExportStore();
 
   // Hide search input when in PDF export mode or when explicitly requested

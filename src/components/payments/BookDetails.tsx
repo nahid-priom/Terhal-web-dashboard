@@ -413,16 +413,16 @@ export default function BookDetails({
             <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.offer_name")}
-                message={invoice?.offer?.name ?? ""}
+                message={invoice?.request?.id ? 'Request' : invoice?.offer?.name ?? ""}
               />
             </div>
 
-            <div className="w-full min-w-[100px] lg:w-1/4">
+            {!invoice?.request?.id && <div className="w-full min-w-[100px] lg:w-1/4">
               <OfferInfoCard
                 title={t("components.table.fields.offer_name_ar")}
                 message={invoice?.offer?.nameAr ?? ""}
               />
-            </div>
+            </div>}
             {/* hotel selected */}
             {(invoice?.offer?.offerType === "hotelOnly" ||
               invoice?.offer?.offerType === "fullPackage") && (

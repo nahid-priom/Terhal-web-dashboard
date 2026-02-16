@@ -943,7 +943,11 @@
       "expirationTimeIsRequired": "Expiration time is required",
       "expirationTimeMustBeAtLeast10Minutes": "Expiration time must be at least 10 minutes",
       "expirationTimeMustBeAtMost1440Minutes": "Expiration time must be at most 1440 minutes (24 hours)",
-      "quantityIsRequired": "Quantity is required"
+      "quantityIsRequired": "Quantity is required",
+      "invalidImageId": "Invalid image. Allowed: PNG, JPG, JPEG up to 10MB.",
+      "invalidVideoId": "Invalid video. Videos up to 50MB each, max 3.",
+      "videosMax3": "Maximum 3 videos allowed. Videos up to 50MB each.",
+      "servicesIncludedRequired": "Services included is required"
     },
     "landing": {
       "titleLine1": "Travel Your Way — Packages or Custom Offers, All in One App",

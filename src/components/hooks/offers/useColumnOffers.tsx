@@ -51,7 +51,7 @@ export default function useOfferColumns(locale: string, refetch: () => void) {
             return (
               <span
                 className="font-normal text-sm text-gray-600 select-text"
-                data-real-offerId={realofferId}
+                data-real-offerid={realofferId}
                 onCopy={(e) => {
                   e.preventDefault();
                   navigator.clipboard.writeText(realofferId ?? id);

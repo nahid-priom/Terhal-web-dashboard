@@ -29,6 +29,7 @@ import CustomDatePicker from "@/components/common/dateRangePicker";
 import MultiCheckboxGroup from "../common/MultiCheckboxGroup";
 import { useCategories } from "../hooks/categories/useCategories";
 import { dateFormatterUTC, toUTCDate } from "@/utils/date";
+import { getDestinationPrimary } from "@/utils/Helpers";
 import { useCities } from "../hooks/cities/useCities";
 import { ICity } from "@/apis/cities";
 import FlightDetails from "../unauth/common/FlightDetails";
@@ -808,32 +809,11 @@ export default function CreateResponse({
       return [];
     }
 
-    // Get city and country information from request data
-    const cityName = request?.to?.label || "";
-    const countryName = request?.to?.country?.label || "";
-    // ---- FIXED FINAL SEARCH QUERY ----
-    let finalSearchQuery = "";
-
-    if (searchQuery && searchQuery.trim().length > 0) {
-      const trimmed = searchQuery.trim();
-
-      finalSearchQuery = `${trimmed} - ${cityName}, ${countryName}`;
-    } else {
-      // No searchQuery → default format
-      finalSearchQuery = `${cityName} ${countryName}`;
-    }
-    if (
-      finalSearchQuery.includes("kuwait city kuwait") ||
-      finalSearchQuery.includes("kuwait city - kuwait")
-    ) {
-      if (searchQuery && searchQuery.trim().length > 0) {
-        const trimmed = searchQuery.trim();
-        finalSearchQuery = `${trimmed} - kuwait, kuwait`;
-      } else {
-        finalSearchQuery = "kuwait kuwait";
-      }
-    }
-    console.log({ cityName, countryName, finalSearchQuery });
+    // Drawer "To" label (same as shown in HotelDrawer header)
+    const drawerToLabel = [request?.to?.label, request?.to?.country?.label].filter(Boolean).join(' ').trim() || '';
+    const destinationPrimary = getDestinationPrimary(drawerToLabel);
+    const trimmed = searchQuery?.trim() ?? '';
+    const finalSearchQuery = trimmed ? `${trimmed} - ${destinationPrimary}` : destinationPrimary;
 
     const ratings: Record<number, string> = {
       1: "ONE",

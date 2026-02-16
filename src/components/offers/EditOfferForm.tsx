@@ -31,7 +31,7 @@ import HotelSection from '@/components/offers/HotelSection';
 import FlightDetails from '@/components/unauth/common/FlightDetails';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import { formatDateToLocalISOString } from '@/utils/dateUtils';
-import { arabicRegex, isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
+import { arabicRegex, getDestinationPrimary, isEqual, normalizeOfferForCompare, toLocalDatetime } from '@/utils/Helpers';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
 
@@ -41,7 +41,13 @@ interface EditOfferFormProps {
   locale: string;
 }
 
-const MAX_FILE_SIZE_MB = 5;
+const MAX_IMAGE_SIZE_MB = 10;
+const MAX_VIDEO_SIZE_MB = 50;
+
+/** Normalize media to sorted ID array for comparison (objects with id or string IDs). */
+function normalizeMedia(media: any[]): string[] {
+  return (media?.map((m: any) => (typeof m === 'string' ? m : m?.id)).filter(Boolean) ?? []).sort();
+}
 
 export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { data: offer, refetch } = useOffer(offerId);
@@ -54,7 +60,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   const { loading: flightLoading, flights: amadeusFlights, getFlights, updateFlight, addFlight } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
 
-  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
+  const { loading: uploadLoading, uploadMany, deleteFile } = useFileUpload();
 
   const [role, setRole] = useState<string | null>(null);
   const t = useTranslations('translations');
@@ -133,25 +139,21 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         'video/ogg',
       ];
 
-      const uploadedFiles: {
-        filePath: string;
-        id?: string;
-        type: 'image' | 'video';
-        uploading?: boolean;
-        error?: boolean;
-      }[] = [];
+      const fileList = Array.from(files);
+      const validFiles: File[] = [];
+      const fileToUrl = new Map<File, string>();
 
-      for (const file of Array.from(files)) {
+      for (const file of fileList) {
         const fileSizeMB = file.size / (1024 * 1024);
-
-        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        const fileType: 'image' | 'video' = file.type.startsWith('video') ? 'video' : 'image';
+        const maxMB = fileType === 'video' ? MAX_VIDEO_SIZE_MB : MAX_IMAGE_SIZE_MB;
+        if (fileSizeMB > maxMB) {
           toast({
             variant: 'error',
-            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
+            description: `File "${file.name}" exceeds ${maxMB}MB.`,
           });
           continue;
         }
-
         if (!allowedTypes.includes(file.type)) {
           toast({
             variant: 'error',
@@ -159,83 +161,52 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
           });
           continue;
         }
-
-        const localUrl = URL.createObjectURL(file);
-        const fileType: 'image' | 'video' = file.type.startsWith('video')
-          ? 'video'
-          : 'image';
-
-        //  Show preview immediately
-        const tempFile = {
-          filePath: localUrl,
-          type: fileType,
-          uploading: true,
-        };
-        setImages((prev) => [...prev, tempFile]);
-
-        // Then upload in background
-        try {
-          const formData = new FormData();
-          formData.append('file', file);
-
-          const respFile = await uploadSingle(formData);
-
-
-          if (respFile?.id) {
-            uploadedFiles.push({
-              filePath: localUrl,
-              id: respFile?.id,
-              type: fileType,
-              uploading: false,
-            });
-
-            setUploadedMedia(prev => [
-              ...prev,
-              {
-                filePath: localUrl || respFile?.filePath || respFile?.path,
-                id: respFile?.id,
-                type: fileType,
-                uploading: false,
-              },
-            ]);
-            setAvatars((prev) => [...prev, respFile?.id]);
-          }
-        } catch (err) {
-          console.error('Upload failed:', err);
-          toast({
-            variant: 'error',
-            description: `Failed to upload "${file.name}". Please try again.`,
-          });
-
-          // Mark the temporary file as failed
-          setImages((prev) =>
-            prev.map((img) =>
-              // Guard against string entries in the images array before accessing filePath
-              (typeof img === 'object' && img !== null && 'filePath' in img && img.filePath === localUrl)
-                ? { ...img, error: true, uploading: false }
-                : img
-            )
-          );
-        }
+        validFiles.push(file);
+        fileToUrl.set(file, URL.createObjectURL(file));
       }
 
-      // Replace temporary uploading items with their uploaded versions
-      if (uploadedFiles.length > 0) {
-        setImages((prev) =>
-          prev.map((img) => {
-            const imgPath =
-              typeof img === 'string'
-                ? img
-                : (img && typeof img === 'object' && 'filePath' in img)
-                  ? img.filePath
-                  : undefined;
-            const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
-            return uploaded ? uploaded : img;
-          })
-        );
-      }
+      if (validFiles.length === 0) return;
+
+      const tempFiles = validFiles.map((f) => ({
+        filePath: fileToUrl.get(f)!,
+        type: (f.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
+        uploading: true,
+      }));
+      setImages((prev) => [...prev, ...tempFiles]);
+
+      const results = await uploadMany(validFiles);
+
+      const newItems = results.map((r) => ({
+        filePath: r.filePath || fileToUrl.get(r.sourceFile)!,
+        id: r.id,
+        type: (r.sourceFile.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
+        uploading: false,
+      }));
+
+      setUploadedMedia((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const toAdd = newItems.filter((item) => item.id && !existingIds.has(item.id));
+        if (toAdd.length === 0) return prev;
+        return [...prev, ...toAdd];
+      });
+      setAvatars((prev) => [...prev, ...results.map((r) => r.id)]);
+
+      setImages((prev) =>
+        prev.map((img) => {
+          if (typeof img !== 'object' || img === null || !('uploading' in img) || !img.uploading) return img;
+          const url = (img as { filePath: string }).filePath;
+          const r = results.find((r) => fileToUrl.get(r.sourceFile) === url);
+          if (!r) return img;
+          return {
+            filePath: r.filePath || url,
+            id: r.id,
+            type: (r.sourceFile.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
+            uploading: false,
+          };
+        })
+      );
     },
-    [toast, uploadSingle],
+    [toast, uploadMany],
   );
   const originalOfferRef = useRef<any>(null);
 
@@ -259,6 +230,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         category: Array.isArray(offer.category)
           ? offer.category.map((c: any) => c.id)
           : [],
+        images: offer?.images ?? [],
+        videos: offer?.videos ?? [],
         servicesIncluded: {
           flights: (offer.servicesIncluded?.flights || []).map((f: any) => f?.id),
           hotel: {
@@ -523,30 +496,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
       }
 
-      // -----------------------------
-      // Build safe search query
-      // -----------------------------
-      const trimmedSearch = searchQuery?.trim();
-
-      let finalSearchQuery = '';
-
-      if (trimmedSearch) {
-        if (
-          isUmrahSelected &&
-          (trimmedSearch.toLowerCase().includes('taif') ||
-            trimmedSearch.toLowerCase().includes('jeddah'))
-        ) {
-          finalSearchQuery = 'Makkah - Saudi Arabia';
-        } else {
-          finalSearchQuery = isUmrahSelected
-            ? `${trimmedSearch} - Makkah - Saudi Arabia`
-            : `${trimmedSearch} - ${cityName} - ${countryName}`;
-        }
-      } else {
-        finalSearchQuery = isUmrahSelected
-          ? 'Makkah - Saudi Arabia'
-          : `${cityName} ${countryName}`;
-      }
+      // Drawer "To" label (same as shown in HotelDrawer header)
+      const drawerToLabel = [cityName, countryName].filter(Boolean).join(' ').trim() || '';
+      const destinationPrimary = getDestinationPrimary(drawerToLabel);
+      const trimmedSearch = searchQuery?.trim() ?? '';
+      const finalSearchQuery = trimmedSearch ? `${trimmedSearch} - ${destinationPrimary}` : destinationPrimary;
 
 
       // -----------------------------
@@ -621,29 +575,31 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
 
   const handleDelete = useCallback((image: string | any) => {
-    // Handle both string images and image objects with filePath
-    const imageToRemove = typeof image === 'string' ? image : image?.filePath;
-    setImages(prevImages => prevImages.filter(img => {
-      const imgSrc = typeof img === 'string' ? img : img?.filePath;
-      return imgSrc !== imageToRemove;
-    }));
-    setVideos(prevVideos => prevVideos.filter(vid => {
-      const vidSrc = typeof vid === 'string' ? vid : vid?.filePath;
-      return vidSrc !== imageToRemove;
-    }));
+    const id = typeof image === 'string' ? image : image?.id;
+    const filePath = typeof image === 'string' ? undefined : image?.filePath;
 
-    // Also remove from avatars if needed
-    if (typeof image !== 'string' && image?.id) {
-      setAvatars(prevAvatars => prevAvatars.filter(id => id !== image.id));
-      setUploadedMedia(prev => prev.filter(item => item.id !== image.id))
+    const matchId = (item: any) => (typeof item === 'string' ? item : item?.id) === id;
+    const matchFilePath = (item: any) => typeof item === 'object' && item?.filePath === filePath;
+
+    setImages(prev => prev.filter(img => id ? !matchId(img) : !matchFilePath(img)));
+    setVideos(prev => prev.filter(vid => id ? !matchId(vid) : !matchFilePath(vid)));
+    setAvatars(prev => (id ? prev.filter(x => x !== id) : prev));
+    setUploadedMedia(prev => prev.filter(item => item.id !== id));
+
+    const currentImages = (form.getValues('images') || []).filter(
+      (img: any) => (typeof img === 'string' ? img : img?.id) !== id
+    );
+    const currentVideos = (form.getValues('videos') || []).filter(
+      (v: any) => (typeof v === 'string' ? v : v?.id) !== id
+    );
+    form.setValue('images', currentImages, { shouldDirty: true, shouldValidate: true });
+    form.setValue('videos', currentVideos.slice(0, 3), { shouldDirty: true, shouldValidate: true });
+
+    if (id) {
+      deleteFile(id).then(() => { });
+      toast({ variant: 'success', description: 'File deleted successfully' });
     }
-
-
-    if (image.id) {
-      deleteFile(image?.id || '').then(() => { });
-      toast({ variant: 'success', description: "File deleted successfully" });
-    }
-  }, []);
+  }, [form]);
 
   const resetOfferDetails = () => {
     if (!offer) return;
@@ -772,6 +728,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     resetOfferDetails()
   }, [offer]);
 
+  // Merge new upload IDs into form only (form is source of truth; never re-inject offer.images so deletes stick)
+  useEffect(() => {
+    const currentImages = (form.getValues('images') || []) as any[];
+    const currentVideos = (form.getValues('videos') || []) as any[];
+    const newImageIds = uploadedMedia.filter(item => item.type === 'image').map(i => i.id).filter(Boolean) as string[];
+    const newVideoIds = uploadedMedia.filter(item => item.type === 'video').map(i => i.id).filter(Boolean) as string[];
+    const toId = (m: any) => (typeof m === 'string' ? m : m?.id) as string;
+    const mergedImages = [...new Set([...currentImages.map(toId).filter(Boolean), ...newImageIds])];
+    const mergedVideos = [...new Set([...currentVideos.map(toId).filter(Boolean), ...newVideoIds])].slice(0, 3);
+    form.setValue('images', mergedImages, { shouldValidate: true, shouldDirty: true });
+    form.setValue('videos', mergedVideos, { shouldValidate: true, shouldDirty: true });
+  }, [uploadedMedia, form]);
 
   useEffect(() => {
     if (offer) {
@@ -940,14 +908,26 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
 
     if (flightType === "inbound") {
+      if (!endDate) {
+        toast({ variant: 'error', description: 'End date is required for return flights.' });
+        setLastAmadeusData('');
+        return;
+      }
       params = {
         originLocationCode: toCode,
         destinationLocationCode: from,
-        departureDate: formatDateToLocalISOString(endDate instanceof Date ? endDate : new Date(endDate || '')),
+        departureDate: formatDateToLocalISOString(endDate instanceof Date ? endDate : new Date(endDate)),
         adults: adults?.toString(),
         ...(flight_route_type && { flightTransit: flight_route_type })
       };
     }
+
+    if (params.originLocationCode === params.destinationLocationCode) {
+      toast({ variant: 'error', description: 'Origin and destination cannot be the same.' });
+      setLastAmadeusData('');
+      return;
+    }
+
     try {
       if (flightType === 'departure') {
         await getFlights(new URLSearchParams(params).toString());
@@ -1223,6 +1203,15 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
     const hotelChanged = !isEqual(currentHotel, originalHotel);
 
+    // Normalize images/videos to sorted id arrays for comparison (order-insensitive, no raw objects)
+    const originalImageIds = normalizeMedia(originalOfferRef.current?.images ?? []);
+    const originalVideoIds = normalizeMedia(originalOfferRef.current?.videos ?? []);
+    const currentImageIds = normalizeMedia(Array.isArray(data.images) ? data.images : []);
+    const currentVideoIds = normalizeMedia(Array.isArray(data.videos) ? data.videos : []).slice(0, 3);
+    const imagesChanged = !isEqual(originalImageIds, currentImageIds);
+    const videosChanged = !isEqual(originalVideoIds, currentVideoIds);
+    const mediaChanged = imagesChanged || videosChanged;
+
     const aNormalized = normalizeOfferForCompare({
       ...currentData,
       servicesIncluded: undefined,
@@ -1234,7 +1223,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     });
 
     const mainDataChanged = !isEqual(aNormalized, bNormalized);
-    if (!mainDataChanged && !flightsChanged && !hotelChanged) {
+    if (!mainDataChanged && !flightsChanged && !hotelChanged && !mediaChanged) {
       toast({
         variant: 'error',
         description:
@@ -1313,74 +1302,103 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         return;
       }
     }
-    // Ensure we only include valid flights with IDs
-    let flightIds = servicesIncluded?.flights
+    // Flights: same shape as Create (array of objects with id, pieces, luggage)
+    let flightsForPayload = (servicesIncluded?.flights || [])
       ?.filter((f: any) => f && f.id)
-      ?.map((f: any) => f.id) || [];
+      ?.map((f: any) => ({
+        ...f,
+        id: f.id,
+        pieces: Number(f.pieces) ?? 1,
+        luggage: Number(f.luggage) ?? 0,
+      })) || [];
 
-    //  NEW: If one-way (roundTrip === false), keep ONLY the departure flight
     if (data.offerType === "flightOnly" || data.offerType === "fullPackage") {
       if (data.roundTrip === false) {
-        const departure = servicesIncluded.flights.find(
+        const departure = servicesIncluded.flights?.find(
           (f: any) => f?.flightType === "departure"
         );
-
-        flightIds = departure?.id ? [departure.id] : []; // ensure length = 1
+        flightsForPayload = departure?.id
+          ? [{ ...departure, id: departure.id, pieces: Number(departure.pieces) ?? 1, luggage: Number(departure.luggage) ?? 0 }]
+          : [];
       }
     }
 
     const updatedServicesIncluded = {
       ...servicesIncluded,
-      flights: flightIds,
+      flights: flightsForPayload,
     };
 
     if (offerType === "fullPackage" || offerType === "hotelOnly") {
-
-      data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room
+      data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room;
+      const selectedRooms = selectedHotel?.rooms || selectedHotel?.room || [];
+      if (selectedRooms.length > 0) {
+        const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
+        const roomAvailability = (selectedRooms as any[]).reduce((acc: Record<string, number>, room: any) => {
+          acc[room.type || room.roomName] = room.count ?? 1;
+          return acc;
+        }, {});
+        updatedServicesIncluded.hotel = {
+          ...updatedServicesIncluded.hotel,
+          availableRoomTypes,
+          roomAvailability,
+        };
+      }
     }
-    if (uploadedMedia?.filter(Item => Item.type == 'image').length > 0) {
 
-      data.images = [...(data?.images.map((item: any) => item.id) || []), ...uploadedMedia.filter(Item => Item.type == 'image').map(item => item.id)]
-    } else {
-      data.images = offer?.images.map((item: any) => item.id) ?? []
-    }
-    if (uploadedMedia?.filter(Item => Item.type == 'video').length > 0) {
-
-      data.videos = [...(data?.videos?.map((item: any) => item.id) || []), ...uploadedMedia.filter(Item => Item.type == 'video').map(item => item.id)]
-    } else {
-      data.videos = offer?.videos.map((item: any) => item.id) ?? []
+    if (!updatedServicesIncluded.hotel?.data) {
+      delete (updatedServicesIncluded as any).hotel;
     }
 
-    const { ...rest } = {
-      ...data,
-      personsCount: +data?.personsCount || 0,
+    // Images/videos: form is source of truth; only ObjectId strings, no duplicates, no deleted IDs
+    const toId = (m: any) => (typeof m === 'string' ? m : m?.id) as string;
+    const imageIds = [...new Set((data?.images ?? []).map(toId).filter(Boolean))];
+    const videoIds = [...new Set((data?.videos ?? []).map(toId).filter(Boolean))].slice(0, 3);
+
+    // Category: same as Create (array of string IDs)
+    const categoryIds = Array.isArray(data.category)
+      ? data.category.map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c))).filter(Boolean)
+      : [];
+
+    // fromLabel/toLabel/fromCityCode/toCityCode like Create (backend expects these)
+    const fromLabel = fromCityLabel || (data.fromCode ?? '');
+    const toLabel = toCityLabel || (data.toCode ?? '');
+
+    // Payload 100% Create-compatible: only these fields, no extra frontend-only fields, no filePath
+    const payload: Record<string, unknown> = {
+      name: data.name,
+      nameAr: data.nameAr ?? '',
+      price: data.price,
+      quantity: Number(data.quantity),
+      personsCount: Number(data?.personsCount) || 0,
+      notes: data?.notes ?? data?.note ?? '',
+      notesAr: data?.notesAr ?? '',
+      startDate: dateFormatter(data.startDate instanceof Date ? data.startDate : new Date(data.startDate)),
+      endDate: data.endDate ? dateFormatter(data.endDate instanceof Date ? data.endDate : new Date(data.endDate)) : null,
+      expiredDate: data.expiredDate
+        ? new Date(new Date(data.expiredDate).setHours(23, 59, 0, 0)).toISOString()
+        : null,
+      offerType: data.offerType,
+      roundTrip: Boolean(data.roundTrip),
+      category: categoryIds,
+      fromLabel,
+      toLabel,
+      fromCityCode: data.fromCode ?? '',
+      toCityCode: data.toCode ?? '',
+      images: imageIds,
+      videos: videoIds,
       servicesIncluded: updatedServicesIncluded,
+      agency: data.agency,
+      isRefundable: Boolean(data.isRefundable),
     };
 
-    // Normalize categories to array of string IDs (guard against any objects)
-    if (Array.isArray(rest.categories)) {
-      rest.categories = rest.categories
-        .map((c: any) => (typeof c === 'object' && c !== null) ? String(c.id ?? '') : String(c))
-        .filter((c: string) => c);
-    } else {
-      rest.categories = [];
+    try {
+      await updateOffer({ id: offer?.id, data: payload });
+      sessionStorage.removeItem('from_city');
+      sessionStorage.removeItem('to_city');
+      router.push(`/${locale}/panel/offers/${offerId}`);
+    } catch {
+      // Mutation onError already shows toast; avoid Uncaught (in promise)
     }
-
-    // Format dates to YYYY-MM-DD format
-    if (rest.startDate) {
-      rest.startDate = dateFormatter(rest.startDate instanceof Date ? rest.startDate : new Date(rest.startDate));
-    }
-    if (rest.endDate) {
-      rest.endDate = dateFormatter(rest.endDate instanceof Date ? rest.endDate : new Date(rest.endDate));
-    }
-
-    const payload = {
-      ...rest,
-    };
-    await updateOffer({ id: offer?.id, data: payload });
-    sessionStorage.removeItem('from_city')
-    sessionStorage.removeItem('to_city')
-    router.push(`/${locale}/panel/offers/${offerId}`);
   };
 
   useEffect(() => {
@@ -1853,14 +1871,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
               {t('components.table.fields.images')}
             </div>
-            <div className="mb-4  w-fit flex items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-              <svg xmlns="http://www.w3.org/2000/svg" className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-              </svg>
-              Formats: PNG, JPG, JPEG • Max size: 5MB
-            </div>
+            {form.formState.errors.images && (
+              <p className="text-red-500 text-xs mt-1 mb-2">
+                {form.formState.errors.images.message?.toString()}
+              </p>
+            )}
+            {form.formState.errors.videos && (
+              <p className="text-red-500 text-xs mt-1 mb-2">
+                {form.formState.errors.videos.message?.toString()}
+              </p>
+            )}
             <ImageUploadSection
               images={[...images, ...videos]}
               loading={uploadLoading}

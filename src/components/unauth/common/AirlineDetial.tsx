@@ -14,7 +14,7 @@ export default function AirlineDetail({ airline, locale, offerId }: { airline: a
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname ?? ''}${searchParams?.toString() ? `?${searchParams.toString()}` : ''}`;
   return (
     <div className=" relative">
       <div
