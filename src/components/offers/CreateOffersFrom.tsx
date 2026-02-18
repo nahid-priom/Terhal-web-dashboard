@@ -875,14 +875,20 @@ export default function CreateOfferForm(props: any) {
       }
     }
 
+    // Same as Requests: use legacy key `room` with full room objects including id (roomId)
     if (selectedRooms.length > 0) {
+      const roomsForPayload = selectedRooms.map((r: any) => ({
+        ...r,
+        id: r.id ?? r.roomId,
+        roomId: r.roomId ?? r.id,
+      }));
       const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
-
       const roomAvailability = selectedRooms.reduce((acc: Record<string, number>, room: any) => {
         acc[room.type || room.roomName] = room.count || 1;
         return acc;
       }, {});
 
+      data.servicesIncluded.hotel.room = roomsForPayload;
       data.servicesIncluded.hotel.availableRoomTypes = availableRoomTypes;
       data.servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
