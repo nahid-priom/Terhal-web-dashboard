@@ -28,7 +28,7 @@ export default function ChatLink({ locale }: { locale: string }) {
       if (!newStats) return;
       const nextUnread = Number(newStats?.totalUnreadMessage ?? 0);
       //don't update counter in case user is already inside the chat page
-      if (pathname.includes('/panel/chat')) {
+      if (pathname?.includes('/panel/chat')) {
         setTotalUnreadMessages(0);
         return;
       }
@@ -46,7 +46,7 @@ export default function ChatLink({ locale }: { locale: string }) {
   );
 
   const checkDataRemoval = (target: string) => {
-    if (pathname.includes('/offers/new')) {
+    if (pathname?.includes('/offers/new')) {
       Swal.fire({
         text: t("validationMessages.changes_not_saved"),
         showCancelButton: true,

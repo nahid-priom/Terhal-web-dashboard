@@ -100,7 +100,7 @@ export default function BaseTable<TData, TValue>({
   const [hasInitialData, setHasInitialData] = useState(false);
   const pathname = usePathname();
 
-  const isDashboardRoute = pathname.includes("/dashboard");
+  const isDashboardRoute = pathname?.includes("/dashboard") ?? false;
   const [role, setRole] = useState<string | null>(null)
 
   const [dateRange, setDateRange] = useState<{

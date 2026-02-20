@@ -359,7 +359,7 @@ export default function OfferDetails({
                   className="text-dark flex size-[88px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB]"
                 >
                   <Image
-                    src={image?.filePath || ""}
+                    src={image?.filePath || "/images/no-image-placeholder.jpg"}
                     alt={offer?.name || ""}
                     width={100}
                     height={100}
@@ -375,7 +375,11 @@ export default function OfferDetails({
                     {selectedImage && (
                       <div className="flex items-center justify-center">
                         <Image
-                          src={selectedImage}
+                          src={
+                            typeof selectedImage === "string"
+                              ? selectedImage || "/images/no-image-placeholder.jpg"
+                              : selectedImage?.filePath || "/images/no-image-placeholder.jpg"
+                          }
                           alt="Selected Image"
                           width={700}
                           height={700}
@@ -397,12 +401,18 @@ export default function OfferDetails({
                 onClick={() => handleCardClick(video)}
                 className="relative flex size-[120px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] bg-[#F9FAFB] overflow-hidden"
               >
-                <video
-                  src={video?.filePath || ""}
-                  className="size-full object-cover rounded-[10px]"
-                  muted
-                  playsInline
-                />
+                {video?.filePath ? (
+                  <video
+                    src={video.filePath}
+                    className="size-full object-cover rounded-[10px]"
+                    muted
+                    playsInline
+                  />
+                ) : (
+                  <div className="flex size-full items-center justify-center rounded-[10px] bg-[#E4E7EC] text-[#6B7280] text-xs">
+                    —
+                  </div>
+                )}
                 {/* <div className="absolute inset-0 flex items-center justify-center bg-black/30 text-white text-xs font-medium opacity-0 hover:opacity-100 transition">
                   {t("common.buttons.preview")}
                 </div> */}
@@ -425,7 +435,7 @@ export default function OfferDetails({
                   ) : selectedImage ? (
                     <div className="flex items-center justify-center">
                       <Image
-                        src={selectedImage.filePath || ""}
+                        src={selectedImage.filePath || "/images/no-image-placeholder.jpg"}
                         alt="Selected Media"
                         width={700}
                         height={700}

@@ -1,5 +1,9 @@
 import * as Yup from 'yup';
 
+const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
+const isValidObjectId = (s: unknown): boolean =>
+  typeof s === 'string' && OBJECT_ID_REGEX.test(s);
+
 const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
   Yup.object().shape({
     name: Yup.string().required(v('validationMessages.nameIsRequired')),
@@ -19,8 +23,30 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     note: Yup.string().optional(),
     notesAr: Yup.string().optional(),
     personsCount: Yup.number().default(1).optional(),
-    images: Yup.array().of(Yup.object()).optional(),
-    videos: Yup.array().of(Yup.object()).optional(),
+    images: Yup.array()
+      .of(
+        Yup.mixed().test(
+          'image-item',
+          v('validationMessages.invalidImageId') ?? 'Invalid image. Allowed: PNG, JPG, JPEG up to 10MB.',
+          (value) => {
+            if (value == null) return false;
+            if (typeof value === 'string') return isValidObjectId(value);
+            if (typeof value === 'object' && value !== null && 'id' in value)
+              return isValidObjectId((value as { id: unknown }).id);
+            return false;
+          },
+        ),
+      )
+      .optional(),
+    videos: Yup.array()
+      .of(
+        Yup.string().matches(
+          OBJECT_ID_REGEX,
+          v('validationMessages.invalidVideoId') ?? 'Invalid video. Videos up to 50MB each, max 3.',
+        ),
+      )
+      .max(3, v('validationMessages.videosMax3') ?? 'Maximum 3 videos allowed. Videos up to 50MB each.')
+      .optional(),
   // .required(v('validationMessages.noteIsRequired'))
   // .max(500, v('validationMessages.noteMaxLength')),
     quantity: Yup.number()
@@ -87,7 +113,9 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     airlineCode: Yup.string().optional(),
     returnAirlineCode: Yup.string().optional(),
 
-    servicesIncluded: Yup.object().optional().shape({
+    servicesIncluded: Yup.object()
+      .required(v('validationMessages.servicesIncludedRequired') ?? 'Services included is required')
+      .shape({
       flights: Yup.array()
         .of(
           Yup.object().shape({

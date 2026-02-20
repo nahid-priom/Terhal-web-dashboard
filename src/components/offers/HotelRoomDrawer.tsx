@@ -210,7 +210,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
 
                                         return (
                                             <div
-                                                key={room.id}
+                                                key={`${room?.id ?? 'room'}-${index}`}
                                                 className={`cursor-pointer overflow-hidden rounded-2xl border transition-all shadow-md duration-300 hover:bg-[#ebf9fa] hover:border-[#5E9EA6] ${isSelected
                                                     ? 'border-[#5E9EA6] bg-[#ebf9fa]'
                                                     : 'border-gray-200 bg-white hover:border-gray-300'

@@ -943,7 +943,11 @@
       "expirationTimeMustBeAtLeast10Minutes": "يجب أن يكون وقت الانتهاء على الأقل 10 دقيقة",
       "expirationTimeMustBeAtMost1440Minutes": "يجب أن يكون وقت الانتهاء على الأقل 1440 دقيقة (24 ساعة)",
       "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
-      "quantityIsRequired": "الكمية مطلوبة"
+      "quantityIsRequired": "الكمية مطلوبة",
+      "invalidImageId": "صورة غير صالحة. المسموح: PNG، JPG، JPEG حتى 10 ميجابايت.",
+      "invalidVideoId": "فيديو غير صالح. الفيديو حتى 50 ميجابايت لكل واحد، بحد أقصى 3.",
+      "videosMax3": "الحد الأقصى 3 فيديوهات. الفيديو حتى 50 ميجابايت لكل واحد.",
+      "servicesIncludedRequired": "الخدمات المشمولة مطلوبة"
     },
     "landing": {
       "titleLine1": "سافر بثقة وراحة بال مع ",
