@@ -49,6 +49,13 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
 
+    /* KNET fee display rule: For Percentage (%), the Fee Value input must always show 0 in the UI
+       even if the backend returns e.g. 0.001. We do NOT mutate stored state (feeValue) when
+       switching to percentage — only the displayed value is overridden. Save payload is unchanged. */
+    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
+    const displayFeeValue =
+        feeType === 'percentage' && isKnetLike ? 0 : feeValue;
+
     /* =======================
        EFFECTS
     ======================= */
@@ -120,6 +127,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 updatePaymentFees.mutateAsync({
                     feeType,
                     feeValue,
+                    isActive: paymentFees?.isActive ?? true,
                 })
             );
 
@@ -189,12 +197,21 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                     <input
                         type="number"
                         disabled={updateSettings.isPending || isPaymentFeesLoading}
+                        readOnly={feeType === 'percentage' && isKnetLike}
                         className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
-                        value={feeValue}
-                        onChange={(e) =>
-                            setFeeValue(Number(e.target.value))
-                        }
+                        value={displayFeeValue}
+                        onChange={(e) => {
+                            // Do not overwrite stored feeValue when KNET Percentage (display-only 0)
+                            if (feeType === 'percentage' && isKnetLike) return;
+                            setFeeValue(Number(e.target.value));
+                        }}
                     />
+                    {/* App fees helper: only for Fixed Amount; never show for Percentage (intentional rule) */}
+                    {feeType === 'fixed' && (
+                        <p className="mt-1 text-xs text-gray-500">
+                            App fees: applied per transaction
+                        </p>
+                    )}
                 </div>
             </div>
         </div>

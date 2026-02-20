@@ -42,6 +42,7 @@ const fallbackBaseURL = 'https://develop-api.terhal.app';
  * Application configuration object
  * Contains all app-wide settings and constants
  */
+
 export const AppConfig: AppConfigType = {
   name: 'Nextjs Starter',
   locales: ['en', 'ar'],

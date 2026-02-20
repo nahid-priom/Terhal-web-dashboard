@@ -414,6 +414,7 @@
           "package_type": "نوع الباقة",
           "type_of_package": "نوع الباقة",
           "hotel": "الفندق",
+          "hotelCity": "مدينة الفندق",
           "without_hotel": "هذه الباقة ستكون بدون فندق",
           "hotel_name": "اسم الفندق",
           "type_of_room": "نوع الغرفة",

@@ -25,6 +25,8 @@ export interface ICreateOffer {
   servicesIncluded: any;
   request: any;
 
+  /** Optional: for Hotels / Flights+Hotels only; sent only to POST /v2/offers */
+  hotelCity?: string;
 }
 
 export interface ICreateOfferResp {
@@ -214,8 +216,13 @@ export default class Offers {
     this.axiosInstance = axiosInstance;
   }
 
-  async create(payload: ICreateOffer) {
+  async create(payload: Omit<ICreateOffer, 'hotelCity'>) {
     return this.axiosInstance.post<ICreateOfferResp>('/offers', payload);
+  }
+
+  /** Create offer with optional hotelCity; use for Hotels Only / Flights+Hotels. */
+  async createV2(payload: ICreateOffer) {
+    return this.axiosInstance.post<ICreateOfferResp>('/v2/offers', payload);
   }
 
   async getDetail(id: string) {
