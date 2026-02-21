@@ -11,26 +11,11 @@ const settingsApi = new SettingsApi(axiosInstance);
    TYPES
 ======================= */
 
-export type PaymentMethod = 'cc' | 'applepay' | 'knet' | 'applepay-knet';
+export type PaymentMethod = 'cc' | 'knet' | 'applepay';
 
-/** GET/PUT payload shape for payment fees API */
-export interface PaymentFeePayload {
+interface PaymentFeePayload {
     feeType: 'percentage' | 'fixed';
     feeValue: number;
-    isActive: boolean;
-}
-
-/** API response for GET /invoices/admin/fees/upayments/cc (payment method options) */
-export interface PaymentMethodOptionApi {
-    id?: string;
-    value?: string;
-    name?: string;
-    label?: string;
-}
-
-export interface PaymentMethodOption {
-    value: string;
-    label: string;
 }
 
 /* =======================
@@ -48,65 +33,16 @@ export function useSettings() {
 }
 
 /* =======================
-   PAYMENT METHOD OPTIONS (DROPDOWN)
-======================= */
-
-/** API base URL (env with fallback, no trailing slash) */
-function getApiBaseUrl(): string {
-    return (process.env.NEXT_PUBLIC_API_URL ?? 'https://develop-api.terhal.app').replace(/\/+$/, '');
-}
-
-/** Build full URL for payment methods endpoint */
-function getPaymentMethodsEndpointUrl(): string {
-    return `${getApiBaseUrl()}/invoices/admin/fees/upayments/cc`;
-}
-
-/** Full URL for payment fees GET. Legacy methods use non-v2; Apple Pay KNET uses v2. */
-function getPaymentFeesGetUrl(method: PaymentMethod): string {
-    const base = getApiBaseUrl();
-    if (method === 'applepay-knet') {
-        return `${base}/v2/invoices/admin/fees/upayments/applepay-knet`;
-    }
-    return `${base}/invoices/admin/fees/upayments/${method}`;
-}
-
-/** Full URL for payment fees PUT (v2). KNET → .../knet, Apple Pay KNET → .../applepay-knet. */
-function getPaymentFeesPutUrl(method: PaymentMethod): string {
-    return `${getApiBaseUrl()}/v2/invoices/admin/fees/upayments/${method}`;
-}
-
-function mapPaymentMethodOption(item: PaymentMethodOptionApi): PaymentMethodOption {
-    const value = item.value ?? item.id ?? '';
-    const label = item.label ?? item.name ?? value;
-    return { value, label };
-}
-
-/** Fetches payment method options from API. No fallback; returns only what API returns. */
-export async function getPaymentMethods(): Promise<PaymentMethodOption[]> {
-    const url = getPaymentMethodsEndpointUrl();
-    const resp = await axiosInstance.get<PaymentMethodOptionApi[] | { methods?: PaymentMethodOptionApi[]; data?: PaymentMethodOptionApi[] }>(url);
-    const raw = resp.data;
-    const list = Array.isArray(raw) ? raw : raw?.methods ?? raw?.data ?? [];
-    return (Array.isArray(list) ? list : []).map(mapPaymentMethodOption).filter((o) => o.value);
-}
-
-export function usePaymentMethodOptions() {
-    return useQuery<PaymentMethodOption[], Error>({
-        queryKey: ['paymentMethodOptions'],
-        queryFn: getPaymentMethods,
-    });
-}
-
-/* =======================
    PAYMENT FEES (GENERIC)
 ======================= */
 
 export function usePaymentFees(method: PaymentMethod) {
-    return useQuery<PaymentFeePayload, Error>({
+    return useQuery<any, Error>({
         queryKey: ['paymentFees', method],
         queryFn: async () => {
-            const url = getPaymentFeesGetUrl(method);
-            const resp = await axiosInstance.get<PaymentFeePayload>(url);
+            const resp = await axiosInstance.get(
+                `/invoices/admin/fees/upayments/${method}`
+            );
             return resp.data;
         },
         enabled: !!method,
@@ -118,10 +54,12 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
     const t = useTranslations('translations');
     const queryClient = useQueryClient();
 
-    return useMutation<PaymentFeePayload, Error, PaymentFeePayload>({
+    return useMutation<any, Error, PaymentFeePayload>({
         mutationFn: async (payload) => {
-            const url = getPaymentFeesPutUrl(method);
-            const resp = await axiosInstance.put(url, payload);
+            const resp = await axiosInstance.put(
+                `/invoices/admin/fees/upayments/${method}`,
+                payload
+            );
             return resp.data;
         },
         onSuccess: () => {

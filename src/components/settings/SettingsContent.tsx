@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -22,7 +21,6 @@ interface SettingsContentProps {
 
 export default function SettingsContent({ locale }: SettingsContentProps) {
     const t = useTranslations('translations');
-    const queryClient = useQueryClient();
 
     const { data: allSettings } = useSettings();
 
@@ -50,7 +48,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
-    const [isActive, setIsActive] = useState<boolean>(true);
 
     /* =======================
        EFFECTS
@@ -61,7 +58,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
         setFeeType(paymentFees.feeType);
         setFeeValue(Number(paymentFees.feeValue));
-        setIsActive(paymentFees.isActive ?? true);
     }, [paymentFees]);
 
     useEffect(() => {
@@ -93,11 +89,10 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         []
     );
 
-    const paymentMethodOptions: { value: PaymentMethod; label: string }[] = [
-        { value: 'knet', label: 'KNET' },
-        { value: 'applepay', label: 'Apple Pay' },
+    const paymentMethodOptions = [
         { value: 'cc', label: 'Credit Card' },
-        { value: 'applepay-knet', label: 'Apple Pay KNET' },
+        // { value: 'knet', label: 'KNET' },
+        { value: 'applepay', label: 'Apple Pay' },
     ];
 
     /* =======================
@@ -106,9 +101,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const handleSaveAll = async () => {
         try {
-            const settingsPromise =
-                hotelProvider || flightProvider
-                    ? updateSettings.mutateAsync({
+            const promises: Promise<any>[] = [];
+
+            if (hotelProvider || flightProvider) {
+                promises.push(
+                    updateSettings.mutateAsync({
                         ...(hotelProvider && {
                             default_hotel_provider: hotelProvider,
                         }),
@@ -116,24 +113,17 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             default_flight_provider: flightProvider,
                         }),
                     })
-                    : Promise.resolve();
-
-            const feesResult = await updatePaymentFees.mutateAsync({
-                feeType,
-                feeValue: Number(feeValue),
-                isActive,
-            });
-
-            await settingsPromise;
-
-            const updated = feesResult as { feeType?: string; feeValue?: number; isActive?: boolean } | null | undefined;
-            if (updated && typeof updated === 'object' && 'feeType' in updated) {
-                setFeeType(updated.feeType === 'fixed' ? 'fixed' : 'percentage');
-                setFeeValue(Number(updated.feeValue));
-                setIsActive(Boolean(updated.isActive));
-            } else {
-                await queryClient.refetchQueries({ queryKey: ['paymentFees', paymentMethod] });
+                );
             }
+
+            promises.push(
+                updatePaymentFees.mutateAsync({
+                    feeType,
+                    feeValue,
+                })
+            );
+
+            await Promise.all(promises);
 
             toast({
                 variant: 'success',
@@ -205,25 +195,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                             setFeeValue(Number(e.target.value))
                         }
                     />
-                </div>
-
-                <div className="flex flex-col">
-                    <span className="text-sm font-medium text-gray-500 mb-2">
-                        Status (for selected payment method)
-                    </span>
-                    <div className="flex items-center gap-2 mt-2">
-                        <input
-                            type="checkbox"
-                            id="isActive"
-                            disabled={updateSettings.isPending || isPaymentFeesLoading}
-                            checked={isActive}
-                            onChange={(e) => setIsActive(e.target.checked)}
-                            className="h-4 w-4 rounded border-gray-300"
-                        />
-                        <label htmlFor="isActive" className="text-sm font-medium text-gray-700 select-none">
-                            Active / Inactive
-                        </label>
-                    </div>
                 </div>
             </div>
         </div>
