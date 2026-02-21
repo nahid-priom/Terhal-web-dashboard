@@ -121,7 +121,19 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
     return useMutation<PaymentFeePayload, Error, PaymentFeePayload>({
         mutationFn: async (payload) => {
             const url = getPaymentFeesPutUrl(method);
-            const resp = await axiosInstance.put(url, payload);
+            // Ensure isActive is always present in payload; default true when no toggle exists
+            const normalizedPayload: PaymentFeePayload = {
+                feeType: payload.feeType,
+                feeValue: payload.feeValue,
+                isActive: payload.isActive ?? true,
+            };
+            // When KNET (or Apple Pay KNET) fee is 0, send 0.001 as type "fixed" (value) so backend has a minimum for correct fee calculation
+            const isKnetLike = method === 'knet' || method === 'applepay-knet';
+            const effectivePayload: PaymentFeePayload =
+                isKnetLike && Number(normalizedPayload.feeValue) === 0 && normalizedPayload.feeType === 'percentage'
+                    ? { ...normalizedPayload, feeType: 'fixed' as const, feeValue: 0.001 }
+                    : normalizedPayload;
+            const resp = await axiosInstance.put(url, effectivePayload);
             return resp.data;
         },
         onSuccess: () => {
