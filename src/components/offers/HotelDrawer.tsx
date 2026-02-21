@@ -749,14 +749,14 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             {showSearchInput && (
                                 <div className="mb-2 relative">
                                     {/* Close button */}
-                                    <button
+                                    <Button
                                         onClick={() => {
                                             resetFiltersAndFetchAll();
                                         }}
                                         className="absolute top-2 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
                                     >
                                         <X size={14} color="white" fill="#5F9AA5" />
-                                    </button>
+                                    </Button>
 
                                     <div className="relative mt-1">
                                         <Input
