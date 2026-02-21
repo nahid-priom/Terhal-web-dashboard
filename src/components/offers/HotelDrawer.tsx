@@ -94,10 +94,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
-        setHasSearched(true);
         setPage(1);
+
+        // If name input is visible, wait for user to press Search
+        if (showSearchInput) return;
+
+        // If only rating filter active → auto search
         if (handleSearch) {
-            safeHandleSearch(searchQuery.trim(), 1, rating || undefined);
+            safeHandleSearch(searchQuery?.trim() || '', 1, rating);
+            setHasSearched(true);
         }
     };
 
@@ -140,42 +145,66 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         lastPageBeforeRoomListRef.current = 1;
 
         //  fetch unfiltered hotels explicitly
-        safeHandleSearch('', 1, undefined);
+        if (handleSearch) {
+            safeHandleSearch('', 1, undefined);
+        }
     };
 
     /** Closes ONLY the name filter. Does not affect rating filter. */
     const closeNameFilter = () => {
-        setShowSearchInput(false);
-        if (searchMode === 'name') setSearchMode(null);
         setSearchQuery('');
+        setShowSearchInput(false);
         setPage(1);
+        if (searchMode === 'name') setSearchMode(null);
+
+        if (!handleSearch) return;
+
+        // If rating still selected → refetch with rating only
+        if (selectedStarRating != null) {
+            safeHandleSearch('', 1, selectedStarRating);
+        } else {
+            // No filters → fetch by city only
+            safeHandleSearch('', 1, undefined);
+        }
+
         setHighestLoadedPage(1);
         setAllHotels([]);
         setExpandedFacilities({});
-        setHasSearched(true);
         currentSearchQueryRef.current = '';
         isBackNavigationRef.current = false;
         hasInitialDataRef.current = false;
         lastPageBeforeRoomListRef.current = 1;
-        safeHandleSearch('', 1, selectedStarRating);
+        setHasSearched(true);
     };
 
     /** Closes ONLY the rating filter. Does not affect name filter. */
     const closeRatingFilter = () => {
+        setSelectedStarRating(undefined);
         setShowRatingInput(false);
         setRatingOpen(false);
-        if (searchMode === 'rating') setSearchMode(null);
-        setSelectedStarRating(undefined);
         setPage(1);
+        if (searchMode === 'rating') setSearchMode(null);
+
+        if (!handleSearch) return;
+
+        const trimmed = searchQuery?.trim() || '';
+
+        if (trimmed) {
+            // Name still active → search by name only
+            safeHandleSearch(trimmed, 1, undefined);
+        } else {
+            // No filters → fetch by city only
+            safeHandleSearch('', 1, undefined);
+        }
+
         setHighestLoadedPage(1);
         setAllHotels([]);
         setExpandedFacilities({});
-        setHasSearched(true);
-        currentSearchQueryRef.current = searchQuery;
+        currentSearchQueryRef.current = trimmed;
         isBackNavigationRef.current = false;
         hasInitialDataRef.current = false;
         lastPageBeforeRoomListRef.current = 1;
-        safeHandleSearch(searchQuery.trim(), 1, undefined);
+        setHasSearched(true);
     };
 
     // Store previous values to detect real changes
@@ -337,24 +366,26 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     };
 
     // This function is ONLY called when the search button is clicked
-    const handleSearchSubmit = (reset = false) => {
+    const handleSearchSubmit = () => {
         if (!handleSearch) return;
-        // When "Search by name" is active and input is empty, do not call API
-        if (showSearchInput && !searchQuery?.trim()) {
+
+        const trimmed = searchQuery?.trim() || '';
+
+        // If name input is visible and empty → block only if rating not selected
+        if (showSearchInput && !trimmed && selectedStarRating == null) {
             return;
         }
-        const finalSearchQuery = searchQuery?.trim() || '';
 
-        if (finalSearchQuery !== currentSearchQueryRef.current) {
+        if (trimmed !== currentSearchQueryRef.current) {
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
-            currentSearchQueryRef.current = finalSearchQuery;
+            currentSearchQueryRef.current = trimmed;
             isBackNavigationRef.current = false;
         }
 
-        if (showSearchInput && finalSearchQuery) {
-            const q = finalSearchQuery.toLowerCase();
+        if (showSearchInput && trimmed) {
+            const q = trimmed.toLowerCase();
             const name = (selectedHotel?.name || '').toLowerCase();
             if (selectedHotel?.id && !name.includes(q)) {
                 setSelectedHotel(null);
@@ -362,7 +393,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
 
         setHasSearched(true);
-        safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
+        safeHandleSearch(trimmed, 1, selectedStarRating ?? undefined);
     };
 
     // Function to show hotels without dates
@@ -473,25 +504,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         return 0;
     };
 
-    //when clear search term reset hotels results
-    useEffect(() => {
-        if (!searchQuery && showRatingInput) {
-            setPage(1);
-            setHighestLoadedPage(1);
-            setAllHotels([]);
-            setHasSearched(false);
-            setExpandedFacilities({});
-
-            // Reset all refs
-            currentSearchQueryRef.current = '';
-            isBackNavigationRef.current = false;
-            hasInitialDataRef.current = false;
-            didInitialRender.current = false;
-            lastPageBeforeRoomListRef.current = 1;
-            safeHandleSearch('', 1, selectedStarRating);
-        }
-    }, [searchQuery, showRatingInput]);
-
     const STAR_RATING_MAP: Record<string, number> = {
         ONE: 1,
         TWO: 2,
@@ -504,22 +516,18 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         if (!hotel) return false;
 
         /**
-         * FIX:
-         * When handleSearch exists, "search by name" is handled by the backend.
-         * So do NOT enforce local (hotel.name includes query) matching here,
-         * otherwise selecting a result whose name doesn't contain the substring
-         * will clear selectedHotel and the Continue button will flash.
+         * When handleSearch exists, search is handled by the backend.
+         * Do NOT enforce local matching here.
          */
         if (!handleSearch && showSearchInput && searchQuery.trim()) {
             const q = searchQuery.trim().toLowerCase();
             if (!(hotel.name || '').toLowerCase().includes(q)) return false;
         }
 
-        // rating filter
-        if (selectedStarRating != null) {
+        // Apply local rating filter only when no backend search
+        if (!handleSearch && selectedStarRating != null) {
             const selected = Number(selectedStarRating);
             const rating = STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
-
             if (rating !== selected) return false;
         }
 
@@ -548,8 +556,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             list = list.filter((hotel) => hotel.name?.toLowerCase().includes(query));
         }
 
-        // rating filter (applies always)
-        if (selectedStarRating != null) {
+        // Apply local rating filter only when no backend search
+        if (!handleSearch && selectedStarRating != null) {
             const selected = Number(selectedStarRating);
             list = list.filter((hotel) => {
                 const rating = STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
