@@ -14,12 +14,18 @@ export function useUpdateOffer() {
   return useMutation({
     mutationFn: ({ id, data }: { id: any; data: any }) =>
       offersService.update(id, data),
-    onSuccess: () => {
+    onSuccess: (response, variables) => {
       toast({
         variant: 'success',
         description: t('common.message.item_updated'),
       });
-      queryClient.invalidateQueries({ queryKey: ['offer'] });
+      const updatedOffer = response?.data?.data;
+      if (updatedOffer) {
+        queryClient.setQueryData(['offer', variables.id], updatedOffer);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['offer', variables.id] });
+        queryClient.refetchQueries({ queryKey: ['offer', variables.id] });
+      }
     },
     onError: (error: any) => {
       toast({
@@ -36,12 +42,18 @@ export function useUpdateOfferStatus() {
   return useMutation({
     mutationFn: ({ id, data }: { id: any; data: any }) =>
       offersService.updateStatus(id, data),
-    onSuccess: () => {
+    onSuccess: (response, variables) => {
       toast({
         variant: 'success',
         description: t('common.message.item_updated'),
       });
-      queryClient.invalidateQueries({ queryKey: ['offer'] });
+      const updatedOffer = response?.data?.data;
+      if (updatedOffer) {
+        queryClient.setQueryData(['offer', variables.id], updatedOffer);
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['offer', variables.id] });
+        queryClient.refetchQueries({ queryKey: ['offer', variables.id] });
+      }
     },
     onError: (error: any) => {
       toast({

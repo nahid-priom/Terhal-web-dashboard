@@ -29,10 +29,10 @@ export default function EmployeesTable({ locale }: { locale: string }) {
   const [role, setRole] = useState<string | null>(null);
 
   const initialState = useMemo(() => {
-    const pageParam = Number(searchParams.get('page')) || 1;
-    const takeParam = Number(searchParams.get('take')) || 10;
-    const searchTermParam = searchParams.get('searchTerm') || '';
-    const agencyIdParam = searchParams.get('agencyId') || '';
+    const pageParam = Number(searchParams?.get('page')) || 1;
+    const takeParam = Number(searchParams?.get('take')) || 10;
+    const searchTermParam = searchParams?.get('searchTerm') || '';
+    const agencyIdParam = searchParams?.get('agencyId') || '';
     return { page: pageParam, take: takeParam, searchTerm: searchTermParam, agencyId: agencyIdParam };
   }, [searchParams]);
 
@@ -49,11 +49,11 @@ export default function EmployeesTable({ locale }: { locale: string }) {
   }, []);
 
   const syncUrl = (next: { page?: number; take?: number; searchTerm?: string; agencyId?: string }) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(searchParams?.toString() ?? '');
     if (next.page !== undefined) params.set('page', String(next.page));
     if (next.take !== undefined) params.set('take', String(next.take));
     // Do not sync filter parameters to URL
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(`${pathname ?? ''}?${params.toString()}`, { scroll: false });
   };
 
   useEffect(() => {

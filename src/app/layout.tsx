@@ -1,16 +1,18 @@
 import '@/styles/global.css';
 
-export default function RootLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    return (
-        <html>
-            <body>
+/** Prevents static prerender of /_not-found and other root-level routes that hit useContext null. */
+export const dynamic = 'force-dynamic';
 
-                {children}
-            </body>
-        </html>
-    );
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        {children}
+      </body>
+    </html>
+  );
 }

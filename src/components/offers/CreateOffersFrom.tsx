@@ -48,7 +48,7 @@ export default function CreateOfferForm(props: any) {
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
 
-  const { loading: uploadLoading, uploadSingle, deleteFile } = useFileUpload();
+  const { loading: uploadLoading, uploadMany, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
   const { cities, getCities } = useCities();
@@ -78,7 +78,8 @@ export default function CreateOfferForm(props: any) {
   const categorySectionRef = useRef<HTMLDivElement>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const MAX_FILE_SIZE_MB = 5;
+  const MAX_IMAGE_SIZE_MB = 10;
+  const MAX_VIDEO_SIZE_MB = 50;
   const packageOptions = useMemo(
     () => [
       { value: PackageOptions.FULL_PACKAGE, label: t('components.table.fields.full_package') },
@@ -263,27 +264,21 @@ export default function CreateOfferForm(props: any) {
         'video/ogg',
       ];
 
-      const uploadedFiles: {
-        filePath: string;
-        id?: string;
-        type: 'image' | 'video';
-        uploading?: boolean;
-        error?: boolean;
-      }[] = [];
+      const fileList = Array.from(files);
+      const validFiles: File[] = [];
+      const fileToUrl = new Map<File, string>();
 
-      for (const file of Array.from(files)) {
+      for (const file of fileList) {
         const fileSizeMB = file.size / (1024 * 1024);
-
-        // Validate file size
-        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        const isVideo = file.type.startsWith('video');
+        const maxMB = isVideo ? MAX_VIDEO_SIZE_MB : MAX_IMAGE_SIZE_MB;
+        if (fileSizeMB > maxMB) {
           toast({
             variant: 'error',
-            description: `File "${file.name}" exceeds ${MAX_FILE_SIZE_MB}MB.`,
+            description: `File "${file.name}" exceeds ${maxMB}MB. ${isVideo ? 'Videos' : 'Images'} allowed up to ${maxMB}MB.`,
           });
           continue;
         }
-
-        // Validate file type
         if (!allowedTypes.includes(file.type)) {
           toast({
             variant: 'error',
@@ -291,95 +286,48 @@ export default function CreateOfferForm(props: any) {
           });
           continue;
         }
-
-        const localUrl = URL.createObjectURL(file);
-        const fileType: 'image' | 'video' = file.type.startsWith('video')
-          ? 'video'
-          : 'image';
-
-        // Show temporary preview
-        const tempFile = { filePath: localUrl, type: fileType, uploading: true };
-        setImages((prev) => [...prev, tempFile]);
-
-        try {
-          const formData = new FormData();
-          formData.append('file', file);
-
-          // Upload via hook
-          abortControllerRef.current = new AbortController();
-          const resp = await uploadSingle(formData, { signal: abortControllerRef.current.signal });
-
-          const uploadResp = resp
-
-          if (uploadResp?.id) {
-            const newFile = {
-              filePath: localUrl,
-              id: uploadResp.id,
-              type: fileType,
-              uploading: false,
-            };
-
-            uploadedFiles.push({ ...newFile, filePath: uploadResp.filePath || uploadResp.path });
-            setUploadedMedia((prev) => [...prev, { ...newFile, filePath: uploadResp.filePath || uploadResp.path }]);
-            setAvatars((prev) => [...prev, uploadResp.id]);
-          } else {
-            console.error('Unexpected upload response:', resp);
-            throw new Error('Invalid upload response structure');
-          }
-        } catch (err: any) {
-          // console.error('Upload failed:', err);
-
-          // toast({
-          //   variant: 'error',
-          //   description: `Failed to upload file. ${err?.message || 'Please try again.'}`,
-          // });
-
-          //  Remove failed upload from UI
-          setImages((prev) =>
-            prev.filter(
-              (img) =>
-                !(
-                  typeof img === 'object' &&
-                  img !== null &&
-                  'filePath' in img &&
-                  img.filePath === localUrl
-                )
-            )
-          );
-          setUploadedMedia((prev) =>
-            prev.filter(
-              (img) =>
-                !(
-                  typeof img === 'object' &&
-                  img !== null &&
-                  'filePath' in img &&
-                  img.filePath === localUrl
-                )
-            )
-          );
-
-          // Free up memory for failed blob URLs
-          URL.revokeObjectURL(localUrl);
-        }
+        validFiles.push(file);
+        fileToUrl.set(file, URL.createObjectURL(file));
       }
 
-      //  Replace temporary uploading items with their uploaded versions
-      if (uploadedFiles.length > 0) {
-        setImages((prev) =>
-          prev.map((img) => {
-            const imgPath =
-              typeof img === 'string'
-                ? img
-                : (img && typeof img === 'object' && 'filePath' in img)
-                  ? img.filePath
-                  : undefined;
-            const uploaded = uploadedFiles.find((u) => u.filePath === imgPath);
-            return uploaded ?? img;
-          })
-        );
-      }
+      if (validFiles.length === 0) return;
+
+      const tempFiles = validFiles.map((f) => ({
+        filePath: fileToUrl.get(f)!,
+        type: (f.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
+        uploading: true,
+      }));
+      setImages((prev) => [...prev, ...tempFiles]);
+
+      abortControllerRef.current = new AbortController();
+      const results = await uploadMany(validFiles, { signal: abortControllerRef.current.signal });
+
+      const newItems = results.map((r) => ({
+        filePath: r.filePath || fileToUrl.get(r.sourceFile)!,
+        id: r.id,
+        type: (r.sourceFile.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
+        uploading: false,
+      }));
+
+      setUploadedMedia((prev) => [...prev, ...newItems]);
+      setAvatars((prev) => [...prev, ...results.map((r) => r.id)]);
+
+      setImages((prev) =>
+        prev.map((img) => {
+          if (typeof img !== 'object' || img === null || !('uploading' in img) || !img.uploading) return img;
+          const url = (img as { filePath: string }).filePath;
+          const r = results.find((r) => fileToUrl.get(r.sourceFile) === url);
+          if (!r) return img;
+          return {
+            filePath: r.filePath || url,
+            id: r.id,
+            type: (r.sourceFile.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
+            uploading: false,
+          };
+        })
+      );
     },
-    [toast, uploadSingle, setImages, setUploadedMedia, setAvatars]
+    [toast, uploadMany, setImages, setUploadedMedia, setAvatars]
   );
 
   useEffect(() => {
@@ -1033,6 +981,19 @@ export default function CreateOfferForm(props: any) {
   }, []);
 
   useEffect(() => {
+    form.setValue(
+      'images',
+      uploadedMedia.filter((item) => item.type === 'image').map((i) => i.id),
+      { shouldValidate: true },
+    );
+    form.setValue(
+      'videos',
+      uploadedMedia.filter((item) => item.type === 'video').map((i) => i.id),
+      { shouldValidate: true },
+    );
+  }, [uploadedMedia, form]);
+
+  useEffect(() => {
     if (isDepartureModalOpen) {
       departureAmadeusSearch();
     } else {
@@ -1564,10 +1525,16 @@ export default function CreateOfferForm(props: any) {
                 >
                   {t('components.table.fields.images')}
                 </div>
-                <div className="mb-4 flex gap-2 w-fit items-center rounded-md bg-amber-50 p-2 text-xs text-amber-700">
-                  <TriangleAlert size={16} />
-                  Formats: PNG, JPG, JPEG, MP4, WEBM, OGG • Max size: 5MB
-                </div>
+                {form.formState.errors.images && (
+                  <p className="text-red-500 text-xs mt-1 mb-2">
+                    {form.formState.errors.images.message?.toString()}
+                  </p>
+                )}
+                {form.formState.errors.videos && (
+                  <p className="text-red-500 text-xs mt-1 mb-2">
+                    {form.formState.errors.videos.message?.toString()}
+                  </p>
+                )}
                 <ImageUploadSection
                   images={images}
                   onUpload={uploadFile}

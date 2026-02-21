@@ -284,7 +284,7 @@ export default function OfferDetail({ offer, locale }: { offer: any; locale: str
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname ?? ''}${searchParams?.toString() ? `?${searchParams.toString()}` : ''}`;
 
   return (
     <div className="relative my-3 px-1">

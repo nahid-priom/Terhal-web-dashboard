@@ -42,7 +42,7 @@ export default function HotelDetail({
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  const currentUrl = `${process.env.NEXT_PUBLIC_BASE_URL}${pathname ?? ''}${searchParams?.toString() ? `?${searchParams.toString()}` : ''}`;
   console.log('hotel', hotel);
   // State to manage the Dialog visibility
   const [open, setOpen] = useState(false);

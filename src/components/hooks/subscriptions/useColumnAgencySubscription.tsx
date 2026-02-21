@@ -121,7 +121,7 @@ export default function useColumnAgencySubscription(locale: string, refetch: () 
   const { updateApproveSubscription } = useApproveSubscription();
   const [role, setRole] = useState<string | null>(null);
   const pathname = usePathname();
-  const isProfilePage = pathname.includes('/panel/profile');
+  const isProfilePage = pathname?.includes('/panel/profile') ?? false;
   const router = useRouter()
 
   useEffect(() => {
