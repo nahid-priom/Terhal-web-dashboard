@@ -620,6 +620,8 @@
           "show_hotels": "عرض الفنادق",
           "search_hotels": "ابحث عن فنادق...",
           "load_more": "تحميل المزيد",
+          "loading_new_hotels": "جاري تحميل فنادق جديدة…",
+          "load_more_error": "فشل تحميل الفنادق. يرجى المحاولة مرة أخرى.",
           "no_hotels_found": "لا يوجد فنادق متاحة",
           "search_or_click_show_hotels": "ابحث أو انقر على 'عرض الفنادق' لعرض الخيارات المتاحة",
           "search_hotels_button": "ابحث عن فنادق",

@@ -1,12 +1,14 @@
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import ReactStars from 'react-stars';
 import { ChevronDown, Hotel, Search, Star, X } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { Input } from '@/components/common/input';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { HotelInfiniteScrollLoader } from './HotelInfiniteScrollLoader';
 import { format } from 'date-fns';
 
 /**
@@ -17,7 +19,7 @@ import { format } from 'date-fns';
  * 2. Initial hotels should be provided in the 'hotels' prop
  * 3. API calls are ONLY made when:
  *    - The user clicks the Search button (calls handleSearch with query and page=1)
- *    - The user clicks the Load More button (calls handleSearch with query and incremented page)
+ *    - The user scrolls to the loader or clicks Load More (calls handleSearch with query and incremented page)
  * 4. The parent component must implement handleSearch to perform the actual API calls
  * 5. The component maintains all loaded hotels until the drawer is completely closed
  * 6. When navigating back from room selection, no new API calls are made
@@ -69,6 +71,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [showRatingInput, setShowRatingInput] = useState<boolean>(false);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
+    const [loadMoreError, setLoadMoreError] = useState<boolean>(false);
     const prevIsOpenRef = useRef<boolean>(false);
     const currentSearchQueryRef = useRef<string>('');
     const isBackNavigationRef = useRef<boolean>(false);
@@ -129,6 +132,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setHighestLoadedPage(1);
         setAllHotels([]);
         setExpandedFacilities({});
+        setLoadMoreError(false);
 
         // make UI show loading/“searched” state (optional but recommended)
         setHasSearched(true);
@@ -176,6 +180,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 setSearchQuery('');
                 setShowSearchInput(false);
                 setExpandedFacilities({});
+                setLoadMoreError(false);
 
                 // Reset all refs
                 currentSearchQueryRef.current = '';
@@ -204,6 +209,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
+            setLoadMoreError(false);
 
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
@@ -221,6 +227,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
+            setLoadMoreError(false);
 
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
@@ -365,24 +372,33 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
     };
 
-    // This function is ONLY called when the load more button is clicked
-    const handleLoadMore = () => {
-        if (handleSearch) {
-            // Store current scroll position
-            const scrollContainer = scrollContainerRef.current;
-            const scrollHeight = scrollContainer?.scrollHeight || 0;
-            const scrollTop = scrollContainer?.scrollTop || 0;
+    // Called when load more is triggered (scroll or button click)
+    const handleLoadMore = useCallback(async () => {
+        if (!handleSearch) return;
+        setLoadMoreError(false);
 
-            // Calculate the next page to load based on the highest page already loaded
-            // If we're coming back from room list, use the stored last page
-            const nextPage = isBackNavigationRef.current
-                ? lastPageBeforeRoomListRef.current + 1
-                : highestLoadedPage + 1;
-            setPage(nextPage);
+        const scrollContainer = scrollContainerRef.current;
+        const scrollHeight = scrollContainer?.scrollHeight ?? 0;
+        const scrollTop = scrollContainer?.scrollTop ?? 0;
 
-            const finalSearchQuery = searchQuery || '';
+        const nextPage = isBackNavigationRef.current
+            ? lastPageBeforeRoomListRef.current + 1
+            : highestLoadedPage + 1;
+        setPage(nextPage);
 
-            // After new hotels are loaded, restore scroll position
+        const finalSearchQuery = searchQuery || '';
+
+        try {
+            const result = await Promise.resolve(
+                handleSearch(finalSearchQuery, nextPage, selectedStarRating)
+            );
+            if (result === null || result === undefined) {
+                setLoadMoreError(true);
+            }
+        } catch {
+            setLoadMoreError(true);
+        } finally {
+            // Restore scroll position after content is appended
             const restoreScroll = () => {
                 if (scrollContainer) {
                     const newScrollHeight = scrollContainer.scrollHeight;
@@ -390,12 +406,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     scrollContainer.scrollTop = scrollTop + scrollDiff;
                 }
             };
-
-            safeHandleSearch(finalSearchQuery, nextPage, selectedStarRating);
-
             setTimeout(restoreScroll, 100);
         }
-    };
+    }, [handleSearch, searchQuery, selectedStarRating, highestLoadedPage]);
 
     // Helper function to get address display string
     const getAddressString = (hotel: any) => {
@@ -445,6 +458,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setHighestLoadedPage(1);
             setAllHotels([]);
             setHasSearched(false);
+            setLoadMoreError(false);
             setExpandedFacilities({});
 
             // Reset all refs
@@ -829,7 +843,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             )}
 
                             {/* Hotels List */}
-                            {isLoading ? (
+                            {isLoading && filteredHotels?.length === 0 ? (
                                 <div className="flex h-[55vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-full overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
@@ -847,8 +861,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         <>
                                             <div className="space-y-1">
                                                 {(filteredHotels || [])?.map((hotel: any, index: number) => (
-                                                    <div
-                                                        key={hotel.id}
+                                                    <motion.div
+                                                        key={hotel.id ?? hotel.hotelId ?? `${hotel.name}-${index}`}
+                                                        initial={{ opacity: 0, y: 12 }}
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        transition={{
+                                                            duration: 0.35,
+                                                            ease: 'easeOut',
+                                                            delay: Math.min(index * 0.04, 0.4),
+                                                        }}
                                                         className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
                                                             ? 'border-[#5E9EA6] bg-[#e8f6f8] shadow-lg'
                                                             : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
@@ -928,23 +949,27 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </motion.div>
                                                 ))}
                                             </div>
 
-                                            {/* Load More Button */}
-                                            {handleSearch && showLoadMore && filteredHotels?.length >= 16 && (
-                                                <div className="my-3 flex justify-center">
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        onClick={handleLoadMore}
-                                                        disabled={isLoading}
-                                                        className="w-full"
-                                                    >
-                                                        {isLoading ? <Spinner /> : t('components.table.fields.load_more')}
-                                                    </Button>
-                                                </div>
+                                            {/* Infinite Scroll Loader */}
+                                            {handleSearch && (
+                                                <HotelInfiniteScrollLoader
+                                                    onLoadMore={handleLoadMore}
+                                                    isLoading={isLoading && filteredHotels.length > 0}
+                                                    hasMore={!!showLoadMore}
+                                                    loadingLabel={t('components.table.fields.loading_new_hotels')}
+                                                    retryLabel={t('components.table.fields.try_again')}
+                                                    hasError={loadMoreError}
+                                                    errorMessage={t('components.table.fields.load_more_error')}
+                                                    onRetry={loadMoreError ? handleLoadMore : undefined}
+                                                    rootRef={scrollContainerRef}
+                                                    rootMargin="120px"
+                                                    minItemsToShow={16}
+                                                    itemCount={filteredHotels?.length ?? 0}
+                                                    className="my-3"
+                                                />
                                             )}
                                         </>
                                     ) : (
