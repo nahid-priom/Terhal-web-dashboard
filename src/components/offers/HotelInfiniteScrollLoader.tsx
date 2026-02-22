@@ -6,42 +6,21 @@ import { Button } from '@/components/common/button';
 import { Loader2 } from 'lucide-react';
 
 export interface HotelInfiniteScrollLoaderProps {
-  /** Called when user scrolls to loader (IntersectionObserver) */
   onLoadMore: () => void;
-  /** Whether a fetch is in progress */
   isLoading: boolean;
-  /** Whether more items are available (hide loader when false) */
   hasMore: boolean;
-  /** Translation for loading state */
   loadingLabel: string;
-  /** Translation for retry button */
   retryLabel: string;
-  /** Error state - show retry instead of loader */
   hasError?: boolean;
-  /** Message shown when error (e.g. "Failed to load. Please try again.") */
   errorMessage?: string;
-  /** Called when user clicks retry */
   onRetry?: () => void;
-  /** Root element for IntersectionObserver (usually the scroll container) */
   rootRef?: React.RefObject<HTMLDivElement | null>;
-  /** Root margin for intersection (e.g. "100px" to trigger earlier) */
   rootMargin?: string;
-  /** Minimum items before showing loader (e.g. 16) */
   minItemsToShow?: number;
-  /** Current number of items displayed */
   itemCount: number;
-  /** Optional class name for the container */
   className?: string;
 }
 
-/**
- * Reusable infinite scroll loader for hotel lists.
- * - Triggers onLoadMore when scrolled into view (IntersectionObserver)
- * - Shows inline loader with spinner + text when loading
- * - Invisible sentinel when idle (hasMore) to enable scroll-triggered fetch
- * - Shows retry UI when hasError
- * - Prevents duplicate fetches while isLoading
- */
 export function HotelInfiniteScrollLoader({
   onLoadMore,
   isLoading,
