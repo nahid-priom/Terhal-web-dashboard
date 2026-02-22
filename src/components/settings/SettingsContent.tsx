@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { FlightProvider, HotelProvider } from '@/apis/settings';
 import { Button } from '@/components/common/button';
+import { Checkbox } from '@/components/common/checkbox';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import {
     usePaymentFees,
@@ -48,6 +49,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const [feeType, setFeeType] =
         useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
+    const [isActive, setIsActive] = useState<boolean>(true);
+
+    const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
 
     /* =======================
        EFFECTS
@@ -58,6 +62,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
         setFeeType(paymentFees.feeType);
         setFeeValue(Number(paymentFees.feeValue));
+        setIsActive(paymentFees.isActive ?? true);
     }, [paymentFees]);
 
     useEffect(() => {
@@ -89,10 +94,11 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         []
     );
 
-    const paymentMethodOptions = [
+    const paymentMethodOptions: { value: PaymentMethod; label: string }[] = [
         { value: 'cc', label: 'Credit Card' },
-        // { value: 'knet', label: 'KNET' },
+        { value: 'knet', label: 'KNET' },
         { value: 'applepay', label: 'Apple Pay' },
+        { value: 'applepay-knet', label: 'Apple Pay KNET' },
     ];
 
     /* =======================
@@ -120,6 +126,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 updatePaymentFees.mutateAsync({
                     feeType,
                     feeValue,
+                    isActive, // always in payload; from checkbox state
                 })
             );
 
@@ -191,10 +198,27 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         disabled={updateSettings.isPending || isPaymentFeesLoading}
                         className="mt-2 w-full rounded-lg border px-3 py-2 disabled:opacity-45"
                         value={feeValue}
-                        onChange={(e) =>
-                            setFeeValue(Number(e.target.value))
-                        }
+                        onChange={(e) => setFeeValue(Number(e.target.value) || 0)}
                     />
+                    {/* App fees helper: only for KNET fixed with value 0 */}
+                    {feeType === 'fixed' && isKnetLike && feeValue === 0 && (
+                        <p className="mt-1 text-xs text-gray-500">App fees: 0.001</p>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <Checkbox
+                        id="payment-fee-active"
+                        checked={isActive}
+                        onCheckedChange={(checked) => setIsActive(checked === true)}
+                        disabled={updateSettings.isPending || isPaymentFeesLoading}
+                    />
+                    <label
+                        htmlFor="payment-fee-active"
+                        className="text-sm font-medium text-gray-700 cursor-pointer select-none"
+                    >
+                        {isActive ? t('common.buttons.active') : t('common.buttons.deactive')}
+                    </label>
                 </div>
             </div>
         </div>

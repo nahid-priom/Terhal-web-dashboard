@@ -700,16 +700,25 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               class: segment.class || '',
             })),
           })) || [],
-        hotel: {
-          data:
-            offer?.servicesIncluded?.hotel?.data?.id ||
-            (typeof offer?.servicesIncluded?.hotel?.data === 'string'
-              ? offer.servicesIncluded.hotel.data
-              : undefined),
-          room: (offer?.servicesIncluded?.hotel?.room?.length || 0) > 0 ? offer?.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
-          availableRoomTypes: offer?.servicesIncluded.hotel?.availableRoomTypes || [],
-          roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
-        },
+        hotel: (() => {
+          const rawRooms =
+            (offer?.servicesIncluded?.hotel?.room?.length ?? 0) > 0
+              ? offer.servicesIncluded.hotel.room
+              : offer?.servicesIncluded?.hotel?.rooms ?? [];
+          const room = Array.isArray(rawRooms)
+            ? rawRooms.map((r: any) => ({ ...r, id: r.id ?? r.roomId, roomId: r.roomId ?? r.id }))
+            : [];
+          return {
+            data:
+              offer?.servicesIncluded?.hotel?.data?.id ||
+              (typeof offer?.servicesIncluded?.hotel?.data === 'string'
+                ? offer.servicesIncluded.hotel.data
+                : undefined),
+            room,
+            availableRoomTypes: offer?.servicesIncluded.hotel?.availableRoomTypes || [],
+            roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
+          };
+        })(),
       },
     }, { keepDefaultValues: false, });
 
@@ -754,11 +763,22 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (blockOfferHydrationRef.current) return;
       const currentFlights = offer?.servicesIncluded?.flights || [];
 
-      //  Set selected hotel (if exists)
+      //  Set selected hotel (if exists) – normalize rooms for persistence (id/roomId for matching)
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
+        const rawRooms =
+          (offer.servicesIncluded.hotel.room?.length ?? 0) > 0
+            ? offer.servicesIncluded.hotel.room
+            : offer.servicesIncluded.hotel.rooms ?? [];
+        const normalizedRooms = Array.isArray(rawRooms)
+          ? rawRooms.map((r: any) => ({
+            ...r,
+            id: r.id ?? r.roomId,
+            roomId: r.roomId ?? r.id,
+          }))
+          : [];
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          rooms: offer.servicesIncluded.hotel.room?.length ? offer.servicesIncluded.hotel.room : offer.servicesIncluded.hotel.rooms,
+          rooms: normalizedRooms,
         });
       }
       //  Set selected flights (departure & return)
@@ -1337,8 +1357,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
 
     if (offerType === "fullPackage" || offerType === "hotelOnly") {
-      data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room;
       const selectedRooms = selectedHotel?.rooms || selectedHotel?.room || [];
+      const roomsForPayload = selectedRooms.map((r: any) => ({
+        ...r,
+        id: r.id ?? r.roomId,
+        roomId: r.roomId ?? r.id,
+      }));
       if (selectedRooms.length > 0) {
         const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
         const roomAvailability = (selectedRooms as any[]).reduce((acc: Record<string, number>, room: any) => {
@@ -1347,6 +1371,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         }, {});
         updatedServicesIncluded.hotel = {
           ...updatedServicesIncluded.hotel,
+          room: roomsForPayload,
           availableRoomTypes,
           roomAvailability,
         };

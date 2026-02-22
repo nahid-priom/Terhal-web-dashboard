@@ -620,6 +620,8 @@
           "show_hotels": "Show Hotels",
           "search_hotels": "Search hotels...",
           "load_more": "Load More",
+          "loading_new_hotels": "Loading new hotels…",
+          "load_more_error": "Failed to load hotels. Please try again.",
           "no_hotels_found": "No hotels found",
           "search_or_click_show_hotels": "Search or click 'Show Hotels' to view available options",
           "search_hotels_button": "Search Hotels",
