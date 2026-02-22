@@ -499,9 +499,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       // Drawer "To" label (same as shown in HotelDrawer header)
       const drawerToLabel = [cityName, countryName].filter(Boolean).join(' ').trim() || '';
       const destinationPrimary = getDestinationPrimary(drawerToLabel);
-      const trimmedSearch = searchQuery?.trim() ?? '';
-      const finalSearchQuery = trimmedSearch ? `${trimmedSearch} - ${destinationPrimary}` : destinationPrimary;
+      const trimmed = searchQuery?.trim() ?? '';
+      const city = destinationPrimary?.trim() || '';
 
+      let finalSearchQuery = '';
+      if (trimmed && city) {
+        finalSearchQuery = `${trimmed} ${city}`;
+      } else if (city) {
+        finalSearchQuery = city;
+      } else {
+        finalSearchQuery = trimmed;
+      }
 
       // -----------------------------
       // Rating mapping

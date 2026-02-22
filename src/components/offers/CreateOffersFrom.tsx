@@ -625,7 +625,16 @@ export default function CreateOfferForm(props: any) {
     }
     const destinationPrimary = getDestinationPrimary(drawerToLabel);
     const trimmed = searchQuery?.trim() ?? '';
-    const finalSearchQuery = trimmed ? `${trimmed} - ${destinationPrimary}` : destinationPrimary;
+    const city = destinationPrimary?.trim() || '';
+
+    let finalSearchQuery = '';
+    if (trimmed && city) {
+      finalSearchQuery = `${trimmed} ${city}`;
+    } else if (city) {
+      finalSearchQuery = city;
+    } else {
+      finalSearchQuery = trimmed;
+    }
 
     const ratings: Record<number, string> = {
       1: 'ONE',
