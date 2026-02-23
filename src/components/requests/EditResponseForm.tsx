@@ -802,7 +802,7 @@ export default function EditResponseForm({
           (request?.travelers?.children || 0) +
           (request?.travelers?.infant || 0),
       };
-      await updateOffer({ id: offer?.id, data: payload });
+      await updateOffer({ id: offer?.id ?? responseId, data: payload });
 
       router.push(`/${locale}/panel/requests/${requestId}`);
     } catch (error) {

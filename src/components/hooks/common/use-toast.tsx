@@ -113,10 +113,10 @@ function dispatch(action: Action) {
   listeners.forEach((listener) => listener(memoryState));
 }
 
-type Toast = Omit<ToasterToast, 'id'>;
+type Toast = Omit<ToasterToast, 'id'> & { id?: string };
 
-function toast({ variant = 'default', ...props }: Toast) {
-  const id = genId();
+function toast({ id: customId, variant = 'default', ...props }: Toast) {
+  const id = customId ?? genId();
 
   const update = (props: ToasterToast) =>
     dispatch({
