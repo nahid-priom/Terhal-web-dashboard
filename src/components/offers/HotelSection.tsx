@@ -36,6 +36,8 @@ interface HotelSectionProps {
     toCity?: string;
     /** Hotel city label for drawer header (e.g. "Cairo, Egypt"). */
     hotelCity?: string;
+    /** Hotel city id (SSOT) — when this changes, section resets and clears selection. */
+    hotelCityId?: string;
 }
 
 export default function HotelSection({
@@ -54,6 +56,7 @@ export default function HotelSection({
     fromCity,
     toCity,
     hotelCity,
+    hotelCityId,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -166,9 +169,9 @@ export default function HotelSection({
 
     const prevResetKeyRef = useRef<string>('');
 
-    /** Reset when city/date changes */
+    /** Reset when city/date or hotel city changes — do not render stale hotels */
     useEffect(() => {
-        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${startKey}|${endKey}`;
+        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${hotelCityId ?? ''}|${startKey}|${endKey}`;
 
         if (prevResetKeyRef.current === nextKey) return;
         prevResetKeyRef.current = nextKey;
@@ -178,9 +181,9 @@ export default function HotelSection({
         currentPage.current = 1;
         lastSearchParamsRef.current = null;
 
-        // clear selection ONLY because location/dates changed
+        // clear selection when location/dates or hotel city changed
         onHotelSelect(null);
-    }, [fromCity, toCity, startKey, endKey, onHotelSelect]);
+    }, [fromCity, toCity, hotelCityId, startKey, endKey, onHotelSelect]);
 
 
     /** Track edit mode */
@@ -234,14 +237,16 @@ export default function HotelSection({
     const checkInDateStr = startDate ? toCanonicalDateString(startDate) : '';
     const checkOutDateStr = endDate ? toCanonicalDateString(endDate) : '';
 
-    /** Initialize hotels when prop changes */
+    /** Initialize hotels when prop changes — only when we have no accumulated list (avoid restoring stale list after city change) */
     useEffect(() => {
-        if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
-            const updatedList = moveSelectedHotelToTop(hotels, selectedHotel);
-
-            accumulatedHotels.current = updatedList;
-            setLocalHotels(updatedList);
+        if (accumulatedHotels.current.length > 0) return;
+        if (!hotels?.length) {
+            setLocalHotels([]);
+            return;
         }
+        const updatedList = moveSelectedHotelToTop(hotels, selectedHotel);
+        accumulatedHotels.current = updatedList;
+        setLocalHotels(updatedList);
     }, [hotels, selectedHotel]);
 
     useEffect(() => {

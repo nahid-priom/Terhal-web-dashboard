@@ -219,20 +219,20 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setHasSearched(true);
     };
 
-    // Store previous values to detect real changes
+    // Store previous values to detect real changes (including hotel city — SSOT, no cross-city leak)
     const prevFromCityValueRef = useRef(fromCity);
     const prevToCityValueRef = useRef(toCity);
     const prevStartDateValueRef = useRef(startDate);
     const prevEndDateValueRef = useRef(endDate);
+    const prevHotelCityValueRef = useRef(hotelCityProp);
 
-    // Update the useEffect to only reset on actual changes
+    // Update the useEffect to only reset on actual changes (destination, dates, or hotel city)
     useEffect(() => {
         if (isOpen && prevIsOpenRef.current) {
-            // Only reset if there are actual changes to destination or dates
             const fromCityChanged = fromCity !== prevFromCityValueRef.current;
             const toCityChanged = toCity !== prevToCityValueRef.current;
+            const hotelCityChanged = hotelCityProp !== prevHotelCityValueRef.current;
 
-            // Convert dates to timestamps for comparison to handle different date objects with same value
             const startDateChanged =
                 startDate &&
                 prevStartDateValueRef.current &&
@@ -242,9 +242,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 prevEndDateValueRef.current &&
                 new Date(endDate).getTime() !== new Date(prevEndDateValueRef.current).getTime();
 
-            if (fromCityChanged || toCityChanged || startDateChanged || endDateChanged) {
-                // Reset ALL state when destination or dates change
-
+            if (fromCityChanged || toCityChanged || hotelCityChanged || startDateChanged || endDateChanged) {
                 setPage(1);
                 setHighestLoadedPage(1);
                 setAllHotels([]);
@@ -254,7 +252,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 setExpandedFacilities({});
                 setLoadMoreError(false);
 
-                // Reset all refs
                 currentSearchQueryRef.current = '';
                 isBackNavigationRef.current = false;
                 hasInitialDataRef.current = false;
@@ -262,13 +259,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 lastPageBeforeRoomListRef.current = 1;
             }
 
-            // Update refs with current values
             prevFromCityValueRef.current = fromCity;
             prevToCityValueRef.current = toCity;
             prevStartDateValueRef.current = startDate;
             prevEndDateValueRef.current = endDate;
+            prevHotelCityValueRef.current = hotelCityProp;
         }
-    }, [isOpen, fromCity, toCity, startDate, endDate]);
+    }, [isOpen, fromCity, toCity, hotelCityProp, startDate, endDate]);
 
     // Reset state ONLY when drawer closes completely and opens again
     // This ensures we keep state during back navigation from room selection
@@ -313,15 +310,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
 
-    // Update allHotels when new hotels are received after search or load more
+    // Update allHotels when new hotels are received — never show previous city's data when loading
     useEffect(() => {
         if (hotels?.length === 0) {
             setAllHotels([]);
             setHighestLoadedPage(1);
+            hasInitialDataRef.current = false;
             return;
         }
 
-        // Skip updating hotel list when coming back from room selection
         if (isBackNavigationRef.current && hasInitialDataRef.current && allHotels.length > 0) {
             return;
         }
@@ -860,8 +857,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
 
-                            {/* Hotels List — show skeleton when hotel data is loading (e.g. after Add hotel / Show hotels) */}
-                            {isLoading && filteredHotels?.length === 0 ? (
+                            {/* Hotels List — show skeleton when loading; never render previous city's data while fetching */}
+                            {(isLoading && filteredHotels?.length === 0) ? (
                                 <div className="flex h-[55vh] 2xl:h-[75vh] w-full flex-col overflow-hidden">
                                     <div className="space-y-3 overflow-y-auto pr-1 w-full">
                                         {Array.from({ length: 8 }).map((_, i) => (
