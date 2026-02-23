@@ -110,6 +110,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   // Destination hydration from offer should happen only once (initial mount)
   const didHydrateToFromOfferRef = useRef(false);
   const prevToCodeRef = useRef<string>('');
+  const formInitializedRef = useRef(false);
 
   const didSearchRef = useRef({
     from: false,
@@ -338,21 +339,10 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     return undefined;
   }, []);
 
-  /** When user changes hotel city: reset selected hotel if it belongs to another city; show conflict toast once. */
   const handleHotelCityChange = useCallback(
     (newCityId: string) => {
       const prevHotelCity = form.getValues('hotelCity') as string | undefined;
-      const hotelData = form.getValues('servicesIncluded.hotel.data');
-      const hasHotel = !!hotelData || !!selectedHotel;
-      const hotelCityId = getSelectedHotelCityId(selectedHotel);
-      const shouldReset =
-        hasHotel &&
-        newCityId &&
-        prevHotelCity !== newCityId &&
-        hotelCityId != null &&
-        String(hotelCityId) !== String(newCityId);
-
-      if (shouldReset) {
+      if (newCityId && prevHotelCity !== newCityId) {
         setSelectedHotel(null);
         setSearchedHotels([]);
         form.setValue('servicesIncluded.hotel', {
@@ -364,11 +354,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         toast({
           id: 'hotel-city-change',
           variant: 'error',
+          duration: 2000,
           description: t('validationMessages.hotelCityChangedSelectHotel') ?? 'Hotel city changed. Please select a hotel in the selected city.',
         });
       }
     },
-    [form, selectedHotel, getSelectedHotelCityId, dismiss, toast, t]
+    [form, dismiss, toast, t]
   );
 
   const canShowFlights =
@@ -797,10 +788,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     } catch { }
 
   }
-  // Reset form and state from offer details
-  useEffect(() => {
 
-    resetOfferDetails()
+  useEffect(() => {
+    if (!offer) return;
+    if (formInitializedRef.current) return;
+    resetOfferDetails();
+    formInitializedRef.current = true;
   }, [offer]);
 
   // Merge new upload IDs into form only (form is source of truth; never re-inject offer.images so deletes stick)
@@ -821,23 +814,28 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (blockOfferHydrationRef.current) return;
       const currentFlights = offer?.servicesIncluded?.flights || [];
 
-      //  Set selected hotel (if exists) – normalize rooms for persistence (id/roomId for matching)
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
-        const rawRooms =
-          (offer.servicesIncluded.hotel.room?.length ?? 0) > 0
-            ? offer.servicesIncluded.hotel.room
-            : offer.servicesIncluded.hotel.rooms ?? [];
-        const normalizedRooms = Array.isArray(rawRooms)
-          ? rawRooms.map((r: any) => ({
-            ...r,
-            id: r.id ?? r.roomId,
-            roomId: r.roomId ?? r.id,
-          }))
-          : [];
-        setSelectedHotel({
-          ...offer.servicesIncluded.hotel.data,
-          rooms: normalizedRooms,
-        });
+        const offerHotelCityId =
+          (typeof offer?.hotelCity === 'object' && offer?.hotelCity ? (offer.hotelCity as { id?: string }).id : undefined) ??
+          (typeof offer?.hotelCity === 'string' ? offer.hotelCity : undefined);
+        const formHotelCityId = form.getValues('hotelCity') as string | undefined;
+        if (offerHotelCityId && formHotelCityId && String(offerHotelCityId) === String(formHotelCityId)) {
+          const rawRooms =
+            (offer.servicesIncluded.hotel.room?.length ?? 0) > 0
+              ? offer.servicesIncluded.hotel.room
+              : offer.servicesIncluded.hotel.rooms ?? [];
+          const normalizedRooms = Array.isArray(rawRooms)
+            ? rawRooms.map((r: any) => ({
+              ...r,
+              id: r.id ?? r.roomId,
+              roomId: r.roomId ?? r.id,
+            }))
+            : [];
+          setSelectedHotel({
+            ...offer.servicesIncluded.hotel.data,
+            rooms: normalizedRooms,
+          });
+        }
       }
       //  Set selected flights (departure & return)
       if (offer?.servicesIncluded?.flights && !selectedDepartureFlight) {
@@ -1539,7 +1537,16 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   }, [isReturnModalOpen]);
 
   if (!offer) {
-    return <div>Loading...</div>;
+    return (
+      <div className="rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD] px-6 pb-6 pt-8 flex items-center justify-center min-h-[320px]">
+        <div className="animate-pulse flex flex-col gap-4 w-full max-w-md">
+          <div className="h-8 bg-gray-200 rounded w-1/3" />
+          <div className="h-12 bg-gray-200 rounded w-full" />
+          <div className="h-12 bg-gray-200 rounded w-full" />
+          <div className="h-12 bg-gray-200 rounded w-2/3" />
+        </div>
+      </div>
+    );
   }
   const personsCountOptions = [
     { value: 1, label: 'Single' },
@@ -2052,6 +2059,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                       ? [offer.hotelCity.label, offer.hotelCity.country?.label].filter(Boolean).join(', ').trim()
                       : undefined)
                   }
+                  hotelCityId={hotelCityIdEdit || undefined}
                 />
               </div>
             </div>

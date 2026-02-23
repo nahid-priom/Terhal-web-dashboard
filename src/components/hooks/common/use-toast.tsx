@@ -13,6 +13,7 @@ type ToasterToast = ToastProps & {
   description?: React.ReactNode;
   action?: ToastActionElement;
   variant?: 'default' | 'success' | 'error';
+  duration?: number;
 };
 
 interface ActionTypes {
@@ -113,10 +114,11 @@ function dispatch(action: Action) {
   listeners.forEach((listener) => listener(memoryState));
 }
 
-type Toast = Omit<ToasterToast, 'id'> & { id?: string };
+type Toast = Omit<ToasterToast, 'id'> & { id?: string; duration?: number };
 
-function toast({ id: customId, variant = 'default', ...props }: Toast) {
+function toast({ id: customId, variant = 'default', duration, ...props }: Toast) {
   const id = customId ?? genId();
+  const dismissMs = duration ?? TOAST_DISMISS_DELAY;
 
   const update = (props: ToasterToast) =>
     dispatch({
@@ -139,10 +141,9 @@ function toast({ id: customId, variant = 'default', ...props }: Toast) {
     },
   });
 
-  // Auto dismiss after 3 seconds
   setTimeout(() => {
     dismiss();
-  }, TOAST_DISMISS_DELAY);
+  }, dismissMs);
 
   return {
     id,
