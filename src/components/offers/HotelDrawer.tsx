@@ -43,6 +43,8 @@ interface HotelDrawerProps {
     checkOutDateStr?: string;
     fromCity?: string;
     toCity?: string;
+    /** Hotel city (e.g. "Cairo, Egypt") — shown at top when provided; list shows each hotel's city. */
+    hotelCity?: string;
     initialShowHotelsMode?: boolean;
     dontAutoSearch?: boolean;
 }
@@ -64,6 +66,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     checkOutDateStr,
     fromCity,
     toCity,
+    hotelCity: hotelCityProp,
     // initialShowHotelsMode,
     dontAutoSearch,
 }) => {
@@ -636,22 +639,23 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             </button>
                         </div>
 
-                        {/* Trip info summary */}
+                        {/* Trip info summary: left = To; right = Hotel city + Name (flex justify-between) */}
                         <div className="mb-4 rounded-lg bg-gray-50 p-4">
-                            {/* Console log moved outside of JSX */}
-                            <div className="mb-2 flex justify-between">
-                                {fromCity && (
-                                    <div>
-                                        <div className="text-lg">{t('components.table.fields.from')}</div>
-                                        <div className="font-normal capitalize text-md text-primary-400">{fromCity}</div>
-                                    </div>
-                                )}
+                            <div className="mb-4 flex justify-between gap-4">
                                 {toCity && (
                                     <div>
-                                        <div className="text-lg">{t('components.table.fields.to')}</div>
+                                        <div className="text-lg text-black">{t('components.table.fields.to')}</div>
                                         <div className="font-normal capitalize text-md text-primary-400">{toCity}</div>
                                     </div>
                                 )}
+                                <div className="flex flex-col items-end gap-2 text-right">
+                                    {hotelCityProp && (
+                                        <div>
+                                            <div className="text-lg text-black">{t('components.table.fields.hotelCity') || 'Hotel city'}</div>
+                                            <div className="font-normal capitalize text-md text-primary-400">{hotelCityProp}</div>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                             <div className="flex justify-between">
                                 <div>
@@ -841,15 +845,14 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
 
-                            {/* Initial Show Hotels button */}
-                            {!showSearchInput && !showRatingInput && !filteredHotels?.length && (
+                            {/* Initial Show Hotels button — hide when loading so skeleton is visible */}
+                            {!showSearchInput && !showRatingInput && !filteredHotels?.length && !isLoading && (
                                 <div className="mb-4">
                                     <Button
                                         type="button"
                                         variant="outline"
                                         size="sm"
                                         onClick={handleShowHotels}
-                                        disabled={isLoading}
                                         className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
                                     >
                                         {t('components.table.fields.show_hotels')}
@@ -857,11 +860,11 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
 
-                            {/* Hotels List */}
+                            {/* Hotels List — show skeleton when hotel data is loading (e.g. after Add hotel / Show hotels) */}
                             {isLoading && filteredHotels?.length === 0 ? (
-                                <div className="flex h-[55vh] 2xl:h-[75vh] items-center justify-center">
-                                    <div className="rounded-lg border p-3 space-y-3 h-full overflow-scroll w-full">
-                                        {Array.from({ length: 7 }).map((_, i) => (
+                                <div className="flex h-[55vh] 2xl:h-[75vh] w-full flex-col overflow-hidden">
+                                    <div className="space-y-3 overflow-y-auto pr-1 w-full">
+                                        {Array.from({ length: 8 }).map((_, i) => (
                                             <HotelCardSkeleton key={i} />
                                         ))}
                                     </div>

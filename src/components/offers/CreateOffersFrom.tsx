@@ -1625,6 +1625,7 @@ export default function CreateOfferForm(props: any) {
                       endDate={form.watch('endDate')}
                       fromCity={fromCityLabel}
                       toCity={isUmrahSelected ? 'Makkah Saudi Arabia' : toCityLabel}
+                      hotelCity={hotelCityLabel || undefined}
                     />
                   </div>
                 </div>

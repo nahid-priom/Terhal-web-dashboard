@@ -504,7 +504,13 @@ export default function OfferDetails({
                 <div className="w-full lg:w-1/4">
                   <OfferInfoCard
                     title={t("components.table.fields.hotelCity") || "Hotel city"}
-                    message={offer?.hotelCityLabel ?? "—"}
+                    message={
+                      offer?.hotelCityLabel ??
+                      (typeof offer?.hotelCity === "object" && offer?.hotelCity
+                        ? [offer.hotelCity.label, offer.hotelCity.country?.label].filter(Boolean).join(", ").trim()
+                        : null) ??
+                      "—"
+                    }
                   />
                 </div>
               )}

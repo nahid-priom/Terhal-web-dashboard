@@ -686,7 +686,11 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       to: offer?.to?.id ?? '',
       fromCode: offer?.from?.code,
       toCode: offer?.to?.code ?? '',
-      hotelCity: typeof offer?.hotelCity === 'object' && offer?.hotelCity ? (offer.hotelCity as { id?: string }).id : (offer?.hotelCity ?? undefined),
+      hotelCity: (typeof offer?.hotelCity === 'object' && offer?.hotelCity
+        ? (offer.hotelCity as { id: string }).id
+        : typeof offer?.hotelCity === 'string'
+          ? offer.hotelCity
+          : undefined) as string | undefined,
       images: offer?.images || [],
       videos: offer?.videos || [],
       roundTrip:
@@ -1446,19 +1450,33 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       ? data.category.map((c: any) => (typeof c === 'object' && c !== null ? String(c.id ?? '') : String(c))).filter(Boolean)
       : [];
 
-    // fromLabel/toLabel/fromCityCode/toCityCode like Create (backend expects these)
-    const fromLabel = fromCityLabel || (data.fromCode ?? '');
-    const toLabel = toCityLabel || (data.toCode ?? '');
+    // v2 PUT expects MongoDB id strings for from, to, hotelCity, and servicesIncluded.hotel.data
+    const fromId = (typeof data.from === "string" ? data.from : undefined) ?? (offer?.from as { id?: string } | undefined)?.id ?? "";
+    const toIdPayload = (typeof data.to === "string" ? data.to : undefined) ?? (offer?.to as { id?: string } | undefined)?.id ?? "";
+    const hotelCityIdPayload =
+      (typeof data.hotelCity === "string" ? data.hotelCity : undefined) ??
+      (typeof offer?.hotelCity === "object" && offer?.hotelCity ? offer.hotelCity.id : undefined) ??
+      "";
+    const hotelDataId =
+      typeof updatedServicesIncluded.hotel?.data === "string"
+        ? updatedServicesIncluded.hotel.data
+        : (updatedServicesIncluded.hotel?.data as { id?: string } | undefined)?.id ?? "";
+    const servicesIncludedForV2 = {
+      ...updatedServicesIncluded,
+      hotel: updatedServicesIncluded.hotel
+        ? { ...updatedServicesIncluded.hotel, data: hotelDataId }
+        : undefined,
+    };
+    if (servicesIncludedForV2.hotel && !hotelDataId) delete (servicesIncludedForV2 as any).hotel;
 
-    // Payload 100% Create-compatible: only these fields, no extra frontend-only fields, no filePath
     const payload: Record<string, unknown> = {
       name: data.name,
-      nameAr: data.nameAr ?? '',
+      nameAr: data.nameAr ?? "",
       price: data.price,
       quantity: Number(data.quantity),
       personsCount: Number(data?.personsCount) || 0,
-      notes: data?.notes ?? data?.note ?? '',
-      notesAr: data?.notesAr ?? '',
+      notes: data?.notes ?? data?.note ?? "",
+      notesAr: data?.notesAr ?? "",
       startDate: dateFormatter(data.startDate instanceof Date ? data.startDate : new Date(data.startDate)),
       endDate: data.endDate ? dateFormatter(data.endDate instanceof Date ? data.endDate : new Date(data.endDate)) : null,
       expiredDate: data.expiredDate
@@ -1467,19 +1485,18 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       offerType: data.offerType,
       roundTrip: Boolean(data.roundTrip),
       category: categoryIds,
-      fromLabel,
-      toLabel,
-      fromCityCode: data.fromCode ?? '',
-      toCityCode: data.toCode ?? '',
+      from: fromId || undefined,
+      to: toIdPayload || undefined,
+      ...((data.offerType === "hotelOnly" || data.offerType === "fullPackage") && hotelCityIdPayload && { hotelCity: hotelCityIdPayload }),
       images: imageIds,
       videos: videoIds,
-      servicesIncluded: updatedServicesIncluded,
-      agency: data.agency,
+      servicesIncluded: servicesIncludedForV2,
+      agency: data.agency ? String(data.agency) : undefined,
       isRefundable: Boolean(data.isRefundable),
     };
 
     try {
-      await updateOffer({ id: offer?.id, data: payload });
+      await updateOffer({ id: offer?.id ?? offerId, data: payload });
       sessionStorage.removeItem('from_city');
       sessionStorage.removeItem('to_city');
       router.push(`/${locale}/panel/offers/${offerId}`);
@@ -1888,7 +1905,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                     loading={isHotelCityLoading}
                     label={t('components.table.fields.hotelCity') || 'Hotel city'}
                     onCityChange={handleHotelCityChange}
-                    selectedCityLabel={hotelCityLabelEdit || offer?.hotelCityLabel || undefined}
+                    selectedCityLabel={
+                      hotelCityLabelEdit ||
+                      offer?.hotelCityLabel ||
+                      (typeof offer?.hotelCity === "object" && offer?.hotelCity
+                        ? [offer.hotelCity.label, offer.hotelCity.country?.label].filter(Boolean).join(", ").trim()
+                        : undefined)
+                    }
                   />
                 </div>
               )}
@@ -2021,6 +2044,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   toCity={
                     (toCityLabel || (cities?.to?.find(c => c.code === toCode)?.label ??
                       offer?.to?.label)) || ''
+                  }
+                  hotelCity={
+                    hotelCityLabelEdit ||
+                    offer?.hotelCityLabel ||
+                    (typeof offer?.hotelCity === 'object' && offer?.hotelCity
+                      ? [offer.hotelCity.label, offer.hotelCity.country?.label].filter(Boolean).join(', ').trim()
+                      : undefined)
                   }
                 />
               </div>
