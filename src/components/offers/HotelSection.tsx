@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/common/button';
+import { toCanonicalDateString } from '@/utils/date';
 import { Buliding, Plus } from '@/components/icons';
 import HotelCard from '@/components/unauth/common/HotelCard';
 import { IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
@@ -226,6 +227,10 @@ export default function HotelSection({
     const start_date = startDate ? new Date(startDate).getTime() : null;
     const end_date = endDate ? new Date(endDate).getTime() : null;
 
+    // SSOT: canonical YYYY-MM-DD for both Hotel Drawer and Hotel Room Drawer
+    const checkInDateStr = startDate ? toCanonicalDateString(startDate) : '';
+    const checkOutDateStr = endDate ? toCanonicalDateString(endDate) : '';
+
     /** Initialize hotels when prop changes */
     useEffect(() => {
         if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
@@ -313,6 +318,8 @@ export default function HotelSection({
                     endDate={
                         endDate instanceof Date ? endDate : endDate ? new Date(endDate) : undefined
                     }
+                    checkInDateStr={checkInDateStr}
+                    checkOutDateStr={checkOutDateStr}
                     fromCity={fromCity}
                     toCity={toCity}
                     hotelSelected={selectedHotel}
@@ -329,8 +336,8 @@ export default function HotelSection({
                     title={`${t('components.table.fields.selectRoom')}`}
                     hotelId={selectedHotel.id}
                     hotelName={selectedHotel.name}
-                    startDate={startDate}
-                    endDate={endDate}
+                    checkInDateStr={checkInDateStr}
+                    checkOutDateStr={checkOutDateStr}
                     onRoomSelect={handleRoomSelect}
                     locale={locale}
                     initialSelectedRooms={selectedRooms}

@@ -3,7 +3,6 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/common/button';
 import { useHotelRooms, IHotelRoom } from '@/components/hooks/hotels/useHotelRooms';
-import { formatDateToLocalISOString } from '@/utils/dateUtils';
 import { Check, Edit } from 'lucide-react';
 import { CloseCircle } from '../icons';
 import { extractNumber } from '@/utils/Helpers';
@@ -15,8 +14,9 @@ interface HotelRoomDrawerProps {
     title?: string;
     hotelId: string;
     hotelName: string;
-    startDate?: Date;
-    endDate?: Date;
+    /** Canonical YYYY-MM-DD from parent (SSOT) – no local recalculation */
+    checkInDateStr: string;
+    checkOutDateStr: string;
     onRoomSelect: (room: IHotelRoom[]) => void;
     locale: string;
     initialSelectedRooms: IHotelRoom[];
@@ -32,8 +32,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     title,
     hotelId,
     hotelName,
-    startDate,
-    endDate,
+    checkInDateStr,
+    checkOutDateStr,
     onRoomSelect,
     initialSelectedRooms,
     onHotelSelect,
@@ -42,15 +42,12 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
     const t = useTranslations('translations');
     const [isEditing, setIsEditing] = useState<any>(null);
-
-    const checkInDate = startDate ? formatDateToLocalISOString(new Date(startDate)) : '';
-    const checkOutDate = endDate ? formatDateToLocalISOString(new Date(endDate)) : '';
     const [isEditingSize, setIsEditingSize] = useState<string | null>(null);
 
     const { data: roomsData, isLoading, error, refetch: refetchRooms } = useHotelRooms(
         hotelId,
-        checkInDate,
-        checkOutDate,
+        checkInDateStr,
+        checkOutDateStr,
         isOpen
     );
 
@@ -179,11 +176,11 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                             <div className="flex justify-between">
                                 <div>
                                     <div className="text-base font-medium">{t('components.table.fields.start_date')}</div>
-                                    <div className="font-medium text-sm text-gray-400">{checkInDate}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkInDateStr || '—'}</div>
                                 </div>
                                 <div>
                                     <div className="text-base font-medium">{t('components.table.fields.end_date')}</div>
-                                    <div className="font-medium text-sm text-gray-400">{checkOutDate}</div>
+                                    <div className="font-medium text-sm text-gray-400">{checkOutDateStr || '—'}</div>
                                 </div>
                             </div>
                         </div>

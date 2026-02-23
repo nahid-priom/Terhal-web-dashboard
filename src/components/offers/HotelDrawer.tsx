@@ -36,6 +36,9 @@ interface HotelDrawerProps {
     onHotelSelect: (hotel: any) => void;
     startDate?: Date;
     endDate?: Date;
+    /** Canonical YYYY-MM-DD from parent (SSOT) */
+    checkInDateStr?: string;
+    checkOutDateStr?: string;
     fromCity?: string;
     toCity?: string;
     initialShowHotelsMode?: boolean;
@@ -55,6 +58,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     hotelSelected,
     startDate,
     endDate,
+    checkInDateStr,
+    checkOutDateStr,
     fromCity,
     toCity,
     // initialShowHotelsMode,
@@ -596,33 +601,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 <div>
                                     <div className="text-lg text-black">{t('components.table.fields.start_date')}</div>
                                     <div className="font-normal text-md text-gray-700">
-                                        {startDate ? (
-                                            startDate instanceof Date && !isNaN(startDate.getTime()) ? (
-                                                new Date(startDate).toISOString().split('T')[0]
-                                            ) : typeof startDate === 'string' ? (
-                                                new Date(startDate).toISOString().split('T')[0]
-                                            ) : (
-                                                'Select date'
-                                            )
-                                        ) : (
-                                            'Select date'
-                                        )}
+                                        {checkInDateStr || 'Select date'}
                                     </div>
                                 </div>
                                 <div>
                                     <div className="text-lg text-black">{t('components.table.fields.end_date')}</div>
                                     <div className="font-normal text-md text-gray-700">
-                                        {endDate ? (
-                                            endDate instanceof Date && !isNaN(endDate.getTime()) ? (
-                                                new Date(endDate).toISOString().split('T')[0]
-                                            ) : typeof endDate === 'string' ? (
-                                                new Date(endDate).toISOString().split('T')[0]
-                                            ) : (
-                                                'Select date'
-                                            )
-                                        ) : (
-                                            'Select date'
-                                        )}
+                                        {checkOutDateStr || 'Select date'}
                                     </div>
                                 </div>
                             </div>
