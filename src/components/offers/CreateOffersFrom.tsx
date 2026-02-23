@@ -77,6 +77,7 @@ export default function CreateOfferForm(props: any) {
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [showLoadMore, setShowLoadMore] = useState(true)
   const categorySectionRef = useRef<HTMLDivElement>(null);
+  const isUserCityChangeRef = useRef(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_IMAGE_SIZE_MB = 10;
@@ -252,12 +253,30 @@ export default function CreateOfferForm(props: any) {
     getCities('both');
   }, []);
 
+  const resetHotelState = useCallback(() => {
+    form.setValue(
+      'servicesIncluded.hotel',
+      { data: undefined, room: undefined, rooms: [], roomAvailability: undefined },
+      { shouldDirty: true, shouldTouch: true }
+    );
+    setSelectedHotel(null);
+    setSearchedHotels([]);
+  }, [form]);
+
+  const getHasHotels = useCallback(
+    () => !!selectedHotel || !!form.getValues('servicesIncluded.hotel')?.data,
+    [selectedHotel, form]
+  );
+
   useOfferFormConditions({
     form,
     setSelectedHotel,
     setSelectedDepartureFlight,
     setSelectedReturnFlight,
-    setSearchedHotels
+    setSearchedHotels,
+    isUserCityChangeRef,
+    getHasHotels,
+    resetHotelState,
   });
 
 
@@ -1287,6 +1306,9 @@ export default function CreateOfferForm(props: any) {
                             loading={citiesLoading?.hotelCity ?? false}
                             label={t('components.table.fields.hotelCity') || 'Hotel city'}
                             onCitySelect={() => form.setValue('hotelCityAuto', false, { shouldDirty: true })}
+                            onCityChange={() => {
+                              isUserCityChangeRef.current = true;
+                            }}
                             selectedCityLabel={hotelCityLabel || undefined}
                           />
                         </div>
