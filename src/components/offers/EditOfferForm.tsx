@@ -110,7 +110,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
   // Destination hydration from offer should happen only once (initial mount)
   const didHydrateToFromOfferRef = useRef(false);
   const prevToCodeRef = useRef<string>('');
-  /** Form defaultValues / reset only once after offer fetch — prevent stale restore on unrelated renders */
   const formInitializedRef = useRef(false);
 
   const didSearchRef = useRef({
@@ -340,7 +339,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     return undefined;
   }, []);
 
-  /** When user changes hotel city: always clear dependent state immediately (SSOT, no stale flash). */
   const handleHotelCityChange = useCallback(
     (newCityId: string) => {
       const prevHotelCity = form.getValues('hotelCity') as string | undefined;
@@ -791,7 +789,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
   }
 
-  // Reset form from offer only once after offer fetch (do not re-run on unrelated renders)
   useEffect(() => {
     if (!offer) return;
     if (formInitializedRef.current) return;
@@ -817,7 +814,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (blockOfferHydrationRef.current) return;
       const currentFlights = offer?.servicesIncluded?.flights || [];
 
-      // Set selected hotel only when offer's hotel city matches current form hotel city (avoid stale restore after city change)
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
         const offerHotelCityId =
           (typeof offer?.hotelCity === 'object' && offer?.hotelCity ? (offer.hotelCity as { id?: string }).id : undefined) ??

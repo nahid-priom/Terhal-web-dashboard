@@ -96,9 +96,6 @@ export const useOfferFormConditions = ({
         ? endDateCurrent.getTime() !== endDatePrevious.getTime()
         : endDateCurrent !== endDatePrevious);
 
-    // =========================
-    // TO changed
-    // =========================
     if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
       if (lastHandledToCodeRef.current !== toCodeCurrent) {
         lastHandledToCodeRef.current = toCodeCurrent;
@@ -160,9 +157,6 @@ export const useOfferFormConditions = ({
       }
     }
 
-    // =========================
-    // FROM changed (flights only/fullPackage)
-    // =========================
     if (
       fromCodePrevious &&
       fromCodePrevious !== fromCodeCurrent &&
@@ -186,9 +180,6 @@ export const useOfferFormConditions = ({
       }
     }
 
-    // =========================
-    // Dates changed
-    // =========================
     const startKey = startDateCurrent ? new Date(startDateCurrent as any).getTime() : '';
     const endKey = endDateCurrent ? new Date(endDateCurrent as any).getTime() : '';
     const datesKey = `${startKey}-${endKey}`;
@@ -259,9 +250,6 @@ export const useOfferFormConditions = ({
       }
     }
 
-    // =========================
-    // Hotel city changed → clear dependent hotel state immediately (SSOT, no stale data)
-    // =========================
     const hotelCityCurrent = (hotelCityWatch as string) || '';
     const hotelCityPrevious = lastHandledHotelCityRef.current;
     if (hotelCityPrevious !== hotelCityCurrent) {

@@ -13,7 +13,6 @@ type ToasterToast = ToastProps & {
   description?: React.ReactNode;
   action?: ToastActionElement;
   variant?: 'default' | 'success' | 'error';
-  /** Duration in ms before auto-dismiss (default: TOAST_DISMISS_DELAY). Use 2000 for conflict toasts. */
   duration?: number;
 };
 
@@ -142,7 +141,6 @@ function toast({ id: customId, variant = 'default', duration, ...props }: Toast)
     },
   });
 
-  // Auto dismiss after duration (default 3s; use 2000 for conflict toasts)
   setTimeout(() => {
     dismiss();
   }, dismissMs);

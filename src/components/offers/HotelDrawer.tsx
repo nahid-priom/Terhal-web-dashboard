@@ -219,14 +219,12 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setHasSearched(true);
     };
 
-    // Store previous values to detect real changes (including hotel city — SSOT, no cross-city leak)
     const prevFromCityValueRef = useRef(fromCity);
     const prevToCityValueRef = useRef(toCity);
     const prevStartDateValueRef = useRef(startDate);
     const prevEndDateValueRef = useRef(endDate);
     const prevHotelCityValueRef = useRef(hotelCityProp);
 
-    // Update the useEffect to only reset on actual changes (destination, dates, or hotel city)
     useEffect(() => {
         if (isOpen && prevIsOpenRef.current) {
             const fromCityChanged = fromCity !== prevFromCityValueRef.current;
@@ -310,7 +308,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         prevIsOpenRef.current = isOpen;
     }, [isOpen]);
 
-    // Update allHotels when new hotels are received — never show previous city's data when loading
     useEffect(() => {
         if (hotels?.length === 0) {
             setAllHotels([]);
@@ -857,7 +854,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             )}
 
-                            {/* Hotels List — show skeleton when loading; never render previous city's data while fetching */}
                             {(isLoading && filteredHotels?.length === 0) ? (
                                 <div className="flex h-[55vh] 2xl:h-[75vh] w-full flex-col overflow-hidden">
                                     <div className="space-y-3 overflow-y-auto pr-1 w-full">
