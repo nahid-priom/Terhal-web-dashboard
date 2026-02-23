@@ -20,6 +20,7 @@ import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchB
 import { useCreateOffer, useTrackCreateOfferClick } from '@/components/hooks/offers/useCreateOffer';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import DestinationSelect from '@/components/offers/DestinationSelect';
+import HotelCitySelect from '@/components/offers/HotelCitySelect';
 import HotelSection from '@/components/offers/HotelSection';
 import { PackageOptions } from '@/types/packageOptionsEnum';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
@@ -51,7 +52,7 @@ export default function CreateOfferForm(props: any) {
   const { loading: uploadLoading, uploadMany, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
   const { getCategories, categories } = useCategories();
-  const { cities, getCities } = useCities();
+  const { cities, getCities, loading: citiesLoading } = useCities();
   const { loading: flightLoading, flights: amadeusFlights, getFlights } = useFlights();
   const { loading: returnFlightLoading, returnFlights: amadeusReturnFlights, getReturnFlights } = useFlights();
   const [selectedDepartureFlight, setSelectedDepartureFlight] = useState<any>(null);
@@ -115,10 +116,19 @@ export default function CreateOfferForm(props: any) {
       },
       // initialize multi-select category as empty array
       category: [],
-      isRefundable: false
+      isRefundable: false,
+      hotelCity: '',
     },
   });
 
+  const hotelCityIdWatch = form.watch('hotelCity');
+  const hotelCityLabel = useMemo(() => {
+    const id = hotelCityIdWatch;
+    if (!id || typeof id !== 'string') return '';
+    const list = (cities as Record<string, ICity[]>)?.hotelCity ?? [];
+    const c = list.find((x: ICity) => x.id === id);
+    return c ? (c.label ?? '') : '';
+  }, [hotelCityIdWatch, cities]);
 
   function useSessionState<T>(key: string, defaultValue: T) {
     const [state, setState] = useState<T>(() => {
@@ -836,6 +846,22 @@ export default function CreateOfferForm(props: any) {
     }
     const hasHotel = data.servicesIncluded?.hotel?.data;
     const selectedRooms = data.servicesIncluded?.hotel?.rooms || [];
+    const formHotelCityId = data.hotelCity;
+
+    // Only block submit when we have a definite mismatch: both hotel city and form city are valid IDs and they differ.
+    const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
+    const isValidId = (v: unknown) => typeof v === 'string' && OBJECT_ID_REGEX.test(v.trim());
+    if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && hasHotel && selectedHotel && formHotelCityId && isValidId(formHotelCityId)) {
+      const rawHotelCity =
+        selectedHotel.cityId ??
+        selectedHotel.address?.cityId ??
+        (typeof selectedHotel.city === 'string' ? selectedHotel.city : selectedHotel.city?.id);
+      const hotelCityId = rawHotelCity != null ? String(rawHotelCity).trim() : '';
+      if (hotelCityId && isValidId(hotelCityId) && hotelCityId !== String(formHotelCityId).trim()) {
+        toast({ variant: 'error', description: 'The selected hotel does not belong to the chosen hotel city. Please select a hotel in the selected city.' });
+        return;
+      }
+    }
 
     if ((data.offerType === 'hotelOnly' || data.offerType === 'fullPackage') && hasHotel && selectedRooms.length === 0) {
       toast({
@@ -1251,6 +1277,20 @@ export default function CreateOfferForm(props: any) {
                         />
 
                       </div>
+                      {(form.watch('offerType') === 'hotelOnly' || form.watch('offerType') === 'fullPackage') && (
+                        <div className="w-full lg:w-1/4">
+                          <HotelCitySelect
+                            form={form}
+                            cities={(cities as Record<string, ICity[]>)?.['hotelCity'] ?? []}
+                            getCities={(search: string) => getCities('hotelCity', search)}
+                            locale={locale}
+                            loading={citiesLoading?.hotelCity ?? false}
+                            label={t('components.table.fields.hotelCity') || 'Hotel city'}
+                            onCitySelect={() => form.setValue('hotelCityAuto', false, { shouldDirty: true })}
+                            selectedCityLabel={hotelCityLabel || undefined}
+                          />
+                        </div>
+                      )}
 
                     </div>
                   </div>

@@ -500,6 +500,14 @@ export default function OfferDetails({
                   }
                 />
               </div>
+              {(offer?.offerType === "hotelOnly" || offer?.offerType === "fullPackage") && (
+                <div className="w-full lg:w-1/4">
+                  <OfferInfoCard
+                    title={t("components.table.fields.hotelCity") || "Hotel city"}
+                    message={offer?.hotelCityLabel ?? "—"}
+                  />
+                </div>
+              )}
             </div>
           </div>
           {/* travel date */}

@@ -136,6 +136,10 @@ export interface IOfferDetail {
       labelAr: string;
     };
   };
+  /** Hotel city id (for hotelOnly / fullPackage). */
+  hotelCity?: string;
+  /** Hotel city display label from backend (e.g. "City, Country"). */
+  hotelCityLabel?: string;
   personsCount?: number;
   startDate: Date;
   expiredDate?: Date;
