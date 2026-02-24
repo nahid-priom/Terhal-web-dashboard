@@ -247,17 +247,17 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                         // normalize both
                                         const apiRoomSizeValue = normalizeRoomSize(room.roomSize ?? '');
                                         const selectedRoomSizeValue = normalizeRoomSize(selectedRoom?.roomSize ?? '');
+                                        console.log(roomsData?.rooms);
 
                                         // IMPORTANT: if selected, always use selectedRooms value (even if empty)
                                         const roomSizeValue = isSelected ? selectedRoomSizeValue : apiRoomSizeValue;
 
-
                                         return (
                                             <div
                                                 key={`${room?.id ?? 'room'}-${index}`}
-                                                className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${isSelected
-                                                    ? 'border-[#5E9EA6] bg-[#ebf9fa] shadow-lg'
-                                                    : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                                                className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 shadow-md hover:border-[#5E9EA6] hover:bg-[#ebf9fa] ${isSelected
+                                                    ? 'border-[#5E9EA6] bg-[#ebf9fa]'
+                                                    : 'border-gray-200 bg-white hover:border-gray-300'
                                                     }`}
                                                 onClick={() => handleRoomClick(room)}
                                             >
@@ -284,10 +284,8 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 <input
                                                                     value={getRoomDisplayName(selectedRooms.find((r) => getRoomId(r) === roomId))}
                                                                     onChange={(e) => handleRoomNameChange(roomId, e.target.value)}
-                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent
-                ${isEditing === roomId ? 'border border-gray-400' : 'border border-transparent'}
-                focus:outline-none`}
-                                                                    placeholder="Room name"
+                                                                    className={`w-full rounded-lg px-2 py-1 text-sm bg-transparent${isEditing === roomId ? 'border border-gray-400' : 'border border-transparent'}focus:outline-none`}
+                                                                    placeholder={room?.roomName}
                                                                 />
 
                                                                 <button
@@ -296,7 +294,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                         e.stopPropagation();
                                                                         const selectedR = selectedRooms.find((r) => getRoomId(r) === roomId);
                                                                         const currentValue = getRoomDisplayName(selectedR);
-                                                                        const originalValue = room.roomName ?? (room as RoomWithDisplayName).name ?? '';
+                                                                        const originalValue = room.roomName ?? (room as RoomWithDisplayName).roomName ?? '';
 
                                                                         if (isEditing === roomId) {
                                                                             setIsEditing(null);
@@ -320,7 +318,7 @@ const HotelRoomDrawer: React.FC<HotelRoomDrawerProps> = ({
                                                                 </button>
                                                             </div>
                                                         ) : (
-                                                            <h4 className="text-base font-medium text-[#1A1A1E]">{room.roomName ?? (room as RoomWithDisplayName).name}</h4>
+                                                            <h4 className="text-base font-medium text-[#1A1A1E]">{room?.roomName}</h4>
                                                         )}
 
                                                         <div className="mb-3 flex flex-wrap gap-2">

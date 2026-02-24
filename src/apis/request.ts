@@ -53,6 +53,10 @@ export interface User {
   email: string;
   phone: string;
   status: string;
+  nationality: {
+    nationality: string;
+    nationalityAr: string
+  }
 }
 
 /** v2: accommodationType can be array (Hotel, Resort, Apartment) */
@@ -84,8 +88,8 @@ export interface IRequestSchema {
   durationInDays: any;
   startDate: string;
   endDate: string;
-  endBudget?:number;
-  startBudget?:number;
+  endBudget?: number;
+  startBudget?: number;
   travelers: Travelers;
   description: string;
   status: string;
@@ -144,7 +148,7 @@ export default class Requests {
   }
 
   async getList(payload: IRequestListPayload) {
-    return this.axiosInstance.post<{ data: [];meta: any }>(
+    return this.axiosInstance.post<{ data: []; meta: any }>(
       '/requests/list',
       payload,
     );
@@ -154,8 +158,8 @@ export default class Requests {
     return this.axiosInstance.delete(`/requests/${id}`);
   }
 
-   async getESimList(payload: IRequestListPayload) {
-    return this.axiosInstance.post<{ data: [];meta: any }>(
+  async getESimList(payload: IRequestListPayload) {
+    return this.axiosInstance.post<{ data: []; meta: any }>(
       '/requests/esim/list',
       payload,
     );

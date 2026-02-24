@@ -924,6 +924,7 @@ export default function EditResponseForm({
                 <div className="w-full lg:w-1/2">
                   {!flights?.some(flight => flight.flightType === 'departure') && (
                     <FlightSection
+                      offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
                       setIsOpen={setIsDepartureModalOpen}
@@ -946,6 +947,7 @@ export default function EditResponseForm({
                   {!flights?.some(flight => flight.flightType === 'inbound') &&
                     request?.roundTrip && (
                       <FlightSection
+                        offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                         title={t('components.table.fields.return')}
                         isOpen={isReturnModalOpen}
                         setIsOpen={setIsReturnModalOpen}
@@ -961,6 +963,8 @@ export default function EditResponseForm({
                 </div>
                 {isFlightModalOpen && editingFlightIndex !== null && (
                   <AmadeusFlightDrawer
+                    offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
+                    type=''
                     isOpen={isFlightModalOpen}
                     onClose={() => setIsFlightModalOpen(false)}
                     title={t('components.table.fields.flight')}

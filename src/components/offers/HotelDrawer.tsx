@@ -854,7 +854,49 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             {t('components.table.fields.show_hotels')}
                                         </Button>
                                     </div>
-                                )}
+                                </div>
+                            ) : (
+                                <div
+                                    ref={scrollContainerRef}
+                                    className={` ${selectedHotel ? 'h-[47vh] 2xl:h-[65vh] ' : 'h-[56vh] '
+                                        } ${filteredHotels?.length > 0 ? 'overflow-y-auto' : ''} [@media(min-width:2000px)]:h-[75vh]`}
+                                >
+                                    {filteredHotels?.length > 0 ? (
+                                        <>
+                                            <div className="space-y-2">
+                                                {(filteredHotels || [])?.map((hotel: any, index: number) => (
+                                                    <div
+                                                        key={hotel.id}
+                                                        className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 hover:bg-[#e8f6f8] hover:border-[#5E9EA6] shadow-sm ${selectedHotel?.id === hotel.id
+                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8]'
+                                                            : 'border-gray-200 bg-white hover:border-gray-300'
+                                                            }`}
+                                                        onClick={() => {
+                                                            setSelectedHotel(hotel);
+                                                        }}
+                                                    >
+                                                        <div className="flex flex-col gap-3 sm:flex-row">
+                                                            <div className="mb-3 h-[180px] w-full overflow-hidden rounded-2xl sm:mb-0 sm:w-1/3  relative p-3">
+                                                                <img
+                                                                    src={
+                                                                        hotel.image ||
+                                                                        (hotel.images && hotel.images.length > 0
+                                                                            ? hotel.images[0]
+                                                                            : '/images/placeholder-hotel.jpg')
+                                                                    }
+                                                                    alt={hotel.name}
+                                                                    className="h-full w-full object-cover rounded-lg"
+                                                                />
+                                                            </div>
+                                                            <div className="flex-1 p-3 sm:p-0">
+                                                                <div className="flex flex-col justify-start items-start gap-2 p-3">
+                                                                    <h4 className="text-sm font-medium text-[#1A1A1E]">{hotel.name}</h4>
+
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span className="rounded-full bg-[#F0F9FA] px-2 text-xs text-[#5E9EA6]">
+                                                                            {getAddressString(hotel)}
+                                                                        </span>
+                                                                    </div>
 
                                 {(isLoading && filteredHotels?.length === 0) ? (
                                     <div className="flex h-[55vh] 2xl:h-[75vh] w-full flex-col overflow-hidden">

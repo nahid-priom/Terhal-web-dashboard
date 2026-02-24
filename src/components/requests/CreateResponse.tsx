@@ -1182,6 +1182,8 @@ export default function CreateResponse({
                           )}
 
                         <AmadeusFlightDrawer
+                          offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
+                          type=""
                           isOpen={isDepartureModalOpen}
                           onClose={setIsDepartureModalOpen}
                           position={locale === "ar" ? "left" : "right"}
@@ -1256,6 +1258,8 @@ export default function CreateResponse({
                               </p>
                             )}
                           <AmadeusFlightDrawer
+                            offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
+                            type=''
                             isOpen={isReturnModalOpen}
                             onClose={setIsReturnModalOpen}
                             position={locale === "ar" ? "left" : "right"}
