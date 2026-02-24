@@ -217,7 +217,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 prevEndDateValueRef.current &&
                 new Date(endDate).getTime() !== new Date(prevEndDateValueRef.current).getTime();
 
-                if (fromCityChanged || toCityChanged || hotelCityChanged || startDateChanged || endDateChanged) {
+            if (fromCityChanged || toCityChanged || hotelCityChanged || startDateChanged || endDateChanged) {
                 // Reset ALL state when destination, hotel city, or dates change
 
                 setPage(1);
@@ -543,7 +543,16 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 return r === rating;
             });
         }
-        return list;
+
+        const normalizedHotelCity = hotelCity?.trim().toLowerCase();
+
+        return list?.filter(el => {
+            const city = el?.address?.city?.trim().toLowerCase();
+
+            if (!normalizedHotelCity) return true;
+
+            return normalizedHotelCity?.includes(city);
+        });;
     }, [
         hotels,
         allHotels,
@@ -889,13 +898,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 >
                                     {filteredHotels?.length > 0 ? (
                                         <>
-                                            <div className="space-y-1">
+                                            <div className="space-y-2">
                                                 {(filteredHotels || [])?.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
-                                                        className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
-                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8] shadow-lg'
-                                                            : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                                                        className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 hover:bg-[#e8f6f8] hover:border-[#5E9EA6] shadow-sm ${selectedHotel?.id === hotel.id
+                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8]'
+                                                            : 'border-gray-200 bg-white hover:border-gray-300'
                                                             }`}
                                                         onClick={() => {
                                                             setSelectedHotel(hotel);

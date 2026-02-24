@@ -138,19 +138,51 @@ function normalizeSegment(seg: unknown, index: number): BackendSegment | null {
   };
 }
 
+// function normalizeFlightItem(f: unknown): BackendFlightItem | null {
+//   if (!f || typeof f !== 'object') return null;
+//   const flight = f as Record<string, unknown>;
+//   const amadeusOffer = flight.amadeusOffer;
+//   if (!amadeusOffer || typeof amadeusOffer !== 'object') return null;
+//   const rawSegments = Array.isArray(flight.segments) ? flight.segments : [];
+//   const segments: BackendSegment[] = rawSegments
+//     .map((seg, i) => normalizeSegment(seg, i))
+//     .filter((s): s is BackendSegment => s !== null);
+//   return {
+//     amadeusOffer: amadeusOffer as Record<string, unknown>,
+//     flightType: String(flight.flightType ?? 'departure'),
+//     flightNumber: String(flight.flightNumber ?? (flight.amadeusOffer as Record<string, unknown>)?.id ?? ''),
+//     segments,
+//     class: String(flight.class ?? 'economy').toLowerCase(),
+//     luggage: toNum(flight.luggage),
+//     pieces: toNum(flight.pieces ?? 1),
+//     carryOnPieces: toNum(flight.carryOnPieces ?? 1),
+//   };
+// }
+
 function normalizeFlightItem(f: unknown): BackendFlightItem | null {
   if (!f || typeof f !== 'object') return null;
+
   const flight = f as Record<string, unknown>;
-  const amadeusOffer = flight.amadeusOffer;
-  if (!amadeusOffer || typeof amadeusOffer !== 'object') return null;
+
+  const amadeusOffer =
+    flight.amadeusOffer && typeof flight.amadeusOffer === 'object'
+      ? (flight.amadeusOffer as Record<string, unknown>)
+      : undefined;
+
   const rawSegments = Array.isArray(flight.segments) ? flight.segments : [];
+
   const segments: BackendSegment[] = rawSegments
     .map((seg, i) => normalizeSegment(seg, i))
     .filter((s): s is BackendSegment => s !== null);
+
   return {
     amadeusOffer: amadeusOffer as Record<string, unknown>,
     flightType: String(flight.flightType ?? 'departure'),
-    flightNumber: String(flight.flightNumber ?? (flight.amadeusOffer as Record<string, unknown>)?.id ?? ''),
+    flightNumber: String(
+      flight.flightNumber ??
+      (amadeusOffer as Record<string, unknown>)?.id ??
+      ''
+    ),
     segments,
     class: String(flight.class ?? 'economy').toLowerCase(),
     luggage: toNum(flight.luggage),
@@ -206,7 +238,7 @@ export function buildOfferPayload(input: BuildOfferPayloadInput): BuildOfferPayl
   if (offerType === 'hotelOnly' || offerType === 'fullPackage') {
     const hotelId =
       typeof (form.servicesIncluded as Record<string, unknown>)?.hotel === 'object' &&
-      typeof ((form.servicesIncluded as Record<string, unknown>).hotel as { data?: string })?.data === 'string'
+        typeof ((form.servicesIncluded as Record<string, unknown>).hotel as { data?: string })?.data === 'string'
         ? ((form.servicesIncluded as Record<string, unknown>).hotel as { data: string }).data
         : selectedHotel?.id;
     if (!(typeof form.hotelCity === 'string' && String(form.hotelCity).trim())) {
@@ -263,8 +295,8 @@ export function buildOfferPayload(input: BuildOfferPayloadInput): BuildOfferPayl
     typeof form.hotelCity === 'string'
       ? form.hotelCity.trim()
       : typeof hotelCityCodeForm === 'string' &&
-          hotelCityCodeForm &&
-          hotelCityList.length > 0
+        hotelCityCodeForm &&
+        hotelCityList.length > 0
         ? hotelCityList.find((c) => c.code === hotelCityCodeForm)?.id ?? ''
         : '';
   if (offerType === 'fullPackage' && !hotelCityId && toId) hotelCityId = toId;
@@ -296,10 +328,10 @@ export function buildOfferPayload(input: BuildOfferPayloadInput): BuildOfferPayl
       typeof hotelData?.roomAvailability === 'object' && hotelData.roomAvailability
         ? hotelData.roomAvailability
         : normalizedRooms.reduce<Record<string, number>>((acc, r) => {
-            const name = r.roomName || 'Room';
-            acc[name] = (acc[name] ?? 0) + 1;
-            return acc;
-          }, {});
+          const name = r.roomName || 'Room';
+          acc[name] = (acc[name] ?? 0) + 1;
+          return acc;
+        }, {});
     hotel = {
       data: String(hotelIdPayload),
       rooms: normalizedRooms,

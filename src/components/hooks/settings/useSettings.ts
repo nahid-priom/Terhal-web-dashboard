@@ -33,6 +33,11 @@ export interface PaymentMethodOption {
     label: string;
 }
 
+/** Payload for adult age setting */
+export interface AdultAgePayload {
+    value: number;
+}
+
 /* =======================
    SETTINGS
 ======================= */
@@ -136,6 +141,34 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
                 description: t('common.message.item_updated'),
             });
             queryClient.invalidateQueries({ queryKey: ['paymentFees', method] });
+        },
+    });
+}
+
+/* =======================
+   ADULT AGE SETTING
+======================= */
+
+export function useUpdateAdultAge() {
+    const { toast } = useToast();
+    const t = useTranslations('translations');
+
+    return useMutation<void, Error, AdultAgePayload>({
+        mutationFn: async (payload) => {
+            const url = `${getApiBaseUrl()}/admin/allowed-child-age`;
+            await axiosInstance.post(url, payload);
+        },
+        onSuccess: () => {
+            toast({
+                variant: 'success',
+                description: t('common.message.item_updated'),
+            });
+        },
+        onError: () => {
+            toast({
+                variant: 'error',
+                description: 'حدث خطأ . يرجى التحقق من الاتصال بالانترنت'
+            });
         },
     });
 }

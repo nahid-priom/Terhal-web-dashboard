@@ -17,7 +17,7 @@ import { useCities } from '@/components/hooks/cities/useCities';
 import { useToast } from '@/components/hooks/common/use-toast';
 import { useFlights } from '@/components/hooks/flights/useFlights';
 import { useHotelSearchBooking } from '@/components/hooks/hotels/useHotelSearchBooking';
-import { useCreateOffer, useTrackCreateOfferClick } from '@/components/hooks/offers/useCreateOffer';
+import { useCreateOffer } from '@/components/hooks/offers/useCreateOffer';
 import { useOfferFormConditions } from '@/components/hooks/offers/useOfferFormConditions';
 import { useSyncHotelCityToToCity } from '@/components/hooks/offers/useSyncHotelCityToToCity';
 import DestinationSelect from '@/components/offers/DestinationSelect';
@@ -27,16 +27,14 @@ import { buildOfferPayload } from '@/utils/buildOfferPayload';
 import { dateFormatter, dateFormatterUTC } from '@/utils/date';
 import CreateOfferSchema from '@/validations/CreateOfferSchema';
 
+import { arabicRegex, getDestinationPrimary } from '@/utils/Helpers';
 import axios from 'axios';
-import { arabicRegex, clearOfferData, getDestinationPrimary } from '@/utils/Helpers';
-import { TriangleAlert } from 'lucide-react';
 import { Button } from '../common/button';
 import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
-import { ICity } from '@/apis/cities';
-import { id } from 'date-fns/locale';
 import { useCreateOfferSubmitDisabled } from '../hooks/offers/useCreateOfferChecks';
+import { ICity } from '@/apis/cities';
 
 const FlightSection = dynamic(
   () => import('@/components/offers/FlightSection'),
@@ -50,6 +48,8 @@ export default function CreateOfferForm(props: any) {
 
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
+  const toCodeRef = useRef<ICity | null>(null)
+  const fromCodeRef = useRef<ICity | null>(null)
 
   const { loading: uploadLoading, uploadMany, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
@@ -1066,6 +1066,13 @@ export default function CreateOfferForm(props: any) {
     { value: 4, label: 'Quadruple' },
   ];
 
+  const offerData = {
+    fromCode: fromCodeRef.current,
+    toCode: toCodeRef.current,
+    endDate: form.watch("endDate"),
+    startDate: form.watch("startDate"),
+  }
+
   return (
     <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6 mb-6">
@@ -1247,6 +1254,7 @@ export default function CreateOfferForm(props: any) {
                             getCities={(search: string) => getCities('from', search)}
                             label={t('components.table.fields.from_where')}
                             onCitySelect={(label: string) => setFromCityLabel(label)}
+                            onCityObject={(city) => fromCodeRef.current = city}
                           />
                         </div>
                       )}
@@ -1273,6 +1281,7 @@ export default function CreateOfferForm(props: any) {
                           onCitySelect={(label: string) => {
                             setToCityLabel(label);
                           }}
+                          onCityObject={(city) => toCodeRef.current = city}
                         />
 
                       </div>
@@ -1642,6 +1651,7 @@ export default function CreateOfferForm(props: any) {
 
                   <div className="w-full lg:w-1/2">
                     <FlightSection
+                      offerData={offerData}
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
                       setIsOpen={setIsDepartureModalOpen}
@@ -1658,6 +1668,7 @@ export default function CreateOfferForm(props: any) {
 
                     {form.watch('roundTrip') !== false && (
                       <FlightSection
+                        offerData={offerData}
                         title={t('components.table.fields.return')}
                         isOpen={isReturnModalOpen}
                         setIsOpen={setIsReturnModalOpen}
@@ -1674,6 +1685,8 @@ export default function CreateOfferForm(props: any) {
                 </div>
               )}
             </div>
+
+
             <div className="flex items-center justify-end border-b border-[#F2F4F7] px-6  py-3">
               <Button
                 type="submit"

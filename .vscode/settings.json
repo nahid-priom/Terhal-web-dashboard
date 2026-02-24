@@ -8,5 +8,11 @@
   "vs-code-prettier-eslint.prettierLast": false,
   "[typescriptreact]": {
     "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
   } // set as "true" to run 'prettier' last not first
 }

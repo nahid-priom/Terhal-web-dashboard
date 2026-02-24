@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-
 import type { ICity } from '@/apis/cities';
 import Cities from '@/apis/cities';
 import axiosInstance from '@/libs/axiosInstance';
