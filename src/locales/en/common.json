@@ -871,6 +871,7 @@
       "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",
       "hotelCityChangedSelectHotel": "Hotel city changed. Please select a hotel in the selected city.",
+      "hotelCityResetHotels": "Changing hotel city will reset selected hotels.",
       "agencyCodeIsRequired":"Agency code is required",
       "start_date_must_be_before_end_date": "Start date must be before end date",
       "nameIsRequired": "Name is required",

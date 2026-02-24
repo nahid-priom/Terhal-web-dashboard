@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { toast } from '@/components/hooks/common/use-toast';
 
+const HOTEL_CITY_RESET_TOAST = 'Changing hotel city will reset selected hotels.';
+
 interface UseOfferFormConditionsProps {
   form: UseFormReturn<any>;
   setSelectedHotel?: (hotel: any) => void;
@@ -10,6 +12,12 @@ interface UseOfferFormConditionsProps {
   setSearchedHotels?: (hotels: any[]) => void;
   setHotelSelectionReset?: (reset: boolean) => void;
   searchIdRef?: React.MutableRefObject<string | null>;
+  /** When provided (create page), toast+reset only when user manually changed city and hotels exist. */
+  isUserCityChangeRef?: React.MutableRefObject<boolean>;
+  /** When provided, used to decide if we should show conflict toast (create page: selectedHotel / hotel data). */
+  getHasHotels?: () => boolean;
+  /** Single source reset for hotel state; when provided used for destination-change and user city-change. */
+  resetHotelState?: () => void;
 }
 
 export const useOfferFormConditions = ({
@@ -20,6 +28,9 @@ export const useOfferFormConditions = ({
   setSearchedHotels,
   setHotelSelectionReset,
   searchIdRef,
+  isUserCityChangeRef,
+  getHasHotels,
+  resetHotelState,
 }: UseOfferFormConditionsProps) => {
   const previousValuesRef = useRef({
     fromCode: '',
@@ -31,13 +42,11 @@ export const useOfferFormConditions = ({
 
   const initialLoadRef = useRef(true);
 
-  // guards ضد التكرار
   const lastHandledToCodeRef = useRef<string>('');
   const lastHandledFromCodeRef = useRef<string>('');
   const lastHandledDatesKeyRef = useRef<string>('');
   const lastHandledOfferTypeRef = useRef<string>('');
 
-  // ✅ watching values (ثابت)
   const fromCityWatch = form.watch('fromCode');
   const toCityWatch = form.watch('toCode');
   const startDateWatch = form.watch('startDate');
@@ -46,9 +55,10 @@ export const useOfferFormConditions = ({
   const hotelCityWatch = form.watch('hotelCity');
 
   const lastHandledHotelCityRef = useRef<string>('');
+  /** To city id we last synced into hotelCity (only auto-fill when empty or when To changed from that). */
+  const lastSyncedToIdRef = useRef<string>('');
 
   useEffect(() => {
-    // init مرة واحدة
     if (initialLoadRef.current) {
       initialLoadRef.current = false;
 
@@ -63,7 +73,19 @@ export const useOfferFormConditions = ({
       lastHandledToCodeRef.current = previousValuesRef.current.toCode || '';
       lastHandledFromCodeRef.current = previousValuesRef.current.fromCode || '';
       lastHandledOfferTypeRef.current = previousValuesRef.current.offerType || '';
-      lastHandledHotelCityRef.current = (form.getValues('hotelCity') as string) || '';
+      const initialHotelCity = (form.getValues('hotelCity') as string) || '';
+      lastHandledHotelCityRef.current = initialHotelCity;
+
+      const toIdInitial = (form.getValues('to') as string) || '';
+      if (
+        (offerTypeWatch === 'hotelOnly' || offerTypeWatch === 'fullPackage') &&
+        toIdInitial &&
+        !initialHotelCity
+      ) {
+        form.setValue('hotelCity', toIdInitial, { shouldDirty: false, shouldTouch: false });
+        lastHandledHotelCityRef.current = toIdInitial;
+        lastSyncedToIdRef.current = toIdInitial;
+      }
 
       const startK = startDateWatch ? new Date(startDateWatch as any).getTime() : '';
       const endK = endDateWatch ? new Date(endDateWatch as any).getTime() : '';
@@ -96,18 +118,46 @@ export const useOfferFormConditions = ({
         ? endDateCurrent.getTime() !== endDatePrevious.getTime()
         : endDateCurrent !== endDatePrevious);
 
-    if (toCodePrevious && toCodePrevious !== toCodeCurrent && toCodeCurrent) {
-      if (lastHandledToCodeRef.current !== toCodeCurrent) {
-        lastHandledToCodeRef.current = toCodeCurrent;
+    if (toCodeCurrent && lastHandledToCodeRef.current !== toCodeCurrent) {
+      lastHandledToCodeRef.current = toCodeCurrent;
+      const isFirstDestinationSelection = !toCodePrevious;
+      const toIdCurrent = (form.getValues('to') as string) || '';
 
+      if (offerTypeCurrent === 'hotelOnly' || offerTypeCurrent === 'fullPackage') {
+        const currentHotelCity = (form.getValues('hotelCity') as string) || '';
+        const shouldSyncFromTo =
+          !currentHotelCity || currentHotelCity === lastSyncedToIdRef.current;
+        if (shouldSyncFromTo && toIdCurrent) {
+          form.setValue('hotelCity', toIdCurrent, {
+            shouldDirty: !isFirstDestinationSelection,
+            shouldTouch: !isFirstDestinationSelection,
+          });
+          lastHandledHotelCityRef.current = toIdCurrent;
+          lastSyncedToIdRef.current = toIdCurrent;
+        }
+      }
+
+      if (!isFirstDestinationSelection) {
         if (offerTypeCurrent === 'hotelOnly') {
           const hasHotel = form.getValues('servicesIncluded.hotel')?.data;
           if (hasHotel) {
+            if (resetHotelState) {
+              resetHotelState();
+            } else {
+              form.setValue('servicesIncluded.hotel', {
+                data: undefined,
+                room: undefined,
+                roomAvailability: undefined,
+              }, { shouldDirty: true, shouldTouch: true });
+              setSelectedHotel?.(null);
+              setSearchedHotels?.([]);
+              setHotelSelectionReset?.(true);
+              if (searchIdRef) searchIdRef.current = null;
+            }
             toast({
               variant: 'error',
               duration: 2000,
-              description:
-                'Destination changed. Please verify if the selected hotel is still available for the new destination.',
+              description: HOTEL_CITY_RESET_TOAST,
             });
           }
         } else if (offerTypeCurrent === 'fullPackage') {
@@ -124,21 +174,25 @@ export const useOfferFormConditions = ({
           }
 
           if (hasHotel) {
-            form.setValue('servicesIncluded.hotel', {
-              data: undefined,
-              room: undefined,
-            });
-            setSelectedHotel?.(null);
-            setSearchedHotels?.([]);
-            setHotelSelectionReset?.(true);
-            if (searchIdRef) searchIdRef.current = null;
+            if (resetHotelState) {
+              resetHotelState();
+            } else {
+              form.setValue('servicesIncluded.hotel', {
+                data: undefined,
+                room: undefined,
+              });
+              setSelectedHotel?.(null);
+              setSearchedHotels?.([]);
+              setHotelSelectionReset?.(true);
+              if (searchIdRef) searchIdRef.current = null;
+            }
           }
 
           if (hasFlights || hasHotel) {
             toast({
               variant: 'error',
               duration: 2000,
-              description: 'To City changed! Please select new flights and hotel for your stay.',
+              description: hasHotel ? HOTEL_CITY_RESET_TOAST : 'To City changed! Please select new flights and hotel for your stay.',
             });
           }
         } else if (offerTypeCurrent === 'flightOnly') {
@@ -254,21 +308,33 @@ export const useOfferFormConditions = ({
     const hotelCityPrevious = lastHandledHotelCityRef.current;
     if (hotelCityPrevious !== hotelCityCurrent) {
       lastHandledHotelCityRef.current = hotelCityCurrent;
-      if (hotelCityPrevious !== '' || hotelCityCurrent !== '') {
-        form.setValue('servicesIncluded.hotel', {
-          data: undefined,
-          room: undefined,
-          roomAvailability: undefined,
-        }, { shouldDirty: true, shouldTouch: true });
-        setSelectedHotel?.(null);
-        setSearchedHotels?.([]);
-        setHotelSelectionReset?.(true);
-        if (searchIdRef) searchIdRef.current = null;
+      const isUserChange = isUserCityChangeRef?.current ?? true;
+      const hasHotels = getHasHotels?.() ?? !!form.getValues('servicesIncluded.hotel')?.data;
+      const shouldToastAndReset =
+        (hotelCityPrevious !== '' || hotelCityCurrent !== '') &&
+        isUserChange &&
+        hasHotels;
+
+      if (shouldToastAndReset) {
+        if (resetHotelState) {
+          resetHotelState();
+        } else {
+          form.setValue('servicesIncluded.hotel', {
+            data: undefined,
+            room: undefined,
+            roomAvailability: undefined,
+          }, { shouldDirty: true, shouldTouch: true });
+          setSelectedHotel?.(null);
+          setSearchedHotels?.([]);
+          setHotelSelectionReset?.(true);
+          if (searchIdRef) searchIdRef.current = null;
+        }
         toast({
           variant: 'error',
           duration: 2000,
-          description: 'Hotel city changed. Please select a hotel in the selected city.',
+          description: HOTEL_CITY_RESET_TOAST,
         });
+        if (isUserCityChangeRef) isUserCityChangeRef.current = false;
       }
     }
 
@@ -279,7 +345,7 @@ export const useOfferFormConditions = ({
       startDate: startDateCurrent,
       endDate: endDateCurrent,
     };
-  }, [fromCityWatch, toCityWatch, startDateWatch, endDateWatch, offerTypeWatch, hotelCityWatch, form, setSelectedHotel, setSelectedDepartureFlight, setSelectedReturnFlight, setSearchedHotels, setHotelSelectionReset, searchIdRef]);
+  }, [fromCityWatch, toCityWatch, startDateWatch, endDateWatch, offerTypeWatch, hotelCityWatch, form, setSelectedHotel, setSelectedDepartureFlight, setSelectedReturnFlight, setSearchedHotels, setHotelSelectionReset, searchIdRef, isUserCityChangeRef, getHasHotels, resetHotelState]);
 
   useEffect(() => {
     return () => {
@@ -296,6 +362,7 @@ export const useOfferFormConditions = ({
       lastHandledDatesKeyRef.current = '';
       lastHandledOfferTypeRef.current = '';
       lastHandledHotelCityRef.current = '';
+      lastSyncedToIdRef.current = '';
     };
   }, []);
 

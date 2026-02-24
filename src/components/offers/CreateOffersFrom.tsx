@@ -33,7 +33,6 @@ import { Checkbox } from '../common/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '../common/form';
 import { useFileUpload } from '../hooks/files/useUpload';
 import { ICity } from '@/apis/cities';
-import { id } from 'date-fns/locale';
 import { useCreateOfferSubmitDisabled } from '../hooks/offers/useCreateOfferChecks';
 
 const FlightSection = dynamic(
@@ -77,6 +76,7 @@ export default function CreateOfferForm(props: any) {
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [showLoadMore, setShowLoadMore] = useState(true)
   const categorySectionRef = useRef<HTMLDivElement>(null);
+  const isUserCityChangeRef = useRef(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_IMAGE_SIZE_MB = 10;
@@ -122,13 +122,21 @@ export default function CreateOfferForm(props: any) {
   });
 
   const hotelCityIdWatch = form.watch('hotelCity');
+  const toIdWatch = form.watch('to');
   const hotelCityLabel = useMemo(() => {
     const id = hotelCityIdWatch;
     if (!id || typeof id !== 'string') return '';
     const list = (cities as Record<string, ICity[]>)?.hotelCity ?? [];
-    const c = list.find((x: ICity) => x.id === id);
-    return c ? (c.label ?? '') : '';
-  }, [hotelCityIdWatch, cities]);
+    const toList = (cities as Record<string, ICity[]>)?.to ?? [];
+    const c = list.find((x: ICity) => x.id === id) ?? toList.find((x: ICity) => x.id === id);
+    if (c) {
+      const cityPart = c.label ?? '';
+      const countryPart = c.country?.label ?? '';
+      return [cityPart, countryPart].filter(Boolean).join(' ');
+    }
+    if (id === toIdWatch && toCityLabel) return toCityLabel;
+    return '';
+  }, [hotelCityIdWatch, toIdWatch, toCityLabel, cities]);
 
   function useSessionState<T>(key: string, defaultValue: T) {
     const [state, setState] = useState<T>(() => {
@@ -252,12 +260,30 @@ export default function CreateOfferForm(props: any) {
     getCities('both');
   }, []);
 
+  const resetHotelState = useCallback(() => {
+    form.setValue(
+      'servicesIncluded.hotel',
+      { data: undefined, room: undefined, rooms: [], roomAvailability: undefined },
+      { shouldDirty: true, shouldTouch: true }
+    );
+    setSelectedHotel(null);
+    setSearchedHotels([]);
+  }, [form]);
+
+  const getHasHotels = useCallback(
+    () => !!selectedHotel || !!form.getValues('servicesIncluded.hotel')?.data,
+    [selectedHotel, form]
+  );
+
   useOfferFormConditions({
     form,
     setSelectedHotel,
     setSelectedDepartureFlight,
     setSelectedReturnFlight,
-    setSearchedHotels
+    setSearchedHotels,
+    isUserCityChangeRef,
+    getHasHotels,
+    resetHotelState,
   });
 
 
@@ -559,12 +585,11 @@ export default function CreateOfferForm(props: any) {
     selectedCategories,
   });
   const handleSearchHotels = useCallback(async (searchQuery?: string, page: number = 1, rating?: number) => {
-
     const startDate = form.watch('startDate');
     const endDate = form.watch('endDate');
-    const toCity = form.watch('to');
+    const hotelCityId = form.watch('hotelCity') as string | undefined;
 
-    if (!startDate || !endDate || !toCity) {
+    if (!startDate || !endDate) {
       toast({
         variant: 'error',
         description: t('validationMessages.please_fill_all_fields'),
@@ -572,68 +597,56 @@ export default function CreateOfferForm(props: any) {
       return null;
     }
 
-    const toCityName = sessionStorage.getItem('to_city') || toCityLabel;
+    if (!hotelCityId || typeof hotelCityId !== 'string' || !hotelCityId.trim()) {
+      toast({
+        variant: 'error',
+        description: 'Please select a hotel city first.',
+      });
+      return null;
+    }
 
-    // Extract city label (first word fallback)
-    const cityLabel = toCityName.split(" ")[0] || toCity;
-
-    // Find selected city to extract country
+    const hotelCityList = (cities as Record<string, ICity[]>)?.hotelCity ?? [];
+    const toList = (cities as Record<string, ICity[]>)?.to ?? [];
     const selectedCity =
-      cities?.to?.find(c => c.id === toCity) ||
-      cities?.from?.find(c => c.id === toCity);
+      hotelCityList.find((c: ICity) => c.id === hotelCityId) ??
+      toList.find((c: ICity) => c.id === hotelCityId);
 
-    let cityName = "";
-    let countryName = "";
-
+    let cityName = '';
+    let countryName = '';
     if (selectedCity) {
-      cityName = selectedCity.label || "";
-      countryName = selectedCity.country?.label || "";
+      cityName = selectedCity.label ?? '';
+      countryName = selectedCity.country?.label ?? '';
     } else {
-      const parts = cityLabel.split(" ");
-      //console.log({ parts })
+      const labelFallback = hotelCityLabel || sessionStorage.getItem('hotel_city') || '';
+      const parts = labelFallback.trim().split(/\s+/);
       if (parts.length > 1) {
-        const lastTwoWords = parts.slice(-2).join(" ").toLowerCase();
-        const lastThreeWords = parts.slice(-3).join(" ").toLowerCase();
-
+        const lastTwo = parts.slice(-2).join(' ').toLowerCase();
+        const lastThree = parts.slice(-3).join(' ').toLowerCase();
         const multiWordCountries = [
-          "united arab emirates",
-          "united states",
-          "united kingdom",
-          "south africa",
-          "new zealand",
-          "sri lanka",
-          "costa rica",
-          "dominican republic",
-          "puerto rico",
-          "el salvador",
-          "saudi arabia",
-          "united states of america"
+          'united arab emirates', 'united states', 'united kingdom', 'south africa',
+          'new zealand', 'sri lanka', 'costa rica', 'dominican republic', 'puerto rico',
+          'el salvador', 'saudi arabia', 'united states of america',
         ];
-
-        if (multiWordCountries.includes(lastThreeWords)) {
-          countryName = parts.slice(-3).join(" ");
-          cityName = parts.slice(0, -3).join(" ");
-        } else if (multiWordCountries.includes(lastTwoWords)) {
-          countryName = parts.slice(-2).join(" ");
-          cityName = parts.slice(0, -2).join(" ");
+        if (multiWordCountries.includes(lastThree)) {
+          countryName = parts.slice(-3).join(' ');
+          cityName = parts.slice(0, -3).join(' ');
+        } else if (multiWordCountries.includes(lastTwo)) {
+          countryName = parts.slice(-2).join(' ');
+          cityName = parts.slice(0, -2).join(' ');
         } else {
-          countryName = parts[parts.length - 1];
-          cityName = parts.slice(0, -1).join(" ");
+          countryName = parts[parts.length - 1] ?? '';
+          cityName = parts.slice(0, -1).join(' ');
         }
       } else {
-        cityName = cityLabel;
+        cityName = labelFallback;
       }
     }
 
-    // Drawer "To" label (same as shown in HotelDrawer header)
-    let drawerToLabel = isUmrahSelected ? 'Makkah Saudi Arabia' : (sessionStorage.getItem('to_city') || toCityLabel || '');
-    if (drawerToLabel.includes('kuwait city kuwait') || drawerToLabel.includes('kuwait city - kuwait')) {
-      drawerToLabel = 'kuwait kuwait';
+    let drawerCityLabel = [cityName, countryName].filter(Boolean).join(' ');
+    if (isUmrahSelected && (drawerCityLabel.toLowerCase().includes('jeddah') || drawerCityLabel.toLowerCase().includes('taif'))) {
+      drawerCityLabel = 'Makkah Saudi Arabia';
     }
-    if (isUmrahSelected && (drawerToLabel.toLowerCase().includes('jeddah') || drawerToLabel.toLowerCase().includes('taif'))) {
-      drawerToLabel = 'Makkah Saudi Arabia';
-    }
-    const destinationPrimary = getDestinationPrimary(drawerToLabel);
+    const destinationPrimary = getDestinationPrimary(drawerCityLabel);
     const trimmed = searchQuery?.trim() ?? '';
     const city = destinationPrimary?.trim() || '';
 
@@ -648,10 +661,10 @@ export default function CreateOfferForm(props: any) {
 
     const ratings: Record<number, string> = {
       1: 'ONE',
-      2: "TWO",
-      3: "THREE",
-      4: "FOUR",
-      5: "FIVE"
+      2: 'TWO',
+      3: 'THREE',
+      4: 'FOUR',
+      5: 'FIVE',
     };
 
     const payload = {
@@ -660,7 +673,7 @@ export default function CreateOfferForm(props: any) {
       departure_date: dateFormatterUTC(new Date(endDate)),
       page,
       ...(rating && { star_ratings: [ratings[rating]] }),
-      ...(selectedCity && { dest_id: selectedCity?.id })
+      ...(hotelCityId && { dest_id: hotelCityId }),
     };
 
     try {
@@ -675,21 +688,18 @@ export default function CreateOfferForm(props: any) {
       }
 
       return response;
-
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error searching hotels:', error);
-
-      if (error?.response?.status !== 404) {
+      const err = error as { response?: { status?: number } };
+      if (err?.response?.status !== 404) {
         toast({
           variant: 'error',
           description: 'Error searching hotels',
         });
       }
-
       return null;
     }
-
-  }, [form, searchHotels, toast, t, toCityLabel, cities, isUmrahSelected]);
+  }, [form, searchHotels, toast, t, cities, hotelCityLabel, isUmrahSelected]);
 
 
   const handleHotelSelection = useCallback((hotel: any) => {
@@ -1287,6 +1297,9 @@ export default function CreateOfferForm(props: any) {
                             loading={citiesLoading?.hotelCity ?? false}
                             label={t('components.table.fields.hotelCity') || 'Hotel city'}
                             onCitySelect={() => form.setValue('hotelCityAuto', false, { shouldDirty: true })}
+                            onCityChange={() => {
+                              isUserCityChangeRef.current = true;
+                            }}
                             selectedCityLabel={hotelCityLabel || undefined}
                           />
                         </div>

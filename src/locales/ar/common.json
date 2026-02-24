@@ -869,6 +869,7 @@
       "noteMaxLength": "يجب ألا تتجاوز الملاحظات 500 حرف",
       "cityIsRequired": "المدينة مطلوبة",
       "hotelCityChangedSelectHotel": "تم تغيير مدينة الفندق. يرجى اختيار فندق في المدينة المحددة.",
+      "hotelCityResetHotels": "تغيير مدينة الفندق سيعيد تعيين الفنادق المحددة.",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
       "agencyCodeIsRequired":"رمز الوكالة مطلوب.",
