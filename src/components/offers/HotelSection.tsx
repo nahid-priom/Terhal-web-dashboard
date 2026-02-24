@@ -34,9 +34,7 @@ interface HotelSectionProps {
     endDate?: any;
     fromCity?: string;
     toCity?: string;
-    /** Hotel city label for drawer header (e.g. "Cairo, Egypt"). */
-    hotelCity?: string;
-    hotelCityId?: string;
+    initialSearchRating?: number;
 }
 
 export default function HotelSection({
@@ -54,6 +52,7 @@ export default function HotelSection({
     endDate,
     fromCity,
     toCity,
+    initialSearchRating,
     hotelCity,
     hotelCityId,
 }: HotelSectionProps) {
