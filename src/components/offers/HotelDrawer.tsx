@@ -667,7 +667,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             </div>
                         </div>
 
-                        {/* Empty state when no hotel city selected */}
                         {dontAutoSearch && (
                             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50/50 py-12 px-4 text-center">
                                 <p className="text-base font-medium text-gray-700">

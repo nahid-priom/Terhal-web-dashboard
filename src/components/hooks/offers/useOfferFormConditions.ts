@@ -42,13 +42,11 @@ export const useOfferFormConditions = ({
 
   const initialLoadRef = useRef(true);
 
-  // guards ضد التكرار
   const lastHandledToCodeRef = useRef<string>('');
   const lastHandledFromCodeRef = useRef<string>('');
   const lastHandledDatesKeyRef = useRef<string>('');
   const lastHandledOfferTypeRef = useRef<string>('');
 
-  // ✅ watching values (ثابت)
   const fromCityWatch = form.watch('fromCode');
   const toCityWatch = form.watch('toCode');
   const startDateWatch = form.watch('startDate');
@@ -61,7 +59,6 @@ export const useOfferFormConditions = ({
   const lastSyncedToIdRef = useRef<string>('');
 
   useEffect(() => {
-    // init مرة واحدة
     if (initialLoadRef.current) {
       initialLoadRef.current = false;
 
@@ -79,7 +76,6 @@ export const useOfferFormConditions = ({
       const initialHotelCity = (form.getValues('hotelCity') as string) || '';
       lastHandledHotelCityRef.current = initialHotelCity;
 
-      // Initial load: auto-set hotel city from To (use To city id, not code) when empty
       const toIdInitial = (form.getValues('to') as string) || '';
       if (
         (offerTypeWatch === 'hotelOnly' || offerTypeWatch === 'fullPackage') &&
@@ -122,13 +118,11 @@ export const useOfferFormConditions = ({
         ? endDateCurrent.getTime() !== endDatePrevious.getTime()
         : endDateCurrent !== endDatePrevious);
 
-    // Run when destination is set or changed (including first selection: '' -> value)
     if (toCodeCurrent && lastHandledToCodeRef.current !== toCodeCurrent) {
       lastHandledToCodeRef.current = toCodeCurrent;
       const isFirstDestinationSelection = !toCodePrevious;
       const toIdCurrent = (form.getValues('to') as string) || '';
 
-      // Sync hotel city from To only when hotel city is empty or was last synced from To (never override user choice)
       if (offerTypeCurrent === 'hotelOnly' || offerTypeCurrent === 'fullPackage') {
         const currentHotelCity = (form.getValues('hotelCity') as string) || '';
         const shouldSyncFromTo =
@@ -143,7 +137,6 @@ export const useOfferFormConditions = ({
         }
       }
 
-      // Toast + reset only when destination *changed* (not first selection) and hotels exist
       if (!isFirstDestinationSelection) {
         if (offerTypeCurrent === 'hotelOnly') {
           const hasHotel = form.getValues('servicesIncluded.hotel')?.data;
