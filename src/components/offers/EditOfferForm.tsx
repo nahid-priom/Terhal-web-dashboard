@@ -2001,6 +2001,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
               {isFlightModalOpen && editingFlightIndex !== null && (
                 <AmadeusFlightDrawer
+                  offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
+                  type=''
                   isOpen={isFlightModalOpen}
                   onClose={() => setIsFlightModalOpen(false)}
                   title={t('components.table.fields.flight')}
@@ -2014,7 +2016,6 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   initialLuggage={
                     (form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.segments?.[0]?.luggageKG) || 0
                   }
-
                   initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
                 />
               )}
@@ -2023,6 +2024,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <div className="w-full lg:w-1/2">
                   {!selectedDepartureFlight && (
                     <FlightSection
+                      offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
                       setIsOpen={setIsDepartureModalOpen}
@@ -2041,8 +2043,8 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   )}
 
                   {form.watch('roundTrip') !== false && !selectedReturnFlight && (
-
                     <FlightSection
+                      offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                       title={t('components.table.fields.return')}
                       isOpen={isReturnModalOpen}
                       setIsOpen={setIsReturnModalOpen}
