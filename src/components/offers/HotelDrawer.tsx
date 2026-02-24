@@ -79,7 +79,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [showRatingInput, setShowRatingInput] = useState<boolean>(false);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
-    const [loadMoreError, setLoadMoreError] = useState<boolean>(false);
     const prevIsOpenRef = useRef<boolean>(false);
     const currentSearchQueryRef = useRef<string>('');
     const isBackNavigationRef = useRef<boolean>(false);
@@ -87,6 +86,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const didInitialRender = useRef<boolean>(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const lastPageBeforeRoomListRef = useRef<number>(1);
+    const isFetchingMoreRef = useRef<boolean>(false);
     const t = useTranslations('translations');
 
     const [searchModeOpen, setSearchModeOpen] = useState(false);
@@ -145,7 +145,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setHighestLoadedPage(1);
         setAllHotels([]);
         setExpandedFacilities({});
-        setLoadMoreError(false);
 
         // make UI show loading/“searched” state (optional but recommended)
         setHasSearched(true);
@@ -248,7 +247,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 setSearchQuery('');
                 setShowSearchInput(false);
                 setExpandedFacilities({});
-                setLoadMoreError(false);
 
                 currentSearchQueryRef.current = '';
                 isBackNavigationRef.current = false;
@@ -276,7 +274,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
-            setLoadMoreError(false);
 
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
@@ -294,7 +291,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
-            setLoadMoreError(false);
 
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
@@ -440,10 +436,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
     };
 
-    // Called when load more is triggered (scroll or button click)
-    const handleLoadMore = useCallback(async () => {
-        if (!handleSearch) return;
-        setLoadMoreError(false);
+    useEffect(() => {
+        if (!isLoading) {
+            isFetchingMoreRef.current = false;
+        }
+    }, [isLoading]);
+
+    const handleLoadMore = useCallback(() => {
+        if (!handleSearch || isFetchingMoreRef.current) return;
+        isFetchingMoreRef.current = true;
 
         const scrollContainer = scrollContainerRef.current;
         const scrollHeight = scrollContainer?.scrollHeight ?? 0;
@@ -455,27 +456,16 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setPage(nextPage);
 
         const finalSearchQuery = searchQuery || '';
+        safeHandleSearch(finalSearchQuery, nextPage, selectedStarRating);
 
-        try {
-            const result = await Promise.resolve(
-                handleSearch(finalSearchQuery, nextPage, selectedStarRating)
-            );
-            if (result === null || result === undefined) {
-                setLoadMoreError(true);
+        const restoreScroll = () => {
+            if (scrollContainer) {
+                const newScrollHeight = scrollContainer.scrollHeight;
+                const scrollDiff = newScrollHeight - scrollHeight;
+                scrollContainer.scrollTop = scrollTop + scrollDiff;
             }
-        } catch {
-            setLoadMoreError(true);
-        } finally {
-            // Restore scroll position after content is appended
-            const restoreScroll = () => {
-                if (scrollContainer) {
-                    const newScrollHeight = scrollContainer.scrollHeight;
-                    const scrollDiff = newScrollHeight - scrollHeight;
-                    scrollContainer.scrollTop = scrollTop + scrollDiff;
-                }
-            };
-            setTimeout(restoreScroll, 100);
-        }
+        };
+        setTimeout(restoreScroll, 100);
     }, [handleSearch, searchQuery, selectedStarRating, highestLoadedPage]);
 
     // Helper function to get address display string
@@ -984,12 +974,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                         hasMore={!!showLoadMore}
                                                         loadingLabel={t('components.table.fields.loading_new_hotels')}
                                                         retryLabel={t('components.table.fields.try_again')}
-                                                        hasError={loadMoreError}
-                                                        errorMessage={t('components.table.fields.load_more_error')}
-                                                        onRetry={loadMoreError ? handleLoadMore : undefined}
                                                         rootRef={scrollContainerRef}
-                                                        rootMargin="120px"
-                                                        minItemsToShow={16}
+                                                        rootMargin="200px"
+                                                        minItemsToShow={8}
                                                         itemCount={filteredHotels?.length ?? 0}
                                                         className="my-3"
                                                     />
