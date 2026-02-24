@@ -129,12 +129,13 @@ export default function HotelSection({
             return;
         }
 
+        if (!hotelCityId?.trim()) return;
         if (didAutoSearchRef.current) return;
         didAutoSearchRef.current = true;
 
-        // fetch first page with no filters
+        // fetch first page filtered by hotel city (handleSearch requires hotelCityId)
         handleSearchWithAccumulation("", 1, undefined);
-    }, [isOpen]);
+    }, [isOpen, hotelCityId]);
 
     useEffect(() => {
         if (selectedHotel && selectedHotel.rooms) {
@@ -329,7 +330,7 @@ export default function HotelSection({
                     hotelCity={hotelCity}
                     hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
-                    dontAutoSearch={false}
+                    dontAutoSearch={!hotelCityId?.trim()}
                 />
             )}
 
