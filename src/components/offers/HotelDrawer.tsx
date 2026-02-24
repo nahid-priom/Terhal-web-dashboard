@@ -830,13 +830,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 >
                                     {filteredHotels?.length > 0 ? (
                                         <>
-                                            <div className="space-y-1">
+                                            <div className="space-y-2">
                                                 {(filteredHotels || [])?.map((hotel: any, index: number) => (
                                                     <div
                                                         key={hotel.id}
-                                                        className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
-                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8] shadow-lg'
-                                                            : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                                                        className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 hover:bg-[#e8f6f8] hover:border-[#5E9EA6] shadow-sm ${selectedHotel?.id === hotel.id
+                                                            ? 'border-[#5E9EA6] bg-[#e8f6f8]'
+                                                            : 'border-gray-200 bg-white hover:border-gray-300'
                                                             }`}
                                                         onClick={() => {
                                                             setSelectedHotel(hotel);

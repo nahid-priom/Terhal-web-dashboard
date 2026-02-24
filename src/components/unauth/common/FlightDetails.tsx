@@ -287,9 +287,9 @@ function FlightDetails({ flight, locale, t }: { flight: any, locale: string, t: 
                                         </div> {" "}
                                         <div className="text-sm font-medium text-gray-400 capitalize">
                                             {locale === "ar"
-                                                ? flight.segments[index + 1]?.from?.city.country
+                                                ? flight.segments[index + 1]?.from?.city?.country
                                                     ?.labelAr
-                                                : flight.segments[index + 1]?.from?.city.country
+                                                : flight.segments[index + 1]?.from?.city?.country
                                                     ?.label}
 
                                         </div>

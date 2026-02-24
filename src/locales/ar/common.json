@@ -11,13 +11,13 @@
       "welcome_message": "مرحبًا!",
       "happy_message": "سعداء برؤيتك!",
       "welcome_to_panel": "مرحبًا بك في اللوحة",
-      "invalid_creds":"بيانات غير صالحة"
+      "invalid_creds": "بيانات غير صالحة"
     },
     "common": {
       "buttons": {
         "crop_banner": "قص البانر",
         "save": "حفظ",
-        "confirm_offer":"تأكيد العرض",
+        "confirm_offer": "تأكيد العرض",
         "cancel": "إلغاء",
         "delete": "حذف",
         "create": "إنشاء",
@@ -30,7 +30,7 @@
         "select_date": "اختر التاريخ",
         "search": "بحث",
         "search_with_name_id": "ابحث بالمعرّف أو بالاسم",
-        "search_with_id":"ابحث بالمعرّف",
+        "search_with_id": "ابحث بالمعرّف",
         "search_with_name_agency": "ابحث باسم العرض او الوكالة",
         "search_with_offer_name": "ابحث باسم العرض",
         "kd": "دينار كويتي",
@@ -76,8 +76,8 @@
         "exporting": "يتم التصدير...",
         "export_pdf": "تصدير إلى PDF",
         "preview": "معاينة",
-        "countries":"الدول",
-        "select_country":"اختر دولة"
+        "countries": "الدول",
+        "select_country": "اختر دولة"
       },
       "statuses": {
         "success": "ناجح",
@@ -176,7 +176,6 @@
         "AMEX": "اميكس",
         "APPLE_PAY": "أبل باي",
         "GOOGLE_PAY": "جوجل باي"
-        
       },
       "walletRail": "بطاقة ائتمان"
     },
@@ -230,7 +229,7 @@
       },
       "chat": {
         "no_conversation": "لم يتم تحديد محادثة",
-        "search_by_name":"ابحث بالاسم",
+        "search_by_name": "ابحث بالاسم",
         "loading_messages": "جارٍ تحميل المزيد من الرسائل...",
         "no_messages": "لا توجد رسائل",
         "all": "الكل",
@@ -258,8 +257,8 @@
           "existing_attachments": "المرفقات الموجودة",
           "file_id": "رقم الملف",
           "add_tickets": "إضافة المرفقات",
-          "sent_whatsapp":"تم الارسال عن طريق الواتساب",
-          "sent_email":"تم الارسال عن طريق الايميل"
+          "sent_whatsapp": "تم الارسال عن طريق الواتساب",
+          "sent_email": "تم الارسال عن طريق الايميل"
         }
       },
       "subscription": {
@@ -333,7 +332,6 @@
         "name": "الاسم"
       }
     },
- 
     "components": {
       "modal": {
         "title": "هل أنت متأكد؟",
@@ -346,8 +344,8 @@
           "contact_name": "اسم جهة الاتصال",
           "contact_phone": "رقم الهاتف الخاص بجهة الاتصال",
           "contact_email": "البريد الإلكتروني لجهة الاتصال",
-          "social_media":"وسائل التواصل الاجتماعي",
-           "contacts":"جهات الاتصال",
+          "social_media": "وسائل التواصل الاجتماعي",
+          "contacts": "جهات الاتصال",
           "instagram": "إنستجرام",
           "meta": "ميتا",
           "snapchat": "سناب شات",
@@ -356,7 +354,7 @@
           "iban_required": "مطلوب إدخال رقم الآيبان",
           "no_spaces_allowed": "غير مسموح بوجود مسافات",
           "appFee": "رسوم التطبيق",
-           "companyAddress": "عنوان الشركة",
+          "companyAddress": "عنوان الشركة",
           "companyCity": "مدينة الشركة",
           "companyStreet": "شارع الشركة",
           "companyZIP": "الرمز البريدي للشركة",
@@ -364,22 +362,19 @@
           "companyCityPlaceholder": "المدينة",
           "companyStreetPlaceholder": "اسم الشارع",
           "companyZIPPlaceholder": "الرمز البريدي",
-          "ibanNumber":"رقم الآيبان",
-          "view_request":"تفاصيل الطلب",
-          
-
-          "startBudget":"بدء نطاق السعر",
-          "endBudget":"نهاية نطاق السعر",
-
-          "toggle_cities_coutries":"تبديل عرض البلدان والمدن",
-          "search_by_rating":"البحث حسب التصنيف",
-          "all_rating":"جميع التقييمات",
-          "flight_route_type":"خط الرحلة",
-          "star_rating":"تصنيف النجوم",
-          "stars":"نجوم",
-          "transit":"ترانزيت",
-          "direct":"مباشرة",
-          "transit_description":"رحلة بها توقف مؤقت في مطار آخر قبل الوصول للوجهة النهائية.",
+          "ibanNumber": "رقم الآيبان",
+          "view_request": "تفاصيل الطلب",
+          "startBudget": "بدء نطاق السعر",
+          "endBudget": "نهاية نطاق السعر",
+          "toggle_cities_coutries": "تبديل عرض البلدان والمدن",
+          "search_by_rating": "البحث حسب التصنيف",
+          "all_rating": "جميع التقييمات",
+          "flight_route_type": "خط الرحلة",
+          "star_rating": "تصنيف النجوم",
+          "stars": "نجوم",
+          "transit": "ترانزيت",
+          "direct": "مباشرة",
+          "transit_description": "رحلة بها توقف مؤقت في مطار آخر قبل الوصول للوجهة النهائية.",
           "room_types": "أنواع الغرف",
           "is_refundable": "قابل للاسترجاع",
           "all": "الكل",
@@ -634,8 +629,8 @@
           "show_more": "عرض أكثر",
           "show_all": "عرض جميع",
           "try_again": "حاول مرة أخرى",
-          "note_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض",
-          "note_ar_placeholder":"أدخل أي ملاحظات خاصة بهذا العرض بالغة العربية",
+          "note_placeholder": "أدخل أي ملاحظات خاصة بهذا العرض",
+          "note_ar_placeholder": "أدخل أي ملاحظات خاصة بهذا العرض بالغة العربية",
           "loading": "جارٍ التحميل",
           "error_loading_rooms": "خطأ في تحميل الغرف",
           "error_loading_room_data": "خطأ في تحميل بيانات الغرفة",
@@ -672,7 +667,7 @@
           "url": "الرابط",
           "image": "الصورة",
           "notifications": "الإشعارات",
-          "no_notifications": "لا يوجد اشعارات" ,
+          "no_notifications": "لا يوجد اشعارات",
           "untitled": "لا يوجد عنوان",
           "title": "العنوان",
           "mark_as_seen": "تم الرد",
@@ -745,7 +740,7 @@
           "select_nationality": "اختر الجنسية",
           "select_role": "اختر الدور",
           "birthdate": "الميلاد",
-            "flight_information": "معلومات الرحلة",
+          "flight_information": "معلومات الرحلة",
           "departure_airport": "مطار المغادرة",
           "arrival_airport": "مطار الوصول",
           "gate_number": "رقم البوابة",
@@ -758,7 +753,7 @@
           "flight_number": "رقم الرحلة",
           "flight_class": "درجة الرحلة",
           "flight_duration": "مدة الرحلة",
-          "total_flight_duration":  "مدة الرحلة كاملة",
+          "total_flight_duration": "مدة الرحلة كاملة",
           "departure_city": "مدينة المغادرة",
           "arrival_city": "مدينة الوصول",
           "departure_time": "وقت المغادرة",
@@ -773,7 +768,7 @@
           "baggage_pieces": "عدد حقائب الأمتعة",
           "checked_bag_included": "تشمل حقيبة شحن",
           "flight_policies": "سياسات الرحلة",
-          "not_available":"غير متاح",
+          "not_available": "غير متاح",
           "departure_date": "تاريخ المغادرة",
           "arrival_date": "تاريخ الوصول",
           "duration": "المدة",
@@ -790,10 +785,10 @@
           "new_invoice": "فاتورة جديدة",
           "new_request": "طلب جديد",
           "new_message": "رسالة جديدة",
-            "offer_approved": "تمت الموافقة على العرض",
+          "offer_approved": "تمت الموافقة على العرض",
           "booking_status_change_approved": "تم تغيير حالة الحجز",
           "booking_status_change_request": "طلب تغيير حالة الحجز",
-          "new_agency_offer":" عرض وكالة جديد"
+          "new_agency_offer": " عرض وكالة جديد"
         }
       },
       "form": {
@@ -813,10 +808,10 @@
         "description": "مرحبًا بعودتك! يرجى إدخال بياناتك.",
         "username_label": "اسم المستخدم",
         "email_label": "البريد الإلكتروني",
-        "email_required":"البريد الإلكتروني مطلوب",
+        "email_required": "البريد الإلكتروني مطلوب",
         "password_label": "كلمة المرور",
-        "otp_label":" رمز التحقق",  
-        "reset_password_all_fields_required":"جميع الحقول مطلوبة.", 
+        "otp_label": " رمز التحقق",
+        "reset_password_all_fields_required": "جميع الحقول مطلوبة.",
         "remember_me_label": "تذكرني لمدة 30 يومًا",
         "new_password_label": "كلمة المرور الجديدة",
         "forget_password_text": "نسيت كلمة المرور",
@@ -836,38 +831,38 @@
         "lets_go": "لنبدأ",
         "loading": "جارٍ التحميل",
         "dashboardLogin": "تسجيل الدخول إلى لوحة التحكم",
-        "agency_code_label":"رمز الوكالة"
+        "agency_code_label": "رمز الوكالة"
       },
-      "otpSent":"تم ارسال رمز التحقق إلى رقم هاتفك.",
-      "failed":"فشل تسجيل الدخول، يرجى التحقق من بيانات الاعتماد الخاصة بك.",
-      "success":"تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة."
+      "otpSent": "تم ارسال رمز التحقق إلى رقم هاتفك.",
+      "failed": "فشل تسجيل الدخول، يرجى التحقق من بيانات الاعتماد الخاصة بك.",
+      "success": "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة."
     },
     "validationMessages": {
-      "invalidUrl":"الرابط غير صحيح",
-    "iban_required":"مطلوب إدخال رقم الآيبان",
-    "no_spaces_allowed":"لا يُسمح بوجود مسافات",
-    "invalidVerificationStatus": "حالة التحقق غير صالحة",
-    "verificationStatusIsRequired": "حقل حالة التحقق مطلوب",
-    "licenseNumberIsRequired": "رقم الترخيص مطلوب",
-    "invalidLicenseNumber": "رقم الترخيص غير صالح",
-    "companyAddressIsRequired": "عنوان الشركة مطلوب",
-    "companyAddressTooLong": "عنوان الشركة طويل جدًا",
-    "companyCityIsRequired": "مدينة الشركة مطلوبة",
-    "companyCityTooLong": "اسم مدينة الشركة طويل جدًا",
-    "companyStreetIsRequired": "شارع الشركة مطلوب",
-    "companyStreetTooLong": "اسم شارع الشركة طويل جدًا",
-    "companyZIPIsRequired": "الرمز البريدي للشركة مطلوب",
-    "invalidZIPCode": "الرمز البريدي غير صالح",
-    "mustAcceptTerms": "يجب قبول الشروط والأحكام",
+      "invalidUrl": "الرابط غير صحيح",
+      "iban_required": "مطلوب إدخال رقم الآيبان",
+      "no_spaces_allowed": "لا يُسمح بوجود مسافات",
+      "invalidVerificationStatus": "حالة التحقق غير صالحة",
+      "verificationStatusIsRequired": "حقل حالة التحقق مطلوب",
+      "licenseNumberIsRequired": "رقم الترخيص مطلوب",
+      "invalidLicenseNumber": "رقم الترخيص غير صالح",
+      "companyAddressIsRequired": "عنوان الشركة مطلوب",
+      "companyAddressTooLong": "عنوان الشركة طويل جدًا",
+      "companyCityIsRequired": "مدينة الشركة مطلوبة",
+      "companyCityTooLong": "اسم مدينة الشركة طويل جدًا",
+      "companyStreetIsRequired": "شارع الشركة مطلوب",
+      "companyStreetTooLong": "اسم شارع الشركة طويل جدًا",
+      "companyZIPIsRequired": "الرمز البريدي للشركة مطلوب",
+      "invalidZIPCode": "الرمز البريدي غير صالح",
+      "mustAcceptTerms": "يجب قبول الشروط والأحكام",
       "noteIsRequired": "الملاحظات مطلوبة",
-      "logout_msg":"هل أنت متأكد أنك تريد تسجيل الخروج؟",
-      "changes_not_saved":"لديك تغييرات غير محفوظة. هل أنت متأكد أنك تريد مغادرة هذه الصفحة؟",
-      "un_subscribed_msg":"لسوء الحظ، لا يُسمح لك بإنشاء عروض، لأنك لا تملك اشتراكًا",
+      "logout_msg": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+      "changes_not_saved": "لديك تغييرات غير محفوظة. هل أنت متأكد أنك تريد مغادرة هذه الصفحة؟",
+      "un_subscribed_msg": "لسوء الحظ، لا يُسمح لك بإنشاء عروض، لأنك لا تملك اشتراكًا",
       "noteMaxLength": "يجب ألا تتجاوز الملاحظات 500 حرف",
       "cityIsRequired": "المدينة مطلوبة",
       "start_date_must_be_before_end_date": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
       "nameIsRequired": "الاسم مطلوب",
-      "agencyCodeIsRequired":"رمز الوكالة مطلوب.",
+      "agencyCodeIsRequired": "رمز الوكالة مطلوب.",
       "nameArIsRequired": "الاسم العربي مطلوب",
       "emailIsRequired": "البريد الإلكتروني مطلوب",
       "messageIsRequired": "الرسالة مطلوبة",
@@ -1048,8 +1043,8 @@
         "feature5": "تحديثات فورية: ابقَ على اطلاع مع إشعارات فورية حول طلباتك.\nn",
         "feature6": "تقييمات المستخدمين: اقرأ تعليقات المستخدمين الآخرين لاتخاذ قرارات مدروسة.\n"
       },
-         "agencySignIn": "تسجيل دخول الوكالة",
-         "adminSignIn": "تسجيل دخول المدير"
+      "agencySignIn": "تسجيل دخول الوكالة",
+      "adminSignIn": "تسجيل دخول المدير"
     }
   }
 }

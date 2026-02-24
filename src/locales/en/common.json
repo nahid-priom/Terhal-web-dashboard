@@ -11,14 +11,14 @@
       "welcome_message": "Welcome!",
       "happy_message": "Happy to see you!",
       "welcome_to_panel": "Welcome to panel",
-      "invalid_creds":"Invalid Credentials"
+      "invalid_creds": "Invalid Credentials"
     },
     "common": {
       "buttons": {
         "crop_banner": "Crop Banner",
         "save": "Save",
         "cancel": "Cancel",
-        "confirm_offer":"Confirm Offer",
+        "confirm_offer": "Confirm Offer",
         "delete": "Delete",
         "create": "Create",
         "update": "Update",
@@ -76,8 +76,8 @@
         "exporting": "Exporting...",
         "export_pdf": "Export PDF",
         "preview": "Preview",
-        "countries":"Countries",
-        "select_country":"Select Country"
+        "countries": "Countries",
+        "select_country": "Select Country"
       },
       "statuses": {
         "success": "Success",
@@ -231,7 +231,7 @@
       },
       "chat": {
         "no_conversation": "No conversation selected",
-        "search_by_name":"Search by Name",
+        "search_by_name": "Search by Name",
         "loading_messages": "Loading more messages...",
         "no_messages": "No messages",
         "all": "All",
@@ -259,8 +259,8 @@
           "existing_attachments": "Existing attachments",
           "file_id": "File ID",
           "add_tickets": "Add attachments",
-          "sent_whatsapp":"Sent with whatsapp",
-          "sent_email":"Sent with Email"
+          "sent_whatsapp": "Sent with whatsapp",
+          "sent_email": "Sent with Email"
         }
       },
       "subscription": {
@@ -348,13 +348,13 @@
           "contact_name": "Contact Name",
           "contact_phone": "Contact Phone",
           "contact_email": "Contact Email",
-          "social_media":"Social Media",
-          "contacts":"Contacts",
+          "social_media": "Social Media",
+          "contacts": "Contacts",
           "instagram": "Instagram",
           "meta": "Meta",
           "snapchat": "Snapchat",
           "tiktok": "TikTok",
-          "expired_date":"Expired Date",
+          "expired_date": "Expired Date",
           "companyAddress": "Company Address",
           "companyCity": "Company City",
           "companyStreet": "Company Street",
@@ -364,20 +364,19 @@
           "companyCityPlaceholder": "City",
           "companyStreetPlaceholder": "Street name",
           "companyZIPPlaceholder": "ZIP code",
-          "ibanNumber":"IBAN Number",
-          "view_request":"Request details",
-          "startBudget":"price start range",
-          "endBudget":"price end range",
-
-          "toggle_cities_coutries":"Toggle Countries & Cities Visibility",
-          "search_by_rating":"Search by rating",
-          "star_rating":"Star rating",
-          "all_rating":"All Ratings",
-          "stars":"stars",
-          "flight_route_type":"Flight route",
-          "transit":"Transit",
-          "direct":"Direct",
-          "transit_description":"A flight with a temporary stop at another airport before reaching the final destination.",
+          "ibanNumber": "IBAN Number",
+          "view_request": "Request details",
+          "startBudget": "price start range",
+          "endBudget": "price end range",
+          "toggle_cities_coutries": "Toggle Countries & Cities Visibility",
+          "search_by_rating": "Search by rating",
+          "star_rating": "Star rating",
+          "all_rating": "All Ratings",
+          "stars": "stars",
+          "flight_route_type": "Flight route",
+          "transit": "Transit",
+          "direct": "Direct",
+          "transit_description": "A flight with a temporary stop at another airport before reaching the final destination.",
           "room_types": "Room Types",
           "is_refundable": "Refundable",
           "all": "All",
@@ -670,13 +669,13 @@
           "untitled": "Untitled",
           "title": "Title",
           "mark_as_seen": "Mark as Seen",
-          "no_content":"No Content",
+          "no_content": "No Content",
           "mark_all_as_seen": "Mark All as Seen",
           "users": "Users",
           "role": "Role",
           "gender": "Gender",
-          "note_placeholder":"Note",
-          "note_ar_placeholder":"Note Ar",
+          "note_placeholder": "Note",
+          "note_ar_placeholder": "Note Ar",
           "loading": "Loading...",
           "nationality": "Nationality",
           "categories": "Categories",
@@ -743,7 +742,7 @@
           "select_nationality": "Select Nationality",
           "select_role": "Select Role",
           "birthdate": "Birthdate",
-           "flight_information": "Flight Information",
+          "flight_information": "Flight Information",
           "departure_airport": "Departure Airport",
           "arrival_airport": "Arrival Airport",
           "gate_number": "Gate Number",
@@ -771,16 +770,13 @@
           "carry_on_included": "Carry-on Included",
           "checked_bag_included": "Checked Baggage Included",
           "flight_policies": "Flight Policies",
-          "not_available":"Not Available",
+          "not_available": "Not Available",
           "departure_date": "Departure Date",
           "arrival_date": "Arrival Date",
           "duration": "Duration",
           "flight_segments": "Flight Segments",
           "segment": "Segment",
           "luggage_weight": "Luggage Weight"
-
-
-          
         },
         "emptyMessage": "No data available",
         "status": {
@@ -794,7 +790,7 @@
           "offer_approved": "Offer Approved",
           "booking_status_change_approved": "Booking Status Changed",
           "booking_status_change_request": "Booking Status Change Request",
-          "new_agency_offer":" New Agency Offer"
+          "new_agency_offer": " New Agency Offer"
         }
       },
       "form": {
@@ -817,7 +813,7 @@
         "email_required": "Email is required",
         "password_label": "Password",
         "otp_label": "OTP Code",
-        "reset_password_all_fields_required":" All fields are required",
+        "reset_password_all_fields_required": " All fields are required",
         "remember_me_label": "Remember me for 30 days",
         "forget_password_text": "Forget Password",
         "new_password_label": "New Password",
@@ -837,37 +833,36 @@
         "lets_go": "Let's go",
         "loading": "loading",
         "dashboardLogin": "Login to Dashboard",
-        "agency_code_label":"Agency Code"
-      }, 
-      "otpSent":"OTP Sent",
-      "failed":"Reset password failed. Please try again.",
-      "success":"Password has been reset successfully. You can now log in with your new password."
+        "agency_code_label": "Agency Code"
+      },
+      "otpSent": "OTP Sent",
+      "failed": "Reset password failed. Please try again.",
+      "success": "Password has been reset successfully. You can now log in with your new password."
     },
     "validationMessages": {
-      "invalidUrl":"Invalid URL",
-    "iban_required":"IBAN is required",
-    "no_spaces_allowed":"No spaces are allowed",
-    "invalidVerificationStatus": "Invalid verification status",
-    "verificationStatusIsRequired": "Verification status is required",
-    "licenseNumberIsRequired": "License number is required",
-    "invalidLicenseNumber": "Invalid license number",
-    "companyAddressIsRequired": "Company address is required",
-    "companyAddressTooLong": "Company address is too long",
-    "companyCityIsRequired": "Company city is required",
-    "companyCityTooLong": "Company city is too long",
-    "companyStreetIsRequired": "Company street is required",
-    "companyStreetTooLong": "Company street is too long",
-    "companyZIPIsRequired": "Company ZIP code is required",
-    "invalidZIPCode": "Invalid ZIP code",
-    "mustAcceptTerms": "You must accept the terms and conditions",
+      "invalidUrl": "Invalid URL",
+      "iban_required": "IBAN is required",
+      "no_spaces_allowed": "No spaces are allowed",
+      "invalidVerificationStatus": "Invalid verification status",
+      "verificationStatusIsRequired": "Verification status is required",
+      "licenseNumberIsRequired": "License number is required",
+      "invalidLicenseNumber": "Invalid license number",
+      "companyAddressIsRequired": "Company address is required",
+      "companyAddressTooLong": "Company address is too long",
+      "companyCityIsRequired": "Company city is required",
+      "companyCityTooLong": "Company city is too long",
+      "companyStreetIsRequired": "Company street is required",
+      "companyStreetTooLong": "Company street is too long",
+      "companyZIPIsRequired": "Company ZIP code is required",
+      "invalidZIPCode": "Invalid ZIP code",
+      "mustAcceptTerms": "You must accept the terms and conditions",
       "noteIsRequired": "Note is required",
-      "logout_msg":"Are you sure you want to logout?",
-      "un_subscribed_msg":"Unfortunately you are not allowed to create offers, because you don't have subscription",
-      
-      "changes_not_saved":"You have unsaved changes. Are you sure you want to leave this page?",
+      "logout_msg": "Are you sure you want to logout?",
+      "un_subscribed_msg": "Unfortunately you are not allowed to create offers, because you don't have subscription",
+      "changes_not_saved": "You have unsaved changes. Are you sure you want to leave this page?",
       "noteMaxLength": "Note must be less than 500 characters",
       "cityIsRequired": "City is required",
-      "agencyCodeIsRequired":"Agency code is required",
+      "agencyCodeIsRequired": "Agency code is required",
       "start_date_must_be_before_end_date": "Start date must be before end date",
       "nameIsRequired": "Name is required",
       "emailIsRequired": "Email is required",
@@ -1051,8 +1046,8 @@
         "feature5": "Real-Time Updates: Stay informed with instant notifications about your requests.\n",
         "feature6": "User Reviews: Read feedback from other users to make informed decisions.\n"
       },
-        "agencySignIn": "Agency Sign In",
-        "adminSignIn": "Admin Sign In"
+      "agencySignIn": "Agency Sign In",
+      "adminSignIn": "Admin Sign In"
     }
   }
 }
