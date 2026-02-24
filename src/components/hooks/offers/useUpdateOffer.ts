@@ -12,8 +12,8 @@ export function useUpdateOffer() {
   const t = useTranslations('translations');
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: any; data: any }) =>
-      offersService.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
+      offersService.updateV2(id, data),
     onSuccess: (response, variables) => {
       toast({
         variant: 'success',
