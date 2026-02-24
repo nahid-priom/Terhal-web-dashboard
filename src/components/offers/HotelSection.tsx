@@ -34,6 +34,8 @@ interface HotelSectionProps {
     endDate?: any;
     fromCity?: string;
     toCity?: string;
+    /** Default star rating from request preferences; used for initial search when drawer opens */
+    initialSearchRating?: number;
 }
 
 export default function HotelSection({
@@ -51,6 +53,7 @@ export default function HotelSection({
     endDate,
     fromCity,
     toCity,
+    initialSearchRating,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -127,9 +130,9 @@ export default function HotelSection({
         if (didAutoSearchRef.current) return;
         didAutoSearchRef.current = true;
 
-        // fetch first page with no filters
-        handleSearchWithAccumulation("", 1, undefined);
-    }, [isOpen]);
+        // fetch first page; use request preference star rating when provided
+        handleSearchWithAccumulation("", 1, initialSearchRating ?? undefined);
+    }, [isOpen, initialSearchRating]);
 
     useEffect(() => {
         if (selectedHotel && selectedHotel.rooms) {
