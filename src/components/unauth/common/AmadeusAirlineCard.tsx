@@ -251,8 +251,8 @@ export default function AmadeusAirlineCard({
 
 
           return (
-            <div>
-              <div className="flex w-full items-center" key={index}>
+            <div key={index}>
+              <div className="flex w-full items-center">
                 <div className={`w-1/3`}>
                   <div className="text-xs font-normal text-[#888888]">
                     {t('components.table.fields.from')}

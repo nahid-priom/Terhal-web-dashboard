@@ -34,6 +34,7 @@ interface HotelSectionProps {
     endDate?: any;
     fromCity?: string;
     toCity?: string;
+    initialSearchRating?: number;
 }
 
 export default function HotelSection({
@@ -51,6 +52,9 @@ export default function HotelSection({
     endDate,
     fromCity,
     toCity,
+    initialSearchRating,
+    hotelCity,
+    hotelCityId,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -124,12 +128,12 @@ export default function HotelSection({
             return;
         }
 
+        if (!hotelCityId?.trim()) return;
         if (didAutoSearchRef.current) return;
         didAutoSearchRef.current = true;
 
-        // fetch first page with no filters
         handleSearchWithAccumulation("", 1, undefined);
-    }, [isOpen]);
+    }, [isOpen, hotelCityId]);
 
     useEffect(() => {
         if (selectedHotel && selectedHotel.rooms) {
@@ -139,10 +143,6 @@ export default function HotelSection({
         }
     }, [selectedHotel]);
 
-    // ------------------------------------------------------------------
-    // ✅ FIX: Prevent infinite loop (Maximum update depth exceeded)
-    // Use stable primitive keys instead of Date objects in deps.
-    // ------------------------------------------------------------------
     const startKey = useMemo(() => {
         if (!startDate) return '';
         try {
@@ -163,9 +163,8 @@ export default function HotelSection({
 
     const prevResetKeyRef = useRef<string>('');
 
-    /** Reset when city/date changes */
     useEffect(() => {
-        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${startKey}|${endKey}`;
+        const nextKey = `${fromCity ?? ''}|${toCity ?? ''}|${hotelCityId ?? ''}|${startKey}|${endKey}`;
 
         if (prevResetKeyRef.current === nextKey) return;
         prevResetKeyRef.current = nextKey;
@@ -175,9 +174,8 @@ export default function HotelSection({
         currentPage.current = 1;
         lastSearchParamsRef.current = null;
 
-        // clear selection ONLY because location/dates changed
         onHotelSelect(null);
-    }, [fromCity, toCity, startKey, endKey, onHotelSelect]);
+    }, [fromCity, toCity, hotelCityId, startKey, endKey, onHotelSelect]);
 
 
     /** Track edit mode */
@@ -227,18 +225,18 @@ export default function HotelSection({
     const start_date = startDate ? new Date(startDate).getTime() : null;
     const end_date = endDate ? new Date(endDate).getTime() : null;
 
-    // SSOT: canonical YYYY-MM-DD for both Hotel Drawer and Hotel Room Drawer
     const checkInDateStr = startDate ? toCanonicalDateString(startDate) : '';
     const checkOutDateStr = endDate ? toCanonicalDateString(endDate) : '';
 
-    /** Initialize hotels when prop changes */
     useEffect(() => {
-        if (accumulatedHotels.current.length === 0 && hotels && hotels.length > 0) {
-            const updatedList = moveSelectedHotelToTop(hotels, selectedHotel);
-
-            accumulatedHotels.current = updatedList;
-            setLocalHotels(updatedList);
+        if (accumulatedHotels.current.length > 0) return;
+        if (!hotels?.length) {
+            setLocalHotels([]);
+            return;
         }
+        const updatedList = moveSelectedHotelToTop(hotels, selectedHotel);
+        accumulatedHotels.current = updatedList;
+        setLocalHotels(updatedList);
     }, [hotels, selectedHotel]);
 
     useEffect(() => {
@@ -322,9 +320,10 @@ export default function HotelSection({
                     checkOutDateStr={checkOutDateStr}
                     fromCity={fromCity}
                     toCity={toCity}
+                    hotelCity={hotelCity}
                     hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
-                    dontAutoSearch={false}
+                    dontAutoSearch={!hotelCityId?.trim()}
                 />
             )}
 

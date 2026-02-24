@@ -14,6 +14,8 @@ import {
 import { HotelRating } from "@/types/hotelEnums";
 import { useRequestLog } from "@/components/hooks/requests/useRequestLog";
 import { useRequest } from "../hooks/requests/useRequest";
+import AccommodationPreferencesCard from "./AccommodationPreferencesCard";
+import FlightPreferencesCard from "./FlightPreferencesCard";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -152,15 +154,27 @@ export default function RequestProfile({
   const travelerLabels: string[] = [];
   if (adultCount > 0)
     travelerLabels.push(
-      `${adultCount} ${adultCount === 1 ? t("components.table.fields.adult_type") : t("components.table.fields.adults_type")}`
+      `${adultCount} ${adultCount === 1
+        ? t("components.table.fields.adult_type")
+        : t("components.table.fields.adults_type")}`
     );
-  if (childCount > 0)
+  }
+  if (childCount > 0) {
+    const childLabel =
+      childCount === 1
+        ? t("components.table.fields.child_type")
+        : t("components.table.fields.children_type");
+    const agesSuffix =
+      childrenAges.length > 0
+        ? ` (${childrenAges.slice(0, childCount).join(", ")})`
+        : "";
+    travelerLabels.push(`${childCount} ${childLabel}${agesSuffix}`);
+  }
+  if (infantCount > 0) {
     travelerLabels.push(
-      `${childCount} ${childCount === 1 ? t("components.table.fields.child_type") : t("components.table.fields.children_type")}`
-    );
-  if (infantCount > 0)
-    travelerLabels.push(
-      `${infantCount} ${infantCount === 1 ? t("components.table.fields.infant_type") : t("components.table.fields.infants_type")}`
+      `${infantCount} ${infantCount === 1
+        ? t("components.table.fields.infant_type")
+        : t("components.table.fields.infants_type")}`
     );
 
   const st = getStatus(request?.status);
@@ -168,157 +182,99 @@ export default function RequestProfile({
     typeof window !== "undefined" && localStorage.getItem("role") === "admin";
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] p-6 font-sans">
-      <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
-          <Card custom={0} className="overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-[#5E9EA6] via-[#3F7A82] to-[#5E9EA6]" />
-            <div className="flex flex-col items-center gap-4 p-6">
-              {/* Avatar */}
-              <motion.div
-                variants={scaleIn}
-                initial="hidden"
-                animate="visible"
-                className="relative"
-              >
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#5E9EA6]/20 to-transparent scale-110 blur-md" />
-                <Image
-                  src={
-                    !request?.user?.avatar?.filePath
-                      ? "/images/no-image-placeholder.jpg"
-                      : request.user.avatar.filePath
-                  }
-                  alt="avatar"
-                  height={96}
-                  width={96}
-                  className="relative size-24 rounded-full border-2 border-[#E4E7EC] object-cover shadow-md"
-                />
-              </motion.div>
-
-              {/* Name */}
-              <motion.div
-                variants={fadeUp}
-                custom={1}
-                initial="hidden"
-                animate="visible"
-                className="text-center"
-              >
-                <h2 className="text-xl font-semibold text-[#1A1A1E]">
-                  {request?.user?.firstName} {request?.user?.lastName}
-                </h2>
-              </motion.div>
-
-              {/* Admin-only info */}
-              <AnimatePresence>
-                {isAdmin && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.35, ease: EASE }}
-                    className="overflow-hidden w-full"
-                  >
-                    <motion.div
-                      variants={staggerContainer}
-                      initial="hidden"
-                      animate="visible"
-                      className="flex flex-col gap-2.5 border-t border-[#F2F4F7] pt-4 mt-1"
-                    >
-                      {[
-                        { icon: "✉", value: request?.user?.email },
-                        {
-                          icon: "🌐",
-                          value: isRTL
-                            ? request?.user?.nationality?.nationalityAr
-                            : request?.user?.nationality?.nationality,
-                        },
-                        { icon: "📞", value: request?.user?.phone, ltr: true },
-                      ].map((item, i) => (
-                        <motion.div
-                          key={i}
-                          variants={fadeUp}
-                          custom={i}
-                          className="flex items-center gap-2.5 rounded-lg bg-[#F9FAFB] px-3 py-2"
-                        >
-                          <span className="text-base leading-none">
-                            {item.icon}
-                          </span>
-                          <span
-                            className="text-sm text-[#51525C] truncate"
-                            dir={item.ltr ? "ltr" : undefined}
-                          >
-                            {item.value ?? "—"}
-                          </span>
-                        </motion.div>
-                      ))}
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Status badge */}
-              <motion.div
-                variants={scaleIn}
-                initial="hidden"
-                animate="visible"
-                className={`flex items-center gap-2 rounded-full border px-4 py-1.5 ${st.badge}`}
-              >
-                <motion.span
-                  animate={{ opacity: [1, 0.4, 1], scale: [1, 0.65, 1] }}
-                  transition={{ duration: 2.2, repeat: Infinity }}
-                  className={`size-2 rounded-full ${st.dot}`}
-                />
-                <span className={`text-sm font-semibold ${st.text}`}>
-                  {request?.status ?? "—"}
-                </span>
-              </motion.div>
+    <div className="flex flex-col gap-5 bg-[#F9FAFB] p-4">
+      <div className="flex gap-5 flex-col justify-between rounded-xl  lg:flex-row ">
+        <div className="border-r border-[#E4E7EC] h-full w-full lg:w-1/5 pr-5">
+          <div className="flex w-full h-full flex-row-reverse items-center gap-2 rounded-xl border border-[#F2F4F7] bg-white px-4 py-6 lg:flex-col lg:justify-center">
+            <Image
+              src={(!request?.user?.avatar || !request?.user?.avatar?.filePath) ? "/images/no-image-placeholder.jpg" : request?.user?.avatar?.filePath}
+              alt="upload"
+              height={100}
+              width={100}
+              className="size-14 rounded-full border border-[#E7E7E7] object-cover"
+            />
+            <div className="flex flex-col gap-2">
+              <div className="text-center text-lg font-medium text-[#344054]">
+                {request?.user.firstName} {request?.user.lastName}
+              </div>
+              {localStorage.getItem('role') === 'admin' && (
+                <>
+                  <div className="text-center text-sm font-normal text-[#51525C]">
+                    {request?.user.email}
+                  </div>
+                  <div className="text-center text-sm font-normal text-[#51525C]">
+                    {request?.user.phone}
+                  </div>
+                </>
+              )}
+              <div className="flex w-fit mx-auto items-center gap-1.5 rounded-lg border border-[#D0D5DD] px-2.5 py-1 ">
+                <div className="size-1.5 rounded-full bg-[#5E9EA6]"></div>
+                <div className=" text-sm font-medium text-[#344054]">
+                  {request?.status}
+                </div>
+              </div>
             </div>
-          </Card>
-
-          {/* Route + Details */}
-          <div className="flex flex-col gap-4">
-
-            {/* Route card */}
-            <Card custom={1} className="p-5">
-              <div className="flex items-center gap-6">
-                {(request?.offerType === "flightOnly" ||
-                  request?.offerType === "fullPackage") && (
-                    <>
-                      <div>
-                        <p className="text-2xl font-bold text-[#1A1A1E]">
-                          {request?.from?.code}
-                        </p>
-                        <p className="text-sm text-[#667085]">
-                          {locale === "ar"
-                            ? request?.from?.labelAr
-                            : request?.from?.label}
-                        </p>
-                      </div>
-                      <div className="flex-1 flex flex-col items-center gap-1">
-                        <div className="flex items-center gap-1 w-full">
-                          <div className="h-px flex-1 bg-[#E4E7EC]" />
-                          <span className="rtl:rotate-180 text-[#5E9EA6]">
-                            {request?.roundTrip ? <RoundTrip /> : <Departure />}
-                          </span>
-                          <div className="h-px flex-1 bg-[#E4E7EC]" />
-                        </div>
-                        <span className="text-[10px] font-medium uppercase tracking-widest text-[#667085]">
-                          {request?.roundTrip
-                            ? t("components.table.fields.round_trip")
-                            : isRTL ? "مسار واحد" : "One Way"}
-                        </span>
-                      </div>
-                    </>
-                  )}
-                <div>
-                  <p className="text-2xl font-bold text-[#1A1A1E]">
-                    {request?.to?.code}
-                  </p>
-                  <p className="text-sm text-[#667085]">
-                    {locale === "ar"
-                      ? request?.to?.labelAr
-                      : request?.to?.label}
-                  </p>
+          </div>
+        </div>
+        <div className="flex w-full flex-col gap-3.5">
+          {/* Top row: From/To (left) + Price Range (right, w-1/2) */}
+          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-stretch">
+            <div className="flex flex-1 items-center gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4 shadow-sm">
+              {(request?.offerType === "flightOnly" ||
+                request?.offerType === "fullPackage") && (
+                  <div>
+                    <div className="text-base font-medium text-[#1A1A1E]">
+                      {request?.from?.code}
+                    </div>
+                    <div className="text-base font-normal text-[#51525C]">
+                      {locale === "ar"
+                        ? request?.from?.labelAr
+                        : request?.from?.label}
+                    </div>
+                  </div>
+                )}
+              {(request?.offerType === "flightOnly" ||
+                request?.offerType === "fullPackage") && (
+                  <div className="rtl:rotate-180">
+                    {request?.roundTrip ? <RoundTrip /> : <Departure />}
+                  </div>
+                )}
+              <div>
+                <div className="text-base font-medium text-[#1A1A1E]">
+                  {request?.to?.code}
+                </div>
+                <div className="text-base font-normal text-[#51525C]">
+                  {locale === "ar" ? request?.to?.labelAr : request?.to?.label}
+                </div>
+              </div>
+            </div>
+            {(request?.startBudget != null || request?.endBudget != null) && (
+              <div className="w-full sm:w-1/2">
+                <div className="h-full rounded-xl border border-[#F2F4F7] bg-white p-4 shadow-sm">
+                  <div className="mb-1 text-sm font-medium uppercase tracking-wide text-[#667085]">
+                    {t("components.table.fields.startBudget")} –{" "}
+                    {t("components.table.fields.endBudget")}
+                  </div>
+                  <div className="text-xl font-semibold text-[#1A1A1E]">
+                    {request?.startBudget != null && request?.endBudget != null
+                      ? `${request.startBudget} – ${request.endBudget}`
+                      : request?.startBudget != null
+                        ? String(request.startBudget)
+                        : String(request?.endBudget)}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* Dates & Traveler info */}
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            {request?.dateOption === "MONTH_DURATION" && (
+              <div className="w-full gap-4 rounded-xl border border-[#F2F4F7] bg-white p-4">
+                <div className="mb-1 text-base font-normal text-[#667085]">
+                  {t("components.table.fields.month")}
+                </div>
+                <div className="text-lg font-medium text-[#3F3F46]">
+                  {request.month}
                 </div>
               </div>
             </Card>
