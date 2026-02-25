@@ -88,6 +88,9 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     if (!initialSelectedFlight) return;
     setSelectedFlight(initialSelectedFlight);
     setClassess(initialClass);
+    if (initialSelectedFlight.isManualEntry) {
+      setMode(true);
+    }
   }, [initialSelectedFlight, initialClass]);
 
   /* ===============================
