@@ -1,12 +1,10 @@
 "use client";
-
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
-
+import { useEffect, useState } from 'react';
 import type { FlightProvider, HotelProvider } from '@/apis/settings';
-import { Button } from '@/components/common/button';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import {
+    useAge,
     usePaymentFees,
     useSettings,
     useUpdateAdultAge,
@@ -20,7 +18,6 @@ interface SettingsContentProps {
     locale: string;
 }
 
-/* ─── Arabic / English copy ─────────────────────────────────── */
 const copy = {
     en: {
         pageTitle: 'Settings',
@@ -80,23 +77,18 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const { data: allSettings } = useSettings();
 
-    /* =======================
-       PAYMENT METHOD
-    ======================= */
+    /* ── Payment Method ── */
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cc');
-
     const { data: paymentFees, isLoading: isPaymentFeesLoading } = usePaymentFees(paymentMethod);
     const updatePaymentFees = useUpdatePaymentFees(paymentMethod);
 
-    /* =======================
-       SETTINGS STATES
-    ======================= */
+    /* ── Settings States ── */
     const updateSettings = useUpdateSettings();
     const updateAdultAge = useUpdateAdultAge();
+    const { data: ageData } = useAge();
 
     const [hotelProvider, setHotelProvider] = useState<HotelProvider | ''>('');
     const [flightProvider, setFlightProvider] = useState<FlightProvider | ''>('');
-
     const [feeType, setFeeType] = useState<'percentage' | 'fixed'>('percentage');
     const [feeValue, setFeeValue] = useState<number>(0);
     const [adultAge, setAdultAge] = useState<number>(18);
@@ -104,9 +96,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const isKnetLike = paymentMethod === 'knet' || paymentMethod === 'applepay-knet';
     const displayFeeValue = feeType === 'percentage' && isKnetLike ? 0 : feeValue;
 
-    /* =======================
-       EFFECTS
-    ======================= */
+    /* ── Effects ── */
     useEffect(() => {
         if (!paymentFees) return;
         setFeeType(paymentFees.feeType);
@@ -120,25 +110,17 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
             setFlightProvider(allSettings.data.default_flight_provider);
     }, [allSettings]);
 
-    /* =======================
-       OPTIONS
-    ======================= */
-    const hotelOptions = useMemo(
-        () => [
-            { value: 'AGODA', label: 'Agoda' },
-            { value: 'BOOKING', label: 'Booking' },
-        ],
-        []
-    );
+    useEffect(() => {
+        if (
+            typeof ageData === "object" &&
+            "value" in ageData &&
+            typeof ageData.value === "number"
+        ) {
+            setAdultAge(ageData.value);
+        }
+    }, [ageData]);
 
-    const flightOptions = useMemo(
-        () => [
-            { value: 'AMADEUS', label: 'Amadeus' },
-            { value: 'AVIATION', label: 'Aviation' },
-        ],
-        []
-    );
-
+    /* ── Options ── */
     const paymentMethodOptions = [
         { value: 'cc', label: c.ccLabel },
         { value: 'applepay', label: c.applePayLabel },
@@ -149,9 +131,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         { value: 'fixed', label: c.feeTypeFixed },
     ];
 
-    /* =======================
-       SAVE
-    ======================= */
+    /* ── Save ── */
     const handleSaveAll = async () => {
         try {
             const promises: Promise<any>[] = [];
@@ -186,21 +166,19 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
 
     const isSavingAll = updateSettings.isPending || updatePaymentFees.isPending;
 
-    /* =======================
-       UI
-    ======================= */
+    /* ── UI ── */
     return (
         <div
             dir={isRTL ? 'rtl' : 'ltr'}
             className="flex flex-col gap-8 font-[Tajawal,sans-serif]"
         >
-            {/* ── Page Header ── */}
+            {/* Page Header */}
             <div className="flex flex-col gap-1">
                 <h1 className="text-2xl font-bold text-gray-900">{c.pageTitle}</h1>
                 <p className="text-sm text-gray-500">{c.pageSubtitle}</p>
             </div>
 
-            {/* ── Payment & Provider Settings Card ── */}
+            {/* Payment & Provider Settings Card */}
             <SectionCard
                 title={c.paymentSection}
                 onSave={handleSaveAll}
@@ -209,7 +187,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 isRTL={isRTL}
             >
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    {/* Payment Method */}
                     <FieldWrapper label={c.paymentMethod}>
                         <SimpleSelectOption
                             disabled={isSavingAll || isPaymentFeesLoading}
@@ -222,7 +199,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         />
                     </FieldWrapper>
 
-                    {/* Fee Type */}
                     <FieldWrapper label={c.feeType}>
                         <SimpleSelectOption
                             disabled={isSavingAll || isPaymentFeesLoading}
@@ -235,7 +211,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         />
                     </FieldWrapper>
 
-                    {/* Fee Value */}
                     <FieldWrapper
                         label={c.feeValue}
                         hint={feeType === 'fixed' ? c.feeHelper : undefined}
@@ -253,39 +228,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                         />
                     </FieldWrapper>
                 </div>
-
-                {/* Divider */}
-                {/* <div className="my-6 border-t border-dashed border-gray-200" /> */}
-                {/* Provider sub-section */}
-                {/* <p className="mb-4 text-sm font-semibold text-gray-700">{c.providerSection}</p>
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    <FieldWrapper label={c.hotelProvider}>
-                        <SimpleSelectOption
-                            disabled={isSavingAll}
-                            label={c.hotelProvider}
-                            options={hotelOptions}
-                            displayValue={(o) => o.label}
-                            valueKey="value"
-                            value={hotelProvider}
-                            onChange={(v) => setHotelProvider(v as HotelProvider)}
-                        />
-                    </FieldWrapper>
-
-                    <FieldWrapper label={c.flightProvider}>
-                        <SimpleSelectOption
-                            disabled={isSavingAll}
-                            label={c.flightProvider}
-                            options={flightOptions}
-                            displayValue={(o) => o.label}
-                            valueKey="value"
-                            value={flightProvider}
-                            onChange={(v) => setFlightProvider(v as FlightProvider)}
-                        />
-                    </FieldWrapper>
-                </div> */}
             </SectionCard>
 
-            {/* ── Adult Age Settings Card ── */}
+            {/* Adult Age Settings Card */}
             <SectionCard
                 title={c.adultSection}
                 subtitle={c.adultSectionSub}
@@ -309,7 +254,6 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                                     if (val >= 1 && val <= 99) setAdultAge(val);
                                 }}
                             />
-                            {/* Age badge */}
                             <span className="pointer-events-none absolute inset-y-0 end-8 flex items-center text-xs font-medium text-pimborder-primary-400">
                                 {isRTL ? 'سنة' : 'yrs'}
                             </span>
@@ -348,7 +292,6 @@ interface SectionCardProps {
 function SectionCard({ title, subtitle, children, onSave, saveLabel, disabled, isRTL }: SectionCardProps) {
     return (
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-            {/* Card header */}
             <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/60 px-6 py-4">
                 <div>
                     <h2 className="text-base font-semibold text-gray-900">{title}</h2>
@@ -368,8 +311,6 @@ function SectionCard({ title, subtitle, children, onSave, saveLabel, disabled, i
                     {saveLabel}
                 </button>
             </div>
-
-            {/* Card body */}
             <div className="px-6 py-6">{children}</div>
         </div>
     );

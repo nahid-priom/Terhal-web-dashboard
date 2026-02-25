@@ -1,7 +1,5 @@
-import { useTranslations } from 'next-intl';
-import React, { use } from 'react';
+import { use } from 'react';
 
-import { Header } from '@/components/common/header';
 import SettingsContent from '@/components/settings/SettingsContent';
 
 interface SettingsPageProps {
@@ -10,7 +8,6 @@ interface SettingsPageProps {
 
 export default function SettingsPage(props: SettingsPageProps) {
     const { locale } = use(props.params);
-    const t = useTranslations('translations');
 
     return (
         <>

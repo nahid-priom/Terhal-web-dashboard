@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import SettingsApi, { type FlightProvider, type HotelProvider, type ISettingsResponse } from '@/apis/settings';
+import SettingsApi, { ISettingsData, type FlightProvider, type HotelProvider, type ISettingsResponse } from '@/apis/settings';
 import { useToast } from '@/components/hooks/common/use-toast';
 import axiosInstance from '@/libs/axiosInstance';
 
@@ -47,6 +47,16 @@ export function useSettings() {
         queryKey: ['settings'],
         queryFn: async () => {
             const resp = await settingsApi.getAllSettings();
+            return resp.data;
+        },
+    });
+}
+
+export function useAge() {
+    return useQuery<ISettingsData, Error>({
+        queryKey: ['adult-age'],
+        queryFn: async () => {
+            const resp = await settingsApi.getAdultAge().then(res => res?.data);
             return resp.data;
         },
     });
@@ -152,6 +162,7 @@ export function useUpdatePaymentFees(method: PaymentMethod) {
 export function useUpdateAdultAge() {
     const { toast } = useToast();
     const t = useTranslations('translations');
+    const client = useQueryClient()
 
     return useMutation<void, Error, AdultAgePayload>({
         mutationFn: async (payload) => {
@@ -163,6 +174,7 @@ export function useUpdateAdultAge() {
                 variant: 'success',
                 description: t('common.message.item_updated'),
             });
+            client.invalidateQueries({ queryKey: ["adult-age"] })
         },
         onError: () => {
             toast({
