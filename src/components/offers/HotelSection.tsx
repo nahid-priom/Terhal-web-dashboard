@@ -56,6 +56,7 @@ export default function HotelSection({
     endDate,
     fromCity,
     toCity,
+    initialSearchRating,
     hotelCity,
     hotelCityId,
     toCityLocked,

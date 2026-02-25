@@ -40,17 +40,17 @@ export default class Hotels {
   }
 
   async searchBooking(data: any) {
-    return this.axiosInstance.post('/hotels/search-booking', data,{timeout:30000});
+    return this.axiosInstance.post('/hotels/search-booking', data, { timeout: 30000 });
   }
 
   async getRoomList(id: string, checkInDate: string, checkOutDate: string) {
-    let url = `/v2/hotels/room-list/${id}`;
-    
+    let url = `/v3/hotels/room-list/${id}`;
+
     if (checkInDate && checkOutDate) {
       url += `?checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`;
     }
-    
+
     return this.axiosInstance.get(url);
   }
-  
+
 }

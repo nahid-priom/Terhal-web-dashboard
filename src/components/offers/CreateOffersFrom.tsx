@@ -47,6 +47,8 @@ export default function CreateOfferForm(props: any) {
 
   const createOffer = useCreateOffer();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } = useHotelSearchBooking();
+  const toCodeRef = useRef<ICity | null>(null)
+  const fromCodeRef = useRef<ICity | null>(null)
 
   const { loading: uploadLoading, uploadMany, deleteFile } = useFileUpload();
   const { data: agencies } = useAgencies({ all: true });
@@ -1079,6 +1081,12 @@ export default function CreateOfferForm(props: any) {
     { value: 4, label: 'Quadruple' },
   ];
 
+  const offerData = {
+    fromCode: fromCodeRef.current,
+    toCode: toCodeRef.current,
+    endDate: form.watch("endDate"),
+    startDate: form.watch("startDate"),
+  }
   return (
     <div className={`rounded-2xl border border-[#F2F4F7] bg-[#FCFCFD]`}>
       <div className="pb-6 mb-6">
@@ -1260,6 +1268,7 @@ export default function CreateOfferForm(props: any) {
                             getCities={(search: string) => getCities('from', search)}
                             label={t('components.table.fields.from_where')}
                             onCitySelect={(label: string) => setFromCityLabel(label)}
+                            onCityObject={(city) => fromCodeRef.current = city}
                           />
                         </div>
                       )}
@@ -1284,6 +1293,7 @@ export default function CreateOfferForm(props: any) {
                               : t('components.table.fields.to_where')
                           }
                           onCitySelect={(label: string) => setToCityLabel(label)}
+                          onCityObject={(city) => toCodeRef.current = city}
                         />
 
                       </div>
@@ -1655,6 +1665,7 @@ export default function CreateOfferForm(props: any) {
 
                   <div className="w-full lg:w-1/2">
                     <FlightSection
+                      offerData={offerData}
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
                       setIsOpen={setIsDepartureModalOpen}
@@ -1671,6 +1682,7 @@ export default function CreateOfferForm(props: any) {
 
                     {form.watch('roundTrip') !== false && (
                       <FlightSection
+                        offerData={offerData}
                         title={t('components.table.fields.return')}
                         isOpen={isReturnModalOpen}
                         setIsOpen={setIsReturnModalOpen}
