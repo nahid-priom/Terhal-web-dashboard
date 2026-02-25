@@ -8,33 +8,24 @@ import axiosInstance from '@/libs/axiosInstance';
 
 const offersService = new Offers(axiosInstance);
 
-export function useCreateOffer(page='new offer' ) {
+export function useCreateOffer(page = 'new offer') {
   const { toast } = useToast();
   const t = useTranslations('translations');
   const queryClient = useQueryClient();
 
   return useMutation<ICreateOfferResp, Error, ICreateOffer>({
     mutationFn: async (data: ICreateOffer): Promise<ICreateOfferResp> => {
-      const isHotelBased =
-        data.offerType === 'hotelOnly' || data.offerType === 'fullPackage';
-      if (isHotelBased) {
-        const hotelCity = data.hotelCity?.trim() || undefined;
-        const v2Payload = { ...data, hotelCity };
-        const response = await offersService.createV2(v2Payload);
-        return response.data;
-      }
-      const { hotelCity: _omit, ...legacyPayload } = data;
-      const response = await offersService.create(legacyPayload);
+      const response = await offersService.create(data);
       return response.data;
     },
     onSuccess: () => {
-      if(page =='new offer'){
+      if (page == 'new offer') {
         toast({
           variant: 'success',
           description: t('common.message.offer_created'),
         });
       }
-          //  toast({ variant: 'success', description: 'Offer created successfully!' });
+      //  toast({ variant: 'success', description: 'Offer created successfully!' });
       queryClient.invalidateQueries({ queryKey: ['offer'] });
     },
   });
