@@ -34,7 +34,11 @@ interface HotelSectionProps {
     endDate?: any;
     fromCity?: string;
     toCity?: string;
-    initialSearchRating?: number;
+    /** Hotel city label for drawer header (e.g. "Cairo, Egypt"). */
+    hotelCity?: string;
+    hotelCityId?: string;
+    /** When true, destination (To) is fixed from request and shown as read-only in the drawer. */
+    toCityLocked?: boolean;
 }
 
 export default function HotelSection({
@@ -55,6 +59,7 @@ export default function HotelSection({
     initialSearchRating,
     hotelCity,
     hotelCityId,
+    toCityLocked,
 }: HotelSectionProps) {
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [selectedRooms, setSelectedRooms] = useState<IHotelRoom[]>([]);
@@ -324,6 +329,7 @@ export default function HotelSection({
                     hotelSelected={selectedHotel}
                     initialShowHotelsMode={true}
                     dontAutoSearch={!hotelCityId?.trim()}
+                    toCityLocked={toCityLocked}
                 />
             )}
 

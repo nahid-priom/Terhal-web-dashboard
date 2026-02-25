@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import ReactStars from 'react-stars';
-import { ChevronDown, Hotel, Search, Star, X } from 'lucide-react';
+import { ChevronDown, Hotel, Lock, Search, Star, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { Button } from '@/components/common/button';
@@ -47,6 +47,8 @@ interface HotelDrawerProps {
     hotelCity?: string;
     initialShowHotelsMode?: boolean;
     dontAutoSearch?: boolean;
+    /** When true, destination (To) is fixed from request and shown as read-only. */
+    toCityLocked?: boolean;
 }
 
 const HotelDrawer: React.FC<HotelDrawerProps> = ({
@@ -69,6 +71,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     hotelCity: hotelCityProp,
     // initialShowHotelsMode,
     dontAutoSearch,
+    toCityLocked,
 }) => {
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [selectedHotel, setSelectedHotel] = useState<any>(hotelSelected);
@@ -628,7 +631,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             <div className="mb-4 flex justify-between gap-4">
                                 {toCity && (
                                     <div>
-                                        <div className="text-lg text-black">{t('components.table.fields.to')}</div>
+                                        <div className="text-lg text-black flex items-center gap-1.5">
+                                            {t('components.table.fields.to')}
+                                            {toCityLocked && (
+                                                <span className="inline-flex items-center rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600" title="Destination from request">
+                                                    <Lock size={12} className="shrink-0" aria-hidden />
+                                                    <span className="sr-only">(from request)</span>
+                                                </span>
+                                            )}
+                                        </div>
                                         <div className="font-normal capitalize text-md text-primary-400">{toCity}</div>
                                     </div>
                                 )}

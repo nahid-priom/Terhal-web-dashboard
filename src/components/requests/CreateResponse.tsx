@@ -1082,7 +1082,14 @@ export default function CreateResponse({
                         endDate={request?.endDate || form.watch("endDate")}
                         fromCity={request?.from?.label || ""}
                         toCity={request?.to?.label || ""}
-                        initialSearchRating={defaultHotelStarRating}
+                        hotelCity={
+                          [request?.to?.label, request?.to?.country?.label]
+                            .filter(Boolean)
+                            .join(", ")
+                            .trim() || undefined
+                        }
+                        hotelCityId={request?.to?.code ?? ""}
+                        toCityLocked={true}
                       />
                       {errors.servicesIncluded?.hotel?.data && (
                         <p className="mt-1 text-xs text-red-500">
