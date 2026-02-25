@@ -103,6 +103,14 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     to: Yup.string().optional(),
     hotelCity: Yup.string().optional(),
     offerType: Yup.string().required(v('validationMessages.typeOfPackageIsRequired')),
+    hotelCityCode: Yup.string().optional(),
+    hotelCity: Yup.string()
+      .trim()
+      .when('offerType', {
+        is: (offerType: string) => offerType === 'fullPackage' || offerType === 'hotelOnly',
+        then: schema => schema.required(v('validationMessages.toWhereIsRequired')),
+        otherwise: schema => schema.optional().transform(() => undefined),
+      }),
     airlineCode: Yup.string().optional(),
     returnAirlineCode: Yup.string().optional(),
 

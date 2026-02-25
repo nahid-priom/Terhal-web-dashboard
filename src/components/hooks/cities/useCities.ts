@@ -4,59 +4,84 @@ import Cities from '@/apis/cities';
 import axiosInstance from '@/libs/axiosInstance';
 import { extractData } from '@/utils/apiUtils';
 
+export interface GetCitiesOptions {
+  requestId?: string;
+  getCurrentDestination?: () => string;
+}
+
 export function useCities() {
-  const [cities, setCities] = useState<Record<string, ICity[]>>({from: [], to: []});
-  const [loading, setLoading] = useState<Record<string, boolean>>({ from: false, to: false });
-  const [activeRequests] = useState(new Set<string>()); // Track active requests to avoid duplicates
+  const [cities, setCities] = useState<Record<string, ICity[]>>({
+    from: [],
+    to: [],
+    hotelCity: [],
+  });
+  const [loading, setLoading] = useState<Record<string, boolean>>({
+    from: false,
+    to: false,
+    hotelCity: false,
+  });
+  const [activeRequests] = useState(new Set<string>());
   const city = new Cities(axiosInstance);
 
-  const getCities = useCallback(async (key: string, search?: string, keepCity?: ICity) => {
-    // Create a unique key for this request to avoid duplicate searches
-    const requestKey = `${key}:${search || ''}`;
-    
-    // Skip if this exact request is already in progress
-    if (activeRequests.has(requestKey)) {
-      return;
-    }
-    
-    try {
-      activeRequests.add(requestKey);
-      setLoading(prev => ({ ...prev, [key]: true }));
-      
-      const response = await city.getCityList(search || undefined);
-      let extractedCities = extractData<ICity[]>(response);
-      
-      // If keepCity is provided, ensure it's the first item in the list
-      if (keepCity) {
-        // Remove the keepCity if it exists in the list to avoid duplicates
-        extractedCities = extractedCities.filter(city => city.id !== keepCity.id);
-        // Add keepCity as the first item
-        extractedCities = [keepCity, ...extractedCities];
-      }
-      
-      // Update only the specified key while preserving other keys' data
-      if(key === 'both'){
-        setCities(prev => ({
-          ...prev,
-          from: extractedCities,
-          to: extractedCities
-        }));
-      } else {
-        setCities(prev => ({
-          ...prev,
-          [key]: extractedCities
-        }));
-      }
-    }
-    finally {
-      activeRequests.delete(requestKey);
-      setLoading(prev => ({ ...prev, [key]: false }));
-    }
+  const clearCities = useCallback((key: string) => {
+    setCities((prev) => ({ ...prev, [key]: [] }));
   }, []);
 
+  const getCities = useCallback(
+    async (
+      key: string,
+      search?: string,
+      keepCity?: ICity,
+      _options?: GetCitiesOptions
+    ) => {
+      const requestKey = `${key}:${search || ''}`;
+      if (activeRequests.has(requestKey)) return;
+
+      try {
+        activeRequests.add(requestKey);
+        setLoading((prev) => ({ ...prev, [key]: true }));
+
+        const response = await city.getCityList(search || undefined);
+
+        let extractedCities: ICity[];
+        try {
+          extractedCities = extractData<ICity[]>(response);
+        } catch {
+          const raw = response as unknown as { data?: ICity[] };
+          extractedCities = Array.isArray(raw?.data) ? raw.data : [];
+        }
+
+        if (keepCity) {
+          extractedCities = extractedCities.filter((c) => c.id !== keepCity.id);
+          extractedCities = [keepCity, ...extractedCities];
+        }
+
+        if (key === 'both') {
+          setCities((prev) => ({
+            ...prev,
+            from: extractedCities,
+            to: extractedCities,
+          }));
+        } else {
+          setCities((prev) => ({
+            ...prev,
+            [key]: extractedCities,
+          }));
+        }
+      } catch (err) {
+        // loading cleared in finally
+      } finally {
+        activeRequests.delete(requestKey);
+        setLoading((prev) => ({ ...prev, [key]: false }));
+      }
+    },
+    []
+  );
+
   return {
-    cities:cities||[],
+    cities: cities || [],
     loading,
     getCities,
+    clearCities,
   };
 }

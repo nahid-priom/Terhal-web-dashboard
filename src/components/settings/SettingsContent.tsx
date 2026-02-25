@@ -80,6 +80,9 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
     const isRTL = locale === 'ar';
     const c = isRTL ? copy.ar : copy.en;
 
+    const isRTL = locale === 'ar';
+    const c = isRTL ? copy.ar : copy.en;
+
     const { data: allSettings } = useSettings();
 
     /* =======================
@@ -172,7 +175,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
                 updatePaymentFees.mutateAsync({
                     feeType,
                     feeValue,
-                    isActive, // always in payload; from checkbox state
+                    isActive: paymentFees?.isActive ?? true,
                 })
             );
 

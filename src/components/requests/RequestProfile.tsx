@@ -144,7 +144,7 @@ export default function RequestProfile({
   locale: string;
 }) {
   const t = useTranslations("translations");
-  const isRTL = locale === "ar";
+  const isRTL = locale == "ar"
   const { data: request } = useRequest(requestId);
   const { data: requestLog } = useRequestLog(request?.user?.id);
 
@@ -194,8 +194,11 @@ export default function RequestProfile({
               className="size-14 rounded-full border border-[#E7E7E7] object-cover"
             />
             <div className="flex flex-col gap-2">
-              <div className="text-center text-lg font-medium text-[#344054]">
-                {request?.user.firstName} {request?.user.lastName}
+              <div className="flex flex-col">
+                <h3 className="text-center text-lg font-medium text-[#344054]">{request?.user.firstName} {request?.user.lastName}</h3>
+                <span className="text-center !m-0 font-medium text-gray-400 !text-sm">
+                  {isRTL ? request?.user?.nationality?.nationalityAr : request?.user?.nationality?.nationality}
+                </span>
               </div>
               {localStorage.getItem('role') === 'admin' && (
                 <>

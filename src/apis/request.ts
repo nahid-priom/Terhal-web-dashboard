@@ -55,8 +55,8 @@ export interface User {
   status: string;
   nationality: {
     nationality: string;
-    nationalityAr: string
-  }
+    nationalityAr: string;
+  };
 }
 
 /** v2: accommodationType can be array (Hotel, Resort, Apartment) */
