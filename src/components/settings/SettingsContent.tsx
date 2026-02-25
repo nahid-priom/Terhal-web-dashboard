@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { FlightProvider, HotelProvider } from '@/apis/settings';
 import { Button } from '@/components/common/button';
+import { Checkbox } from '@/components/common/checkbox';
 import SimpleSelectOption from '@/components/common/simpleSelectOption';
 import {
     usePaymentFees,
@@ -74,6 +75,10 @@ const copy = {
 
 export default function SettingsContent({ locale }: SettingsContentProps) {
     const t = useTranslations('translations');
+    const [isActive, setIsActive] = useState(false)
+
+    const isRTL = locale === 'ar';
+    const c = isRTL ? copy.ar : copy.en;
 
     const isRTL = locale === 'ar';
     const c = isRTL ? copy.ar : copy.en;
@@ -111,6 +116,7 @@ export default function SettingsContent({ locale }: SettingsContentProps) {
         if (!paymentFees) return;
         setFeeType(paymentFees.feeType);
         setFeeValue(Number(paymentFees.feeValue));
+        setIsActive(paymentFees.isActive ?? true);
     }, [paymentFees]);
 
     useEffect(() => {

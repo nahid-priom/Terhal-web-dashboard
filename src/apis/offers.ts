@@ -25,8 +25,6 @@ export interface ICreateOffer {
   servicesIncluded: any;
   request: any;
 
-  /** Optional: for Hotels / Flights+Hotels only; sent only to POST /v2/offers */
-  hotelCity?: string;
 }
 
 export interface ICreateOfferResp {
@@ -138,6 +136,16 @@ export interface IOfferDetail {
       labelAr: string;
     };
   };
+  /** Hotel city: id string or full object from v2 (for hotelOnly / fullPackage). */
+  hotelCity?: string | {
+    id: string;
+    label?: string;
+    labelAr?: string;
+    code?: string;
+    country?: { id: string; label?: string; labelAr?: string; code?: string };
+  };
+  /** Hotel city display label from backend (e.g. "City, Country"). */
+  hotelCityLabel?: string;
   personsCount?: number;
   startDate: Date;
   expiredDate?: Date;
@@ -216,21 +224,26 @@ export default class Offers {
     this.axiosInstance = axiosInstance;
   }
 
-  async create(payload: Omit<ICreateOffer, 'hotelCity'>) {
+  async create(payload: ICreateOffer) {
     return this.axiosInstance.post<ICreateOfferResp>('/offers', payload);
-  }
-
-  /** Create offer with optional hotelCity; use for Hotels Only / Flights+Hotels. */
-  async createV2(payload: ICreateOffer) {
-    return this.axiosInstance.post<ICreateOfferResp>('/v2/offers', payload);
   }
 
   async getDetail(id: string) {
     return this.axiosInstance.get<IGetOfferById>(`/offers/${id}`);
   }
 
+  /** GET /v2/offers/:id — use for panel offer detail and edit (returns hotelCity, etc.). */
+  async getDetailV2(id: string) {
+    return this.axiosInstance.get<IGetOfferById>(`/v2/offers/${id}`);
+  }
+
   async update(id: string, payload: Partial<ICreateOffer>) {
     return this.axiosInstance.put<ICreateOfferResp>(`/offers/${id}`, payload);
+  }
+
+  /** PUT /v2/offers/:id — use for panel offer edit. Payload: ids only (from, to, hotelCity, images, videos, category, agency, servicesIncluded.hotel.data). */
+  async updateV2(id: string, payload: Record<string, unknown>) {
+    return this.axiosInstance.put<{ data: IOfferDetail }>(`/v2/offers/${id}`, payload);
   }
   async updateStatus(id: string, payload: Partial<ICreateOffer>) {
     return this.axiosInstance.patch<ICreateOfferResp>(`/offers/${id}/status`, payload);

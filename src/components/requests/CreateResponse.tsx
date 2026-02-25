@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form";
 
 import type { ICreateOffer } from "@/apis/offers";
+import type { AccommodationPreferences, FlightPreferences } from "@/apis/request";
 import { Checkbox } from "@/components/common/checkbox";
 import DatePickerField from "@/components/common/datePickerField";
 import { Input } from "@/components/common/input";
@@ -15,6 +16,7 @@ import { useCreateOffer } from "@/components/hooks/offers/useCreateOffer";
 import { useRequest } from "@/components/hooks/requests";
 import AmadeusFlightDrawer from "@/components/offers/AmadeusFlightDrawer";
 import RequestCard from "@/components/requests/RequestCard";
+import RequestPreferencesSummaryCard from "@/components/requests/RequestPreferencesSummaryCard";
 import AmadeusAirlineCard from "@/components/unauth/common/AmadeusAirlineCard";
 import { formatDateToLocalISOString } from "@/utils/dateUtils";
 import CreateResponseSchema from "@/validations/CreateResponseSchema";
@@ -68,7 +70,9 @@ export default function CreateResponse({
   const [selectedHotel, setSelectedHotel] = useState<any>(null);
   const [searchedHotels, setSearchedHotels] = useState<any[]>([]);
   const [showLoadMore, setShowLoadMore] = useState(true);
-  // const [isHotelSearchLoading, setIsHotelSearchLoading] = useState(false);
+  const [preferencesApplied, setPreferencesApplied] = useState(false);
+  /** Default hotel star from request preferences; used for initial hotel search when drawer opens */
+  const [defaultHotelStarRating, setDefaultHotelStarRating] = useState<number | undefined>(undefined);
   const hotelSearch = useHotelSearchBooking();
   const { cities, getCities } = useCities();
   const { mutateAsync: searchHotels, isPending: isHotelSearchLoading } =
@@ -108,6 +112,54 @@ export default function CreateResponse({
       });
     }
   }, [request, form]);
+
+  /** Map request preferences to form/search defaults (flight route type, hotel star). Run on load and on "Copy to form". */
+  const applyRequestPreferencesToForm = useCallback(() => {
+    if (!request) return;
+    const acc = request.accommodationPreferences;
+    const fl = request.flightPreferences;
+
+    if (fl?.flightTypes?.length) {
+      const first = fl.flightTypes[0];
+      if (first === "direct" || first === "transit") {
+        if (typeof sessionStorage !== "undefined") {
+          sessionStorage.setItem("flight_route_type", first);
+        }
+      }
+    }
+
+    if (acc?.hotelStar) {
+      const starNum = acc.hotelStar === "5_star" ? 5 : acc.hotelStar === "4_star" ? 4 : undefined;
+      if (starNum !== undefined) {
+        setDefaultHotelStarRating(starNum);
+      }
+    }
+
+    setPreferencesApplied(true);
+  }, [request]);
+
+  /** One-time auto-apply of request preferences when request loads (so first flight/hotel search uses them) */
+  const hasAutoAppliedPrefsRef = useRef(false);
+  useEffect(() => {
+    if (!request || hasAutoAppliedPrefsRef.current) return;
+    const hasAcc =
+      request.accommodationPreferences &&
+      (request.accommodationPreferences.hotelStar ||
+        (Array.isArray(request.accommodationPreferences.accommodationType) &&
+          request.accommodationPreferences.accommodationType.length > 0) ||
+        (request.accommodationPreferences.roomPreferences?.length ?? 0) > 0 ||
+        (request.accommodationPreferences.locationPreferences?.length ?? 0) > 0 ||
+        request.accommodationPreferences.hotelRating);
+    const hasFl =
+      request.flightPreferences &&
+      ((request.flightPreferences.flightTypes?.length ?? 0) > 0 ||
+        (request.flightPreferences.departureTimes?.length ?? 0) > 0 ||
+        (request.flightPreferences.ticketClass?.length ?? 0) > 0);
+    if (hasAcc || hasFl) {
+      hasAutoAppliedPrefsRef.current = true;
+      applyRequestPreferencesToForm();
+    }
+  }, [request, applyRequestPreferencesToForm]);
 
   // ----------------------------
   // ✅ NEW: Reset selected flights when dates change
@@ -412,7 +464,10 @@ export default function CreateResponse({
       servicesIncluded.hotel.roomAvailability = roomAvailability;
     }
 
-    const payload: ICreateOffer = {
+    const payload: ICreateOffer & {
+      accommodationPreferences?: AccommodationPreferences | null;
+      flightPreferences?: FlightPreferences | null;
+    } = {
       name: "offer",
       from: from?.id ?? "",
       to: to?.id ?? "",
@@ -454,6 +509,13 @@ export default function CreateResponse({
       request: requestId,
       isRefundable: data.isRefundable || false,
     };
+
+    if (request?.accommodationPreferences) {
+      payload.accommodationPreferences = request.accommodationPreferences;
+    }
+    if (request?.flightPreferences) {
+      payload.flightPreferences = request.flightPreferences;
+    }
     //  تجهيز الفئات والصور
     if (Array.isArray(data.category)) {
       payload.category = data.category
@@ -813,7 +875,16 @@ export default function CreateResponse({
     const drawerToLabel = [request?.to?.label, request?.to?.country?.label].filter(Boolean).join(' ').trim() || '';
     const destinationPrimary = getDestinationPrimary(drawerToLabel);
     const trimmed = searchQuery?.trim() ?? '';
-    const finalSearchQuery = trimmed ? `${trimmed} - ${destinationPrimary}` : destinationPrimary;
+    const city = destinationPrimary?.trim() || '';
+
+    let finalSearchQuery = '';
+    if (trimmed && city) {
+      finalSearchQuery = `${trimmed} ${city}`;
+    } else if (city) {
+      finalSearchQuery = city;
+    } else {
+      finalSearchQuery = trimmed;
+    }
 
     const ratings: Record<number, string> = {
       1: "ONE",
@@ -908,6 +979,20 @@ export default function CreateResponse({
             <div className="px-6">
               <RequestCard data={request} locale={locale} />
 
+              <RequestPreferencesSummaryCard
+                accommodationPreferences={request?.accommodationPreferences ?? undefined}
+                flightPreferences={request?.flightPreferences ?? undefined}
+                locale={locale}
+                onCopyToForm={() => {
+                  applyRequestPreferencesToForm();
+                  toast({
+                    variant: "success",
+                    description: t("components.table.fields.preferencesCopied"),
+                  });
+                }}
+                copyApplied={preferencesApplied}
+              />
+
               <div className="mt-5 flex w-full gap-4 lg:w-1/2">
                 <div className="w-1/2">
                   {isReady && request && (
@@ -997,6 +1082,14 @@ export default function CreateResponse({
                         endDate={request?.endDate || form.watch("endDate")}
                         fromCity={request?.from?.label || ""}
                         toCity={request?.to?.label || ""}
+                        hotelCity={
+                          [request?.to?.label, request?.to?.country?.label]
+                            .filter(Boolean)
+                            .join(", ")
+                            .trim() || undefined
+                        }
+                        hotelCityId={request?.to?.code ?? ""}
+                        toCityLocked={true}
                       />
                       {errors.servicesIncluded?.hotel?.data && (
                         <p className="mt-1 text-xs text-red-500">

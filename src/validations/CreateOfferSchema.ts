@@ -101,6 +101,7 @@ const CreateOfferSchema = (v: (key: any) => any, role: string | null) =>
     returnHour: Yup.string().optional(),
     toCode: Yup.string().required(v('validationMessages.toWhereIsRequired')),
     to: Yup.string().optional(),
+    hotelCity: Yup.string().optional(),
     offerType: Yup.string().required(v('validationMessages.typeOfPackageIsRequired')),
     hotelCityCode: Yup.string().optional(),
     hotelCity: Yup.string()

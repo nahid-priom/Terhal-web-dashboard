@@ -9,7 +9,7 @@ export function useOffer(id: string) {
   return useQuery<IOfferDetail, Error, IOfferDetail, readonly [string, string]>({
     queryKey: ['offer', id],
     queryFn: async () => {
-      const resp = await offersService.getDetail(id);
+      const resp = await offersService.getDetailV2(id);
       return resp.data.data;
     },
     enabled: !!id,
