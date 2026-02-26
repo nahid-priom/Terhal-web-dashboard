@@ -330,6 +330,13 @@ export default function CreateOfferForm(props: any) {
     [toast, uploadMany, setImages, setUploadedMedia, setAvatars]
   );
 
+  const handleReplace = async (editedFile: File, originalFile: any) => {
+    handleDelete(originalFile);
+    const dt = new DataTransfer();
+    dt.items.add(editedFile);
+    await uploadFile(dt.files);
+  };
+
   useEffect(() => {
     const stateToSave = {
       uploadedMedia,
@@ -1560,6 +1567,7 @@ export default function CreateOfferForm(props: any) {
                   </p>
                 )}
                 <ImageUploadSection
+                  onReplace={handleReplace}
                   images={images}
                   onUpload={uploadFile}
                   onContainerClick={handleContainerClick}
