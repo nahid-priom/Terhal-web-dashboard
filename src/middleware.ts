@@ -29,33 +29,28 @@ const isAuthenticated = (request: NextRequest) => {
   return !!token;
 };
 
-export default function middleware(
-  request: NextRequest,
-  // event: NextFetchEvent
-) {
-  // if (request.nextUrl.pathname == "/") {
-  // 	const locale = request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? "";
-  // 	const signInUrl = response URL(`${locale}/sign-in`, request.url);
+export default function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
-  // 	// Redirect to sign-in if the user is not authenticated
-  // 	return Response.redirect(signInUrl.toString());
-  // }
-  // Check if the request is for a protected route
-  if (isProtectedRoute(request.nextUrl.pathname)) {
+  if (pathname.startsWith('/api/')) {
+    return;
+  }
+
+  if (isProtectedRoute(pathname)) {
     if (!isAuthenticated(request)) {
-      const locale
-				= request.nextUrl.pathname.match(/(\/.*)\/panel/)?.at(1) ?? '';
+      const locale = pathname.match(/(\/.*)\/panel/)?.at(1) ?? '';
       const signInUrl = new URL(`${locale}/sign-in`, request.url);
-
-      // Redirect to sign-in if the user is not authenticated
       return Response.redirect(signInUrl.toString());
     }
   }
 
-  // If the route does not require authentication, just run the intl middleware
   return intlMiddleware(request);
 }
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next|monitoring).*)', '/', '/(api|trpc)(.*)'], // Also exclude tunnelRoute used in Sentry from the matcher
+  matcher: [
+    '/((?!.+\\.[\\w]+$|_next|monitoring).*)',
+    '/',
+    '/(api|trpc)(.*)',
+  ],
 };

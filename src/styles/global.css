@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+.ReactCrop__crop-selection {
+  border-color: #7c3aed !important;
+  box-shadow: 0 0 0 9999em rgba(0, 0, 0, 0.45);
+}
+
+/* Corner / edge handles */
+.ReactCrop__drag-handle::after {
+  background-color: #7c3aed !important;
+  border-color: #7c3aed !important;
+}
+
 /* Line clamp utility */
 .line-clamp-2 {
   display: -webkit-box;

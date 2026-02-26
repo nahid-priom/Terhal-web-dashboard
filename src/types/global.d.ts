@@ -67,3 +67,30 @@ interface BaseFlightPayload {
 }
 
 type FlightPayload = BaseFlightPayload;
+
+type FilterState = {
+    brightness: number;
+    contrast: number;
+    saturation: number;
+    grayscale: number;
+    sepia: number;
+    blur: number;
+};
+
+type Preset = { name: string; filter: FilterState };
+
+interface CropModalProps {
+    file: any;
+    onDone: (editedFile: File, originalFile: any) => void;
+    onCancel: () => void;
+}
+
+interface ImageUploadSectionProps {
+    images: any[];
+    onUpload: (files: FileList) => void;
+    onContainerClick: () => void;
+    fileInputRef: React.RefObject<HTMLInputElement | null>;
+    loading: boolean;
+    onDelete: (image: any) => void;
+    onReplace: (editedFile: File, originalFile: any) => void;
+}
