@@ -1,12 +1,14 @@
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import ReactStars from 'react-stars';
 import { ChevronDown, Hotel, Search, Star, X } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 import { Button } from '@/components/common/button';
 import { Spinner } from '@/components/common/loading';
 import { Input } from '@/components/common/input';
 import HotelCardSkeleton from './HotelCardSkeleton';
+import { HotelInfiniteScrollLoader } from './HotelInfiniteScrollLoader';
 import { format } from 'date-fns';
 
 /**
@@ -17,7 +19,7 @@ import { format } from 'date-fns';
  * 2. Initial hotels should be provided in the 'hotels' prop
  * 3. API calls are ONLY made when:
  *    - The user clicks the Search button (calls handleSearch with query and page=1)
- *    - The user clicks the Load More button (calls handleSearch with query and incremented page)
+ *    - The user scrolls to the loader or clicks Load More (calls handleSearch with query and incremented page)
  * 4. The parent component must implement handleSearch to perform the actual API calls
  * 5. The component maintains all loaded hotels until the drawer is completely closed
  * 6. When navigating back from room selection, no new API calls are made
@@ -36,6 +38,9 @@ interface HotelDrawerProps {
     onHotelSelect: (hotel: any) => void;
     startDate?: Date;
     endDate?: Date;
+    /** Canonical YYYY-MM-DD from parent (SSOT) */
+    checkInDateStr?: string;
+    checkOutDateStr?: string;
     fromCity?: string;
     toCity?: string;
     initialShowHotelsMode?: boolean;
@@ -55,6 +60,8 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     hotelSelected,
     startDate,
     endDate,
+    checkInDateStr,
+    checkOutDateStr,
     fromCity,
     toCity,
     // initialShowHotelsMode,
@@ -69,6 +76,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     const [showRatingInput, setShowRatingInput] = useState<boolean>(false);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
     const [expandedFacilities, setExpandedFacilities] = useState<Record<number, boolean>>({});
+    const [loadMoreError, setLoadMoreError] = useState<boolean>(false);
     const prevIsOpenRef = useRef<boolean>(false);
     const currentSearchQueryRef = useRef<string>('');
     const isBackNavigationRef = useRef<boolean>(false);
@@ -94,10 +102,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
     const handleRatingChange = (rating: number | undefined) => {
         setSelectedStarRating(rating);
-        setHasSearched(true);
         setPage(1);
+
+        // If name input is visible, wait for user to press Search
+        if (showSearchInput) return;
+
+        // If only rating filter active → auto search
         if (handleSearch) {
-            safeHandleSearch(searchQuery.trim(), 1, rating || undefined);
+            safeHandleSearch(searchQuery?.trim() || '', 1, rating);
+            setHasSearched(true);
         }
     };
 
@@ -129,6 +142,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         setHighestLoadedPage(1);
         setAllHotels([]);
         setExpandedFacilities({});
+        setLoadMoreError(false);
 
         // make UI show loading/“searched” state (optional but recommended)
         setHasSearched(true);
@@ -140,7 +154,66 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         lastPageBeforeRoomListRef.current = 1;
 
         //  fetch unfiltered hotels explicitly
-        safeHandleSearch('', 1, undefined);
+        if (handleSearch) {
+            safeHandleSearch('', 1, undefined);
+        }
+    };
+
+    /** Closes ONLY the name filter. Does not affect rating filter. */
+    const closeNameFilter = () => {
+        setSearchQuery('');
+        setShowSearchInput(false);
+        setPage(1);
+        if (searchMode === 'name') setSearchMode(null);
+
+        if (!handleSearch) return;
+
+        // If rating still selected → refetch with rating only
+        if (selectedStarRating != null) {
+            safeHandleSearch('', 1, selectedStarRating);
+        } else {
+            // No filters → fetch by city only
+            safeHandleSearch('', 1, undefined);
+        }
+
+        setHighestLoadedPage(1);
+        setAllHotels([]);
+        setExpandedFacilities({});
+        currentSearchQueryRef.current = '';
+        isBackNavigationRef.current = false;
+        hasInitialDataRef.current = false;
+        lastPageBeforeRoomListRef.current = 1;
+        setHasSearched(true);
+    };
+
+    /** Closes ONLY the rating filter. Does not affect name filter. */
+    const closeRatingFilter = () => {
+        setSelectedStarRating(undefined);
+        setShowRatingInput(false);
+        setRatingOpen(false);
+        setPage(1);
+        if (searchMode === 'rating') setSearchMode(null);
+
+        if (!handleSearch) return;
+
+        const trimmed = searchQuery?.trim() || '';
+
+        if (trimmed) {
+            // Name still active → search by name only
+            safeHandleSearch(trimmed, 1, undefined);
+        } else {
+            // No filters → fetch by city only
+            safeHandleSearch('', 1, undefined);
+        }
+
+        setHighestLoadedPage(1);
+        setAllHotels([]);
+        setExpandedFacilities({});
+        currentSearchQueryRef.current = trimmed;
+        isBackNavigationRef.current = false;
+        hasInitialDataRef.current = false;
+        lastPageBeforeRoomListRef.current = 1;
+        setHasSearched(true);
     };
 
     // Store previous values to detect real changes
@@ -176,6 +249,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                 setSearchQuery('');
                 setShowSearchInput(false);
                 setExpandedFacilities({});
+                setLoadMoreError(false);
 
                 // Reset all refs
                 currentSearchQueryRef.current = '';
@@ -204,6 +278,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
+            setLoadMoreError(false);
 
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
@@ -221,6 +296,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             setSearchQuery('');
             setShowSearchInput(false);
             setHasSearched(false);
+            setLoadMoreError(false);
 
             setExpandedFacilities({});
             currentSearchQueryRef.current = '';
@@ -302,24 +378,26 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
     };
 
     // This function is ONLY called when the search button is clicked
-    const handleSearchSubmit = (reset = false) => {
+    const handleSearchSubmit = () => {
         if (!handleSearch) return;
-        // When "Search by name" is active and input is empty, do not call API
-        if (showSearchInput && !searchQuery?.trim()) {
+
+        const trimmed = searchQuery?.trim() || '';
+
+        // If name input is visible and empty → block only if rating not selected
+        if (showSearchInput && !trimmed && selectedStarRating == null) {
             return;
         }
-        const finalSearchQuery = searchQuery?.trim() || '';
 
-        if (finalSearchQuery !== currentSearchQueryRef.current) {
+        if (trimmed !== currentSearchQueryRef.current) {
             setPage(1);
             setHighestLoadedPage(1);
             setAllHotels([]);
-            currentSearchQueryRef.current = finalSearchQuery;
+            currentSearchQueryRef.current = trimmed;
             isBackNavigationRef.current = false;
         }
 
-        if (showSearchInput && finalSearchQuery) {
-            const q = finalSearchQuery.toLowerCase();
+        if (showSearchInput && trimmed) {
+            const q = trimmed.toLowerCase();
             const name = (selectedHotel?.name || '').toLowerCase();
             if (selectedHotel?.id && !name.includes(q)) {
                 setSelectedHotel(null);
@@ -327,7 +405,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
 
         setHasSearched(true);
-        safeHandleSearch(finalSearchQuery, 1, selectedStarRating);
+        safeHandleSearch(trimmed, 1, selectedStarRating ?? undefined);
     };
 
     // Function to show hotels without dates
@@ -365,24 +443,33 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         }
     };
 
-    // This function is ONLY called when the load more button is clicked
-    const handleLoadMore = () => {
-        if (handleSearch) {
-            // Store current scroll position
-            const scrollContainer = scrollContainerRef.current;
-            const scrollHeight = scrollContainer?.scrollHeight || 0;
-            const scrollTop = scrollContainer?.scrollTop || 0;
+    // Called when load more is triggered (scroll or button click)
+    const handleLoadMore = useCallback(async () => {
+        if (!handleSearch) return;
+        setLoadMoreError(false);
 
-            // Calculate the next page to load based on the highest page already loaded
-            // If we're coming back from room list, use the stored last page
-            const nextPage = isBackNavigationRef.current
-                ? lastPageBeforeRoomListRef.current + 1
-                : highestLoadedPage + 1;
-            setPage(nextPage);
+        const scrollContainer = scrollContainerRef.current;
+        const scrollHeight = scrollContainer?.scrollHeight ?? 0;
+        const scrollTop = scrollContainer?.scrollTop ?? 0;
 
-            const finalSearchQuery = searchQuery || '';
+        const nextPage = isBackNavigationRef.current
+            ? lastPageBeforeRoomListRef.current + 1
+            : highestLoadedPage + 1;
+        setPage(nextPage);
 
-            // After new hotels are loaded, restore scroll position
+        const finalSearchQuery = searchQuery || '';
+
+        try {
+            const result = await Promise.resolve(
+                handleSearch(finalSearchQuery, nextPage, selectedStarRating)
+            );
+            if (result === null || result === undefined) {
+                setLoadMoreError(true);
+            }
+        } catch {
+            setLoadMoreError(true);
+        } finally {
+            // Restore scroll position after content is appended
             const restoreScroll = () => {
                 if (scrollContainer) {
                     const newScrollHeight = scrollContainer.scrollHeight;
@@ -390,12 +477,9 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                     scrollContainer.scrollTop = scrollTop + scrollDiff;
                 }
             };
-
-            safeHandleSearch(finalSearchQuery, nextPage, selectedStarRating);
-
             setTimeout(restoreScroll, 100);
         }
-    };
+    }, [handleSearch, searchQuery, selectedStarRating, highestLoadedPage]);
 
     // Helper function to get address display string
     const getAddressString = (hotel: any) => {
@@ -438,25 +522,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         return 0;
     };
 
-    //when clear search term reset hotels results
-    useEffect(() => {
-        if (!searchQuery && showRatingInput) {
-            setPage(1);
-            setHighestLoadedPage(1);
-            setAllHotels([]);
-            setHasSearched(false);
-            setExpandedFacilities({});
-
-            // Reset all refs
-            currentSearchQueryRef.current = '';
-            isBackNavigationRef.current = false;
-            hasInitialDataRef.current = false;
-            didInitialRender.current = false;
-            lastPageBeforeRoomListRef.current = 1;
-            safeHandleSearch('', 1, selectedStarRating);
-        }
-    }, [searchQuery, showRatingInput]);
-
     const STAR_RATING_MAP: Record<string, number> = {
         ONE: 1,
         TWO: 2,
@@ -469,22 +534,18 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
         if (!hotel) return false;
 
         /**
-         * FIX:
-         * When handleSearch exists, "search by name" is handled by the backend.
-         * So do NOT enforce local (hotel.name includes query) matching here,
-         * otherwise selecting a result whose name doesn't contain the substring
-         * will clear selectedHotel and the Continue button will flash.
+         * When handleSearch exists, search is handled by the backend.
+         * Do NOT enforce local matching here.
          */
         if (!handleSearch && showSearchInput && searchQuery.trim()) {
             const q = searchQuery.trim().toLowerCase();
             if (!(hotel.name || '').toLowerCase().includes(q)) return false;
         }
 
-        // rating filter
-        if (selectedStarRating != null) {
+        // Apply local rating filter only when no backend search
+        if (!handleSearch && selectedStarRating != null) {
             const selected = Number(selectedStarRating);
             const rating = STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
-
             if (rating !== selected) return false;
         }
 
@@ -513,15 +574,22 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
             list = list.filter((hotel) => hotel.name?.toLowerCase().includes(query));
         }
 
-        // rating filter (applies always)
-        if (selectedStarRating != null) {
+        // Apply local rating filter only when no backend search
+        if (!handleSearch && selectedStarRating != null) {
             const selected = Number(selectedStarRating);
             list = list.filter((hotel) => {
                 const rating = STAR_RATING_MAP[hotel.starRating?.toUpperCase?.()] ?? 0;
                 return rating === selected;
             });
         }
-        return list;
+
+        const normalizedHotelCity = toCity?.trim().toLowerCase();
+        return list?.filter(el => {
+            const city = el?.address?.city?.trim().toLowerCase();
+            if (!normalizedHotelCity) return true;
+            return normalizedHotelCity?.includes(city);
+        });;
+
     }, [
         hotels,
         allHotels,
@@ -596,33 +664,13 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 <div>
                                     <div className="text-lg text-black">{t('components.table.fields.start_date')}</div>
                                     <div className="font-normal text-md text-gray-700">
-                                        {startDate ? (
-                                            startDate instanceof Date && !isNaN(startDate.getTime()) ? (
-                                                new Date(startDate).toISOString().split('T')[0]
-                                            ) : typeof startDate === 'string' ? (
-                                                new Date(startDate).toISOString().split('T')[0]
-                                            ) : (
-                                                'Select date'
-                                            )
-                                        ) : (
-                                            'Select date'
-                                        )}
+                                        {checkInDateStr || 'Select date'}
                                     </div>
                                 </div>
                                 <div>
                                     <div className="text-lg text-black">{t('components.table.fields.end_date')}</div>
                                     <div className="font-normal text-md text-gray-700">
-                                        {endDate ? (
-                                            endDate instanceof Date && !isNaN(endDate.getTime()) ? (
-                                                new Date(endDate).toISOString().split('T')[0]
-                                            ) : typeof endDate === 'string' ? (
-                                                new Date(endDate).toISOString().split('T')[0]
-                                            ) : (
-                                                'Select date'
-                                            )
-                                        ) : (
-                                            'Select date'
-                                        )}
+                                        {checkOutDateStr || 'Select date'}
                                     </div>
                                 </div>
                             </div>
@@ -630,43 +678,26 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
 
                         {/* Search and Hotel List Section */}
                         <div className="">
-                            <div className="mb-3 flex items-start justify-between">
+                            {/* Row 1: Hotels title + Search icon + Search dropdown */}
+                            <div className="mb-3 flex items-center justify-between gap-4">
                                 <h3 className="text-base font-medium">{t('components.table.fields.hotels')}</h3>
-
-                                {/* ===================== SEARCH MODE DROPDOWN ===================== */}
-                                <div className="flex justify-start items-center gap-2">
-                                    <label className="text-sm font-medium text-gray-700 mb-1 block">
-                                        <Search />
-                                    </label>
-
+                                <div className="relative">
                                     <div
-                                        className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between"
-                                        onClick={() => {
-                                            setSearchModeOpen((prev) => !prev);
-                                        }}
-                                        onBlur={() => {
-                                            setSearchModeOpen(false);
-                                        }}
+                                        className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center gap-2 min-w-[120px]"
+                                        onClick={() => setSearchModeOpen((prev) => !prev)}
                                     >
-                                        <span className="text-gray-700 text-sm">
+                                        <Search size={18} className="text-gray-600 shrink-0" />
+                                        <span className="text-gray-700 text-sm flex-1 text-left">
                                             {searchMode === 'name'
                                                 ? t('components.table.fields.search_by_name')
                                                 : searchMode === 'rating'
                                                     ? t('components.table.fields.search_by_rating')
                                                     : t('components.table.fields.search')}
                                         </span>
-                                        <span className="text-gray-500 text-xs">
-                                            <ChevronDown />
-                                        </span>
+                                        <ChevronDown size={16} className="text-gray-500 shrink-0" />
                                     </div>
-
                                     {searchModeOpen && (
-                                        <div
-                                            className="absolute top-[240px] rtl:left-[40px] ltr:right-[15px] w-[152px] bg-white shadow rounded-lg border z-50"
-                                            onBlur={() => {
-                                                setSearchModeOpen(false);
-                                            }}
-                                        >
+                                        <div className="absolute top-full left-0 mt-1 w-[152px] bg-white shadow rounded-lg border z-50">
                                             <div
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
@@ -677,7 +708,6 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                             >
                                                 {t('components.table.fields.search_by_name')}
                                             </div>
-
                                             <div
                                                 className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                                                 onClick={() => {
@@ -693,122 +723,128 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                 </div>
                             </div>
 
-                            {/* ===================== SEARCH BY RATING ===================== */}
-                            {showRatingInput && (
-                                <div className="relative mb-2">
-                                    {/* Close button */}
-                                    <button
-                                        onClick={() => {
-                                            resetFiltersAndFetchAll();
-                                        }}
-                                        className="absolute top-8 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
-                                    >
-                                        <X size={14} color="white" fill="#5F9AA5" />
-                                    </button>
-
-                                    <label className="text-sm font-medium text-primary-400 mb-1 block">
-                                        {t('components.table.fields.star_rating')}
-                                    </label>
-
-                                    <div
-                                        className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between w-[93%]"
-                                        onClick={() => setRatingOpen((prev) => !prev)}
-                                    >
-                                        <span className="text-gray-700 text-sm">
-                                            {selectedStarRating
-                                                ? `${selectedStarRating} ${t('components.table.fields.stars')}`
-                                                : t('components.table.fields.star_rating')}
-                                        </span>
-                                        <span className="text-gray-500 text-xs">
-                                            <ChevronDown />
-                                        </span>
-                                    </div>
-
-                                    {ratingOpen && (
-                                        <div className="absolute mt-1 w-full bg-white shadow rounded-lg border z-20">
-                                            <div
-                                                className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
-                                                onClick={() => {
-                                                    handleRatingChange(undefined);
-                                                    setRatingOpen(false);
-                                                }}
-                                            >
-                                                {t('components.table.fields.all_rating')}
-                                            </div>
-
-                                            {dropdownOptions.map((num) => (
-                                                <div
-                                                    key={num}
-                                                    className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
-                                                    onClick={() => {
-                                                        handleRatingChange(num);
-                                                        setRatingOpen(false);
-                                                    }}
+                            {/* Row 2: Search by Name / Star Rating filters - show in new row when selected */}
+                            {(showSearchInput || showRatingInput) && (
+                                <div className="mb-3 flex flex-wrap gap-4 relative">
+                                    {/* Search by Name filter */}
+                                    {showSearchInput && (
+                                        <div className={`relative min-w-[180px] ${showRatingInput ? 'flex-[6]' : 'flex-1'}`}>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="text-sm font-medium text-gray-700">
+                                                    {t('components.table.fields.search_by_name')}
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={closeNameFilter}
+                                                    className="rounded-full p-1 hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+                                                    aria-label="Close"
                                                 >
-                                                    <span className="flex items-center gap-1">
-                                                        {Array.from({ length: num }).map((_, i) => (
-                                                            <Star key={i} color="#fce917" fill="#fce917" size={16} />
-                                                        ))}
-                                                        {Array.from({ length: 5 - num }).map((_, i) => (
-                                                            <Star key={i} color="#b5b4a8" fill="#b5b4a8" size={16} />
-                                                        ))}
-                                                    </span>
+                                                    <X size={16} />
+                                                </button>
+                                            </div>
+                                            <div className="relative">
+                                                <Input
+                                                    type="text"
+                                                    containerClassName="w-full"
+                                                    placeholder={t('components.table.fields.search_hotels')}
+                                                    value={searchQuery}
+                                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                                    className="pr-10"
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter') {
+                                                            e.preventDefault();
+                                                            handleSearchSubmit();
+                                                        }
+                                                    }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                                    onClick={() => handleSearchSubmit()}
+                                                >
+                                                    <Search size={18} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Star Rating filter - side by side with name */}
+                                    {showRatingInput && (
+                                        <div className={`relative min-w-[180px] ${showSearchInput ? 'flex-[4]' : 'flex-1'}`}>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="text-sm font-medium text-gray-700">
+                                                    {t('components.table.fields.star_rating')}
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={closeRatingFilter}
+                                                    className="rounded-full p-1 hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+                                                    aria-label="Close"
+                                                >
+                                                    <X size={16} />
+                                                </button>
+                                            </div>
+                                            <div
+                                                className="border rounded-lg px-3 py-2 bg-white cursor-pointer flex items-center justify-between w-full"
+                                                onClick={() => setRatingOpen((prev) => !prev)}
+                                            >
+                                                <span className="text-gray-700 text-sm">
+                                                    {selectedStarRating
+                                                        ? `${selectedStarRating} ${t('components.table.fields.stars')}`
+                                                        : t('components.table.fields.star_rating')}
+                                                </span>
+                                                <ChevronDown size={16} className="text-gray-500" />
+                                            </div>
+                                            {ratingOpen && (
+                                                <div className="absolute mt-1 w-full bg-white shadow rounded-lg border z-20 min-w-[180px]">
+                                                    <div
+                                                        className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                                                        onClick={() => {
+                                                            handleRatingChange(undefined);
+                                                            setRatingOpen(false);
+                                                        }}
+                                                    >
+                                                        {t('components.table.fields.all_rating')}
+                                                    </div>
+                                                    {dropdownOptions.map((num) => (
+                                                        <div
+                                                            key={num}
+                                                            className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                                                            onClick={() => {
+                                                                handleRatingChange(num);
+                                                                setRatingOpen(false);
+                                                            }}
+                                                        >
+                                                            <span className="flex items-center gap-1">
+                                                                {Array.from({ length: num }).map((_, i) => (
+                                                                    <Star key={i} color="#fce917" fill="#fce917" size={16} />
+                                                                ))}
+                                                                {Array.from({ length: 5 - num }).map((_, i) => (
+                                                                    <Star key={i} color="#b5b4a8" fill="#b5b4a8" size={16} />
+                                                                ))}
+                                                            </span>
+                                                        </div>
+                                                    ))}
                                                 </div>
-                                            ))}
+                                            )}
                                         </div>
                                     )}
                                 </div>
                             )}
 
-                            {/* ===================== SEARCH BY NAME ===================== */}
-                            {showSearchInput && (
-                                <div className="mb-2 relative">
-                                    {/* Close button */}
-                                    <button
-                                        onClick={() => {
-                                            resetFiltersAndFetchAll();
-                                        }}
-                                        className="absolute top-2 rtl:left-2 ltr:right-2 bg-gray-200 hover:bg-gray-300 p-1 rounded-full z-30"
+                            {/* Search button - full width below filters */}
+                            {(showSearchInput || showRatingInput) && (
+                                <div className="mb-4 w-full">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleSearchSubmit()}
+                                        disabled={isLoading}
+                                        className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
                                     >
-                                        <X size={14} color="white" fill="#5F9AA5" />
-                                    </button>
-
-                                    <div className="relative mt-1">
-                                        <Input
-                                            type="text"
-                                            containerClassName={'w-[93%]'}
-                                            placeholder={t('components.table.fields.search_hotels')}
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                            className="pr-10"
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter') {
-                                                    e.preventDefault();
-                                                    handleSearchSubmit();
-                                                }
-                                            }}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                                            onClick={() => handleSearchSubmit()}
-                                        >
-                                            <Search size={18} />
-                                        </button>
-                                    </div>
-
-                                    <div className="mt-2 flex gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => handleSearchSubmit()}
-                                            disabled={isLoading}
-                                            className="w-full bg-primary-300 text-white hover:!bg-primary-200 hover:!text-white"
-                                        >
-                                            {t('common.buttons.search')}
-                                        </Button>
-                                    </div>
+                                        {t('common.buttons.search')}
+                                    </Button>
                                 </div>
                             )}
 
@@ -829,7 +865,7 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                             )}
 
                             {/* Hotels List */}
-                            {isLoading ? (
+                            {isLoading && filteredHotels?.length === 0 ? (
                                 <div className="flex h-[55vh] 2xl:h-[75vh] items-center justify-center">
                                     <div className="rounded-lg border p-3 space-y-3 h-full overflow-scroll w-full">
                                         {Array.from({ length: 7 }).map((_, i) => (
@@ -847,8 +883,15 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                         <>
                                             <div className="space-y-1">
                                                 {(filteredHotels || [])?.map((hotel: any, index: number) => (
-                                                    <div
-                                                        key={hotel.id}
+                                                    <motion.div
+                                                        key={hotel.id ?? hotel.hotelId ?? `${hotel.name}-${index}`}
+                                                        initial={{ opacity: 0, y: 12 }}
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        transition={{
+                                                            duration: 0.35,
+                                                            ease: 'easeOut',
+                                                            delay: Math.min(index * 0.04, 0.4),
+                                                        }}
                                                         className={`cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 ${selectedHotel?.id === hotel.id
                                                             ? 'border-[#5E9EA6] bg-[#e8f6f8] shadow-lg'
                                                             : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
@@ -928,23 +971,27 @@ const HotelDrawer: React.FC<HotelDrawerProps> = ({
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </motion.div>
                                                 ))}
                                             </div>
 
-                                            {/* Load More Button */}
-                                            {handleSearch && showLoadMore && filteredHotels?.length >= 16 && (
-                                                <div className="my-3 flex justify-center">
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        onClick={handleLoadMore}
-                                                        disabled={isLoading}
-                                                        className="w-full"
-                                                    >
-                                                        {isLoading ? <Spinner /> : t('components.table.fields.load_more')}
-                                                    </Button>
-                                                </div>
+                                            {/* Infinite Scroll Loader */}
+                                            {handleSearch && (
+                                                <HotelInfiniteScrollLoader
+                                                    onLoadMore={handleLoadMore}
+                                                    isLoading={isLoading && filteredHotels.length > 0}
+                                                    hasMore={!!showLoadMore}
+                                                    loadingLabel={t('components.table.fields.loading_new_hotels')}
+                                                    retryLabel={t('components.table.fields.try_again')}
+                                                    hasError={loadMoreError}
+                                                    errorMessage={t('components.table.fields.load_more_error')}
+                                                    onRetry={loadMoreError ? handleLoadMore : undefined}
+                                                    rootRef={scrollContainerRef}
+                                                    rootMargin="120px"
+                                                    minItemsToShow={16}
+                                                    itemCount={filteredHotels?.length ?? 0}
+                                                    className="my-3"
+                                                />
                                             )}
                                         </>
                                     ) : (

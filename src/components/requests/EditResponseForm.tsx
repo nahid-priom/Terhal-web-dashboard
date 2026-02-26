@@ -26,7 +26,7 @@ import { useRequest } from "../hooks/requests/useRequest";
 import { useCities } from "../hooks/cities/useCities";
 import { dateFormatterUTC } from "@/utils/date";
 import FlightDetails from "../unauth/common/FlightDetails";
-import { isEqual, normalizeRequestOfferForCompare } from "@/utils/Helpers";
+import { getDestinationPrimary, isEqual, normalizeRequestOfferForCompare } from "@/utils/Helpers";
 
 export default function EditResponseForm({
   responseId,
@@ -572,50 +572,19 @@ export default function EditResponseForm({
       return [];
     }
 
-    // Keep the same variables
-    const cityName = request?.to?.label || '';
-    const countryName = request?.to?.country?.label || '';
+    const drawerToLabel = [request?.to?.label, request?.to?.country?.label].filter(Boolean).join(' ').trim() || '';
+    const destinationPrimary = getDestinationPrimary(drawerToLabel);
+    const trimmed = searchQuery?.trim() ?? '';
+    const city = destinationPrimary?.trim() || '';
 
-    // --------------------------------------------
-    //  FIXED: Proper Unified Search Query Format  
-    // --------------------------------------------
-
-    let finalSearchQuery = "";
-
-    if (searchQuery && searchQuery.trim().length > 0) {
-      const trimmed = searchQuery.trim().toLowerCase();
-      const cityLower = cityName.toLowerCase();
-      const countryLower = countryName.toLowerCase();
-
-      // لو الـ user كتب city أو country جوه searchQuery → نشيلهم
-      let hotelName = trimmed;
-      hotelName = hotelName.replace(cityLower, '').trim();
-      hotelName = hotelName.replace(countryLower, '').trim();
-      hotelName = hotelName.replace(/\s+/g, ' ').trim();
-
-      // لو فيه اسم فندق
-      if (hotelName.length > 0) {
-        finalSearchQuery = `${cityName} - ${countryName} - ${hotelName}`;
-      } else {
-        finalSearchQuery = `${cityName} - ${countryName}`;
-      }
-
+    let finalSearchQuery = '';
+    if (trimmed && city) {
+      finalSearchQuery = `${trimmed} ${city}`;
+    } else if (city) {
+      finalSearchQuery = city;
     } else {
-      // مفيش searchQuery → city + country فقط
-      finalSearchQuery = `${cityName} - ${countryName}`;
+      finalSearchQuery = trimmed;
     }
-
-    // Special case for Kuwait
-    if (finalSearchQuery.includes('kuwait city kuwait') || finalSearchQuery.includes('kuwait city - kuwait')) {
-      if (searchQuery && searchQuery.trim().length > 0) {
-        const trimmed = searchQuery.trim();
-        finalSearchQuery = `${trimmed} - kuwait, kuwait`
-      } else {
-        finalSearchQuery = 'kuwait kuwait'
-      }
-    }
-
-    console.log({ cityName, countryName, finalSearchQuery });
 
     const ratings: Record<number, string> = {
       1: 'ONE',
@@ -833,7 +802,7 @@ export default function EditResponseForm({
           (request?.travelers?.children || 0) +
           (request?.travelers?.infant || 0),
       };
-      await updateOffer({ id: offer?.id, data: payload });
+      await updateOffer({ id: offer?.id ?? responseId, data: payload });
 
       router.push(`/${locale}/panel/requests/${requestId}`);
     } catch (error) {
@@ -955,6 +924,7 @@ export default function EditResponseForm({
                 <div className="w-full lg:w-1/2">
                   {!flights?.some(flight => flight.flightType === 'departure') && (
                     <FlightSection
+                      offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
                       setIsOpen={setIsDepartureModalOpen}
@@ -977,6 +947,7 @@ export default function EditResponseForm({
                   {!flights?.some(flight => flight.flightType === 'inbound') &&
                     request?.roundTrip && (
                       <FlightSection
+                        offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                         title={t('components.table.fields.return')}
                         isOpen={isReturnModalOpen}
                         setIsOpen={setIsReturnModalOpen}
@@ -992,6 +963,8 @@ export default function EditResponseForm({
                 </div>
                 {isFlightModalOpen && editingFlightIndex !== null && (
                   <AmadeusFlightDrawer
+                    offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
+                    type=''
                     isOpen={isFlightModalOpen}
                     onClose={() => setIsFlightModalOpen(false)}
                     title={t('components.table.fields.flight')}

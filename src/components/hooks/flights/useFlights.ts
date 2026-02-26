@@ -15,25 +15,28 @@ export function useFlights() {
   const getFlights = async (params: string) => {
     setLoading(true);
     try {
-      // Set timeout to 4 minutes (240000ms) for flight search
       const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
-      setFlights(extractedFlights);
-    }
-    catch (error: any) {
-      console.error(`Failed to fetch flights:`, error);
-      const message =
-        error?.response?.data?.message
-        ?? (Array.isArray(error?.response?.data?.errors) ? error.response.data.errors.join(', ') : error?.response?.data?.errors)
-        ?? (error?.response?.status === 400 ? 'Invalid search parameters. Check origin, destination and date.' : null)
-        ?? 'Failed to fetch flights. Please try again later.';
-      toast({
-        variant: "error",
-        description: message,
-      });
+      setFlights(extractedFlights ?? []);
+    } catch (error: unknown) {
+      const err = error as { response?: { status?: number; data?: { message?: string; errors?: string[] | Record<string, unknown> } } };
+      const status = err?.response?.status;
+      const data = err?.response?.data;
+      let message: string;
+      if (status === 400) {
+        message =
+          (typeof data?.message === "string" ? data.message : null)
+          ?? (Array.isArray(data?.errors) ? data.errors.join(", ") : null)
+          ?? "No flights found for this search. Try different dates or routes.";
+      } else {
+        message =
+          (typeof data?.message === "string" ? data.message : null)
+          ?? (Array.isArray(data?.errors) ? (data.errors as string[]).join(", ") : null)
+          ?? "Failed to fetch flights. Please try again later.";
+      }
+      toast({ variant: "error", description: message });
       setFlights([]);
-    }
-    finally {
+    } finally {
       setLoading(false);
     }
   };
@@ -45,8 +48,8 @@ export function useFlights() {
       const extractedFlights = extractData<IFlight[]>(response);
       setFlights(extractedFlights);
     }
-    catch (error) {
-      console.error(`Failed to fetch airports for :`, error);
+    catch {
+      toast({ variant: "error", description: "Failed to update flight. Please try again." });
     }
     finally {
       setLoading(false);
@@ -60,8 +63,8 @@ export function useFlights() {
       const extractedFlights = extractData<IFlight>(response);
       return extractedFlights;
     }
-    catch (error) {
-      console.error(`Failed to fetch airports for :`, error);
+    catch {
+      toast({ variant: "error", description: "Failed to add flight. Please try again." });
       return null;
     }
     finally {
@@ -72,26 +75,28 @@ export function useFlights() {
   const getReturnFlights = async (params: string) => {
     setLoading(true);
     try {
-
       const response = await flight.getFlightsList(params, { timeout: 240000 });
       const extractedFlights = extractData<IFlight[]>(response);
-      console.log({extractedFlights})
-      setReturnFlights(extractedFlights);
-    }
-    catch (error: any) {
-      console.error(`Failed to fetch return flights:`, error);
-      const message =
-        error?.response?.data?.message
-        ?? (Array.isArray(error?.response?.data?.errors) ? error.response.data.errors.join(', ') : error?.response?.data?.errors)
-        ?? (error?.response?.status === 400 ? 'Invalid search parameters for return flights.' : null)
-        ?? 'Failed to fetch return flights. Please try again.';
-      toast({
-        variant: "error",
-        description: message,
-      });
+      setReturnFlights(extractedFlights ?? []);
+    } catch (error: unknown) {
+      const err = error as { response?: { status?: number; data?: { message?: string; errors?: string[] | Record<string, unknown> } } };
+      const status = err?.response?.status;
+      const data = err?.response?.data;
+      let message: string;
+      if (status === 400) {
+        message =
+          (typeof data?.message === "string" ? data.message : null)
+          ?? (Array.isArray(data?.errors) ? data.errors.join(", ") : null)
+          ?? "No flights found for return. Try different dates or routes.";
+      } else {
+        message =
+          (typeof data?.message === "string" ? data.message : null)
+          ?? (Array.isArray(data?.errors) ? (data.errors as string[]).join(", ") : null)
+          ?? "Failed to fetch return flights. Please try again.";
+      }
+      toast({ variant: "error", description: message });
       setReturnFlights([]);
-    }
-    finally {
+    } finally {
       setLoading(false);
     }
   };

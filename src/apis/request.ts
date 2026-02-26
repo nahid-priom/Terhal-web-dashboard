@@ -21,7 +21,7 @@ export interface IGetRequestById {
   message: string;
 }
 
-interface LocationDetails {
+export interface LocationDetails {
   id: string;
   label: string;
   labelAr: string;
@@ -29,36 +29,50 @@ interface LocationDetails {
   country: CountryDetails;
 }
 
-interface CountryDetails {
+export interface CountryDetails {
   id: string;
   label: string;
   labelAr: string;
   code: string;
 }
 
-interface Travelers {
+/** Supports v2 API: childrenAges for age of each child */
+export interface Travelers {
   id: string;
   adult: number;
   children: number;
   infant: number;
+  childrenAges?: number[];
 }
 
-interface User {
+export interface User {
   id: string;
   firstName: string;
   lastName: string;
-  avatar: any;
+  avatar: { filePath?: string } | null;
   email: string;
   phone: string;
   status: string;
+  nationality: {
+    nationality: string;
+    nationalityAr: string;
+  };
 }
 
-interface AccommodationPreferences {
-  hotelStar: string;
-  accommodationType: string;
-  roomPreferences: string[];
-  locationPreferences: string[];
-  hotelRating: string;
+/** v2: accommodationType can be array (Hotel, Resort, Apartment) */
+export interface AccommodationPreferences {
+  hotelStar?: string;
+  accommodationType?: string | string[];
+  roomPreferences?: string[];
+  locationPreferences?: string[];
+  hotelRating?: string;
+}
+
+/** v2 API flight preferences */
+export interface FlightPreferences {
+  flightTypes?: string[];
+  departureTimes?: string[];
+  ticketClass?: string[];
 }
 
 export interface IRequestSchema {
@@ -74,13 +88,14 @@ export interface IRequestSchema {
   durationInDays: any;
   startDate: string;
   endDate: string;
-  endBudget?:number;
-  startBudget?:number;
+  endBudget?: number;
+  startBudget?: number;
   travelers: Travelers;
   description: string;
   status: string;
   user: User;
-  accommodationPreferences: AccommodationPreferences;
+  accommodationPreferences?: AccommodationPreferences | null;
+  flightPreferences?: FlightPreferences | null;
   createdAt: string;
   updatedAt?: string;
   latestResponseUpdatedAt?: string;
@@ -119,6 +134,11 @@ export default class Requests {
     return this.axiosInstance.get<IGetRequestById>(`/requests/${id}`);
   }
 
+  /** v2 API: rich request with accommodationPreferences & flightPreferences */
+  async getDetailV2(id: string) {
+    return this.axiosInstance.get<IGetRequestById>(`/v2/requests/${id}`);
+  }
+
   async getResponses(id: string) {
     return this.axiosInstance.get<{ data: [] }>(`/requests/${id}/response`);
   }
@@ -128,7 +148,7 @@ export default class Requests {
   }
 
   async getList(payload: IRequestListPayload) {
-    return this.axiosInstance.post<{ data: [];meta: any }>(
+    return this.axiosInstance.post<{ data: []; meta: any }>(
       '/requests/list',
       payload,
     );
@@ -138,8 +158,8 @@ export default class Requests {
     return this.axiosInstance.delete(`/requests/${id}`);
   }
 
-   async getESimList(payload: IRequestListPayload) {
-    return this.axiosInstance.post<{ data: [];meta: any }>(
+  async getESimList(payload: IRequestListPayload) {
+    return this.axiosInstance.post<{ data: []; meta: any }>(
       '/requests/esim/list',
       payload,
     );

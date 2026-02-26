@@ -1,12 +1,15 @@
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/common/button';
 import { Input } from '@/components/common/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/select';
 import AmadeusAirlineCard from '@/components/unauth/common/AmadeusAirlineCard';
-import HotelCardSkeleton from './HotelCardSkeleton';
+import { Switch } from '../common/switch';
 import { toast } from '../hooks/common/use-toast';
+import AddFlightManual from './AddFlightManual';
+import HotelCardSkeleton from './HotelCardSkeleton';
+import { IOfferData } from './FlightSection';
 
 interface DrawerProps {
   isOpen: boolean;
@@ -21,6 +24,8 @@ interface DrawerProps {
   initialClass?: string;
   initialLuggage?: number;
   initialSelectedFlight?: any;
+  offerData: IOfferData;
+  type: string;
 }
 
 const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
@@ -31,11 +36,15 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   locale,
   flights,
   flightLoading,
-  onSaveFlight, handleSearch,
+  onSaveFlight,
+  handleSearch,
   initialClass = 'economy',
   initialSelectedFlight = null,
+  offerData,
+  type
 }) => {
   const t = useTranslations('translations');
+  const isRTL = locale === "ar"
 
   /* ===============================
      Filters
@@ -44,7 +53,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   const [flightTransit, setFlightTransit] =
     useState<'ALL' | 'direct' | 'transit'>('ALL');
   const [hour, setHour] = useState('ALL');
-
+  const [mode, setMode] = useState(false); // manually enter = true & select from options = false
   /* ===============================
      Selected flight (DATA ONLY)
   =============================== */
@@ -64,12 +73,24 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   );
 
   /* ===============================
+     Refs for handleSave
+  =============================== */
+  const selectedFlightRef = useRef<any>(null);
+  const carryOnPiecesRef = useRef<number>(0);
+
+  useEffect(() => { selectedFlightRef.current = selectedFlight; }, [selectedFlight]);
+  useEffect(() => { carryOnPiecesRef.current = carryOnPieces; }, [carryOnPieces]);
+
+  /* ===============================
      Init from initialSelectedFlight
   =============================== */
   useEffect(() => {
     if (!initialSelectedFlight) return;
     setSelectedFlight(initialSelectedFlight);
     setClassess(initialClass);
+    if (initialSelectedFlight.isManualEntry) {
+      setMode(true);
+    }
   }, [initialSelectedFlight, initialClass]);
 
   /* ===============================
@@ -109,6 +130,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
   =============================== */
   useEffect(() => {
     if (!isOpen) {
+      setMode(false)
       // reset filters
       setAirlineCode('ALL');
       setHour('ALL');
@@ -123,14 +145,25 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!initialSelectedFlight) return;
+    setSelectedFlight(initialSelectedFlight);
+    setClassess(initialClass);
+    if (initialSelectedFlight.isManualEntry) {
+      setMode(true);
+    }
+  }, [initialSelectedFlight, initialClass]);
+
 
   /* ===============================
      Save
   =============================== */
-  const handleSave = () => {
-    if (!selectedFlight) return;
+  const handleSave = useCallback(() => {
+    const flight = selectedFlightRef.current;
+    const finalCarryOn = carryOnPiecesRef.current;
 
-    if (carryOnPieces <= 0) {
+    if (!flight) return;
+    if (finalCarryOn <= 0) {
       toast({
         variant: 'error',
         description: t('components.table.fields.carry_on_required'),
@@ -138,34 +171,40 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
       return;
     }
 
-    const updatedSegments = selectedFlight.segments.map(
+    const updatedSegments = flight.segments.map(
       (segment: any, index: number) => ({
         ...segment,
         terminal: segmentTerminals[index] || '',
-        luggageKG: luggageCount,
-        pieces,
+        luggageKG: flight?.luggage,
+        pieces: flight?.pieces ?? pieces,
       })
     );
 
     const flightWithDetails = {
-      ...selectedFlight,
+      ...flight,
       segments: updatedSegments,
       class: classess,
-      luggage: luggageCount,
-      pieces,
-      carryOnPieces,
+      luggage: flight?.luggage,
+      pieces: flight?.pieces ?? pieces,
+      carryOnPieces: finalCarryOn,
     };
+
+    const finalClasses = classess ?? flight?.class ?? 0;
+    const finalLuggageCount = flight?.luggage ?? 0;
+    const finalPieces = flight?.pieces ?? pieces;
+    console.log({ finalPieces });
 
     onSaveFlight(
       flightWithDetails,
-      classess,
-      luggageCount ?? 0,
-      pieces,
-      carryOnPieces
+      finalClasses,
+      finalLuggageCount,
+      finalPieces,
+      finalCarryOn
     );
 
-    onClose(false);
-  };
+    onClose(false)
+
+  }, [segmentTerminals, luggageCount, pieces, classess])
 
   /* ===============================
      Filters logic
@@ -222,7 +261,16 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
 
           <div>
             {title && <div className="mb-4 text-lg font-medium">{title}</div>}
-            {!flightLoading && (
+            {title && <div className="mb-4 p-4 rounded-xl text-md flex items-center text-gray-700 gap-2 w-full justify-between bg-primary-50">
+              {isRTL ? "لا توجد الرحلة؟ أضفها يدويًا" : "Can't find your flight? Add it manually"}
+              <Switch
+                checked={mode}
+                defaultChecked={mode}
+                onCheckedChange={(value) => setMode(value)}
+              />
+            </div>
+            }
+            {!mode && (
               <div>
                 <div className="my-4 flex w-full gap-3">
                   <div className="w-1/2 lg:w-4/5">
@@ -237,17 +285,34 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                     <HoursSelectRange hours={flightHours} value={hour} onChange={setHour} />
                   </div>
                   <div className="w-full sm:w-1/3">
-                    <TransitSelect value={flightTransit} onChange={(val: any) => {
-                      sessionStorage.setItem('flight_route_type', val)
-                      handleSearch && handleSearch()
-                      setFlightTransit(val)
-                    }} />
+                    <TransitSelect
+                      value={flightTransit}
+                      onChange={(val: any) => {
+                        sessionStorage.setItem('flight_route_type', val)
+                        handleSearch && handleSearch()
+                        setFlightTransit(val)
+                      }} />
                   </div>
                 </div>
               </div>
             )}
             <div className="my-3">
-              {flightLoading
+              {mode ? (
+                <AddFlightManual
+                  offerData={offerData}
+                  flightType={type}
+                  initialData={initialSelectedFlight?.isManualEntry ? initialSelectedFlight : undefined}
+                  onFinish={(values: FlightPayload) => {
+                    selectedFlightRef.current = values;
+                    carryOnPiecesRef.current = values?.carryOnPieces;
+                    setCarryOnPieces(values?.carryOnPieces)
+                    setSelectedFlight(values);
+                    setPieces(values?.pieces)
+                    setLuggageCount(Number(values?.luggage))
+                    handleSave()
+                  }}
+                />
+              ) : flightLoading
                 ? (
                   <div className="relative flex h-full items-center justify-center">
                     <div className="rounded-lg border p-3 space-y-3 h-[85vh] overflow-scroll w-full">
@@ -256,9 +321,7 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
                       ))}
                     </div>
                   </div>
-                )
-                : (
-                  // <div className={filteredFlights.length > 0 ? 'h-[52vh] overflow-auto' : ''}>
+                ) : (
                   <div className={filteredFlights.length > 0 && selectedFlight ? "h-[44vh] [@media(min-width:2000px)]:h-[65vh]  overflow-scroll" : filteredFlights.length > 0 && !selectedFlight ? "h-[70vh] [@media(min-width:2000px)]:h-[75vh] overflow-scroll" : ''}>
                     {filteredFlights.length > 0 ? (
                       filteredFlights.map((flight: any) => {
@@ -291,12 +354,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
               Selected Flight Details
           =============================== */}
 
-          {selectedFlight && (
+          {(selectedFlight && !mode) && (
             <div className="border p-3 shadow-lg rounded-md mb-2 w-full">
-
-
-
-
               <div className="grid grid-cols-4 gap-4 pb-2">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#344054]">
@@ -377,6 +436,8 @@ const AmadeusFlightDrawer: React.FC<DrawerProps> = ({
     </div>
   );
 };
+
+
 interface TransitSelectProps {
   value: 'ALL' | 'direct' | 'transit';
   onChange: (val: 'ALL' | 'direct' | 'transit') => void;

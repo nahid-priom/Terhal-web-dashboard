@@ -19,7 +19,12 @@ export const ImagesSection = ({
     onDelete,
 }: ImagesSectionProps) => {
     const t = useTranslations('translations');
-
+    const handleReplace = async (editedFile: File, originalFile: any) => {
+        onDelete(originalFile);
+        const dt = new DataTransfer();
+        dt.items.add(editedFile);
+        await onUpload(dt.files);
+    };
     return (
         <div>
             <div className="my-4 border-b border-[#E4E7EC] pb-4 text-base font-medium text-[#1A1A1E]">
@@ -34,6 +39,7 @@ export const ImagesSection = ({
                 Formats: PNG, JPG, JPEG • Max size: 2MB
             </div>
             <ImageUploadSection
+                onReplace={handleReplace}
                 images={images}
                 loading={loading}
                 onUpload={onUpload}

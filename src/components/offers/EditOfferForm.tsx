@@ -499,9 +499,17 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       // Drawer "To" label (same as shown in HotelDrawer header)
       const drawerToLabel = [cityName, countryName].filter(Boolean).join(' ').trim() || '';
       const destinationPrimary = getDestinationPrimary(drawerToLabel);
-      const trimmedSearch = searchQuery?.trim() ?? '';
-      const finalSearchQuery = trimmedSearch ? `${trimmedSearch} - ${destinationPrimary}` : destinationPrimary;
+      const trimmed = searchQuery?.trim() ?? '';
+      const city = destinationPrimary?.trim() || '';
 
+      let finalSearchQuery = '';
+      if (trimmed && city) {
+        finalSearchQuery = `${trimmed} ${city}`;
+      } else if (city) {
+        finalSearchQuery = city;
+      } else {
+        finalSearchQuery = trimmed;
+      }
 
       // -----------------------------
       // Rating mapping
@@ -601,6 +609,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [form]);
 
+  const handleReplace = async (editedFile: File, originalFile: any) => {
+    handleDelete(originalFile);
+    const dt = new DataTransfer();
+    dt.items.add(editedFile);
+    await uploadFile(dt.files);
+  };
+
   const resetOfferDetails = () => {
     if (!offer) return;
     const flights =
@@ -692,16 +707,25 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               class: segment.class || '',
             })),
           })) || [],
-        hotel: {
-          data:
-            offer?.servicesIncluded?.hotel?.data?.id ||
-            (typeof offer?.servicesIncluded?.hotel?.data === 'string'
-              ? offer.servicesIncluded.hotel.data
-              : undefined),
-          room: (offer?.servicesIncluded?.hotel?.room?.length || 0) > 0 ? offer?.servicesIncluded?.hotel?.room : offer?.servicesIncluded?.hotel?.rooms,
-          availableRoomTypes: offer?.servicesIncluded.hotel?.availableRoomTypes || [],
-          roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
-        },
+        hotel: (() => {
+          const rawRooms =
+            (offer?.servicesIncluded?.hotel?.room?.length ?? 0) > 0
+              ? offer.servicesIncluded.hotel.room
+              : offer?.servicesIncluded?.hotel?.rooms ?? [];
+          const room = Array.isArray(rawRooms)
+            ? rawRooms.map((r: any) => ({ ...r, id: r.id ?? r.roomId, roomId: r.roomId ?? r.id }))
+            : [];
+          return {
+            data:
+              offer?.servicesIncluded?.hotel?.data?.id ||
+              (typeof offer?.servicesIncluded?.hotel?.data === 'string'
+                ? offer.servicesIncluded.hotel.data
+                : undefined),
+            room,
+            availableRoomTypes: offer?.servicesIncluded.hotel?.availableRoomTypes || [],
+            roomAvailability: offer?.servicesIncluded.hotel?.roomAvailability
+          };
+        })(),
       },
     }, { keepDefaultValues: false, });
 
@@ -746,11 +770,22 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
       if (blockOfferHydrationRef.current) return;
       const currentFlights = offer?.servicesIncluded?.flights || [];
 
-      //  Set selected hotel (if exists)
+      //  Set selected hotel (if exists) – normalize rooms for persistence (id/roomId for matching)
       if (offer?.servicesIncluded?.hotel?.data && !selectedHotel) {
+        const rawRooms =
+          (offer.servicesIncluded.hotel.room?.length ?? 0) > 0
+            ? offer.servicesIncluded.hotel.room
+            : offer.servicesIncluded.hotel.rooms ?? [];
+        const normalizedRooms = Array.isArray(rawRooms)
+          ? rawRooms.map((r: any) => ({
+            ...r,
+            id: r.id ?? r.roomId,
+            roomId: r.roomId ?? r.id,
+          }))
+          : [];
         setSelectedHotel({
           ...offer.servicesIncluded.hotel.data,
-          rooms: offer.servicesIncluded.hotel.room?.length ? offer.servicesIncluded.hotel.room : offer.servicesIncluded.hotel.rooms,
+          rooms: normalizedRooms,
         });
       }
       //  Set selected flights (departure & return)
@@ -1329,8 +1364,12 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
 
     if (offerType === "fullPackage" || offerType === "hotelOnly") {
-      data.servicesIncluded.hotel.room = selectedHotel?.rooms || selectedHotel?.room;
       const selectedRooms = selectedHotel?.rooms || selectedHotel?.room || [];
+      const roomsForPayload = selectedRooms.map((r: any) => ({
+        ...r,
+        id: r.id ?? r.roomId,
+        roomId: r.roomId ?? r.id,
+      }));
       if (selectedRooms.length > 0) {
         const availableRoomTypes = selectedRooms.map((room: any) => room.type || room.roomName || 'Unknown');
         const roomAvailability = (selectedRooms as any[]).reduce((acc: Record<string, number>, room: any) => {
@@ -1339,6 +1378,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
         }, {});
         updatedServicesIncluded.hotel = {
           ...updatedServicesIncluded.hotel,
+          room: roomsForPayload,
           availableRoomTypes,
           roomAvailability,
         };
@@ -1392,7 +1432,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     };
 
     try {
-      await updateOffer({ id: offer?.id, data: payload });
+      await updateOffer({ id: offer?.id ?? "", data: payload });
       sessionStorage.removeItem('from_city');
       sessionStorage.removeItem('to_city');
       router.push(`/${locale}/panel/offers/${offerId}`);
@@ -1882,6 +1922,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </p>
             )}
             <ImageUploadSection
+              onReplace={handleReplace}
               images={[...images, ...videos]}
               loading={uploadLoading}
               onUpload={uploadFile}
@@ -1976,6 +2017,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
 
               {isFlightModalOpen && editingFlightIndex !== null && (
                 <AmadeusFlightDrawer
+                  offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                   isOpen={isFlightModalOpen}
                   onClose={() => setIsFlightModalOpen(false)}
                   title={t('components.table.fields.flight')}
@@ -1989,7 +2031,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                   initialLuggage={
                     (form.getValues('servicesIncluded.flights')?.[editingFlightIndex]?.segments?.[0]?.luggageKG) || 0
                   }
-
+                  type=''
                   initialSelectedFlight={editingFlightIndex === 0 ? selectedDepartureFlight : selectedReturnFlight}
                 />
               )}
@@ -1998,6 +2040,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                 <div className="w-full lg:w-1/2">
                   {!selectedDepartureFlight && (
                     <FlightSection
+                      offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                       title={t('components.table.fields.departure')}
                       isOpen={isDepartureModalOpen}
                       setIsOpen={setIsDepartureModalOpen}
@@ -2028,6 +2071,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
                       handleSearch={returnAmadeusSearch}
                       type="return"
                       locale={locale}
+                      offerData={{ endDate: null, fromCode: null, startDate: null, toCode: null }}
                     />
                   )}
                 </div>

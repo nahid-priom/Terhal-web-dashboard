@@ -25,6 +25,10 @@ export default class SettingsApi {
     return this.axiosInstance.get<ISettingsResponse>('/settings');
   }
 
+  async getAdultAge() {
+    return this.axiosInstance.get<ISettingsResponse>('/allowed-child-age');
+  }
+
   async updateAllSettings(payload: Partial<ISettingsData>) {
     return this.axiosInstance.put<ISettingsResponse>('/settings', payload);
   }
