@@ -609,6 +609,13 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
     }
   }, [form]);
 
+  const handleReplace = async (editedFile: File, originalFile: any) => {
+    handleDelete(originalFile);
+    const dt = new DataTransfer();
+    dt.items.add(editedFile);
+    await uploadFile(dt.files);
+  };
+
   const resetOfferDetails = () => {
     if (!offer) return;
     const flights =
@@ -1915,6 +1922,7 @@ export default function EditOfferForm({ offerId, locale }: EditOfferFormProps) {
               </p>
             )}
             <ImageUploadSection
+              onReplace={handleReplace}
               images={[...images, ...videos]}
               loading={uploadLoading}
               onUpload={uploadFile}

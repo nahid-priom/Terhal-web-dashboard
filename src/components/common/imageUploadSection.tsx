@@ -86,7 +86,7 @@ const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
 
         <div className="flex flex-col items-center justify-center">
           <div
-            className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] hover:border-violet-400 hover:bg-violet-50 transition-colors hover:cursor-pointer"
+            className="flex size-[88px] items-center justify-center rounded-[10px] border border-solid border-[#E4E7EC] hover:border-primary-400 hover:bg-primary-50 transition-colors hover:cursor-pointer"
             onClick={onContainerClick}
           >
             <input ref={fileInputRef} onChange={handleFileChange} type="file" hidden multiple

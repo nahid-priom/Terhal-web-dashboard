@@ -16,7 +16,7 @@ function Slider({ label, value, min, max, unit = '%', onChange }: {
             <span className="w-20 flex-shrink-0 text-xs text-gray-500">{label}</span>
             <input type="range" min={min} max={max} value={value}
                 onChange={e => onChange(Number(e.target.value))}
-                className="flex-1 accent-violet-500 cursor-pointer"
+                className="flex-1 bg-white accent-[#288da0] cursor-pointer"
             />
             <span className="w-10 text-right text-xs text-gray-600">{value}{unit}</span>
         </div>
@@ -120,7 +120,7 @@ function CropModal({ file, onDone, onCancel }: CropModalProps) {
                             {PRESETS.map(p => (
                                 <button type="button" key={p.name} onClick={() => applyPreset(p)}
                                     className={`rounded-lg py-1 px-1 text-[11px] border transition-all ${activePreset === p.name
-                                        ? 'bg-violet-500 border-violet-500 text-white'
+                                        ? 'bg-primary-400 border-primary-400 text-white'
                                         : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
                                         }`}>
                                     {p.name}
@@ -151,7 +151,7 @@ function CropModal({ file, onDone, onCancel }: CropModalProps) {
                         Cancel
                     </button>
                     <button type="button" onClick={handleDone} disabled={processing}
-                        className="px-5 py-2 text-sm rounded-lg bg-violet-500 text-white hover:bg-violet-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                        className="px-5 py-2 text-sm rounded-lg bg-primary-400 text-white hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2">
                         {processing && <Spinner />}
                         Done
                     </button>
