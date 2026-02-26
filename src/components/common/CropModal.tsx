@@ -103,7 +103,7 @@ function CropModal({ file, onDone, onCancel }: CropModalProps) {
                         {!localSrc ? (
                             <Spinner />
                         ) : (
-                            <ReactCrop crop={crop} onChange={c => setCrop(c)} onComplete={c => setCompletedCrop(c)}>
+                            <ReactCrop crop={crop} onChange={(c: Crop) => setCrop(c)} onComplete={(c: PixelCrop) => setCompletedCrop(c)}>
                                 <img
                                     ref={imgRef}
                                     src={localSrc}
